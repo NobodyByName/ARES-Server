@@ -242,7 +242,7 @@ globalThis.AresContent = {
               "name": "Inventory management",
               "id": "inventory",
               "status": "working",
-              "note": "Whole-stack moves, splitting and merging only."
+              "note": "Whole-stack moves, splitting and merging only. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it."
             },
             {
               "name": "Locked rooms and keys",
@@ -386,7 +386,7 @@ globalThis.AresContent = {
               "name": "Emotes",
               "id": "emotes",
               "status": "working",
-              "note": "Players play emotes with their sound, and other players see and hear them."
+              "note": "Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid."
             }
           ]
         },

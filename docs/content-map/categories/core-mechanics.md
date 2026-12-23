@@ -70,7 +70,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-3-0"></a>Loot containers | Done |  |
 | <a id="content-root-0-3-1"></a>Loose loot | Done |  |
 | <a id="content-root-0-3-2"></a>Dropping and picking up items | Working | Dropped items fall, bounce and come to rest on the ground. They do not collide with each other, and the weapon in hand cannot be dropped. |
-| <a id="content-root-0-3-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. |
+| <a id="content-root-0-3-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it. |
 | <a id="content-root-0-3-4"></a>Locked rooms and keys | Working | The anti-exploit jets burn raiders caught inside a room that is still locked. |
 
 <a id="content-root-0-4"></a>
@@ -113,7 +113,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-6-0"></a>Parties and squads | Working | Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested. |
 | <a id="content-root-0-6-1"></a>Friends, blocking and online status | Working | Friend requests, accepting, declining, cancelling, removing, blocking and online status work, also from ARES-Launcher's Friends tab (except blocking); reporting a player is missing. |
 | <a id="content-root-0-6-2"></a>Proximity voice | Working | Proximity voice in raids and party voice in the menu and in raids, through Host. |
-| <a id="content-root-0-6-3"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. |
+| <a id="content-root-0-6-3"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid. |
 
 <a id="content-root-0-7"></a>
 
