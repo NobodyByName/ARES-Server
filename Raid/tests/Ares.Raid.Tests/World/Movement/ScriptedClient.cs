@@ -96,8 +96,8 @@ internal static class ScriptedClient
         return builder.Build();
     }
 
-    // A client payload coded against the defaults, carrying the latest three frames.
-    private static byte[] Payload(Func<uint, ScriptedFrame> script, uint latest)
+    /// <summary>A client payload coded against the defaults, carrying the latest three frames.</summary>
+    public static byte[] Payload(Func<uint, ScriptedFrame> script, uint latest)
     {
         BitWriter writer = new();
         writer.WriteBit(true);

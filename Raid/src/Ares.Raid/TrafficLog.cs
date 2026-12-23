@@ -11,8 +11,8 @@ using Ares.Raid.World.Players;
 namespace Ares.Raid;
 
 /// <summary>
-/// Logs how the server and its connections do: each player's phase changes at once, and every few seconds a summary of the
-/// traffic, the time the loop took and what every player's client was sent.
+/// Logs how the server and its connections do: each player's phase changes and the first jumps of their character at once, and
+/// every few seconds a summary of the traffic, the time the loop took and what every player's client was sent.
 /// </summary>
 /// <param name="log">Event log.</param>
 /// <param name="connections">The connection layer.</param>
@@ -42,26 +42,34 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
     /// <param name="connection">What happened.</param>
     public void Count(ConnectionEvent connection) => _counts[connection] = _counts.GetValueOrDefault(connection) + 1;
 
-    /// <summary>Logs the players' phase changes, and the traffic summary once it is due.</summary>
+    /// <summary>Logs the players' phase changes and the jumps of their characters, and the traffic summary once it is due.</summary>
     public void Report()
     {
-        ReportPhases();
+        ReportPlayers();
         ReportTraffic();
     }
 
-    private void ReportPhases()
+    private void ReportPlayers()
     {
         // Runs on every loop pass: the connection list is built once.
         IReadOnlyList<(IPEndPoint Peer, IPlayerChannels? Player)> current = connections.Players;
         foreach ((IPEndPoint peer, IPlayerChannels? player) in current)
         {
-            if (player is not PlayerChannels channels || _phases.GetValueOrDefault(peer) == channels.Phase)
+            if (player is not PlayerChannels channels)
             {
                 continue;
             }
 
-            _phases[peer] = channels.Phase;
-            log.Write("player_phase", channels.Phase.ToString());
+            if (_phases.GetValueOrDefault(peer) != channels.Phase)
+            {
+                _phases[peer] = channels.Phase;
+                log.Write("player_phase", channels.Phase.ToString());
+            }
+
+            foreach (string jump in channels.TakeDescribedPositionJumps())
+            {
+                log.Write("position_jump", jump);
+            }
         }
 
         foreach (IPEndPoint gone in _phases.Keys.Where(peer => current.All(entry => !entry.Peer.Equals(peer))).ToArray())
@@ -273,6 +281,8 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
                 : null,
             ["position_reseed_kinds"] = ReseedKinds(channels.PositionReseedCounts),
             ["position_reseed_detail"] = channels.LastPositionReseed is { } latest ? ReseedDetail(latest) : null,
+            ["moves_over_limit"] = channels.MovesOverLimit,
+            ["position_jumps"] = channels.PositionJumps,
             ["door_presses"] = channels.DoorPresses,
             ["ignored_door_requests"] = channels.IgnoredDoorRequests,
             ["door_breaches"] = channels.DoorBreaches,

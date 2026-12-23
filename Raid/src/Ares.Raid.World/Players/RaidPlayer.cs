@@ -12,6 +12,8 @@ namespace Ares.Raid.World.Players;
 /// <summary>A reserved player of a raid: their frozen loadout and party profiles, appearance, inventory, weapons and spawn.</summary>
 public sealed class RaidPlayer
 {
+    private const double SecondsHurtLately = 5;
+
     private bool _left;
     private bool _departed;
     private bool _connected;
@@ -39,6 +41,7 @@ public sealed class RaidPlayer
         LootReveal = SkilledCharacter.Searches(Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime,
             SkilledCharacter.Downed(Skills));
+        HurtLately = new DamageCooldown(Vitals, SecondsHurtLately);
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
         Grabs = new PlayerGrabs(Vitals);
@@ -103,6 +106,12 @@ public sealed class RaidPlayer
 
     /// <summary>How many times the character took damage in the raid; the raid's game loop counts them.</summary>
     public int DamageTaken { get; private set; }
+
+    /// <summary>Runs for some seconds after every hit, for operators to see what went on around the character.</summary>
+    internal DamageCooldown HurtLately { get; }
+
+    /// <summary>What the player's clients reported of the character's place that no motion explains, over the whole raid.</summary>
+    internal ReportedMoves ReportedMoves { get; } = new();
 
     /// <summary>The electric shock running on the character: its stun and slow, then its immunity.</summary>
     public PlayerElectrification Electrification { get; }

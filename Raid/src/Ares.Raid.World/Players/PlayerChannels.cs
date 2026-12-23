@@ -481,6 +481,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
 
             _member.Healing.Advance(latest - 1);
+            FollowReportedMoves(now);
         }
         else
         {
