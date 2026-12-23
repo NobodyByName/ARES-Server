@@ -2,6 +2,7 @@ using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Replication;
 using static Ares.GameDataExtract.Tests.PropertyBlocks;
 
 namespace Ares.GameDataExtract.Tests;
@@ -34,6 +35,24 @@ public sealed class ComponentReaderTests
             .. EmptyStaticMeshNativeData(),
         ];
         (ComponentReader reader, CookedPackage cell) = Read([("Actor", PackageObjectIndex.Null, s_actor, 0, []), ("Mesh", PackageObjectIndex.FromExport(0), s_staticMeshComponent, 0, component)]);
+
+        Assert.Equal(new Vector3D(1, 2, 3), reader.Scenes.WorldTransform(cell, cell.Exports[1]).Translation);
+    }
+
+    [Fact]
+    public void An_interaction_is_placed_whatever_its_script_members_store()
+    {
+        // The script class's own members, then those of the script class it derives from, then the scene component's.
+        const int ScriptMembers = 30 + 35;
+        byte[] component =
+        [
+            .. Header(20, ScriptMembers + SceneComponentMembers.RelativeLocation), 0xAB, 0xCD, 0xEF, .. Vector(1, 2, 3), .. new byte[ComponentNativeData.HeadSize],
+        ];
+        (ComponentReader reader, CookedPackage cell) = Read(
+        [
+            ("Actor", PackageObjectIndex.Null, s_actor, 0, []),
+            ("Interaction", PackageObjectIndex.FromExport(0), PackageObjectIndex.FromScriptPath(ClassPaths.StandardInteractionComponent), 0, component),
+        ]);
 
         Assert.Equal(new Vector3D(1, 2, 3), reader.Scenes.WorldTransform(cell, cell.Exports[1]).Translation);
     }

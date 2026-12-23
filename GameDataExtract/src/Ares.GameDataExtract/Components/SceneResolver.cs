@@ -2,6 +2,8 @@ using System.Collections.Immutable;
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Components;
@@ -34,6 +36,7 @@ internal sealed class SceneResolver
         (LevelInstanceComponentMembers.ClassPath, LevelInstanceComponentMembers.ScenePart, NativeTail.None),
         (SplineComponentMembers.ClassPath, SplineComponentMembers.ScenePart, NativeTail.None),
         (LandscapeSplinesComponentMembers.ClassPath, LandscapeSplinesComponentMembers.ScenePart, NativeTail.None),
+        (ClassPaths.StandardInteractionComponent, ScriptMembers("UStandardInteractionComponent") + SceneComponentMembers.ScenePart, NativeTail.None),
     }.ToDictionary(entry => PackageObjectIndex.FromScriptPath(entry.ClassPath), entry => entry);
 
     private static readonly PackageObjectIndex s_staticMeshComponent = PackageObjectIndex.FromScriptPath(StaticMeshComponentMembers.ClassPath);
@@ -111,6 +114,10 @@ internal sealed class SceneResolver
     /// <summary>The sockets of static mesh <paramref name="mesh"/> (its socket subobjects), in export order.</summary>
     /// <exception cref="InvalidDataException">A socket does not decode.</exception>
     public static IReadOnlyList<MeshSocket> Sockets(ExportRef mesh) => [.. ReadSockets(mesh)];
+
+    // How many members a script class and the script classes it derives from have before those of the engine class under them.
+    private static int ScriptMembers(string name) =>
+        ScriptTypes.ByName.TryGetValue(name, out ScriptTypeDefinition? type) ? type.Members.Count + (type.Super is { } super ? ScriptMembers(super) : 0) : 0;
 
     private Transform WorldTransform(CookedPackage package, ZenExport export, int depth)
     {
