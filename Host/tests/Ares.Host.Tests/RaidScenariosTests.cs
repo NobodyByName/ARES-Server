@@ -49,6 +49,11 @@ public sealed class RaidScenariosTests
         Assert.Equal(["Port"], RaidScenarios.Of(data, "port").All.Select(scenario => scenario.Name));
         CommandLineException error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, "Port", "Tides"));
         Assert.Contains("no raid map Tides; it has Port, TheDam", error.Message, StringComparison.Ordinal);
+
+        // It names the maps that were left out, too.
+        data = new SyntheticGameData().With(content => content with { RaidMaps = [.. maps], LeftOutMaps = [GameNames.Maps.RivenTides] }).Build();
+        error = Assert.Throws<CommandLineException>(() => RaidScenarios.Of(data, "TheDam", "Port"));
+        Assert.Contains("no raid map Port; it has Tides, TheDam", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

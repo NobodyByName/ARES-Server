@@ -66,7 +66,8 @@ raid-control-port = 17778
 # the raid-control-port range.
 admin-port = 18082
 # Maps players can choose, comma-separated: TheDam, BuriedCity, Spaceport, TheBlueGate, RivenTides,
-# FrozenTrail (Pendola Pass), MountainCompound (Stella Montis). Empty: every raid map in the game data.
+# FrozenTrail (Pendola Pass), MountainCompound (Stella Montis). Empty: every raid map in the game data. Host loads
+# only these, so it also starts without a map whose data is broken.
 raid-maps =
 # Lighting of every raid whose map has it, e.g. Lighting.GreyMorning; the other maps, and all of them when
 # empty, pick one by their own weights.

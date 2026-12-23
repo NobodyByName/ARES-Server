@@ -172,6 +172,9 @@ public sealed record GameDataContent
     /// <summary>The tables of each loaded map.</summary>
     public ImmutableArray<MapContent> Maps { get; init; } = [];
 
-    /// <summary>World names of the maps that were not loaded: those of the game data left out, and the raid maps it does not have.</summary>
+    /// <summary>World names of the maps the game data has that were left out (<see cref="MapSelection"/>).</summary>
+    public ImmutableArray<string> LeftOutMaps { get; init; } = [];
+
+    /// <summary>World names of the maps that were not loaded: <see cref="LeftOutMaps"/>, and the raid maps the game data does not have.</summary>
     public ImmutableArray<string> OtherMaps { get; init; } = [];
 }

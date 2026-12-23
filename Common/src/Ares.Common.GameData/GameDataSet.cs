@@ -40,6 +40,7 @@ public sealed class GameDataSet
         Experience = content.Experience;
         Skills = new CharacterSkillCatalog(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
+        LeftOutMaps = content.LeftOutMaps;
         OtherMaps = content.OtherMaps;
         RaidMaps = content.RaidMaps;
         _ = GameDataIndex.Unique(RaidMaps.Select(map => (map.World, map)), "raid map", StringComparer.Ordinal);
@@ -112,10 +113,13 @@ public sealed class GameDataSet
     public ImmutableArray<MapData> Maps { get; }
 
     /// <summary>
-    /// World names of the maps that were not loaded: those of the game data left out (<see cref="MapSelection"/>), and the
+    /// World names of the maps that were not loaded: those of the game data left out (<see cref="LeftOutMaps"/>), and the
     /// raid maps it does not have. A name in the content that no loaded map knows may belong to one of them.
     /// </summary>
     public ImmutableArray<string> OtherMaps { get; }
+
+    /// <summary>World names of the maps the game data has that were left out (<see cref="MapSelection"/>); nothing checked their files.</summary>
+    public ImmutableArray<string> LeftOutMaps { get; }
 
     /// <summary>The raid maps of the game data, loaded or not, in <see cref="GameNames.Maps.All"/> order.</summary>
     public ImmutableArray<RaidMap> RaidMaps { get; }

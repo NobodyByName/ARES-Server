@@ -101,7 +101,8 @@ malformed or changed after extraction, or a game name ARES needs (an item, a map
 Extract again after updating ARES too, with the ARES-GameDataExtract of the same version. Host passes the folder
 to every Raid it starts, and each Raid loads the global tables and its own map when it starts, so raids started after a
 new extraction use the new data. Players can choose every map in the game data, unless `raid-maps` in `ares-host.conf`
-lists fewer.
+lists fewer. Host loads only those: when it refuses to start because of one map's files (`maps/<map>/…`), list the other
+maps there to go on without it.
 
 **Servers without the game:** the server that runs Host and Raid does not need the game. Run
 ARES-GameDataExtract on any machine with the supported game build installed, copy the output folder to the

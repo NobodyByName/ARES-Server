@@ -17,8 +17,25 @@ internal static class GameDataReader
     /// <summary>Reads the tables.</summary>
     /// <param name="directory">The game data directory.</param>
     /// <param name="maps">The maps to read.</param>
-    /// <exception cref="GameDataException">A table is missing, changed since extraction, malformed, or a one-row table does not have one row.</exception>
-    public static GameDataContent Read(GameDataDirectory directory, MapSelection maps) => new()
+    /// <exception cref="GameDataException">
+    /// A table is missing, changed since extraction, malformed, or a one-row table does not have one row. The files of a map
+    /// left out are not looked at.
+    /// </exception>
+    public static GameDataContent Read(GameDataDirectory directory, MapSelection maps)
+    {
+        ImmutableArray<RaidMap> raidMaps = directory.ReadTable(GameTables.RaidMaps, s_json.RaidMap);
+        string[] extracted = [.. MapNames(directory.Manifest)];
+        string[] selected = [.. extracted.Where(name => maps.Includes(name, raidMaps.FirstOrDefault(map => map.World == name)?.Scenario))];
+        return Global(directory) with
+        {
+            RaidMaps = raidMaps,
+            Maps = [.. selected.Select(name => ReadMap(directory, name, maps.Navigation))],
+            LeftOutMaps = [.. extracted.Except(selected)],
+            OtherMaps = [.. extracted.Except(selected).Union(GameNames.Maps.All.Except(extracted))],
+        };
+    }
+
+    private static GameDataContent Global(GameDataDirectory directory) => new()
     {
         UsableItems = directory.ReadTable(GameTables.UsableItems, s_json.ItemDefinition),
         ItemValues = directory.ReadTable(GameTables.ItemValues, s_json.ItemValue),
@@ -68,12 +85,9 @@ internal static class GameDataReader
         Emotes = Single(directory, GameTables.Emotes, s_json.EmoteTable),
         Experience = Single(directory, GameTables.ExperienceAssets, s_json.ExperienceAssets),
         CharacterSkills = directory.ReadTable(GameTables.CharacterSkills, s_json.CharacterSkillDefinition),
-        RaidMaps = directory.ReadTable(GameTables.RaidMaps, s_json.RaidMap),
         DeathAnimations = directory.Contains(GameTables.DeathAnimations)
             ? Single(directory, GameTables.DeathAnimations, s_json.DeathAnimationTable)
             : DeathAnimationTable.Empty,
-        Maps = [.. MapNames(directory.Manifest).Where(maps.Includes).Select(name => ReadMap(directory, name, maps.Navigation))],
-        OtherMaps = [.. MapNames(directory.Manifest).Where(name => !maps.Includes(name)).Union(GameNames.Maps.All.Except(MapNames(directory.Manifest)))],
     };
 
     /// <summary>World names of the maps the manifest has a world table for, ordered by name (ordinal).</summary>
@@ -85,6 +99,7 @@ internal static class GameDataReader
 
     private static MapContent ReadMap(GameDataDirectory directory, string map, bool navigation)
     {
+        directory.RequireMapFiles(map);
         ImmutableArray<ArchetypeClass> ladderLogic = directory.ReadTable(MapTables.LadderLogic(map), s_json.ArchetypeClass);
         return new MapContent
         {

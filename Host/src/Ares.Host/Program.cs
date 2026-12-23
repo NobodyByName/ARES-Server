@@ -46,7 +46,7 @@ GameDataSet gameData;
 JsonObject gameDataLoaded;
 try
 {
-    gameData = GameDataStartup.Load(configuration.GameDataDirectory, MapSelection.WithoutNavigation, out gameDataLoaded);
+    gameData = GameDataStartup.Load(configuration.GameDataDirectory, MapSelection.Offered(configuration.Settings.RaidMaps), out gameDataLoaded);
 }
 catch (GameDataException error)
 {

@@ -8,11 +8,13 @@ namespace Ares.Common.GameData;
 
 /// <summary>
 /// An operator's game data directory, opened and checked: its manifest was written for this game build
-/// (<see cref="GameBuild.GameDataBuildId"/>) and lists only well-formed names of files that exist. Each file's SHA-256 is
-/// checked against the manifest when the file is read.
+/// (<see cref="GameBuild.GameDataBuildId"/>) and lists only well-formed names, and the files outside the maps' folders exist
+/// (those of a map: <see cref="RequireMapFiles"/>). Each file's SHA-256 is checked against the manifest when the file is read.
 /// </summary>
 public sealed class GameDataDirectory
 {
+    private const string MapsFolder = GameDataFiles.MapsDirectory + "/";
+
     private const string RerunHint = "Run ARES-GameDataExtract extract again to rewrite the game data.";
 
     private readonly Dictionary<string, GameDataFileEntry> _files;
@@ -34,7 +36,7 @@ public sealed class GameDataDirectory
     /// <param name="directory">The configured game data directory.</param>
     /// <exception cref="GameDataException">
     /// The directory or its manifest is missing, the manifest is malformed or for another game build, or it lists a
-    /// file that does not exist.
+    /// file outside the maps' folders that does not exist.
     /// </exception>
     public static GameDataDirectory Open(string directory)
     {
@@ -53,12 +55,22 @@ public sealed class GameDataDirectory
         }
 
         CheckEntries(manifestPath, manifest);
-        if (manifest.Files.Select(file => PathOf(fullPath, file.Name)).FirstOrDefault(path => !File.Exists(path)) is { } missing)
-        {
-            throw new GameDataException($"Game data file {missing} is listed in {manifestPath} but missing. {RerunHint}");
-        }
+        GameDataDirectory opened = new(fullPath, manifest);
+        opened.RequireFiles(name => !name.StartsWith(MapsFolder, StringComparison.Ordinal));
+        return opened;
+    }
 
-        return new GameDataDirectory(fullPath, manifest);
+    /// <summary>Checks that the listed files of a map exist. A server doesn't need those of the maps it leaves out.</summary>
+    /// <param name="map">The map's world name.</param>
+    /// <exception cref="GameDataException">One is missing.</exception>
+    public void RequireMapFiles(string map) => RequireFiles(name => name.StartsWith($"{MapsFolder}{map}/", StringComparison.Ordinal));
+
+    private void RequireFiles(Func<string, bool> required)
+    {
+        if (Manifest.Files.Where(file => required(file.Name)).Select(file => PathOf(file.Name)).FirstOrDefault(path => !File.Exists(path)) is { } missing)
+        {
+            throw new GameDataException($"Game data file {missing} is listed in {PathOf(GameDataFiles.ManifestFileName)} but missing. {RerunHint}");
+        }
     }
 
     /// <summary>Whether the manifest lists a file of this name.</summary>

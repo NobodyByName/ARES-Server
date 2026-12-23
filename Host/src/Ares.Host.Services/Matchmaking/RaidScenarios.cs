@@ -46,13 +46,14 @@ public sealed class RaidScenarios
         ArgumentNullException.ThrowIfNull(gameData);
         ArgumentNullException.ThrowIfNull(offered);
         RaidScenario[] all = [.. gameData.RaidMaps.Select(map => gameData.FindMap(map.World) is { } data ? Regular(map, data) : null).OfType<RaidScenario>()];
-        if (offered.FirstOrDefault(name => !all.Any(scenario => IsNamed(scenario, name))) is { } unknown)
+        if (offered.FirstOrDefault(name => !all.Any(scenario => IsNamed(scenario, name))) is not { } unknown)
         {
-            throw new CommandLineException(
-                $"--raid-maps: the game data has no raid map {unknown}; it has {string.Join(", ", all.Select(scenario => scenario.Name))}");
+            return new RaidScenarios([.. all.Where(scenario => offered.Count == 0 || offered.Any(name => IsNamed(scenario, name)))]);
         }
 
-        return new RaidScenarios([.. all.Where(scenario => offered.Count == 0 || offered.Any(name => IsNamed(scenario, name)))]);
+        IEnumerable<string> known = gameData.RaidMaps.Where(map => gameData.FindMap(map.World) is not null || gameData.LeftOutMaps.Contains(map.World))
+            .Select(map => map.Scenario);
+        throw new CommandLineException($"--raid-maps: the game data has no raid map {unknown}; it has {string.Join(", ", known)}");
     }
 
     /// <summary>A scenario by its name.</summary>
