@@ -137,10 +137,11 @@ internal static class GameDataReader
             SplinePaths = directory.ReadTable(MapTables.SplinePaths(map), s_json.SplinePathPlacement),
             PlayableAreas = directory.ReadTable(MapTables.PlayableAreas(map), s_json.PlayableAreaPlacement),
 
-            // Under a condition with a cold, a map without its boxes would freeze everyone indoors as well.
+            // On a map without its boxes, the cold, the wind and the lightning of a condition would reach everyone indoors as well.
             IndoorVolumes = directory.Contains(MapTables.IndoorVolumes(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.IndoorVolumes(map), s_json.IndoorVolumePlacement)
                 : [],
+            StormPoints = directory.Contains(MapTables.StormPoints(map)) ? directory.ReadTable(MapTables.StormPoints(map), s_json.StormPoint) : [],
             DistantLandings = directory.Contains(MapTables.DistantLandings(map))
                 ? directory.ReadTable(MapTables.DistantLandings(map), s_json.DistantLandingsPlacement)
                 : [],

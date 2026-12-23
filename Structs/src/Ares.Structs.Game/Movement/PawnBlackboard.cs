@@ -153,10 +153,22 @@ public static class PawnBlackboard
     /// <summary>How much snow is on the character, from 0 to 1.</summary>
     public const int ActionSnowField = 14;
 
+    /// <summary>How strong the wind blows on the character, from 0 to <see cref="ActionWindIntensityRange"/> (1 by default).</summary>
+    public const int ActionWindIntensityField = 16;
+
+    /// <summary>Upper end of the range of <see cref="ActionWindIntensityField"/>.</summary>
+    public const double ActionWindIntensityRange = 2;
+
+    /// <summary>The map condition that moves the character (<c>EMapConditionPendulumType</c>).</summary>
+    public const int ActionMapConditionField = 42;
+
+    /// <summary>Map condition (<see cref="ActionMapConditionField"/>) of a wind storm: the client lets its wind push the character.</summary>
+    public const ulong WindStormMapCondition = 1;
+
     /// <summary>Packed flags of the action state (the persistent action layer's bools).</summary>
     public const int ActionFlagsField = 25;
 
-    /// <summary>Action flag (<see cref="ActionFlagsField"/>) <c>bIsIndoor</c>: the character is indoors, sheltered from a round's cold.</summary>
+    /// <summary>Action flag (<see cref="ActionFlagsField"/>) <c>bIsIndoor</c>: the character is indoors, sheltered from a round's cold and wind.</summary>
     public const ulong IndoorsActionFlag = 1UL << 2;
 
     /// <summary>

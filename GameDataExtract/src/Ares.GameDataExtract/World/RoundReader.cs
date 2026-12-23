@@ -1,6 +1,8 @@
 using System.Globalization;
+using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 
@@ -80,7 +82,8 @@ internal static class RoundReader
             excluded.Length == 0 ? null : excluded,
             actors.Length == 0 ? null : [.. actors.Select(actor => actor.Actor)],
             components.Length == 0 ? null : [.. components.Select(component => sources.ClassPath(asset.Package, component))],
-            Cold(sources, asset, [.. actors.Where(actor => actor.Actor.ScriptClass == ColdExposureMembers.ActorClass).Select(actor => actor.Class)]));
+            Cold(sources, Defaults(sources, asset, actors, ColdExposureMembers.ActorClass)),
+            Wind(sources, Defaults(sources, asset, actors, WindExposureMembers.ActorClass)));
     }
 
     // The Blueprint class of an actor the round adds to the raid.
@@ -90,16 +93,56 @@ internal static class RoundReader
         return (blueprint, new RoundActor(blueprint.Path, sources.ScriptClassOf(blueprint.Package, blueprint.Export.Super, blueprint.Path).Path));
     }
 
-    // The settings of the actor that brings the cold, null without one.
-    private static ColdExposure? Cold(MapRuleSources sources, ExportRef asset, ExportRef[] cold)
+    // The class default of the actor of a round that derives from a script class, null without one.
+    private static ExportRef? Defaults(MapRuleSources sources, ExportRef asset, (ExportRef Class, RoundActor Actor)[] actors, string scriptClass)
     {
-        if (cold.Length == 0)
+        ExportRef[] found = [.. actors.Where(actor => actor.Actor.ScriptClass == scriptClass).Select(actor => actor.Class)];
+        return found.Length switch
+        {
+            0 => null,
+            1 => sources.Export(found[0].Package.Name, $".Default__{found[0].Export.Name}"),
+            _ => throw new InvalidDataException($"{asset.Path}: more than one actor of {scriptClass}"),
+        };
+    }
+
+    // The wind of the actor that brings a storm, null without one.
+    private static WindExposure? Wind(MapRuleSources sources, ExportRef? storm)
+    {
+        if (storm is not { } actor)
         {
             return null;
         }
 
-        ExportRef blueprint = cold.Length == 1 ? cold[0] : throw new InvalidDataException($"{asset.Path}: more than one actor brings the cold");
-        ExportRef settings = sources.Asset(sources.Export(blueprint.Package.Name, $".Default__{blueprint.Export.Name}"), ColdExposureMembers.Config);
+        ExportRef curve = sources.Asset(actor, WindExposureMembers.Intensity);
+        IReadOnlyList<FloatCurveKey> intensity = CurveKeyReader.ReadUnweighted(curve.Package, curve.Export);
+        PropertyBag bag = sources.Members(actor, WindExposureMembers.DrainsShields, WindExposureMembers.ShieldDrainPeriod, WindExposureMembers.ShieldDrainMagnitude,
+            WindExposureMembers.IntensitySpeed, WindExposureMembers.IntensityOffset);
+        (double speed, double offset) = (bag.Get(WindExposureMembers.IntensitySpeed, 1.0), bag.Get(WindExposureMembers.IntensityOffset, 0.0));
+        if ((speed, offset) != (1.0, 0.0))
+        {
+            throw new InvalidDataException($"{actor.Path}: the wind's intensity runs {speed} times as fast and {offset} s ahead; the raid only knows it as it is");
+        }
+
+        WindExposure defaults = new(intensity);
+        double period = bag.Get(WindExposureMembers.ShieldDrainPeriod, defaults.ShieldDrainSeconds);
+        return defaults.Length > 0 && period > 0
+            ? defaults with
+            {
+                ShieldDrain = bag.Get(WindExposureMembers.DrainsShields, true) ? bag.Get(WindExposureMembers.ShieldDrainMagnitude, defaults.ShieldDrain) : 0,
+                ShieldDrainSeconds = period,
+            }
+            : throw new InvalidDataException($"{actor.Path}: the wind's intensity lasts {defaults.Length} s and its shield drain comes every {period} s");
+    }
+
+    // The settings of the actor that brings the cold, null without one.
+    private static ColdExposure? Cold(MapRuleSources sources, ExportRef? cold)
+    {
+        if (cold is not { } actor)
+        {
+            return null;
+        }
+
+        ExportRef settings = sources.Asset(actor, ColdExposureMembers.Config);
         PropertyBag bag = sources.Members(settings, ColdExposureMembers.Settings);
         ColdExposure defaults = new();
         return new ColdExposure(

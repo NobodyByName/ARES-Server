@@ -45,6 +45,13 @@ public static partial class MapTables
     public static string IndoorVolumes(string mapName) => GameDataFiles.MapFile(mapName, "indoor-volumes.json");
 
     /// <summary>
+    /// The places of the map a lightning storm stands over in rounds that have lightning (<see cref="StormPoint"/>), ordered
+    /// by level and actor name (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string StormPoints(string mapName) => GameDataFiles.MapFile(mapName, "storm-points.json");
+
+    /// <summary>
     /// The distant ARC activity actors the map's persistent level and cells place (<see cref="DistantLandingsPlacement"/>),
     /// ordered by cell and actor name (ordinal).
     /// </summary>

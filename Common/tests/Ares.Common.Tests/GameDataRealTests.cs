@@ -5,6 +5,8 @@ using Ares.Common.Testing;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
@@ -275,6 +277,11 @@ public sealed class GameDataRealTests
         Assert.Equal(new ColdExposure(180, 8, 60, 8, 0.5, 60, 0.3), Data.MapConditions["Blizzard"].Cold);
         Assert.Equal(2, Data.MapConditions.Values.Count(condition => condition.Cold is not null));
 
+        // Hurricane's wind comes and goes over a quarter of an hour and wears shields down. How Snowblind's pushes is not read.
+        WindExposure wind = Data.MapConditions["WindStorm"].Wind!;
+        Assert.Equal((14, 900, 0.1, 1), (wind.Intensity.Count, wind.Length, wind.ShieldDrain, wind.ShieldDrainSeconds));
+        Assert.Single(Data.MapConditions.Values, condition => condition.Wind is not null);
+
         // Every map has indoor boxes; the maps the cold comes to say where it reaches indoors.
         Assert.All(Data.Maps, map => Assert.Contains(map.IndoorVolumes, volume => volume.Kind == IndoorVolumeKind.Indoor));
         Assert.All(Data.Maps.SelectMany(map => map.IndoorVolumes), volume => Assert.True(volume.HalfExtent is { X: > 0, Y: > 0, Z: > 0 }, volume.Actor));
@@ -285,6 +292,23 @@ public sealed class GameDataRealTests
             map.IndoorVolumes.Count(volume => volume.Kind == IndoorVolumeKind.Indoor),
             map.IndoorVolumes.Count(volume => volume.Kind == IndoorVolumeKind.ColdOverride),
             map.IndoorVolumes.Count(volume => volume.Kind == IndoorVolumeKind.WarmOverride));
+    }
+
+    [RealDataFact]
+    public void The_electromagnetic_storm_has_its_lightning_and_its_storm_points()
+    {
+        LightningStorm storm = Data.MapConditions["ElectromagneticStorm"].Lightning!;
+        Assert.Single(Data.MapConditions.Values, condition => condition.Lightning is not null);
+        Assert.Equal((2.1, 80, 30, 6, 8, 45, 45), (storm.WarningSeconds, storm.PlayerChance, storm.ArcChance, storm.MostStorms, storm.MostStrikes, storm.ArcCooldownSeconds,
+            storm.FossilEverySeconds));
+        Assert.Equal((new NumberRange(15, 30), new NumberRange(40, 80), new NumberRange(5, 30)), (storm.BoltEverySeconds, storm.StormSeconds, storm.LeadDegrees));
+        Assert.Equal((new ArcAttackDamage(ArcDamageType.Shock, 60), 500), (Assert.Single(storm.Impact.Damage), storm.Impact.Area.Radius));
+        Assert.Equal((LightningEffect.Definition.EffectClass, 400), (storm.ShockEffect, storm.ShockRadius));
+        Assert.Contains(Data.Items.All, item => item.DataAsset == storm.Fossil);
+
+        // Three maps have places a storm stands over for the whole raid, which only come with the condition.
+        Assert.Equal([2, 3, 4], Data.Maps.Select(map => map.StormPoints.Length).Where(count => count > 0).Order());
+        Assert.All(Data.Maps.SelectMany(map => map.StormPoints), point => Assert.True(point is { Radius: > 0, DataLayer: not null }, point.Actor));
     }
 
     [RealDataFact]

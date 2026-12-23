@@ -150,6 +150,7 @@ internal sealed record GlobalExtraction
     {
         ItemSources sources = new(packages, registry, layouts);
         MapRuleSources rules = new(packages, layouts);
+        LightningStormReader conditions = new(rules, sources);
         ItemTables items = ItemExtractor.Extract(packages, registry, layouts);
         ArchetypeClass[] arcs = [.. Arcs.All.Select(arc => arc.Class)];
         ImmutableArray<ArcDamageModel> arcDamage = new ArcDamageModelReader(sources).Read(arcs);
@@ -171,7 +172,7 @@ internal sealed record GlobalExtraction
             ExperienceReader.Read(registry),
             new CharacterSkillReader(sources).Read(),
             RaidMapReader.Read(sources, [.. maps.Select(map => map.World)], scenarios),
-            [.. RoundConfigurationAssets.MapConditions.Select(condition => RoundReader.Read(rules, condition))],
+            [.. RoundConfigurationAssets.MapConditions.Select(conditions.Read)],
             ZiplineDefaultsReader.Read(rules),
             InteractionAnimationReader.Read(packages, layouts, loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(),
                 maps.SelectMany(map => map.ExtractionAnimations)),

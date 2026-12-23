@@ -38,6 +38,7 @@ public static class ClassPaths
     public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
     public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
+    public const string ElectromagneticLightningStorm = "/Script/Angelscript.ElectromagneticLightningStorm";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";
     public const string EmbarkHud = "/Script/Angelscript.EmbarkHUD";
@@ -260,6 +261,7 @@ public static class StructPaths
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
     public const string MasteryObjectiveAnnouncementInfoData = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData";
     public const string MultiProbeContainerStateData = "/Script/Angelscript.MultiProbeContainerStateData";
+    public const string NetLightningRequest = "/Script/Angelscript.NetLightningRequest";
     public const string PingBackupPositionUpdate = "/Script/Angelscript.PingBackupPositionUpdate";
     public const string PingBackupPositionUpdates = "/Script/Angelscript.PingBackupPositionUpdates";
     public const string PingInformation = "/Script/Angelscript.PingInformation";

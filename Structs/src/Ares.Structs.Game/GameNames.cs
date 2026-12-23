@@ -185,6 +185,9 @@ public static partial class GameNames
         /// <summary>The damage cue of a blow that is no bullet, such as an ARC running into someone.</summary>
         public const string GameplayCueDamageBlunt = "GameplayCue.Damage.Blunt";
 
+        /// <summary>Damage cue of an electric shock, such as a lightning strike.</summary>
+        public const string GameplayCueDamageElectric = "GameplayCue.Damage.Electric";
+
         /// <summary>Damage cue of an explosion.</summary>
         public const string GameplayCueDamageExplosive = "GameplayCue.Damage.Explosive";
 

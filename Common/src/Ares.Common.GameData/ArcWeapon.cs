@@ -78,11 +78,6 @@ public sealed record ArcRangeMode(double Within, double WindUpSeconds, double Wi
 /// <param name="Area">Where its explosion reaches, and how the weapon's damage weakens there.</param>
 public sealed record ArcMissile(BlastArea Area);
 
-/// <summary>The damage of an ARC part's attack (<c>FDamageTypeAndValue</c>).</summary>
-/// <param name="Type">The damage type.</param>
-/// <param name="Amount">The damage.</param>
-public sealed record ArcAttackDamage(ArcDamageType Type, double Amount);
-
 /// <summary>
 /// How a capability's state machine spaces the activations of one firing (<c>FCapabilityActivationPatternData</c>). Times
 /// are in seconds.

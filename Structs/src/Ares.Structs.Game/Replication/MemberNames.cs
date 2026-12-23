@@ -512,6 +512,9 @@ public static class PropertyNames
     public const string LevelTransform = "LevelTransform";
     public const string LevelVisibilities = "LevelVisibilities";
     public const string LevelVisibility = "LevelVisibility";
+    public const string LightningCenter = "LightningCenter";
+    public const string LightningRequestsReplicated = "LightningRequestsReplicated";
+    public const string LightningRequestsReplicatedInner = "LightningRequestsReplicated_Inner";
     public const string LinearVelocity = "LinearVelocity";
     public const string LinkId = "LinkID";
     public const string Loadout = "Loadout";
@@ -782,6 +785,8 @@ public static class PropertyNames
     public const string RelatedPlayerState1 = "RelatedPlayerState_1";
     public const string RelatedPlayerState2 = "RelatedPlayerState_2";
     public const string Relation = "Relation";
+    public const string RelativeHitLocations = "RelativeHitLocations";
+    public const string RelativeHitLocationsInner = "RelativeHitLocations_Inner";
     public const string RelativeLocation = "RelativeLocation";
     public const string RelativeRotation = "RelativeRotation";
     public const string RelativeScale3D = "RelativeScale3D";
@@ -863,6 +868,8 @@ public static class PropertyNames
     public const string ServerBoneName = "ServerBoneName";
     public const string ServerDebugStrings = "ServerDebugStrings";
     public const string ServerFrame = "ServerFrame";
+    public const string ServerLightingStrikeTimestampsOffsetsInFrames = "ServerLightingStrikeTimestampsOffsetsInFrames";
+    public const string ServerLightingStrikeTimestampsOffsetsInFramesInner = "ServerLightingStrikeTimestampsOffsetsInFrames_Inner";
     public const string ServerLoc = "ServerLoc";
     public const string ServerMontageTrackPosition = "ServerMontageTrackPosition";
     public const string ServerMovementMode = "ServerMovementMode";
@@ -986,6 +993,7 @@ public static class PropertyNames
     public const string TimeLeftAfterShutdown = "TimeLeftAfterShutdown";
     public const string TimeLeftAfterStartup = "TimeLeftAfterStartup";
     public const string TimeStamp0 = "TimeStamp0";
+    public const string TimeStampServer = "TimeStampServer";
     public const string TimeToLive = "TimeToLive";
     public const string Timeout = "Timeout";
     public const string Timestamp = "Timestamp";

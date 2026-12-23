@@ -61,6 +61,7 @@ public sealed class MapData
         SplinePaths = content.SplinePaths;
         PlayableAreas = content.PlayableAreas;
         IndoorVolumes = content.IndoorVolumes;
+        StormPoints = content.StormPoints;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -189,6 +190,9 @@ public sealed class MapData
 
     /// <summary>The boxes that tell indoors from outdoors, which the cold of a map condition goes by; empty in game data older than them.</summary>
     public ImmutableArray<IndoorVolumePlacement> IndoorVolumes { get; }
+
+    /// <summary>The places a lightning storm stands over in rounds that have lightning; empty on most maps.</summary>
+    public ImmutableArray<StormPoint> StormPoints { get; }
 
     /// <summary>The distant ARC activity actors: the raid's big landings, sky lights and smoke column.</summary>
     public ImmutableArray<DistantLandingsPlacement> DistantLandings { get; }

@@ -66,6 +66,11 @@ public enum ArcDamageType : byte
     ArmorOnly = 6,
 }
 
+/// <summary>The damage of an attack, such as an ARC part's or a lightning strike's (<c>FDamageTypeAndValue</c>).</summary>
+/// <param name="Type">The damage type.</param>
+/// <param name="Amount">The damage.</param>
+public sealed record ArcAttackDamage(ArcDamageType Type, double Amount);
+
 /// <summary>
 /// One part's latest health change in an ARC's damage table (<see cref="ArcDamageTable"/>): the client turns a new
 /// entry into the shooter's hit feedback when <see cref="Instigator"/> is its own pawn, and breaks the part off when its

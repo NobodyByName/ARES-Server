@@ -45,6 +45,9 @@ public sealed partial class ValueCodec
     /// <summary>Compact player profile struct path.</summary>
     public const string CompactPlayerProfileStruct = "/Script/EmbarkGameplay.CompactPlayerProfile";
 
+    /// <summary>Vector quantized to whole units.</summary>
+    public const string QuantizedVectorStruct = "/Script/Engine.Vector_NetQuantize";
+
     /// <summary>Vector quantized to hundredths.</summary>
     public const string QuantizedVector100Struct = "/Script/Engine.Vector_NetQuantize100";
 
@@ -298,6 +301,9 @@ public sealed partial class ValueCodec
 
                 WriteDoubles(writer, turn.W < 0 ? new Vector3D(-turn.X, -turn.Y, -turn.Z) : new Vector3D(turn.X, turn.Y, turn.Z));
                 return;
+            case QuantizedVectorStruct:
+                QuantizedVector.Write(writer, value as Vector3D? ?? throw Invalid(), QuantizedVector.Whole);
+                return;
             case QuantizedVector100Struct:
                 QuantizedVector.Write(writer, value as Vector3D? ?? throw Invalid(), QuantizedVector.Hundredths);
                 return;
@@ -349,6 +355,8 @@ public sealed partial class ValueCodec
                 (double x, double y, double z) = (ReadDouble(reader), ReadDouble(reader), ReadDouble(reader));
                 double rest = 1 - ((x * x) + (y * y) + (z * z));
                 return rest >= -UnitTolerance ? new Quaternion(x, y, z, Math.Sqrt(Math.Max(rest, 0))) : throw new InvalidPacketException("Quaternion is not a rotation");
+            case QuantizedVectorStruct:
+                return QuantizedVector.Read(reader, QuantizedVector.Whole);
             case QuantizedVector100Struct:
                 return QuantizedVector.Read(reader, QuantizedVector.Hundredths);
             case GameplayTagStruct:

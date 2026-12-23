@@ -54,6 +54,7 @@ public sealed class ResolvedGameNames
         CompanionCosmetics = resolver.One("cosmetic archetype", GameNames.CosmeticRoots.Companion, Archetype(data.Cosmetics, GameNames.CosmeticRoots.Companion));
         AbilityEmoteTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.AbilityEmote);
         BulletDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBullet);
+        ElectricDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageElectric);
         ExplosiveDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageExplosive);
         BluntDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageBlunt);
         FallDamageTag = resolver.Tag(data.GameplayTags, GameNames.NetworkTags.GameplayCueDamageFall);
@@ -159,6 +160,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The damage cue of a bullet hit (<see cref="GameNames.NetworkTags.GameplayCueDamageBullet"/>).</summary>
     public NetGameplayTag BulletDamageTag { get; }
+
+    /// <summary>The damage cue of an electric shock (<see cref="GameNames.NetworkTags.GameplayCueDamageElectric"/>).</summary>
+    public NetGameplayTag ElectricDamageTag { get; }
 
     /// <summary>The damage cue of an explosion (<see cref="GameNames.NetworkTags.GameplayCueDamageExplosive"/>).</summary>
     public NetGameplayTag ExplosiveDamageTag { get; }

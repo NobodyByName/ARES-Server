@@ -27,6 +27,8 @@ namespace Ares.Structs.Game.World;
 /// <param name="Actors">The actors the round adds to the raid, which bring its own events; null for none.</param>
 /// <param name="PlayerComponents">Class paths of the components the round adds to every player's character; null for none.</param>
 /// <param name="Cold">How the cold works on the players; null for a round without it.</param>
+/// <param name="Wind">The wind storm that pushes the players; null for a round without one.</param>
+/// <param name="Lightning">The lightning storms that strike the players and ARCs; null for a round without them.</param>
 public sealed record RoundConfiguration(
     string Name,
     string Package,
@@ -48,7 +50,9 @@ public sealed record RoundConfiguration(
     IReadOnlyList<RoundDataLayer>? ExcludedDataLayers = null,
     IReadOnlyList<RoundActor>? Actors = null,
     IReadOnlyList<string>? PlayerComponents = null,
-    ColdExposure? Cold = null)
+    ColdExposure? Cold = null,
+    WindExposure? Wind = null,
+    LightningStorm? Lightning = null)
 {
     private const string IdentifierPrefix = "Online.RoundConfiguration.";
 

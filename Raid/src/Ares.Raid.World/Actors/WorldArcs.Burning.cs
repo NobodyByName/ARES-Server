@@ -1,6 +1,5 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
-using Ares.Common.GameData;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 

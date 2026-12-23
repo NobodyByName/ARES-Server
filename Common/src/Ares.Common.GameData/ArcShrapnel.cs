@@ -1,3 +1,4 @@
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;

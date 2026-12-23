@@ -176,6 +176,11 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.SplinePaths(Name), rules.SplinePaths, json.SplinePathPlacement);
         writer.WriteTable(MapTables.PlayableAreas(Name), rules.PlayableAreas, json.PlayableAreaPlacement);
         writer.WriteTable(MapTables.IndoorVolumes(Name), rules.IndoorVolumes, json.IndoorVolumePlacement);
+        if (!rules.StormPoints.IsEmpty)
+        {
+            writer.WriteTable(MapTables.StormPoints(Name), rules.StormPoints, json.StormPoint);
+        }
+
         writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);

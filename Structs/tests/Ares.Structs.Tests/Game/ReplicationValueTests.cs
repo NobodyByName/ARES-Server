@@ -132,6 +132,40 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void An_array_in_an_array_element_is_sent_whole_under_the_number_of_its_member()
+    {
+        PropertyCodec codec = new(Values());
+        PropertyLayout layout = new(Catalog, ClassPaths.ElectromagneticLightningStorm);
+        Dictionary<string, object?>[] bolts = [Bolt(1, new Vector3D(-250, 40, 0), new Vector3D(250, -40, 7)), Bolt(2, new Vector3D(0, 0, 0))];
+        ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?>
+        {
+            [PropertyNames.LightningRequestsReplicated] = bolts.Select(object? (bolt) => new SparseElement(bolt)).ToArray(),
+        });
+
+        object?[] decoded = Assert.IsType<object?[]>(codec.Decode(layout, block, swapActorRoles: false)[PropertyNames.LightningRequestsReplicated], exactMatch: false);
+        Assert.Equal(2, decoded.Length);
+        foreach ((object? element, Dictionary<string, object?> bolt) in decoded.Zip(bolts))
+        {
+            IReadOnlyDictionary<string, object?> members = element as IReadOnlyDictionary<string, object?> ?? Assert.IsType<SparseElement>(element).Members;
+            Assert.Equal(bolt.Keys.Order(), members.Keys.Order());
+            Assert.All(bolt, member => Assert.Equal(member.Value, members[member.Key]));
+        }
+
+        ActorContentBlock none = codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.LightningRequestsReplicated] = Array.Empty<object?>() });
+        Assert.Empty(Assert.IsType<IEnumerable<object?>>(codec.Decode(layout, none, swapActorRoles: false)[PropertyNames.LightningRequestsReplicated], exactMatch: false));
+        return;
+
+        static Dictionary<string, object?> Bolt(ushort id, params object?[] places) => new()
+        {
+            [PropertyNames.RelativeHitLocations] = places,
+            [PropertyNames.LightningCenter] = new Vector3D(100, 200, 300),
+            [PropertyNames.ServerLightingStrikeTimestampsOffsetsInFrames] = places.Select(object? (_, index) => (ulong)(index * 6)).ToArray(),
+            [PropertyNames.TimeStampServer] = 61.5,
+            [PropertyNames.UniqueId] = id,
+        };
+    }
+
+    [Fact]
     public void Sparse_struct_elements_skip_the_numbers_of_the_members_they_leave_out()
     {
         // The struct has eight members: the location is its first, the rotation and the place it spawns at its last two.

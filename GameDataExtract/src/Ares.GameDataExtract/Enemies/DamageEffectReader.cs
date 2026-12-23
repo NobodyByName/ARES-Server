@@ -1,4 +1,3 @@
-using Ares.Common.GameData;
 using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;

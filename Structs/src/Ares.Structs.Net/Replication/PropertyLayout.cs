@@ -129,9 +129,9 @@ public sealed record SparseElement(IReadOnlyDictionary<string, object?> Members)
 
 /// <summary>
 /// Property deltas: changed layout members by handle, terminated by handle 0. Dynamic arrays are sent
-/// whole (up to 128 elements of names, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs or
-/// objects, or of plain structs of those, each given as its values by member name, or as a <see cref="SparseElement"/> when
-/// it leaves members out).
+/// whole (up to 128 elements of names, bytes, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs or
+/// objects, or of plain structs of those and of arrays of them, each given as its values by member name, or as a
+/// <see cref="SparseElement"/> when it leaves members out).
 /// </summary>
 /// <param name="values">Value codec.</param>
 public sealed class PropertyCodec(ValueCodec values)
@@ -292,7 +292,7 @@ public sealed class PropertyCodec(ValueCodec values)
             }
 
             writer.WritePacked((uint)((index * members.Count) + member + 1));
-            _values.Write(writer, members[member].Property, values is null ? item : values[members[member].Name!]);
+            WriteMember(writer, members[member].Command, values is null ? item : values[members[member].Name!]);
         }
     }
 
@@ -313,7 +313,7 @@ public sealed class PropertyCodec(ValueCodec values)
                 throw new InvalidPacketException("Sparse array updates need the previous array state");
             }
 
-            object value = _values.Read(reader, members[member].Property);
+            object value = ReadMember(reader, members[member].Command);
             handle = reader.ReadPacked();
             if (members[member].Name is not { } name)
             {
@@ -336,14 +336,15 @@ public sealed class PropertyCodec(ValueCodec values)
     {
         string element = command.Path + "[]";
         ElementMember[] members = [.. command.Children.Select(child =>
-            new ElementMember(child.Path == element ? null : child.Path[(element.Length + 1)..], _values.Catalog.Property(child.Property)))];
+            new ElementMember(child.Path == element ? null : child.Path[(element.Length + 1)..], child))];
         bool supported = members.Length != 0 && command.Children.All(child => !child.CustomDelta)
-            && members.All(member => member.Property.Kind is PropertyKind.NameProperty or PropertyKind.UInt16Property or PropertyKind.UInt64Property
-                or PropertyKind.DoubleProperty or PropertyKind.ObjectProperty or PropertyKind.WeakObjectProperty or PropertyKind.BoolProperty
-                or PropertyKind.ClassProperty or PropertyKind.StructProperty);
-        return supported ? members : throw new InvalidPacketException("Only arrays of names, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs, objects or structs of those are supported");
+            && members.All(member => _values.Catalog.Property(member.Command.Property).Kind is PropertyKind.NameProperty or PropertyKind.ByteProperty
+                or PropertyKind.UInt16Property or PropertyKind.UInt64Property or PropertyKind.DoubleProperty or PropertyKind.ObjectProperty
+                or PropertyKind.WeakObjectProperty or PropertyKind.BoolProperty or PropertyKind.ClassProperty or PropertyKind.StructProperty
+                or PropertyKind.ArrayProperty);
+        return supported ? members : throw new InvalidPacketException("Only arrays of names, bytes, 16- or 64-bit integers, doubles, bools, classes, natively serialized structs, objects, structs of those or arrays in them are supported");
     }
 
     // A value each element of an array sends, and its name in the element's struct; no name when the element is the value itself.
-    private readonly record struct ElementMember(string? Name, PropertyDefinition Property);
+    private readonly record struct ElementMember(string? Name, PropertyCommand Command);
 }
