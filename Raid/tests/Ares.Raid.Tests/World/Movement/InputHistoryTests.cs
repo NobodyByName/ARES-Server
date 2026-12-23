@@ -1,6 +1,8 @@
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
@@ -119,20 +121,44 @@ public sealed class InputHistoryTests
         Assert.Null(history.ActionRotation(2));
     }
 
-    // The history of a client whose frames 1 and 2 carry a slot with the given values, the second coded against the first.
-    private static InputHistory ReadTwoFrames(int slot, byte[] first, byte[] second)
+    [Fact]
+    public void An_aim_a_delta_leads_past_its_fields_stays_at_their_ends()
     {
-        int descriptor = PendulumInput.SlotDescriptors[slot];
+        byte[] facing = PendulumCodec.Default.DefaultValue(PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]);
+        InputHistory history = ReadTwoFrames((PendulumInput.PositionSlot, Aim(0), Aim(5)), (PendulumInput.ControlRotationSlot, facing, facing));
+
+        Assert.Equal(new Vector3D(PendulumInput.CameraPositionRange, PendulumInput.CameraPositionRange, PendulumInput.CameraPositionRange), history.CameraOffset(2));
+        Assert.Equal(Assert.IsType<WeaponAim>(history.Aim(1)), history.Aim(2));
+        return;
+
+        // The barrel, the camera and the distance to the target, so many steps past the last value of each field.
+        static byte[] Aim(uint past)
+        {
+            int descriptor = PendulumInput.SlotDescriptors[PendulumInput.PositionSlot];
+            int[] fields = [.. Enumerable.Range(AimProtocol.BarrelXField, 3), .. Enumerable.Range(PendulumInput.CameraPositionXField, 3), AimProtocol.TargetDistanceField];
+            return PendulumCodec.Default.Value(descriptor,
+            [
+                new PendulumIntegerValue(PendulumInput.PositionXField, 1739939),
+                .. fields.Select(field => new PendulumIntegerValue(field, ((PendulumScalarField)PendulumRegistry.Descriptors[descriptor].Fields[field]).Maximum - 1 + past)),
+            ]);
+        }
+    }
+
+    private static InputHistory ReadTwoFrames(int slot, byte[] first, byte[] second) => ReadTwoFrames((slot, first, second));
+
+    // The history of a client whose frames 1 and 2 carry slots with the given values, the second coded against the first.
+    private static InputHistory ReadTwoFrames(params (int Slot, byte[] First, byte[] Second)[] slots)
+    {
         BitWriter writer = new();
         writer.WriteBit(true);
         writer.WriteBounded(0, PendulumFrames.BaselineRange);
         PendulumFrames.WriteRelative(writer, 2, 0);
         Dictionary<int, PendulumSlot> previous = [];
-        foreach (byte[] value in (byte[][])[first, second])
+        foreach (bool later in (bool[])[false, true])
         {
-            PendulumSlot sent = new(slot, 0, 1, descriptor, value);
-            PendulumCodec.Input.WriteFrame(writer, [sent], previous);
-            previous = new Dictionary<int, PendulumSlot> { [slot] = sent };
+            PendulumSlot[] sent = [.. slots.Select((entry, index) => new PendulumSlot(entry.Slot, index, 1, PendulumInput.SlotDescriptors[entry.Slot], later ? entry.Second : entry.First))];
+            PendulumCodec.Input.WriteFrame(writer, sent, previous);
+            previous = sent.ToDictionary(slot => slot.Slot);
         }
 
         InputHistory history = new();

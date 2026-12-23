@@ -108,12 +108,13 @@ public sealed record PelletHits(double Spread, IReadOnlyList<PelletTarget> Targe
             new PendulumArrayValue(NodeTargetsField, [.. targets.Select((target, index) => new PendulumArrayElement(index,
                 [new PendulumIntegerValue(0, PendulumCodec.Integer(targetArray.ElementFields[0], target))]))]),
             new PendulumArrayValue(NodeHitsField, [.. hits.Select((hit, index) => new PendulumArrayElement(index,
-                [.. hitArray.ElementFields.Select((field, member) => new PendulumIntegerValue(member, PendulumCodec.Integer(field, hit)))]))]),
+                [.. hitArray.ElementFields.Select((field, member) => new PendulumIntegerValue(member, PendulumCodec.Kept(field, hit)))]))]),
         ]);
 
-        ulong Value(int field) => PendulumCodec.Integer(fields[field], slot.Value);
+        // The node takes the values over, so they must be ones it can hold.
+        ulong Value(int field) => PendulumCodec.Kept(fields[field], slot.Value);
     }
 
     // A value from 0 to 1, over the steps of its field.
-    private static double Share(PendulumField field, byte[] value) => PendulumCodec.Integer(field, value) / (((PendulumScalarField)field).Maximum - 1.0);
+    private static double Share(PendulumField field, byte[] value) => PendulumCodec.Kept(field, value) / (((PendulumScalarField)field).Maximum - 1.0);
 }

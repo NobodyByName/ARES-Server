@@ -144,6 +144,19 @@ public sealed class PendulumCodec
     }
 
     /// <summary>
+    /// Reads an integer field a client sent, at most the field's last value. A client's delta can lead a value past that one,
+    /// or below zero to the highest number there is, and such a value cannot be sent on.
+    /// </summary>
+    /// <param name="field">The field.</param>
+    /// <param name="buffer">The value bytes.</param>
+    /// <returns>The field value.</returns>
+    public static ulong Kept(PendulumField field, byte[] buffer)
+    {
+        ulong value = Integer(field, buffer);
+        return field is PendulumScalarField scalar ? Math.Min(value, scalar.Maximum - 1) : value;
+    }
+
+    /// <summary>
     /// The object that holds the one an object field names by its path instead of a network id of its own, such as the actor
     /// of a component.
     /// </summary>

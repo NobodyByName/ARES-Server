@@ -113,7 +113,7 @@ public sealed class InputHistory
             return null;
         }
 
-        double distance = PendulumCodec.Integer(s_positionFields[AimProtocol.TargetDistanceField], slot.Value) * AimProtocol.MostTargetDistance
+        double distance = PendulumCodec.Kept(s_positionFields[AimProtocol.TargetDistanceField], slot.Value) * AimProtocol.MostTargetDistance
             / (((PendulumScalarField)s_positionFields[AimProtocol.TargetDistanceField]).Maximum - 1.0);
         return WeaponAim.Of(feet, Offset(slot, AimProtocol.BarrelXField, AimProtocol.BarrelRange),
             Offset(slot, PendulumInput.CameraPositionXField, PendulumInput.CameraPositionRange), yaw, pitch, distance,
@@ -153,7 +153,7 @@ public sealed class InputHistory
         double Axis(int index)
         {
             PendulumScalarField field = (PendulumScalarField)s_positionFields[index];
-            return (PendulumCodec.Integer(field, slot.Value) * (2 * range / (field.Maximum - 1.0))) - range;
+            return (PendulumCodec.Kept(field, slot.Value) * (2 * range / (field.Maximum - 1.0))) - range;
         }
     }
 

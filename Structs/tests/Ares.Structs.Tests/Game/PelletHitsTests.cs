@@ -65,6 +65,29 @@ public sealed class PelletHitsTests
         Assert.Equal(PendulumCodec.Default.DefaultValue(FirearmNodes.EnergyShotgun.Descriptor), node);
     }
 
+    [Theory]
+    [InlineData(3000U)]
+    [InlineData(uint.MaxValue)]
+    public void Values_a_delta_leads_past_their_field_can_still_be_shown(uint beyond)
+    {
+        // The highest number is also what a delta below zero leaves.
+        PelletHits hits = PelletHits.Read(Slot(
+        [
+            .. new[] { PelletHits.TargetCountField, PelletHits.NearestField, 3, 4, 5 }.Select(field => new PendulumIntegerValue(field, beyond)),
+            new PendulumIntegerValue(PelletHits.PelletsField, 1),
+            new PendulumArrayValue(PelletHits.TargetsField, [Target(0, 7, Arc)]),
+            new PendulumArrayValue(PelletHits.HitsField, [Pellet(0, beyond, 1), Pellet(1, 0, beyond)]),
+        ]));
+
+        Assert.Equal([new PelletTarget(Arc, 7, 1, 1)], hits.Targets);
+
+        // As the node goes to everyone who sees the character.
+        int descriptor = FirearmNodes.EnergyShotgun.Descriptor;
+        BitWriter writer = new();
+        PendulumCodec.Default.WriteFrame(writer, [new PendulumSlot(8, 0, 4, descriptor, PendulumCodec.Default.Value(descriptor, hits.NodeValues))], new Dictionary<int, PendulumSlot>());
+        Assert.NotEqual(0, writer.Length);
+    }
+
     [Fact]
     public void Another_input_is_refused() =>
         Assert.Throws<InvalidPacketException>(() => PelletHits.Read(new PendulumSlot(8, 0, 1, WeaponProtocol.InputDescriptor, [])));
