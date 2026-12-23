@@ -4,22 +4,27 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Loot;
 
-/// <summary>What clients see of a wreck's search interaction.</summary>
+/// <summary>A part of a wreck that is searched on its own.</summary>
+/// <param name="Arc">Index of the ARC.</param>
+/// <param name="Index">Which of its searched parts: 0 for the first, the only one most ARCs have.</param>
+public readonly record struct WreckPart(int Arc, int Index);
+
+/// <summary>What clients see of the search interaction of a wreck's part.</summary>
 /// <param name="State">Its state: usable, in use, or done with.</param>
 /// <param name="OpenedAt">Server time the wreck was opened by the player who has it open now, or null.</param>
 /// <param name="FirstOpenedAt">Server time anyone first opened it, or null.</param>
 /// <param name="Searched">Whether its first search got past its delay, so that the next one has none.</param>
 public readonly record struct ArcWreckView(CurrentInteractionState State, double? OpenedAt, double? FirstOpenedAt, bool Searched)
 {
-    /// <summary>A wreck nobody searched yet.</summary>
+    /// <summary>A part nobody searched yet.</summary>
     public static ArcWreckView Untouched { get; } = new(CurrentInteractionState.Idle, null, null, false);
 }
 
 /// <summary>
-/// The loot of a raid's destroyed ARCs, shared by its players: each wreck holds what was drawn for its ARC
+/// The loot of a raid's destroyed ARCs, shared by its players: each searched part of a wreck holds what was drawn for its ARC
 /// (<see cref="ArcLootSettings"/>) and keeps what the players who searched it left inside. One player at a time holds a
-/// wreck, from the press until they close it. A wreck left empty cannot be searched again and goes a little later; any
-/// other stays for the raid.
+/// part, from the press until they close it. A part left empty cannot be searched again, and a wreck whose parts all are
+/// goes a little later; any other stays for the raid.
 /// </summary>
 /// <param name="settings">What wrecks hold and how they are searched.</param>
 /// <param name="seed">The raid's seed.</param>
@@ -33,6 +38,7 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
     private const int ContentSeedSalt = 0x57524543;
 
     private readonly Dictionary<int, Wreck> _wrecks = [];
+    private readonly Dictionary<WreckPart, Part> _parts = [];
     private readonly SortedDictionary<int, double> _removals = [];
 
     /// <summary>What wrecks hold and how they are searched.</summary>
@@ -54,131 +60,168 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
     /// <param name="arc">Index of the ARC.</param>
     /// <param name="enemyType">Its enemy type.</param>
     /// <param name="at">Raid clock.</param>
-    public void Died(int arc, string enemyType, double at) => _wrecks.TryAdd(arc, new Wreck(enemyType, at));
-
-    /// <summary>What a wreck holds now; its loot is drawn the first time.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <returns>Its slots.</returns>
-    public IReadOnlyList<ContainerItem?> Items(int arc)
+    /// <param name="parts">How many of its parts are searched.</param>
+    public void Died(int arc, string enemyType, double at, int parts = 1)
     {
-        Wreck wreck = _wrecks[arc];
-        return wreck.Items ??= Array.AsReadOnly<ContainerItem?>([.. Settings.Of(wreck.EnemyType).Roll(new Random(HashCode(arc)))
-            .Select(stack => new ContainerItem(checked((ushort)stack.Item.UsableIndex), Guid.NewGuid(), stack.Amount, 1) { Source = ItemSource.PickupEnemy })]);
-    }
-
-    /// <summary>Whether a wreck was left empty.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <returns>True once its last item is gone and it is closed.</returns>
-    public bool Emptied(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) && wreck.Emptied;
-
-    /// <summary>Who holds a wreck: searches it or has it open.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <returns>The player's user id, or null.</returns>
-    public long? HolderOf(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) ? wreck.Holder : null;
-
-    /// <summary>What clients see of a wreck's search interaction now.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <returns>The view.</returns>
-    public ArcWreckView ViewOf(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck)
-        ? new ArcWreckView(
-            wreck.Holder is not null ? CurrentInteractionState.Ongoing
-                : wreck.Emptied ? CurrentInteractionState.SuccessDisabled
-                : wreck.FirstOpenedAt is not null ? CurrentInteractionState.SuccessIdle
-                : CurrentInteractionState.Idle,
-            wreck.OpenedAt, wreck.FirstOpenedAt, wreck.Searched)
-        : ArcWreckView.Untouched;
-
-    /// <summary>Every sound a wreck's search made so far, oldest first; the last one plays now.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <returns>The sounds, each with its volume.</returns>
-    public IReadOnlyList<(ItemContainerSoundState State, double Volume)> Sounds(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) ? wreck.Sounds : [];
-
-    /// <summary>A player starts to search a wreck; nobody else may until they are done.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <param name="player">The player's user id.</param>
-    /// <param name="volume">How loud the player searches (<see cref="Players.LootRevealModifiers.Volume"/>).</param>
-    /// <returns>False when another player holds it or it is empty.</returns>
-    public bool TryHold(int arc, long player, double volume = 1)
-    {
-        if (!Settings.Enabled || !_wrecks.TryGetValue(arc, out Wreck? wreck) || wreck.Emptied || (wreck.Holder is { } holder && holder != player))
-        {
-            return false;
-        }
-
-        (wreck.Holder, wreck.Volume) = (player, volume);
-        return true;
-    }
-
-    /// <summary>The wreck's holder opens it.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <param name="at">Server time.</param>
-    public void Open(int arc, double at)
-    {
-        Wreck wreck = _wrecks[arc];
-        wreck.OpenedAt = at;
-        wreck.FirstOpenedAt ??= at;
-        SetSound(arc, ItemContainerSoundState.Opening);
-        SetSound(arc, ItemContainerSoundState.Opened);
-    }
-
-    /// <summary>Sets the sound of a wreck's search; items being revealed end the delay of its first search.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <param name="sound">The sound.</param>
-    public void SetSound(int arc, ItemContainerSoundState sound)
-    {
-        Wreck wreck = _wrecks[arc];
-        wreck.Searched |= sound == ItemContainerSoundState.OpenedSearching;
-        if ((wreck.Sounds.Count == 0 ? ItemContainerSoundState.None : wreck.Sounds[^1].State) != sound)
-        {
-            wreck.Sounds.Add((sound, wreck.Volume));
-        }
-    }
-
-    /// <summary>The holder is done with a wreck they did not open, or keeps nothing of it: anyone may search it.</summary>
-    /// <param name="arc">Index of the ARC.</param>
-    /// <param name="player">The player's user id.</param>
-    public void Release(int arc, long player)
-    {
-        if (!_wrecks.TryGetValue(arc, out Wreck? wreck) || wreck.Holder != player)
+        if (!_wrecks.TryAdd(arc, new Wreck(enemyType, at) { Full = parts }))
         {
             return;
         }
 
-        wreck.Holder = null;
-        wreck.OpenedAt = null;
-        SetSound(arc, ItemContainerSoundState.None);
+        for (int index = 0; index < parts; index++)
+        {
+            _parts.Add(new WreckPart(arc, index), new Part());
+        }
     }
 
-    /// <summary>Frees every wreck a player still holds.</summary>
+    /// <summary>What a wreck's part holds now; its loot is drawn the first time.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns>Its slots.</returns>
+    public IReadOnlyList<ContainerItem?> Items(WreckPart part)
+    {
+        Part searched = _parts[part];
+        return searched.Items ??= Array.AsReadOnly<ContainerItem?>([.. Settings.Of(_wrecks[part.Arc].EnemyType, part.Index).Roll(new Random(HashCode(part)))
+            .Select(stack => new ContainerItem(checked((ushort)stack.Item.UsableIndex), Guid.NewGuid(), stack.Amount, 1) { Source = ItemSource.PickupEnemy })]);
+    }
+
+    /// <summary>Whether all of a wreck was left empty.</summary>
+    /// <param name="arc">Index of the ARC.</param>
+    /// <returns>True once the last item of its last part is gone and that is closed.</returns>
+    public bool Emptied(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) && wreck.Full == 0;
+
+    /// <summary>Whether a wreck's part was left empty.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns>True once its last item is gone and it is closed.</returns>
+    public bool Emptied(WreckPart part) => _parts.TryGetValue(part, out Part? searched) && searched.Emptied;
+
+    /// <summary>How many of a wreck's parts still hold something.</summary>
+    /// <param name="arc">Index of the ARC.</param>
+    /// <returns>The number; 0 for one that is no wreck.</returns>
+    public int Full(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) ? wreck.Full : 0;
+
+    /// <summary>How often anything about the searches of a wreck changed: as long as it is the same number, so are they.</summary>
+    /// <param name="arc">Index of the ARC.</param>
+    /// <returns>The number; 0 for one that is no wreck.</returns>
+    public int Changes(int arc) => _wrecks.TryGetValue(arc, out Wreck? wreck) ? wreck.Changes : 0;
+
+    /// <summary>Who holds a wreck's part: searches it or has it open.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns>The player's user id, or null.</returns>
+    public long? HolderOf(WreckPart part) => _parts.TryGetValue(part, out Part? searched) ? searched.Holder : null;
+
+    /// <summary>What clients see of the search interaction of a wreck's part now.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns>The view.</returns>
+    public ArcWreckView ViewOf(WreckPart part) => _parts.TryGetValue(part, out Part? searched)
+        ? new ArcWreckView(
+            searched.Holder is not null ? CurrentInteractionState.Ongoing
+                : searched.Emptied ? CurrentInteractionState.SuccessDisabled
+                : searched.FirstOpenedAt is not null ? CurrentInteractionState.SuccessIdle
+                : CurrentInteractionState.Idle,
+            searched.OpenedAt, searched.FirstOpenedAt, searched.Searched)
+        : ArcWreckView.Untouched;
+
+    /// <summary>Every sound the search of a wreck's part made so far, oldest first; the last one plays now.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns>The sounds, each with its volume.</returns>
+    public IReadOnlyList<(ItemContainerSoundState State, double Volume)> Sounds(WreckPart part) => _parts.TryGetValue(part, out Part? searched) ? searched.Sounds : [];
+
+    /// <summary>A player starts to search a wreck's part; nobody else may until they are done.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="player">The player's user id.</param>
+    /// <param name="volume">How loud the player searches (<see cref="Players.LootRevealModifiers.Volume"/>).</param>
+    /// <returns>False when another player holds it or it is empty.</returns>
+    public bool TryHold(WreckPart part, long player, double volume = 1)
+    {
+        if (!Settings.Enabled || !_parts.TryGetValue(part, out Part? searched) || searched.Emptied || (searched.Holder is { } holder && holder != player))
+        {
+            return false;
+        }
+
+        (searched.Holder, searched.Volume) = (player, volume);
+        _wrecks[part.Arc].Changes++;
+        return true;
+    }
+
+    /// <summary>The holder of a wreck's part opens it.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="at">Server time.</param>
+    public void Open(WreckPart part, double at)
+    {
+        Part searched = _parts[part];
+        searched.OpenedAt = at;
+        _wrecks[part.Arc].Changes++;
+        searched.FirstOpenedAt ??= at;
+        SetSound(part, ItemContainerSoundState.Opening);
+        SetSound(part, ItemContainerSoundState.Opened);
+    }
+
+    /// <summary>Sets the sound of the search of a wreck's part; items being revealed end the delay of its first search.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="sound">The sound.</param>
+    public void SetSound(WreckPart part, ItemContainerSoundState sound)
+    {
+        Part searched = _parts[part];
+        searched.Searched |= sound == ItemContainerSoundState.OpenedSearching;
+        if ((searched.Sounds.Count == 0 ? ItemContainerSoundState.None : searched.Sounds[^1].State) == sound)
+        {
+            return;
+        }
+
+        searched.Sounds.Add((sound, searched.Volume));
+        _wrecks[part.Arc].Changes++;
+    }
+
+    /// <summary>The holder is done with a part they did not open, or keeps nothing of it: anyone may search it.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="player">The player's user id.</param>
+    public void Release(WreckPart part, long player)
+    {
+        if (!_parts.TryGetValue(part, out Part? searched) || searched.Holder != player)
+        {
+            return;
+        }
+
+        searched.Holder = null;
+        searched.OpenedAt = null;
+        _wrecks[part.Arc].Changes++;
+        SetSound(part, ItemContainerSoundState.None);
+    }
+
+    /// <summary>Frees every part a player still holds.</summary>
     /// <param name="player">The player's user id.</param>
     public void ReleaseAll(long player)
     {
-        foreach (int arc in _wrecks.Where(entry => entry.Value.Holder == player).Select(entry => entry.Key).ToArray())
+        foreach (WreckPart part in _parts.Where(entry => entry.Value.Holder == player).Select(entry => entry.Key).ToArray())
         {
-            Release(arc, player);
+            Release(part, player);
         }
     }
 
-    /// <summary>The holder closes a wreck, which keeps what they left inside; left empty, it goes at its next check.</summary>
-    /// <param name="arc">Index of the ARC.</param>
+    /// <summary>The holder closes a part, which keeps what they left inside; a wreck whose last part is left empty goes at its next check.</summary>
+    /// <param name="part">The part.</param>
     /// <param name="player">The player's user id.</param>
     /// <param name="items">Its slots as they left them.</param>
     /// <param name="now">Raid clock.</param>
-    public void Close(int arc, long player, IReadOnlyList<ContainerItem?> items, double now)
+    public void Close(WreckPart part, long player, IReadOnlyList<ContainerItem?> items, double now)
     {
         ArgumentNullException.ThrowIfNull(items);
-        Wreck wreck = _wrecks[arc];
+        Part searched = _parts[part];
 
         // The items had their mod containers in that player's set.
-        wreck.Items = Array.AsReadOnly([.. items.Select(item => item is null ? null : item with { ModContainerId = null })]);
-        wreck.Searched = true;
-        if (wreck.Items.All(item => item is null))
+        searched.Items = Array.AsReadOnly([.. items.Select(item => item is null ? null : item with { ModContainerId = null })]);
+        searched.Searched = true;
+        if (searched.Items.All(item => item is null))
         {
-            wreck.Emptied = true;
-            _removals[arc] = wreck.DiedAt + (Math.Max(1, Math.Ceiling((now - wreck.DiedAt) / Settings.RemoveEmptiedSeconds)) * Settings.RemoveEmptiedSeconds);
+            searched.Emptied = true;
+            Wreck wreck = _wrecks[part.Arc];
+            if (--wreck.Full == 0)
+            {
+                _removals[part.Arc] = wreck.DiedAt + (Math.Max(1, Math.Ceiling((now - wreck.DiedAt) / Settings.RemoveEmptiedSeconds)) * Settings.RemoveEmptiedSeconds);
+            }
         }
 
-        Release(arc, player);
+        Release(part, player);
     }
 
     /// <summary>Takes the emptied wrecks that are due to go.</summary>
@@ -200,7 +243,8 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
         return due;
     }
 
-    private int HashCode(int arc) => unchecked(((seed ^ ContentSeedSalt) * 397) ^ arc);
+    // The first part draws as the whole wreck of an ARC with only one.
+    private int HashCode(WreckPart part) => unchecked(((seed ^ ContentSeedSalt) * 397) ^ part.Arc ^ (part.Index * 7919));
 
     private sealed class Wreck(string enemyType, double diedAt)
     {
@@ -208,6 +252,14 @@ public sealed class ArcWreckLoot(ArcLootSettings settings, int seed)
 
         public double DiedAt { get; } = diedAt;
 
+        // How many of its parts were not left empty.
+        public int Full { get; set; }
+
+        public int Changes { get; set; }
+    }
+
+    private sealed class Part
+    {
         public IReadOnlyList<ContainerItem?>? Items { get; set; }
 
         public long? Holder { get; set; }

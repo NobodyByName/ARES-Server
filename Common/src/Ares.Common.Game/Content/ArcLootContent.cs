@@ -29,10 +29,12 @@ internal sealed record ArcLootDocument(
 /// <param name="Guaranteed">The stacks every wreck holds.</param>
 /// <param name="ExtraStacks">How many stacks it gets on top.</param>
 /// <param name="Extra">The items those are drawn from, each at most once.</param>
+/// <param name="OtherParts">What each part but the first holds, for an ARC with several that are searched; null for the default.</param>
 internal sealed record ArcLootListDocument(
     [property: JsonPropertyName("guaranteed")] IReadOnlyList<ArcLootStackDocument?> Guaranteed,
     [property: JsonPropertyName("extraStacks")] LootCountDocument ExtraStacks,
-    [property: JsonPropertyName("extra")] IReadOnlyList<LootItemDocument?> Extra);
+    [property: JsonPropertyName("extra")] IReadOnlyList<LootItemDocument?> Extra,
+    [property: JsonPropertyName("otherParts")] ArcLootListDocument? OtherParts = null);
 
 /// <summary>A stack every wreck holds.</summary>
 /// <param name="Item">The item's technical name (<c>DA_Item_…</c>).</param>
@@ -100,9 +102,13 @@ internal static class ArcLootContent
             int least = guaranteed.Length + stacks.Min;
             int most = guaranteed.Length + stacks.Max;
             return least >= 1 && most <= ArcLootList.MaxStacks
-                ? new ArcLootList(guaranteed, stacks, extra)
+                ? new ArcLootList(guaranteed, stacks, extra) { OtherParts = list.OtherParts is null ? null : Others(name, list.OtherParts) }
                 : throw invalid(string.Create(CultureInfo.InvariantCulture, $"{name} must give 1 to {ArcLootList.MaxStacks} stacks"));
         }
+
+        ArcLootList Others(string name, ArcLootListDocument others) => others.OtherParts is null
+            ? List($"{name}: otherParts", others)
+            : throw invalid($"{name}: otherParts must not have otherParts of its own");
 
         LootListItem Entry(string name, string technicalName, double weight, LootCountDocument? count)
         {

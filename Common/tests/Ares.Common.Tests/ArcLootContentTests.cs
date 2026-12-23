@@ -74,6 +74,7 @@ public sealed class ArcLootContentTests : IDisposable
     [InlineData("\"" + Alloy + "\"", "\"" + PowerCell + "\"", "lists " + PowerCell + " twice")]
     [InlineData("\"max\": 1 }", "\"max\": 2 }", "extraStacks must have 0 <= min <= max <= 1")]
     [InlineData("\"weight\": 2", "\"weight\": 0", "the weight of " + Alloy + " must be more than 0")]
+    [InlineData("\"weight\": 2 } ]", "\"weight\": 2 } ], \"otherParts\": { \"guaranteed\": [], \"extraStacks\": { \"min\": 0, \"max\": 0 }, \"extra\": [] }", "otherParts must give 1 to 12 stacks")]
     [InlineData("DA_EnemyType_LightDrone_02", "DA_EnemyType_Nothing", "the game data has no enemy type DA_EnemyType_Nothing")]
     public void A_file_that_does_not_fit_the_game_data_is_refused(string text, string replacement, string problem)
     {

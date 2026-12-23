@@ -20,14 +20,14 @@ public sealed partial class WorldArcs
     public IReadOnlyDictionary<int, PendulumSlot> State(WorldArc arc)
     {
         // A wreck is emptied by the player who loots it, not here.
-        bool emptied = WreckEmptied(arc);
-        if (_states.TryGetValue(arc.Index, out BuiltState built) && built.Emptied == emptied)
+        int full = WreckLoot?.Full(arc.Index) ?? 0;
+        if (_states.TryGetValue(arc.Index, out BuiltState built) && built.Full == full)
         {
             return built.Slots;
         }
 
         IReadOnlyDictionary<int, PendulumSlot> slots = StateWith(arc, partsRemoved: true);
-        _states[arc.Index] = new BuiltState(slots, emptied);
+        _states[arc.Index] = new BuiltState(slots, full);
         return slots;
     }
 
@@ -42,6 +42,6 @@ public sealed partial class WorldArcs
         return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health?.Table, health?.Debris, TurretAim(arc), OwnSlots(arc, partsRemoved));
     }
 
-    // A state and whether the ARC was an emptied wreck then.
-    private readonly record struct BuiltState(IReadOnlyDictionary<int, PendulumSlot> Slots, bool Emptied);
+    // A state and how many parts of the ARC's wreck held something then.
+    private readonly record struct BuiltState(IReadOnlyDictionary<int, PendulumSlot> Slots, int Full);
 }

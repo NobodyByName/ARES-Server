@@ -46,19 +46,19 @@ public sealed class ArcWreckLootTests
         double pressed = scene.Press(first);
         Assert.All(scene.Players, player => Assert.True(player.Channels.HasArc(arc.Index)));
         Assert.Null(inventory.OpenLoot);
-        Assert.Equal(CurrentInteractionState.Ongoing, loot.ViewOf(arc.Index).State);
-        Assert.Equal(42, loot.HolderOf(arc.Index));
-        ChannelBunch used = scene.Arcs.WreckSearchBunch(arc, channel, [], loot.ViewOf(arc.Index));
+        Assert.Equal(CurrentInteractionState.Ongoing, loot.ViewOf(new WreckPart(arc.Index, 0)).State);
+        Assert.Equal(42, loot.HolderOf(new WreckPart(arc.Index, 0)));
+        ChannelBunch used = scene.Arcs.WreckSearchBunch(arc, 0, channel, [], loot.ViewOf(new WreckPart(arc.Index, 0)));
         scene.Run(Tick);
         Assert.Contains(first.Sent, bunch => Same(bunch, used));
-        Assert.Contains(second.Sent, bunch => Same(bunch, scene.Arcs.WreckSearchBunch(arc, scene.Channel(second), [], loot.ViewOf(arc.Index))));
+        Assert.Contains(second.Sent, bunch => Same(bunch, scene.Arcs.WreckSearchBunch(arc, 0, scene.Channel(second), [], loot.ViewOf(new WreckPart(arc.Index, 0)))));
         scene.RunUntil(() => inventory.OpenLoot is not null, 2);
         Assert.InRange(scene.Now - pressed, Settings.OpenSeconds, Settings.OpenSeconds + (3 * Tick));
 
         // The wreck's items are among the player's containers under the id the ARC names, all hidden, and the loot screen opens.
         double opened = scene.Now;
         Assert.Equal((uint)id ^ 0x80000000UL, OpenContainerId(inventory));
-        IReadOnlyList<ContainerItem?> items = loot.Items(arc.Index);
+        IReadOnlyList<ContainerItem?> items = loot.Items(new WreckPart(arc.Index, 0));
         Assert.Equal(items, inventory.LootItems);
         Assert.InRange(items.Count, 4, 5);
         Assert.All(items, item => Assert.Equal(ItemSource.PickupEnemy, item!.Source));
@@ -99,7 +99,7 @@ public sealed class ArcWreckLootTests
         scene.Input(first, request: MenuClosed);
         scene.Run(4 * Tick);
         Assert.Null(inventory.OpenLoot);
-        Assert.Equal(CurrentInteractionState.SuccessDisabled, loot.ViewOf(arc.Index).State);
+        Assert.Equal(CurrentInteractionState.SuccessDisabled, loot.ViewOf(new WreckPart(arc.Index, 0)).State);
         Assert.Equal([ItemContainerSoundState.None], Sounds(scene, second));
         Assert.Equal([0], Service(scene.Arcs, arc).RemovedParts);
         Assert.Empty(ArcDebrisContainersOf(scene.Arcs.DeathState(arc), arc).RemovedParts);
@@ -122,7 +122,7 @@ public sealed class ArcWreckLootTests
         Scene scene = new(Arcs.Wasp);
         scene.Press(scene.First);
         scene.RunUntil(() => scene.First.Member.Inventory.OpenLoot is not null, 2);
-        Assert.Equal(42, scene.Loot.HolderOf(scene.Arc.Index));
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
 
         // A failure may leave the inventory without the wreck the player's loot still has open.
         if (halfChanged)
@@ -135,8 +135,8 @@ public sealed class ArcWreckLootTests
             scene.First.Channels.Closed();
         }
 
-        Assert.Null(scene.Loot.HolderOf(scene.Arc.Index));
-        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(scene.Arc.Index).State);
+        Assert.Null(scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
+        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(new WreckPart(scene.Arc.Index, 0)).State);
     }
 
     [Theory]
@@ -170,7 +170,7 @@ public sealed class ArcWreckLootTests
         scene.Press(second);
         scene.Run(1);
         Assert.Null(second.Member.Inventory.OpenLoot);
-        Assert.Equal(42, scene.Loot.HolderOf(scene.Arc.Index));
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
 
         // The first takes one item and closes; the rest stays, as does the wreck.
         RaidInventory inventory = first.Member.Inventory;
@@ -180,7 +180,7 @@ public sealed class ArcWreckLootTests
         scene.Input(first, request: MenuClosed);
         scene.Run(2 * Tick);
         Assert.Null(inventory.OpenLoot);
-        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(scene.Arc.Index).State);
+        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(new WreckPart(scene.Arc.Index, 0)).State);
         Assert.Empty(Service(scene.Arcs, scene.Arc).RemovedParts);
 
         // The second opens the same container and reveals the rest from the start, without the delay of a first search.
@@ -215,21 +215,21 @@ public sealed class ArcWreckLootTests
         Scene scene = new(Arcs.Wasp);
         ScriptedPlayer first = scene.First;
         scene.Press(first);
-        Assert.Equal(42, scene.Loot.HolderOf(scene.Arc.Index));
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
         scene.Input(first, forward: 1);
         scene.Serve(first);
-        Assert.Null(scene.Loot.HolderOf(scene.Arc.Index));
+        Assert.Null(scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
         scene.Run(1);
         Assert.Null(first.Member.Inventory.OpenLoot);
-        Assert.Null(scene.Loot.HolderOf(scene.Arc.Index));
-        Assert.Equal(CurrentInteractionState.Idle, scene.Loot.ViewOf(scene.Arc.Index).State);
+        Assert.Null(scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
+        Assert.Equal(CurrentInteractionState.Idle, scene.Loot.ViewOf(new WreckPart(scene.Arc.Index, 0)).State);
 
         scene.Press(first);
         scene.RunUntil(() => first.Member.Inventory.OpenLoot is not null, 2);
         scene.Offset = new Vector3D(250, 0, 0);
         scene.Run(3 * Tick);
         Assert.Null(first.Member.Inventory.OpenLoot);
-        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(scene.Arc.Index).State);
+        Assert.Equal(CurrentInteractionState.SuccessIdle, scene.Loot.ViewOf(new WreckPart(scene.Arc.Index, 0)).State);
 
         scene.Offset = default;
         scene.Run(3 * Tick);
@@ -237,7 +237,7 @@ public sealed class ArcWreckLootTests
         scene.RunUntil(() => first.Member.Inventory.OpenLoot is not null, 2);
         first.Channels.Closed();
         Assert.Null(first.Member.Inventory.OpenLoot);
-        Assert.Null(scene.Loot.HolderOf(scene.Arc.Index));
+        Assert.Null(scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
     }
 
     [Fact]
@@ -247,8 +247,8 @@ public sealed class ArcWreckLootTests
         scene.Clear();
         for (int search = 0; search < 100; search++)
         {
-            scene.Loot.SetSound(scene.Arc.Index, ItemContainerSoundState.Opening);
-            scene.Loot.SetSound(scene.Arc.Index, ItemContainerSoundState.Opened);
+            scene.Loot.SetSound(new WreckPart(scene.Arc.Index, 0), ItemContainerSoundState.Opening);
+            scene.Loot.SetSound(new WreckPart(scene.Arc.Index, 0), ItemContainerSoundState.Opened);
         }
 
         scene.Run(2 * Tick);
@@ -266,7 +266,7 @@ public sealed class ArcWreckLootTests
         scene.RunUntil(() => first.Member.Inventory.OpenLoot is not null, 2);
         scene.Input(first, request: MenuClosed);
         scene.Run(2 * Tick);
-        ArcWreckView view = scene.Loot.ViewOf(scene.Arc.Index);
+        ArcWreckView view = scene.Loot.ViewOf(new WreckPart(scene.Arc.Index, 0));
         Assert.Equal((CurrentInteractionState.SuccessIdle, true, true, null), (view.State, view.FirstOpenedAt is not null, view.Searched, view.OpenedAt));
 
         scene.Offset = new Vector3D(scene.Arc.Class.NetCullDistance + 5000, 0, 0);
@@ -294,7 +294,25 @@ public sealed class ArcWreckLootTests
         scene.Press(scene.First);
         scene.RunUntil(() => scene.First.Member.Inventory.OpenLoot is not null, 2);
         Assert.Equal((uint)ArcWreckLoot.ContainerId(scene.Arc.Index, part) ^ 0x80000000UL, OpenContainerId(scene.First.Member.Inventory));
-        Assert.Contains(scene.Loot.Items(scene.Arc.Index), item => item!.AssetIndex == TestGameData.Data.Items.ByTechnicalName["DA_Item_Salvage_PopPart"].UsableIndex);
+        Assert.Contains(scene.Loot.Items(new WreckPart(scene.Arc.Index, 0)), item => item!.AssetIndex == TestGameData.Data.Items.ByTechnicalName["DA_Item_Salvage_PopPart"].UsableIndex);
+    }
+
+    [Fact]
+    public void A_wreck_goes_once_its_last_part_is_left_empty()
+    {
+        ArcWreckLoot loot = new(Settings, 7);
+        loot.Died(0, Arcs.Leaper.EnemyType, 10, 2);
+        foreach (int part in (int[])[1, 0])
+        {
+            Assert.False(loot.Emptied(0));
+            Assert.Empty(loot.TakeRemovals(1000));
+            Assert.True(loot.TryHold(new WreckPart(0, part), 42));
+            loot.Open(new WreckPart(0, part), 0);
+            loot.Close(new WreckPart(0, part), 42, [null], 20);
+        }
+
+        Assert.True(loot.Emptied(0));
+        Assert.Equal([0], loot.TakeRemovals(10 + 30));
     }
 
     [Fact]
@@ -304,19 +322,19 @@ public sealed class ArcWreckLootTests
         loot.Died(0, "DA_EnemyType_Unlisted", 10);
         loot.Died(1, Arcs.Wasp.EnemyType, 10);
         HashSet<int> listed = [.. Settings.Default.Guaranteed.Concat(Settings.Default.Extra).Select(entry => entry.Item.UsableIndex)];
-        Assert.NotEmpty(loot.Items(0));
-        Assert.All(loot.Items(0), item => Assert.Contains(item!.AssetIndex, listed));
+        Assert.NotEmpty(loot.Items(new WreckPart(0, 0)));
+        Assert.All(loot.Items(new WreckPart(0, 0)), item => Assert.Contains(item!.AssetIndex, listed));
         ArcWreckLoot same = new(Settings, 7);
         same.Died(1, Arcs.Wasp.EnemyType, 50);
-        Assert.Equal(loot.Items(1).Select(item => (item!.AssetIndex, item.Amount)), same.Items(1).Select(item => (item!.AssetIndex, item.Amount)));
+        Assert.Equal(loot.Items(new WreckPart(1, 0)).Select(item => (item!.AssetIndex, item.Amount)), same.Items(new WreckPart(1, 0)).Select(item => (item!.AssetIndex, item.Amount)));
 
         // Emptied a while after the death, it goes at the next multiple of the step.
-        Assert.True(loot.TryHold(1, 42));
-        Assert.False(loot.TryHold(1, 43));
-        loot.Open(1, 0);
-        loot.Close(1, 42, [null, null], 10 + 31);
+        Assert.True(loot.TryHold(new WreckPart(1, 0), 42));
+        Assert.False(loot.TryHold(new WreckPart(1, 0), 43));
+        loot.Open(new WreckPart(1, 0), 0);
+        loot.Close(new WreckPart(1, 0), 42, [null, null], 10 + 31);
         Assert.True(loot.Emptied(1));
-        Assert.False(loot.TryHold(1, 43));
+        Assert.False(loot.TryHold(new WreckPart(1, 0), 43));
         Assert.Empty(loot.TakeRemovals(10 + 59.9));
         Assert.Equal([1], loot.TakeRemovals(10 + 60));
         Assert.Empty(loot.TakeRemovals(1000));
@@ -331,7 +349,7 @@ public sealed class ArcWreckLootTests
         ArcMeetings.Kill(arcs, arc);
         Assert.False(arcs.WreckSearchable(arc));
         Assert.Null(arcs.ByWreckInteraction(arc.FrameInteraction));
-        Assert.False(loot.TryHold(arc.Index, 42));
+        Assert.False(loot.TryHold(new WreckPart(arc.Index, 0), 42));
         Assert.Empty(Service(arcs, arc).Containers);
     }
 
@@ -490,10 +508,10 @@ public sealed class ArcWreckLootTests
         }
 
         // Presses on the wreck anew (the button is let go first, or it counts as held) and returns when.
-        public double Press(ScriptedPlayer player)
+        public double Press(ScriptedPlayer player, ulong? interaction = null)
         {
             Input(player, 0, PendulumInput.LastInteractionSuccessfulFlag);
-            Input(player, Arc.FrameInteraction);
+            Input(player, interaction ?? Arc.FrameInteraction);
             Serve(player);
             return Now;
         }

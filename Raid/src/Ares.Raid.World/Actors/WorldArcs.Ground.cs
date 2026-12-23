@@ -115,8 +115,8 @@ public sealed partial class WorldArcs
         || motion.Pounce is { HoldsStill: true } || motion.Ram is { HoldsStill: true } || motion.Shrapnel is { HoldsStill: true }
         || motion.Jump is { HoldsStill: true } || AnyBusy(motion);
 
-    // The variables of an ARC's blackboard that not every ARC fills the same way, by slot; null when it has none.
-    private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc)
+    // The variables of an ARC's blackboard that not every ARC fills the same way, by slot, with the parts that are gone from its wreck; null when it has none.
+    private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc, IReadOnlyList<int> gone)
     {
         ArcMotion motion = _motions[arc.Index];
         if (motion.Ground is not { } ground)
@@ -130,7 +130,7 @@ public sealed partial class WorldArcs
             own[arc.Class.Blackboard.TransformSlot] = transform;
         }
 
-        if (arc.Class.PartPosesSlot is { } legs && ground.PartPoses() is { } poses)
+        if (arc.Class.PartPosesSlot is { } legs && ground.PartPoses(gone) is { } poses)
         {
             own[legs] = poses;
         }

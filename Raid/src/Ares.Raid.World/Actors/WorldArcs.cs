@@ -32,11 +32,11 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     /// <summary>The ability system component.</summary>
     public ulong AbilitySystem => Guid + WorldArcs.FirstAttributeSetOffset + (2 * (ulong)Class.AttributeSets.Count);
 
-    /// <summary>The search interaction of its frame, which its wreck gets (<see cref="Arcs.PartInteractionName"/> of its frame).</summary>
+    /// <summary>The search interaction its wreck gets first (<see cref="Arcs.PartInteractionName"/>): of its frame, or of the part that is searched in its place.</summary>
     public ulong FrameInteraction => PartInteraction(0);
 
     /// <summary>The search interaction of one of its searchable parts.</summary>
-    /// <param name="index">Which of its searchable parts: 0 for the frame, then the others.</param>
+    /// <param name="index">Which of its searchable parts: 0 for the first, then the others.</param>
     /// <returns>The id.</returns>
     public ulong PartInteraction(int index)
     {

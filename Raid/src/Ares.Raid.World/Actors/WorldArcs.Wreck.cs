@@ -13,8 +13,8 @@ namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// The wrecks of the raid's dead ARCs as their clients receive them: a death bunch that clears the ARC's owner and
-/// controller, carries the frame with its killing entry and wreck piece, and creates the frame's search interaction
-/// (<see cref="Arcs.PartInteractionName"/>) where the wreck is, which then follows the wreck while it moves.
+/// controller, carries the frame with its killing entry and wreck piece, and creates a search interaction
+/// (<see cref="Arcs.PartInteractionName"/>) where each searched part is, which then follows that part while it moves.
 /// </summary>
 public sealed partial class WorldArcs
 {
@@ -54,6 +54,16 @@ public sealed partial class WorldArcs
         return _motions[arc.Index].Health?.Wreck?.Location ?? Pose(arc).Location;
     }
 
+    /// <summary>Where a searched part of an ARC's wreck is.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="index">Which of its searched parts.</param>
+    /// <returns>The location: the wreck's for the only part of one.</returns>
+    public Vector3D WreckLocation(WorldArc arc, int index)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return (arc.Class.OtherSearchedParts.Count > 0 ? _motions[arc.Index].Ground?.PartLocation(SearchedPartId(arc, index)) : null) ?? WreckLocation(arc);
+    }
+
     /// <summary>Kills an ARC on an operator's command (see <see cref="Break"/> of its frame).</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>False when it takes no damage or is dead already.</returns>
@@ -64,32 +74,33 @@ public sealed partial class WorldArcs
     }
 
     /// <summary>
-    /// Names a wreck's frame search interaction, and its item container when it can be searched; the client creates the
-    /// interaction itself when the ARC dies.
+    /// Names a wreck's search interactions, and its item container when it can be searched; the client creates the
+    /// interactions itself when the ARC dies.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
     public ChannelBunch WreckExportBunch(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        StableSubobjectExport interaction = new(arc.FrameInteraction, arc.Guid, FrameInteractionName(arc), _replication.Catalog.Class(Arcs.PartInteractionClass).Checksum);
+        uint checksum = _replication.Catalog.Class(Arcs.PartInteractionClass).Checksum;
+        ulong[] interactions = [.. Enumerable.Range(0, SearchedParts(arc)).Select(arc.PartInteraction)];
+        ObjectExport[] exports = [new DynamicActorExport(arc.Guid), .. interactions.Select((interaction, index) => new StableSubobjectExport(interaction, arc.Guid, InteractionName(arc, index), checksum))];
         return WreckSearchable(arc)
-            ? Bunches.Exports(new ObjectExports([new DynamicActorExport(arc.Guid), interaction, new StableSubobjectExport(arc.ItemContainer, arc.Guid, ArcItemContainer.ComponentName, 0)]),
-                [arc.FrameInteraction, arc.ItemContainer])
-            : Bunches.Exports(new ObjectExports([new DynamicActorExport(arc.Guid), interaction]), [arc.FrameInteraction]);
+            ? Bunches.Exports(new ObjectExports([.. exports, new StableSubobjectExport(arc.ItemContainer, arc.Guid, ArcItemContainer.ComponentName, 0)]), [.. interactions, arc.ItemContainer])
+            : Bunches.Exports(new ObjectExports(exports), interactions);
     }
 
     /// <summary>
     /// The death of an ARC on its channel, in one reliable bunch: its owner and controller cleared with its blackboard
-    /// frame, and its frame's search interaction where the wreck is, as its search stands (idle by default), its prompt on
-    /// the ARC's own style of the searched part.
+    /// frame, and the search interaction of each searched part where that is, as its search stands (idle by default), its
+    /// prompt on the ARC's own style of the part.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="channel">Channel index.</param>
     /// <param name="frame">Its blackboard frame (<see cref="Frame"/>), which carries the killing entry and the wreck piece.</param>
-    /// <param name="view">What the search interaction shows; a wreck nobody searched by default.</param>
+    /// <param name="views">What the search interaction of each searched part shows; null for a wreck nobody searched.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch DeathBunch(WorldArc arc, int channel, ActorContentBlock frame, ArcWreckView? view = null)
+    public ChannelBunch DeathBunch(WorldArc arc, int channel, ActorContentBlock frame, IReadOnlyList<ArcWreckView>? views = null)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(frame);
@@ -99,33 +110,40 @@ public sealed partial class WorldArcs
             [PropertyNames.Owner] = 0UL,
             [PropertyNames.Controller] = 0UL,
         }, objects), frame);
-        Dictionary<string, object?> search = SearchValues(view ?? ArcWreckView.Untouched);
-        search[PropertyNames.RelativeLocation] = WreckLocation(arc);
-        search[PropertyNames.ProxyPromptComponentOrStyle] = ComponentOrStyle.Style(arc.Guid, checked((ushort)SearchedPartId(arc)));
-        ActorContentBlock interaction = _replication.Encode(Arcs.PartInteractionClass, search, objects);
         return Bunches.Actor(channel, writer =>
         {
             actor.Write(writer);
-            new StableSubobjectContent(arc.FrameInteraction, interaction).Write(writer);
+            for (int index = 0; index < SearchedParts(arc); index++)
+            {
+                Dictionary<string, object?> search = SearchValues(views?[index] ?? ArcWreckView.Untouched);
+                search[PropertyNames.RelativeLocation] = WreckLocation(arc, index);
+                search[PropertyNames.ProxyPromptComponentOrStyle] = ComponentOrStyle.Style(arc.Guid, checked((ushort)SearchedPartId(arc, index)));
+                new StableSubobjectContent(arc.PartInteraction(index), _replication.Encode(Arcs.PartInteractionClass, search, objects)).Write(writer);
+            }
         });
     }
 
-    /// <summary>Moves a wreck's frame search interaction to where the wreck is now.</summary>
+    /// <summary>Moves a wreck's search interactions to where its searched parts are now.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="channel">Channel index.</param>
     /// <returns>The bunch.</returns>
     public ChannelBunch WreckLocationBunch(WorldArc arc, int channel)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        ActorContentBlock interaction = _replication.Encode(Arcs.PartInteractionClass, new Dictionary<string, object?>
+        return Bunches.Actor(channel, writer =>
         {
-            [PropertyNames.RelativeLocation] = WreckLocation(arc),
+            for (int index = 0; index < SearchedParts(arc); index++)
+            {
+                new StableSubobjectContent(arc.PartInteraction(index), _replication.Encode(Arcs.PartInteractionClass, new Dictionary<string, object?>
+                {
+                    [PropertyNames.RelativeLocation] = WreckLocation(arc, index),
+                })).Write(writer);
+            }
         });
-        return Bunches.Actor(channel, writer => new StableSubobjectContent(arc.FrameInteraction, interaction).Write(writer));
     }
 
-    private string FrameInteractionName(WorldArc arc) =>
+    private string InteractionName(WorldArc arc, int index) =>
         arc.Class.SearchedPart is { } part
-        ? Arcs.PartInteractionName(arc.Class, part.Kind, part.PartId)
+        ? Arcs.PartInteractionName(arc.Class, part.Kind, SearchedPartId(arc, index))
         : Arcs.PartInteractionName(arc.Class, Arcs.FramePartKind, _motions[arc.Index].Health?.Model.FramePartId ?? 0);
 }

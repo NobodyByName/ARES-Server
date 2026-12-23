@@ -19,8 +19,14 @@ internal abstract class ArcGround
     public abstract IArcPushable? Body { get; }
 
     /// <summary>The values of the blackboard variable that says where its legs are (<see cref="ArcClass.PartPosesSlot"/>), or null for an ARC without legs that the server moves.</summary>
+    /// <param name="gone">The parts of its wreck that were searched empty.</param>
     /// <returns>The values.</returns>
-    public virtual IReadOnlyList<PendulumValue>? PartPoses() => null;
+    public virtual IReadOnlyList<PendulumValue>? PartPoses(IReadOnlyList<int> gone) => null;
+
+    /// <summary>Where one of its parts is, when the server knows it apart from the body.</summary>
+    /// <param name="partId">The part.</param>
+    /// <returns>The place, or null.</returns>
+    public virtual Vector3D? PartLocation(int partId) => null;
 
     /// <summary>Whether it lies still, for a wreck.</summary>
     public abstract bool AtRest { get; }

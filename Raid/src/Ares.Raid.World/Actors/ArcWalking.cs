@@ -222,8 +222,23 @@ internal sealed class ArcWalking : ArcGround
     public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
 
     /// <inheritdoc/>
-    public override IReadOnlyList<PendulumValue> PartPoses() =>
-        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg)]).Values();
+    public override IReadOnlyList<PendulumValue> PartPoses(IReadOnlyList<int> gone) =>
+        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]).Values();
+
+    /// <inheritdoc/>
+    public override Vector3D? PartLocation(int partId)
+    {
+        for (int leg = 0; leg < Stride.Legs.Count; leg++)
+        {
+            (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
+            if (partId == shape.UpperPartId || partId == shape.LowerPartId)
+            {
+                return (_fallen.TryGetValue(partId, out ArcFallingLimb? limb) ? limb.Location : partId == shape.UpperPartId ? pose.Hip : pose.Knee).ToVector3D();
+            }
+        }
+
+        return null;
+    }
 
     private IEnumerable<ArcPartPose> Leg(int leg)
     {

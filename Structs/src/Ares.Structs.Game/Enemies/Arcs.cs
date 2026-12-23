@@ -52,6 +52,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The part of its wreck that is searched and that part's kind, or null for the frame.</summary>
     public (string Kind, int PartId)? SearchedPart { get; init; }
 
+    /// <summary>The other parts of its wreck that are searched, each on its own and of the kind of the first; none for most ARCs.</summary>
+    public IReadOnlyList<int> OtherSearchedParts { get; init; } = [];
+
     /// <summary>The parts besides its frame that its debris list names once they came off, in the list's order; none for an ARC that stays whole.</summary>
     public IReadOnlyList<ArcPiece> Pieces { get; init; } = [];
 

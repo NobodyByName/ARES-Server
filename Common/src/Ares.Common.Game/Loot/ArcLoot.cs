@@ -13,10 +13,15 @@ namespace Ares.Common.Game.Loot;
 public sealed record ArcLootSettings(bool Enabled, double OpenSeconds, double RevealDelaySeconds, double RemoveEmptiedSeconds, ArcLootList Default,
     IReadOnlyDictionary<string, ArcLootList> Arcs)
 {
-    /// <summary>The list of an ARC: its own, else the default.</summary>
+    /// <summary>The list of a part of an ARC's wreck: the ARC's own, else the default.</summary>
     /// <param name="enemyType">The ARC's enemy type.</param>
+    /// <param name="part">Which of its searched parts: 0 for the first, the only one most ARCs have.</param>
     /// <returns>The list.</returns>
-    public ArcLootList Of(string enemyType) => Arcs.GetValueOrDefault(enemyType, Default);
+    public ArcLootList Of(string enemyType, int part = 0)
+    {
+        ArcLootList first = Arcs.GetValueOrDefault(enemyType, Default);
+        return part == 0 ? first : first.OtherParts ?? Default;
+    }
 }
 
 /// <summary>What an ARC's wreck holds: every guaranteed stack, then some of the others, each item at most once.</summary>
@@ -25,6 +30,9 @@ public sealed record ArcLootSettings(bool Enabled, double OpenSeconds, double Re
 /// <param name="Extra">The items those are drawn from, by weight.</param>
 public sealed record ArcLootList(IReadOnlyList<LootListItem> Guaranteed, LootRange ExtraStacks, IReadOnlyList<LootListItem> Extra)
 {
+    /// <summary>What each of its other searched parts holds, or null for the default list; no matter for an ARC with one.</summary>
+    public ArcLootList? OtherParts { get; init; }
+
     /// <summary>Most stacks one wreck holds.</summary>
     public const int MaxStacks = 12;
 

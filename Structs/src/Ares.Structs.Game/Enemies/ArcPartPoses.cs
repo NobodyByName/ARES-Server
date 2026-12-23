@@ -7,14 +7,17 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="PartId">The part (see <see cref="PartIdFlag"/>).</param>
 /// <param name="Rotation">Its world rotation (see <see cref="ArcPartPoses.RotationField"/>).</param>
 /// <param name="Location">Its world location, in centimetres.</param>
-/// <param name="State">A number from 0 to <see cref="MaxState"/> whose meaning isn't known.</param>
+/// <param name="State"><see cref="OnBody"/>, <see cref="Gone"/>, or another number up to <see cref="MaxState"/> whose meaning isn't known.</param>
 public sealed record ArcPartPose(int PartId, PendulumQuaternion Rotation, Vector3D Location, byte State = ArcPartPose.OnBody)
 {
     /// <summary>The flag every part number carries on the wire.</summary>
     public const uint PartIdFlag = 0x8000_0000;
 
-    /// <summary><see cref="State"/> of a part on the living ARC's body.</summary>
+    /// <summary><see cref="State"/> of a part that is there, on the living ARC and in its wreck.</summary>
     public const byte OnBody = 3;
+
+    /// <summary><see cref="State"/> of a wreck's part that was searched empty.</summary>
+    public const byte Gone = 0;
 
     /// <summary>The highest <see cref="State"/>.</summary>
     public const byte MaxState = 6;

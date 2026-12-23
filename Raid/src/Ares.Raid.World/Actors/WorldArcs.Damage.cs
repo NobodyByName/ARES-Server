@@ -283,7 +283,7 @@ public sealed partial class WorldArcs
             Die(arc, motion, health, cause, instigator);
             LeaveFire(arc, motion, now);
             FallApart(arc, motion, now);
-            WreckLoot?.Died(arc.Index, arc.Class.EnemyType, now);
+            WreckLoot?.Died(arc.Index, arc.Class.EnemyType, now, SearchedParts(arc));
         }
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);

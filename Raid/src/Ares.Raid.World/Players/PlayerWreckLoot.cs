@@ -15,12 +15,12 @@ using Ares.Structs.Game.Replication;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// The destroyed ARCs as one player searches them: a press on a wreck's search interaction lines the character up, opens
-/// the wreck's items as a world container among the player's own, under the id the ARC's blackboard names, and opens the
+/// The destroyed ARCs as one player searches them: a press on the search interaction of a wreck's part lines the character up,
+/// opens the part's items as a world container among the player's own, under the id the ARC's blackboard names, and opens the
 /// client's loot screen. The items the player has not seen in it are revealed one by one (<see cref="LootReveal"/>), after
-/// a delay when nobody searched the wreck before. The player takes and leaves items with the ordinary inventory requests.
-/// Closing the looting menu or walking away closes the wreck, which keeps what was left inside. One player at a time
-/// searches a wreck; each reveals its items on their own.
+/// a delay when nobody searched the part before. The player takes and leaves items with the ordinary inventory requests.
+/// Closing the looting menu or walking away closes the part, which keeps what was left inside. One player at a time
+/// searches a part; each reveals its items on their own.
 /// </summary>
 internal sealed class PlayerWreckLoot
 {
@@ -30,9 +30,9 @@ internal sealed class PlayerWreckLoot
     // The wreck pressed since the last service, with the press's input frame; the wreck being lined up to, with that
     // frame, when it was requested (world time) and when it opens (raid clock); the open wreck; whether the client closed
     // its looting menu; how far (cm) the player may be from the open wreck; and the reveal of the wrecks' items.
-    private (WorldArc Arc, uint Frame)? _press;
-    private (WorldArc Arc, uint Frame, double RequestedAt, double OpensAt)? _search;
-    private WorldArc? _open;
+    private (Target Wreck, uint Frame)? _press;
+    private (Target Wreck, uint Frame, double RequestedAt, double OpensAt)? _search;
+    private Target? _open;
     private double _closeDistance;
     private bool _closeRequested;
     private LootReveal _reveal = new();
@@ -69,16 +69,17 @@ internal sealed class PlayerWreckLoot
     /// <summary>Takes a request on a wreck's search interaction.</summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="arc">The wreck.</param>
+    /// <param name="part">Which of its searched parts.</param>
     /// <param name="request">The request.</param>
     /// <param name="repeated">Whether it repeats a held press.</param>
-    public void Press(IPlayerChannelsContext player, WorldArc arc, InteractionRequest request, bool repeated)
+    public void Press(IPlayerChannelsContext player, WorldArc arc, int part, InteractionRequest request, bool repeated)
     {
         if (repeated || Busy || (request.Request & PendulumInput.PressRequest) == 0)
         {
             return;
         }
 
-        _press = (arc, request.Frame);
+        _press = (new Target(arc, part), request.Frame);
 
         // Lining up immobilizes the character, which blocks reloading from the press.
         player.Member.Weapons.InteractionBlocksReload(request.Frame);
@@ -100,13 +101,13 @@ internal sealed class PlayerWreckLoot
         if (_press is { } press)
         {
             _press = null;
-            if (!player.InteractionRunning && DistanceTo(player, press.Arc) <= MaxPressDistance && raid.Arcs.WreckSearchable(press.Arc)
-                && player.Member.Inventory.CanOpen(loot.Items(press.Arc.Index)) && loot.TryHold(press.Arc.Index, player.Member.Id, player.Member.LootReveal.Volume))
+            if (!player.InteractionRunning && DistanceTo(player, press.Wreck) <= MaxPressDistance && raid.Arcs.WreckSearchable(press.Wreck.Arc)
+                && player.Member.Inventory.CanOpen(loot.Items(press.Wreck.Part)) && loot.TryHold(press.Wreck.Part, player.Member.Id, player.Member.LootReveal.Volume))
             {
                 double requested = raid.WorldSeconds(now);
-                _search = (press.Arc, press.Frame, requested, now + loot.Settings.OpenSeconds);
-                show(press.Arc);
-                player.ShowInteraction(Interaction(player, press.Arc, LastInteractionEvent.AlignmentStarted, requested, loot) with { Immobilizes = true }, null);
+                _search = (press.Wreck, press.Frame, requested, now + loot.Settings.OpenSeconds);
+                show(press.Wreck.Arc);
+                player.ShowInteraction(Interaction(player, press.Wreck, LastInteractionEvent.AlignmentStarted, requested, loot) with { Immobilizes = true }, null);
             }
         }
 
@@ -118,29 +119,29 @@ internal sealed class PlayerWreckLoot
 
         if (_search is { } search)
         {
-            if (player.MovedSince(search.Frame) || Gone(raid, search.Arc) || !player.Member.Inventory.CanOpen(loot.Items(search.Arc.Index)))
+            if (player.MovedSince(search.Frame) || Gone(raid, search.Wreck.Arc) || !player.Member.Inventory.CanOpen(loot.Items(search.Wreck.Part)))
             {
                 _search = null;
-                loot.Release(search.Arc.Index, player.Member.Id);
-                show(search.Arc);
+                loot.Release(search.Wreck.Part, player.Member.Id);
+                show(search.Wreck.Arc);
                 player.ShownInteractionEvent(LastInteractionEvent.Failed);
             }
             else if (now >= search.OpensAt && player.InteractorExported)
             {
                 _search = null;
-                Open(player, sender, loot, search.Arc, search.RequestedAt, now, show);
+                Open(player, sender, loot, search.Wreck, search.RequestedAt, now, show);
             }
         }
         else if (_open is { } open)
         {
-            if (DistanceTo(player, open) > _closeDistance || _closeRequested || Gone(raid, open))
+            if (DistanceTo(player, open) > _closeDistance || _closeRequested || Gone(raid, open.Arc))
             {
                 Close(player, loot, now);
-                show(open);
+                show(open.Arc);
                 player.SucceedInteraction();
                 player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
                 sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
-                    raid.State.InteractorCall(player.Player, FunctionNames.ClientEndInteractionSuccessfullyImplementation, open.FrameInteraction, Arcs.PartInteractionClass).Write));
+                    raid.State.InteractorCall(player.Player, FunctionNames.ClientEndInteractionSuccessfullyImplementation, open.InteractionId, Arcs.PartInteractionClass).Write));
             }
             else
             {
@@ -178,49 +179,50 @@ internal sealed class PlayerWreckLoot
         }
 
         _search = null;
-        loot.Release(search.Arc.Index, player.Member.Id);
+        loot.Release(search.Wreck.Part, player.Member.Id);
         return true;
     }
 
     // The wreck was despawned, or fell out of the map.
     private static bool Gone(RaidWorld raid, WorldArc arc) => raid.Arcs.All[arc.Index].Destroyed;
 
-    private static double DistanceTo(IPlayerChannelsContext player, WorldArc arc) =>
-        player.InputPosition is { } position ? ArcRoutes.Distance(position, player.Raid.Arcs.WreckLocation(arc)) : 0;
+    private static double DistanceTo(IPlayerChannelsContext player, Target wreck) =>
+        player.InputPosition is { } position ? ArcRoutes.Distance(position, player.Raid.Arcs.WreckLocation(wreck.Arc, wreck.Index)) : 0;
 
     // The interaction as the character's interactor shows it, started where the player stands from the wreck's prompt.
-    private static PawnInteraction Interaction(IPlayerChannelsContext player, WorldArc arc, LastInteractionEvent @event, double requestedAt, ArcWreckLoot loot, uint sequence = 0)
+    private static PawnInteraction Interaction(IPlayerChannelsContext player, Target wreck, LastInteractionEvent @event, double requestedAt, ArcWreckLoot loot, uint sequence = 0)
     {
-        Vector3D at = player.Raid.Arcs.WreckLocation(arc);
+        Vector3D at = player.Raid.Arcs.WreckLocation(wreck.Arc, wreck.Index);
         Vector3D from = player.InputPosition ?? at;
-        return new PawnInteraction(arc.FrameInteraction, @event, requestedAt, requestedAt, requestedAt + loot.Settings.OpenSeconds, sequence,
+        return new PawnInteraction(wreck.InteractionId, @event, requestedAt, requestedAt, requestedAt + loot.Settings.OpenSeconds, sequence,
             new Vector3D(from.X - at.X, from.Y - at.Y, from.Z - at.Z));
     }
 
     // Opens the wreck, its unseen items hidden, and the client's loot screen on it.
-    private void Open(IPlayerChannelsContext player, ReliableSender sender, ArcWreckLoot loot, WorldArc arc, double requestedAt, double now, Action<WorldArc> show)
+    private void Open(IPlayerChannelsContext player, ReliableSender sender, ArcWreckLoot loot, Target wreck, double requestedAt, double now, Action<WorldArc> show)
     {
         RaidWorld raid = player.Raid;
-        IReadOnlyList<ContainerItem?> items = loot.Items(arc.Index);
-        IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(arc.Index, items, now, loot.ViewOf(arc.Index).Searched ? 0 : loot.Settings.RevealDelaySeconds,
+        IReadOnlyList<ContainerItem?> items = loot.Items(wreck.Part);
+        int container = ArcWreckLoot.ContainerId(wreck.Arc.Index, raid.Arcs.SearchedPartId(wreck.Arc, wreck.Index));
+        IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(container, items, now, loot.ViewOf(wreck.Part).Searched ? 0 : loot.Settings.RevealDelaySeconds,
             player.Member.LootReveal.DurationMultiplier);
-        player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, ArcWreckLoot.ContainerId(arc.Index, raid.Arcs.SearchedPartId(arc)),
+        player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, container,
             _reveal.Interval);
-        loot.Open(arc.Index, raid.WorldSeconds(now));
-        loot.SetSound(arc.Index, _reveal.Sound(now));
-        _open = arc;
+        loot.Open(wreck.Part, raid.WorldSeconds(now));
+        loot.SetSound(wreck.Part, _reveal.Sound(now));
+        _open = wreck;
 
         // The prompt of a small wreck is at its middle; a large one is searched from its edge.
-        _closeDistance = Math.Max(InteractionMovementParameters.StandardPromptDistance, DistanceTo(player, arc)) + LootInteractions.ServerPromptLeeway;
-        show(arc);
+        _closeDistance = Math.Max(InteractionMovementParameters.StandardPromptDistance, DistanceTo(player, wreck)) + LootInteractions.ServerPromptLeeway;
+        show(wreck.Arc);
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
-            raid.State.InteractorCall(player.Player, FunctionNames.ClientOpenUiInteractionScreen, arc.FrameInteraction, Arcs.PartInteractionClass).Write));
-        player.RunInteraction(Interaction(player, arc, LastInteractionEvent.Restaged, requestedAt, loot, player.NextInteractionSequence()));
+            raid.State.InteractorCall(player.Player, FunctionNames.ClientOpenUiInteractionScreen, wreck.InteractionId, Arcs.PartInteractionClass).Write));
+        player.RunInteraction(Interaction(player, wreck, LastInteractionEvent.Restaged, requestedAt, loot, player.NextInteractionSequence()));
         player.ShownInteractionEvent(LastInteractionEvent.Restaged);
     }
 
     // Shows the hidden slots whose reveal is due.
-    private void Reveal(IPlayerChannelsContext player, ArcWreckLoot loot, WorldArc arc, double now)
+    private void Reveal(IPlayerChannelsContext player, ArcWreckLoot loot, Target wreck, double now)
     {
         RaidInventory inventory = player.Member.Inventory;
         LootStates states = player.Raid.LootStates;
@@ -230,7 +232,7 @@ internal sealed class PlayerWreckLoot
             inventory.RevealLootSlots(reveal.Revealed, reveal.Searching);
         }
 
-        loot.SetSound(arc.Index, _reveal.Sound(now));
+        loot.SetSound(wreck.Part, _reveal.Sound(now));
     }
 
     // Closes the open wreck: the reveal stops and what the player left inside stays.
@@ -238,7 +240,15 @@ internal sealed class PlayerWreckLoot
     {
         RaidInventory inventory = player.Member.Inventory;
         _reveal.Stop(inventory.LootItems, inventory.LootSearchStatuses);
-        loot.Close(_open!.Index, player.Member.Id, inventory.CloseWorldContainer(), now);
+        loot.Close(_open!.Value.Part, player.Member.Id, inventory.CloseWorldContainer(), now);
         _open = null;
+    }
+
+    // A part of a wreck.
+    private readonly record struct Target(WorldArc Arc, int Index)
+    {
+        public WreckPart Part => new(Arc.Index, Index);
+
+        public ulong InteractionId => Arc.PartInteraction(Index);
     }
 }

@@ -1,5 +1,6 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -198,9 +199,9 @@ public sealed class ArcStateTests
         string full = Bytes(arc, arcs.State(arc));
         Assert.Equal(Bytes(arc, arcs.DeathState(arc)), full);
 
-        Assert.True(arcs.WreckLoot!.TryHold(arc.Index, 42));
-        arcs.WreckLoot.Open(arc.Index, 100);
-        arcs.WreckLoot.Close(arc.Index, 42, [], 100);
+        Assert.True(arcs.WreckLoot!.TryHold(new WreckPart(arc.Index, 0), 42));
+        arcs.WreckLoot.Open(new WreckPart(arc.Index, 0), 100);
+        arcs.WreckLoot.Close(new WreckPart(arc.Index, 0), 42, [], 100);
         Assert.True(arcs.WreckEmptied(arc));
         Assert.NotEqual(full, Bytes(arc, arcs.State(arc)));
     }

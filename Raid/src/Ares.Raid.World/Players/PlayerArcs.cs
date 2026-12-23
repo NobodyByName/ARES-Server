@@ -1,6 +1,5 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -111,7 +110,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
             return false;
         }
 
-        _wrecks.Press(player, wreck, request, repeated);
+        _wrecks.Press(player, wreck.Arc, wreck.Part, request, repeated);
         return true;
     }
 
@@ -250,12 +249,17 @@ internal sealed partial class PlayerArcs : ILootingFamily
 
         public double WreckMovedAt { get; init; }
 
-        public Vector3D WreckMovedTo { get; init; }
+        // Where its search interactions are for the client, one for each searched part.
+        public IReadOnlyList<Vector3D> WreckMovedTo { get; init; } = [];
 
-        // How the client shows the wreck's search, and how many of its sounds it heard.
-        public ArcWreckView Search { get; init; } = ArcWreckView.Untouched;
+        // Whether they are where the wreck came to rest.
+        public bool WreckRests { get; init; }
 
-        public int Sounds { get; init; }
+        // The search of each searched part of the wreck; none before its death.
+        public ShownSearch[] Searches { get; init; } = [];
+
+        // How often the wreck's searches had changed when they were shown (ArcWreckLoot.Changes).
+        public int SearchesAt { get; init; }
 
         public long FireCursor { get; init; }
 
@@ -383,7 +387,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
             return Record(link, sent, reset);
         }
 
-        // A dead ARC's search interaction is named first; once the client has the name, the death goes as one reliable
+        // A dead ARC's search interactions are named first; once the client has the names, the death goes as one reliable
         // bunch carrying the next frame.
         private ArcLink Die(ReliableSender sender, WorldArc arc, ArcLink link)
         {
@@ -396,27 +400,42 @@ internal sealed partial class PlayerArcs : ILootingFamily
             link = WithSearch(World, arc, link);
             IReadOnlyDictionary<int, PendulumSlot> state = World.DeathState(arc);
             (ActorContentBlock frame, uint number, bool reset) = Next(arc, link, state);
-            ReliableKey key = sender.Queue(World.DeathBunch(arc, link.Channel, frame, link.Search));
+            ReliableKey key = sender.Queue(World.DeathBunch(arc, link.Channel, frame, [.. link.Searches.Select(search => search.View)]));
             return Record(link, new ArcFrame(key, number, state, Reliable: true), reset) with
             {
                 Key = key,
                 DeathSent = true,
                 WreckMovedAt = now,
-                WreckMovedTo = World.WreckLocation(arc),
+                WreckMovedTo = Places(arc),
             };
         }
 
-        // A wreck's search interaction follows the wreck while it moves, one move at a time.
+        // A wreck's search interactions follow its parts while they move, one move at a time.
         private ArcLink MoveWreck(ReliableSender sender, WorldArc arc, ArcLink link)
         {
-            Vector3D at = World.WreckLocation(arc);
-            if (now - link.WreckMovedAt < WreckMoveInterval || ArcRoutes.Distance(at, link.WreckMovedTo) < WreckMoveDistance
-                || (link.WreckKey is { } pending && sender.Pending(pending)))
+            bool rests = World.WreckAtRest(arc);
+            if ((rests && link.WreckRests) || now - link.WreckMovedAt < WreckMoveInterval || (link.WreckKey is { } pending && sender.Pending(pending)))
             {
                 return link;
             }
 
-            return link with { WreckKey = sender.Queue(World.WreckLocationBunch(arc, link.Channel)), WreckMovedAt = now, WreckMovedTo = at };
+            return Moved(World, arc, link.WreckMovedTo)
+                ? link with { WreckKey = sender.Queue(World.WreckLocationBunch(arc, link.Channel)), WreckMovedAt = now, WreckMovedTo = Places(arc), WreckRests = rests }
+                : link with { WreckRests = rests };
+        }
+
+        private static bool Moved(WorldArcs world, WorldArc arc, IReadOnlyList<Vector3D> places) =>
+            places.Where((place, index) => ArcRoutes.Distance(world.WreckLocation(arc, index), place) >= WreckMoveDistance).Any();
+
+        private Vector3D[] Places(WorldArc arc)
+        {
+            Vector3D[] places = new Vector3D[WorldArcs.SearchedParts(arc)];
+            for (int index = 0; index < places.Length; index++)
+            {
+                places[index] = World.WreckLocation(arc, index);
+            }
+
+            return places;
         }
 
         // The next frame of a state: its number, and a reset when the client confirmed none recent enough.

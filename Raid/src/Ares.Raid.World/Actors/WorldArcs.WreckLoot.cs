@@ -14,7 +14,8 @@ namespace Ares.Raid.World.Actors;
 /// The wrecks as containers (<see cref="ArcWreckLoot"/>). A dead ARC's blackboard names the container of its searched part
 /// (<see cref="ArcDebrisContainers"/>), which the client's search interaction opens; the interaction shows the search to
 /// every client that has the wreck, and the ARC's item container (<see cref="ArcItemContainer"/>) plays its sound. Any ARC
-/// whose blackboard has the variable can be searched, by the part its class names.
+/// whose blackboard has the variable can be searched, by the part its class names; a large one by several, each with a
+/// container and an interaction of its own.
 /// </summary>
 public sealed partial class WorldArcs
 {
@@ -24,18 +25,28 @@ public sealed partial class WorldArcs
     /// <summary>What the wrecks hold; without it, wrecks cannot be searched.</summary>
     public ArcWreckLoot? WreckLoot { get; init; }
 
-    /// <summary>The part of an ARC's wreck players search.</summary>
+    /// <summary>A part of an ARC's wreck players search.</summary>
     /// <param name="arc">The ARC.</param>
+    /// <param name="index">Which of them.</param>
     /// <returns>The part id.</returns>
-    public int SearchedPartId(WorldArc arc)
+    public int SearchedPartId(WorldArc arc, int index = 0)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return arc.Class.SearchedPart?.PartId ?? _motions[arc.Index].Health?.Model.FramePartId ?? 0;
+        return index > 0 ? arc.Class.OtherSearchedParts[index - 1] : arc.Class.SearchedPart?.PartId ?? _motions[arc.Index].Health?.Model.FramePartId ?? 0;
+    }
+
+    /// <summary>How many parts of an ARC's wreck players search.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The number, at least one.</returns>
+    public static int SearchedParts(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return 1 + arc.Class.OtherSearchedParts.Count;
     }
 
     /// <summary>Whether an ARC is a wreck with something inside.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <returns>True from its death until it is left empty or gone.</returns>
+    /// <returns>True from its death until all of it is left empty or gone.</returns>
     public bool WreckSearchable(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
@@ -51,10 +62,10 @@ public sealed partial class WorldArcs
         return WreckLoot?.Emptied(arc.Index) == true;
     }
 
-    /// <summary>The wreck whose search interaction this is.</summary>
+    /// <summary>The wreck and its part whose search interaction this is.</summary>
     /// <param name="interaction">Object id of the interaction.</param>
-    /// <returns>The ARC, or null when it is no wreck with something inside.</returns>
-    public WorldArc? ByWreckInteraction(ulong interaction)
+    /// <returns>The ARC and which of its searched parts, or null when it is no wreck's part with something inside.</returns>
+    public (WorldArc Arc, int Part)? ByWreckInteraction(ulong interaction)
     {
         if (interaction < FirstGuid || (interaction - FirstGuid) / GuidStride is var index && index >= (ulong)_arcs.Count)
         {
@@ -62,28 +73,37 @@ public sealed partial class WorldArcs
         }
 
         WorldArc arc = _arcs[(int)index];
-        return arc.FrameInteraction == interaction && WreckSearchable(arc) ? arc : null;
+        for (int part = 0; part < SearchedParts(arc); part++)
+        {
+            if (arc.PartInteraction(part) == interaction)
+            {
+                return WreckSearchable(arc) && WreckLoot?.Emptied(new WreckPart(arc.Index, part)) == false ? (arc, part) : null;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
-    /// The blackboard state an ARC's death carries: its state, its searched part still there. The client creates no search
+    /// The blackboard state an ARC's death carries: its state, all its searched parts still there. The client creates no search
     /// interaction for a part that is gone, so a part leaves only after the death.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The slots by index.</returns>
     public IReadOnlyDictionary<int, PendulumSlot> DeathState(WorldArc arc) => StateWith(arc, partsRemoved: false);
 
-    /// <summary>A wreck's search as its clients see it: its sounds, then its interaction.</summary>
+    /// <summary>The search of a wreck's part as its clients see it: its sounds, then its interaction.</summary>
     /// <param name="arc">The ARC.</param>
+    /// <param name="index">Which of its searched parts.</param>
     /// <param name="channel">Channel index.</param>
     /// <param name="sounds">The sounds the client has not heard, oldest first, with their volume.</param>
     /// <param name="view">The interaction to show, or null when the client has it.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch WreckSearchBunch(WorldArc arc, int channel, IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds, ArcWreckView? view)
+    public ChannelBunch WreckSearchBunch(WorldArc arc, int index, int channel, IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds, ArcWreckView? view)
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArgumentNullException.ThrowIfNull(sounds);
-        int part = SearchedPartId(arc);
+        int part = SearchedPartId(arc, index);
         ActorContentBlock? interaction = view is { } shown ? _replication.Encode(Arcs.PartInteractionClass, SearchValues(shown)) : null;
         return Bunches.Actor(channel, writer =>
         {
@@ -94,7 +114,7 @@ public sealed partial class WorldArcs
 
             if (interaction is not null)
             {
-                new StableSubobjectContent(arc.FrameInteraction, interaction).Write(writer);
+                new StableSubobjectContent(arc.PartInteraction(index), interaction).Write(writer);
             }
         });
     }
@@ -130,19 +150,24 @@ public sealed partial class WorldArcs
     // The variables an ARC fills its own way: those of its kind, and a wreck's container.
     private IReadOnlyDictionary<int, IReadOnlyList<PendulumValue>>? OwnSlots(WorldArc arc, bool partsRemoved = true)
     {
-        IReadOnlyDictionary<int, IReadOnlyList<PendulumValue>>? own = Own(arc);
+        IReadOnlyList<int> gone = partsRemoved ? EmptiedParts(arc) : [];
+        IReadOnlyDictionary<int, IReadOnlyList<PendulumValue>>? own = Own(arc, gone);
         if (WreckLoot is not { Settings.Enabled: true } || !IsWreck(arc) || DebrisService(arc) is not { } service)
         {
             return own;
         }
 
-        int part = SearchedPartId(arc);
-        ArcDebrisContainers containers = new(partsRemoved && WreckLoot.Emptied(arc.Index) ? [part] : [], [new ArcDebrisContainer(ArcWreckLoot.ContainerId(arc.Index, part), part)]);
+        ArcDebrisContainers containers = new(gone,
+            [.. Enumerable.Range(0, SearchedParts(arc)).Select(index => SearchedPartId(arc, index)).Select(part => new ArcDebrisContainer(ArcWreckLoot.ContainerId(arc.Index, part), part))]);
         return new Dictionary<int, IReadOnlyList<PendulumValue>>(own ?? new Dictionary<int, IReadOnlyList<PendulumValue>>())
         {
             [service.Slot] = [.. service.Values, .. containers.Values(service.DescriptorId)],
         };
     }
+
+    // The searched parts of an ARC's wreck that were left empty.
+    private int[] EmptiedParts(WorldArc arc) => WreckLoot is not { } loot || !IsWreck(arc) ? []
+        : [.. Enumerable.Range(0, SearchedParts(arc)).Where(index => loot.Emptied(new WreckPart(arc.Index, index))).Select(index => SearchedPartId(arc, index))];
 
     // The emptied wrecks that are due go.
     private void RemoveEmptiedWrecks(double now)
