@@ -71,4 +71,21 @@ public static class GroundContactParameters
 
     /// <summary>See <see cref="SettledDistance"/>.</summary>
     public const double SettledSpeed = 15;
+
+    /// <summary>
+    /// Share of the speed along a wall that a standing character walking against it loses every tick, up to
+    /// <see cref="WallSpeedLossMaximum"/>. Both are measured from the movement of the game's client (188 ticks), not read from
+    /// the game: with the wall 13 to 33 or 58 to 76 degrees off the way the player pushes, and without the first two ticks at
+    /// the wall. Other angles, slides, dodge rolls and landings are not measured.
+    /// </summary>
+    public const double WallSpeedLossShare = 0.28;
+
+    /// <summary>Most speed a standing character loses to a wall every tick, in world units per second (see <see cref="WallSpeedLossShare"/>).</summary>
+    public const double WallSpeedLossMaximum = 22;
+
+    /// <summary>
+    /// Part of both losses that a crouched character takes. Measured like them, but from 30 ticks at a single wall, about 60
+    /// degrees off the way the player pushed, where the loss never reached its most.
+    /// </summary>
+    public const double CrouchedWallSpeedLossFactor = 0.5;
 }

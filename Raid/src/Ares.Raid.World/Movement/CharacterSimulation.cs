@@ -397,10 +397,15 @@ public sealed partial class CharacterSimulation
 
         // A slide leaves the character crouched; that crouch lasts until the character stands up.
         bool crouchLatched = actionStance == CharacterStance.Slide || (crouching && State.CrouchLatched);
+
+        // A wall slows a walk along it. Slides, dodge rolls, heavy landings, wall runs and the ticks that blend out of them keep their speed.
+        bool walks = actionStance is CharacterStance.Stand or CharacterStance.Crouch;
+        walks = walks && exitTicks == 0 && !rollRunning && rollExit == 0 && landing is null && WallRunExitTicks == 0;
+        double standingLoss = stance == CharacterStance.Crouch ? GroundContactParameters.CrouchedWallSpeedLossFactor : 1;
         if (_world is not null && body is { } begun)
         {
             (begun, velocity) = LeaveWall(begun, velocity, seconds);
-            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds);
+            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds, walks ? standingLoss : 0);
             (body, position, velocity) = (moved, moved.Position, moved.Velocity);
             unsettled = unsettled || moved.Airborne || moved.Landing || moved.JumpRequestedAt is not null;
         }

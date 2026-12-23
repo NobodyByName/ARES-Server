@@ -200,8 +200,12 @@ public static class BodyMotion
     /// <param name="body">The body from <see cref="Begin"/>.</param>
     /// <param name="horizontal">Horizontal velocity for the tick, in world units per second.</param>
     /// <param name="seconds">Duration of the tick.</param>
+    /// <param name="wallLoss">
+    /// Part of a standing character's loss of speed along a wall (<see cref="GroundContactParameters.WallSpeedLossShare"/>)
+    /// that a body on the ground takes: none by default, all of it with one. In the air there is no loss.
+    /// </param>
     /// <returns>The body after the tick.</returns>
-    public static BodyState Move(CollisionWorld world, BodyState body, Vector3D horizontal, double seconds)
+    public static BodyState Move(CollisionWorld world, BodyState body, Vector3D horizontal, double seconds, double wallLoss = 0)
     {
         ArgumentNullException.ThrowIfNull(world);
         if (!double.IsFinite(seconds) || seconds <= 0)
@@ -211,7 +215,8 @@ public static class BodyMotion
 
         double vertical = body.Airborne ? body.Velocity.Z - (AirMovementParameters.FallAcceleration * seconds) : body.Velocity.Z;
         Vector3D motion = new(horizontal.X * seconds, horizontal.Y * seconds, body.Airborne ? vertical * seconds : 0);
-        (Vector3D position, Vector3D moved, bool blocked) = Slide(Pill.Standing, world, body.Position, motion, body.Airborne);
+        (Vector3D position, Vector3D moved, bool blocked) = Slide(Pill.Standing, world, body.Position, motion, body.Airborne,
+            GroundContactParameters.WallSpeedLossShare * wallLoss, GroundContactParameters.WallSpeedLossMaximum * wallLoss * seconds);
         Vector3D velocity = blocked
             ? new Vector3D(moved.X / seconds, moved.Y / seconds, body.Airborne ? moved.Z / seconds : vertical)
             : horizontal with { Z = vertical };
@@ -433,12 +438,15 @@ public static class BodyMotion
     // Moves the feet by a motion, turning it along each surface that blocks the character's capsule above knee height.
     // On the ground only the horizontal part of a surface turns the motion; the feet's height is the ground's. The
     // distance moved leaves out what pushing the capsule out of a surface added, so it is never longer than the motion.
-    private static (Vector3D Position, Vector3D Moved, bool Blocked) Slide(Pill pill, CollisionWorld world, Vector3D feet, Vector3D motion, bool airborne)
+    // On the ground the motion along the first surface loses a share of its length, up to a most.
+    private static (Vector3D Position, Vector3D Moved, bool Blocked) Slide(Pill pill, CollisionWorld world, Vector3D feet, Vector3D motion, bool airborne,
+        double lossShare, double mostLost)
     {
         Double3 position = Double3.From(feet);
         Double3 remaining = Double3.From(motion);
         Double3 pushed = default;
         bool blocked = false;
+        bool slid = false;
         for (int pass = 0; pass < SlidePasses && remaining.LengthSquared() > Skin * Skin; pass++)
         {
             Double3 center = position + new Double3(0, 0, pill.Center);
@@ -476,6 +484,13 @@ public static class BodyMotion
             position += remaining * (travelled / length);
             remaining *= 1 - (travelled / length);
             remaining -= normal * Math.Min(0, Double3.Dot(remaining, normal));
+            double along = remaining.Length();
+            if (!airborne && !slid && along > 0)
+            {
+                remaining *= 1 - (Math.Min(along * lossShare, mostLost) / along);
+            }
+
+            slid = true;
         }
 
         Vector3D end = position.ToVector3D();

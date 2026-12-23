@@ -174,6 +174,69 @@ public sealed class BodyMotionTests
         Assert.Equal(0, body.Position.Z, 6);
     }
 
+    [Theory]
+    [InlineData(200, 1, 178)]
+    [InlineData(50, 1, 36)]
+    [InlineData(200, 0.5, 189)]
+    [InlineData(50, 0.5, 43)]
+    [InlineData(200, 0, 200)]
+    public void A_wall_takes_a_share_of_the_speed_along_it_up_to_a_most(double along, double loss, double expected)
+    {
+        CollisionWorld world = World();
+        BodyState body = AtTheWall(world, 0);
+
+        body = BodyMotion.Move(world, BodyMotion.Begin(body, 1, false), new Vector3D(along, 300, 0), Tick, loss);
+
+        Assert.Equal(expected, body.Velocity.X, 1);
+        Assert.InRange(body.Velocity.Y, 0, 1);
+    }
+
+    [Fact]
+    public void A_wall_takes_no_speed_from_a_body_in_the_air()
+    {
+        CollisionWorld world = World();
+        BodyState body = AtTheWall(world, 150);
+        Assert.True(body.Airborne);
+
+        body = BodyMotion.Move(world, BodyMotion.Begin(body, 1, false), new Vector3D(200, 300, 0), Tick, 1);
+
+        Assert.True(body.Airborne);
+        Assert.Equal(200, body.Velocity.X, 1);
+        Assert.InRange(body.Velocity.Y, 0, 1);
+    }
+
+    [Theory]
+    [InlineData(MovementButtons.None, 1)]
+    [InlineData(MovementButtons.Crouch, GroundContactParameters.CrouchedWallSpeedLossFactor)]
+    public void A_character_walking_against_a_wall_is_slowed_by_its_stance(MovementButtons buttons, double loss)
+    {
+        CollisionWorld world = World();
+        CharacterSimulation simulation = new(TestGameData.Data, AtTheWall(world, 0).Position, world: world);
+        GroundMovementParameters parameters = buttons == MovementButtons.Crouch ? GroundMovementParameters.Crouched : GroundMovementParameters.Unarmed;
+
+        // Heading 60 degrees off the wall.
+        const double Yaw = Math.PI / 3;
+        for (uint frame = 1; frame <= 60; frame++)
+        {
+            Push(frame);
+        }
+
+        Vector3D before = simulation.State.Velocity;
+        Vector3D unhindered = FlatGroundMovement.StepVelocity(before, FlatGroundMovement.Direction(new MovementInput(61, 126, 0, buttons), Yaw),
+            FlatGroundMovement.Level, PawnBlackboard.TickSeconds, parameters, true, true);
+        Vector3D after = Push(61).Velocity;
+
+        // The speed has settled where the tick's acceleration along the wall makes up for the loss.
+        Assert.InRange(after.X, 10, 80);
+        Assert.Equal(before.X, after.X, 1);
+        Assert.Equal(unhindered.X * (1 - (GroundContactParameters.WallSpeedLossShare * loss)), after.X, 1);
+        return;
+
+        CharacterState Push(uint frame) =>
+            simulation.StepOnGround(new CharacterInput(frame, 0), new MovementInput(frame, 126, 0, buttons), Yaw, PawnBlackboard.TickSeconds,
+                GroundMovementParameters.Unarmed, steerAboveMaximum: true, fixBrakingOvershoot: true);
+    }
+
     [Fact]
     public void A_body_pushed_out_of_a_wall_moves_no_faster_than_it_was_asked_to()
     {
@@ -362,6 +425,13 @@ public sealed class BodyMotionTests
 
         Assert.True(BodyMotion.Probe(world, new Vector3D(-1000, 0, GroundContactParameters.GroundReach - 1)).Supported);
         Assert.False(BodyMotion.Probe(world, new Vector3D(-1000, 0, GroundContactParameters.GroundReach + 1)).Supported);
+    }
+
+    // A body whose pill touches the wall of World, this far above the upper floor.
+    private static BodyState AtTheWall(CollisionWorld world, double height)
+    {
+        BodyState body = BodyMotion.Start(world, new Vector3D(-1000, 200 - GroundContactParameters.PillRadius - 1, height));
+        return BodyMotion.Move(world, body, new Vector3D(0, 300, 0), Tick);
     }
 
     // An upper floor at height 0 for x below 0, a lower floor 300 below it everywhere, a tall wall whose face is
