@@ -63,7 +63,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-40"></a>Fall Recovery Duration | Present | Shortens the recovery from a hard landing; not yet shown in a live run. |
 | <a id="content-root-8-1-41"></a>Field Craft Find Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-42"></a>Field Repair | Present | Lets raiders repair their gear in raids; not yet shown in a live run. How much a repair restores is an estimate. |
-| <a id="content-root-8-1-43"></a>Firearm Bash | Not implemented | Can be unlocked, but weapons cannot strike in melee yet. |
+| <a id="content-root-8-1-43"></a>Firearm Bash | Present | Strikes the nearest ARC or raider in front with the gun in hand, for stamina; not yet shown in a live run. |
 | <a id="content-root-8-1-44"></a>Flow State | Present | Vaults and recovery rolls fill a meter that makes vaults faster and moves cheaper; not yet shown in a live run. |
 | <a id="content-root-8-1-45"></a>Healing Stamina Regen Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-46"></a>Health Regen Oct Tree | Present | Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run. |
@@ -71,8 +71,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-48"></a>Level Two Breach Oct Tree | Present | Opens security lockers (the weapon racks), which nobody can search without it; not yet shown in a live run. |
 | <a id="content-root-8-1-49"></a>Loot Reveal Speed Oct Tree | Present | Speeds up searches; not yet shown in a live run. |
 | <a id="content-root-8-1-50"></a>Max Stamina Oct Tree | Present | Raises the maximum stamina to 125; not yet shown in a live run. |
-| <a id="content-root-8-1-51"></a>Melee Damage To Drones Oct Tree | Not assessed |  |
-| <a id="content-root-8-1-52"></a>Melee Stamina Cost Oct Tree | Not assessed |  |
+| <a id="content-root-8-1-51"></a>Melee Damage To Drones Oct Tree | Present | Makes melee attacks stronger against flying ARCs, but the skill tree has no place for it, so nobody can unlock it. |
+| <a id="content-root-8-1-52"></a>Melee Stamina Cost Oct Tree | Present | Makes attacks with melee weapons cost less stamina, but the skill tree has no place for it, so nobody can unlock it. |
 | <a id="content-root-8-1-53"></a>Mine Disarm Oct Tree | Not implemented | Can be unlocked, but mines cannot be disarmed yet. |
 | <a id="content-root-8-1-54"></a>Natural Adrenaline Shot | Not assessed |  |
 | <a id="content-root-8-1-55"></a>Ninja Roll | Present | Gives the quicker dodge roll; not yet shown in a live run. |

@@ -436,7 +436,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 42 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 43 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -7978,8 +7978,8 @@ globalThis.AresContent = {
             {
               "name": "Firearm Bash",
               "technical": "DA_CharacterSkill_FirearmBash",
-              "status": "missing",
-              "note": "Can be unlocked, but weapons cannot strike in melee yet."
+              "status": "present",
+              "note": "Strikes the nearest ARC or raider in front with the gun in hand, for stamina; not yet shown in a live run."
             },
             {
               "name": "Flow State",
@@ -8025,12 +8025,14 @@ globalThis.AresContent = {
             {
               "name": "Melee Damage To Drones Oct Tree",
               "technical": "DA_CharacterSkill_MeleeDamageToDrones_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Makes melee attacks stronger against flying ARCs, but the skill tree has no place for it, so nobody can unlock it."
             },
             {
               "name": "Melee Stamina Cost Oct Tree",
               "technical": "DA_CharacterSkill_MeleeStaminaCost_OctTree",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Makes attacks with melee weapons cost less stamina, but the skill tree has no place for it, so nobody can unlock it."
             },
             {
               "name": "Mine Disarm Oct Tree",

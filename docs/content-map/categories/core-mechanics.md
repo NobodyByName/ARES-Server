@@ -123,7 +123,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-6-0"></a>Experience and levels | Working | Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience. |
-| <a id="content-root-0-6-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 42 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
+| <a id="content-root-0-6-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 43 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet. |
 | <a id="content-root-0-6-2"></a>Quests | Not implemented |  |
 | <a id="content-root-0-6-3"></a>Feats | Not implemented |  |
 | <a id="content-root-0-6-4"></a>Amplified research | Not implemented |  |
