@@ -63,7 +63,7 @@ public sealed class MapData
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
-        RaidLightings = [.. LightingScenarios.Where(row => row.Weight > 0 && row.FilterTags.Contains(GameMode.LocationTag))];
+        RaidLightings = [.. LightingScenarios.Where(row => row.Weight > 0)];
         RoundLightingGroups = GameDataIndex.Unique(content.RoundLightingGroups.Select(group => (group.Tag, group.Choices)), $"round lighting group of {WorldName}",
             StringComparer.Ordinal);
         ExtractionModels = GameDataIndex.Unique(content.ExtractionModels.Select(model => (model.Kind, model)), $"kind of extraction point of {WorldName}");
@@ -187,7 +187,7 @@ public sealed class MapData
     /// <summary>The scenarios of the lighting lookup.</summary>
     public ImmutableArray<LightingScenario> LightingScenarios { get; }
 
-    /// <summary>The scenes a regular raid draws its lighting from by weight, in lookup order: those of the map's location with a weight.</summary>
+    /// <summary>The scenes a regular raid draws its lighting from by weight, in lookup order: those with a weight.</summary>
     public ImmutableArray<LightingScenario> RaidLightings { get; }
 
     /// <summary>The lighting choices of each round lighting group, in asset order.</summary>

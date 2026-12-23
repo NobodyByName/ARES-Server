@@ -3,7 +3,7 @@ namespace Ares.Structs.Game.World;
 /// <summary>A lighting scenario a map can use.</summary>
 /// <param name="Tag">Lighting tag, e.g. <c>Lighting.GreyMorning</c>.</param>
 /// <param name="Weight">Authored selection weight.</param>
-/// <param name="FilterTags">Location tags the scenario is limited to.</param>
+/// <param name="FilterTags">Tags a caller can filter the scenarios by, most often the map's location; the draw of a raid's lighting does not.</param>
 /// <param name="DataLayerPackage">Package of the data layer that applies the lighting.</param>
 /// <param name="DataLayerExportHash">Public export hash of that data layer asset.</param>
 public sealed record LightingScenario(
@@ -32,7 +32,7 @@ public static class LightingAssetMembers
     /// <summary><c>FLightingScenario.Level</c>: soft reference to a lighting level (none in current maps).</summary>
     public const string Level = "Level";
 
-    /// <summary><c>FLightingScenario.FilterTags</c>: location tags the scenario is limited to.</summary>
+    /// <summary><c>FLightingScenario.FilterTags</c>: tags a caller can filter the scenarios by.</summary>
     public const string FilterTags = "FilterTags";
 
     /// <summary><c>FLightingScenario.DataLayer</c>: the data layer asset that applies the lighting.</summary>
