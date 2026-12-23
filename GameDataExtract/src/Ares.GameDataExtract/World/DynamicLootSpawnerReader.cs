@@ -219,7 +219,7 @@ internal sealed class DynamicLootSpawnerReader
     }
 
     /// <summary>The classes and counts the spawner uses in some rounds, or <see langword="null"/> without any.</summary>
-    private static IReadOnlyList<DynamicLootRoundOption>? RoundOptions(CookedPackage package, PropertyBag values)
+    private static List<DynamicLootRoundOption>? RoundOptions(CookedPackage package, PropertyBag values)
     {
         List<DynamicLootRoundOption> options = [];
         foreach (PropertyBag option in values.Get<object[]>("RoundOptions", []).Cast<PropertyBag>())
@@ -269,10 +269,16 @@ internal sealed class DynamicLootSpawnerReader
         byte shape = volume.Get<byte>("Type", 0);
         Vector3D half = volume.Get("HalfBounds", s_defaultHalfBounds);
         Transform own = volume.Contains("Transform") ? ReadTransform(volume.Get<PropertyBag>("Transform")) : new Transform(Quaternion.Identity, default, Vector3D.One);
+        Rotator rotation = DecimalRounding.Round(TransformMath.ToRotator(own.Rotation), RotationDigits);
+        if (own.Scale3D != Vector3D.One || rotation is not { Pitch: 0, Roll: 0 })
+        {
+            throw new InvalidDataException("a loot volume that is scaled, or turned other than around the vertical");
+        }
+
         Vector3D centre = new(world.Translation.X + own.Translation.X, world.Translation.Y + own.Translation.Y, world.Translation.Z + own.Translation.Z);
         return shape <= (byte)DynamicLootVolumeShape.Box && half is { X: > 0, Y: > 0, Z: > 0 }
             ? new DynamicLootVolume((DynamicLootVolumeShape)shape, DecimalRounding.Round(centre, LocationDigits),
-                DecimalRounding.Round(TransformMath.ToRotator(own.Rotation), RotationDigits).Yaw, DecimalRounding.Round(half, LocationDigits))
+                rotation.Yaw, DecimalRounding.Round(half, LocationDigits))
             : throw new InvalidDataException($"a volume of type {shape} and half size {half}");
     }
 
@@ -292,7 +298,8 @@ internal sealed class DynamicLootSpawnerReader
     // Every spawner of containers draws a number of random actors; what the other modes place is not known.
     private static void ExpectRandomActor(PropertyBag values)
     {
-        if (values.Get<byte>("SpawnerMode", 0) is not 0 and byte mode)
+        byte mode = values.Get<byte>("SpawnerMode", 0);
+        if (mode != 0)
         {
             throw new InvalidDataException($"spawner mode {mode}");
         }
