@@ -161,5 +161,20 @@ public sealed class LeaperTests
         Assert.InRange(yard.Height, 60, 200);
     }
 
+    [Fact]
+    public void Others_are_not_pushed_away_from_where_it_was()
+    {
+        WalkerYard yard = Yard();
+        yard.Player(9000);
+        yard.Fight();
+        yard.Until(() => yard.Distance(0) > 1500, 10);
+
+        WorldArc comet = yard.Arcs.Spawn(Arcs.Comet, WalkerYard.Place with { Z = FloorHeight + 60 }, default)!;
+        yard.Run(1);
+
+        Vector3D at = yard.Arcs.Pose(comet).Location;
+        Assert.InRange(double.Hypot(at.X - WalkerYard.Place.X, at.Y - WalkerYard.Place.Y), 0, 20);
+    }
+
     private static WalkerYard Yard(params (Vector3D At, Vector3 Half)[] walls) => new(Arcs.Leaper, shutIn: false, walls);
 }

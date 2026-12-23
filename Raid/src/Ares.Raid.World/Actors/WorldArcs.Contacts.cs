@@ -66,7 +66,7 @@ public sealed partial class WorldArcs
 
             IArcPushable? mover = motion.Ground is { } ground ? ground.Body : (IArcPushable?)motion.Hit ?? motion.Flight;
             bool idle = motion.Hit is null && motion.Flight is not null;
-            body.Read(mover, Double3.From(_arcs[index].Location), idle || motion.Engaged is not null || (motion.Ground is { Body: not null } && !IsWreck(_arcs[index])), idle);
+            body.Read(mover, Double3.From(motion.Ground is null ? _arcs[index].Location : Pose(_arcs[index]).Location), idle || motion.Engaged is not null || (motion.Ground is { Body: not null } && !IsWreck(_arcs[index])), idle);
             _bodies.Add(body);
         }
     }
