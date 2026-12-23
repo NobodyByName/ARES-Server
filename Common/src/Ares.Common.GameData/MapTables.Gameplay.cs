@@ -38,6 +38,13 @@ public static partial class MapTables
     public static string PlayableAreas(string mapName) => GameDataFiles.MapFile(mapName, "playable-areas.json");
 
     /// <summary>
+    /// The boxes that tell indoors from outdoors the map's persistent level and cells place
+    /// (<see cref="IndoorVolumePlacement"/>), ordered by level and actor name (ordinal), then by location.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string IndoorVolumes(string mapName) => GameDataFiles.MapFile(mapName, "indoor-volumes.json");
+
+    /// <summary>
     /// The distant ARC activity actors the map's persistent level and cells place (<see cref="DistantLandingsPlacement"/>),
     /// ordered by cell and actor name (ordinal).
     /// </summary>

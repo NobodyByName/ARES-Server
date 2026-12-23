@@ -32,6 +32,8 @@ internal static class RoundReader
         RoundConfigurationMembers.CustomLightingScenarioGroup,
         RoundConfigurationMembers.MaxAiSpawnBudgetMultiplier,
         RoundConfigurationMembers.DisallowLateJoinsAfter,
+        RoundConfigurationMembers.ActorsToSpawn,
+        RoundConfigurationMembers.GrantComponentsToPlayers,
         RoundConfigurationMembers.Identifier,
         RoundConfigurationMembers.AssetId,
     ];
@@ -54,6 +56,9 @@ internal static class RoundReader
         PropertyBag? shutdown = bag.Get<PropertyBag?>(RoundConfigurationMembers.ExtractionPointShutdownSettings, null);
         ObjectReference sound = shutdown?.Get(RoundConfigurationMembers.ShutdownAnnouncementAudio, default(ObjectReference)) ?? default;
         RoundDataLayer[] excluded = Layers(sources, asset, bag, RoundConfigurationMembers.DataLayersToDeactivate);
+        (ExportRef Class, RoundActor Actor)[] actors = [.. bag.Get(RoundConfigurationMembers.ActorsToSpawn, Array.Empty<object>()).Cast<ObjectReference>()
+            .Select(actor => Actor(sources, asset, actor))];
+        ObjectReference[] components = [.. bag.Get(RoundConfigurationMembers.GrantComponentsToPlayers, Array.Empty<object>()).Cast<ObjectReference>()];
         return new RoundConfiguration(
             bag.Get<string>(RoundConfigurationMembers.ConfigurationName),
             package,
@@ -72,7 +77,43 @@ internal static class RoundReader
             ActiveExtractionPoints(asset, bag.Get<PropertyBag?>(RoundConfigurationMembers.ExtractionPointBehaviorSettings, null)),
             bag.Get(RoundConfigurationMembers.MaxAiSpawnBudgetMultiplier, RoundSessionDefaults.ArcBudgetFactor),
             bag.Get(RoundConfigurationMembers.DisallowLateJoinsAfter, RoundSessionDefaults.LateJoinSeconds),
-            excluded.Length == 0 ? null : excluded);
+            excluded.Length == 0 ? null : excluded,
+            actors.Length == 0 ? null : [.. actors.Select(actor => actor.Actor)],
+            components.Length == 0 ? null : [.. components.Select(component => sources.ClassPath(asset.Package, component))],
+            Cold(sources, asset, [.. actors.Where(actor => actor.Actor.ScriptClass == ColdExposureMembers.ActorClass).Select(actor => actor.Class)]));
+    }
+
+    // The Blueprint class of an actor the round adds to the raid.
+    private static (ExportRef Class, RoundActor Actor) Actor(MapRuleSources sources, ExportRef asset, ObjectReference reference)
+    {
+        ExportRef blueprint = sources.Packages.Reference(asset.Package, reference.Value) ?? throw new InvalidDataException($"{asset.Path}: an actor to spawn is no Blueprint class");
+        return (blueprint, new RoundActor(blueprint.Path, sources.ScriptClassOf(blueprint.Package, blueprint.Export.Super, blueprint.Path).Path));
+    }
+
+    // The settings of the actor that brings the cold, null without one.
+    private static ColdExposure? Cold(MapRuleSources sources, ExportRef asset, ExportRef[] cold)
+    {
+        if (cold.Length == 0)
+        {
+            return null;
+        }
+
+        ExportRef blueprint = cold.Length == 1 ? cold[0] : throw new InvalidDataException($"{asset.Path}: more than one actor brings the cold");
+        ExportRef settings = sources.Asset(sources.Export(blueprint.Package.Name, $".Default__{blueprint.Export.Name}"), ColdExposureMembers.Config);
+        PropertyBag bag = sources.Members(settings, ColdExposureMembers.Settings);
+        ColdExposure defaults = new();
+        return new ColdExposure(
+            Positive(ColdExposureMembers.CoolDuration, defaults.CoolSeconds),
+            Positive(ColdExposureMembers.WarmupDuration, defaults.WarmSeconds),
+            Positive(ColdExposureMembers.CoveredInSnowDuration, defaults.SnowSeconds),
+            Positive(ColdExposureMembers.SnowMeltDuration, defaults.SnowMeltSeconds),
+            Positive(ColdExposureMembers.SnowWetnessReductionPoint, defaults.SnowWetnessPoint),
+            bag.Get(ColdExposureMembers.SpawnGracePeriod, defaults.GraceSeconds),
+            bag.Get(ColdExposureMembers.MinTemperatureForDamage, defaults.FreezingTemperature));
+
+        double Positive(string member, double scriptDefault) => bag.Get(member, scriptDefault) is > 0 and < double.PositiveInfinity and var value
+            ? value
+            : throw new InvalidDataException($"{settings.Path}: {member} is {bag.Get(member, scriptDefault)}");
     }
 
     // The number of extraction points a round leaves in service, null for all. A round whose points start up during the raid

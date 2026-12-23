@@ -120,6 +120,12 @@ public static class RoundConfigurationMembers
     /// <summary><c>DataLayersToDeactivate</c>: data layer assets the round keeps out of the raid.</summary>
     public const string DataLayersToDeactivate = "DataLayersToDeactivate";
 
+    /// <summary><c>ActorsToSpawn</c>: classes of the actors the round adds to the raid.</summary>
+    public const string ActorsToSpawn = "ActorsToSpawn";
+
+    /// <summary><c>GrantComponentsToPlayers</c>: classes of the components the round adds to every player's character.</summary>
+    public const string GrantComponentsToPlayers = "GrantComponentsToPlayers";
+
     /// <summary><c>MaxAISpawnBudgetMultiplier</c>: factor on the raid's ARC spawn budget.</summary>
     public const string MaxAiSpawnBudgetMultiplier = "MaxAISpawnBudgetMultiplier";
 

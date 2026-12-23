@@ -133,7 +133,7 @@ internal sealed record MapExtraction
         if (Rules is not null)
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Gameplay tables: {Rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {Rules.Doors.Length:N0} doors, {Rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {Rules.SplinePaths.Length:N0} spline paths, {Rules.PlayableAreas.Length:N0} playable areas, {Rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {Rules.Rounds.Length:N0} round configurations, {Rules.LightingScenarios.Length:N0} lighting scenarios, {Rules.RoundLightingGroups.Length:N0} round lighting groups, {Rules.Extraction.Points.Length:N0} extraction points, {Rules.Hatches.Placements.Length:N0} raider hatches, {Rules.MultiProbes.Points.Length:N0} MultiProbe points"));
+                $"Gameplay tables: {Rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {Rules.Doors.Length:N0} doors, {Rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {Rules.SplinePaths.Length:N0} spline paths, {Rules.PlayableAreas.Length:N0} playable areas, {Rules.IndoorVolumes.Length:N0} indoor volumes, {Rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {Rules.Rounds.Length:N0} round configurations, {Rules.LightingScenarios.Length:N0} lighting scenarios, {Rules.RoundLightingGroups.Length:N0} round lighting groups, {Rules.Extraction.Points.Length:N0} extraction points, {Rules.Hatches.Placements.Length:N0} raider hatches, {Rules.MultiProbes.Points.Length:N0} MultiProbe points"));
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Phase times: read in {ReadTime.TotalSeconds:F1} s (collision {CollisionTime.TotalSeconds:F1} s)"));
@@ -175,6 +175,7 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.ExploitPreventionAreas(Name), rules.ExploitPreventionAreas, json.ExploitPreventionAreaPlacement);
         writer.WriteTable(MapTables.SplinePaths(Name), rules.SplinePaths, json.SplinePathPlacement);
         writer.WriteTable(MapTables.PlayableAreas(Name), rules.PlayableAreas, json.PlayableAreaPlacement);
+        writer.WriteTable(MapTables.IndoorVolumes(Name), rules.IndoorVolumes, json.IndoorVolumePlacement);
         writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);

@@ -262,6 +262,32 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_map_conditions_bring_the_actors_and_the_cold_of_their_rounds()
+    {
+        Assert.Equal(["Blizzard", "Electromagnetic Storm", "Frigate", "Cold Snap", "Wind Storm"],
+            Data.MapConditions.Values.Where(condition => condition.Actors is not null).OrderBy(condition => condition.Key, StringComparer.Ordinal).Select(condition => condition.Name));
+
+        // A raider freezes after 96 seconds outdoors under Cold Snap; Snowblind is colder but slower.
+        RoundConfiguration coldSnap = Data.MapConditions["Frostbite"];
+        Assert.Equal(new ColdExposure(120, 30, 45, 30), coldSnap.Cold);
+        Assert.Equal([ColdExposureMembers.ActorClass], coldSnap.Actors!.Select(actor => actor.ScriptClass));
+        Assert.Equal(["/Script/Angelscript.ColdSnapCharacterComponent"], coldSnap.PlayerComponents);
+        Assert.Equal(new ColdExposure(180, 8, 60, 8, 0.5, 60, 0.3), Data.MapConditions["Blizzard"].Cold);
+        Assert.Equal(2, Data.MapConditions.Values.Count(condition => condition.Cold is not null));
+
+        // Every map has indoor boxes; the maps the cold comes to say where it reaches indoors.
+        Assert.All(Data.Maps, map => Assert.Contains(map.IndoorVolumes, volume => volume.Kind == IndoorVolumeKind.Indoor));
+        Assert.All(Data.Maps.SelectMany(map => map.IndoorVolumes), volume => Assert.True(volume.HalfExtent is { X: > 0, Y: > 0, Z: > 0 }, volume.Actor));
+        Assert.Equal((340, 16, 2), Count(Data.Map(GameNames.Maps.Dam)));
+        return;
+
+        static (int Indoor, int Cold, int Warm) Count(MapData map) => (
+            map.IndoorVolumes.Count(volume => volume.Kind == IndoorVolumeKind.Indoor),
+            map.IndoorVolumes.Count(volume => volume.Kind == IndoorVolumeKind.ColdOverride),
+            map.IndoorVolumes.Count(volume => volume.Kind == IndoorVolumeKind.WarmOverride));
+    }
+
+    [RealDataFact]
     public void Every_map_locks_doors_with_known_keys_and_areas()
     {
         HashSet<string> items = [.. Data.Items.All.Select(item => item.ItemClass)];

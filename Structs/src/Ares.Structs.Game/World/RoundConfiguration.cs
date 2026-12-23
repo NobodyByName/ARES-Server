@@ -24,6 +24,9 @@ namespace Ares.Structs.Game.World;
 /// <param name="ArcBudgetFactor">Factor on the raid's ARC spawn budget.</param>
 /// <param name="LateJoinSeconds">Seconds into the raid after which no other party joins it.</param>
 /// <param name="ExcludedDataLayers">Data layers the round keeps out of the raid, even those it or the map would turn on; null for none.</param>
+/// <param name="Actors">The actors the round adds to the raid, which bring its own events; null for none.</param>
+/// <param name="PlayerComponents">Class paths of the components the round adds to every player's character; null for none.</param>
+/// <param name="Cold">How the cold works on the players; null for a round without it.</param>
 public sealed record RoundConfiguration(
     string Name,
     string Package,
@@ -42,7 +45,10 @@ public sealed record RoundConfiguration(
     int? ActiveExtractionPoints = null,
     double ArcBudgetFactor = RoundSessionDefaults.ArcBudgetFactor,
     double LateJoinSeconds = RoundSessionDefaults.LateJoinSeconds,
-    IReadOnlyList<RoundDataLayer>? ExcludedDataLayers = null)
+    IReadOnlyList<RoundDataLayer>? ExcludedDataLayers = null,
+    IReadOnlyList<RoundActor>? Actors = null,
+    IReadOnlyList<string>? PlayerComponents = null,
+    ColdExposure? Cold = null)
 {
     private const string IdentifierPrefix = "Online.RoundConfiguration.";
 
@@ -75,6 +81,11 @@ public static class RoundSessionDefaults
     /// <summary><c>DisallowLatejoinsAfter</c>, in seconds.</summary>
     public const double LateJoinSeconds = 720;
 }
+
+/// <summary>An actor a round configuration adds to the raid.</summary>
+/// <param name="Class">Its class path.</param>
+/// <param name="ScriptClass">Path of the script class its class derives from, which says what the actor does.</param>
+public sealed record RoundActor(string Class, string ScriptClass);
 
 /// <summary>A data layer a round configuration names.</summary>
 /// <param name="Package">Data layer asset package.</param>

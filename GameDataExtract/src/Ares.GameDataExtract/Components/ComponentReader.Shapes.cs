@@ -29,9 +29,7 @@ internal sealed partial class ComponentReader
             switch (kind)
             {
                 case CollisionComponentKind.Box:
-                    extent ??= header.Contains(BoxComponentMembers.BoxExtent)
-                        ? header.IsNonZero(BoxComponentMembers.BoxExtent) ? current.ReadVector(ShapeMemberOffset(header, BoxComponentMembers.BoxExtent)) : default
-                        : null;
+                    extent ??= BoxExtent(current, header, 0);
                     break;
                 case CollisionComponentKind.Sphere:
                     radius ??= ReadShapeFloat(current, header, SphereComponentMembers.SphereRadius);
@@ -72,6 +70,49 @@ internal sealed partial class ComponentReader
 
             (current, level) = (next.Package, next.Export);
         }
+    }
+
+    /// <summary>
+    /// Half the size of the box component <paramref name="export"/> of a script class that adds only bools to the engine's
+    /// box component, along each component axis: from the component or the nearest template that stores it, else the class's
+    /// own default.
+    /// </summary>
+    /// <param name="package">The component's package.</param>
+    /// <param name="export">The component.</param>
+    /// <param name="scriptBools">How many bools the script class adds; they lead the chain.</param>
+    /// <param name="defaultExtent">The script class default's extent on every axis.</param>
+    /// <exception cref="InvalidDataException">The component or a template cannot be decoded.</exception>
+    public Vector3D ScriptBoxExtent(CookedPackage package, ZenExport export, int scriptBools, double defaultExtent)
+    {
+        ExportRef? level = new ExportRef(package, export);
+        for (int depth = 0; level is { } current; depth++)
+        {
+            if (depth > SceneResolver.MaxTemplateDepth)
+            {
+                throw new InvalidDataException("The component's template chain is too long");
+            }
+
+            if (BoxExtent(current.Package, UnversionedHeader.Read(current.Package.Data, CookedPackage.StartOf(current.Export)), scriptBools) is { } extent)
+            {
+                return extent;
+            }
+
+            level = Scenes.Template(current.Package, current.Export);
+        }
+
+        return new Vector3D(defaultExtent, defaultExtent, defaultExtent);
+    }
+
+    /// <summary>The box extent a box component stores itself, behind <paramref name="scriptBools"/> bools of its script class; else <see langword="null"/>.</summary>
+    private static Vector3D? BoxExtent(CookedPackage package, UnversionedHeader header, int scriptBools)
+    {
+        int index = scriptBools + BoxComponentMembers.BoxExtent;
+        if (!header.Contains(index))
+        {
+            return null;
+        }
+
+        return header.IsNonZero(index) ? package.ReadVector(ValueOffset(header, index, member => member < scriptBools ? sizeof(bool) : ShapeFloatSize)) : default;
     }
 
     /// <summary>

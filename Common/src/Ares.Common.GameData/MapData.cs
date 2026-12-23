@@ -60,6 +60,7 @@ public sealed class MapData
         ExploitPreventionAreas = content.ExploitPreventionAreas;
         SplinePaths = content.SplinePaths;
         PlayableAreas = content.PlayableAreas;
+        IndoorVolumes = content.IndoorVolumes;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -185,6 +186,9 @@ public sealed class MapData
 
     /// <summary>The playable areas: the outlines players are kept inside, each for the game modes its tags name.</summary>
     public ImmutableArray<PlayableAreaPlacement> PlayableAreas { get; }
+
+    /// <summary>The boxes that tell indoors from outdoors, which the cold of a map condition goes by; empty in game data older than them.</summary>
+    public ImmutableArray<IndoorVolumePlacement> IndoorVolumes { get; }
 
     /// <summary>The distant ARC activity actors: the raid's big landings, sky lights and smoke column.</summary>
     public ImmutableArray<DistantLandingsPlacement> DistantLandings { get; }

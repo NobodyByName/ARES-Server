@@ -80,6 +80,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.PlayableAreas"/>.</summary>
     public ImmutableArray<PlayableAreaPlacement> PlayableAreas { get; init; } = [];
 
+    /// <summary><see cref="MapTables.IndoorVolumes"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
+    public ImmutableArray<IndoorVolumePlacement> IndoorVolumes { get; init; } = [];
+
     /// <summary><see cref="MapTables.DistantLandings"/>, empty when the table is missing.</summary>
     public ImmutableArray<DistantLandingsPlacement> DistantLandings { get; init; } = [];
 

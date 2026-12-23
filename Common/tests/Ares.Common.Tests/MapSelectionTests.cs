@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
@@ -43,18 +44,10 @@ public sealed class MapSelectionTests : IDisposable
     {
         // The real data, whose files are linked, but for one table of the Spaceport.
         string broken = Path.Combine(_directory, "maps", GameNames.Maps.Spaceport, "world.json");
-        foreach (string file in Directory.EnumerateFiles(RealGameData.Directory!, "*", SearchOption.AllDirectories))
+        LinkRealDataExcept(broken);
+        if (!missing)
         {
-            string link = Path.Combine(_directory, Path.GetRelativePath(RealGameData.Directory!, file));
-            Directory.CreateDirectory(Path.GetDirectoryName(link)!);
-            if (link != broken)
-            {
-                File.CreateSymbolicLink(link, file);
-            }
-            else if (!missing)
-            {
-                File.WriteAllText(link, "[]");
-            }
+            File.WriteAllText(broken, "[]");
         }
 
         GameDataSet data = GameDataSet.Load(_directory, MapSelection.Offered(["TheDam"]));
@@ -90,5 +83,48 @@ public sealed class MapSelectionTests : IDisposable
         Assert.NotNull(content.LootSpawn(data));
         Assert.NotNull(content.VisibilityBlockers(data));
         Assert.Empty(content.ArcSpawners(data));
+    }
+
+    [RealDataTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Only_data_without_map_conditions_may_lack_the_indoor_boxes(bool conditions)
+    {
+        string boxes = MapTables.IndoorVolumes(GameNames.Maps.Dam);
+        string[] left = conditions ? [boxes] : [boxes, GameTables.MapConditions];
+        string manifest = Path.Combine(_directory, GameDataFiles.ManifestFileName);
+        LinkRealDataExcept([manifest, .. left.Select(name => Path.Combine(_directory, name))]);
+        JsonNode listed = JsonNode.Parse(File.ReadAllText(Path.Combine(RealGameData.Directory!, GameDataFiles.ManifestFileName)))!;
+        JsonArray files = listed["files"]!.AsArray();
+        foreach (JsonNode file in files.Where(file => left.Contains(file!["name"]!.GetValue<string>())).ToArray()!)
+        {
+            files.Remove(file);
+        }
+
+        File.WriteAllText(manifest, listed.ToJsonString());
+        MapSelection dam = MapSelection.Only(GameNames.Maps.Dam) with { Navigation = false };
+        if (conditions)
+        {
+            GameDataException error = Assert.Throws<GameDataException>(() => GameDataSet.Load(_directory, dam));
+            Assert.Contains(boxes, error.Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Empty(GameDataSet.Load(_directory, dam).Map(GameNames.Maps.Dam).IndoorVolumes);
+        }
+    }
+
+    // Links the files of the real data into the test's directory, but for some.
+    private void LinkRealDataExcept(params string[] left)
+    {
+        foreach (string file in Directory.EnumerateFiles(RealGameData.Directory!, "*", SearchOption.AllDirectories))
+        {
+            string link = Path.Combine(_directory, Path.GetRelativePath(RealGameData.Directory!, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+            if (!left.Contains(link))
+            {
+                File.CreateSymbolicLink(link, file);
+            }
+        }
     }
 }

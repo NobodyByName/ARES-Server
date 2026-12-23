@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Components;
 
@@ -25,6 +26,8 @@ internal sealed class SceneResolver
         (SplineMeshComponentMembers.ClassPath, SplineMeshComponentMembers.ScenePart, NativeTail.StaticMesh),
         (BrushComponentMembers.ClassPath, BrushComponentMembers.ScenePart, NativeTail.NoneOrStaticMesh),
         (BoxComponentMembers.ClassPath, BoxComponentMembers.ScenePart, NativeTail.None),
+        (IndoorVolumeClasses.Indoor, BoxComponentMembers.ScenePart, NativeTail.None),
+        (IndoorVolumeClasses.Override, IndoorVolumeClasses.OverrideMembers + BoxComponentMembers.ScenePart, NativeTail.None),
         (SphereComponentMembers.ClassPath, SphereComponentMembers.ScenePart, NativeTail.None),
         (CapsuleComponentMembers.ClassPath, CapsuleComponentMembers.ScenePart, NativeTail.None),
         (SceneComponentMembers.ClassPath, SceneComponentMembers.ScenePart, NativeTail.None),

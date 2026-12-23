@@ -203,6 +203,13 @@ internal sealed class MapRuleSources
             : throw new InvalidDataException($"{package.Name}: reference {reference.Value} names no public export of another package");
     }
 
+    /// <summary>The object path of the class a stored reference names: a Blueprint class of a package or a script class.</summary>
+    /// <exception cref="InvalidDataException">The reference names nothing known.</exception>
+    public string ClassPath(CookedPackage package, ObjectReference reference) =>
+        Packages.Reference(package, reference.Value)?.Path
+        ?? (package.IsImportReference(reference.Value) ? Packages.ScriptPath(package.Header.Imports[-reference.Value - 1]) : null)
+        ?? throw new InvalidDataException($"{package.Name}: reference {reference.Value} names no known class");
+
     /// <summary>The name of a stored gameplay tag (a struct holding its name).</summary>
     public static string Tag(PropertyBag tag) => tag.Get<string>(RoundConfigurationMembers.TagName);
 }
