@@ -91,8 +91,9 @@ public sealed class MapRaidTests
         ScriptedPlayer session = Playing(name);
         MapData map = session.Raid.GameData.Map;
 
-        Assert.NotEmpty(map.ExtractionPoints);
+        Assert.True(map.ExtractionPoints.Length + map.MultiProbes.Length > 0, "no extraction point");
         Assert.Equal(map.ExtractionPoints.Length, session.Channels.ExtractionPointsReady);
+        Assert.Equal(map.MultiProbes.Length, session.Channels.ProbesReady);
         Assert.Equal(map.Hatches.Length, session.Channels.HatchesReady);
     }
 
@@ -170,14 +171,44 @@ public sealed class MapRaidTests
             Assert.Equal([session.Principal.UserId], session.Raid.PlayersInside(index));
             Assert.NotNull(session.Raid.ExtractionStates.Call(index, button, session.Principal.UserId, session.Raid.WorldSeconds(session.Raid.Clock())));
 
+            Assert.True(Leaves(session), $"{point.Name} never left: {session.Raid.ExtractionStates.Get(index)}");
+            Assert.StartsWith($"{index}@", session.Channels.Departure, StringComparison.Ordinal);
+        }
+
+        for (int index = 0; index < data.Map.MultiProbes.Length; index++)
+        {
+            int console = index;
+            ScriptedPlayer session = Playing(name);
+            MultiProbeStates states = session.Raid.MultiProbeStates;
+            Assert.True(states.Call(console, session.Raid.WorldSeconds(session.Raid.Clock())));
+
+            Assert.True(Leaves(session, Board), $"{data.Map.MultiProbes[index].Actor} never left: {states.Get(index)}");
+            Assert.StartsWith($"probe{index}@", session.Channels.Departure, StringComparison.Ordinal);
+            continue;
+
+            // The caller gets into the capsule's last pod as soon as it is down.
+            void Board(double world)
+            {
+                if (states.Get(console) is { State: ExtractionState.Ready, Capsule: { } capsule } && states.PodOf(session.Principal.UserId) is null)
+                {
+                    Assert.True(states.Enter(capsule, MultiProbeClasses.Pods - 1, session.Principal.UserId, world));
+                }
+            }
+        }
+
+        return;
+
+        // Whether the player leaves in the time an extraction point takes at most, doing what they do at each world time.
+        static bool Leaves(ScriptedPlayer session, Action<double>? act = null)
+        {
             double called = session.Raid.Clock();
             for (double at = called; at < called + LongestExtraction && !session.Member.Departed; at += 0.5)
             {
                 session.Service(at);
+                act?.Invoke(session.Raid.WorldSeconds(at));
             }
 
-            Assert.True(session.Member.Departed, $"{point.Name} never left: {session.Raid.ExtractionStates.Get(index)}");
-            Assert.StartsWith($"{index}@", session.Channels.Departure, StringComparison.Ordinal);
+            return session.Member.Departed;
         }
     }
 
