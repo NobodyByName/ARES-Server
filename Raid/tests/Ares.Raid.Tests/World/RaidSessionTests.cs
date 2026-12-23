@@ -27,7 +27,7 @@ public sealed class RaidSessionTests
     // electrified, carried load and burning effects among the ability exports, the character opening with its
     // properties and controller, the active playable area with the character's registration to it, the raider hatches,
     // the raid timer in the game state with the times the elevators shut down, and the character's stamina at rest.
-    private const string ReferenceTrace = "63f9aded13b8628683abe2c85b3362d634c9a340ab90a66b2b53eda9308d19bc";
+    private const string ReferenceTrace = "96774edaf1343ec2a6f92e038ea721ab376e20efa990a1994113c9065a034d3d";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

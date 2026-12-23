@@ -34,7 +34,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private const double LevelStreamingSettleSeconds = 5.0;
     private const double AsyncLoadInterval = 2.0;
     private const int AsyncLoadLimit = 30;
-    private const double WorldTimeInterval = 1.0;
+
+    // The game's own update interval (GameStateBase.ServerWorldTimeSecondsUpdateFrequency). The client averages the last
+    // updates, up to 250 of them, so slower updates leave its server clock behind for as much longer after a stall.
+    private const double WorldTimeInterval = 0.1;
+
     private const int AbilityExportsPerBunch = 3;
 
     private const ulong FirstAbilityGuid = 0x100001;
@@ -68,8 +72,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private IReadOnlyDictionary<string, ulong> _healingEffectDefaults = new Dictionary<string, ulong>();
     private Dictionary<int, int> _healingEffects = [];
     private Guid? _cancelledUse;
-    private ReliableKey? _worldTimeKey;
-    private double? _worldTimeSentAt;
+    private double _worldTimeDueAt;
 
     private List<InteractionRequest> _requests = [];
     private List<InventoryRequest> _inventoryRequests = [];
@@ -224,12 +227,20 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     public void Service(ChannelIo io, double now)
     {
         ArgumentNullException.ThrowIfNull(io);
-        ServiceWorldTime(io.Sender, now);
         if (Phase < DeliveryPhase.PlayerOpensReady)
         {
             return;
         }
 
+        ServiceContent(io, now);
+
+        // Last, so that it takes only the room the rest leaves in the packet.
+        ServiceWorldTime(io.Sender, now);
+    }
+
+    // What the player's client is due, in order.
+    private void ServiceContent(ChannelIo io, double now)
+    {
         ServiceAppearance(io.Sender);
         if (Phase != DeliveryPhase.Possessed)
         {
@@ -554,18 +565,20 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _inputAckSent = frame;
     }
 
-    // The game state's world time and the time left in the raid, once its channel is open and then every second: the
-    // client's server clock (cooldowns) and its raid timer follow them.
+    // The game state's world time and the time left in the raid, from the time its channel is open: the client's server
+    // clock (elevator doors, holds, cooldowns) and its raid timer follow them. A lost update is not resent:
+    // the next one replaces it, and a late one would set the clock back.
     private void ServiceWorldTime(ReliableSender sender, double now)
     {
-        if (Phase < DeliveryPhase.PlayerOpensReady || (_worldTimeKey is { } key && sender.Pending(key))
-            || (_worldTimeSentAt is { } sent && now - sent < WorldTimeInterval))
+        if (now < _worldTimeDueAt)
         {
             return;
         }
 
-        _worldTimeKey = sender.Queue(Bunches.Actor(ChannelLayout.GameState, _raid.State.WorldTime(_raid.WorldSeconds(now), _raid.Timer.TimeLeft(now))));
-        _worldTimeSentAt = now;
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.GameState, _raid.State.WorldTime(_raid.WorldSeconds(now), _raid.Timer.TimeLeft(now))));
+
+        // Updates keep their cadence between ticks; after a gap it starts again from now.
+        _worldTimeDueAt = now - _worldTimeDueAt < WorldTimeInterval ? _worldTimeDueAt + WorldTimeInterval : now + WorldTimeInterval;
     }
 
     // Asks the client to finish loading the levels around it, while streaming still changes and before the

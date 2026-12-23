@@ -63,17 +63,52 @@ public sealed class RaidTimerTests
         session.Service(Start + 10);
         session.Service(Start + 20);
 
-        ReplicationCatalog catalog = session.Raid.State.Replication.Catalog;
-        PropertyCodec codec = new(new ValueCodec(catalog, [KnownEnums.NetRole, KnownEnums.GamePhase]));
-        PropertyLayout layout = new(catalog, session.Raid.State.GameState.ClassPath);
-        ChannelBunch latest = session.Sent.Last(bunch => bunch is { Channel: ChannelLayout.GameState, Opened: false, PackageExports: false });
-        Dictionary<string, object?> update = codec.Decode(layout, ActorContentBlock.Read(new BitReader(latest.Payload, latest.PayloadBits)), swapActorRoles: false);
+        Dictionary<string, object?> update = Decode(session, session.Sent.Last(IsWorldTime));
         double left = Round.MaxSessionLength - 20;
         Assert.Equal((left, left), (update["StageInfo.TimeLeft"], update[PropertyNames.CurrentStageTimer]));
         Assert.Equal(20.0, update[PropertyNames.ReplicatedWorldTimeSecondsDouble]);
         Assert.Equal(Round.MaxSessionLength, session.Raid.State.GameState.Properties["StageInfo.TimeLeft"]);
         Assert.Equal(Round.GracePeriod, session.Raid.State.GameState.Properties["StageInfo.GraceTime"]);
         Assert.Equal(Round.MaxSessionLength, session.Raid.State.GameState.Properties[PropertyNames.StartStageTimer]);
+    }
+
+    [Fact]
+    public void The_world_time_goes_out_ten_times_a_second_between_server_ticks()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        session.Service(Start + 10);
+        int before = WorldTimes(session).Count;
+
+        // Ten seconds of 30 Hz ticks: a tenth of a second is not a whole number of ticks once rounded, the rate still holds.
+        for (int tick = 1; tick <= 300; tick++)
+        {
+            session.Service(Start + 10 + (tick / 30.0));
+        }
+
+        List<double> times = WorldTimes(session)[before..];
+        Assert.InRange(times.Count, 99, 101);
+        Assert.All(times.Zip(times.Skip(1)), pair => Assert.InRange(pair.Second - pair.First, 0.06, 0.14));
+
+        // A gap is not made up for: one update, then the cadence again.
+        session.Service(Start + 25);
+        session.Service(Start + 25.05);
+        session.Service(Start + 25.11);
+        Assert.Equal([25.0, 25.11], WorldTimes(session)[(before + times.Count)..].Select(time => Math.Round(time, 3)));
+    }
+
+    [Fact]
+    public void A_lost_world_time_is_not_sent_again()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        session.Service(Start + 10);
+        session.LoseNextPacket = true;
+        session.Service(Start + 10.2);
+        session.Service(Start + 10.25);
+        session.Service(Start + 10.35);
+
+        Assert.Equal([10.0, 10.2, 10.35], WorldTimes(session)[^3..].Select(time => Math.Round(time, 3)));
     }
 
     [Fact]
@@ -184,4 +219,19 @@ public sealed class RaidTimerTests
 
         return announced;
     }
+
+    // The game state's only unreliable updates carry the world time.
+    private static bool IsWorldTime(ChannelBunch bunch) => bunch is { Channel: ChannelLayout.GameState, Sequence: null };
+
+    private static Dictionary<string, object?> Decode(ScriptedPlayer session, ChannelBunch update)
+    {
+        ReplicationCatalog catalog = session.Raid.State.Replication.Catalog;
+        PropertyCodec codec = new(new ValueCodec(catalog, [KnownEnums.NetRole, KnownEnums.GamePhase]));
+        PropertyLayout layout = new(catalog, session.Raid.State.GameState.ClassPath);
+        return codec.Decode(layout, ActorContentBlock.Read(new BitReader(update.Payload, update.PayloadBits)), swapActorRoles: false);
+    }
+
+    // The world times the player was sent, in order.
+    private static List<double> WorldTimes(ScriptedPlayer session) =>
+        [.. session.Sent.Where(IsWorldTime).Select(bunch => Assert.IsType<double>(Decode(session, bunch)[PropertyNames.ReplicatedWorldTimeSecondsDouble]))];
 }
