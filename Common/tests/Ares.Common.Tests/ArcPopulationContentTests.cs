@@ -1,6 +1,7 @@
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Testing;
+using Ares.Structs.Game;
 
 namespace Ares.Common.Tests;
 
@@ -24,6 +25,8 @@ public sealed class ArcPopulationContentTests : IDisposable
         ArcPopulationSettings settings = ShippedContent.Value.ArcPopulation;
         Assert.True(settings.Enabled);
         Assert.Equal(new ArcSpawnBudget(1020, 60, 0.9, 10, 20), settings.Budget);
+        Assert.Equal(settings.Budget, settings.For(GameNames.Maps.Dam).Budget);
+        Assert.Equal(settings.Budget with { Max = 1101 }, settings.For(GameNames.Maps.PendolaPass).Budget);
         Assert.Equal(new ArcSpawnPhases(720, 90, 480), settings.Phases);
         Assert.Equal(new ArcSpawnActivation(2, 10, 400, 0.5, 500), settings.Activation);
         Assert.Equal(new ArcSpawnArrival(5, 400, 200), settings.Arrival);
@@ -54,6 +57,8 @@ public sealed class ArcPopulationContentTests : IDisposable
 
     [Theory]
     [InlineData("\"max\": 1020", "\"max\": -1", "budget")]
+    [InlineData("\"FrozenTrail_01_P\": 1.08", "\"FrozenTrail_01_P\": 0", "mapFactors")]
+    [InlineData("\"FrozenTrail_01_P\": 1.08", "\"FrozenTrail\": 1.08", "mapFactors")]
     [InlineData("\"tightShare\": 0.9", "\"tightShare\": 1.1", "budget")]
     [InlineData("\"spawnsPerSecond\": 10", "\"spawnsPerSecond\": 0", "budget")]
     [InlineData("\"delayedWaveSeconds\": 90", "\"delayedWaveSeconds\": -90", "phases")]

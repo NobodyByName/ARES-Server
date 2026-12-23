@@ -28,11 +28,14 @@ player comes near enough. ARCs the server doesn't have yet are left out, never r
 ## Budget
 
 Each living ARC takes its cost, set by the game, of the raid's budget. A Wasp, a Hornet, a Firefly or a Snitch costs
-16, a Pop 12, a Rocketeer 25.
+16, a Pop 12, a Rocketeer 25, a Shredder 16, a Surveyor 19, a Comet 13, a Fireball 12, a Tick 8, a Turret or a
+Sentinel 6. The shipped budget is the official game's, so a raid that uses all of it is normal: when many kinds share
+it, there are fewer of each. An ARC that doesn't fit waits until others die. Raise `max` for more ARCs at once.
 
 | Field | Meaning |
 | --- | --- |
 | `max` | The budget. |
+| `mapFactors` | What a map multiplies `max` by, by its name; a map that isn't there keeps `max`. Pendola Pass (`FrozenTrail_01_P`) has 1.08, as in the official game. |
 | `afterLateJoins` | Added to it once nobody can join the raid any more. |
 | `tightShare` | Share of the budget in use from which groups come at half their size. |
 | `spawnsPerSecond` | Most ARCs spawned each second. |

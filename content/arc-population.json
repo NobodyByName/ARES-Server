@@ -3,6 +3,7 @@
   "keepEscorts": true,
   "budget": {
     "max": 1020,
+    "mapFactors": { "FrozenTrail_01_P": 1.08 },
     "afterLateJoins": 60,
     "tightShare": 0.9,
     "spawnsPerSecond": 10,

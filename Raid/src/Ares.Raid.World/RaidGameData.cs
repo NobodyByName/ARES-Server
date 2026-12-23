@@ -50,7 +50,7 @@ public sealed class RaidGameData
         ArcRam = content.ArcRam;
         ArcShrapnel = content.ArcShrapnel;
         ArcReinforcement = content.ArcReinforcement;
-        ArcPopulation = new ArcPopulationData(content.ArcPopulation, ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
+        ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, ArcMovement)
         {
             Ground = ArcGround,
         };

@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace Ares.Common.Game.Enemies;
 
 /// <summary>How raids fill their map with ARCs on their own, and how killed ARCs come back.</summary>
@@ -9,7 +11,17 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="Arrival">How groups drop in that arrive during the raid.</param>
 /// <param name="Profiles">The distances and respawns of each kind of spawner, by <see cref="ArcSpawner.Class"/>; null for a kind that never spawns on its own.</param>
 public sealed record ArcPopulationSettings(bool Enabled, bool KeepEscorts, ArcSpawnBudget Budget, ArcSpawnPhases Phases, ArcSpawnActivation Activation, ArcSpawnArrival Arrival,
-    IReadOnlyDictionary<string, ArcSpawnerProfile?> Profiles);
+    IReadOnlyDictionary<string, ArcSpawnerProfile?> Profiles)
+{
+    /// <summary>What a map multiplies the budget's <see cref="ArcSpawnBudget.Max"/> by, by the map's world name; 1 for one that is not there.</summary>
+    public IReadOnlyDictionary<string, double> BudgetFactors { get; init; } = FrozenDictionary<string, double>.Empty;
+
+    /// <summary>The settings on a map, with the budget it has there.</summary>
+    /// <param name="map">World name of the map.</param>
+    /// <returns>The settings.</returns>
+    public ArcPopulationSettings For(string map) =>
+        BudgetFactors.TryGetValue(map, out double factor) ? this with { Budget = Budget with { Max = (int)(Budget.Max * factor) } } : this;
+}
 
 /// <summary>How the groups of an <see cref="ArcAirStrikeRespawn"/> drop in. Distances are in centimetres.</summary>
 /// <param name="Seconds">Seconds each ARC's smoke trail falls before the ARC is there.</param>

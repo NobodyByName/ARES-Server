@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Enemies;
+using Ares.Structs.Game;
 
 namespace Ares.Common.Game.Content;
 
@@ -17,6 +18,7 @@ internal sealed record ArcPopulationDocument(
 /// <summary>The <c>budget</c> of <c>arc-population.json</c> (see <see cref="ArcSpawnBudget"/>).</summary>
 internal sealed record ArcSpawnBudgetDocument(
     [property: JsonPropertyName("max")] int Max,
+    [property: JsonPropertyName("mapFactors")] IReadOnlyDictionary<string, double>? MapFactors,
     [property: JsonPropertyName("afterLateJoins")] int AfterLateJoins,
     [property: JsonPropertyName("tightShare")] double TightShare,
     [property: JsonPropertyName("spawnsPerSecond")] double SpawnsPerSecond,
@@ -81,6 +83,11 @@ internal static class ArcPopulationContent
             throw invalid("budget: max and afterLateJoins must be zero or more, tightShare from 0 to 1, spawnsPerSecond and retrySeconds positive");
         }
 
+        if (budget.MapFactors?.FirstOrDefault(pair => !Positive(pair.Value) || !GameNames.Maps.All.Contains(pair.Key)) is { Key: { } map })
+        {
+            throw invalid($"budget.mapFactors: {map} must be the name of a map, and its factor positive");
+        }
+
         ArcSpawnPhasesDocument phases = document.Phases;
         if (!ZeroOrMore(phases.LateJoinsCloseSeconds) || !ZeroOrMore(phases.DelayedWaveSeconds) || !ZeroOrMore(phases.ClimaxSecondsBeforeEnd))
         {
@@ -105,7 +112,10 @@ internal static class ArcPopulationContent
             new ArcSpawnPhases(phases.LateJoinsCloseSeconds, phases.DelayedWaveSeconds, phases.ClimaxSecondsBeforeEnd),
             new ArcSpawnActivation(activation.SpawnersPerTick, activation.TooCloseRetrySeconds, activation.FastPlayerSpeed, activation.FastPlayerStretch, activation.RouteSpeed),
             new ArcSpawnArrival(arrival.Seconds, arrival.Height, arrival.Spacing),
-            document.Profiles.ToFrozenDictionary(pair => pair.Key, pair => Profile(pair.Key, pair.Value, invalid), StringComparer.Ordinal));
+            document.Profiles.ToFrozenDictionary(pair => pair.Key, pair => Profile(pair.Key, pair.Value, invalid), StringComparer.Ordinal))
+        {
+            BudgetFactors = budget.MapFactors?.ToFrozenDictionary(StringComparer.Ordinal) ?? FrozenDictionary<string, double>.Empty,
+        };
     }
 
     private static ArcSpawnerProfile? Profile(string name, ArcSpawnerProfileDocument? row, Func<string, AresContentException> invalid)
