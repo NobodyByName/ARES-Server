@@ -6,6 +6,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Social;
 using Ares.Structs.Backend.Matchmaking;
 using Ares.Structs.Backend.Profiles;
@@ -537,7 +538,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             allocation = await raids.ReserveAsync(new AllocationRequest(_ticket.TicketId, _ticket.ScenarioName, _ticket.PartyMemberIds, [loadout], [compact], [appearance],
                 _mapCondition), cancellationToken).ConfigureAwait(false);
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException error) when (error is not PersistenceException)
         {
             return ServiceReply.Error(409, "inventory_reserved");
         }

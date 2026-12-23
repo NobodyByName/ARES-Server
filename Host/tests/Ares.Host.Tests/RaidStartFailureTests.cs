@@ -57,6 +57,28 @@ public sealed class RaidStartFailureTests : IAsyncLifetime
         Assert.Equal(next, store.ReservedTicketId);
     }
 
+    [Fact]
+    public async Task A_loadout_the_database_does_not_take_is_a_database_error_and_the_ticket_goes_on_once_it_does()
+    {
+        string bearer = await _host.SignIn();
+        await _host.Post("/v1/shared/social/party/v2/create", new { });
+        string ticket = await _host.StartMatch(bearer);
+        ValidateAccounts(new BsonDocument("inventory.raidTicketId", new BsonDocument("$exists", false)));
+
+        HttpResponseMessage refused = await _host.Post("/v1/shared/match/status", new { ticketId = ticket }, bearer);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, refused.StatusCode);
+        Assert.Contains("database_unavailable", await refused.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        Assert.Contains("\"database_error\"", _host.Log, StringComparison.Ordinal);
+        Assert.Null(_host.HostInventory().ReservedTicketId);
+
+        ValidateAccounts([]);
+        Assert.Equal("COMPLETED", (await Status(ticket, bearer)).GetProperty("matchState").GetString());
+    }
+
+    private void ValidateAccounts(BsonDocument validator) => _host.Database.Native.RunCommand<BsonDocument>(
+        new BsonDocument { ["collMod"] = "accounts", ["validator"] = validator }, cancellationToken: TestContext.Current.CancellationToken);
+
     private async Task<JsonElement> Status(string ticket, string bearer) =>
         await HostHarness.Json(await _host.Post("/v1/shared/match/status", new { ticketId = ticket }, bearer));
 
