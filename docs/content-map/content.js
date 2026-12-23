@@ -194,7 +194,7 @@ globalThis.AresContent = {
             {
               "name": "Hidden Bunker",
               "status": "present",
-              "note": "A longer raid with the bunker's rooms and loot. The antennas that open it and the data to download are missing."
+              "note": "A longer raid. Each raid has one antenna per direction, and once all four are activated the bunker opens and everyone is told. ARCs come for whoever requests a connection. The data to download in the bunker is missing. When the ARCs come, and that the doors open by themselves all together, is inferred."
             },
             {
               "name": "Locked Gate",
