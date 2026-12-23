@@ -29,6 +29,10 @@ public readonly record struct LadderPlacement(string Cell, string Actor, double 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArchetypeClass? Logic { get; init; }
 
+    /// <summary>Data layer that streams the ladder, or <see langword="null"/> (left out of the table) when it is always present.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataLayer { get; init; }
+
     /// <summary>World rotation of the ladder (and of its climbable actor).</summary>
     public Rotator Rotation => new(Pitch, Yaw, Roll);
 }

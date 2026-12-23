@@ -26,15 +26,16 @@ public sealed class LadderReaderTests
     private const string Actor = "BP_Ladder_C_1";
     private const int Scene = SplineComponentMembers.ScenePart;
     private const int Curves = 1;
+    private const string Layer = "DataLayer_A";
 
     private static readonly byte[] s_straight = [.. Header(0, 3), .. Positions(396), .. Distances(396)];
 
     [Fact]
-    public void A_ladder_has_its_spline_top_its_transform_and_the_logic_class_of_its_Blueprint()
+    public void A_ladder_has_its_spline_top_its_transform_its_data_layer_and_the_logic_class_of_its_Blueprint()
     {
         (ImmutableArray<LadderPlacement> ladders, ArchetypeClass? logic) = Read(Spline(s_straight, Vector(0, -419.999997, 0)));
 
-        Assert.Equal(new LadderPlacement(CellPath, Actor, 396, new Vector3D(10, 20, 30), -419.999997), Assert.Single(ladders));
+        Assert.Equal(new LadderPlacement(CellPath, Actor, 396, new Vector3D(10, 20, 30), -419.999997) { DataLayer = Layer }, Assert.Single(ladders));
         Assert.Equal(LogicClass(SharedLogic), logic);
     }
 
@@ -109,7 +110,7 @@ public sealed class LadderReaderTests
             .ToDictionary(PackageObjectIndex.FromScriptPath);
         PackageCache cache = new(path => packages.SingleOrDefault(package => package.Name == path), scripts.GetValueOrDefault);
         LadderReader reader = new(new MapRuleSources(cache, ScriptLayouts.Current), new ComponentReader(cache).Scenes);
-        reader.ReadCell(new MapCell(CellPath, []), cell);
+        reader.ReadCell(new MapCell(CellPath, [Layer]), cell);
         return reader.Build();
     }
 

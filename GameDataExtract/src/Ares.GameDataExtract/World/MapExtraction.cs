@@ -90,7 +90,7 @@ internal sealed record MapExtraction
             GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, [MapGroundNavigation.SmallAgent]),
             Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
             LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
-            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, RoundConfigurationAssets.Regular) : null,
+            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, RoundConfigurationAssets.Regular) : null,
             CollisionTime = collisionTime,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };

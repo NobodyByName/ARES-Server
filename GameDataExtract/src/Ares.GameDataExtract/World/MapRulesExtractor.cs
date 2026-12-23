@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using Ares.Common.Maps;
+using Ares.GameDataExtract.Cells;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Scripts;
@@ -10,7 +12,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="GameMode">The map's game mode, game state and location tag.</param>
 /// <param name="ArcSpawnNodes">The activity nodes that pick the map's ARC spawners.</param>
 /// <param name="Doors">The regular doors placed in the persistent level and the cells.</param>
-/// <param name="ExploitPreventionAreas">The exploit prevention areas placed in the cells.</param>
+/// <param name="ExploitPreventionAreas">The exploit prevention areas placed in the persistent level and the cells.</param>
 /// <param name="SplinePaths">The AI spline paths placed in the persistent level and the cells.</param>
 /// <param name="PlayableAreas">The playable areas placed in the persistent level and the cells.</param>
 /// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
@@ -48,6 +50,7 @@ internal static class MapRulesExtractor
     /// <param name="mapPackage">The map package.</param>
     /// <param name="world">The map's persistent world objects.</param>
     /// <param name="cellPackages">The map's generated cell packages.</param>
+    /// <param name="dataLayers">The map's data layers; every layer a cell names must be one of them.</param>
     /// <param name="rounds">The map's round configuration packages, in table order.</param>
     /// <exception cref="InvalidDataException">An object the tables need does not decode.</exception>
     public static MapRulesData Extract(
@@ -56,6 +59,7 @@ internal static class MapRulesExtractor
         string mapPackage,
         MapWorldObjects world,
         IReadOnlyList<string> cellPackages,
+        IReadOnlyList<DataLayer> dataLayers,
         IReadOnlyList<string> rounds)
     {
         MapRuleSources sources = new(packages, layouts);
@@ -71,24 +75,17 @@ internal static class MapRulesExtractor
         HatchReader hatches = new(sources, scenes);
         MultiProbeReader multiProbes = new(sources, components);
         CookedPackage persistent = sources.Load(mapPackage);
-        doors.ReadLevel(mapPackage, persistent);
-        paths.ReadLevel(persistent);
-        playable.ReadLevel(mapPackage, persistent);
-        landings.ReadLevel(mapPackage, persistent);
-        extraction.ReadLevel(mapPackage, persistent);
-        hatches.ReadLevel(mapPackage, persistent);
-        multiProbes.ReadLevel(mapPackage, persistent);
-        foreach (string cell in cellPackages)
+        foreach (MapCell cell in MapCellReader.ReadCells(persistent, [mapPackage, .. cellPackages], dataLayers))
         {
-            CookedPackage package = sources.Load(cell);
+            CookedPackage package = sources.Load(cell.PackageName);
             doors.ReadLevel(cell, package);
             areas.ReadCell(cell, package);
             paths.ReadLevel(package);
-            playable.ReadLevel(cell, package);
-            landings.ReadLevel(cell, package);
-            extraction.ReadLevel(cell, package);
-            hatches.ReadLevel(cell, package);
-            multiProbes.ReadLevel(cell, package);
+            playable.ReadLevel(cell.PackageName, package);
+            landings.ReadLevel(cell.PackageName, package);
+            extraction.ReadLevel(cell.PackageName, package);
+            hatches.ReadLevel(cell.PackageName, package);
+            multiProbes.ReadLevel(cell.PackageName, package);
         }
 
         ImmutableArray<ExploitPreventionAreaPlacement> placedAreas = areas.Build();

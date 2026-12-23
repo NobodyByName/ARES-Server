@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Ares.Common.Maps;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.World;
@@ -37,9 +38,9 @@ internal sealed class DoorReader
         sources.CheckEnum(DoorClasses.InteractionState);
     }
 
-    /// <summary>Reads the regular doors placed in the level package <paramref name="level"/>.</summary>
+    /// <summary>Reads the regular doors placed in the level <paramref name="cell"/>.</summary>
     /// <exception cref="InvalidDataException">A door lacks a button, or its start flags, unlock items or area do not decode.</exception>
-    public void ReadLevel(string level, CookedPackage package)
+    public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
@@ -72,8 +73,9 @@ internal sealed class DoorReader
                 throw new InvalidDataException($"{path}: {error.Message}", error);
             }
 
-            _doors.Add(new DoorPlacement(level, actor.Name)
+            _doors.Add(new DoorPlacement(cell.PackageName, actor.Name)
             {
+                DataLayer = MapCells.DataLayer(cell),
                 StartAsOpened = Flag(flags, DoorStartFlagMembers.StartAsOpened),
                 StartAsLocked = Flag(flags, DoorStartFlagMembers.StartAsLocked),
                 StartAsSealed = Flag(flags, DoorStartFlagMembers.StartAsSealed),
@@ -81,7 +83,7 @@ internal sealed class DoorReader
                 BreachOpensDoor = Flag(flags, DoorStartFlagMembers.BreachOpensDoor),
                 UnlockItems = unlockItems,
                 ExploitPreventionArea = area?.Actor,
-                ExploitPreventionAreaCell = area is { } other && other.Cell != level ? other.Cell : null,
+                ExploitPreventionAreaCell = area is { } other && other.Cell != cell.PackageName ? other.Cell : null,
                 MetroTag = metro,
             });
         }

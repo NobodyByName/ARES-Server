@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Structs.Game.World;
@@ -69,6 +70,10 @@ public readonly record struct ZiplinePlacement(
             return new Vector3D(Location.X + local.X, Location.Y + local.Y, Location.Z + local.Z);
         }
     }
+
+    /// <summary>Data layer that streams the line, or <see langword="null"/> (left out of the table) when it is always present.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataLayer { get; init; }
 }
 
 /// <summary>
@@ -92,4 +97,9 @@ public readonly record struct ActivatableZiplinePlacement(
     Vector3D AnchorLocation,
     bool StartDeployed,
     bool TwoSideActivation,
-    string? LineClass);
+    string? LineClass)
+{
+    /// <summary>Data layer that streams the launcher, or <see langword="null"/> (left out of the table) when it is always present.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataLayer { get; init; }
+}

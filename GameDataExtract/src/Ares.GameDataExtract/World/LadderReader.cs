@@ -113,6 +113,7 @@ internal sealed class LadderReader
             Pitch = rotation.Pitch,
             Roll = rotation.Roll,
             Logic = Logic(new ExportRef(package, component)),
+            DataLayer = MapCells.DataLayer(cell),
         };
     }
 

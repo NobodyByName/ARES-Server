@@ -38,6 +38,16 @@ public sealed class ZiplineReaderTests
     }
 
     [Fact]
+    public void A_line_and_a_launcher_have_the_data_layer_of_their_cell()
+    {
+        const string Layer = "DataLayer_A";
+
+        Assert.Equal(Layer, Assert.Single(Read(ZiplineClasses.LineBlueprintPackage, ZiplineClasses.LineComponents, Line(), Layer).Lines).DataLayer);
+        Assert.Equal(Layer, Assert.Single(Read(ZiplineClasses.LauncherBlueprintPackage, ZiplineClasses.LauncherComponents, Launcher(), Layer).Launchers).DataLayer);
+        Assert.Null(Assert.Single(Read(ZiplineClasses.LineBlueprintPackage, ZiplineClasses.LineComponents, Line()).Lines).DataLayer);
+    }
+
+    [Fact]
     public void Another_class_with_a_ziplines_components_and_a_zipline_without_them_are_rejected()
     {
         Assert.Throws<InvalidDataException>(() => Read(OtherBlueprint, ZiplineClasses.LineComponents, Line()));
@@ -49,8 +59,9 @@ public sealed class ZiplineReaderTests
         Assert.Empty(launchers);
     }
 
-    /// <summary>The ziplines of a persistent level that places one actor of the class of <paramref name="blueprint"/>.</summary>
-    private static (ImmutableArray<ZiplinePlacement> Lines, ImmutableArray<ActivatableZiplinePlacement> Launchers) Read(string blueprint, IReadOnlyList<string> components, byte[] actor)
+    /// <summary>The ziplines of a level, of the data layers <paramref name="layers"/>, that places one actor of the class of <paramref name="blueprint"/>.</summary>
+    private static (ImmutableArray<ZiplinePlacement> Lines, ImmutableArray<ActivatableZiplinePlacement> Launchers) Read(
+        string blueprint, IReadOnlyList<string> components, byte[] actor, params string[] layers)
     {
         CookedPackage level = CookedPackage.Parse(SyntheticArchives.Package(MapPath,
             [
@@ -64,7 +75,7 @@ public sealed class ZiplineReaderTests
         CookedPackage type = CookedPackage.Parse(SyntheticArchives.Package(blueprint,
             [($"{blueprint[(blueprint.LastIndexOf('/') + 1)..]}_C", PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath("/Script/Engine.BlueprintGeneratedClass"), 1, [])]));
         ZiplineReader reader = new(new PackageCache(path => path == blueprint ? type : path == MapPath ? level : null, _ => null));
-        reader.ReadCell(new MapCell(MapPath, []), level);
+        reader.ReadCell(new MapCell(MapPath, [.. layers]), level);
         return reader.Build();
     }
 

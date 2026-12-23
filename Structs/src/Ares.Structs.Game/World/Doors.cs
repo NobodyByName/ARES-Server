@@ -46,6 +46,10 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MetroTag { get; init; }
+
+    /// <summary>Data layer that streams the door, or <see langword="null"/> (left out of the table) when it is always present.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DataLayer { get; init; }
 }
 
 /// <summary>An item a locked door's unlock button asks for (<c>FRequiredItemInfo</c>).</summary>

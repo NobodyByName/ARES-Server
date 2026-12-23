@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Ares.Common.Maps;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
@@ -13,6 +14,8 @@ public sealed class DoorReaderTests
 {
     private const string Cell = "/Game/Map/_Generated_/Cell";
     private const string OtherCell = "/Game/Map/_Generated_/Other";
+    private const string LayeredCell = "/Game/Map/_Generated_/Layered";
+    private const string Layer = "DataLayer_A";
     private const string Window = "/Game/Doors/BP_Window";
     private const string Harvester = "/Game/Doors/BP_Harvester";
     private const string HarvesterClass = "/Script/Angelscript.HarvesterDoor";
@@ -48,6 +51,14 @@ public sealed class DoorReaderTests
             Level(OtherCell, ("Near_1", Window, Block((DoorUnlockMembers.LockedRoomExploitPreventionArea, AreaPath(OtherCell))))));
 
         Assert.Equal([(Cell, Area, OtherCell), (OtherCell, Area, null)], doors.Select(door => (door.Cell, door.ExploitPreventionArea, door.ExploitPreventionAreaCell)));
+    }
+
+    [Fact]
+    public void A_door_has_the_data_layer_of_its_cell()
+    {
+        ImmutableArray<DoorPlacement> doors = Read([], Level(Cell, ("Always_1", Window, Block())), Level(LayeredCell, ("Layered_1", Window, Block())));
+
+        Assert.Equal([("Always_1", null), ("Layered_1", Layer)], doors.OrderBy(door => door.Actor, StringComparer.Ordinal).Select(door => (door.Actor, door.DataLayer)));
     }
 
     [Fact]
@@ -93,7 +104,7 @@ public sealed class DoorReaderTests
         DoorReader reader = new(new MapRuleSources(new PackageCache(packages.GetValueOrDefault, scripts.GetValueOrDefault), ScriptLayouts.Current));
         foreach (CookedPackage level in levels)
         {
-            reader.ReadLevel(level.Name, level);
+            reader.ReadLevel(new MapCell(level.Name, level.Name == LayeredCell ? [Layer] : []), level);
         }
 
         return reader.Build(areas);

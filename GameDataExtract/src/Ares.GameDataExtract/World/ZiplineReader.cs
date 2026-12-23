@@ -75,7 +75,7 @@ internal sealed class ZiplineReader
 
             try
             {
-                ReadZipline(cell.PackageName, package, actor, components, line);
+                ReadZipline(cell, package, actor, components, line);
             }
             catch (InvalidDataException error)
             {
@@ -100,7 +100,7 @@ internal sealed class ZiplineReader
             && _packages.Resolve(package, actor.Class) is { } type && type.Path == blueprint;
     }
 
-    private void ReadZipline(string cell, CookedPackage package, ZenExport actor, Dictionary<string, ZenExport> components, bool line)
+    private void ReadZipline(MapCell cell, CookedPackage package, ZenExport actor, Dictionary<string, ZenExport> components, bool line)
     {
         ZenExport root = components[ZiplineClasses.DefaultSceneRoot];
         (Vector3D location, Rotator rotation) = RootTransform(package, root);
@@ -120,7 +120,7 @@ internal sealed class ZiplineReader
                 throw new InvalidDataException("attach interaction or end position missing");
             }
 
-            _lines.Add(new ZiplinePlacement(cell, actor.Name, location, rotation, end, values.ExitPoints));
+            _lines.Add(new ZiplinePlacement(cell.PackageName, actor.Name, location, rotation, end, values.ExitPoints) { DataLayer = MapCells.DataLayer(cell) });
             return;
         }
 
@@ -132,14 +132,17 @@ internal sealed class ZiplineReader
 
         string? lineClass = values.Reference(ActivatableZiplineMembers.ZiplineClass) is { } reference ? ImportedPackage(package, reference) : null;
         _launchers.Add(new ActivatableZiplinePlacement(
-            cell,
+            cell.PackageName,
             actor.Name,
             location,
             rotation,
             anchor,
             values.Byte(ActivatableZiplineMembers.StartDeployed) != 0,
             values.Byte(ActivatableZiplineMembers.TwoSideActivation) != 0,
-            lineClass));
+            lineClass)
+        {
+            DataLayer = MapCells.DataLayer(cell),
+        });
     }
 
     /// <summary>The package of the public export that an import reference names.</summary>
