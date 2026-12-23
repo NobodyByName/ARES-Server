@@ -64,7 +64,7 @@ public enum ConnectionEvent
     /// <summary>The packet was malformed or unsupported; nothing changed.</summary>
     InvalidPacket,
 
-    /// <summary>The connection was dropped after an error while polling.</summary>
+    /// <summary>The connection was dropped after an error while polling or while applying an acknowledgement.</summary>
     Dropped,
 
     /// <summary>No client packet arrived for the connection lifetime; the connection was dropped.</summary>
@@ -79,8 +79,8 @@ public sealed record ConnectionResult(byte[]? Reply, ConnectionEvent Event, stri
 
 /// <summary>
 /// Connection packets after the handshake: packet window, reliable control channel, login, Welcome and
-/// Join, then the player's world channels. Each packet is processed on a copy of the connection's state,
-/// which replaces it only if the whole packet is accepted.
+/// Join, then the player's world channels. Each packet with bunches is processed on a copy of the connection's state,
+/// which replaces it only if the whole packet is accepted; one that only acknowledges needs none in the raid.
 /// </summary>
 public sealed class RaidConnections
 {
@@ -341,6 +341,11 @@ public sealed class RaidConnections
         }
 
         ConnectionPacket incoming = ConnectionPacket.Read(new BitReader(envelope.Payload, envelope.PayloadBits), fromServer: false, MaxPacketBytes);
+        if (incoming.Bunches.Count == 0 && ServiceInterval > 0 && previous?.Player is { OnTicks: true } inRaid)
+        {
+            return HandleAcknowledgement(previous, inRaid, envelope, incoming.Notification, peer, connection);
+        }
+
         ConnectionState state;
         using (_receiveCopy.Time())
         {
@@ -473,6 +478,56 @@ public sealed class RaidConnections
         _handshake.Touch(peer);
         _states[peer] = state;
         return new ConnectionResult(reply, quiet ? ConnectionEvent.Acknowledged : ConnectionEvent.ReplySent);
+    }
+
+    // A packet without bunches of a player in the raid, as most are: it only acknowledges, and may carry input. Nothing in it
+    // can be refused once its sequence is accepted, so it works on the connection's state itself, which is large to copy.
+    private ConnectionResult HandleAcknowledgement(ConnectionState state, IPlayerChannels player, ConnectionEnvelope envelope, NotificationHeader header, IPEndPoint peer,
+        TransportConnection connection)
+    {
+        if (!state.Cookie.AsSpan().SequenceEqual(connection.Cookie))
+        {
+            return new ConnectionResult(null, ConnectionEvent.InvalidPacket, "Connection cookie changed");
+        }
+
+        if (!state.Window.Receive(header))
+        {
+            return new ConnectionResult(null, ConnectionEvent.ReplayedPacket);
+        }
+
+        if (state.Login is { } login)
+        {
+            _authenticator.Validate(login);
+            _authenticator.Refresh(login);
+        }
+
+        double now = _clock();
+        state.Io.Sender.Now = now;
+        if (envelope.DirectKind is { } kind)
+        {
+            player.ObserveDirect(kind, envelope.DirectPayload);
+        }
+
+        try
+        {
+            player.Acknowledge(state.Io, header);
+        }
+        catch (Exception error) when (error is not (ReliableOverflowException or OutOfMemoryException))
+        {
+            // The acknowledgement is half applied and the client will not repeat it.
+            return new ConnectionResult(null, ConnectionEvent.Dropped, Drop(peer, Failure(error)));
+        }
+
+        state.AcknowledgementsOwed = true;
+        Serviced(state, now);
+        using (_receiveCommit.Time())
+        {
+            player.Commit();
+        }
+
+        // Last, so that a player whose input keeps failing times out instead of staying forever.
+        _handshake.Touch(peer);
+        return new ConnectionResult(null, ConnectionEvent.Acknowledged);
     }
 
     // A retransmitted Hello or Login must equal the original (checked before the receiver drops it). Only

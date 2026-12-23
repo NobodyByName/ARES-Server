@@ -263,6 +263,89 @@ public sealed class RaidConnectionTests
         Assert.NotEqual(ConnectionEvent.PacketBeforeHandshake, second.SendEmpty().Event);
     }
 
+    [Fact]
+    public void In_the_raid_a_packet_that_only_acknowledges_is_handled_without_a_copy()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+        int commits = player.Commits;
+
+        Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty([7, 8]).Event);
+
+        Assert.Same(player, Assert.Single(connections.Players).Player);
+        Assert.Equal((commits + 1, 1), (player.Commits, player.Acknowledgements));
+        Assert.Equal([7, 8], Assert.Single(player.Input));
+
+        // A replay is refused before it reaches the player.
+        Assert.Equal(ConnectionEvent.ReplayedPacket, client.Replay().Event);
+        Assert.Equal((commits + 1, 1, 1), (player.Commits, player.Acknowledgements, player.Input.Count));
+    }
+
+    [Fact]
+    public void In_the_raid_a_refused_packet_with_bunches_changes_nothing()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+
+        ConnectionResult refused = client.Send(new ChannelBunch(5, [1], 8) { Name = ChannelName.Actor });
+
+        Assert.Equal(ConnectionEvent.InvalidPacket, refused.Event);
+        Assert.Same(player, Assert.Single(connections.Players).Player);
+        Assert.Equal(0, player.Acknowledgements);
+        Assert.Equal(ConnectionEvent.Acknowledged, client.SendEmpty().Event);
+    }
+
+    public static TheoryData<Exception, ConnectionEvent, string> AcknowledgementErrors => new()
+    {
+        { new ReliableOverflowException("Buffer full"), ConnectionEvent.ReliableOverflow, "Buffer full" },
+        { new InvalidPacketException("Actor stuck"), ConnectionEvent.Dropped, "InvalidPacketException: Actor stuck (at FakePlayer.Acknowledge < " },
+        { new InvalidOperationException("Actor stuck"), ConnectionEvent.Dropped,"InvalidOperationException: Actor stuck (at FakePlayer.Acknowledge < " },
+    };
+
+    [Theory]
+    [MemberData(nameof(AcknowledgementErrors), DisableDiscoveryEnumeration = true)]
+    public void An_acknowledgement_that_fails_in_the_raid_drops_the_connection(Exception error, ConnectionEvent dropped, string detail)
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+        _world.AcknowledgementFailures[s_player] = error;
+
+        ConnectionResult result = client.SendEmpty();
+
+        Assert.Equal(dropped, result.Event);
+        Assert.StartsWith(detail, result.Detail, StringComparison.Ordinal);
+        Assert.Equal(0, connections.Count);
+        Assert.True(player.IsClosed);
+    }
+
+    [Fact]
+    public void A_player_whose_input_keeps_failing_in_the_raid_times_out()
+    {
+        (RaidConnections connections, Client client) = Start();
+        FakePlayer player = EnterRaid(client);
+        _world.CommitFailures[s_player] = new InvalidOperationException("Door stuck");
+
+        // The failure is the server loop's to log; the connection stays, and its acknowledgement counts once.
+        Assert.Throws<InvalidOperationException>(() => client.SendEmpty());
+        Assert.Same(player, Assert.Single(connections.Players).Player);
+        Assert.Equal(1, player.Acknowledgements);
+
+        _now[0] += 61;
+        Assert.Equal(ConnectionEvent.PacketBeforeHandshake, client.SendEmpty().Event);
+        Assert.Equal(ConnectionEvent.TimedOut, Assert.Single(connections.Poll()).Result.Event);
+        Assert.True(player.IsClosed);
+    }
+
+    private FakePlayer EnterRaid(Client client)
+    {
+        _world.Ready = true;
+        client.SendControl(new ControlHello(Version, "42", 0));
+        client.SendControl(new ControlLogin("0", "?EncryptionToken=42", new UniqueNetId(5, "42", "", false, false), "WIN"));
+        client.SendControl(new ControlNetspeed(50000), new ControlJoin());
+        _world.InRaid = true;
+        return Assert.Single(_world.Players);
+    }
+
     private sealed class Routes : IRouteResolver
     {
         public SessionPrincipal? Route(ReadOnlySpan<byte> token, bool renew) => token.SequenceEqual(s_token) ? s_player : token.SequenceEqual(s_otherToken) ? s_other : null;
@@ -290,6 +373,10 @@ public sealed class RaidConnectionTests
 
         public Dictionary<SessionPrincipal, Exception> CloseFailures { get; } = [];
 
+        public Dictionary<SessionPrincipal, Exception> AcknowledgementFailures { get; } = [];
+
+        public Dictionary<SessionPrincipal, Exception> CommitFailures { get; } = [];
+
         public int Ticks { get; private set; }
 
         public void Tick(double now) => Ticks++;
@@ -309,11 +396,29 @@ public sealed class RaidConnectionTests
 
         public double ServerSeconds(double now) => now;
 
-        public void Acknowledge(ChannelIo io, NotificationHeader header) => io.Sender.Acknowledge(header);
+        public int Acknowledgements { get; private set; }
+
+        public List<byte[]> Input { get; } = [];
+
+        public int Commits { get; private set; }
+
+        public void Acknowledge(ChannelIo io, NotificationHeader header)
+        {
+            io.Sender.Acknowledge(header);
+            Acknowledgements++;
+            if (world.AcknowledgementFailures.TryGetValue(Principal, out Exception? failure))
+            {
+                throw failure;
+            }
+        }
 
         public void Receive(ChannelIo io, ChannelBunch bunch) => throw new InvalidPacketException("No actor channels in this test");
 
-        public bool ObserveDirect(int kind, byte[] payload) => false;
+        public bool ObserveDirect(int kind, byte[] payload)
+        {
+            Input.Add(payload);
+            return true;
+        }
 
         public bool ServiceStarted { get; private set; }
 
@@ -334,6 +439,12 @@ public sealed class RaidConnectionTests
 
         public void Commit()
         {
+            Commits++;
+            if (world.CommitFailures.TryGetValue(Principal, out Exception? failure))
+            {
+                throw failure;
+            }
+
             world.Players.RemoveAll(player => player.Principal == Principal);
             world.Players.Add(this);
         }
@@ -411,7 +522,7 @@ public sealed class RaidConnectionTests
             return result;
         }
 
-        public ConnectionResult SendEmpty() => connections.Handle(Wrap(Envelope([])), peer);
+        public ConnectionResult SendEmpty(byte[]? input = null) => connections.Handle(Wrap(Envelope([], input)), peer);
 
         public ConnectionResult Replay() => connections.Handle(Wrap(Envelope(_lastPacket!)), peer);
 
@@ -433,20 +544,21 @@ public sealed class RaidConnectionTests
             return messages;
         }
 
-        public byte[] Envelope(IReadOnlyList<ChannelBunch> bunches)
+        public byte[] Envelope(IReadOnlyList<ChannelBunch> bunches, byte[]? input = null)
         {
             _lastPacket = new ConnectionPacket(new NotificationHeader(_sequence, _lastServer, [uint.MaxValue]), bunches);
             _sequence = (_sequence + 1) & PacketSequence.Mask;
-            return Envelope(_lastPacket);
+            return Envelope(_lastPacket, input);
         }
 
         public byte[] Wrap(byte[] packet) => [.. packet, .. token, 0];
 
-        private static byte[] Envelope(ConnectionPacket packet)
+        private static byte[] Envelope(ConnectionPacket packet, byte[]? input = null)
         {
             BitWriter writer = new();
             packet.Write(writer, fromServer: false, RaidConnections.MaxPacketBytes);
-            return new ConnectionEnvelope(0, ClientId, writer.ToArray(), writer.Length).Encode(fromServer: false);
+            ConnectionEnvelope envelope = new(0, ClientId, writer.ToArray(), writer.Length);
+            return (input is null ? envelope : envelope with { DirectKind = 1, DirectPayload = input }).Encode(fromServer: false);
         }
     }
 }

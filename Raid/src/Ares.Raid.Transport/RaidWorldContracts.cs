@@ -29,9 +29,9 @@ public interface IRaidWorld
 }
 
 /// <summary>
-/// One player's world channel state. A packet is handled on a copy of the connection state; nothing outside the
-/// player's own state changes until <see cref="Commit"/>. A service works on the state itself; when it fails, the
-/// connection is dropped.
+/// One player's world channel state. A packet with bunches is handled on a copy of the connection state; nothing outside
+/// the player's own state changes until <see cref="Commit"/>. A service, and in the raid a packet that only acknowledges,
+/// work on the state itself; when the service or the acknowledgement fails, the connection is dropped.
 /// </summary>
 public interface IPlayerChannels
 {

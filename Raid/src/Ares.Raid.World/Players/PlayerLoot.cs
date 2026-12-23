@@ -31,7 +31,7 @@ internal sealed class PlayerLoot : IPlayerFamily
 
     private readonly ChannelRange _channels;
     // The last state each container's client copy got, or null while the client does not have it. Immutable, so that the
-    // copy made for every packet shares it: it covers the whole map and rarely changes.
+    // copy made for a packet shares it: it covers the whole map and rarely changes.
     private ImmutableArray<LootView?> _known = [];
     private ActorChannelPool<LootLink> _links;
     private Dictionary<ulong, ReliableKey> _classExports = [];
