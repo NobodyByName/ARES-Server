@@ -67,6 +67,13 @@ public static class EngineStructs
         new PropertyField("Max", PropertyType.Int32),
     ]);
 
+    /// <summary><c>FFloatInterval</c>: a property block holding <c>Min</c> and <c>Max</c>.</summary>
+    public static StructSchema FloatInterval { get; } = new("FloatInterval",
+    [
+        new PropertyField("Min", PropertyType.Float),
+        new PropertyField("Max", PropertyType.Float),
+    ]);
+
     /// <summary><c>FFloatRangeBound</c>: a property block holding <c>Type</c> (whether it is part of the range) and <c>Value</c>.</summary>
     public static StructSchema FloatRangeBound { get; } = new("FloatRangeBound",
     [
@@ -122,6 +129,7 @@ public static class EngineStructs
         ["/Script/CoreUObject.PrimaryAssetType"] = PrimaryAssetType,
         ["/Script/CoreUObject.Transform"] = Transform,
         ["/Script/CoreUObject.Int32Interval"] = Int32Interval,
+        ["/Script/CoreUObject.FloatInterval"] = FloatInterval,
         ["/Script/CoreUObject.FloatRange"] = FloatRange,
         ["/Script/CoreUObject.FloatRangeBound"] = FloatRangeBound,
         ["/Script/GameplayTags.GameplayTagContainer"] = GameplayTagContainer,
