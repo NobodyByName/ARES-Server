@@ -62,6 +62,84 @@ public sealed class InputHistoryTests
         Assert.NotNull(history.Yaw(2));
     }
 
+    [Fact]
+    public void A_position_a_delta_leads_out_of_the_world_stays_at_its_edge_and_can_be_shown()
+    {
+        InputHistory history = ReadTwoFrames(PendulumInput.PositionSlot, Position(2097151), Position(2097161));
+        Vector3D edge = Assert.IsType<Vector3D>(history.Position(2));
+        Assert.Equal(new Vector3D(800000, 800000, 800000), edge);
+
+        // Also where the simulation carries a character past the edge.
+        foreach (double beyond in (double[])[edge.X, 800050, -800050])
+        {
+            PendulumSlot shown = PawnBlackboardFrames.State(TestGameData.Data, 30, new PawnMotion(new Vector3D(beyond, 0, 0)), 0)[PawnBlackboard.MovementStateSlot];
+            Assert.Equal(beyond > 0 ? (1UL << 24) - 1 : 0, PendulumCodec.Integer(PendulumRegistry.Descriptors[shown.DescriptorId!.Value].Fields[PawnBlackboard.PositionXField], shown.Value));
+        }
+
+        return;
+
+        static byte[] Position(uint quantized) => PendulumCodec.Default.Value(PendulumInput.SlotDescriptors[PendulumInput.PositionSlot],
+        [
+            new PendulumIntegerValue(PendulumInput.PositionXField, quantized),
+            new PendulumIntegerValue(PendulumInput.PositionYField, quantized),
+            new PendulumIntegerValue(PendulumInput.PositionZField, quantized),
+        ]);
+    }
+
+    [Fact]
+    public void An_action_rotation_a_delta_leads_past_its_bound_is_not_passed_on()
+    {
+        InputHistory history = ReadTwoFrames(PendulumInput.ControlRotationSlot, Rotation(63), Rotation(66));
+        Assert.Equal(63U, history.ActionRotation(1)?.Component2);
+        Assert.Null(history.ActionRotation(2));
+        Assert.NotNull(history.Yaw(2));
+        return;
+
+        static byte[] Rotation(uint largest) => PendulumCodec.Default.Value(PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot],
+            [new PendulumQuaternionValue(PendulumInput.ActionRotationField, new PendulumQuaternion(0, 0, largest, 0, 15, 0, 1, 2))]);
+    }
+
+    [Fact]
+    public void A_rotation_that_names_a_component_twice_is_none()
+    {
+        int descriptor = PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot];
+        byte[] valid = PendulumCodec.Default.DefaultValue(descriptor);
+        byte[] repeated = [.. valid];
+        foreach (int index in (int[])[PendulumInput.ControlRotationField, PendulumInput.ActionRotationField])
+        {
+            // All three sent components are the last one, so the first is the one left out.
+            int order = PendulumRegistry.Descriptors[descriptor].Fields[index].Offset + 17;
+            ((byte[])[3, 3, 3, 0]).CopyTo(repeated, order);
+        }
+
+        InputHistory history = ReadTwoFrames(PendulumInput.ControlRotationSlot, valid, repeated);
+        Assert.NotNull(history.Yaw(1));
+        Assert.Null(history.Yaw(2));
+        Assert.Null(history.Pitch(2));
+        Assert.Null(history.ActionRotation(2));
+    }
+
+    // The history of a client whose frames 1 and 2 carry a slot with the given values, the second coded against the first.
+    private static InputHistory ReadTwoFrames(int slot, byte[] first, byte[] second)
+    {
+        int descriptor = PendulumInput.SlotDescriptors[slot];
+        BitWriter writer = new();
+        writer.WriteBit(true);
+        writer.WriteBounded(0, PendulumFrames.BaselineRange);
+        PendulumFrames.WriteRelative(writer, 2, 0);
+        Dictionary<int, PendulumSlot> previous = [];
+        foreach (byte[] value in (byte[][])[first, second])
+        {
+            PendulumSlot sent = new(slot, 0, 1, descriptor, value);
+            PendulumCodec.Input.WriteFrame(writer, [sent], previous);
+            previous = new Dictionary<int, PendulumSlot> { [slot] = sent };
+        }
+
+        InputHistory history = new();
+        history.Read(writer.ToArray());
+        return history;
+    }
+
     private static Vector3D ReadPosition(uint quantized)
     {
         int descriptor = PendulumInput.SlotDescriptors[PendulumInput.PositionSlot];

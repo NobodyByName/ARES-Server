@@ -1,6 +1,5 @@
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
@@ -94,11 +93,11 @@ internal static class VaultNodeValues
         new PendulumIntegerValue(xField + 2, Quantize(location.Z)),
     ];
 
-    // A world coordinate on the blackboard's position scale.
+    // A world coordinate on the blackboard's position scale, kept inside it as in PawnBlackboardFrames.
     private static ulong Quantize(double world)
     {
         double quantized = Math.Round((world + PawnBlackboard.PositionRange) * ((1 << PositionBits) - 1) / (2 * PawnBlackboard.PositionRange), MidpointRounding.ToEven);
-        return quantized is >= 0 and < 1 << PositionBits ? (ulong)quantized : throw new InvalidPacketException("Position outside the blackboard range");
+        return (ulong)Math.Clamp(quantized, 0, (1 << PositionBits) - 1);
     }
 
     private static double World(ulong quantized) => (quantized * 2 * PawnBlackboard.PositionRange / ((1 << PositionBits) - 1.0)) - PawnBlackboard.PositionRange;

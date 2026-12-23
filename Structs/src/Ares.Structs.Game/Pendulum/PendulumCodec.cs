@@ -190,6 +190,43 @@ public sealed class PendulumCodec
     }
 
     /// <summary>
+    /// Whether a rotation can be sent. One read from a client may name a component twice or hold components beyond their
+    /// bounds, which no rotation has.
+    /// </summary>
+    /// <param name="field">The field.</param>
+    /// <param name="quaternion">The rotation.</param>
+    /// <returns>True when the field can carry it.</returns>
+    public static bool CanSend(PendulumQuaternionField field, PendulumQuaternion quaternion)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        ArgumentNullException.ThrowIfNull(quaternion);
+        uint[] components = [quaternion.Component0, quaternion.Component1, quaternion.Component2, quaternion.Component3];
+        if (!quaternion.NamesThreeComponents)
+        {
+            return false;
+        }
+
+        ulong first = components[quaternion.Largest];
+        ulong second = components[quaternion.Middle];
+        ulong third = components[quaternion.Smallest];
+        if (first >= field.Maximum || second >= field.Maximum || third >= field.Maximum)
+        {
+            return false;
+        }
+
+        // The bounds WriteQuaternion gives the later components; one with fewer than two values is not sent.
+        long remaining = (long)field.Total - (2 * (long)first * (long)first);
+        uint bound = Limit(remaining, first);
+        if (bound >= 2 && second >= bound)
+        {
+            return false;
+        }
+
+        bound = Limit(remaining - ((long)second * (long)second), second);
+        return bound < 2 || third < bound;
+    }
+
+    /// <summary>
     /// Reads a frame coded against <paramref name="previous"/>. A slot is read when the frame gives it a descriptor, names
     /// it as changed, or lays it out anew while it holds a variable (from the previous frame or this one); a new
     /// descriptor or layout restarts the value from the descriptor's default.

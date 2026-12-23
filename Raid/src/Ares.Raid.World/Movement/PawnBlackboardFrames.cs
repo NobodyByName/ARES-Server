@@ -590,10 +590,12 @@ public static class PawnBlackboardFrames
         return new PendulumIntegerValue(PawnBlackboard.GroundDistanceField, (ulong)Math.Clamp(Math.Round(share * (scalar.Maximum - 1)), 0, scalar.Maximum - 1));
     }
 
+    // A world coordinate on the blackboard's position scale. The simulation can carry a character at the edge of the range
+    // a little past it, which must not end the players who see it.
     private static ulong Quantize(double world)
     {
         double quantized = Math.Round((world + PawnBlackboard.PositionRange) * ((1 << PositionBits) - 1) / (2 * PawnBlackboard.PositionRange), MidpointRounding.ToEven);
-        return quantized is >= 0 and < 1 << PositionBits ? (ulong)quantized : throw new InvalidPacketException("Position outside the blackboard range");
+        return (ulong)Math.Clamp(quantized, 0, (1 << PositionBits) - 1);
     }
 
     // An interactor-state time (seconds on the character's clock) as its quantized field value.

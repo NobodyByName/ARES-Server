@@ -12,6 +12,9 @@ namespace Ares.Raid.World.Players;
 /// <summary>The searches of wrecks: this player's own (<see cref="PlayerWreckLoot"/>), and everyone's on the wrecks this client has.</summary>
 internal sealed partial class PlayerArcs
 {
+    // Sounds of a wreck's search one bunch carries: more than a search makes, and far from filling a bunch.
+    private const int MostSoundsAtOnce = 8;
+
     private PlayerWreckLoot _wrecks = new();
 
     /// <summary>Whether the player lines up to a wreck to search it.</summary>
@@ -71,7 +74,8 @@ internal sealed partial class PlayerArcs
         };
     }
 
-    // Sends what changed of a wreck's search since this client's last bunch of it.
+    // Sends what changed of a wreck's search since this client's last bunch of it: of the sounds, the latest ones, since any
+    // number of searches may have passed while the client left a bunch unanswered.
     private static ArcLink SendSearch(WorldArcs arcs, ReliableSender sender, WorldArc arc, ArcLink link)
     {
         if (arcs.WreckLoot is not { } loot)
@@ -86,7 +90,7 @@ internal sealed partial class PlayerArcs
             return link;
         }
 
-        sender.Queue(arcs.WreckSearchBunch(arc, link.Channel, [.. sounds.Skip(link.Sounds)], view == link.Search ? null : view));
+        sender.Queue(arcs.WreckSearchBunch(arc, link.Channel, [.. sounds.Skip(Math.Max(link.Sounds, sounds.Count - MostSoundsAtOnce))], view == link.Search ? null : view));
         return link with { Search = view, Sounds = sounds.Count };
     }
 }

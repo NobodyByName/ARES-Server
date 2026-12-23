@@ -111,6 +111,10 @@ public sealed record PendulumQuaternion(
 {
     /// <summary>Index of the component that is not sent.</summary>
     public int Omitted => 6 - Smallest - Middle - Largest;
+
+    /// <summary>Whether the sent components are three different ones, as in any rotation; a client's input may name one twice.</summary>
+    public bool NamesThreeComponents =>
+        Smallest < 4 && Middle < 4 && Largest < 4 && Smallest != Middle && Smallest != Largest && Middle != Largest;
 }
 
 /// <summary>An array of nested values, sent with an element change mask.</summary>

@@ -90,9 +90,10 @@ public sealed class InputHistory
         return new Vector3D(WorldCoordinate(x, s_positionX), WorldCoordinate(y, s_positionY), WorldCoordinate(z, s_positionZ));
     }
 
-    // The lowest and highest representable integers map to the two world-range endpoints.
+    // The lowest and highest representable integers map to the two world-range endpoints. A client's delta can lead past
+    // them, where no character is and which no frame can carry to the other players.
     private static double WorldCoordinate(ulong value, PendulumScalarField field) =>
-        value * (2 * PawnBlackboard.PositionRange / (field.Maximum - 1.0)) - PawnBlackboard.PositionRange;
+        Math.Min(value, field.Maximum - 1) * (2 * PawnBlackboard.PositionRange / (field.Maximum - 1.0)) - PawnBlackboard.PositionRange;
 
     /// <summary>
     /// Where the client's camera was for a frame it sent, relative to the character's feet in the control heading's
@@ -125,6 +126,17 @@ public sealed class InputHistory
         }
     }
 
+    // A client's rotation that names a component twice is none.
+    private PendulumQuaternion? ControlRotation(uint frame) =>
+        RotationInput(frame) is { } slot && PendulumCodec.Quaternion(s_rotationField, slot.Value) is { NamesThreeComponents: true } rotation ? rotation : null;
+
+    private PendulumSlot? RotationInput(uint frame) =>
+        _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
+        && slots.TryGetValue(PendulumInput.ControlRotationSlot, out PendulumSlot? slot)
+        && slot.DescriptorId == PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]
+            ? slot
+            : null;
+
     private PendulumSlot? PositionInput(uint frame) =>
         _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
         && slots.TryGetValue(PendulumInput.PositionSlot, out PendulumSlot? slot)
@@ -147,33 +159,22 @@ public sealed class InputHistory
 
     /// <summary>The heading of the client's control rotation in a frame it sent (the character faces it).</summary>
     /// <param name="frame">Input frame.</param>
-    /// <returns>The heading in radians, or null when the frame is unknown.</returns>
-    public double? Yaw(uint frame) =>
-        _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
-        && slots.TryGetValue(PendulumInput.ControlRotationSlot, out PendulumSlot? slot)
-        && slot.DescriptorId == PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]
-            ? PendulumRotations.Yaw(PendulumCodec.Quaternion(s_rotationField, slot.Value), s_rotationField)
-            : null;
+    /// <returns>The heading in radians, or null when the frame is unknown or carries no rotation.</returns>
+    public double? Yaw(uint frame) => ControlRotation(frame) is { } rotation ? PendulumRotations.Yaw(rotation, s_rotationField) : null;
 
     /// <summary>The coarse control rotation of a frame the client sent, which the character's action state takes over.</summary>
     /// <param name="frame">Input frame.</param>
-    /// <returns>The stored rotation, or null when the frame is unknown.</returns>
+    /// <returns>The stored rotation, or null when the frame is unknown or its rotation cannot be sent on.</returns>
     public PendulumQuaternion? ActionRotation(uint frame) =>
-        _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
-        && slots.TryGetValue(PendulumInput.ControlRotationSlot, out PendulumSlot? slot)
-        && slot.DescriptorId == PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]
-            ? PendulumCodec.Quaternion(s_actionRotationField, slot.Value)
+        RotationInput(frame) is { } slot && PendulumCodec.Quaternion(s_actionRotationField, slot.Value) is { } rotation
+        && PendulumCodec.CanSend(s_actionRotationField, rotation)
+            ? rotation
             : null;
 
     /// <summary>The pitch of the client's control rotation in a frame it sent: where it aims, positive up.</summary>
     /// <param name="frame">Input frame.</param>
-    /// <returns>The pitch in radians, or null when the frame is unknown.</returns>
-    public double? Pitch(uint frame) =>
-        _frames.TryGetValue(frame, out Dictionary<int, PendulumSlot>? slots)
-        && slots.TryGetValue(PendulumInput.ControlRotationSlot, out PendulumSlot? slot)
-        && slot.DescriptorId == PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]
-            ? PendulumRotations.Pitch(PendulumCodec.Quaternion(s_rotationField, slot.Value), s_rotationField)
-            : null;
+    /// <returns>The pitch in radians, or null when the frame is unknown or carries no rotation.</returns>
+    public double? Pitch(uint frame) => ControlRotation(frame) is { } rotation ? PendulumRotations.Pitch(rotation, s_rotationField) : null;
 
     /// <summary>Whether the client gave movement input after a frame, in the frames still kept.</summary>
     /// <param name="frame">Input frame.</param>

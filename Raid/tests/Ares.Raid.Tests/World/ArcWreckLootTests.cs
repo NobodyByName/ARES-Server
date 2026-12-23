@@ -241,6 +241,23 @@ public sealed class ArcWreckLootTests
     }
 
     [Fact]
+    public void A_client_that_missed_many_sounds_of_a_wreck_gets_only_the_latest()
+    {
+        Scene scene = new(Arcs.Hornet);
+        scene.Clear();
+        for (int search = 0; search < 100; search++)
+        {
+            scene.Loot.SetSound(scene.Arc.Index, ItemContainerSoundState.Opening);
+            scene.Loot.SetSound(scene.Arc.Index, ItemContainerSoundState.Opened);
+        }
+
+        scene.Run(2 * Tick);
+        List<ItemContainerSoundState> heard = Sounds(scene, scene.First);
+        Assert.Equal(8, heard.Count);
+        Assert.Equal(ItemContainerSoundState.Opened, heard[^1]);
+    }
+
+    [Fact]
     public void A_wreck_that_comes_back_into_range_shows_how_its_search_stands()
     {
         Scene scene = new(Arcs.Wasp);
