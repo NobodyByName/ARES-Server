@@ -69,15 +69,3 @@ public static class TickArc
         WindDownFailed: new CapabilityStatePath([7, 4]),
         Idle: new CapabilityStatePath([7, 29]));
 }
-
-/// <summary>A capability of an ARC that runs one ability.</summary>
-/// <param name="CapabilityId">The capability id.</param>
-/// <param name="States">The states of its state machine.</param>
-public sealed record ArcAbility(byte CapabilityId, AbilityStates States);
-
-/// <summary>What an ARC that crawls does.</summary>
-/// <param name="Jump">It jumps at its target.</param>
-/// <param name="Grab">It holds on to whom it reached.</param>
-/// <param name="Drop">It drops off a ceiling to go after its target on the ground.</param>
-/// <param name="Climb">It climbs up to where it waits.</param>
-public sealed record ArcCrawler(ArcAbility Jump, ArcAbility Grab, ArcAbility Drop, ArcAbility Climb);

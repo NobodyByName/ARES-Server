@@ -9,20 +9,6 @@ public enum DodgeRollKind : byte
     Ninja = 3,
 }
 
-/// <summary>Eight-way direction of the movement axes.</summary>
-public enum InputDirection : byte
-{
-    None = 0,
-    Forward = 1,
-    Backward = 2,
-    Left = 3,
-    Right = 4,
-    ForwardLeft = 5,
-    ForwardRight = 6,
-    BackwardLeft = 7,
-    BackwardRight = 8,
-}
-
 /// <summary>Transient movement states a dodge roll reads or raises.</summary>
 public enum DodgeRollTransientState : byte
 {
