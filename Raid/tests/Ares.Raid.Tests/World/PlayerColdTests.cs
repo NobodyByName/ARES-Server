@@ -158,9 +158,9 @@ public sealed class PlayerColdTests
     }
 
     [Fact]
-    public void Other_players_see_the_freezing_tag()
+    public void Other_players_see_the_freezing_tag_come_and_go()
     {
-        ScriptedPlayer first = new(condition: Condition(new ColdExposure(CoolSeconds: 1, GraceSeconds: 0)));
+        ScriptedPlayer first = new(condition: Condition(new ColdExposure(CoolSeconds: 1, WarmSeconds: 0.001, GraceSeconds: 0)));
         ScriptedPlayer second = new(first, 43);
         first.Possess();
         second.Possess();
@@ -173,9 +173,21 @@ public sealed class PlayerColdTests
 
         Assert.NotNull(first.Member.Cold!.FreezingSince);
         NetGameplayTag tag = TestGameData.Data.GameplayTags.Find(GameNames.FreezingTags.Freezing)!.Value;
-        ChannelBunch expected = Bunches.Actor(0, first.Raid.State.TagCountChange(first.Player, [], [tag]).Write);
-        Assert.Single(second.Sent, bunch => !bunch.PackageExports && bunch.PayloadBits == expected.PayloadBits
-            && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload));
+        ChannelBunch freezes = Bunches.Actor(0, first.Raid.State.TagCountChange(first.Player, [], [tag]).Write);
+        ChannelBunch thawed = Bunches.Actor(0, first.Raid.State.TagCountChange(first.Player, [tag], []).Write);
+        Assert.Single(second.Sent, bunch => Same(bunch, freezes));
+        Assert.DoesNotContain(second.Sent, bunch => Same(bunch, thawed));
+
+        // A moment of shelter warms the raider up: it takes most of a second outdoors to freeze again.
+        Assert.Equal(0, first.Member.Cold.Advance(true, 0, first.Raid.WorldSeconds(at += 0.01)));
+        Assert.Null(first.Member.Cold.FreezingSince);
+        second.Service(at += 0.01);
+        second.Service(at + 0.01);
+        Assert.Single(second.Sent, bunch => Same(bunch, thawed));
+        return;
+
+        static bool Same(ChannelBunch bunch, ChannelBunch expected) => !bunch.PackageExports && bunch.PayloadBits == expected.PayloadBits
+            && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload);
     }
 
     [Fact]

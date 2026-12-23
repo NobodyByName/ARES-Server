@@ -136,6 +136,84 @@ public sealed class ObservedLifeTests
         Assert.Equal(1, Shown(death));
     }
 
+    [Fact]
+    public void A_downed_player_is_shown_to_start_and_to_stop_crawling()
+    {
+        PlayerDownedDefinition data = TestGameData.Data.PlayerDowned;
+        NetGameplayTag[] crawl = Tags(data.MovementBleedEffect.GrantedTags.Except(data.StatusEffect.GrantedTags));
+        Assert.NotEmpty(crawl);
+        _ = GoDown();
+        Answer();
+
+        HealthAttributes before = Health;
+        Vitals.SetCrawling(true);
+        Answer();
+        Assert.Equal(1, Shown(Crawl(before, Health, [], crawl)));
+
+        before = Health;
+        Vitals.SetCrawling(false);
+        Answer();
+        Assert.Equal(1, Shown(Crawl(before, Health, crawl, [])));
+        return;
+
+        // The downed player may bleed meanwhile, which goes in the same bunch.
+        Action<BitWriter> Crawl(HealthAttributes from, HealthAttributes to, NetGameplayTag[] removed, NetGameplayTag[] added) => writer =>
+        {
+            if (from != to)
+            {
+                HealthChange(from, to)(writer);
+            }
+
+            State.TagCountChange(_player.Player, removed, added).Write(writer);
+        };
+    }
+
+    [Fact]
+    public void Health_lost_in_a_fire_does_not_show_the_fire_again()
+    {
+        NetGameplayTag[] fire = Tags([GameNames.BurningTags.Burning]);
+        SetOnFire();
+        Watch();
+        Assert.Equal(1, Shown(State.TagCountChange(_player.Player, [], fire).Write));
+
+        // By the answer the fire has burned the player once.
+        Answer();
+        Assert.NotEqual(_healthy, Health);
+        Assert.Equal(1, Shown(HealthChange(_healthy, Health)));
+        Assert.Equal(1, Shown(State.TagCountChange(_player.Player, [], fire).Write));
+
+        Assert.True(_player.Member.Burning.Remove(BurningEffects.ExploitArea));
+        Answer();
+        Assert.Equal(1, Shown(State.TagCountChange(_player.Player, fire, []).Write));
+    }
+
+    [Fact]
+    public void A_fire_out_before_the_answer_is_shown_out_after_it()
+    {
+        NetGameplayTag[] fire = Tags([GameNames.BurningTags.Burning]);
+        SetOnFire();
+        Watch();
+        Assert.True(_player.Member.Burning.Remove(BurningEffects.ExploitArea));
+        Watch();
+        Assert.Equal(0, Shown(State.TagCountChange(_player.Player, fire, []).Write));
+
+        Answer();
+        Assert.Equal(1, Shown(State.TagCountChange(_player.Player, fire, []).Write));
+    }
+
+    // Serves the watcher for less time than a fire takes to burn the player.
+    private void Watch()
+    {
+        _watcher.Service(_at += 0.01);
+        _watcher.Service(_at += 0.01);
+    }
+
+    private void SetOnFire()
+    {
+        PlayerHitSource shown = new(0, null, null, default, default, default, TestGameData.Data.Names.ThermalDamageTag);
+        Assert.True(_player.Member.Burning.Apply(BurningEffects.ExploitArea, new BurnSource("a fire", shown), _player.Raid.WorldSeconds(_at)));
+    }
+
     // The player goes down and the watcher is sent that, unanswered.
     private HealthAttributes GoDown()
     {

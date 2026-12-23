@@ -1,6 +1,7 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Serialization;
@@ -110,7 +111,7 @@ public sealed class PlayerGrabsTests
     }
 
     [Fact]
-    public void Other_players_see_the_tags_and_the_slow()
+    public void Other_players_see_the_tags_and_the_slow_come_and_go()
     {
         ScriptedPlayer first = new();
         ScriptedPlayer second = new(first, 43);
@@ -127,7 +128,7 @@ public sealed class PlayerGrabsTests
         second.Sent.Clear();
         Assert.True(first.Member.Grabs.Grab(1, first.Raid.WorldSeconds(at)));
         second.Service(at += 0.05);
-        second.Service(at + 0.05);
+        second.Service(at += 0.05);
         HealthAttributes health = HealthAttributes.Of(first.Member.Vitals);
         NetGameplayTag[] tags = [.. GrabbedEffects.Damage.GrantedTags.Concat(GrabbedEffects.Block.GrantedTags).Select(TestGameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
 
@@ -138,6 +139,24 @@ public sealed class PlayerGrabsTests
             first.Raid.State.ObservedAttributesContent(first.Player, health, health, maxSpeed: GrabbedEffects.SlowMaxSpeedModifier).Write(writer);
             first.Raid.State.TagCountChange(first.Player, [], tags).Write(writer);
         })));
+
+        // Let go, the raider runs again and cannot be grabbed for a while, which ends too.
+        NetGameplayTag[] released = [.. GrabbedEffects.Release.GrantedTags.Select(TestGameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
+        Assert.NotEmpty(released);
+        first.Member.Grabs.Release(1, first.Raid.WorldSeconds(at));
+        second.Service(at += 0.05);
+        second.Service(at += 0.05);
+        Assert.Equal(1, Count(second, Bunches.Actor(0, writer =>
+        {
+            first.Raid.State.ObservedAttributesContent(first.Player, health, health, maxSpeed: SpeedAttributes.Default.MaxSpeed).Write(writer);
+            first.Raid.State.TagCountChange(first.Player, tags, released).Write(writer);
+        })));
+
+        ChannelBunch over = Bunches.Actor(0, first.Raid.State.TagCountChange(first.Player, released, []).Write);
+        Assert.Equal(0, Count(second, over));
+        second.Service(at += GrabbedEffects.Release.Duration!.Value);
+        second.Service(at + 0.05);
+        Assert.Equal(1, Count(second, over));
     }
 
     [Fact]

@@ -31,6 +31,9 @@ internal readonly record struct ObservedLife(
     // The bunch that showed the last change: the next change waits until the client answered it.
     private ReliableKey? Sent { get; init; }
 
+    // What the shown tags and speed come from; null until they were first worked out. While it stays the same, so do they.
+    private Condition? Cause { get; init; }
+
     /// <summary>A character that just showed up alive, with its attribute set created with these values.</summary>
     /// <param name="health">The health values the attribute set was created with.</param>
     /// <param name="weight">The weight values the attribute set was created with, if any.</param>
@@ -78,39 +81,36 @@ internal readonly record struct ObservedLife(
         }
 
         PlayerVitals vitals = member.Vitals;
-        PlayerStateStatus status = vitals.Status;
-        ElectrifiedPhase shock = member.Electrification.PhaseAt(now);
         GrabbedPhase grabbed = member.Grabs.PhaseAt(now);
-        CarriedMovement load = PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held };
-        float maxSpeed = load.Input(shock == ElectrifiedPhase.Stunned).Attributes.MaxSpeed;
+        Condition cause = new(vitals.Status, vitals.Crawling, member.Electrification.PhaseAt(now), grabbed, member.Burning.IsBurning,
+            member.Cold?.FreezingSince is not null,
+            PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held });
+        HealthAttributes health = HealthAttributes.Of(vitals);
         WeightAttributes? weight = WeightOf(member);
-        string[] tags = [.. TagsOf(raid, vitals, shock).Union(LoadTags(load.Load), StringComparer.Ordinal)];
-        if (member.Burning.IsBurning)
+        DownedInteractionStates wanted = DownedInteractionStates.Of(vitals);
+        if (cause == life.Cause && health == life.Health && weight == life.Weight && wanted == life.Interactions)
         {
-            tags = [.. tags, GameNames.BurningTags.Burning];
+            // Nearly always: this runs for every player on every other player's every update.
+            return life;
         }
 
-        tags = grabbed switch
-        {
-            GrabbedPhase.Held => [.. tags.Union([.. GrabbedEffects.Damage.GrantedTags, .. GrabbedEffects.Block.GrantedTags], StringComparer.Ordinal)],
-            GrabbedPhase.Released => [.. tags.Union(GrabbedEffects.Release.GrantedTags, StringComparer.Ordinal)],
-            _ => tags,
-        };
+        IReadOnlyList<string> tags = cause == life.Cause ? life.Tags : TagsOf(raid, cause);
+        float maxSpeed = cause.Load.Input(cause.Shock == ElectrifiedPhase.Stunned).Attributes.MaxSpeed;
+        ObservedLife current = new(cause.Status, tags, health, weight, maxSpeed, wanted) { Cause = cause };
+        return ShowChange(raid, sender, other, channel, life, current);
+    }
 
-        if (member.Cold?.FreezingSince is not null)
-        {
-            tags = [.. tags, GameNames.FreezingTags.Freezing];
-        }
-
+    // Sends what differs between what the client was shown and how the player is now, if anything does.
+    private static ObservedLife ShowChange(RaidWorld raid, ReliableSender sender, WorldPlayer other, int channel, ObservedLife life, ObservedLife current)
+    {
+        (PlayerStateStatus status, IReadOnlyList<string> tags, HealthAttributes health, WeightAttributes? weight, float maxSpeed, DownedInteractionStates wanted) = current;
         string[] removed = [.. life.Tags.Except(tags, StringComparer.Ordinal)];
         string[] added = [.. tags.Except(life.Tags, StringComparer.Ordinal)];
-        HealthAttributes health = HealthAttributes.Of(vitals);
-        DownedInteractionStates wanted = DownedInteractionStates.Of(vitals);
         DownedInteractionStates shown = life.Interactions;
         if (status == life.Status && removed.Length + added.Length == 0 && health == life.Health && weight == life.Weight && maxSpeed.Equals(life.MaxSpeed)
             && wanted == shown)
         {
-            return life;
+            return life with { Cause = current.Cause };
         }
 
         WorldState state = raid.State;
@@ -148,17 +148,36 @@ internal readonly record struct ObservedLife(
         }
 
         ReliableKey key = sender.Queue(Bunches.Actor(channel, writer => blocks.ForEach(block => block(writer))));
-        return new ObservedLife(status, tags, health, weight, maxSpeed, wanted) { Sent = key };
+        return current with { Sent = key };
+    }
+
+    // The tags a condition's effects grant: the downed or dead character's or the electric shock's, then the heavy load's, the
+    // fire's, those of an ARC's hold and the cold's.
+    private static string[] TagsOf(RaidWorld raid, Condition cause)
+    {
+        string[] tags = [.. TagsOf(raid, cause.Status, cause.Crawling, cause.Shock).Union(LoadTags(cause.Load.Load), StringComparer.Ordinal)];
+        if (cause.Burning)
+        {
+            tags = [.. tags, GameNames.BurningTags.Burning];
+        }
+
+        tags = cause.Grabbed switch
+        {
+            GrabbedPhase.Held => [.. tags.Union([.. GrabbedEffects.Damage.GrantedTags, .. GrabbedEffects.Block.GrantedTags], StringComparer.Ordinal)],
+            GrabbedPhase.Released => [.. tags.Union(GrabbedEffects.Release.GrantedTags, StringComparer.Ordinal)],
+            _ => tags,
+        };
+        return cause.Freezing ? [.. tags, GameNames.FreezingTags.Freezing] : tags;
     }
 
     // The tags the character's downed and dead effects grant: the downed status's while down or dead, the movement
     // bleed's while it crawls, the dead effect's once dead. Up, those of its electric shock's stun or immunity.
-    private static string[] TagsOf(RaidWorld raid, PlayerVitals vitals, ElectrifiedPhase shock)
+    private static string[] TagsOf(RaidWorld raid, PlayerStateStatus status, bool crawling, ElectrifiedPhase shock)
     {
         PlayerDownedDefinition downed = raid.GameData.Data.PlayerDowned;
-        return vitals.Status switch
+        return status switch
         {
-            PlayerStateStatus.Dbno => [.. downed.StatusEffect.GrantedTags.Concat(vitals.Crawling ? downed.MovementBleedEffect.GrantedTags : []).Distinct(StringComparer.Ordinal)],
+            PlayerStateStatus.Dbno => [.. downed.StatusEffect.GrantedTags.Concat(crawling ? downed.MovementBleedEffect.GrantedTags : []).Distinct(StringComparer.Ordinal)],
             PlayerStateStatus.Dead => [.. downed.StatusEffect.GrantedTags.Concat(GameNames.DownedTags.DeadEffectGrantedTags).Distinct(StringComparer.Ordinal)],
             _ => shock switch
             {
@@ -180,4 +199,9 @@ internal readonly record struct ObservedLife(
     // The tags the game data has, in network form; a tag it lacks is left out.
     private static NetGameplayTag[] Resolve(RaidWorld raid, IEnumerable<string> tags) =>
         [.. tags.Select(raid.GameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
+
+    // What the effects on a character come from: its life state, whether it crawls, its electric shock, an ARC's hold on it, fire,
+    // freezing and its load, with the slow of that load or hold.
+    private readonly record struct Condition(PlayerStateStatus Status, bool Crawling, ElectrifiedPhase Shock, GrabbedPhase Grabbed, bool Burning, bool Freezing,
+        CarriedMovement Load);
 }
