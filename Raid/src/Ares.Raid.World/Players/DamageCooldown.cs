@@ -13,8 +13,10 @@ public sealed class DamageCooldown
     /// <summary>Starts ready: a character that took no damage yet waits for nothing.</summary>
     /// <param name="vitals">The vitals of the character whose damage starts the wait again.</param>
     /// <param name="seconds">How long the wait lasts after a hit.</param>
-    /// <param name="hitWhileReady">What a hit does that lands while nothing is waited for; nothing by default.</param>
-    public DamageCooldown(PlayerVitals vitals, double seconds, Action? hitWhileReady = null)
+    /// <param name="hitWhileReady">
+    /// What a hit does that lands while nothing is waited for; nothing by default. When it returns false, the hit starts no wait.
+    /// </param>
+    public DamageCooldown(PlayerVitals vitals, double seconds, Func<bool>? hitWhileReady = null)
     {
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
         ArgumentOutOfRangeException.ThrowIfNegative(seconds);
@@ -25,11 +27,9 @@ public sealed class DamageCooldown
                 return;
             }
 
-            bool ready = IsReady(_vitals.Time);
-            Restart(seconds);
-            if (ready)
+            if (!IsReady(_vitals.Time) || hitWhileReady?.Invoke() != false)
             {
-                hitWhileReady?.Invoke();
+                Restart(seconds);
             }
         };
     }

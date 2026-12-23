@@ -17,6 +17,9 @@ public enum StaminaDrainSource : byte
 /// <param name="Ticks">Ticks since it was applied.</param>
 public readonly record struct StaminaDrain(StaminaDrainSource Source, int Ticks)
 {
+    /// <summary>What the flow meter multiplied its cost by when it was applied, which holds for as long as it is active.</summary>
+    public double CostMultiplier { get; init; } = 1;
+
     /// <summary>
     /// Whether the effect executes on this tick: on the one that applied it, then every period. The first period is
     /// counted from the tick after.
@@ -44,6 +47,36 @@ public readonly record struct StaminaState(float Stamina, float Maximum, float R
         ArgumentNullException.ThrowIfNull(profile);
         return new StaminaState(profile.Maximum, profile.Maximum, (float)StaminaParameters.StartingRechargeRate, 0);
     }
+
+    /// <summary>
+    /// Ticks since a run on fumes started, or null while none runs: with the skill Sprinting On Fumes a sprint with next to
+    /// no stamina left goes on, and nothing costs stamina meanwhile.
+    /// </summary>
+    public int? Fumes { get; init; }
+
+    /// <summary>Simulation time units for which the last run on fumes still blocks the recharge.</summary>
+    public int FumesRechargeBlock { get; init; }
+
+    /// <summary>Whether a run on fumes, this one or the last, keeps the stamina from recharging.</summary>
+    public bool RechargeBlockedByFumes => Fumes is not null || FumesRechargeBlock > 0;
+
+    /// <summary>The state after a run on fumes ends: no stamina left, and none recharges for a while.</summary>
+    /// <returns>The state; the same one when no run was on.</returns>
+    public StaminaState EndRunOnFumes()
+    {
+        if (Fumes is not { } ticks)
+        {
+            return this;
+        }
+
+        double seconds = StaminaParameters.FumesRechargeBlockSeconds + (ticks * PawnBlackboard.TickSeconds * StaminaParameters.FumesRechargeBlockShare);
+        return this with
+        {
+            Stamina = 0,
+            Fumes = null,
+            FumesRechargeBlock = (int)Math.Round(Math.Min(seconds, StaminaParameters.FumesRechargeBlockMaximumSeconds) * PawnBlackboard.TimePerSecond),
+        };
+    }
 }
 
 /// <summary>What the moves a character started on a tick cost, before its attributes scale them.</summary>
@@ -54,11 +87,12 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
 {
     /// <summary>What the moves cost a character.</summary>
     /// <param name="profile">The character's stamina profile.</param>
+    /// <param name="flow">What the flow meter multiplies them by.</param>
     /// <returns>The stamina.</returns>
-    public double For(StaminaProfile profile)
+    public double For(StaminaProfile profile, double flow = 1)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        return (Traversal * profile.TraversalCostMultiplier) + (DodgeRoll * profile.DodgeRollCostMultiplier) + Slide;
+        return (((Traversal * profile.TraversalCostMultiplier) + (DodgeRoll * profile.DodgeRollCostMultiplier)) * flow) + Slide;
     }
 }
 
@@ -71,6 +105,7 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
 /// <param name="Hanging">Whether the character holds still on a ladder or hangs on a rope.</param>
 /// <param name="RechargeBlocked">Whether a tag below <c>Attribute.Stamina.BlockRecharge</c> is present for another reason than the drain (for example the slide's).</param>
 /// <param name="Given">Stamina the character is given at once, before the tick's costs.</param>
+/// <param name="FlowCostMultiplier">What the flow meter multiplies the costs of the moves and of a drain that starts by; a slide's stays the same.</param>
 public readonly record struct StaminaInput(
     CharacterStance Stance,
     LocoMode Locomotion,
@@ -79,7 +114,8 @@ public readonly record struct StaminaInput(
     bool AimMoving = false,
     bool Hanging = false,
     bool RechargeBlocked = false,
-    float Given = 0);
+    float Given = 0,
+    double FlowCostMultiplier = 1);
 
 /// <summary>
 /// Stamina as the server's gameplay effects change it: instant costs, the periodic drain while sprinting and the
@@ -152,23 +188,39 @@ public static class StaminaSimulation
         ArgumentNullException.ThrowIfNull(profile);
         StaminaDrain? drain = input.Drain is not { } source ? null
             : state.Drain is { } active && active.Source == source ? active with { Ticks = active.Ticks + 1 }
-            : new StaminaDrain(source, 0);
+            : new StaminaDrain(source, 0) { CostMultiplier = input.FlowCostMultiplier };
         float stamina = Math.Min(state.Stamina + input.Given, profile.Maximum);
-        if (!profile.CostsBlocked)
+        if (!profile.CostsBlocked && state.Fumes is null)
         {
-            stamina = Math.Max(0, stamina - (float)input.Costs.For(profile));
-            stamina = drain is { Executes: true } running ? Math.Max(0, stamina - (float)(DrainCost(running.Source) * profile.TraversalCostMultiplier)) : stamina;
+            stamina = Math.Max(0, stamina - (float)input.Costs.For(profile, input.FlowCostMultiplier));
+            stamina = drain is { Executes: true } running
+                ? Math.Max(0, stamina - (float)(DrainCost(running.Source) * profile.TraversalCostMultiplier * running.CostMultiplier))
+                : stamina;
         }
 
         float rate = (float)RechargeRate(input, profile);
         int rechargeTicks = state.RechargeTicks + 1;
-        if (drain is null && !input.RechargeBlocked && rechargeTicks % RechargePeriodTicks == 0)
+        if (drain is null && !input.RechargeBlocked && !state.RechargeBlockedByFumes && rechargeTicks % RechargePeriodTicks == 0)
         {
             stamina = Math.Min(profile.Maximum, stamina + ((float)StaminaParameters.RechargeCoefficient * (rate * profile.RechargeShare)));
         }
 
-        return new StaminaState(stamina, profile.Maximum, rate, rechargeTicks, drain, IsExhausted(state, profile));
+        StaminaState next = new(stamina, profile.Maximum, rate, rechargeTicks, drain, IsExhausted(state, profile))
+        {
+            Fumes = state.Fumes + 1 ?? (StartsOnFumes(state, drain, profile) ? 0 : null),
+            FumesRechargeBlock = Math.Max(0, state.FumesRechargeBlock - PawnBlackboard.TimePerTick),
+        };
+
+        // Any other action than sprinting on the ground ends the run. How soon the game ends it once the sprint stops is not
+        // known (its server keeps a short grace timer): it is assumed to end at once.
+        return drain is { Source: StaminaDrainSource.GroundSprint } && !state.Exhausted ? next : next.EndRunOnFumes();
     }
+
+    // Whether a sprint that was already draining goes on for free: with next to no stamina left at the start of the tick,
+    // before the character is exhausted, and once the last run no longer blocks the recharge.
+    private static bool StartsOnFumes(StaminaState before, StaminaDrain? drain, StaminaProfile profile) =>
+        profile.RunsOnFumes && drain is { Source: StaminaDrainSource.GroundSprint, Ticks: > 0 } && before is { Exhausted: false, FumesRechargeBlock: 0 }
+        && before.Stamina <= StaminaParameters.FumesStamina;
 
     // What one execution of a drain removes.
     private static double DrainCost(StaminaDrainSource source) =>

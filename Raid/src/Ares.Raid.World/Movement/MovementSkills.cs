@@ -41,4 +41,7 @@ public sealed record MovementSkills
 
     /// <summary>Skill effect <c>FallRecoveryDuration</c>: the character recovers faster from a heavy landing.</summary>
     public bool FastLandingRecovery { get; init; }
+
+    /// <summary>Skill effect <c>FlowState</c>: chained moves fill the character's flow meter (<see cref="FlowState"/>).</summary>
+    public bool KeepsFlow { get; init; }
 }

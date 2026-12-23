@@ -25,6 +25,12 @@ public readonly record struct VaultState(
 {
     /// <summary>Height of the vaulted edge above the feet at the start.</summary>
     public double Height { get; init; }
+
+    /// <summary>
+    /// What the flow meter multiplies <see cref="Rate"/> by on this tick. The game plays the whole time since the start at
+    /// the rate of the tick, so a meter that drains slows down what the vault has already played as well.
+    /// </summary>
+    public double FlowMultiplier { get; init; } = 1;
 }
 
 /// <summary>Result of one vault step.</summary>
@@ -144,7 +150,7 @@ public static class VaultMovement
 
     // The animation advances by the time units of the ticks, scaled by its play rate and rounded, from the start time.
     private static double AnimationSeconds(VaultState state, int tick) =>
-        state.StartTime + (Math.Floor((tick * PawnBlackboard.TimePerTick * state.Rate) + 0.5) / PawnBlackboard.TimePerTick * PawnBlackboard.TickSeconds);
+        state.StartTime + (Math.Floor((tick * PawnBlackboard.TimePerTick * state.Rate * state.FlowMultiplier) + 0.5) / PawnBlackboard.TimePerTick * PawnBlackboard.TickSeconds);
 
     // The vault hands over once the rest of its animation fits in the exit blend.
     private static bool EndsAt(VaultState state, int tick) =>

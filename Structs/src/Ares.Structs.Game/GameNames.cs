@@ -271,6 +271,12 @@ public static partial class GameNames
         /// <summary>The skill that halves the weight of the weapons in the weapon slots (Loaded Arms).</summary>
         public const string ReducedWeaponEncumbrance = "CharacterSkillEffect.ReducedWeaponEncumbrance";
 
+        /// <summary>The skill that lets a character sprint on with next to no stamina left (Sprinting On Fumes).</summary>
+        public const string RunOnFumes = "CharacterSkillEffect.RunForrest";
+
+        /// <summary>The skill that makes chained moves cheaper and vaults faster (In The Flow).</summary>
+        public const string FlowState = "CharacterSkillEffect.FlowState";
+
         /// <summary>The skill that gives stamina to a character that is hurt (Fight Or Flight).</summary>
         public const string DamageStaminaBoost = "CharacterSkillData.DamageStaminaBoostMagnitude";
 
@@ -391,6 +397,12 @@ public static partial class GameNames
 
         /// <summary>Tag <c>Attribute.Movement.SuperHeavy</c>.</summary>
         public const string AttributeMovementSuperHeavy = "Attribute.Movement.SuperHeavy";
+
+        /// <summary>Tag <c>Attribute.Stamina.BlockDrain.ForrestRun</c>.</summary>
+        public const string AttributeStaminaBlockDrainForrestRun = "Attribute.Stamina.BlockDrain.ForrestRun";
+
+        /// <summary>Tag <c>Attribute.Stamina.BlockRecharge.ForrestRun</c>.</summary>
+        public const string AttributeStaminaBlockRechargeForrestRun = "Attribute.Stamina.BlockRecharge.ForrestRun";
 
         /// <summary>Tag <c>Attribute.Stamina.BlockRecharge.PendulumMove</c>.</summary>
         public const string AttributeStaminaBlockRechargePendulumMove = "Attribute.Stamina.BlockRecharge.PendulumMove";

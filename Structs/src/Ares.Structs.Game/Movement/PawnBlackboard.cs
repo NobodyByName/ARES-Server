@@ -148,6 +148,21 @@ public static class PawnBlackboard
     public const int ActionFlagsField = 25;
 
     /// <summary>
+    /// Action flag (<see cref="ActionFlagsField"/>) <c>bIsForrestRunning</c>: the character sprints on for free with next to
+    /// no stamina left. The server decides it. Its place is the one of the layer's bools in declaration order.
+    /// </summary>
+    public const ulong FumesActionFlag = 1UL << 0;
+
+    /// <summary>
+    /// Timer (simulation time units) <c>BlockStaminaRegenAfterForrestRunTimerTicks</c>: how long a run on fumes still keeps
+    /// the stamina from recharging. The server decides it.
+    /// </summary>
+    public const int FumesRechargeBlockField = 28;
+
+    /// <summary><c>FlowStateMeter</c>: how full the flow meter is (<see cref="FlowStateParameters"/>), from zero to one over the field's range.</summary>
+    public const int FlowMeterField = 20;
+
+    /// <summary>
     /// Action flag (<see cref="ActionFlagsField"/>) <c>bIsExhausted</c>: the character ran out of stamina and has not
     /// recovered enough of it yet. The server decides it; the graph tag <c>Status.Exhausted</c> copies it every tick.
     /// </summary>

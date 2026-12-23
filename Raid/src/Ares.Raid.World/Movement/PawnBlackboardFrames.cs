@@ -45,6 +45,9 @@ public static class PawnBlackboardFrames
     private static readonly PendulumScalarField s_inputStrength = (PendulumScalarField)PendulumRegistry.Descriptors[
         PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields[PawnBlackboard.ActionInputStrengthField];
 
+    private static readonly PendulumScalarField s_flowMeter = (PendulumScalarField)PendulumRegistry.Descriptors[
+        PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields[PawnBlackboard.FlowMeterField];
+
     private static readonly PendulumScalarField s_inCombatCooldown = (PendulumScalarField)PendulumRegistry.Descriptors[
         PawnBlackboard.InitialState.First(variable => variable.Slot == PawnBlackboard.ActionStateSlot).DescriptorId].Fields[MoodStateParameters.InCombatCooldownField];
 
@@ -174,6 +177,9 @@ public static class PawnBlackboardFrames
                     if (motion.Character is { } tired)
                     {
                         actionFlags = tired.Exhausted ? actionFlags | PawnBlackboard.ExhaustedActionFlag : actionFlags & ~PawnBlackboard.ExhaustedActionFlag;
+                        actionFlags = tired.Stamina.Fumes is not null ? actionFlags | PawnBlackboard.FumesActionFlag : actionFlags & ~PawnBlackboard.FumesActionFlag;
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.FumesRechargeBlockField, (ulong)tired.Stamina.FumesRechargeBlock));
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.FlowMeterField, (ulong)Math.Round(tired.FlowMeter * (s_flowMeter.Maximum - 1))));
                     }
 
                     if (mood is { } feeling)

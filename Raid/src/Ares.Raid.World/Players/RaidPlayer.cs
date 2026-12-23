@@ -40,7 +40,10 @@ public sealed class RaidPlayer
             SkilledCharacter.Downed(Skills));
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
-        StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost ? new DamageStaminaBoost(Vitals, boost) : null;
+        StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
+            ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
+            : null;
+        Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals);
@@ -93,6 +96,9 @@ public sealed class RaidPlayer
 
     /// <summary>The hits with damage the character took, for the clients to show.</summary>
     public PlayerHitLog Hits { get; } = new();
+
+    /// <summary>How many times the character took damage in the raid; the raid's game loop counts them.</summary>
+    public int DamageTaken { get; private set; }
 
     /// <summary>The electric shock running on the character: its stun and slow, then its immunity.</summary>
     public PlayerElectrification Electrification { get; }

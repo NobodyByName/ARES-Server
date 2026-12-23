@@ -92,7 +92,7 @@ public sealed class PlayerSkillTests
         Assert.Equal(Skill(GameNames.SkillTags.ExhaustedStateExitThreshold).LevelValues[^1], stamina.ExhaustedExitThreshold);
         Assert.Equal(Skill(GameNames.SkillTags.TraversalStaminaCost).LevelValues[^1], stamina.TraversalCostMultiplier);
         Assert.Equal(Skill(GameNames.SkillTags.DodgeRollStaminaCost).LevelValues[^1], stamina.DodgeRollCostMultiplier);
-        Assert.True(stamina is { FreeVaults: true, ExhaustedVaultsDisabled: true });
+        Assert.True(stamina is { FreeVaults: true, ExhaustedVaultsDisabled: true, RunsOnFumes: true });
 
         Assert.Equal(StaminaProfile.Default, Ready(out _, out _).Member.Stamina);
     }
@@ -157,6 +157,7 @@ public sealed class PlayerSkillTests
                 QuickRoll = true,
                 RecoveryRollHeightAddend = HighestValue(GameNames.SkillTags.RecoveryRollHeight),
                 FastLandingRecovery = true,
+                KeepsFlow = true,
             },
             SkilledCharacter.Movement(skills));
         Assert.Equal(FallDamageModifiers.None with { DamageMultiplier = HighestValue(GameNames.SkillTags.FallDamage) }, SkilledCharacter.Falls(skills));

@@ -63,4 +63,7 @@ public sealed record StaminaProfile
 
     /// <summary>Tag <c>GameplayEffect.DisableExhaustedVault</c>: an exhausted character vaults as a rested one.</summary>
     public bool ExhaustedVaultsDisabled { get; init; }
+
+    /// <summary>Skill effect <c>RunForrest</c>: a sprint goes on for free with next to no stamina left (<see cref="StaminaState.Fumes"/>).</summary>
+    public bool RunsOnFumes { get; init; }
 }

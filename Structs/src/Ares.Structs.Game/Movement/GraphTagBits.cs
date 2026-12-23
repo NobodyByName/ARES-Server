@@ -63,6 +63,8 @@ public sealed class GraphTagBits
         AnimationPendulumStateStationaryInteractionRootMotion = bitOf(GameNames.GraphTags.AnimationPendulumStateStationaryInteractionRootMotion);
         AttributeMovementHeavy = bitOf(GameNames.GraphTags.AttributeMovementHeavy);
         AttributeMovementSuperHeavy = bitOf(GameNames.GraphTags.AttributeMovementSuperHeavy);
+        AttributeStaminaBlockDrainForrestRun = bitOf(GameNames.GraphTags.AttributeStaminaBlockDrainForrestRun);
+        AttributeStaminaBlockRechargeForrestRun = bitOf(GameNames.GraphTags.AttributeStaminaBlockRechargeForrestRun);
         AttributeStaminaBlockRechargePendulumMove = bitOf(GameNames.GraphTags.AttributeStaminaBlockRechargePendulumMove);
         GameplayCueAbilityLadderSlide = bitOf(GameNames.GraphTags.GameplayCueAbilityLadderSlide);
         GameplayEffectAttachedTraversalLadder = bitOf(GameNames.GraphTags.GameplayEffectAttachedTraversalLadder);
@@ -185,6 +187,12 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Attribute.Movement.SuperHeavy</c>.</summary>
     public GraphTagBit AttributeMovementSuperHeavy { get; }
+
+    /// <summary>Tag <c>Attribute.Stamina.BlockDrain.ForrestRun</c>.</summary>
+    public GraphTagBit AttributeStaminaBlockDrainForrestRun { get; }
+
+    /// <summary>Tag <c>Attribute.Stamina.BlockRecharge.ForrestRun</c>.</summary>
+    public GraphTagBit AttributeStaminaBlockRechargeForrestRun { get; }
 
     /// <summary>Tag <c>Attribute.Stamina.BlockRecharge.PendulumMove</c>.</summary>
     public GraphTagBit AttributeStaminaBlockRechargePendulumMove { get; }

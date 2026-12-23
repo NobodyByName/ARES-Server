@@ -14,8 +14,18 @@ public sealed class DamageStaminaBoost
     /// <summary>Starts with the boost available.</summary>
     /// <param name="vitals">The character's vitals.</param>
     /// <param name="amount">The stamina a hit gives.</param>
-    public DamageStaminaBoost(PlayerVitals vitals, double amount) =>
-        _ = new DamageCooldown(vitals, StaminaParameters.DamageBoostCooldownSeconds, () => _waiting += (float)amount);
+    /// <param name="blocked">Whether something keeps the character from getting stamina now: a hit then gives none, and the boost stays available.</param>
+    public DamageStaminaBoost(PlayerVitals vitals, double amount, Func<bool>? blocked = null) =>
+        _ = new DamageCooldown(vitals, StaminaParameters.DamageBoostCooldownSeconds, () =>
+        {
+            if (blocked?.Invoke() == true)
+            {
+                return false;
+            }
+
+            _waiting += (float)amount;
+            return true;
+        });
 
     /// <summary>Takes the stamina given since the last call, for the character's simulation to add.</summary>
     /// <returns>The stamina; 0 when no hit gave any.</returns>

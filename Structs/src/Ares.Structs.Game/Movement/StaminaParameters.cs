@@ -84,6 +84,21 @@ public static class StaminaParameters
     /// <summary>Seconds without damage before a hit gives stamina again (<c>APioneerPlayerCharacter.DamageStaminaBoostCooldown</c>).</summary>
     public const double DamageBoostCooldownSeconds = 15;
 
+    /// <summary>
+    /// Stamina up to which a sprint goes on for free with the skill for it: the run on fumes
+    /// (<c>UPendulumPersistentActionLayer.bIsForrestRunning</c>).
+    /// </summary>
+    public const float FumesStamina = 2.2f;
+
+    /// <summary>Seconds a run on fumes blocks the recharge after it, however short it was.</summary>
+    public const double FumesRechargeBlockSeconds = 2;
+
+    /// <summary>Seconds each second of a run on fumes adds to <see cref="FumesRechargeBlockSeconds"/>.</summary>
+    public const double FumesRechargeBlockShare = 0.25;
+
+    /// <summary>Most seconds a run on fumes blocks the recharge after it.</summary>
+    public const double FumesRechargeBlockMaximumSeconds = 30;
+
     /// <summary>Maximum stamina of a new character.</summary>
     public static double MaximumStamina => Attribute(PropertyNames.MaxStamina);
 

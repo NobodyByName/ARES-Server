@@ -16,8 +16,11 @@ public sealed partial class PlayerChannels
     // The player's profile and the weight the simulation was last given.
     private (StaminaProfile Profile, WeightAttributes Weight)? _staminaFed;
 
+    // The hits (RaidPlayer.DamageTaken) the simulation was last told of; null before the first time.
+    private int? _hitsFed;
+
     // Gives the simulation the player's stamina profile, slowed down by the load, from its next frame on when either changed,
-    // and the stamina that hits gave the character.
+    // and tells it of hits and the stamina they gave the character.
     private void FeedStamina()
     {
         if (_frames.Movement is not { } movement)
@@ -25,6 +28,14 @@ public sealed partial class PlayerChannels
             return;
         }
 
+        // A client that connects again starts a movement without a meter or a run that an earlier hit could end.
+        int hits = _member.DamageTaken;
+        if (hits != (_hitsFed ?? hits))
+        {
+            movement.TakeHit(movement.Frame + 1);
+        }
+
+        _hitsFed = hits;
         if (_member.StaminaBoost?.Take() is > 0 and { } boost)
         {
             movement.GiveStamina(movement.Frame + 1, boost);

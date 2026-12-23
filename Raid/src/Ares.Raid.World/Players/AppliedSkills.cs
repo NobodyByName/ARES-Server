@@ -48,6 +48,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.DodgeRollStaminaCost,
         GameNames.SkillTags.StaminaFreeVault,
         GameNames.SkillTags.DisableExhaustedVault,
+        GameNames.SkillTags.RunOnFumes,
 
         // Movement and falls.
         GameNames.SkillTags.CrouchMovementSpeed,
@@ -61,6 +62,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.FallDamage,
         GameNames.SkillTags.RecoveryRollHeight,
         GameNames.SkillTags.FallRecoveryDuration,
+        GameNames.SkillTags.FlowState,
 
         // Searches and breaches. Clients play a breach as loud as the frames' skills say, and ARCs hear it as before.
         GameNames.SkillTags.LootRevealDuration,

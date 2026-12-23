@@ -142,7 +142,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         ArgumentNullException.ThrowIfNull(data);
         GraphTagBits tags = data.Names.GraphTags;
         GraphStateFlags groups = data.Names.GraphFlags;
-        ulong flags = (Flashlight ? tags.AbilityFlashlightActive.Mask : 0) | LoadTags;
+        ulong flags = (Flashlight ? tags.AbilityFlashlightActive.Mask : 0) | LoadTags
+            | (Stamina.Fumes is not null ? tags.AttributeStaminaBlockDrainForrestRun.Mask : 0)
+            | (Stamina.RechargeBlockedByFumes ? tags.AttributeStaminaBlockRechargeForrestRun.Mask : 0);
         if (Downed is { Exited: false } down)
         {
             // The death and downed nodes hold their own tags and leave the frozen ones as they were.
@@ -186,6 +188,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>The character's stamina after the tick (<see cref="CharacterSimulation.StepStamina"/>).</summary>
     public StaminaState Stamina { get; init; } = StaminaState.Full(StaminaProfile.Default);
+
+    /// <summary>How full the flow meter is, from 0 to 1 (<see cref="FlowState"/>); 0 without the skill for it.</summary>
+    public double FlowMeter { get; init; }
 
     /// <summary>
     /// Whether the persistent action layer marks the character exhausted; its tag copies it every tick, and the next tick's

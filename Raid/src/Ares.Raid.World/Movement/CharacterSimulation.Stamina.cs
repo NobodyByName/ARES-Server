@@ -18,6 +18,7 @@ public sealed partial class CharacterSimulation
     public CharacterState StepStamina(CharacterState before, MovementInput movement, VaultState? vaulted, StaminaProfile profile, float given = 0)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        double flow = FlowState.Drained(before);
         // A zipline's rider holds on to the line: neither falling nor hanging on a rope, it recharges nothing.
         CharacterStance stance = State.Zipline is not null ? CharacterStance.Uncontrolled : State.Stance;
         bool climbing = DodgeRollMovement.Direction(movement) is not (InputDirection.None or InputDirection.Left or InputDirection.Right);
@@ -25,10 +26,19 @@ public sealed partial class CharacterSimulation
             AimMoving: State.HeldItem is { } held && (held.ForceWalk || held.Zoom),
             Hanging: stance == CharacterStance.Ladder && !climbing,
             RechargeBlocked: (State.GraphFlags(_data) & _data.Names.GraphTags.AttributeStaminaBlockRechargePendulumMove.Mask) != 0,
-            Given: given);
-        State = State with { Stamina = StaminaSimulation.Step(State.Stamina, input, profile) };
+            Given: given, FlowCostMultiplier: FlowState.CostMultiplier(flow));
+        bool chained = _skills.KeepsFlow
+            && (vaulted is { Ticks: 1 } || (State.Landing is { Recovery: true } landing && landing.StartFrame == State.Frame));
+        State = State with
+        {
+            Stamina = StaminaSimulation.Step(State.Stamina, input, profile),
+            FlowMeter = chained ? FlowState.Chained(flow) : flow,
+        };
         return State;
     }
+
+    /// <summary>The character took damage before the next tick: its flow and its run on fumes end.</summary>
+    public void TakeHit() => State = State with { FlowMeter = 0, Stamina = State.Stamina.EndRunOnFumes() };
 
     // The node whose sprint drain is active: the ladder's while the character sprints up it, else the ground node's while
     // it moves on the ground sprinting. The ground node still runs while a slide or a vault takes over from it, and starts

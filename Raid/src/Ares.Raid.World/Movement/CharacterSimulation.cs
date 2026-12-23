@@ -800,7 +800,9 @@ public sealed partial class CharacterSimulation
         }
 
         // The vault places the feet along its path; over an obstacle the character is in the air, onto one on the ground.
-        VaultStep step = VaultMovement.Step(vault.Value, body.Position, seconds);
+        double flow = FlowState.Drained(State);
+        flow = started is not null && _skills.KeepsFlow ? FlowState.Chained(flow) : flow;
+        VaultStep step = VaultMovement.Step(vault.Value with { FlowMultiplier = FlowState.SpeedMultiplier(flow) }, body.Position, seconds);
         bool over = step.Mode == RoughMovementMode.Air;
         BodyState moved = BodyMotion.Start(_world, step.Position, step.Velocity) with { Airborne = over, Jumping = false, JumpRequestedAt = null, Landing = false };
         Step(input, step.Position, electrified);

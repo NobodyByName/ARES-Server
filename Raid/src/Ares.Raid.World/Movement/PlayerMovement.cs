@@ -70,6 +70,7 @@ public sealed class PlayerMovement
     private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
     private FrameChanges<StaminaProfile> _stamina = new(StaminaProfile.Default);
     private Dictionary<uint, float> _staminaGiven = [];
+    private HashSet<uint> _hits = [];
     private uint? _revisedFrom;
     private readonly GameDataSet _data;
     private readonly MapData _map;
@@ -239,6 +240,7 @@ public sealed class PlayerMovement
         copy._loads = _loads.Copy();
         copy._stamina = _stamina.Copy();
         copy._staminaGiven = new Dictionary<uint, float>(_staminaGiven);
+        copy._hits = [.. _hits];
         return copy;
     }
 
@@ -312,6 +314,17 @@ public sealed class PlayerMovement
     {
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
         _staminaGiven[frame] = _staminaGiven.GetValueOrDefault(frame) + amount;
+        RunAgainFrom(frame);
+    }
+
+    /// <summary>
+    /// The character took damage before a frame, which ends what only an unhurt character keeps up
+    /// (<see cref="CharacterSimulation.TakeHit"/>). A tick that has run already runs again on the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    public void TakeHit(uint frame)
+    {
+        _hits.Add(frame);
         RunAgainFrom(frame);
     }
 
@@ -491,6 +504,11 @@ public sealed class PlayerMovement
             _simulation.AttachZipline(ZiplineLine.From(_data, _map.ZiplineLines[ridden]));
         }
 
+        if (_hits.Contains(frame))
+        {
+            _simulation.TakeHit();
+        }
+
         // A ladder climb starts with the client's press on the ladder's interaction; after its animated phases and a
         // followed vault the body follows the reports while the client is in the air or locked in the action.
         bool aimBlocked = AimBlocked;
@@ -656,6 +674,7 @@ public sealed class PlayerMovement
         _ladderStarts.Remove(frame - KeptTicks);
         _rideStarts.Remove(frame - KeptTicks);
         _staminaGiven.Remove(frame - KeptTicks);
+        _hits.Remove(frame - KeptTicks);
         uint oldest = frame > KeptTicks ? frame - KeptTicks : 0;
         _vitals.ForgetBefore(oldest);
         _loads.ForgetBefore(oldest);

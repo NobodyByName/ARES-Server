@@ -24,6 +24,7 @@ public static class SkilledCharacter
             FreeVaults = skills.Has(GameNames.SkillTags.StaminaFreeVault),
             ExhaustedExitThreshold = skills.Value(GameNames.SkillTags.ExhaustedStateExitThreshold) ?? unskilled.ExhaustedExitThreshold,
             ExhaustedVaultsDisabled = skills.Has(GameNames.SkillTags.DisableExhaustedVault),
+            RunsOnFumes = skills.Has(GameNames.SkillTags.RunOnFumes),
         };
     }
 
@@ -46,6 +47,7 @@ public static class SkilledCharacter
             QuickRoll = skills.Has(GameNames.SkillTags.NinjaRoll),
             RecoveryRollHeightAddend = skills.Value(GameNames.SkillTags.RecoveryRollHeight) ?? none.RecoveryRollHeightAddend,
             FastLandingRecovery = skills.Has(GameNames.SkillTags.FallRecoveryDuration),
+            KeepsFlow = skills.Has(GameNames.SkillTags.FlowState),
         };
     }
 
