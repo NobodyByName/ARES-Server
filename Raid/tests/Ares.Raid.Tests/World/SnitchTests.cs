@@ -96,19 +96,20 @@ public sealed class SnitchTests
     [Fact]
     public void Left_alone_it_calls_once_the_group_arrives_near_the_player_alert_and_it_leaves()
     {
+        (ArcCallProfile call, ArcArrivalProfile arrival) = (Profile.Call!, Profile.Arrival!);
         Sky sky = new();
         sky.Stand(s_feet);
         sky.Fight();
         sky.Until(() => sky.Phase == ArcCallerPhase.Holding, 30);
         double held = sky.Now;
         sky.Until(() => sky.Arcs.ArrivalsPending > 0, 15);
-        Assert.InRange(sky.Now - held, Profile.Call.HoldSeconds + Profile.Call.WindUpSeconds, Profile.Call.HoldSeconds + Profile.Call.WindUpSeconds + 0.2);
+        Assert.InRange(sky.Now - held, call.HoldSeconds + call.WindUpSeconds, call.HoldSeconds + call.WindUpSeconds + 0.2);
         double called = sky.Now;
         double height = sky.Pose.Location.Z;
         Assert.Equal(ArcCallerPhase.Leaving, sky.Phase);
         WorldArrival[] arrivals = [.. sky.Arcs.Arrivals.OrderBy(arrival => arrival.LandsAt)];
         Assert.Equal(3, arrivals.Length);
-        Assert.All(arrivals, arrival => Assert.InRange(arrival.LandsAt - called, Profile.Arrival.MinDelaySeconds, Profile.Arrival.MaxDelaySeconds));
+        Assert.All(arrivals, coming => Assert.InRange(coming.LandsAt - called, arrival.MinDelaySeconds, arrival.MaxDelaySeconds));
         sky.Until(() => sky.Arcs.All.Count > 1, 10);
         Assert.InRange(sky.Now - arrivals[0].LandsAt, 0, 0.1);
 
@@ -126,8 +127,8 @@ public sealed class SnitchTests
         Assert.All(arrived, arc => Assert.Equal(Target, sky.Arcs.Target(arc)));
         Assert.All(arrived, arc => Assert.True(sky.Arcs.AiState(arc).Alertness >= ArcAiState.Alert));
 
-        CapabilityStatePath[] call = [SnitchSignals.Windup, .. SnitchSignals.AfterWindup, SnitchSignals.AfterWindup[^1], SnitchSignals.Idle];
-        Assert.Equal(call, sky.States(SnitchSignals.CallCapabilityId));
+        CapabilityStatePath[] run = [SnitchSignals.Windup, .. SnitchSignals.AfterWindup, SnitchSignals.AfterWindup[^1], SnitchSignals.Idle];
+        Assert.Equal(run, sky.States(SnitchSignals.CallCapabilityId));
         sky.Until(() => sky.Arcs.All[0].Destroyed, 20);
         Assert.True(sky.Arcs.All[0].Left);
         sky.Run(10);

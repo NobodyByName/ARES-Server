@@ -22,14 +22,14 @@ internal sealed class ArcSignalLog(ArcFireLog log)
 }
 
 /// <summary>
-/// One run after another of an ARC's signal (<see cref="SnitchSignals"/>): its start, the wind-up, the moment it goes out,
-/// the wind-down and its stop. It can be cut short before it goes out.
+/// One run after another of an ARC's signal: its start, the wind-up, the moment it goes out, the wind-down and its stop. It
+/// can be cut short before it goes out.
 /// </summary>
-/// <param name="capability">The signal's capability id.</param>
+/// <param name="ability">The signal's capability and its states.</param>
 /// <param name="windUp">Seconds from the wind-up until it goes out.</param>
 /// <param name="windDown">Seconds it winds down after it went out.</param>
 /// <param name="log">Where its events and states go.</param>
-internal sealed class ArcSignal(byte capability, double windUp, double windDown, ArcSignalLog log)
+internal sealed class ArcSignal(ArcSignalAbility ability, double windUp, double windDown, ArcSignalLog log)
 {
     // An update this little before a delay is over counts, so that a delay of whole updates never takes one more.
     private const double TimeTolerance = 0.005;
@@ -63,7 +63,7 @@ internal sealed class ArcSignal(byte capability, double windUp, double windDown,
     public void Start(double now, ulong target, Vector3D location)
     {
         (_step, Target, _location) = (Step.Starting, target, location);
-        log.Add(now, log.Event(CapabilityEventType.Start, capability, target, location));
+        log.Add(now, log.Event(CapabilityEventType.Start, ability.CapabilityId, target, location));
     }
 
     /// <summary>Moves its run on by one update.</summary>
@@ -74,14 +74,14 @@ internal sealed class ArcSignal(byte capability, double windUp, double windDown,
         switch (_step)
         {
             case Step.Starting:
-                Enter(now, Step.WindingUp, SnitchSignals.Windup);
+                Enter(now, Step.WindingUp, ability.WindUp);
                 return false;
             case Step.WindingUp when now - _stepAt >= windUp - TimeTolerance:
-                Enter(now, Step.WindingDown, SnitchSignals.AfterWindup[0]);
+                Enter(now, Step.WindingDown, ability.AfterWindUp[0]);
                 _sent = 1;
                 return true;
-            case Step.WindingDown when _sent < SnitchSignals.AfterWindup.Count:
-                log.Add(now, log.State(capability, SnitchSignals.AfterWindup[_sent++]));
+            case Step.WindingDown when _sent < ability.AfterWindUp.Count:
+                log.Add(now, log.State(ability.CapabilityId, ability.AfterWindUp[_sent++]));
                 return false;
             case Step.WindingDown when now - _stepAt >= windDown - TimeTolerance:
                 Stop(now);
@@ -97,7 +97,7 @@ internal sealed class ArcSignal(byte capability, double windUp, double windDown,
     {
         if (Pending)
         {
-            log.Add(now, log.Event(CapabilityEventType.Reset, capability, 0, _location));
+            log.Add(now, log.Event(CapabilityEventType.Reset, ability.CapabilityId, 0, _location));
         }
 
         if (!Resting)
@@ -109,16 +109,16 @@ internal sealed class ArcSignal(byte capability, double windUp, double windDown,
     // The last state again with the resting one as one call, the stop event between them in sequence.
     private void Stop(double now)
     {
-        CapabilityStateChange last = log.State(capability, SnitchSignals.AfterWindup[^1]);
-        CapabilityEvent stop = log.Event(CapabilityEventType.Stop, capability, 0, _location);
-        log.Add(now, last, log.State(capability, SnitchSignals.Idle));
+        CapabilityStateChange last = log.State(ability.CapabilityId, ability.AfterWindUp[^1]);
+        CapabilityEvent stop = log.Event(CapabilityEventType.Stop, ability.CapabilityId, 0, _location);
+        log.Add(now, last, log.State(ability.CapabilityId, ability.Idle));
         log.Add(now, stop);
         (_step, Target) = (Step.Idle, 0);
     }
 
     private void Enter(double now, Step step, CapabilityStatePath state)
     {
-        log.Add(now, log.State(capability, state));
+        log.Add(now, log.State(ability.CapabilityId, state));
         (_step, _stepAt) = (step, now);
     }
 }

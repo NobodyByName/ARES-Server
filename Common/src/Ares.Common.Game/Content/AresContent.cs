@@ -217,7 +217,7 @@ public sealed class AresContent
 
             if (document.Reinforcement is { } caller)
             {
-                reinforcement[arc] = ArcReinforcementContent.Profile(arc.Name, caller, problem => Invalid(file, problem));
+                reinforcement[arc] = ArcReinforcementContent.Profile(arc, caller, problem => Invalid(file, problem));
             }
 
             if (document.Shrapnel is { } blast)

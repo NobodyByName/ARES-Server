@@ -45,6 +45,9 @@ public static class SnitchArc
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 2,
+        Signals = new ArcSignals(ScannerPartId, SnitchScanner.CapabilityId,
+            Alert: new ArcSignalAbility(SnitchSignals.AlertCapabilityId, HeadPartId, SnitchSignals.Windup, SnitchSignals.AfterWindup, SnitchSignals.Idle),
+            Call: new ArcSignalAbility(SnitchSignals.CallCapabilityId, FramePartId, SnitchSignals.Windup, SnitchSignals.AfterWindup, SnitchSignals.Idle)),
 
         // Its left, right and rear subframes, each with the two thrusters of its side.
         ChainedParts = new Dictionary<int, IReadOnlyList<int>>
@@ -56,10 +59,10 @@ public static class SnitchArc
     };
 }
 
-/// <summary>The Snitch's scanner: a capability that runs from its spawn on, one state for each alertness.</summary>
+/// <summary>The Snitch's scanner, which the Spotter has too: a capability that runs from its spawn on, one state for each alertness.</summary>
 public static class SnitchScanner
 {
-    /// <summary>The scanner's capability id.</summary>
+    /// <summary>The Snitch's capability id for it.</summary>
     public const byte CapabilityId = 1;
 
     /// <summary>Its state while the Snitch is idle.</summary>

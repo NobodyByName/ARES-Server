@@ -9,9 +9,9 @@ internal sealed record ArcReinforcementDocument(
     [property: JsonPropertyName("roamRadius")] double RoamRadius,
     [property: JsonPropertyName("scan")] ArcScanDocument Scan,
     [property: JsonPropertyName("alert")] ArcAlertSignalDocument Alert,
-    [property: JsonPropertyName("call")] ArcCallDocument Call,
-    [property: JsonPropertyName("arrival")] ArcArrivalDocument Arrival,
-    [property: JsonPropertyName("leave")] ArcLeaveDocument Leave);
+    [property: JsonPropertyName("leave")] ArcLeaveDocument Leave,
+    [property: JsonPropertyName("call")] ArcCallDocument? Call = null,
+    [property: JsonPropertyName("arrival")] ArcArrivalDocument? Arrival = null);
 
 /// <summary>How a scanner sweeps the ground (see <see cref="ArcScanProfile"/>).</summary>
 internal sealed record ArcScanDocument(
@@ -34,7 +34,9 @@ internal sealed record ArcAlertSignalDocument(
     [property: JsonPropertyName("repeatSeconds")] ArcSecondsDocument RepeatSeconds,
     [property: JsonPropertyName("range")] double Range,
     [property: JsonPropertyName("awareness")] double Awareness,
-    [property: JsonPropertyName("alertsBeforeCall")] int AlertsBeforeCall);
+    [property: JsonPropertyName("alertsBeforeCall")] int AlertsBeforeCall = 0,
+    [property: JsonPropertyName("maxTargetDistance")] double? MaxTargetDistance = null,
+    [property: JsonPropertyName("needsSight")] bool NeedsSight = false);
 
 /// <summary>When and how an ARC calls others in (see <see cref="ArcCallProfile"/>).</summary>
 internal sealed record ArcCallDocument(
@@ -63,7 +65,8 @@ internal sealed record ArcCalledGroupDocument(
 internal sealed record ArcLeaveDocument(
     [property: JsonPropertyName("hoverSpeed")] string HoverSpeed,
     [property: JsonPropertyName("height")] double Height,
-    [property: JsonPropertyName("maxSeconds")] double MaxSeconds);
+    [property: JsonPropertyName("maxSeconds")] double MaxSeconds,
+    [property: JsonPropertyName("groupThreat")] int? GroupThreat = null);
 
 /// <summary>Turns the <c>reinforcement</c> of an ARC's file into its profile.</summary>
 internal static class ArcReinforcementContent
@@ -72,16 +75,25 @@ internal static class ArcReinforcementContent
     private const int MaxGroupSize = 32;
 
     /// <summary>Checks how an ARC scans, alerts and calls others in.</summary>
-    /// <param name="name">The ARC's name.</param>
+    /// <param name="arc">The ARC.</param>
     /// <param name="row">Its reinforcement block.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The profile.</returns>
-    public static ArcReinforcementProfile Profile(string name, ArcReinforcementDocument row, Func<string, AresContentException> invalid)
+    public static ArcReinforcementProfile Profile(ArcClass arc, ArcReinforcementDocument row, Func<string, AresContentException> invalid)
     {
+        string name = arc.Name;
         ArcScanDocument scan = row.Scan;
         ArcAlertSignalDocument alert = row.Alert;
-        ArcCallDocument call = row.Call;
-        ArcArrivalDocument arrival = row.Arrival;
+        if (arc.Signals is not { } signals)
+        {
+            throw invalid($"{name} has reinforcement, but nothing to scan and alert with");
+        }
+
+        if (row.Call is null != row.Arrival is null || row.Call is null != signals.Call is null)
+        {
+            throw invalid(signals.Call is null ? $"{name} reinforcement: {name} calls no other ARCs in, so it has no call and no arrival" : $"{name} reinforcement: needs call and arrival");
+        }
+
         if (!Positive(row.RoamRadius))
         {
             throw invalid($"{name} reinforcement: roamRadius must be positive");
@@ -94,34 +106,48 @@ internal static class ArcReinforcementContent
         }
 
         if (!Positive(alert.WindUpSeconds) || !Positive(alert.WindDownSeconds) || !Ordered(alert.RepeatSeconds) || !ZeroOrMore(alert.Range) || !IsAwareness(alert.Awareness)
-            || alert.AlertsBeforeCall < 0)
+            || alert.AlertsBeforeCall < 0 || (alert.MaxTargetDistance is { } reach && !Positive(reach)))
         {
-            throw invalid($"{name} alert: wind-up and wind-down must be positive, repeatSeconds zero or more with max at least min, range and alertsBeforeCall zero or more, "
-                + $"awareness from 0 to {ArcAiState.FullAwareness}");
+            throw invalid($"{name} alert: wind-up, wind-down and maxTargetDistance must be positive, repeatSeconds zero or more with max at least min, range and alertsBeforeCall "
+                + $"zero or more, awareness from 0 to {ArcAiState.FullAwareness}");
         }
 
+        int leaveSpeed = ArcContent.SpeedIndex(row.Leave.HoverSpeed);
+        return leaveSpeed >= 0 && Positive(row.Leave.Height) && Positive(row.Leave.MaxSeconds) && row.Leave.GroupThreat is null or >= 0
+            ? new ArcReinforcementProfile(row.RoamRadius,
+                new ArcScanProfile(scan.ConeAngle, scan.DegreesPerSecond, scan.Circles, scan.CircleSize, scan.Response, scan.StampPerSecond),
+                new ArcAlertSignalProfile(alert.WindUpSeconds, alert.WindDownSeconds, alert.RepeatSeconds.Min, alert.RepeatSeconds.Max, alert.Range, alert.Awareness, alert.AlertsBeforeCall)
+                {
+                    MaxTargetDistance = alert.MaxTargetDistance ?? double.PositiveInfinity,
+                    NeedsSight = alert.NeedsSight,
+                },
+                row.Call is { } call ? Call(name, call, invalid) : null,
+                row.Arrival is { } arrival ? Arrival(name, arrival, invalid) : null,
+                new ArcLeaveProfile(leaveSpeed, row.Leave.Height, row.Leave.MaxSeconds) { GroupThreat = row.Leave.GroupThreat })
+            : throw invalid($"{name} leave: hoverSpeed must name a speed ({ArcContent.SpeedNameList}), height and maxSeconds must be positive, groupThreat zero or more");
+    }
+
+    private static ArcCallProfile Call(string name, ArcCallDocument call, Func<string, AresContentException> invalid)
+    {
         if (call.CallsPerArc < 0 || !Positive(call.MaxTargetDistance) || !ZeroOrMore(call.SensedSeconds) || !ZeroOrMore(call.HoldSeconds) || !Positive(call.WindUpSeconds)
             || !Positive(call.WindDownSeconds))
         {
             throw invalid($"{name} call: maxTargetDistance, wind-up and wind-down must be positive, callsPerArc, sensedSeconds and holdSeconds zero or more");
         }
 
+        return new ArcCallProfile(call.CallsPerArc, call.MaxTargetDistance, call.SensedSeconds, call.NeedsOpenSky, call.HoldSeconds, call.WindUpSeconds, call.WindDownSeconds);
+    }
+
+    private static ArcArrivalProfile Arrival(string name, ArcArrivalDocument arrival, Func<string, AresContentException> invalid)
+    {
         if (!Ordered(arrival.DelaySeconds) || !Positive(arrival.Spacing) || !ZeroOrMore(arrival.Height) || !IsAwareness(arrival.Awareness) || arrival.Groups.Count == 0)
         {
             throw invalid($"{name} arrival: delaySeconds must be zero or more with max at least min, spacing positive, height zero or more, awareness from 0 to "
                 + $"{ArcAiState.FullAwareness}, and groups at least one");
         }
 
-        int leaveSpeed = ArcContent.SpeedIndex(row.Leave.HoverSpeed);
-        return leaveSpeed >= 0 && Positive(row.Leave.Height) && Positive(row.Leave.MaxSeconds)
-            ? new ArcReinforcementProfile(row.RoamRadius,
-                new ArcScanProfile(scan.ConeAngle, scan.DegreesPerSecond, scan.Circles, scan.CircleSize, scan.Response, scan.StampPerSecond),
-                new ArcAlertSignalProfile(alert.WindUpSeconds, alert.WindDownSeconds, alert.RepeatSeconds.Min, alert.RepeatSeconds.Max, alert.Range, alert.Awareness, alert.AlertsBeforeCall),
-                new ArcCallProfile(call.CallsPerArc, call.MaxTargetDistance, call.SensedSeconds, call.NeedsOpenSky, call.HoldSeconds, call.WindUpSeconds, call.WindDownSeconds),
-                new ArcArrivalProfile(arrival.DelaySeconds.Min, arrival.DelaySeconds.Max, arrival.Spacing, arrival.Height, arrival.Awareness,
-                    [.. arrival.Groups.Select(group => Group(name, group, invalid))]),
-                new ArcLeaveProfile(leaveSpeed, row.Leave.Height, row.Leave.MaxSeconds))
-            : throw invalid($"{name} leave: hoverSpeed must name a speed ({ArcContent.SpeedNameList}), height and maxSeconds must be positive");
+        return new ArcArrivalProfile(arrival.DelaySeconds.Min, arrival.DelaySeconds.Max, arrival.Spacing, arrival.Height, arrival.Awareness,
+            [.. arrival.Groups.Select(group => Group(name, group, invalid))]);
     }
 
     private static ArcCalledGroup Group(string name, ArcCalledGroupDocument row, Func<string, AresContentException> invalid)

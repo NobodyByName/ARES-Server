@@ -32,10 +32,10 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel.
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch], content.ArcMovement.Keys);
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], content.ArcMovement.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel], content.ArcShooting.Keys);
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], content.ArcFlame.Keys);
-        Assert.Equal([Arcs.Snitch], content.ArcReinforcement.Keys);
+        Assert.Equal([Arcs.Snitch, Arcs.Spotter], content.ArcReinforcement.Keys);
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder], content.ArcGround.Keys);
         Assert.Equal([Arcs.Tick], content.ArcPounce.Keys);
         Assert.Equal([Arcs.Shredder], content.ArcShrapnel.Keys);
@@ -170,6 +170,8 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("wasp", null, "firefly", "flame", "both shooting and flame")]
     [InlineData("wasp", null, "snitch", "reinforcement", "goes with no weapon")]
+    [InlineData("spotter", null, "snitch", "reinforcement", "calls no other ARCs in")]
+    [InlineData("snitch", null, "spotter", "reinforcement", "needs call and arrival")]
     [InlineData("wasp", null, "pop", "selfDestruct", "a leap, which needs rolling")]
     [InlineData("pop", null, "turret", "standing", "needs exactly one of movement, rolling, standing and crawling")]
     public void Sections_that_do_not_go_together_are_refused(string arc, string? without, string? from, string? section, string problem)

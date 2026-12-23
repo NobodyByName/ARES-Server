@@ -10,10 +10,11 @@ using Ares.Structs.Game.Enemies;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// The raid's ARCs that call others in (<see cref="ArcCaller"/>): they fly like the other flying ARCs, one placed by hand
-/// too, but see only where their scanner points (<see cref="ArcScanner"/>). Their alert reaches the ARCs around their
-/// target. A finished call brings a group that arrives a few seconds later around the place below the caller, alert to its
-/// target and roaming there once it calms down; the caller then flies straight up and is taken out of the raid.
+/// The raid's unarmed ARCs, which alert others and may call more in (<see cref="ArcCaller"/>): they fly like the other
+/// flying ARCs, one placed by hand too, but see only where their scanner points (<see cref="ArcScanner"/>). Their alert
+/// reaches the ARCs around their target. A finished call brings a group that arrives a few seconds later around the place
+/// below the caller, alert to its target and roaming there once it calms down; the caller then flies straight up and is
+/// taken out of the raid. So does one that only accompanies others, once it fights without them.
 /// </summary>
 public sealed partial class WorldArcs
 {
@@ -51,7 +52,7 @@ public sealed partial class WorldArcs
     }
 
     private ArcCaller? CallerOf(ArcClass arc, ArcFireLog log, int seed) =>
-        Reinforcement?.GetValueOrDefault(arc) is { } profile ? new ArcCaller(profile, log, seed) : null;
+        arc.Signals is { } signals && Reinforcement?.GetValueOrDefault(arc) is { } profile ? new ArcCaller(signals, profile, log, seed) : null;
 
     private ArcScanner? ScannerOf(ArcClass arc, ArcMovementProfile? movement) =>
         Reinforcement?.GetValueOrDefault(arc) is { } profile ? new ArcScanner(profile.Scan, movement?.HoverHeight ?? 0) : null;
@@ -97,7 +98,7 @@ public sealed partial class WorldArcs
         {
             WorldArc arc = _arcs[index];
             ArcMotion motion = _motions[index];
-            if (arc.Destroyed || motion.Caller is not { } caller)
+            if (arc.Destroyed || motion.Caller is not { } caller || arc.Class.Signals is not { } signals)
             {
                 continue;
             }
@@ -106,16 +107,21 @@ public sealed partial class WorldArcs
             Vector3D at = Pose(arc).Location;
             Vector3D? target = Known(perception);
             double distance = target is { } feet ? Math.Sqrt(((feet.X - at.X) * (feet.X - at.X)) + ((feet.Y - at.Y) * (feet.Y - at.Y))) : double.PositiveInfinity;
-            ArcCallerSituation situation = new(IsWreck(arc), Unbroken(motion, SnitchArc.HeadPartId), Unbroken(motion, SnitchArc.FramePartId), perception.Alertness,
-                perception.Target, target, distance, perception.LastStimulusTime, () => UnderOpenSky(at));
+            ArcCallerSituation situation = new(IsWreck(arc), Unbroken(motion, signals.Alert.PartId), signals.Call is { } call && Unbroken(motion, call.PartId), perception.Alertness,
+                perception.Target, target, distance, perception.LastStimulusTime, () => UnderOpenSky(at))
+            {
+                TargetRange = target is { } known ? ArcRoutes.Distance(at, known) : double.PositiveInfinity,
+                SeesTarget = perception.TargetVisible,
+                GroupThreat = caller.Profile.Leave.GroupThreat is not null && perception.Alertness >= ArcAiState.Combat ? GroupThreat(arc) : 0,
+            };
             switch (caller.Update(now, situation))
             {
                 case ArcCallerOutcome.Alerted when target is { } place:
                     int reached = AlertAround(arc, perception.Target, place, caller.Profile.Alert, now);
                     LogCall(arc, now, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around 0x{perception.Target:x}"));
                     break;
-                case ArcCallerOutcome.Called:
-                    CallIn(arc, caller.Profile.Arrival, caller.Profile.RoamRadius, perception.Target, target ?? at, at, now);
+                case ArcCallerOutcome.Called when caller.Profile.Arrival is { } arrival:
+                    CallIn(arc, arrival, caller.Profile.RoamRadius, perception.Target, target ?? at, at, now);
                     break;
                 case ArcCallerOutcome.Interrupted:
                     LogCall(arc, now, "call cut short");
@@ -124,6 +130,26 @@ public sealed partial class WorldArcs
         }
 
         Arrive(now);
+    }
+
+    // How dangerous the other living ARCs of an ARC's group, those from its spawner, are together; one without a group is alone.
+    private int GroupThreat(WorldArc arc)
+    {
+        int threat = 0;
+        if (arc.Spawner is not { } group)
+        {
+            return threat;
+        }
+
+        foreach (WorldArc other in _arcs)
+        {
+            if (other.Index != arc.Index && ReferenceEquals(other.Spawner, group) && !other.Destroyed && !IsWreck(other))
+            {
+                threat += ArcThreat.Of(other.Class);
+            }
+        }
+
+        return threat;
     }
 
     // An alert reaches the ARCs around the target it names.
@@ -242,8 +268,8 @@ public sealed partial class WorldArcs
         bool follows = state is { Alertness: >= ArcAiState.Combat, Target: not 0 } && !IsWreck(arc);
         double stampPerSecond = _motions[arc.Index].Caller?.Profile.Scan.StampPerSecond ?? 0;
         int stamp = (int)Math.Clamp(Math.Round(stampPerSecond * ((_now ?? _worldStart) - _worldStart)), 0, int.MaxValue);
-        return new ArcTurretAim([
-            new ArcGunAim(SnitchArc.ScannerPartId, follows ? ArcTurretAim.Tracking : ArcTurretAim.Locked, scanner.Gaze is null ? Pose(arc).Location : scanner.AimPoint,
+        return arc.Class.Signals is not { } signals ? ArcTurretAim.None : new ArcTurretAim([
+            new ArcGunAim(signals.ScannerPartId, follows ? ArcTurretAim.Tracking : ArcTurretAim.Locked, scanner.Gaze is null ? Pose(arc).Location : scanner.AimPoint,
                 (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, follows ? state.Target : 0, arc.Class.TurretAimKind),
         ]);
     }

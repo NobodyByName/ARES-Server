@@ -184,6 +184,18 @@
         { "item": "DA_Item_Salvage_ARCMemoryCard", "weight": 0.1 }
       ]
     },
+    "DA_EnemyType_Pinger": {
+      "guaranteed": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Core" },
+        { "item": "DA_Item_Salvage_PingerPart" }
+      ],
+      "extraStacks": { "min": 1, "max": 2 },
+      "extra": [
+        { "item": "DA_Item_Salvage_Mat_ARC_Metal" },
+        { "item": "DA_Item_Salvage_Mat_ArcCircuitBoard" },
+        { "item": "DA_Item_Salvage_Sensors" }
+      ]
+    },
     "DA_EnemyType_TurretEnemy": {
       "guaranteed": [
         { "item": "DA_Item_Salvage_Mat_ARC_Core" }

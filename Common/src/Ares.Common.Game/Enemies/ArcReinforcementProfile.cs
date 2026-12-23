@@ -9,10 +9,10 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="RoamRadius">How far one placed by hand, and the ARCs it calls, wander around where they appeared while idle, in centimetres.</param>
 /// <param name="Scan">How its scanner sweeps the ground.</param>
 /// <param name="Alert">How it alerts the ARCs around its target.</param>
-/// <param name="Call">When and how it calls others in; it never does with <see cref="ArcCallProfile.CallsPerArc"/> 0.</param>
-/// <param name="Arrival">How the ARCs it calls arrive.</param>
-/// <param name="Leave">How it leaves after its last call.</param>
-public sealed record ArcReinforcementProfile(double RoamRadius, ArcScanProfile Scan, ArcAlertSignalProfile Alert, ArcCallProfile Call, ArcArrivalProfile Arrival, ArcLeaveProfile Leave);
+/// <param name="Call">When and how it calls others in, null for an ARC that cannot; it never does with <see cref="ArcCallProfile.CallsPerArc"/> 0.</param>
+/// <param name="Arrival">How the ARCs it calls arrive, null for an ARC that calls none.</param>
+/// <param name="Leave">How and when it leaves.</param>
+public sealed record ArcReinforcementProfile(double RoamRadius, ArcScanProfile Scan, ArcAlertSignalProfile Alert, ArcCallProfile? Call, ArcArrivalProfile? Arrival, ArcLeaveProfile Leave);
 
 /// <summary>
 /// How a scanner sweeps the ground: in circles around a point ahead of the ARC, each circle another size, starting over
@@ -35,7 +35,14 @@ public sealed record ArcScanProfile(double ConeAngle, double DegreesPerSecond, i
 /// <param name="Awareness">Awareness of the target it raises them to.</param>
 /// <param name="AlertsBeforeCall">Alerts it finishes before it calls others in, while it can alert.</param>
 public sealed record ArcAlertSignalProfile(double WindUpSeconds, double WindDownSeconds, double MinRepeatSeconds, double MaxRepeatSeconds, double Range, double Awareness,
-    int AlertsBeforeCall);
+    int AlertsBeforeCall)
+{
+    /// <summary>Farthest target it alerts others to, in centimetres.</summary>
+    public double MaxTargetDistance { get; init; } = double.PositiveInfinity;
+
+    /// <summary>Whether it alerts others only while it sees its target.</summary>
+    public bool NeedsSight { get; init; }
+}
 
 /// <summary>When and how an ARC calls others in.</summary>
 /// <param name="CallsPerArc">Calls one ARC makes in its life; 0 turns calling off.</param>
@@ -65,4 +72,11 @@ public sealed record ArcCalledGroup(double Weight, IReadOnlyList<ArcClass> Arcs)
 /// <param name="HoverSpeed">The hover controller speed it flies at, as an index of <see cref="ArcPhysicsProfile.Speeds"/>.</param>
 /// <param name="Height">How far up it flies before it is taken out of the raid, in centimetres.</param>
 /// <param name="MaxSeconds">Seconds after which it is taken out of the raid wherever it is.</param>
-public sealed record ArcLeaveProfile(int HoverSpeed, double Height, double MaxSeconds);
+public sealed record ArcLeaveProfile(int HoverSpeed, double Height, double MaxSeconds)
+{
+    /// <summary>
+    /// It leaves when it fights while the other ARCs of its group together are at most this dangerous
+    /// (<see cref="ArcThreat"/>); null for one that leaves only after its last call.
+    /// </summary>
+    public int? GroupThreat { get; init; }
+}
