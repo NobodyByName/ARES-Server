@@ -28,8 +28,7 @@ public sealed class MapLootTests
         RaidGameData data = Load(name);
         GameplayTagQuery round = data.Map.Rounds[0].ContentQuery;
 
-        // Every part of the map, those of map conditions too.
-        string[] layers = [.. data.Map.DataLayers.Select(layer => layer.Name)];
+        IReadOnlyList<string> layers = new ScriptedPlayer(gameData: data).Raid.ActiveDataLayers;
         for (int seed = 1; seed <= Seeds; seed++)
         {
             LootCatalog loot = new(data, s_replication.Value, round, layers, seed, LootSpawnRules.Of(data.Map, data.LootSpawn).ForRaid(round, seed));

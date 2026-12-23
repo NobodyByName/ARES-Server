@@ -11,6 +11,7 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -48,7 +49,8 @@ internal sealed class ScriptedPlayer
         MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
-        Worlds = new RaidWorlds(gameData ?? TestGameData.Raid, () => _now[0], Lighting, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
+        gameData ??= TestGameData.Raid;
+        Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision);
         Principal = new SessionPrincipal(42, MatchId);
         // The rest of the party brings nothing.
         IReadOnlyList<PlayerLoadout>? loadouts = loadout is null ? null
@@ -439,7 +441,7 @@ internal sealed class ScriptedPlayer
         Call(FunctionNames.ServerNotifyHasLoadedInitialLevels, []);
         Flush("initial levels loaded");
         Call(FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = Player.Pawn });
-        ReportVisible((TestGameData.Dam.MapPackage, true, true), (Door.Cell, true, false));
+        ReportVisible((Raid.GameData.Map.MapPackage, true, true), (Door.Cell, true, false));
         Flush("possession and visibility");
         Input(0, 30);
     }
