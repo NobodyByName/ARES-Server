@@ -174,7 +174,7 @@ globalThis.AresContent = {
             {
               "name": "ARC Frigate",
               "status": "present",
-              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate, its cannons and its cargo are missing."
+              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate comes down over one of the map's places a minute into the raid and stays there. It does nothing yet: its cannons, its crew, the Couriers that carry raiders aboard and all there is aboard are missing, and ARCs and their shots pass through it."
             },
             {
               "name": "Hurricane",
