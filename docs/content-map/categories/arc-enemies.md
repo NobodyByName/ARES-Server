@@ -17,7 +17,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-0-2"></a>Firefly | Working | Flies, closes in and burns with its flamethrower. Its lasting burn damage on shields and health is an estimate. |
 | <a id="content-root-2-0-3"></a>Snitch | Working | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps, which drop in from the sky. How a finished call looks is an estimate. |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
-| <a id="content-root-2-0-5"></a>Spotter | Not implemented |  |
+| <a id="content-root-2-0-5"></a>Spotter | Present | Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. Only operators can place it, because it comes with the Bombardier, and it flies away once it fights alone. |
 | <a id="content-root-2-0-6"></a>Rocketeer | Working | Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |
 | <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
 | <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
@@ -31,8 +31,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-2-1-0"></a>Tick | Present | Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off; pulling it off with the interact button isn't in yet. |
 | <a id="content-root-2-1-1"></a>Leaper | Not implemented |  |
-| <a id="content-root-2-1-2"></a>Shredder | Not implemented |  |
-| <a id="content-root-2-1-3"></a>Skulker | Not implemented |  |
+| <a id="content-root-2-1-2"></a>Shredder | Present | Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides. Its shockwave doesn't knock players back, and losing thrusters doesn't slow it. |
+| <a id="content-root-2-1-3"></a>Skulker | Present | Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it. |
 | <a id="content-root-2-1-4"></a>Bully | Not implemented |  |
 | <a id="content-root-2-1-5"></a>Bastion | Not implemented |  |
 | <a id="content-root-2-1-6"></a>Bombardier | Not implemented |  |
@@ -48,7 +48,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-2-0"></a>Pop | Working | Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning. |
 | <a id="content-root-2-2-1"></a>Fireball | Present | Built, but not yet seen in a live run: rolls up to players, opens its armor and burns them. It leaves no fire on the ground when it dies. |
 | <a id="content-root-2-2-2"></a>Comet | Present | Built, but not yet seen in a live run: charges at players, chases them and blows itself up beside them. Its charge and its blast don't knock players back. |
-| <a id="content-root-2-2-3"></a>ARC Surveyor | Not implemented |  |
+| <a id="content-root-2-2-3"></a>ARC Surveyor | Present | Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it. Its ram doesn't knock players back, and armor shot off it can't be searched. |
 
 <a id="content-root-2-3"></a>
 

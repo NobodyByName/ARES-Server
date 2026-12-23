@@ -4,8 +4,8 @@
 
 - [Spawners](#spawners): where ARCs appear
 - [Movement](#movement): how they fly
-- [Rolling](#rolling): how Pops, Fireballs and Comets roll
-- [Crawling](#crawling): how Ticks walk and climb
+- [Rolling](#rolling): how Pops, Fireballs, Comets and Surveyors roll
+- [Crawling](#crawling): how Ticks walk and climb, and how Shredders and Skulkers hover over the ground
 - [Standing](#standing): how Turrets and Sentinels look around
 
 ## Spawners
@@ -49,7 +49,7 @@ there.
 ## Movement
 
 `movement` in a flying ARC's file, such as `arcs/wasp.json`. The others have one of these instead: [`rolling`](#rolling) (Pop,
-Fireball, Comet), [`crawling`](#crawling) (Tick) or [`standing`](#standing) (Turret, Sentinel).
+Fireball, Comet, Surveyor), [`crawling`](#crawling) (Tick, Shredder, Skulker) or [`standing`](#standing) (Turret, Sentinel).
 
 | Section | Covers |
 | --- | --- |
@@ -250,8 +250,8 @@ Thrusters can be shot off. With too few left, the ARC falls.
 
 ## Rolling
 
-`rolling` in `arcs/pop.json`, `arcs/fireball.json` and `arcs/comet.json`: how a ball rolls over the ground. The values of the
-Fireball and the Comet are mostly the Pop's. It looks like a ball but moves like a wheel: it rolls about one axle, has to turn
+`rolling` in `arcs/pop.json`, `arcs/fireball.json`, `arcs/comet.json` and `arcs/surveyor.json`: how a ball rolls over the
+ground. The values of the Fireball, the Comet and the Surveyor are mostly the Pop's. It looks like a ball but moves like a wheel: it rolls about one axle, has to turn
 that axle to change direction, and leans into turns. ARES simulates it as a solid ball with friction, so bumps, slopes, steps
 and hits act on it by themselves. Idle, it rolls from place to place around where it spawned. In combat it chases its target,
 and attacks once it is close: see [ARC combat](arc-combat.md). When it loses sight of its target, it goes on at its chase
@@ -307,8 +307,10 @@ speed to where it last knew it to be, and searches around there. It finds its wa
 | `roam.radius`, `roam.minDistance` | Farthest from its home it goes, and the shortest move. |
 | `roam.maxSeconds` | Gives up on a place it hasn't reached after this long. |
 | `roam.minPauseSeconds`, `roam.maxPauseSeconds` | How long it pauses between moves. |
+| `roam.openSeconds` | Optional: in each pause it opens a side of its ball to scan for this long, as a Surveyor does. Left out: it stays closed. |
 | `search.radius` | How far around the last known place it searches. |
 | `search.lookSeconds`, `search.turnSeconds` | How long it looks around at each place, and the time between its turns there. |
+| `search.watchesFirst` | Optional, `true`: a noise only makes it stop and look that way. It goes searching once it has fought someone. |
 | `maxIdleDrop`, `maxChaseDrop` | Deepest ledge it drops off by choice, chasing or not. |
 | `maxSlope`, `stepHeight` | Steepest ground and highest step it can roll up. |
 | `stuckSeconds` | Counts as stuck after wanting to move for this long without getting anywhere. |
@@ -327,10 +329,15 @@ speed to where it last knew it to be, and searches around there. It finds its wa
 
 ## Crawling
 
-`crawling` in `arcs/tick.json`: how a Tick walks over the ground, and climbs to a ceiling to wait there. When nobody is near,
-it looks for a ceiling close to where it spawned, walks below it, climbs up, turns over and stays. Where there is none, it
-roams on the ground. In combat it [jumps at its target](arc-combat.md#jumping-at-players), or runs after it when it can't.
-Most of these values are guesses.
+`crawling` in `arcs/tick.json`, `arcs/shredder.json` and `arcs/skulker.json`: how an ARC moves close over the ground. Many of
+these values are guesses.
+
+- A **Tick** walks, and climbs to a ceiling to wait there. When nobody is near, it looks for a ceiling close to where it
+  spawned, walks below it, climbs up, turns over and stays. Where there is none, it roams on the ground. In combat it
+  [jumps at its target](arc-combat.md#jumping-at-players), or runs after it when it can't.
+- A **Shredder** hovers. It roams, and in combat it goes straight up to its target to
+  [throw shrapnel](arc-combat.md#shrapnel).
+- A **Skulker** hovers too, but keeps its distance: it [shoots and hides](#shooting-and-hiding) by turns.
 
 | Field | Meaning |
 | --- | --- |
@@ -341,7 +348,8 @@ Most of these values are guesses.
 | `maxDrop` | Deepest step it walks down. |
 | `stopDistance` | How near to its target it stops. |
 | `replanSeconds` | How often it looks for a new way to a moving target. |
-| `roam` | As for [rolling ARCs](#where-it-goes). |
+| `roam` | As for [rolling ARCs](#where-it-goes), without `openSeconds`. |
+| `perch` | Optional: how it climbs to a ceiling. Left out: it never climbs. |
 | `perch.radius` | How far from where it spawned its ceiling may be. 0: it never climbs. |
 | `perch.minHeight`, `perch.maxHeight` | Lowest and highest ceiling it climbs to. |
 | `perch.maxTilt` | How far from level the ceiling may be, in degrees. |
@@ -350,7 +358,28 @@ Most of these values are guesses.
 | `perch.giveUpSeconds` | It gives up on a ceiling it doesn't get below within this long. |
 | `gravity` | How fast it falls faster (cm/s²). |
 | `uprightSeconds` | How long it takes to turn upright in the air. |
-| `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is from the surface it clings to. |
+| `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is from the surface it moves on. |
+| `eyeHeight` | Optional: how far above its middle it sees from. |
+| `hovers` | Optional, `true`: it hovers and stays upright on slopes instead of walking on legs. |
+
+### Shooting and hiding
+
+`skirmish` in a crawling ARC's file, for one that also has [`shooting`](arc-combat.md#shooting), such as `arcs/skulker.json`.
+It stops where it sees its target and shoots. After each burst it slips out of its target's sight, waits there, then looks
+for a place to shoot from again.
+
+**The useful ones for difficulty** are `hide.chance`, `hide.minSeconds` and `hide.maxSeconds`.
+
+| Field | Meaning |
+| --- | --- |
+| `minDistance`, `maxDistance` | Nearest and farthest from its target it looks for a place to shoot from. It also doesn't shoot from farther. |
+| `facingAngle` | It shoots only at a target at most this many degrees off where it faces. |
+| `targetHeight` | How far above its target's feet it looks to tell whether a place is in sight. |
+| `patienceSeconds` | It leaves its place after this long without firing, or after half of it when it has no clear shot. |
+| `moveSeconds` | It gives up on a place it doesn't reach within this long. |
+| `hide.chance` | How often it hides after a burst, 0 to 1. Otherwise it goes straight to another place to shoot from. |
+| `hide.minDistance`, `hide.maxDistance` | How far from where it is it looks for a hiding place. |
+| `hide.minSeconds`, `hide.maxSeconds` | How long it waits there. |
 
 ## Standing
 

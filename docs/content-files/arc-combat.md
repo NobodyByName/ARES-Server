@@ -5,16 +5,17 @@
 - [Shooting](#shooting): when and how ARCs fire
 - [Flamethrower](#flamethrower): when and how a Firefly burns
 - [Self-destruct](#self-destruct): when a Pop or a Comet blows itself up
-- [Charging](#charging): when a Comet rams its target
+- [Charging](#charging): when a Comet or a Surveyor rams its target
+- [Shrapnel](#shrapnel): when a Shredder throws its fragments
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
-- [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls
+- [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, and how a Spotter alerts
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
-Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets and Sentinels
-shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct), a Comet
-[charges](#charging) first, a Tick [jumps at players](#jumping-at-players) and a Snitch
-[calls others in](#calling-others-in).
+Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels
+and Skulkers shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
+a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
+[jumps at players](#jumping-at-players), a Snitch [calls others in](#calling-others-in) and a Spotter alerts them.
 
 ## Shooting
 
@@ -52,6 +53,9 @@ of sight:
 
 A Turret never stops by itself: it fires one burst after the other until something stops it, so keep `onSightLossInBurst`
 on for it. `start.reengageSeconds` is then its wait after it was stopped.
+
+A Skulker fires slower the farther its target is, which comes from the game data. Where it shoots from is in
+[Shooting and hiding](arc-movement.md#shooting-and-hiding).
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,
@@ -98,7 +102,7 @@ explode.
 
 `selfDestruct` in `arcs/comet.json` is the same without the leap: a Comet stops beside its target and goes off there. Its
 blast reaches much farther, and cover that hides only part of a player takes only part of the damage. When it starts is a
-guess.
+guess. Shot dead first, it doesn't explode either.
 
 | Field | Meaning |
 | --- | --- |
@@ -117,12 +121,34 @@ Raid logs each leap as a `raid_arc_leap` event: whether it took off, how fast, h
 up, then rolls straight at where the target is and on past it. It can't steer on the way, so step aside. It hits harder the
 faster it is. How long it winds up, how long it charges and the damage come from the game data. The values here are guesses.
 
+`ram` in `arcs/surveyor.json` is the same for a Surveyor, which has no other attack: it charges again and again, and rolls
+away from its target in between.
+
 | Field | Meaning |
 | --- | --- |
 | `minDistance`, `maxDistance` | It charges at a target it sees in this range, with nothing in the way. |
 | `gait` | `speed`, and the most `acceleration` and `braking` (cm/s²) of the charge. It brakes for walls and ledges. |
+| `repeats` | Optional, `true`: it charges again each time it has wound down, not just once per fight. |
+| `awayDistance` | Optional: how far from its target it goes after a charge. Left out: it goes after its target. |
 
 Raid logs each charge as a `raid_arc_ram` event, with how many players it hit.
+
+## Shrapnel
+
+`shrapnel` in `arcs/shredder.json` sets when a Shredder throws shrapnel. It does so once its target is near enough, and again
+each time it has wound down. The fragments fly out to all sides in waves and hit players in their way, and each wave comes
+with a shockwave that hurts whoever is close. Timing, fragments and damage come from the game data. Cover stops both.
+
+**To make Shredders easier to fight:** lower `maxDistance`, or `chaseSpeed` in its [`crawling`](arc-movement.md#crawling).
+
+| Field | Meaning |
+| --- | --- |
+| `maxDistance` | It throws at a target this close. |
+| `sensedSeconds` | Only at a target it sensed at most this long ago. |
+| `target.middleHeight`, `target.radius`, `target.halfHeight` | The capsule around a player that a fragment must hit: height of its middle above their feet, and its size. |
+| `bulletEffectRange`, `impactEffectRange` | Players this close to it see the fragments, and this close to an impact see that. |
+
+Raid logs each throw as a `raid_arc_shrapnel` event.
 
 ## Jumping at players
 
@@ -159,6 +185,10 @@ calls and shoots up into the sky for good, and a few seconds later a group [drop
 it down before the call is out and
 nobody comes. Without its head it can't alert, but it still calls.
 
+`reinforcement` in `arcs/spotter.json` is a Spotter's. It alerts the ARCs around its target for as long as it sees it, and
+never calls: it has no `call` and no `arrival`. It accompanies stronger ARCs, and flies away for good once it fights without
+them, so one placed by itself leaves at the first fight.
+
 **To turn calls off:** set `call.callsPerArc` to 0. **To leave players more time:** raise `call.holdSeconds` or
 `call.windUpSeconds`.
 
@@ -175,6 +205,9 @@ nobody comes. Without its head it can't alert, but it still calls.
 | `alert.range` | ARCs this close to the player hear the alert. |
 | `alert.awareness` | How aware of the player it makes them, up to 255. |
 | `alert.alertsBeforeCall` | Alerts it sends before it calls. |
+| `alert.maxTargetDistance` | Optional: it alerts only to a target this close. |
+| `alert.needsSight` | Optional, `true`: it alerts only while it sees its target. |
+| `call`, `arrival` | Leave both out for an ARC that never calls. |
 | `call.callsPerArc` | Calls one Snitch makes. |
 | `call.maxTargetDistance` | It calls only on a player this close, measured level. |
 | `call.sensedSeconds` | Only on a player it saw or heard at most this long ago. |
@@ -188,6 +221,7 @@ nobody comes. Without its head it can't alert, but it still calls.
 | `leave.hoverSpeed` | Which of its `speeds` it flies up at once the call is out: `verySlow`, `slow`, `normal`, `fast` or `veryFast`. |
 | `leave.height` | How high it flies before it is gone. |
 | `leave.maxSeconds` | It is gone after this long at the latest. |
+| `leave.groupThreat` | Optional: it also leaves when it fights while the other ARCs of its group are together at most this dangerous. |
 
 What clients see of a finished call, `alertsBeforeCall`, `arrival.height`, `leave.height` and `leave.maxSeconds` are estimates. Raid logs each
 alert, call and arrival as a `raid_arc_call` event.

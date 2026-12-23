@@ -151,7 +151,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop; Turret, Sentinel, Fireball, Tick and Comet are built but not yet seen in a live run. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop; Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter and Skulker are built but not yet seen in a live run. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -1285,7 +1285,8 @@ globalThis.AresContent = {
             {
               "name": "Spotter",
               "technical": "DA_EnemyType_Pinger",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. Only operators can place it, because it comes with the Bombardier, and it flies away once it fights alone."
             },
             {
               "name": "Rocketeer",
@@ -1327,12 +1328,14 @@ globalThis.AresContent = {
             {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides. Its shockwave doesn't knock players back, and losing thrusters doesn't slow it."
             },
             {
               "name": "Skulker",
               "technical": "DA_EnemyType_Meerkat",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it."
             },
             {
               "name": "Bully",
@@ -1385,7 +1388,8 @@ globalThis.AresContent = {
             {
               "name": "ARC Surveyor",
               "technical": "DA_EnemyType_RollBot",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it. Its ram doesn't knock players back, and armor shot off it can't be searched."
             }
           ]
         },

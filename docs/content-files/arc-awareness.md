@@ -21,8 +21,12 @@ Noise alone never starts combat with the shipped values. ARCs ignore downed and 
 `alertness.decayPerSecond`.
 
 An idle ARC that no player is near sleeps: it stays where it is and neither looks nor listens for steps. It wakes up when
-a player comes near, someone shoots it or an ARC of its group calls it. By default that only happens where nobody can see
-it; `dormantDistance` in `awareness` sets a shorter distance in centimetres.
+a player comes near, someone shoots it or an ARC of its group calls it. One that walks or rolls stops first.
+
+Most ARCs only sleep where nobody can see them. `dormantDistance` in `awareness` sets a shorter distance in centimetres,
+and players can see an ARC that sleeps beyond it: the shipped Ticks sleep from 30 m, Comets and Shredders from 80 m,
+Surveyors and Skulkers from 200 m. Keep it above `sightRange` and the distances in `sight.gains`: beyond
+`dormantDistance`, an idle ARC sees nobody, whatever its sight says.
 
 ## Sight cone
 

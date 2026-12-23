@@ -38,20 +38,24 @@ change your server.
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
-| How a Pop, a Fireball or a Comet rolls | `arcs/<name>.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
-| How a Tick crawls and climbs | `arcs/tick.json`, `crawling` | [ARC movement](arc-movement.md#crawling) |
+| How a Pop, a Fireball, a Comet or a Surveyor rolls | `arcs/<name>.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
+| How a Tick, a Shredder or a Skulker moves over the ground | `arcs/<name>.json`, `crawling` | [ARC movement](arc-movement.md#crawling) |
+| Where a Skulker shoots from and hides | `arcs/skulker.json`, `crawling.skirmish` | [ARC movement](arc-movement.md#shooting-and-hiding) |
 | How a Turret or a Sentinel looks around | `arcs/<name>.json`, `standing` | [ARC movement](arc-movement.md#standing) |
 | When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
 | When and how a Firefly or a Fireball burns | `arcs/firefly.json`, `arcs/fireball.json`, `flame` | [ARC combat](arc-combat.md#flamethrower) |
 | When a Pop or a Comet blows itself up | `arcs/pop.json`, `arcs/comet.json`, `selfDestruct` | [ARC combat](arc-combat.md#self-destruct) |
-| When a Comet charges | `arcs/comet.json`, `ram` | [ARC combat](arc-combat.md#charging) |
+| When a Comet or a Surveyor charges | `arcs/comet.json`, `arcs/surveyor.json`, `ram` | [ARC combat](arc-combat.md#charging) |
+| When a Shredder throws shrapnel | `arcs/shredder.json`, `shrapnel` | [ARC combat](arc-combat.md#shrapnel) |
+| How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |
 | What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How ARC parts resist damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How hard bullets push ARCs | `bullet-impacts.json` | [ARC combat](arc-combat.md#bullet-force) |
 
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
-`rocketeer.json`, `snitch.json`, `turret.json`, `sentinel.json`, `fireball.json`, `tick.json` and `comet.json`.
+`rocketeer.json`, `snitch.json`, `turret.json`, `sentinel.json`, `fireball.json`, `tick.json`, `comet.json`, `surveyor.json`,
+`shredder.json`, `spotter.json` and `skulker.json`.
 
 Each map has its own folder in `content/maps/`, by its world name:
 
