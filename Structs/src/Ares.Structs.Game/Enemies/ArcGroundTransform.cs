@@ -29,38 +29,25 @@ public sealed record ArcGroundTransform(PendulumQuaternion Rotation, Vector3D Ve
     /// <summary>The mover ids end below this.</summary>
     public const int MaxSurfaceTrackMoverId = 1024;
 
-    private const double DegreesPerRadian = 180 / Math.PI;
-
     private static readonly IReadOnlyList<PendulumField> s_fields = PendulumRegistry.Descriptors[DescriptorId].Fields;
 
     /// <summary>The rotation field, for <see cref="PendulumRotations"/>.</summary>
     public static PendulumQuaternionField RotationField => (PendulumQuaternionField)s_fields[ArcTransform.RotationField];
 
     /// <summary>Quantization of each location axis.</summary>
-    public static PendulumRange LocationRange { get; } = new(-ArcTransform.PositionRange, ArcTransform.PositionRange, 24);
+    public static PendulumRange LocationRange => ArcMotionFields.LocationRange;
 
     /// <summary>The variable's values that differ from its defaults.</summary>
     /// <returns>The values.</returns>
     public IReadOnlyList<PendulumValue> Values()
     {
-        ArgumentNullException.ThrowIfNull(Rotation);
         if (SurfaceTrackMoverId is < 0 or >= MaxSurfaceTrackMoverId)
         {
             throw new ArgumentException("Surface track mover id outside its field");
         }
 
-        List<PendulumValue> values = [];
-        if (Rotation != RotationField.Default)
-        {
-            values.Add(new PendulumQuaternionValue(ArcTransform.RotationField, Rotation));
-        }
-
-        AddRates(values, ArcTransform.VelocityXField, Velocity, 1, ArcTransform.VelocityRange);
-        AddRates(values, ArcTransform.AngularVelocityXField, AngularVelocity, DegreesPerRadian, ArcTransform.AngularVelocityRangeDegrees);
-        Add(values, ArcTransform.PositionXField, LocationRange.Quantize(Location.X));
-        Add(values, ArcTransform.PositionXField + 1, LocationRange.Quantize(Location.Y));
-        Add(values, ArcTransform.PositionXField + 2, LocationRange.Quantize(Location.Z));
-        Add(values, SurfaceTrackMoverIdField, (ulong)SurfaceTrackMoverId);
+        List<PendulumValue> values = ArcMotionFields.Values(s_fields, Rotation, Velocity, AngularVelocity, Location);
+        ArcMotionFields.Add(s_fields, values, SurfaceTrackMoverIdField, (ulong)SurfaceTrackMoverId);
         return values;
     }
 
@@ -72,48 +59,9 @@ public sealed record ArcGroundTransform(PendulumQuaternion Rotation, Vector3D Ve
         ArgumentNullException.ThrowIfNull(value);
         return new ArcGroundTransform(
             PendulumCodec.Quaternion(RotationField, value),
-            Rates(value, ArcTransform.VelocityXField, 1, ArcTransform.VelocityRange),
-            Rates(value, ArcTransform.AngularVelocityXField, DegreesPerRadian, ArcTransform.AngularVelocityRangeDegrees),
-            new Vector3D(
-                LocationRange.Value(PendulumCodec.Integer(s_fields[ArcTransform.PositionXField], value)),
-                LocationRange.Value(PendulumCodec.Integer(s_fields[ArcTransform.PositionXField + 1], value)),
-                LocationRange.Value(PendulumCodec.Integer(s_fields[ArcTransform.PositionXField + 2], value))),
+            ArcMotionFields.Velocity(s_fields, value, ArcTransform.VelocityXField),
+            ArcMotionFields.AngularVelocity(s_fields, value),
+            ArcMotionFields.Location(s_fields, value),
             (int)PendulumCodec.Integer(s_fields[SurfaceTrackMoverIdField], value));
-    }
-
-    // A velocity's three components as steps from the fields' default (at rest).
-    private static void AddRates(List<PendulumValue> values, int xField, Vector3D rate, double unit, double range)
-    {
-        double[] components = [rate.X, rate.Y, rate.Z];
-        for (int axis = 0; axis < components.Length; axis++)
-        {
-            if (!double.IsFinite(components[axis]))
-            {
-                throw new ArgumentException("A velocity must be finite");
-            }
-
-            PendulumScalarField field = (PendulumScalarField)s_fields[xField + axis];
-            double steps = field.Default + Math.Round(components[axis] * unit * (field.Maximum - 1) / (2 * range));
-            Add(values, xField + axis, (ulong)Math.Clamp(steps, 0, field.Maximum - 1));
-        }
-    }
-
-    private static Vector3D Rates(byte[] value, int xField, double unit, double range)
-    {
-        return new Vector3D(Component(0), Component(1), Component(2));
-
-        double Component(int axis)
-        {
-            PendulumScalarField field = (PendulumScalarField)s_fields[xField + axis];
-            return ((double)PendulumCodec.Integer(field, value) - field.Default) * 2 * range / (field.Maximum - 1) / unit;
-        }
-    }
-
-    private static void Add(List<PendulumValue> values, int field, ulong value)
-    {
-        if (value != ((PendulumScalarField)s_fields[field]).Default)
-        {
-            values.Add(new PendulumIntegerValue(field, value));
-        }
     }
 }
