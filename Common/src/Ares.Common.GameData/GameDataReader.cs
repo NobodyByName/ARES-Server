@@ -92,6 +92,7 @@ internal static class GameDataReader
         DeathAnimations = directory.Contains(GameTables.DeathAnimations)
             ? Single(directory, GameTables.DeathAnimations, s_json.DeathAnimationTable)
             : DeathAnimationTable.Empty,
+        MapConditions = directory.Contains(GameTables.MapConditions) ? directory.ReadTable(GameTables.MapConditions, s_json.RoundConfiguration) : [],
     };
 
     /// <summary>World names of the maps the manifest has a world table for, ordered by name (ordinal).</summary>

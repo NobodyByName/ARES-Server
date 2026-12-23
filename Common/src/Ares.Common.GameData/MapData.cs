@@ -64,8 +64,9 @@ public sealed class MapData
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
         RaidLightings = [.. LightingScenarios.Where(row => row.Weight > 0)];
+        // Gameplay tags ignore case, and maps do spell a group differently from the round configuration that names it.
         RoundLightingGroups = GameDataIndex.Unique(content.RoundLightingGroups.Select(group => (group.Tag, group.Choices)), $"round lighting group of {WorldName}",
-            StringComparer.Ordinal);
+            StringComparer.OrdinalIgnoreCase);
         ExtractionModels = GameDataIndex.Unique(content.ExtractionModels.Select(model => (model.Kind, model)), $"kind of extraction point of {WorldName}");
         ExtractionPoints = content.ExtractionPoints;
         if (ExtractionPoints.Where(point => !ExtractionModels.ContainsKey(point.Kind)).Select(point => point.Actor).FirstOrDefault() is { } unknown)
@@ -199,6 +200,21 @@ public sealed class MapData
 
     /// <summary>The lighting choices of each round lighting group, in asset order.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<WeightedLighting>> RoundLightingGroups { get; }
+
+    /// <summary>
+    /// What a raid under a round configuration draws its lighting from: the choices of its lighting group, or the map's
+    /// <see cref="RaidLightings"/> when it names none or the map has no choice for it.
+    /// </summary>
+    /// <param name="round">The raid's round configuration.</param>
+    /// <returns>The lightings with their weights, each one of <see cref="LightingScenarios"/> with a weight.</returns>
+    public IReadOnlyList<WeightedLighting> LightingsOf(RoundConfiguration round)
+    {
+        ArgumentNullException.ThrowIfNull(round);
+        WeightedLighting[] own = round.LightingGroup is { } group && RoundLightingGroups.TryGetValue(group, out IReadOnlyList<WeightedLighting>? choices)
+            ? [.. choices.Where(choice => choice.Weight > 0 && LightingScenarios.Any(row => row.Tag == choice.Tag))]
+            : [];
+        return own.Length > 0 ? own : [.. RaidLightings.Select(row => new WeightedLighting(row.Tag, row.Weight))];
+    }
 
     /// <summary>What the extraction points of each kind the map places share.</summary>
     public IReadOnlyDictionary<ExtractionPointKind, ExtractionPointModel> ExtractionModels { get; }

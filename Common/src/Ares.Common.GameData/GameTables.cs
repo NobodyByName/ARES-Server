@@ -241,4 +241,11 @@ public static class GameTables
     /// The raid maps matchmaking knows (<see cref="Structs.Game.World.RaidMap"/>), in <see cref="Structs.Game.GameNames.Maps.All"/> order.
     /// </summary>
     public const string RaidMaps = "raid-maps.json";
+
+    /// <summary>
+    /// The round configurations of the map conditions (<see cref="Structs.Game.World.RoundConfiguration"/>), in
+    /// <see cref="Structs.Game.World.RoundConfigurationAssets.MapConditions"/> order. Those of regular raids are with each map
+    /// (<see cref="MapTables.Rounds"/>).
+    /// </summary>
+    public const string MapConditions = "map-conditions.json";
 }

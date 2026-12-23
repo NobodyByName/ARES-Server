@@ -240,6 +240,28 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Every_map_condition_has_its_rules()
+    {
+        Assert.Equal(RoundConfigurationAssets.MapConditions, Data.MapConditions.Values.Select(condition => condition.Package));
+        Assert.All(Data.MapConditions.Values, condition =>
+        {
+            Assert.NotEqual(0, condition.AssetId);
+            Assert.True(condition.MaxSessionLength > condition.FirstExtractionShutdown + condition.GracePeriod, condition.Key);
+            Assert.False(condition.ContentQuery.Matches(["RoundConfiguration.Unknown"]), condition.Key);
+            Assert.All(Data.Maps, map => Assert.NotEmpty(map.LightingsOf(condition)));
+        });
+
+        RoundConfiguration night = Data.MapConditions["NightRaid"];
+        Assert.Equal((114037365, 1200, 2), (night.AssetId, night.FirstExtractionShutdown, night.ActiveExtractionPoints));
+        Assert.Equal(-1860648044, Data.MapConditions["HarvestSeason"].AssetId);
+        Assert.Equal((360, 2195), (Data.MapConditions["Frigate"].LateJoinSeconds, Data.MapConditions["Frigate"].MaxSessionLength));
+        Assert.Equal(1.2, Data.MapConditions["Ceasefire"].ArcBudgetFactor);
+        Assert.Equal(["Lighting.Night"], Data.Map(GameNames.Maps.Dam).LightingsOf(night).Select(choice => choice.Tag));
+        Assert.Equal(Data.Map(GameNames.Maps.Dam).RaidLightings.Select(row => row.Tag),
+            Data.Map(GameNames.Maps.Dam).LightingsOf(Data.Map(GameNames.Maps.Dam).Rounds[0]).Select(choice => choice.Tag));
+    }
+
+    [RealDataFact]
     public void Every_map_locks_doors_with_known_keys_and_areas()
     {
         HashSet<string> items = [.. Data.Items.All.Select(item => item.ItemClass)];

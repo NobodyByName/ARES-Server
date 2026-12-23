@@ -3,13 +3,13 @@ using Ares.Structs.Net.GameplayTags;
 namespace Ares.Structs.Game.World;
 
 /// <summary>
-/// An authored round configuration. Only the values set on the asset itself are included;
-/// inherited defaults are resolved for the session and shutdown times only.
+/// An authored round configuration: the rules of a regular raid or of a map condition. Only the values set on the asset
+/// itself are included; inherited defaults are resolved for the plain numbers only.
 /// </summary>
 /// <param name="Name">Short name, e.g. <c>Default</c>.</param>
 /// <param name="Package">Asset package.</param>
 /// <param name="Identifier">Online identifier tag.</param>
-/// <param name="AssetId">Numeric asset id.</param>
+/// <param name="AssetId">Numeric asset id, by which clients find the condition's title and rules; it can be negative.</param>
 /// <param name="FilterPlayerStarts">Whether player starts are filtered by <paramref name="ContentQuery"/>.</param>
 /// <param name="ContentQuery">Tag query for regular rounds.</param>
 /// <param name="ContentQueryPvE">Tag query for PvE rounds.</param>
@@ -19,11 +19,16 @@ namespace Ares.Structs.Game.World;
 /// <param name="GracePeriod">Seconds the raid goes on after the time players see reached zero.</param>
 /// <param name="FirstExtractionShutdown">Seconds into the raid the first extraction point shuts down.</param>
 /// <param name="ExtractionShutdownSound">Object path of the sound of the warnings of extraction points about to shut down; null for none.</param>
+/// <param name="LightingGroup">Tag of the round lighting group its lighting comes from (<see cref="RoundLightingGroup"/>); null for the map's own lightings.</param>
+/// <param name="ActiveExtractionPoints">How many extraction points are in service, the others being shut down from the start; null for all of them.</param>
+/// <param name="ArcBudgetFactor">Factor on the raid's ARC spawn budget.</param>
+/// <param name="LateJoinSeconds">Seconds into the raid after which no other party joins it.</param>
+/// <param name="ExcludedDataLayers">Data layers the round keeps out of the raid, even those it or the map would turn on; null for none.</param>
 public sealed record RoundConfiguration(
     string Name,
     string Package,
     string Identifier,
-    ulong AssetId,
+    long AssetId,
     bool FilterPlayerStarts,
     GameplayTagQuery ContentQuery,
     GameplayTagQuery ContentQueryPvE,
@@ -32,11 +37,26 @@ public sealed record RoundConfiguration(
     double MaxSessionLength = RoundSessionDefaults.MaxSessionLength,
     double GracePeriod = RoundSessionDefaults.GracePeriod,
     double FirstExtractionShutdown = RoundSessionDefaults.FirstExtractionShutdown,
-    string? ExtractionShutdownSound = null);
+    string? ExtractionShutdownSound = null,
+    string? LightingGroup = null,
+    int? ActiveExtractionPoints = null,
+    double ArcBudgetFactor = RoundSessionDefaults.ArcBudgetFactor,
+    double LateJoinSeconds = RoundSessionDefaults.LateJoinSeconds,
+    IReadOnlyList<RoundDataLayer>? ExcludedDataLayers = null)
+{
+    private const string IdentifierPrefix = "Online.RoundConfiguration.";
+
+    /// <summary>
+    /// What settings and content files call it: its online identifier without the family, e.g. <c>NightRaid</c>. The menu can
+    /// show another name, and so can <see cref="Name"/>.
+    /// </summary>
+    public string Key => Identifier.StartsWith(IdentifierPrefix, StringComparison.Ordinal) ? Identifier[IdentifierPrefix.Length..] : Identifier;
+}
 
 /// <summary>
-/// The script defaults of a round's session times (<c>FRoundConfigurationSessionTimeConfig</c>) and of the time its
-/// extraction points start to shut down (<c>FExtractionPointShutdownSettings</c>), which a round that sets none takes.
+/// The script defaults of a round configuration's numbers (<c>URoundConfigurationDataAsset</c>, with its session times,
+/// <c>FRoundConfigurationSessionTimeConfig</c>, and the time its extraction points start to shut down,
+/// <c>FExtractionPointShutdownSettings</c>), which a round that sets none takes.
 /// </summary>
 public static class RoundSessionDefaults
 {
@@ -48,9 +68,15 @@ public static class RoundSessionDefaults
 
     /// <summary><c>FirstExtractionPointShutdownTime</c>, in seconds.</summary>
     public const double FirstExtractionShutdown = 900;
+
+    /// <summary><c>MaxAISpawnBudgetMultiplier</c>.</summary>
+    public const double ArcBudgetFactor = 1;
+
+    /// <summary><c>DisallowLatejoinsAfter</c>, in seconds.</summary>
+    public const double LateJoinSeconds = 720;
 }
 
-/// <summary>A data layer enabled by a round configuration.</summary>
+/// <summary>A data layer a round configuration names.</summary>
 /// <param name="Package">Data layer asset package.</param>
 /// <param name="ExportHash">Public export hash of the asset.</param>
 public readonly record struct RoundDataLayer(string Package, ulong ExportHash);

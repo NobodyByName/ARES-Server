@@ -52,6 +52,12 @@ public static class HatchClasses
     /// <summary>Class of the data asset a hatch names.</summary>
     public const string DataAssetClass = "/Script/Angelscript.ExtractionPointDataAsset";
 
+    /// <summary>
+    /// The content filter tag of the hatches: a round whose content query leaves it out has them shut down from the start. The
+    /// other extraction points have no such tag, so every round has them.
+    /// </summary>
+    public const string ContentTag = RoundConfigurationAssets.ContentTagFamily + "Extraction.Hatch";
+
     /// <summary>The interaction that unlocks the hatch.</summary>
     public const string UnlockComponent = "UnlockInteraction";
 

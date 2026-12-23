@@ -47,6 +47,7 @@ public sealed class GameDataSet
         RaidMaps = content.RaidMaps;
         _ = GameDataIndex.Unique(RaidMaps.Select(map => (map.World, map)), "raid map", StringComparer.Ordinal);
         _ = GameDataIndex.Unique(RaidMaps.Select(map => (map.Scenario, map)), "scenario", StringComparer.Ordinal);
+        MapConditions = GameDataIndex.Unique(content.MapConditions.Select(condition => (condition.Key, condition)), "map condition", StringComparer.Ordinal);
         _maps = GameDataIndex.Unique(Maps.Select(map => (map.WorldName, map)), "map", StringComparer.Ordinal);
         Names = new ResolvedGameNames(this);
     }
@@ -131,6 +132,12 @@ public sealed class GameDataSet
 
     /// <summary>The raid maps of the game data, loaded or not, in <see cref="GameNames.Maps.All"/> order.</summary>
     public ImmutableArray<RaidMap> RaidMaps { get; }
+
+    /// <summary>
+    /// The map conditions of the game by <see cref="RoundConfiguration.Key"/>: the rules a raid under one takes instead of its
+    /// map's regular ones (<see cref="MapData.Rounds"/>). Empty for game data without them.
+    /// </summary>
+    public IReadOnlyDictionary<string, RoundConfiguration> MapConditions { get; }
 
     /// <summary>The game names a server treats specially, resolved.</summary>
     public ResolvedGameNames Names { get; }

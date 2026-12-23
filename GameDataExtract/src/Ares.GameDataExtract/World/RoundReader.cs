@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.World;
@@ -11,6 +12,11 @@ namespace Ares.GameDataExtract.World;
 /// </summary>
 internal static class RoundReader
 {
+    // The extraction point behavior and the choice of the points in service that are supported.
+    private const long PointsShutDownInTurn = 0;
+    private const long EveryPoint = 0;
+    private const long NumberOfPoints = 1;
+
     private static readonly string[] s_members =
     [
         RoundConfigurationMembers.ConfigurationName,
@@ -18,9 +24,14 @@ internal static class RoundReader
         RoundConfigurationMembers.ContentFilterQueryPvE,
         RoundConfigurationMembers.FilterPlayerStarts,
         RoundConfigurationMembers.DataLayers,
+        RoundConfigurationMembers.DataLayersToDeactivate,
         RoundConfigurationMembers.Tags,
         RoundConfigurationMembers.SessionTimeConfig,
         RoundConfigurationMembers.ExtractionPointShutdownSettings,
+        RoundConfigurationMembers.ExtractionPointBehaviorSettings,
+        RoundConfigurationMembers.CustomLightingScenarioGroup,
+        RoundConfigurationMembers.MaxAiSpawnBudgetMultiplier,
+        RoundConfigurationMembers.DisallowLateJoinsAfter,
         RoundConfigurationMembers.Identifier,
         RoundConfigurationMembers.AssetId,
     ];
@@ -31,38 +42,65 @@ internal static class RoundReader
     {
         ExportRef asset = sources.Export(package, "." + package[(package.LastIndexOf('/') + 1)..]);
         PropertyBag bag = sources.Members(asset, s_members);
+
+        // The id is a signed hash of the asset; 0 is none.
         long assetId = bag.Get<long>(RoundConfigurationMembers.AssetId);
-        if (assetId <= 0)
+        if (assetId == 0)
         {
-            throw new InvalidDataException($"{asset.Path}: invalid asset id {assetId}");
+            throw new InvalidDataException($"{asset.Path}: no asset id");
         }
 
-        RoundDataLayer[] layers =
-        [
-            .. bag.Get(RoundConfigurationMembers.DataLayers, Array.Empty<object>()).Cast<ObjectReference>().Select(reference =>
-            {
-                (string layer, ulong hash) = sources.PublicExport(asset.Package, reference);
-                return new RoundDataLayer(layer, hash);
-            }),
-        ];
         PropertyBag? session = bag.Get<PropertyBag?>(RoundConfigurationMembers.SessionTimeConfig, null);
         PropertyBag? shutdown = bag.Get<PropertyBag?>(RoundConfigurationMembers.ExtractionPointShutdownSettings, null);
         ObjectReference sound = shutdown?.Get(RoundConfigurationMembers.ShutdownAnnouncementAudio, default(ObjectReference)) ?? default;
+        RoundDataLayer[] excluded = Layers(sources, asset, bag, RoundConfigurationMembers.DataLayersToDeactivate);
         return new RoundConfiguration(
             bag.Get<string>(RoundConfigurationMembers.ConfigurationName),
             package,
             MapRuleSources.Tag(bag.Get<PropertyBag>(RoundConfigurationMembers.Identifier)),
-            (ulong)assetId,
+            assetId,
             bag.Get(RoundConfigurationMembers.FilterPlayerStarts, false),
             Query(bag.Get<PropertyBag>(RoundConfigurationMembers.ContentFilterQuery)),
             Query(bag.Get<PropertyBag>(RoundConfigurationMembers.ContentFilterQueryPvE)),
-            layers,
+            Layers(sources, asset, bag, RoundConfigurationMembers.DataLayers),
             bag.Get(RoundConfigurationMembers.Tags, Array.Empty<string>()),
             session?.Get(RoundConfigurationMembers.MaxSessionLength, RoundSessionDefaults.MaxSessionLength) ?? RoundSessionDefaults.MaxSessionLength,
             session?.Get(RoundConfigurationMembers.GracePeriod, RoundSessionDefaults.GracePeriod) ?? RoundSessionDefaults.GracePeriod,
             shutdown?.Get(RoundConfigurationMembers.FirstExtractionPointShutdownTime, RoundSessionDefaults.FirstExtractionShutdown) ?? RoundSessionDefaults.FirstExtractionShutdown,
-            sound.IsNull ? null : (sources.Packages.Reference(asset.Package, sound.Value) ?? throw new InvalidDataException($"{asset.Path}: unknown shutdown warning sound")).Path);
+            sound.IsNull ? null : (sources.Packages.Reference(asset.Package, sound.Value) ?? throw new InvalidDataException($"{asset.Path}: unknown shutdown warning sound")).Path,
+            bag.Get<PropertyBag?>(RoundConfigurationMembers.CustomLightingScenarioGroup, null) is { } lighting ? MapRuleSources.Tag(lighting) : null,
+            ActiveExtractionPoints(asset, bag.Get<PropertyBag?>(RoundConfigurationMembers.ExtractionPointBehaviorSettings, null)),
+            bag.Get(RoundConfigurationMembers.MaxAiSpawnBudgetMultiplier, RoundSessionDefaults.ArcBudgetFactor),
+            bag.Get(RoundConfigurationMembers.DisallowLateJoinsAfter, RoundSessionDefaults.LateJoinSeconds),
+            excluded.Length == 0 ? null : excluded);
     }
+
+    // The number of extraction points a round leaves in service, null for all. A round whose points start up during the raid
+    // or shut down together, or that names a share of them, is not supported; none does in this build.
+    private static int? ActiveExtractionPoints(ExportRef asset, PropertyBag? behavior)
+    {
+        PropertyBag? shutdown = behavior?.Get<PropertyBag?>(RoundConfigurationMembers.GradualShutdownSettings, null);
+        long schema = Number(behavior, RoundConfigurationMembers.SchemaType);
+        long method = Number(shutdown, RoundConfigurationMembers.ActivePointsSelectionMethod);
+        return (schema, method) switch
+        {
+            (PointsShutDownInTurn, EveryPoint) => null,
+            (PointsShutDownInTurn, NumberOfPoints) => Math.Max((int)Number(shutdown, RoundConfigurationMembers.NumActiveExtractionPoints), 1),
+            _ => throw new InvalidDataException($"{asset.Path}: unsupported extraction point behavior ({schema}, {method})"),
+        };
+    }
+
+    private static long Number(PropertyBag? bag, string member) =>
+        bag is not null && bag.Contains(member) ? Convert.ToInt64(bag.Get<object>(member), CultureInfo.InvariantCulture) : 0;
+
+    private static RoundDataLayer[] Layers(MapRuleSources sources, ExportRef asset, PropertyBag bag, string member) =>
+    [
+        .. bag.Get(member, Array.Empty<object>()).Cast<ObjectReference>().Select(reference =>
+        {
+            (string layer, ulong hash) = sources.PublicExport(asset.Package, reference);
+            return new RoundDataLayer(layer, hash);
+        }),
+    ];
 
     private static GameplayTagQuery Query(PropertyBag query)
     {
