@@ -33,6 +33,8 @@ public sealed class BreachItemsContentTests
             Assert.Equal(problem, Assert.Throws<AresContentException>(Settings).Message);
         }
 
+        return;
+
         BreachItemSettings Settings() => BreachItemsContent.Settings(document, message => new AresContentException(message));
     }
 }

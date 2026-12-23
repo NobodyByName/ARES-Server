@@ -99,10 +99,10 @@ public sealed class BreachSkillTests
         session.Input(30, 33, door.Breach);
         session.Service(123.5);
         Assert.Equal(before, session.Raid.Pickups.All.Count);
-        double end = 123.5 + DoorClasses.BreachAlignmentSeconds + DoorClasses.BreachHoldSeconds + 0.1;
-        session.Service(end);
+        const double End = 123.5 + DoorClasses.BreachAlignmentSeconds + DoorClasses.BreachHoldSeconds + 0.1;
+        session.Service(End);
         session.Input(33, 36);
-        session.Service(end + 0.1);
+        session.Service(End + 0.1);
 
         WorldPickup gift = Assert.Single(session.Raid.Pickups.All.Skip(before));
         BreachItem expected = Assert.Single(TestGameData.Data.Names.DoorBreachItems.Items);

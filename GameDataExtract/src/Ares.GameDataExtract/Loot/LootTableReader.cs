@@ -156,17 +156,14 @@ internal sealed class LootTableReader
         {
             (CookedPackage package, PropertyBag bag) = LootAssets.Read(_packages, asset, schema);
             string where = asset.PackageName;
-            List<BreachItem> items = [];
-            foreach (object element in Elements(bag, I.Entries, where))
-            {
-                PropertyBag entry = LootAssets.Complete(element, where, I.Item, I.StackSize, I.Weight);
-                object item = entry.Get<object>(I.Item);
-                if (!IsUnshipped(package, item))
-                {
-                    items.Add(new BreachItem(Number(entry.Get<object>(I.Weight), where),
-                        LootAssets.Item(_packages, package, item, _items) ?? throw new InvalidDataException($"{where}: an entry without its item"), entry.Get<int>(I.StackSize)));
-                }
-            }
+            List<BreachItem> items =
+            [
+                .. Elements(bag, I.Entries, where).Select(element => LootAssets.Complete(element, where, I.Item, I.StackSize, I.Weight))
+                    .Where(entry => !IsUnshipped(package, entry.Get<object>(I.Item)))
+                    .Select(entry => new BreachItem(Number(entry.Get<object>(I.Weight), where),
+                        LootAssets.Item(_packages, package, entry.Get<object>(I.Item), _items) ?? throw new InvalidDataException($"{where}: an entry without its item"),
+                        entry.Get<int>(I.StackSize))),
+            ];
 
             lists.Add(items.Count > 0 ? new BreachItemList(asset.AssetName, asset.PackageName, items) : throw new InvalidDataException($"{where}: no items"));
         }
