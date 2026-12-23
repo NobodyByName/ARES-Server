@@ -132,12 +132,12 @@ internal sealed class ArcCrawling : ArcGround
     public override void Wake(double now) => _clock = now;
 
     /// <inheritdoc/>
-    public override void Die()
+    public override void Die(double now)
     {
-        base.Die();
-        if (_wreckBody is { } body)
+        base.Die(now);
+        if (_wreckBody is not null)
         {
-            _fall ??= new ArcFallingPiece(body, Pose, default, default, _collision, _clock ?? 0);
+            _fall ??= new ArcFallingPiece(_wreckBody, Pose, default, default, _collision, now);
         }
     }
 
@@ -332,18 +332,16 @@ internal sealed class ArcCrawling : ArcGround
         double angle = 2 * Math.PI * _random.NextDouble();
         double distance = radius * Math.Sqrt(_random.NextDouble());
         Double3 place = center + new Double3(distance * Math.Cos(angle), distance * Math.Sin(angle), 0);
-        if (_paths is not null)
+        if (_paths is null)
         {
-            if (_paths.Nearest(place.ToVector3D(), GroundDistance) is not { } near)
-            {
-                return null;
-            }
-
-            place = Double3.From(near);
+            return Ground(place);
         }
 
-        return Crawler.Floor(place with { Z = place.Z + GroundDistance / 2 }, GroundDistance, out _);
+        return _paths.Nearest(place.ToVector3D(), GroundDistance) is { } near ? Ground(Double3.From(near)) : null;
     }
+
+    // The ground at a place, or null when there is none near it.
+    private Double3? Ground(Double3 place) => Crawler.Floor(place with { Z = place.Z + (GroundDistance / 2) }, GroundDistance, out _);
 
     private static Double3? Known(Vector3D? place) => place is { } known ? Double3.From(known) : null;
 

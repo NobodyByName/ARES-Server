@@ -31,6 +31,7 @@ public sealed partial class WorldArcs
     // Moves the pounce of every crawling ARC on.
     private void Pounce(double now)
     {
+        IReadOnlyList<ArcSensedPlayer>? players = null;
         for (int index = 0; index < _arcs.Count; index++)
         {
             ArcMotion motion = _motions[index];
@@ -44,7 +45,7 @@ public sealed partial class WorldArcs
             {
                 if (pounce.Held != 0)
                 {
-                    pounce.Update(now, arc, new ArcPounceSituation(true, ArcAiState.Idle, 0, false, 0, default, default), Players, Grabs);
+                    pounce.Update(now, arc, new ArcPounceSituation(true, ArcAiState.Idle, 0, false, 0, default, default), [], Grabs);
                 }
 
                 continue;
@@ -53,7 +54,7 @@ public sealed partial class WorldArcs
             ArcPerception perception = Perception(arc);
             Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
             pounce.Update(now, arc, new ArcPounceSituation(IsWreck(arc), perception.Alertness, target is null ? 0 : perception.Target, perception.TargetVisible,
-                perception.LastKnownTime, target ?? default, perception.LastSeenVelocity ?? default), Players, Grabs);
+                perception.LastKnownTime, target ?? default, perception.LastSeenVelocity ?? default), pounce.Runs ? players ??= Players?.Invoke() ?? [] : [], Grabs);
         }
     }
 }

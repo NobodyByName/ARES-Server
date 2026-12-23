@@ -94,7 +94,7 @@ public sealed class TurretTests
         hall.Run(12);
 
         Assert.Equal(notices, hall.Arcs.Perception(hall.Arc).Alertness == ArcAiState.Combat);
-        Assert.Equal(notices, hall.Shots.Any());
+        Assert.Equal(notices, hall.Shots.Count > 0);
     }
 
     [Fact]
@@ -126,17 +126,34 @@ public sealed class TurretTests
     }
 
     [Fact]
+    public void Made_to_fire_a_turret_fires_one_burst_and_calms_down()
+    {
+        Hall hall = new(Arcs.Turret);
+        hall.Player(s_feet);
+        hall.Run(0.1);
+        Assert.True(hall.Arcs.ForceFire(hall.Arc, hall.Players[0].Target));
+        hall.Until(() => hall.Shots.Count > 0, 10);
+        hall.Players.Clear();
+        hall.Player(s_feet with { X = s_feet.X + 500000 });
+        hall.Run(20);
+        int fired = hall.Shots.Count;
+        hall.Run(20);
+        Assert.Equal(fired, hall.Shots.Count);
+        Assert.NotEqual(ArcAiState.Combat, hall.Arcs.Perception(hall.Arc).Alertness);
+    }
+
+    [Fact]
     public void Its_gun_takes_time_to_turn_to_a_target_behind_it()
     {
         Hall ahead = new(Arcs.Sentinel);
         ahead.Player(s_feet);
         ahead.Fight();
-        ahead.Until(() => ahead.Shots.Any(), 15);
+        ahead.Until(() => ahead.Shots.Count > 0, 15);
 
         Hall behind = new(Arcs.Sentinel);
         behind.Player(s_place with { X = s_place.X - 2000 });
         behind.Fight();
-        behind.Until(() => behind.Shots.Any(), 15);
+        behind.Until(() => behind.Shots.Count > 0, 15);
 
         Assert.True(behind.Now > ahead.Now + 0.4, $"{ahead.Now:0.00} s ahead, {behind.Now:0.00} s behind");
         ArcShotMessage shot = behind.Shots.First();
@@ -167,7 +184,7 @@ public sealed class TurretTests
         Assert.Equal(TurretArc.BodyPartId, hall.Arcs.Break(hall.Arc, "Body_01"));
 
         Assert.True(hall.Arcs.IsWreck(hall.Arc));
-        Assert.Equal([(uint)TurretArc.BodyPartId, TurretArc.HeadPartId, TurretArc.ArmPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
+        Assert.Equal([TurretArc.BodyPartId, TurretArc.HeadPartId, TurretArc.ArmPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
         Assert.Equal([ArcDebrisEntry.WreckState, 0, ArcDebrisEntry.WreckState], hall.Debris.Select(entry => entry.UnknownState));
         hall.Run(6);
         Assert.InRange(hall.Debris[0].Location.Z, FloorHeight, FloorHeight + 60);
@@ -183,7 +200,7 @@ public sealed class TurretTests
 
         Assert.True(hall.Arcs.IsWreck(hall.Arc));
         Assert.Equal(1, hall.Arcs.DamageCounts.Deaths);
-        Assert.Equal([(uint)TurretArc.ArmPartId, TurretArc.BodyPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
+        Assert.Equal([TurretArc.ArmPartId, TurretArc.BodyPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
         Assert.Equal(1, hall.Deaths);
     }
 
@@ -216,7 +233,7 @@ public sealed class TurretTests
         Assert.Equal(SentinelArc.BodyPartId, hall.Arcs.Break(hall.Arc, "Body"));
         hall.Run(3);
 
-        Assert.Equal([(uint)SentinelArc.BodyPartId, SentinelArc.HeadPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
+        Assert.Equal([SentinelArc.BodyPartId, SentinelArc.HeadPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
         Assert.Equal(stood, hall.Debris[0].Location);
         Assert.Equal(0, hall.Debris[1].UnknownState);
     }

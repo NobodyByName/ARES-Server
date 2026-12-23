@@ -176,6 +176,20 @@ public sealed class PlayerGrabsTests
         Assert.False(arcs.Grabs.Grab(tick, 0xDEAD));
     }
 
+    [Fact]
+    public void One_who_vanishes_while_held_is_let_go()
+    {
+        (ScriptedPlayer session, _, _) = Ready();
+        WorldArcs arcs = session.Raid.Arcs;
+        WorldArc tick = arcs.Spawn(Arcs.Tick, session.Member.Spawn.Location, default)!;
+        ulong target = session.Raid.State.FindPlayer(session.Member.Id)!.AiTarget;
+        Assert.True(arcs.Grabs!.Grab(tick, target));
+        Assert.Equal(AdminRefusal.None, session.Channels.Vanish(true, out _));
+        Assert.False(arcs.Grabs.Holds(tick, target));
+        arcs.Grabs.Release(tick, target);
+        Assert.False(session.Member.Grabs.HeldBy(tick.Index));
+    }
+
     private static (PlayerGrabs Grabs, PlayerVitals Vitals) Grabs()
     {
         RaidInventory inventory = new(TestGameData.Items, InventoryTests.StandardLoadout());

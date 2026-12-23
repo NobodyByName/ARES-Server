@@ -61,8 +61,8 @@ internal sealed class ArcStanding : ArcGround
         (_guards, _loops) = post is { GuardPoints.Count: > 0 } ? (post.GuardPoints, post.Loops) : (OwnGuards(location), false);
     }
 
-    /// <summary>Where its gun turns, which it sees from.</summary>
-    public Vector3D Eye { get; }
+    // Where its gun turns, which it sees from.
+    private Vector3D Eye { get; }
 
     /// <summary>The guard point it looks at while idle.</summary>
     public Vector3D GuardPoint => _guards[_guard];
@@ -167,12 +167,12 @@ internal sealed class ArcStanding : ArcGround
     public override void Wake(double now) => _last = now;
 
     /// <inheritdoc/>
-    public override void Die()
+    public override void Die(double now)
     {
-        base.Die();
-        if (_wreckBody is { } body)
+        base.Die(now);
+        if (_wreckBody is not null)
         {
-            _fall ??= new ArcFallingPiece(body, _stand, default, default, _collision, _last ?? 0);
+            _fall ??= new ArcFallingPiece(_wreckBody, _stand, default, default, _collision, now);
         }
     }
 
@@ -205,11 +205,13 @@ internal sealed class ArcStanding : ArcGround
         Turn(GuardPoint, 0, most);
         if (_reachedAt is { } reached)
         {
-            if (now > reached + _profile.GuardSeconds)
+            if (now <= reached + _profile.GuardSeconds)
             {
-                (_guard, _back) = Next();
-                _reachedAt = null;
+                return;
             }
+
+            (_guard, _back) = Next();
+            _reachedAt = null;
         }
         else if (PointsAt(GuardPoint, _profile.GuardAngle))
         {

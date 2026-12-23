@@ -17,8 +17,11 @@ internal sealed class ArcGrabs(RaidWorld raid) : IArcGrabs
     /// <inheritdoc/>
     public bool Holds(WorldArc arc, ulong target) => raid.PlayerOf(target) is { } player && player.Grabs.HeldBy(arc.Index);
 
-    /// <inheritdoc/>
-    public void Release(WorldArc arc, ulong target) => raid.PlayerOf(target)?.Grabs.Release(arc.Index, Now);
+    /// <summary>Lets go of a player, also of one who vanished while it held on.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="target">The player's target component.</param>
+    public void Release(WorldArc arc, ulong target) =>
+        raid.Players.FirstOrDefault(player => raid.State.FindPlayer(player.Id)?.AiTarget == target)?.Grabs.Release(arc.Index, Now);
 
     /// <inheritdoc/>
     public void Bite(WorldArc arc, ulong target, Vector3D location)

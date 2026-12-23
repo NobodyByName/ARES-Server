@@ -226,7 +226,8 @@ internal sealed class ArcFireControl
             case ArcFirePhase.Firing:
                 return Fire(now, situation, gunner);
             case ArcFirePhase.PatternEnded when _states.Loops:
-                if (Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is null)
+                // The operator asked for one pattern.
+                if (!Forced && Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is null)
                 {
                     (_startedAt, _reached) = (now, 0);
                     LoadPattern(now);

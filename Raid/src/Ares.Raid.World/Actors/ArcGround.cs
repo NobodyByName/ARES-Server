@@ -69,7 +69,8 @@ internal abstract class ArcGround
     public abstract bool Hit(Vector3D direction, ForceMagnitude magnitude);
 
     /// <summary>Makes it a wreck: it no longer moves by itself.</summary>
-    public virtual void Die() => Dead = true;
+    /// <param name="now">Raid clock, in seconds: it may have slept until then.</param>
+    public virtual void Die(double now) => Dead = true;
 
     /// <summary>How its body is turned, for a rotation field.</summary>
     /// <param name="field">The field.</param>

@@ -294,7 +294,7 @@ public sealed partial class WorldArcs
     private void Die(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDeathCause cause, uint instigator)
     {
         Disengage(motion);
-        motion.Ground?.Die();
+        motion.Ground?.Die(_now ?? 0);
         HitFlight(arc, motion)?.PowerOff();
         PlaceWreck(arc, health);
         DamageCounts = DamageCounts with { Deaths = DamageCounts.Deaths + 1 };

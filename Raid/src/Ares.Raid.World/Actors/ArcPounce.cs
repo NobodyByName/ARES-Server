@@ -109,9 +109,9 @@ internal sealed class ArcPounce
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="arc">The ARC.</param>
     /// <param name="situation">The ARC and its target now.</param>
-    /// <param name="players">The raid's players.</param>
+    /// <param name="players">The raid's players; only read while it runs (<see cref="Runs"/>).</param>
     /// <param name="grabs">The players it can hold on to, or null to hold on to no one.</param>
-    public void Update(double now, WorldArc arc, ArcPounceSituation situation, Func<IReadOnlyList<ArcSensedPlayer>>? players, IArcGrabs? grabs)
+    public void Update(double now, WorldArc arc, ArcPounceSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
     {
         if (!(now > _lastUpdate))
         {
@@ -126,7 +126,8 @@ internal sealed class ArcPounce
         }
 
         Grab(now, arc, situation, players, grabs);
-        if (_jump.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Held == 0)
+        // A target it lost while it wound up leaves it where it is.
+        if (_jump.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Held == 0 && situation.Target != 0)
         {
             _jump.Works = true;
             Body.Launch(TakeOff(situation));
@@ -155,14 +156,8 @@ internal sealed class ArcPounce
         }
     }
 
-    /// <summary>The velocity that takes a jump from a place to a target, as far as the speeds and the angle allow.</summary>
-    /// <param name="from">Where it takes off.</param>
-    /// <param name="up">Its up there.</param>
-    /// <param name="target">The point it aims at.</param>
-    /// <param name="gravity">How fast it falls faster, in centimetres per second squared.</param>
-    /// <param name="profile">How it jumps.</param>
-    /// <returns>The velocity, in centimetres per second.</returns>
-    internal static Double3 TakeOff(Double3 from, Double3 up, Double3 target, double gravity, ArcPounceProfile profile)
+    // The velocity that takes a jump from a place, with its up there, to a target, as far as the speeds and the angle allow.
+    private static Double3 TakeOff(Double3 from, Double3 up, Double3 target, double gravity, ArcPounceProfile profile)
     {
         Double3 way = target - from;
         double distance = way.Length();
@@ -200,12 +195,13 @@ internal sealed class ArcPounce
         if (situation.Alertness != ArcAiState.Combat || situation.Target == 0)
         {
             _waitsSince = null;
-            if (_climb.Idle && _ground.ClimbsTo is { } perch)
+            if (!_climb.Idle || _ground.ClimbsTo is not { } perch)
             {
-                _climbsTo = perch;
-                _climb.Start(now, 0, default);
+                return;
             }
 
+            _climbsTo = perch;
+            _climb.Start(now, 0, default);
             return;
         }
 
@@ -225,7 +221,7 @@ internal sealed class ArcPounce
     }
 
     // Reaches for players while it flies; holds on to one it reached.
-    private void Grab(double now, WorldArc arc, ArcPounceSituation situation, Func<IReadOnlyList<ArcSensedPlayer>>? players, IArcGrabs? grabs)
+    private void Grab(double now, WorldArc arc, ArcPounceSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
     {
         if (Held != 0 && grabs is not null)
         {
@@ -272,11 +268,11 @@ internal sealed class ArcPounce
     }
 
     // The player nearest to its way around now, or null when none is within its reach.
-    private ArcSensedPlayer? Reached(Func<IReadOnlyList<ArcSensedPlayer>>? players)
+    private ArcSensedPlayer? Reached(IReadOnlyList<ArcSensedPlayer> players)
     {
         ArcSensedPlayer? nearest = null;
         double least = _profile.Grab.Reach + _profile.Grab.PlayerRadius;
-        foreach (ArcSensedPlayer player in players?.Invoke() ?? [])
+        foreach (ArcSensedPlayer player in players)
         {
             if (!player.Perceivable)
             {
@@ -331,9 +327,9 @@ internal sealed class ArcPounce
         _climb.Halt(now);
     }
 
-    private static ArcSensedPlayer? Find(Func<IReadOnlyList<ArcSensedPlayer>>? players, ulong target)
+    private static ArcSensedPlayer? Find(IReadOnlyList<ArcSensedPlayer> players, ulong target)
     {
-        foreach (ArcSensedPlayer player in players?.Invoke() ?? [])
+        foreach (ArcSensedPlayer player in players)
         {
             if (player.Target == target)
             {

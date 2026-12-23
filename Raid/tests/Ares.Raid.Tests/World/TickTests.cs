@@ -117,6 +117,34 @@ public sealed class TickTests
     }
 
     [Fact]
+    public void A_target_that_is_gone_before_it_jumps_leaves_it_on_its_ceiling()
+    {
+        Yard yard = new(ceiling: true);
+        yard.Until(() => yard.Sleeps, 15);
+        yard.Player(s_feet);
+        yard.Until(() => yard.States(s_abilities.Jump).Contains(s_abilities.Jump.States.WindUp), 15);
+        Vector3D perch = yard.Pose.Location;
+        yard.Players[0] = yard.Players[0] with { Status = PlayerStateStatus.Dead };
+        yard.Until(() => yard.States(s_abilities.Jump).Contains(s_abilities.Jump.States.Active), 3);
+        yard.Run(0.2);
+        Assert.Contains(s_abilities.Jump.States.Failure, yard.States(s_abilities.Jump));
+        Assert.Equal(perch, yard.Pose.Location);
+    }
+
+    [Fact]
+    public void Shot_while_it_sleeps_it_falls_no_faster_than_things_fall()
+    {
+        Yard yard = new(ceiling: true);
+        yard.Until(() => yard.Sleeps, 15);
+        yard.Run(10);
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(0.2);
+        Assert.InRange(yard.Pose.Location.Z, CeilingHeight - 60, CeilingHeight - 25);
+        yard.Run(3);
+        Assert.InRange(yard.Pose.Location.Z, FloorHeight, FloorHeight + 60);
+    }
+
+    [Fact]
     public void One_it_cannot_hold_is_only_reached_for()
     {
         Yard yard = new(ceiling: true) { Refuses = true };
