@@ -74,6 +74,9 @@ internal sealed class HostHarness : IAsyncLifetime
     /// <summary>Hands the Host <see cref="Raid"/> for every raid it starts.</summary>
     public FakeRaidStarter Starter { get; }
 
+    /// <summary>The Host's <see cref="HostSettings.PartyMaxSize"/> from its next start on, or null for the default.</summary>
+    public int? PartyMaxSize { get; set; }
+
     /// <summary>The Host's JSON event log so far.</summary>
     public string Log => _log.ToString();
 
@@ -133,6 +136,11 @@ internal sealed class HostHarness : IAsyncLifetime
                 Content = content,
                 Settings = configuration.Settings with { StashUpgrades = StashUpgradePrices.Of(content.Stash), SkillResetCoins = SyntheticHost.SkillResetCoins },
             };
+        }
+
+        if (PartyMaxSize is { } partyMaxSize)
+        {
+            configuration = configuration with { Settings = configuration.Settings with { PartyMaxSize = partyMaxSize } };
         }
 
         _ = Database.Store;

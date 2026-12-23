@@ -17,9 +17,6 @@ public sealed record HostSettings
     /// <summary>Default <see cref="RaidStartAttempts"/>.</summary>
     public const int DefaultRaidStartAttempts = 3;
 
-    /// <summary>Default <see cref="PartyMaxSize"/>.</summary>
-    public const int DefaultPartyMaxSize = 3;
-
     /// <summary>Default <see cref="PartyConfirmSeconds"/>.</summary>
     public const int DefaultPartyConfirmSeconds = 30;
 
@@ -92,8 +89,8 @@ public sealed record HostSettings
     /// <summary>Names of the only map conditions to offer; empty offers none, and null follows the content's schedule.</summary>
     public IReadOnlyList<string>? MapConditions { get; init; }
 
-    /// <summary>Most players in one party.</summary>
-    public int PartyMaxSize { get; init; } = DefaultPartyMaxSize;
+    /// <summary>Most players in one party; null for as many as a raid takes as one squad, which it never exceeds.</summary>
+    public int? PartyMaxSize { get; init; }
 
     /// <summary>Seconds party members have to confirm the ticket their leader started before it is cancelled.</summary>
     public int PartyConfirmSeconds { get; init; } = DefaultPartyConfirmSeconds;

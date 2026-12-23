@@ -100,8 +100,8 @@ internal static class HostOptions
         DefaultNote: "the public-origin host");
     internal static HostOption VoiceUrl { get; } = new("voice-url", "<url>", "Voice signalling URL handed to players",
         DefaultNote: "Host's own, ws://<public-origin host:port>/ares/v1/voice");
-    internal static HostOption PartyMaxSize { get; } = new("party-max-size", "<n>", "Most players in one party",
-        Text(HostSettings.DefaultPartyMaxSize));
+    internal static HostOption PartyMaxSize { get; } = new("party-max-size", "<n>", "Most players in one party, at most a raid's largest squad",
+        DefaultNote: "a raid's largest squad");
     internal static HostOption PartyConfirmSeconds { get; } = new("party-confirm-seconds", "<n>",
         "Seconds party members have to confirm the ticket their leader started", Text(HostSettings.DefaultPartyConfirmSeconds));
     internal static HostOption MaxBlockedPlayers { get; } = new("max-blocked-players", "<n>", "Most players one player can block",

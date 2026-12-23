@@ -29,6 +29,9 @@ public sealed record RaidScenario(MatchmakingScenario Menu, string Map, IReadOnl
 /// <summary>The scenarios Host offers.</summary>
 public sealed class RaidScenarios
 {
+    /// <summary>Most players a regular raid takes as one squad.</summary>
+    public const int RegularSquad = 3;
+
     private readonly Dictionary<string, RaidScenario> _byName;
 
     /// <summary>Creates the list.</summary>
@@ -42,6 +45,9 @@ public sealed class RaidScenarios
 
     /// <summary>The scenarios, in the order the client gets them.</summary>
     public IReadOnlyList<RaidScenario> All { get; }
+
+    /// <summary>Most players any of the scenarios takes as one squad: a larger party could start none.</summary>
+    public int LargestSquad => All.Select(scenario => scenario.Menu.Parameters.MaxSquadSize).DefaultIfEmpty(RegularSquad).Max();
 
     /// <summary>
     /// A regular raid on each raid map the game data has, in <see cref="GameDataSet.RaidMaps"/> order, each followed by the
@@ -111,7 +117,7 @@ public sealed class RaidScenarios
     private static RaidScenario Scenario(RaidMap map, MapData data, string name, bool isOptional, MapConditionTurns? conditions) => new(
         new MatchmakingScenario(
             name,
-            new ScenarioParameters(ScenarioNames.RaidGameMode, map.Scenario, 0, 0, 3, new UnknownFeatureFlags()),
+            new ScenarioParameters(ScenarioNames.RaidGameMode, map.Scenario, 0, 0, RegularSquad, new UnknownFeatureFlags()),
             new ScenarioUiSettings(Visible: true, Disabled: false, Active: true, [], []),
             new ScenarioGameSettings(map.LocationAssetId, new MapConditions(isOptional, []))),
         map.World,

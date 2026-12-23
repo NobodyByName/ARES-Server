@@ -146,8 +146,8 @@ voice-address =
 voice-url =
 
 # PARTIES
-# Most players in one party: 1-100.
-party-max-size = 3
+# Most players in one party: 1-100, but never more than a raid takes as one squad (3). Empty: that many.
+party-max-size =
 # Seconds party members have to confirm the matchmaking ticket their leader started; then it is cancelled: 5-600.
 party-confirm-seconds = 30
 # Most players one player can block: 0-10000.

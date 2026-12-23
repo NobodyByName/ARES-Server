@@ -43,7 +43,7 @@ public static class HostApplication
 
         configuration.Content.CheckItems(gameData, catalog.Items);
 
-        // Every Raid reads these files;checking them here stops a bad one before the first raid.
+        // Every Raid reads these files; checking them here stops a bad one before the first raid.
         _ = configuration.Content.LootSpawn(gameData);
         _ = configuration.Content.LootContents(gameData);
         _ = configuration.Content.LootRules(gameData, catalog.Items);
@@ -93,7 +93,7 @@ public static class HostApplication
         RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time,
             settings.RaidStartAttempts);
         AccountDirectory accounts = new(database, time);
-        PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, settings.PartyMaxSize, settings.PartyConfirmSeconds);
+        PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, PartyMaxSize(settings, scenarios, log), settings.PartyConfirmSeconds);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
         players.WentOffline += social.ReportOffline;
         raids?.Placed += social.RecordRaid;
@@ -178,5 +178,27 @@ public static class HostApplication
 
         app.Run(dispatcher.HandleAsync);
         return app;
+    }
+
+    // A raid refuses a party larger than its squads, so a larger setting is held to their size, and the log says so.
+    private static int PartyMaxSize(HostSettings settings, RaidScenarios scenarios, JsonEventLog log)
+    {
+        int largest = scenarios.LargestSquad;
+        if (settings.PartyMaxSize is not { } wanted)
+        {
+            return largest;
+        }
+
+        if (wanted > largest)
+        {
+            log.Write(new JsonObject
+            {
+                ["level"] = "WARNING",
+                ["party_max_size"] = $"party-max-size is {wanted}, but a raid takes at most {largest} players as one squad",
+                ["action"] = $"parties hold at most {largest}; leave party-max-size empty to follow the raids",
+            });
+        }
+
+        return Math.Min(wanted, largest);
     }
 }

@@ -64,7 +64,7 @@ public sealed class PlayerServices : IDisposable
 /// party ticket.
 /// </summary>
 public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accounts, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids,
-    JsonEventLog log, TimeProvider time, int maxPartySize = HostSettings.DefaultPartyMaxSize, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
+    JsonEventLog log, TimeProvider time, int maxPartySize = RaidScenarios.RegularSquad, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
 {
     private readonly Dictionary<long, PlayerServices> _players = [];
     private readonly Lock _lock = new();

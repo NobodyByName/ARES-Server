@@ -170,7 +170,7 @@ public sealed record HostConfiguration
             throw new CommandLineException("--voice-url must be an absolute URL");
         }
 
-        int partyMaxSize = file.GetInt32(HostOptions.PartyMaxSize);
+        int? partyMaxSize = EmptyToNull(file.GetString(HostOptions.PartyMaxSize)) is null ? null : file.GetInt32(HostOptions.PartyMaxSize);
         if (partyMaxSize is < 1 or > 100)
         {
             throw new CommandLineException("--party-max-size must be 1-100");

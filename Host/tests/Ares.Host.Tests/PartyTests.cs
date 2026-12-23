@@ -65,6 +65,22 @@ public sealed class PartyTests : IAsyncLifetime
         Assert.Contains(MemberSecret, joined.GetRawText(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(null, 3, false)]
+    [InlineData(2, 2, false)]
+    [InlineData(3, 3, false)]
+    [InlineData(10, 3, true)]
+    public async Task A_party_never_holds_more_players_than_a_raid_takes_as_a_squad(int? setting, int expected, bool reported)
+    {
+        _host.PartyMaxSize = setting;
+        await _host.RestartAsync();
+
+        JsonElement created = await HostHarness.Json(await _host.Post("/v1/shared/social/party/v2/create", new { }));
+
+        Assert.Equal(expected, created.GetProperty("max_party_size").GetInt32());
+        Assert.Equal(reported, _host.Log.Contains("party-max-size", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task The_leader_kicks_a_member_who_gets_a_party_of_their_own()
     {
