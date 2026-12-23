@@ -48,6 +48,26 @@ public sealed class BulletHitTests
     }
 
     [Fact]
+    public void A_hit_on_a_fireflys_core_whose_bone_has_a_built_in_name_lands()
+    {
+        ScriptedPlayer session = Shooting(Rattler, 1);
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Firefly, session.Member.Spawn.Location, default)!;
+        RecordingSink sink = new();
+        session.Raid.BulletHits.Sink = sink;
+        HitResult hit = Hit(arc.Guid, arc.Location) with
+        {
+            Component = new NetObjectReference(NetObjectReference.PathGuid, new NetObjectReference(arc.Guid), ComponentPath, 0x1234U),
+            BoneName = new NetworkName("Core", 0),
+        };
+        BulletHitReport report = new(FunctionNames.ServerHandleClientHitOnPawn, 1, 19000f, [hit], [new BulletHitActor(hit.HitObject.Actor, arc.Location, 12.5f)]);
+
+        session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName, Block(report));
+
+        BulletHit landed = Assert.Single(sink.Hits);
+        Assert.Equal((BulletHitTarget.Arc, arc.Guid, "Core"), (landed.Target, landed.Actor, landed.Hit.BoneName.Text));
+    }
+
+    [Fact]
     public void Hits_off_the_arcs_are_sorted_and_undecoded_calls_are_counted_not_rejected()
     {
         ScriptedPlayer session = Shooting(Rattler, 2);

@@ -13,13 +13,6 @@ public sealed record NetworkName(string Text, uint Number)
     /// <summary>The empty name.</summary>
     public static NetworkName None { get; } = new("None", 0);
 
-    private static readonly Dictionary<string, uint> s_builtIn = new(StringComparer.Ordinal)
-    {
-        ["None"] = 0,
-        ["Actor"] = 102,
-        ["Control"] = 255,
-    };
-
     /// <summary>Writes the name.</summary>
     /// <param name="writer">Destination.</param>
     public void Write(BitWriter writer)
@@ -30,11 +23,11 @@ public sealed record NetworkName(string Text, uint Number)
             throw new InvalidPacketException("Empty name");
         }
 
-        bool builtIn = Number == 0 && s_builtIn.ContainsKey(Text);
+        bool builtIn = BuiltInNames.ByText.TryGetValue(Text, out uint index) && Number == 0;
         writer.WriteBit(builtIn);
         if (builtIn)
         {
-            writer.WritePacked(s_builtIn[Text]);
+            writer.WritePacked(index);
             return;
         }
 
@@ -52,15 +45,8 @@ public sealed record NetworkName(string Text, uint Number)
         if (reader.ReadBit())
         {
             uint index = reader.ReadPacked();
-            foreach ((string text, uint known) in s_builtIn)
-            {
-                if (known == index)
-                {
-                    return new NetworkName(text, 0);
-                }
-            }
-
-            throw new InvalidPacketException("Unsupported built-in name");
+            return BuiltInNames.ByIndex.TryGetValue(index, out string? builtIn) ? new NetworkName(builtIn, 0)
+                : throw new InvalidPacketException($"Unknown built-in name {index}");
         }
 
         string name = reader.ReadString(limit);
