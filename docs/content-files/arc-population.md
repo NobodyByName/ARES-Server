@@ -71,7 +71,8 @@ it hits the ground. Players may see it. ARCs that a Snitch calls arrive the same
 
 ## Profiles
 
-One profile per spawner `class` of `arc-spawners.json`. A spawner whose class has no profile never spawns.
+One entry per spawner `class` of the maps' `arc-spawners.json`; Host refuses to start when one is missing. `null` instead of
+a profile means the class never spawns.
 
 | Field | Meaning |
 | --- | --- |
