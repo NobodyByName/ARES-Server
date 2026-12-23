@@ -63,7 +63,10 @@ public static class GameTables
     /// <summary>Every healing item (<see cref="HealingItemDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string HealingItems = "healing-items.json";
 
-    /// <summary>Every attack of every melee item (<see cref="MeleeAttackDefinition"/>), by the item's usable index, then in the item's order.</summary>
+    /// <summary>
+    /// Every attack of every melee item and the bash of every gun (<see cref="MeleeAttackDefinition"/>), by the item's usable
+    /// index, then in the item's order.
+    /// </summary>
     public const string MeleeAttacks = "melee-attacks.json";
 
     /// <summary>

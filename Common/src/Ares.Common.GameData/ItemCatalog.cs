@@ -103,7 +103,7 @@ public sealed class ItemCatalog
     /// <summary>Healing items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, HealingItemDefinition> HealingItemsByTechnicalName { get; }
 
-    /// <summary>The attacks of each melee item by class path (<see cref="ItemDefinition.ItemClass"/>), in the item's order.</summary>
+    /// <summary>The attacks of each melee item, in the item's order, and the bash of each gun that has one, by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, ImmutableArray<MeleeAttackDefinition>> MeleeAttacksByClass { get; }
 
     /// <summary>The body an item falls with in the world, by technical name; an item absent here has none known.</summary>

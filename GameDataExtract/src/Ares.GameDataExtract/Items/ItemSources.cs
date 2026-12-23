@@ -218,14 +218,24 @@ internal sealed class ItemSources
     /// <paramref name="member"/>, with its package (object references resolve against it), or <see langword="null"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">An object of the chain cannot be read.</exception>
-    public (PropertyBag Values, CookedPackage Package)? Holder(ExportRef target, string member)
+    public (PropertyBag Values, CookedPackage Package)? Holder(ExportRef target, string member) => Holder(target, own => own.Contains(member) ? own : null);
+
+    /// <summary>
+    /// The block of struct <paramref name="member"/> of the most derived object along <paramref name="target"/>'s archetype
+    /// chain that stores the struct's <paramref name="inner"/> member, with its package, or <see langword="null"/>: an object
+    /// stores only what differs from its archetype.
+    /// </summary>
+    /// <exception cref="InvalidDataException">An object of the chain cannot be read.</exception>
+    public (PropertyBag Values, CookedPackage Package)? Holder(ExportRef target, string member, string inner) =>
+        Holder(target, own => own.Get<PropertyBag?>(member, null) is { } block && (block.IsZero || block.Contains(inner)) ? block : null);
+
+    private (PropertyBag Values, CookedPackage Package)? Holder(ExportRef target, Func<PropertyBag, PropertyBag?> stored)
     {
         foreach (ExportRef archetype in Defaults.Archetypes(target))
         {
-            PropertyBag own = PropertyReader.Read(archetype.Package, CookedPackage.StartOf(archetype.Export), Classes.ForObject(archetype), out _);
-            if (own.Contains(member))
+            if (stored(PropertyReader.Read(archetype.Package, CookedPackage.StartOf(archetype.Export), Classes.ForObject(archetype), out _)) is { } block)
             {
-                return (own, archetype.Package);
+                return (block, archetype.Package);
             }
         }
 

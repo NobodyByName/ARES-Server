@@ -51,12 +51,15 @@ internal sealed class FirearmReader
     public ImmutableArray<FirearmDefinition> Read(IReadOnlyList<ItemAsset> items)
     {
         Dictionary<string, string> technicalNames = items.ToDictionary(item => item.Asset.PackageName, item => item.Row.TechnicalName, StringComparer.Ordinal);
-        ItemAsset[] firearms = [.. items.Where(item => _sources.Derives(item.Class.ScriptClass, FirearmNodes.FirearmScriptClass) || _sources.Derives(item.Class.ScriptClass, LauncherScriptClass))
-            .OrderBy(item => item.Class.Path, StringComparer.Ordinal)];
+        ItemAsset[] firearms = [.. items.Where(item => IsFirearm(_sources, item)).OrderBy(item => item.Class.Path, StringComparer.Ordinal)];
         return firearms.DistinctBy(item => item.Class.Path).Count() == firearms.Length
             ? [.. firearms.Select(item => Firearm(item, technicalNames))]
             : throw new InvalidDataException("Two firearm items share an item class");
     }
+
+    /// <summary>Whether an item of the catalogue is a firearm.</summary>
+    internal static bool IsFirearm(ItemSources sources, ItemAsset item) =>
+        sources.Derives(item.Class.ScriptClass, FirearmNodes.FirearmScriptClass) || sources.Derives(item.Class.ScriptClass, LauncherScriptClass);
 
     private FirearmDefinition Firearm(ItemAsset item, Dictionary<string, string> technicalNames)
     {

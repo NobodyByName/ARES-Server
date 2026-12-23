@@ -107,6 +107,18 @@ public sealed class GameDataRealTests
         (item.Kind, item.Amount, item.OverTime, item.Duration, item.HoldDuration);
 
     [RealDataFact]
+    public void Every_gun_has_one_bash()
+    {
+        string[] guns = [.. Data.Items.All.Where(item => Data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.ItemClass).Distinct()];
+        MeleeAttackDefinition[] bashes = [.. guns.Select(gun => Assert.Single(Data.Items.MeleeAttacksByClass[gun]))];
+
+        Assert.NotEmpty(bashes);
+        Assert.Equal((15.0, 20.0, 20.0, false), Assert.Single(bashes.Select(bash => (bash.Damage, bash.DamageRadius, bash.StaminaCost, bash.CanCombo)).Distinct()));
+        Assert.Equal([(0.37, 0.1, 0.4), (0.37, 0.1, 0.65)],
+            bashes.Select(bash => (bash.WindUpSeconds, bash.DamageSeconds, bash.RecoverySeconds)).Distinct().Order());
+    }
+
+    [RealDataFact]
     public void The_raider_tool_has_every_melee_attack()
     {
         Dictionary<string, MeleeAttackDefinition> attacks = Data.Items.MeleeAttacksByClass[Names.RaiderTool.ItemClass].ToDictionary(attack => attack.Tag);

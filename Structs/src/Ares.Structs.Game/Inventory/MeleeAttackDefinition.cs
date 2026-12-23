@@ -3,9 +3,12 @@ using Ares.Structs.Game.Collision;
 
 namespace Ares.Structs.Game.Inventory;
 
-/// <summary>One attack of a melee item (<c>FMeleeAttackMetrics</c>, an entry of the item's <c>MeleeMetricsDataAsset</c>).</summary>
+/// <summary>
+/// One attack of a melee item (<c>FMeleeAttackMetrics</c>, an entry of the item's <c>MeleeMetricsDataAsset</c>), or a gun's
+/// bash, which is measured the same way.
+/// </summary>
 /// <param name="ItemClass">Class path of the item, as <see cref="ItemDefinition.ItemClass"/> names it.</param>
-/// <param name="Tag">The gameplay tag that names the attack (<c>MeleeTag</c>).</param>
+/// <param name="Tag">The gameplay tag that names the attack (<c>MeleeTag</c>); empty for a bash without one.</param>
 /// <param name="Damage">Damage of a hit (<c>Damage</c>).</param>
 /// <param name="DamageRadius">Radius of the sphere that follows the weapon and hits, in centimetres (<c>DamageRadius</c>).</param>
 /// <param name="StaminaCost">Stamina an attack chained to this one costs (<c>StaminaCost</c>).</param>
@@ -21,7 +24,8 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="SwingPositions">
 /// Where the sphere that hits is during the attack, <see cref="MeleeAttackDefaults.SwingPositionsPerSecond"/> positions a
 /// second at a speed of 1, in centimetres from the character's feet with X forward: the point
-/// <see cref="MeleeAttackDefaults.SwingReach"/> ahead of each of the weapon's places (<c>MeleeSwingTransforms</c>).
+/// <see cref="MeleeAttackDefaults.SwingReach"/> ahead of each of the weapon's places (<c>MeleeSwingTransforms</c>). A bash
+/// has none: it hits along the aim.
 /// </param>
 public sealed record MeleeAttackDefinition(
     string ItemClass,
