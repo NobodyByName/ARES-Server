@@ -200,6 +200,19 @@ public sealed class ArcDamageCalculatorTests
         Assert.Equal((WeaponLeft, 0.0, ArcDamageReason.Destroyed), (Assert.Single(weapon.Changes).PartId, weapon.Changes[0].Health, weapon.Changes[0].Reason));
     }
 
+    [Theory]
+    [InlineData(40, 70)]
+    [InlineData(200, 0)]
+    public void A_group_that_breaks_damages_the_frame_by_its_destruction_damage(double damage, double left)
+    {
+        ArcDamageModel model = Wasp with { HealthGroups = [.. Wasp.HealthGroups, new ArcHealthGroup([Core], 0, 1) { DestructionDamage = damage }] };
+
+        ArcDamageOutcome outcome = ArcDamageCalculator.DestroyPart(model, ArcDamageCalculator.FullHealth(model), Core);
+
+        Assert.Equal(left, Applied(ArcDamageCalculator.FullHealth(model), outcome)[Frame], Precision);
+        Assert.Equal(left <= 0, outcome.FrameDestroyed);
+    }
+
     [Fact]
     public void Armor_bypass_damage_meets_no_resistance_and_armor_only_damage_does_not_reach_an_arc()
     {

@@ -50,7 +50,11 @@ public sealed record ArcDamagePart(
 /// <param name="PartIds">The parts matching the group, by part id.</param>
 /// <param name="ParentGroupId">The group whose destruction takes this one along; -1 for the base group.</param>
 /// <param name="DestructionMaxLevel">Share of the group's parts that breaks it when broken.</param>
-public sealed record ArcHealthGroup(IReadOnlyList<int> PartIds, int ParentGroupId, double DestructionMaxLevel);
+public sealed record ArcHealthGroup(IReadOnlyList<int> PartIds, int ParentGroupId, double DestructionMaxLevel)
+{
+    /// <summary>The damage the frame takes when the group breaks.</summary>
+    public double DestructionDamage { get; init; }
+}
 
 /// <summary>
 /// A collision class of an ARC: a collision whose impulse per kilogram of the ARC's mass (a speed change, in centimetres per

@@ -51,9 +51,9 @@ public sealed class ArcDamageModels
         {
             ArcHealthGroup group = model.HealthGroups[id];
             if ((id > 0 && (group.ParentGroupId < 0 || group.ParentGroupId >= model.HealthGroups.Count || group.ParentGroupId == id))
-                || group.PartIds.Any(part => part < 0 || part >= parts) || !double.IsFinite(group.DestructionMaxLevel))
+                || group.PartIds.Any(part => part < 0 || part >= parts) || !double.IsFinite(group.DestructionMaxLevel) || !(group.DestructionDamage >= 0 && double.IsFinite(group.DestructionDamage)))
             {
-                throw Invalid($"{where}: health group {id} needs a parent group, parts among the parts and a finite destruction level");
+                throw Invalid($"{where}: health group {id} needs a parent group, parts among the parts, a finite destruction level and a finite damage of zero or more");
             }
         }
 

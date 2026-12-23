@@ -142,7 +142,10 @@ internal sealed class ArcDamageModelReader
         return
         [
             baseGroup,
-            .. subGroups.Select((group, i) => new ArcHealthGroup(members[i], ParentGroup(group, members, parts), Number(group, "DestructionMaxLevel", DefaultDestructionMaxLevel))),
+            .. subGroups.Select((group, i) => new ArcHealthGroup(members[i], ParentGroup(group, members, parts), Number(group, "DestructionMaxLevel", DefaultDestructionMaxLevel))
+            {
+                DestructionDamage = Number(group, "DestructionDamage", 0),
+            }),
         ];
     }
 

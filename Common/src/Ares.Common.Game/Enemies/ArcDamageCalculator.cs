@@ -11,7 +11,8 @@ namespace Ares.Common.Game.Enemies;
 /// A bullet damages the part it hits after the part's resistance (armor piercing and weak spot multipliers applied) and
 /// passes the damage it took on to the frame and the part's parent by the part's propagation shares; each part's health
 /// drops by the damage, clamped at zero, and an indestructible part keeps a sliver. A broken part counts for its health
-/// group, and a group whose broken share reaches its destruction level breaks with its direct subgroups.
+/// group, and a group whose broken share reaches its destruction level breaks with its direct subgroups and damages the frame
+/// by its destruction damage.
 /// </summary>
 public static class ArcDamageCalculator
 {
@@ -331,6 +332,8 @@ public static class ArcDamageCalculator
                 _changes.Add(new ArcPartChange(part, 0, -before, 0, ArcDamageReason.GroupDestroyed, ArcDamageSeverity.Normal, Propagated: true));
                 Broke(part);
             }
+
+            Inflict(_model.FramePartId, group.DestructionDamage, ArcDamageSeverity.Normal, propagated: true);
         }
     }
 }
