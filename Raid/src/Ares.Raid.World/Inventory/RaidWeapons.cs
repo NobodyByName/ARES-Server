@@ -3,7 +3,6 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Raid.World.Inventory.Firing;
 using Ares.Raid.World.Movement;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -236,7 +235,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         HeldItemInput aimed = Aimed(new HeldItemInput(HeldItemMovementParameters.Default), gun, stats).With(input);
         bool zoomed = !mood.AimBlocked && HeldItemMovement.Aims(mood.Zoom, mood.SecondsSinceAim, aimed);
         Reload(gun, input, frame, reloadBlocked || interacting);
-        (int, uint, int, int, int, double, Vector3D?, int) shown = gun.Shown;
+        (int, uint, int, int, int, int) shown = gun.Shown;
         FiringTick tick = new(frame, gun, stats, input, zoomed, _mood.Combat, aim, this);
         if (frame >= gun.ReadyAt)
         {

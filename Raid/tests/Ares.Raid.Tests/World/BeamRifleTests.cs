@@ -64,7 +64,8 @@ public sealed class BeamRifleTests
         weapons.Apply(new WeaponInput(start + 1, Fire, 0, 0), aim: new WeaponAim(default, new Vector3D(1000, 2000, 3000), new Vector3D(1, 0, 0)));
 
         Assert.Equal(2000, ReadOwn(weapons, FirearmNodes.BeamTargetXField + 1, start + 1) - 1048576.0, 1.0);
-        Assert.NotEqual(version, weapons.Version);
+        // It goes out with the character's movement, which the others get anyway; its own client needs no frame for it.
+        Assert.Equal(version, weapons.Version);
     }
 
     [Fact]

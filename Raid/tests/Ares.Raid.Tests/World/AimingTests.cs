@@ -104,6 +104,46 @@ public sealed class AimingTests
         Assert.Equal(PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(Press + 3), Inventory(weapons, InventoryStateFields.BufferedSecondaryFireStartTickField, Press + 4));
     }
 
+    // Each frame of the character restarts the spread its client lets settle while it aims.
+    [Theory]
+    [MemberData(nameof(EveryFirearmTests.Firearms), MemberType = typeof(EveryFirearmTests))]
+    public void A_held_aim_asks_for_no_frame_of_the_character(string gun)
+    {
+        (_, RaidWeapons weapons, _) = Armed(gun, 10);
+        Holder holder = new(weapons);
+        holder.Run(Press - 10, Press - 1, 0);
+        uint version = weapons.Version;
+        holder.Run(Press, Press + 90, Aim);
+        Assert.True(holder.State.Zoom);
+        Assert.Equal(version, weapons.Version);
+    }
+
+    [Theory]
+    [InlineData("DA_Item_Special_Railgun_01")]
+    [InlineData("DA_Item_Special_BeamRifle_01")]
+    [InlineData("DA_Item_BattleRifle_EnergyBurst_01_ChargedBurst")]
+    public void An_aimed_charge_asks_for_frames_only_when_the_gun_changes_state(string gun)
+    {
+        (_, RaidWeapons weapons, _) = Armed(gun, 20);
+        Holder holder = new(weapons);
+        holder.Run(Press, Press + 10, Aim);
+        holder.Step(Press + 11, Aim | Fire | Pressed);
+        uint frame = Press + 12;
+        while (Read(weapons, WeaponProtocol.WeaponStateField, frame - 1) != FirearmProtocol.ChargeState)
+        {
+            Assert.True(frame < Press + 60, "it never charged");
+            holder.Step(frame++, Aim | Fire);
+        }
+
+        uint version = weapons.Version;
+        ulong charged = Read(weapons, FirearmProtocol.ChargeProgressField, frame - 1);
+        holder.Step(frame, Aim | Fire);
+        holder.Step(frame + 1, Aim | Fire);
+        Assert.Equal((ulong)FirearmProtocol.ChargeState, Read(weapons, WeaponProtocol.WeaponStateField, frame + 1));
+        Assert.True(Read(weapons, FirearmProtocol.ChargeProgressField, frame + 1) > charged, "its charge stood still");
+        Assert.Equal(version, weapons.Version);
+    }
+
     private static ulong Inventory(RaidWeapons weapons, int field, uint frame) => weapons.Variables(frame).Single(item => item.Slot == WeaponProtocol.InventorySlot)
         .Values.OfType<PendulumIntegerValue>().Last(value => value.Field == field).Value;
 

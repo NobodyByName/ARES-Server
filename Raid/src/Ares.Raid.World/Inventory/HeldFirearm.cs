@@ -1,5 +1,4 @@
 using Ares.Raid.World.Inventory.Firing;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 
@@ -23,9 +22,12 @@ internal sealed class HeldFirearm(Guid id, FirearmFiring firing)
     /// <summary>How the firearm fires, with what its kind keeps between frames.</summary>
     internal FirearmFiring Firing { get; } = firing;
 
-    /// <summary>The state a frame shows: a change of it gets a frame.</summary>
-    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, double ChargeProgress, Vector3D? BeamTarget, int Revision) Shown =>
-        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.ChargeProgress, Firing.BeamTarget, Firing.Revision);
+    /// <summary>
+    /// The state whose changes get a frame. The charge and the beam's target are not part of it: they change on every tick
+    /// and the client works them out itself.
+    /// </summary>
+    internal (int State, uint ReadyAt, int Shots, int ConsecutiveShots, int BurstSize, int Revision) Shown =>
+        (State, ReadyAt, Shots, ConsecutiveShots, BurstSize, Firing.Revision);
 
     /// <summary>The tick the timer runs out on.</summary>
     internal uint ReadyAt { get; set; }
