@@ -71,7 +71,7 @@ internal static class VaultReader
             .DefaultIfEmpty(-1).Max() + 1;
         ClipDefinition[] jumpOffs = [.. s_jumpOffs.Select(member => Definition(package, asset.Get(member, Empty()), paths)).OfType<ClipDefinition>()];
         return jumpOffs.Length == 0 || jumpOffs.Length == s_jumpOffs.Length
-            ? new SetRows(asset.Get("Settings", Empty()).Get("GlobalPlayRate", 1.0), tables, sequences, jumpOffs)
+            ? new SetRows(asset.Get("Settings", new PropertyBag(MovementAssetSchemas.VaultDefinitionSettings, [])).Get("GlobalPlayRate", 1.0), tables, sequences, jumpOffs)
             : throw new InvalidDataException($"{package.Name}: {jumpOffs.Length} of {s_jumpOffs.Length} jump-offs");
     }
 
@@ -134,7 +134,7 @@ internal static class VaultReader
             return null;
         }
 
-        PropertyBag matching = definition.Get("DistanceMatchingRuntimeData", Empty());
+        PropertyBag matching = definition.Get("DistanceMatchingRuntimeData", new PropertyBag(MovementAssetSchemas.RootMotionDistanceMatchingRuntimeData, []));
         float[][] points =
         [
             .. Bags(matching, "PositionAtTimes").Select(point =>

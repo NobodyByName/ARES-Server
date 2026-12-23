@@ -1,7 +1,5 @@
 using Ares.GameDataExtract.Blueprints;
 using Ares.GameDataExtract.Items;
-using Ares.GameDataExtract.Properties;
-using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.GameDataExtract.Tests;
@@ -182,7 +180,7 @@ public sealed class WeaponModifierScriptTests
     private static string Refused(ScriptExpression[] statements) => Assert.Throws<InvalidDataException>(() => Run(statements)).Message;
 
     private static WeaponModifiers Execute(ScriptExpression[] statements, Dictionary<string, object> defaults, int quality) =>
-        WeaponModifierScript.Run(FunctionPath, [.. statements], reference => s_objects[reference.Value], new PropertyBag(EngineStructs.GameplayTag, defaults), quality);
+        WeaponModifierScript.Run(FunctionPath, [.. statements], reference => s_objects[reference.Value], UntypedBag.Of(defaults), quality);
 
     private static ScriptExpression[] Returned() => [Let(Expression(ScriptToken.LocalOutVariable, "ReturnValue"), Local("Stats")), .. End()];
 

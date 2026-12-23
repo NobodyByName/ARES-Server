@@ -176,10 +176,11 @@ internal sealed class ArcDamageModelReader
         ExportRef? service = _blueprints.Component(classExport, "CollisionService");
         PropertyBag values = service is { } found ? _sources.Defaults.Resolve(found) : EmptyBag();
         (ArcCollisionType Type, double Threshold)[] thresholds = Thresholds(values.Get<object?>("CollisionTypeThresholds", null));
-        Dictionary<ArcCollisionType, (string? Effect, bool SelfDamage)> effects = CollisionEffects(service);
-        return [.. thresholds.OrderBy(entry => entry.Threshold).Select(entry => effects.TryGetValue(entry.Type, out (string? Effect, bool SelfDamage) effect)
-            ? new ArcCollisionClass(entry.Type, entry.Threshold, effect.Effect, effect.SelfDamage)
-            : new ArcCollisionClass(entry.Type, entry.Threshold, null, true))];
+        Dictionary<ArcCollisionType, string?> effects = CollisionEffects(service);
+
+        // The game stores nothing about self-damage: the column is the same in every row, and the servers do not use it.
+        return [.. thresholds.OrderBy(entry => entry.Threshold)
+            .Select(entry => new ArcCollisionClass(entry.Type, entry.Threshold, effects.GetValueOrDefault(entry.Type), SelfDamage: true))];
     }
 
     /// <summary>The thresholds a collision service stores, else its class default's, without those it removes.</summary>
@@ -191,10 +192,10 @@ internal sealed class ArcDamageModelReader
         _ => throw new InvalidDataException($"The collision thresholds hold a {stored.GetType().Name}"),
     };
 
-    /// <summary>The effect and self-damage flag the collision service stores for each collision class (none without a service).</summary>
-    private Dictionary<ArcCollisionType, (string? Effect, bool SelfDamage)> CollisionEffects(ExportRef? service)
+    /// <summary>The effect the collision service stores for each collision class (none without a service).</summary>
+    private Dictionary<ArcCollisionType, string?> CollisionEffects(ExportRef? service)
     {
-        Dictionary<ArcCollisionType, (string? Effect, bool SelfDamage)> effects = [];
+        Dictionary<ArcCollisionType, string?> effects = [];
         if (service is not { } holder || _sources.Holder(holder, "CollisionEffects") is not ({ } own, { } package))
         {
             return effects;
@@ -203,10 +204,9 @@ internal sealed class ArcDamageModelReader
         foreach ((object key, object value) in own.Get<KeyValuePair<object, object>[]>("CollisionEffects"))
         {
             PropertyBag effect = (PropertyBag)value;
-            string? path = effect.Get<ObjectReference?>("Effect", null) is { Value: not 0 } reference
+            effects[CollisionType(key)] = effect.Get<ObjectReference?>("Effect", null) is { Value: not 0 } reference
                 ? (_sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException($"{package.Name}: a collision effect cannot be resolved")).Path
                 : null;
-            effects[CollisionType(key)] = (path, effect.Get("bSelfDamage", true));
         }
 
         return effects;

@@ -153,18 +153,18 @@ internal sealed record GlobalExtraction
         LightningStormReader conditions = new(rules, sources);
         ItemTables items = ItemExtractor.Extract(packages, registry, layouts);
         ArchetypeClass[] arcs = [.. Arcs.All.Select(arc => arc.Class)];
-        ImmutableArray<ArcDamageModel> arcDamage = new ArcDamageModelReader(sources).Read(arcs);
+        ImmutableArray<ArcDamageModel> arcDamage = Table(GameTables.ArcDamageModels, () => new ArcDamageModelReader(sources).Read(arcs));
         Dictionary<string, ArcDamageModel> damageByArc = arcDamage.ToDictionary(model => model.ArcClass, StringComparer.Ordinal);
         return new GameAssetTables(
             items,
             arcDamage,
-            new ArcWeaponReader(sources).Read(arcs, damageByArc),
-            new ArcExplosionReader(sources).Read(arcs, damageByArc),
-            new ArcFlameReader(sources).Read(arcs, damageByArc),
-            new ArcRamReader(sources).Read(arcs, damageByArc),
-            new ArcShrapnelReader(sources).Read(arcs, damageByArc),
-            EnemyTableReader.Read(sources),
-            ArcSpawnCostReader.Read(new ArcBlueprints(sources), arcs),
+            Table(GameTables.ArcWeapons, () => new ArcWeaponReader(sources).Read(arcs, damageByArc)),
+            Table(GameTables.ArcExplosions, () => new ArcExplosionReader(sources).Read(arcs, damageByArc)),
+            Table(GameTables.ArcFlames, () => new ArcFlameReader(sources).Read(arcs, damageByArc)),
+            Table(GameTables.ArcRams, () => new ArcRamReader(sources).Read(arcs, damageByArc)),
+            Table(GameTables.ArcShrapnel, () => new ArcShrapnelReader(sources).Read(arcs, damageByArc)),
+            Table(GameTables.EnemyTables, () => EnemyTableReader.Read(sources)),
+            Table(GameTables.ArcSpawnCosts, () => ArcSpawnCostReader.Read(new ArcBlueprints(sources), arcs)),
             CosmeticReader.Read(sources),
             EmoteReader.Read(sources, PlayerClasses.Pawn.Class),
             PlayerHealthReader.Read(sources, PlayerClasses.Pawn.Class),
@@ -177,6 +177,24 @@ internal sealed record GlobalExtraction
             InteractionAnimationReader.Read(packages, layouts, loot.ContainerClasses.Select(row => row.SearchAnimation).OfType<string>(),
                 maps.SelectMany(map => map.ExtractionAnimations)),
             DeathAnimationReader.Read(packages, layouts));
+    }
+
+    /// <summary>Reads the rows of a table; an error in the game's data names the table it was read for.</summary>
+    /// <param name="table">The table's file name.</param>
+    /// <param name="read">Reads its rows.</param>
+    /// <typeparam name="T">The rows.</typeparam>
+    /// <returns>The rows.</returns>
+    /// <exception cref="InvalidDataException">The data the table is read from is malformed, or no longer has a member the table needs.</exception>
+    internal static T Table<T>(string table, Func<T> read)
+    {
+        try
+        {
+            return read();
+        }
+        catch (InvalidDataException error)
+        {
+            throw new InvalidDataException($"{table}: {error.Message}", error);
+        }
     }
 
     private void WriteMovement(GameDataWriter writer)

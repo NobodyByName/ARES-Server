@@ -51,6 +51,7 @@ public enum NativeLayout
 public sealed class StructSchema
 {
     private readonly (PropertyField? Field, int Element)[] _chain;
+    private readonly HashSet<string> _names;
 
     /// <summary>A type declaring <paramref name="members"/> (unknown ones <see langword="null"/>) over <paramref name="super"/>.</summary>
     /// <exception cref="ArgumentException">A known member name appears twice in the chain.</exception>
@@ -76,12 +77,10 @@ public sealed class StructSchema
 
         chain.AddRange(super?._chain ?? []);
         _chain = [.. chain];
-        string? repeated = _chain.Where(entry => entry is { Field: not null, Element: 0 })
-            .GroupBy(entry => entry.Field!.Name, StringComparer.Ordinal)
-            .FirstOrDefault(group => group.Count() > 1)?.Key;
-        if (repeated is not null)
+        _names = new HashSet<string>(super?._names ?? [], StringComparer.Ordinal);
+        if (members.OfType<PropertyField>().FirstOrDefault(member => !_names.Add(member.Name)) is { } repeated)
         {
-            throw new ArgumentException($"{name}: member {repeated} appears twice in the chain", nameof(members));
+            throw new ArgumentException($"{name}: member {repeated.Name} appears twice in the chain", nameof(members));
         }
     }
 
@@ -105,6 +104,9 @@ public sealed class StructSchema
 
     /// <summary>A struct whose layout is not known (see <see cref="NativeLayout.Unknown"/>).</summary>
     public static StructSchema UnknownStruct(string name) => new(name, [], null, NativeLayout.Unknown);
+
+    /// <summary>Whether the type or one of its super types declares a known member <paramref name="member"/>.</summary>
+    public bool Declares(string member) => _names.Contains(member);
 
     /// <summary>The member at chain index <paramref name="index"/> and its element, or a null field when unknown or past the chain.</summary>
     public (PropertyField? Field, int Element) At(int index) => index >= 0 && index < _chain.Length ? _chain[index] : (null, 0);

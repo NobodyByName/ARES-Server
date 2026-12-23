@@ -44,8 +44,8 @@ public sealed class ItemReaderTests
     public void A_member_the_block_does_not_hold_takes_the_class_default()
     {
         ItemSources sources = Sources();
-        PropertyBag stored = new(EngineStructs.GameplayTag, new Dictionary<string, object> { ["EquipTime"] = 1.25, ["BaseClipSize"] = 30f });
-        PropertyBag empty = new(EngineStructs.GameplayTag, []);
+        PropertyBag stored = UntypedBag.Of(new Dictionary<string, object> { ["EquipTime"] = 1.25, ["BaseClipSize"] = 30f });
+        PropertyBag empty = UntypedBag.Of([]);
 
         Assert.Equal(1.25, sources.Number(stored, "UItemDataAsset", "EquipTime", ItemDataRules.DefaultEquipSeconds));
         Assert.Equal(ItemDataRules.DefaultEquipSeconds, sources.Number(empty, "UItemDataAsset", "EquipTime", ItemDataRules.DefaultEquipSeconds));
@@ -57,7 +57,7 @@ public sealed class ItemReaderTests
     public void A_member_the_class_chain_lacks_or_without_a_known_default_does_not_read()
     {
         ItemSources sources = Sources();
-        PropertyBag empty = new(EngineStructs.GameplayTag, []);
+        PropertyBag empty = UntypedBag.Of([]);
 
         Assert.Contains("has no member NoSuchMember",
             Assert.Throws<InvalidDataException>(() => sources.Number(empty, "UItemDataAsset", "NoSuchMember", 1.0)).Message, StringComparison.Ordinal);
@@ -69,7 +69,7 @@ public sealed class ItemReaderTests
     public void Healing_items_without_stored_members_take_their_script_class_defaults()
     {
         ItemSources sources = Sources();
-        PropertyBag empty = new(EngineStructs.GameplayTag, []);
+        PropertyBag empty = UntypedBag.Of([]);
         ArmorOverTimeConfig repair = new(HealingItemDefaults.ArmorPerSecond, HealingItemDefaults.ReceivePeriod, HealingItemDefaults.InitialExtraDelay);
 
         Assert.Equal(new HealingItemDefinition("DA_Heal", "BP_Heal_C", HealingEffectKind.Health, 10, false, 4, null, 0, 300, 0,
@@ -91,8 +91,8 @@ public sealed class ItemReaderTests
     public void Healing_item_members_and_data_asset_flags_replace_the_defaults()
     {
         ItemSources sources = Sources();
-        PropertyBag config = new(EngineStructs.GameplayTag, new Dictionary<string, object> { ["ArmorPerSecond"] = 4f });
-        PropertyBag heal = new(EngineStructs.GameplayTag, new Dictionary<string, object>
+        PropertyBag config = UntypedBag.Of(new Dictionary<string, object> { ["ArmorPerSecond"] = 4f });
+        PropertyBag heal = UntypedBag.Of(new Dictionary<string, object>
         {
             ["Healing"] = 20f,
             ["bOverTime"] = true,
@@ -100,7 +100,7 @@ public sealed class ItemReaderTests
             ["HoldDuration"] = 1.5f,
             ["bBlockUseWhenBeingHealedOverTime"] = true,
         });
-        PropertyBag repair = new(EngineStructs.GameplayTag, new Dictionary<string, object>
+        PropertyBag repair = UntypedBag.Of(new Dictionary<string, object>
         {
             ["ArmorToRepair"] = 40f,
             ["bRepairOverTime"] = true,
@@ -108,7 +108,7 @@ public sealed class ItemReaderTests
             ["bWalkOnPrimaryUse"] = false,
             ["FinishUseEffectSource"] = (byte)ItemUseEffectPositionSource.Item,
         });
-        PropertyBag asset = new(EngineStructs.GameplayTag, new Dictionary<string, object> { ["bConsumedOnUse"] = true, ["bEnablesPrediction"] = true });
+        PropertyBag asset = UntypedBag.Of(new Dictionary<string, object> { ["bConsumedOnUse"] = true, ["bEnablesPrediction"] = true });
 
         HealingItemDefinition bandage = HealingItemReader.Definition(sources, "DA_Heal", "BP_Heal_C", "UHealingDualUseItem", heal, asset, null, "/Game/DA_Done.DA_Done");
         HealingItemDefinition recharger = HealingItemReader.Definition(sources, "DA_Repair", "BP_Repair_C", "UShieldRepairItem", repair, asset, null, null);
@@ -132,7 +132,7 @@ public sealed class ItemReaderTests
         Assert.Null(HealingItemReader.KindOf(sources, "UDualUseItem"));
         Assert.Null(HealingItemReader.KindOf(sources, "UFirearmItem"));
         Assert.Throws<InvalidDataException>(() => HealingItemReader.Definition(sources, "DA_Gun", "BP_Gun_C", "UFirearmItem",
-            new PropertyBag(EngineStructs.GameplayTag, []), new PropertyBag(EngineStructs.GameplayTag, []), null, null));
+            UntypedBag.Of([]), UntypedBag.Of([]), null, null));
     }
 
     /// <summary>Item sources over the current script layouts, without packages or registry assets.</summary>

@@ -2,7 +2,6 @@ using Ares.Common.GameData;
 using Ares.GameDataExtract.Blueprints;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
-using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Registry;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
@@ -311,7 +310,7 @@ public sealed class FirearmReaderTests
         ItemClass type = classes.Get($"{Weapon}.BP_Weapon_C");
         ItemDefinition row = new(0, "DA_Weapon", DataAsset, 1, 1, [], ItemCategory.Rifle, ItemRarity.Common, 1, 1, true, false, false, [], [], [], [], [], type.Path, 1, 1, 1, 1);
         ItemAsset item = new(new RegistryAsset("/Game/Items", DataAsset, "DA_Weapon", ItemAssetSchemas.ItemDataAssetClass, 0, 0), packages[0],
-            new PropertyBag(EngineStructs.GameplayTag, asset), type, row, []);
+            UntypedBag.Of(asset), type, row, []);
         return Assert.Single(new FirearmReader(sources, classes, new InventoryStructures(sources, [item]), new WeaponModifierReader(sources)).Read([item]));
     }
 

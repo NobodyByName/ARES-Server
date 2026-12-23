@@ -55,7 +55,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
         ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
         IReadOnlyList<TurretMode> modes = _modes.Read(machineClass);
         PropertyBag turret = modes.Count > 0 ? modes[^1].Values : _stateMachines.Read(machineClass);
-        ArcProjectileAbility projectile = Ability(abilityClass);
+        ArcProjectileAbility projectile = Ability(abilityClass, hasRange: Reads(capability));
         (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style = Style(_blueprints.Export(capability.ArcClass));
         return new ArcWeapon(
             capability.Id,
@@ -66,7 +66,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             machineClass.Path,
             WindUp(turret),
             WindDown(turret),
-            turret.Get(TurretStateMachineReader.LockBeforeActivation, false),
+            modes.Count == 0 && turret.Get(TurretStateMachineReader.LockBeforeActivation, false),
             Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)),
             projectile,
             AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
@@ -79,10 +79,12 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
     private static ArcRangeMode Nearer(TurretMode mode) =>
         new(mode.Within ?? 0, WindUp(mode.Values), WindDown(mode.Values), Pattern(mode.Values.Get<PropertyBag>(TurretStateMachineReader.ActivationPatternData)));
 
-    // A turret names its wind-up and wind-down times one way or the other.
-    private static double WindUp(PropertyBag turret) => ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindUpTime, ArcDamageModelReader.Number(turret, TurretModeReader.PreparingTime, 0));
+    // A turret chosen by distance, which always stores both times, names them differently from any other; it cannot lock its aim.
+    private static double WindUp(PropertyBag turret) =>
+        ArcDamageModelReader.Number(turret, turret.Contains(TurretModeReader.PreparingTime) ? TurretModeReader.PreparingTime : TurretStateMachineReader.WindUpTime, 0);
 
-    private static double WindDown(PropertyBag turret) => ArcDamageModelReader.Number(turret, TurretStateMachineReader.WindDownTime, ArcDamageModelReader.Number(turret, TurretModeReader.CoolingDownTime, 0));
+    private static double WindDown(PropertyBag turret) =>
+        ArcDamageModelReader.Number(turret, turret.Contains(TurretModeReader.CoolingDownTime) ? TurretModeReader.CoolingDownTime : TurretStateMachineReader.WindDownTime, 0);
 
     /// <summary>An activation pattern from a turret's <c>ActivationPatternData</c>, else <see cref="ArcWeaponDefaults"/>.</summary>
     internal static ArcActivationPattern Pattern(PropertyBag? data)
@@ -98,7 +100,8 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             values.Contains("BurstType") ? EnumValue<ArcProceduralBurstType>(values.Get<object>("BurstType"), ProceduralBurstPrefix) : ArcWeaponDefaults.BurstType);
     }
 
-    private ArcProjectileAbility Ability(ExportRef abilityClass)
+    // A missile's ability shares all but the range, for which MissileReader puts its lifetime.
+    private ArcProjectileAbility Ability(ExportRef abilityClass, bool hasRange)
     {
         ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
         PropertyBag values = _blueprints.ScriptMembers(defaults);
@@ -114,7 +117,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             projectile,
             effects,
             ArcDamageModelReader.Number(values, "MuzzleSpeed", ArcWeaponDefaults.MuzzleSpeed),
-            ArcDamageModelReader.Number(values, "BulletRangeMultiplier", ArcWeaponDefaults.BulletRangeMultiplier),
+            hasRange ? ArcDamageModelReader.Number(values, "BulletRangeMultiplier", ArcWeaponDefaults.BulletRangeMultiplier) : ArcWeaponDefaults.BulletRangeMultiplier,
             ArcDamageModelReader.Number(values, "ProjectileGravityScale", ArcWeaponDefaults.GravityScale),
             values.Get("bPredictTargetMovement", ArcWeaponDefaults.PredictTargetMovement),
             ArcDamageModelReader.Number(values, "PredictionWeight", ArcWeaponDefaults.PredictionWeight),

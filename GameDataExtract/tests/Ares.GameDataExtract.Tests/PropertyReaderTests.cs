@@ -1,3 +1,5 @@
+using Ares.Common.GameData;
+using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Assets;
@@ -69,6 +71,28 @@ public sealed class PropertyReaderTests
         Assert.Equal(block.Length, end);
         Assert.Throws<InvalidDataException>(() => bag.Get<string>("Label"));
         Assert.Throws<InvalidDataException>(() => bag.Get<string>("Speed"));
+    }
+
+    [Fact]
+    public void A_member_the_type_no_longer_has_does_not_fall_back()
+    {
+        PropertyBag bag = Read([.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(7)], s_scalars, out _);
+
+        Assert.Equal(1.5, bag.Get("Speed", 1.5));
+        Assert.Contains("Scalars has no member Velocity", Assert.Throws<InvalidDataException>(() => bag.Get("Velocity", 1.5)).Message, StringComparison.Ordinal);
+        Assert.Contains("Scalars has no member Velocity",
+            Assert.Throws<InvalidDataException>(() => ArcDamageModelReader.Number(bag, "Velocity", 1.5)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_error_in_the_data_names_the_table_it_was_read_for()
+    {
+        PropertyBag bag = Read([.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(7)], s_scalars, out _);
+
+        string message = Assert.Throws<InvalidDataException>(() => GlobalExtraction.Table(GameTables.ArcRams, () => bag.Get("Velocity", 1.5))).Message;
+
+        Assert.Equal($"{GameTables.ArcRams}: Scalars has no member Velocity", message);
+        Assert.Equal(7, GlobalExtraction.Table(GameTables.ArcRams, () => bag.Get("Count", 0)));
     }
 
     [Fact]

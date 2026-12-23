@@ -95,8 +95,8 @@ internal sealed class ArcExplosionReader
             throw new UnsupportedCapabilityException("whether it works depends on parts other than its own");
         }
 
-        PropertyBag machine = _stateMachines.ReadStart(machineClass).Values;
-        if (machine.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null) is { } pattern && !ActivatesOnce(pattern))
+        (PropertyBag machine, bool isTurret) = _stateMachines.ReadStart(machineClass);
+        if (isTurret && machine.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null) is { } pattern && !ActivatesOnce(pattern))
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} activates its ability more than once");
         }
@@ -133,7 +133,7 @@ internal sealed class ArcExplosionReader
             _effects.Read(effect),
             Area(Reference(settings, "TargetType", package)),
             [.. model.Parts.Where(part => destroyed?.Matches(part.Tags) ?? false).Select(part => part.PartId)],
-            ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0));
+            isTurret ? 0 : ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0));
     }
 
     /// <summary>The explode service of the class <paramref name="classExport"/> or of its nearest parent Blueprint class that has one.</summary>

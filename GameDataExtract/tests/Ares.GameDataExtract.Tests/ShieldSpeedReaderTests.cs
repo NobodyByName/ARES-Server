@@ -1,6 +1,5 @@
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Properties;
-using Ares.Structs.Core.Assets;
 using Ares.Structs.Game;
 
 namespace Ares.GameDataExtract.Tests;
@@ -34,5 +33,5 @@ public sealed class ShieldSpeedReaderTests
 
     private static PropertyBag Effect(object[] levels) => Bag(new Dictionary<string, object> { ["Modifiers"] = new object[] { Bag(new Dictionary<string, object> { ["Modifier"] = levels }) } });
 
-    private static PropertyBag Bag(Dictionary<string, object> values) => new(EngineStructs.GameplayTag, values);
+    private static PropertyBag Bag(Dictionary<string, object> values) => UntypedBag.Of(values);
 }

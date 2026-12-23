@@ -35,9 +35,22 @@ internal sealed class PropertyBag
     /// <summary>Whether the bag holds member <paramref name="name"/>.</summary>
     public bool Contains(string name) => _values.ContainsKey(name);
 
-    /// <summary>The value of member <paramref name="name"/>, or <paramref name="fallback"/> when the bag does not hold it.</summary>
-    /// <exception cref="InvalidDataException">The member holds a value of another type.</exception>
-    public T Get<T>(string name, T fallback) => _values.TryGetValue(name, out object? value) ? Typed<T>(name, value) : fallback;
+    /// <summary>
+    /// The value of member <paramref name="name"/>, or <paramref name="fallback"/> when the bag does not hold it. A member its
+    /// type does not have either was renamed or removed by a game update: no fallback stands in for it. A reader that tries
+    /// types with different members asks <see cref="Contains"/> first. A bag of a type without members stands for an object
+    /// that is not there: it falls back for any.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The member holds a value of another type, or the bag's type has no such member.</exception>
+    public T Get<T>(string name, T fallback)
+    {
+        if (_values.TryGetValue(name, out object? value))
+        {
+            return Typed<T>(name, value);
+        }
+
+        return Schema.ChainLength == 0 || Schema.Declares(name) ? fallback : throw new InvalidDataException($"{Schema.Name} has no member {name}");
+    }
 
     /// <summary>The value of member <paramref name="name"/>.</summary>
     /// <exception cref="InvalidDataException">The bag does not hold the member, or it holds a value of another type.</exception>

@@ -57,7 +57,8 @@ internal sealed class TurretModeReader(ItemSources sources)
     /// <returns>The template names; none when the graph starts in no conduit.</returns>
     internal static IReadOnlyList<(string Machine, string Transition)> Choices(IReadOnlyList<PropertyBag> nodes)
     {
-        PropertyBag[] starts = [.. nodes.Where(node => node.Get(StateMachineStructs.IsRootNode, false))];
+        // Transitions are among the nodes and have no such flag.
+        PropertyBag[] starts = [.. nodes.Where(node => node.Contains(StateMachineStructs.IsRootNode) && node.Get<bool>(StateMachineStructs.IsRootNode))];
         if (starts is not [{ } start] || start.Contains(StateMachineStructs.ReferencedTemplateName))
         {
             return [];

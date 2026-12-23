@@ -87,5 +87,5 @@ public sealed class EnemyTableReaderTests
         Bag([("EnemyType", new SoftObjectPath($"/Game/Enemies/{enemyType}", enemyType, "")), .. values]);
 
     private static PropertyBag Bag(params (string Name, object Value)[] values) =>
-        new(EngineStructs.GameplayTag, values.ToDictionary(value => value.Name, value => value.Value, StringComparer.Ordinal));
+        UntypedBag.Of(values.ToDictionary(value => value.Name, value => value.Value, StringComparer.Ordinal));
 }
