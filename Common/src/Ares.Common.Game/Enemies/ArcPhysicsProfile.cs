@@ -137,13 +137,29 @@ public sealed record ArcPhysicsProfile(
     }
 }
 
-/// <summary>The force class of the bullets each firearm fires, by the firearm's technical name.</summary>
+/// <summary>
+/// The force class of the bullets each firearm fires, by the firearm's technical name. A variant of a firearm is named after
+/// it with its changes at the end, and pushes like it unless it is listed itself.
+/// </summary>
 /// <param name="Default">The class of a firearm not listed.</param>
 /// <param name="Firearms">The class of each listed firearm.</param>
 public sealed record BulletImpacts(ForceMagnitude Default, IReadOnlyDictionary<string, ForceMagnitude> Firearms)
 {
+    private const char NameSeparator = '_';
+
     /// <summary>The force class of a firearm's bullets.</summary>
     /// <param name="firearm">The firearm's technical name, or null when unknown.</param>
     /// <returns>Its class, or <see cref="Default"/>.</returns>
-    public ForceMagnitude Of(string? firearm) => firearm is not null && Firearms.TryGetValue(firearm, out ForceMagnitude magnitude) ? magnitude : Default;
+    public ForceMagnitude Of(string? firearm)
+    {
+        for (string name = firearm ?? ""; name.Length > 0; name = name[..Math.Max(name.LastIndexOf(NameSeparator), 0)])
+        {
+            if (Firearms.TryGetValue(name, out ForceMagnitude magnitude))
+            {
+                return magnitude;
+            }
+        }
+
+        return Default;
+    }
 }

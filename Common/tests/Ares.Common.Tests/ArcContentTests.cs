@@ -172,6 +172,8 @@ public sealed class ArcContentTests : IDisposable
         BulletImpacts impacts = ShippedContent.Value.BulletImpacts;
         Assert.Equal(ForceMagnitude.Small, impacts.Of(GameNames.Items.FerroI));
         Assert.Equal((ForceMagnitude.VerySmall, ForceMagnitude.VerySmall), (impacts.Of("DA_Item_NoSuchGun"), impacts.Of(null)));
+        // A variant pushes like the firearm it is made from.
+        Assert.Equal((ForceMagnitude.Medium, ForceMagnitude.None), (impacts.Of("DA_Item_HandCannon_SingleAction_01_XRounds"), impacts.Of("DA_Item_Special_BeamRifle_01_RampingDamage_BiggerMag")));
     }
 
     [Fact]

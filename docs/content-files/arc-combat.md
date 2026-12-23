@@ -168,8 +168,8 @@ Per ARC, `damage` in its own file:
 
 | Field | Meaning |
 | --- | --- |
-| `firearms` | Force by firearm technical name: `verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`. |
-| `default` | Force of any firearm not listed. |
+| `firearms` | Force by firearm technical name: `verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`. A variant uses its base gun's force unless it is listed itself. |
+| `default` | Force of any other firearm. |
 
 How much an ARC reacts to each force, and how many hits a second push it, are
 [`physics.hitMultipliers` and `physics.hitsPerSecond`](arc-movement.md#reaction-to-hits) in its own file.
