@@ -26,6 +26,7 @@ public static class ClassPaths
     public const string BlizzardWindCharacterComponent = "/Script/Angelscript.BlizzardWindCharacterComponent";
     public const string BreachableDoorActor = "/Script/Angelscript.BreachableDoorActor";
     public const string BulletSubsystemPlayerProxy = "/Script/Angelscript.BulletSubsystemPlayerProxy";
+    public const string BunkerActivation = "/Script/Angelscript.BunkerActivation";
     public const string CharacterCustomizationComponent = "/Script/Angelscript.CharacterCustomizationComponent";
     public const string ClimbableLadder = "/Script/Angelscript.ClimbableLadder";
     public const string ColdSnapActor = "/Script/Angelscript.ColdSnapActor";
@@ -38,6 +39,7 @@ public static class ClassPaths
     public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
     public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
+    public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";
     public const string ElectromagneticLightningStorm = "/Script/Angelscript.ElectromagneticLightningStorm";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";
@@ -115,6 +117,7 @@ public static class ClassPaths
     public const string PioneerTraversalAttributeSet = "/Script/Angelscript.PioneerTraversalAttributeSet";
     public const string PlayableAreaAgentComponent = "/Script/Angelscript.PlayableAreaAgentComponent";
     public const string PlayableAreaLimiter = "/Script/Angelscript.PlayableAreaLimiter";
+    public const string PowerSwitch = "/Script/Angelscript.PowerSwitch";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
     public const string SalvageExtractionMultiProbeContainer = "/Script/Angelscript.SalvageExtractionMultiProbeContainer";
@@ -126,6 +129,7 @@ public static class ClassPaths
     public const string SalvageExtractionPointMajor = "/Script/Angelscript.SalvageExtractionPoint_Major";
     public const string SalvageExtractionPointMetro = "/Script/Angelscript.SalvageExtractionPoint_Metro";
     public const string SalvageExtractionPointMinor = "/Script/Angelscript.SalvageExtractionPoint_Minor";
+    public const string SequencePuzzleRelay = "/Script/Angelscript.SequencePuzzleRelay";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
@@ -392,9 +396,11 @@ public static class EnumPaths
 {
     public const string EAnnouncementPriority = "/Script/Angelscript.EAnnouncementPriority";
     public const string EBodyLocation = "/Script/Angelscript.EBodyLocation";
+    public const string EBunkerActivationState = "/Script/Angelscript.EBunkerActivationState";
     public const string ECountingMethod = "/Script/Angelscript.ECountingMethod";
     public const string ECurrentInteractionState = "/Script/Angelscript.ECurrentInteractionState";
     public const string EDialogueLocationProperty = "/Script/Angelscript.EDialogueLocationProperty";
+    public const string EDownloadInteractionProximityState = "/Script/Angelscript.EDownloadInteractionProximityState";
     public const string EEmoteHighestAllowedLocoMode = "/Script/Angelscript.EEmoteHighestAllowedLocoMode";
     public const string EEmoteQuickReplyDialogueState = "/Script/Angelscript.EEmoteQuickReplyDialogueState";
     public const string EExtractionPointEventType = "/Script/Angelscript.EExtractionPointEventType";

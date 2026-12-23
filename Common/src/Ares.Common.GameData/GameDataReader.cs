@@ -153,6 +153,7 @@ internal static class GameDataReader
             ExtractionPoints = directory.ReadTable(MapTables.ExtractionPoints(map), s_json.ExtractionPointPlacement),
             ExtractionHatch = Single(directory, MapTables.ExtractionHatch(map), s_json.ExtractionHatch),
             Hatches = directory.ReadTable(MapTables.Hatches(map), s_json.HatchPlacement),
+            HiddenBunker = directory.Contains(MapTables.HiddenBunker(map)) ? Single(directory, MapTables.HiddenBunker(map), s_json.HiddenBunker) : null,
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

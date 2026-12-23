@@ -18,6 +18,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="IndoorVolumes">The boxes that tell indoors from outdoors placed in the persistent level and the cells.</param>
 /// <param name="StormPoints">The places lightning storms stand over, placed in the persistent level and the cells.</param>
 /// <param name="FrigatePoses">The places the Frigate can stay over, placed in the persistent level and the cells.</param>
+/// <param name="HiddenBunker">The devices of the Hidden Bunker, or null on a map without one.</param>
 /// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
 /// <param name="Rounds">The map's round configurations.</param>
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
@@ -35,6 +36,7 @@ internal sealed record MapRulesData(
     ImmutableArray<IndoorVolumePlacement> IndoorVolumes,
     ImmutableArray<StormPoint> StormPoints,
     ImmutableArray<FrigatePose> FrigatePoses,
+    HiddenBunker? HiddenBunker,
     ImmutableArray<DistantLandingsPlacement> DistantLandings,
     ImmutableArray<RoundConfiguration> Rounds,
     ImmutableArray<LightingScenario> LightingScenarios,
@@ -45,7 +47,7 @@ internal sealed record MapRulesData(
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
-/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the distant ARC activity, the round configurations, the lighting,
+/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the distant ARC activity, the round configurations, the lighting,
 /// the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
@@ -79,6 +81,7 @@ internal static class MapRulesExtractor
         IndoorVolumeReader indoor = new(packages, components);
         StormPointReader storms = new(sources, scenes);
         FrigateReader frigate = new(sources, scenes);
+        HiddenBunkerReader bunker = new(sources, scenes);
         DistantLandingsReader landings = new(sources, scenes);
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
@@ -94,6 +97,7 @@ internal static class MapRulesExtractor
             indoor.ReadLevel(cell, package);
             storms.ReadLevel(cell, package);
             frigate.ReadLevel(cell, package);
+            bunker.ReadLevel(cell, package);
             landings.ReadLevel(cell.PackageName, package);
             extraction.ReadLevel(cell.PackageName, package);
             hatches.ReadLevel(cell.PackageName, package);
@@ -111,6 +115,7 @@ internal static class MapRulesExtractor
             indoor.Build(),
             storms.Build(),
             frigate.Build(),
+            bunker.Build(),
             landings.Build(),
             [.. rounds.Select(round => RoundReader.Read(sources, round))],
             LightingReader.Scenarios(sources, lighting),

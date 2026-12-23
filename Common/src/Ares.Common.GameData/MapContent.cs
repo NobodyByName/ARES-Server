@@ -113,6 +113,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.Hatches"/>.</summary>
     public ImmutableArray<HatchPlacement> Hatches { get; init; } = [];
 
+    /// <summary>The one row of <see cref="MapTables.HiddenBunker"/>, or null when the table is missing.</summary>
+    public HiddenBunker? HiddenBunker { get; init; }
+
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
     public MultiProbeModel? MultiProbeModel { get; init; }
 

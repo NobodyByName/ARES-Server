@@ -186,6 +186,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.FrigatePoses(Name), rules.FrigatePoses, json.FrigatePose);
         }
 
+        if (rules.HiddenBunker is { } bunker)
+        {
+            writer.WriteTable(MapTables.HiddenBunker(Name), [bunker], json.HiddenBunker);
+        }
+
         writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);

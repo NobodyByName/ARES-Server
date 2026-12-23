@@ -26,6 +26,7 @@ public static class PropertyNames
     public const string ActivatableAbilities = "ActivatableAbilities";
     public const string ActivationInfo = "ActivationInfo";
     public const string ActivationMode = "ActivationMode";
+    public const string Activations = "Activations";
     public const string ActiveCount = "ActiveCount";
     public const string ActiveGameplayCues = "ActiveGameplayCues";
     public const string ActiveGameplayEffects = "ActiveGameplayEffects";
@@ -131,6 +132,7 @@ public static class PropertyNames
     public const string BreakLength = "BreakLength";
     public const string Breakable = "Breakable";
     public const string BroadcastType = "BroadcastType";
+    public const string BunkerActivationState = "BunkerActivationState";
     public const string C = "C";
     public const string CachedStartServerWorldTime = "CachedStartServerWorldTime";
     public const string CamLoc = "CamLoc";
@@ -1239,6 +1241,7 @@ public static class PropertyNames
     public const string Start = "bStart";
     public const string StartPenetrating = "bStartPenetrating";
     public const string Success = "bSuccess";
+    public const string SwitchEngaged = "bSwitchEngaged";
     public const string TargetIsNonSquadPlayer = "bTargetIsNonSquadPlayer";
     public const string TearOff = "bTearOff";
     public const string TempResetPositionOnTick = "bTempResetPositionOnTick";

@@ -1,0 +1,193 @@
+using Ares.Common.Maps;
+using Ares.GameDataExtract.Components;
+using Ares.GameDataExtract.Loot;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
+
+namespace Ares.GameDataExtract.World;
+
+/// <summary>
+/// Reads the devices of a map's Hidden Bunker (<see cref="HiddenBunker"/>): the actors that spawn its antennas, what the
+/// antennas share, and the relay they power. Read the persistent level and every cell with <see cref="ReadLevel"/>, then
+/// <see cref="Build"/>.
+/// </summary>
+/// <param name="sources">The packages and script layouts.</param>
+/// <param name="scenes">Resolves scene components.</param>
+internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver scenes)
+{
+    private const string LevelPrefix = "PersistentLevel.";
+
+    private static readonly PackageObjectIndex s_spawner = PackageObjectIndex.FromScriptPath(HiddenBunkerClasses.SpawnerClass);
+
+    private static readonly Dictionary<string, BunkerDirection> s_directions =
+        Enum.GetValues<BunkerDirection>().ToDictionary(direction => HiddenBunkerClasses.Antenna(direction).Class, StringComparer.Ordinal);
+
+    private readonly List<BunkerAntennaSpot> _spots = [];
+    private readonly HashSet<string?> _layers = [];
+    private readonly Dictionary<string, (string Cell, ExportRef Relay)> _relays = new(StringComparer.Ordinal);
+
+    /// <summary>Reads the spawners of antennas placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
+    /// <exception cref="InvalidDataException">A spawner does not decode as expected.</exception>
+    public void ReadLevel(MapCell cell, CookedPackage package)
+    {
+        foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => actor.Class == s_spawner))
+        {
+            ExportRef placed = new(package, actor);
+            PropertyBag bag = sources.Own(placed, [HiddenBunkerClasses.Powers, HiddenBunkerClasses.SpawnedTypes]);
+            if (Direction(placed, bag) is not { } direction)
+            {
+                continue;
+            }
+
+            foreach (ObjectReference powered in bag.Get<object[]>(HiddenBunkerClasses.Powers, []).Cast<ObjectReference>())
+            {
+                ExportRef relay = sources.Packages.Reference(package, powered.Value) ?? throw new InvalidDataException($"{placed.Path} powers a script object");
+                _relays[$"{relay.Package.Name}:{relay.Export.Name}"] = (relay.Package.Name, relay);
+            }
+
+            ZenExport root = package.Child(actor.Index, HiddenBunkerClasses.SpawnerRoot) ?? throw new InvalidDataException($"{placed.Path} has no {HiddenBunkerClasses.SpawnerRoot}");
+            (Vector3D location, Rotator rotation) = PlacedRoot.Read(scenes, new ExportRef(package, root), tilted: true);
+            _layers.Add(MapCells.DataLayer(cell));
+            _spots.Add(new BunkerAntennaSpot(cell.PackageName, actor.Name, direction, location, rotation));
+        }
+    }
+
+    /// <summary>The devices read so far, or null on a map without antennas.</summary>
+    /// <exception cref="InvalidDataException">
+    /// The antennas are not in one data layer or do not power one relay, there is none of a direction, or a Blueprint does not decode as expected.
+    /// </exception>
+    public HiddenBunker? Build()
+    {
+        if (_spots.Count == 0)
+        {
+            return null;
+        }
+
+        if (_layers.Count != 1 || _layers.Single() is not { } layer)
+        {
+            throw new InvalidDataException("The bunker's antennas are not all in one data layer");
+        }
+
+        if (_relays.Count != 1)
+        {
+            throw new InvalidDataException($"The bunker's antennas power {_relays.Count} relays");
+        }
+
+        BunkerDirection[] missing = [.. Enum.GetValues<BunkerDirection>().Except(_spots.Select(spot => spot.Direction))];
+        if (missing.Length != 0)
+        {
+            throw new InvalidDataException($"The bunker has no antenna in the {string.Join(", ", missing)}");
+        }
+
+        AntennaValues[] antennas = [.. Enum.GetValues<BunkerDirection>().Select(Antenna).Distinct()];
+        if (antennas.Length != 1)
+        {
+            throw new InvalidDataException("The bunker's antennas have different interactions or times");
+        }
+
+        (string cell, ExportRef relay) = _relays.Values.Single();
+        return new HiddenBunker(layer, Relay(cell, relay), antennas[0].Request, antennas[0].RequestSeconds, antennas[0].Activation, antennas[0].Waves,
+            [.. _spots.OrderBy(spot => spot.Cell, StringComparer.Ordinal).ThenBy(spot => spot.Actor, StringComparer.Ordinal)]);
+    }
+
+    // The direction of the antenna a spawner places; null for a spawner of anything else.
+    private BunkerDirection? Direction(ExportRef spawner, PropertyBag bag)
+    {
+        BunkerDirection?[] directions =
+        [
+            .. bag.Get<object[]>(HiddenBunkerClasses.SpawnedTypes, []).Cast<PropertyBag>()
+                .Select(type => sources.Packages.Reference(spawner.Package, type.Get(HiddenBunkerClasses.SpawnedType, default(ObjectReference)).Value))
+                .Select(type => type is { } known && s_directions.TryGetValue(known.Path, out BunkerDirection direction) ? direction : (BunkerDirection?)null),
+        ];
+        return directions.All(direction => direction is null) ? null
+            : directions.Length == 1 ? directions[0]
+            : throw new InvalidDataException($"{spawner.Path} spawns an antenna or something else");
+    }
+
+    private BunkerRelay Relay(string cell, ExportRef relay)
+    {
+        ZenExport component = relay.Package.Child(relay.Export.Index, HiddenBunkerClasses.RelayPower)
+            ?? throw new InvalidDataException($"{relay.Path} has no {HiddenBunkerClasses.RelayPower}");
+        PropertyBag power = sources.Members(new ExportRef(relay.Package, component), HiddenBunkerClasses.ActivationsRequired, HiddenBunkerClasses.RelayPowers);
+        SoftObjectPath[] doors = [.. power.Get<object[]>(HiddenBunkerClasses.RelayPowers, []).Cast<SoftObjectPath>()];
+        return doors is [var door] && door.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)
+            ? new BunkerRelay(cell, relay.Export.Name, power.Get(HiddenBunkerClasses.ActivationsRequired, HiddenBunkerClasses.DefaultActivationsRequired),
+                door.PackageName, door.SubPath[LevelPrefix.Length..])
+            : throw new InvalidDataException($"{relay.Path} powers {doors.Length} actors, not one door");
+    }
+
+    private AntennaValues Antenna(BunkerDirection direction)
+    {
+        string archetype = HiddenBunkerClasses.Antenna(direction).Archetype;
+        string name = archetype[(archetype.LastIndexOf('.') + 1)..];
+        ExportRef antenna = sources.Export(HiddenBunkerClasses.Package(direction), "." + name);
+        PropertyBag values = sources.Members(antenna, HiddenBunkerClasses.RequestSeconds, HiddenBunkerClasses.WaveLocation);
+        if (!values.Contains(HiddenBunkerClasses.WaveLocation))
+        {
+            throw new InvalidDataException($"{antenna.Path} sets no {HiddenBunkerClasses.WaveLocation}");
+        }
+
+        return new AntennaValues(Interaction(HiddenBunkerClasses.RequestComponent), values.Get(HiddenBunkerClasses.RequestSeconds, HiddenBunkerClasses.DefaultRequestSeconds),
+            Interaction(HiddenBunkerClasses.ActivationComponent), Waves(Component(HiddenBunkerClasses.WaveComponent), values.Get<Vector3D>(HiddenBunkerClasses.WaveLocation)));
+
+        ExportRef Component(string component) => sources.Export(antenna.Package.Name, $".{name}:{component}");
+
+        BunkerInteraction Interaction(string component) => BunkerInteractionReader.Read(sources, Component(component));
+    }
+
+    // The waves of an antenna: the direction's Blueprint sets their times, the one all four derive from the class that spawns them.
+    private BunkerWaves Waves(ExportRef component, Vector3D location)
+    {
+        PropertyBag settings = sources.Members(component, HiddenBunkerClasses.WaveSettings).Get<PropertyBag>(HiddenBunkerClasses.WaveSettings);
+        (PropertyBag spawner, CookedPackage package) = sources.Nearest(component, HiddenBunkerClasses.WaveSequence)
+            ?? throw new InvalidDataException($"{component.Path} has no {HiddenBunkerClasses.WaveSequence}");
+        ExportRef sequence = sources.Packages.Reference(package, spawner.Get<ObjectReference>(HiddenBunkerClasses.WaveSequence).Value)
+            ?? throw new InvalidDataException($"{component.Path}: the waves' class is a script class");
+        (PropertyBag defaults, CookedPackage owner) = sources.Nearest(sources.Export(sequence.Package.Name, $".Default__{sequence.Export.Name}"), HiddenBunkerClasses.WaveTable)
+            ?? throw new InvalidDataException($"{sequence.Path} has no {HiddenBunkerClasses.WaveTable}");
+        ExportRef table = sources.Packages.Reference(owner, defaults.Get<ObjectReference>(HiddenBunkerClasses.WaveTable).Value)
+            ?? throw new InvalidDataException($"{sequence.Path}: the enemy table is a script object");
+        return new BunkerWaves(settings.Get<int>(HiddenBunkerClasses.WaveCount), settings.Get<double>(HiddenBunkerClasses.WaveDelay), table.Export.Name, location);
+    }
+
+    private sealed record AntennaValues(BunkerInteraction Request, double RequestSeconds, BunkerInteraction Activation, BunkerWaves Waves);
+}
+
+/// <summary>Reads an interaction template of a device of the Hidden Bunker over the standard interaction's class defaults.</summary>
+internal static class BunkerInteractionReader
+{
+    /// <summary>The interaction of the component template <paramref name="template"/>.</summary>
+    /// <exception cref="InvalidDataException">The template does not decode as expected, or is neither pressed nor held.</exception>
+    public static BunkerInteraction Read(MapRuleSources sources, ExportRef template)
+    {
+        PropertyBag settings = sources.Members(template, ExtractionMembers.InteractionType, ExtractionMembers.HoldDuration, ExtractionMembers.AlignmentTime);
+        StandardInteractionType type = (StandardInteractionType)settings.Get(ExtractionMembers.InteractionType, (byte)StandardInteractionDefaults.InteractionType);
+        if (type is not (StandardInteractionType.Press or StandardInteractionType.Hold))
+        {
+            throw new InvalidDataException($"{template.Path} is a {type} interaction");
+        }
+
+        double hold = settings.Contains(ExtractionMembers.HoldDuration) ? LootNumbers.Single(settings.Get<float>(ExtractionMembers.HoldDuration)) : StandardInteractionDefaults.HoldSeconds;
+        double alignment = settings.Contains(ExtractionMembers.AlignmentTime)
+            ? LootNumbers.Single(settings.Get<float>(ExtractionMembers.AlignmentTime))
+            : InteractionMovementParameters.DefaultAlignmentSeconds;
+        return new BunkerInteraction(type, hold, alignment, Container(sources, template));
+    }
+
+    // The reference is to an object of the package that stores it, which can be that of a parent Blueprint.
+    private static string? Container(MapRuleSources sources, ExportRef template)
+    {
+        if (sources.Nearest(template, ExtractionMembers.AnimationContainer) is not { } nearest)
+        {
+            return null;
+        }
+
+        ObjectReference container = nearest.Values.Get(ExtractionMembers.AnimationContainer, default(ObjectReference));
+        return container.IsNull
+            ? null
+            : (sources.Packages.Reference(nearest.Package, container.Value) ?? throw new InvalidDataException($"{template.Path}: the animation container is a script object")).Package.Name;
+    }
+}

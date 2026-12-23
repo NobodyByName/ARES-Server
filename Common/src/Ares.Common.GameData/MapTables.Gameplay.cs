@@ -93,6 +93,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string Hatches(string mapName) => GameDataFiles.MapFile(mapName, "hatches.json");
 
+    /// <summary>The devices of the map's Hidden Bunker (<see cref="Structs.Game.World.HiddenBunker"/>), one row; missing on a map without one.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string HiddenBunker(string mapName) => GameDataFiles.MapFile(mapName, "hidden-bunker.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");

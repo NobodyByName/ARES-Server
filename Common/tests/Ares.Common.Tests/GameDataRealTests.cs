@@ -230,6 +230,23 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_antennas_of_the_hidden_bunker_power_its_main_entrance()
+    {
+        MapData map = Assert.Single(Data.Maps, map => map.HiddenBunker is not null);
+        HiddenBunker bunker = map.HiddenBunker!;
+
+        Assert.Equal([5, 8, 11, 11], bunker.Spots.CountBy(spot => spot.Direction).Select(count => count.Value).Order());
+        Assert.Equal(Enum.GetValues<BunkerDirection>().Length, bunker.Relay.ActivationsRequired);
+        Assert.Equal((StandardInteractionType.Hold, 6.0, 40.0, StandardInteractionType.Press),
+            (bunker.Request.Type, bunker.Request.HoldSeconds, bunker.RequestSeconds, bunker.Activation.Type));
+        Assert.Contains(bunker.Waves.EnemyTable, Data.EnemyTables.Keys);
+        Assert.Equal(2, bunker.Waves.Count);
+
+        DoorPlacement door = Assert.Single(map.Doors, door => door.Cell == bunker.Relay.DoorCell && door.Actor == bunker.Relay.Door);
+        Assert.Equal((true, false, 60.0), (door.StartAsLocked, door.StartAsPowered, door.Bunker!.OpenDelaySeconds));
+    }
+
+    [RealDataFact]
     public void The_dam_exploit_prevention_areas_hold_the_locked_rooms_triggers()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

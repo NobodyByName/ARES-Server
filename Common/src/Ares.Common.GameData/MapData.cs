@@ -63,6 +63,7 @@ public sealed class MapData
         IndoorVolumes = content.IndoorVolumes;
         StormPoints = content.StormPoints;
         FrigatePoses = content.FrigatePoses;
+        HiddenBunker = content.HiddenBunker;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -239,6 +240,9 @@ public sealed class MapData
 
     /// <summary>The raider hatches: those the levels place, and the places the server spawns one at.</summary>
     public ImmutableArray<HatchPlacement> Hatches { get; }
+
+    /// <summary>The devices of the Hidden Bunker in rounds that open it; null on a map without one.</summary>
+    public HiddenBunker? HiddenBunker { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }
