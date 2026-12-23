@@ -1,5 +1,6 @@
 using System.Numerics;
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
@@ -10,6 +11,7 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -224,6 +226,27 @@ public sealed class TurretTests
         Assert.Empty(hall.Shots);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Rockets_and_fire_hurt_it_too(bool turret)
+    {
+        Hall hall = new(turret ? Arcs.Turret : Arcs.Sentinel);
+        hall.Run(1);
+        ArcHealth health = hall.Arcs.Health(hall.Arc)!;
+        double whole = health.FrameHealth;
+        ArcExplosion explosion = TestGameData.Raid.Data.ArcExplosions.ByClass[Arcs.Pop.Class.Class].Explosions[0];
+        Vector3D beside = hall.Pose.Location with { X = hall.Pose.Location.X + 100, Z = hall.Pose.Location.Z + 50 };
+        Assert.Single(hall.Arcs.Explode(explosion with { Damage = [explosion.Damage[0] with { Amount = 4 }] }, beside, new RoundShooter(1, 7, Target, s_feet, false), hall.Now)!.Arcs);
+        Assert.InRange(health.FrameHealth, 1, whole - 1);
+        Assert.Equal(ArcAiState.Combat, hall.Arcs.Perception(hall.Arc).Alertness);
+
+        double blasted = health.FrameHealth;
+        Assert.True(hall.Arcs.Ignite(hall.Arc, health.Model.Parts[health.Model.FramePartId].Bone, BurningEffects.IncendiaryRounds, 7, hall.Now));
+        hall.Run(1);
+        Assert.InRange(health.FrameHealth, 0, blasted - 0.1);
+    }
+
     [Fact]
     public void A_dead_sentinel_stays_where_it_stood_without_its_head()
     {
@@ -254,6 +277,7 @@ public sealed class TurretTests
                 GroundData = new ArcGroundData(TestGameData.Raid.ArcGround, null),
                 Shooting = TestGameData.Raid.ArcShooting,
                 BulletLanded = _ => Landed++,
+                Blast = new ArcBlast(map, PlayerStartCapsule.Group),
                 Damaged = taken => Deaths += taken.Destroyed ? 1 : 0,
             };
             if (post is null)
