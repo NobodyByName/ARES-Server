@@ -207,7 +207,7 @@ internal sealed class PlayerPickups : IPlayerFamily
 
     // Where the character lets go of an item. The reported position is at the feet; before the first report the character
     // stands on its spawn point, the spawn capsule centre lowered by the capsule's half height.
-    private static PickupRelease Release(IPlayerChannelsContext player)
+    internal static PickupRelease Release(IPlayerChannelsContext player)
     {
         RaidPlayer member = player.Member;
         Vector3D feet = player.InputPosition

@@ -18,7 +18,7 @@ namespace Ares.Common.Game.Content;
 /// <summary>
 /// ARES content: the backend data the game's menu reads from its backend and the installed game does not hold (the
 /// stash and loadout structures, recycling yields, the trader offers, the Nomadic Envoys' weekly offers, the unlock items, item quality levels and the skill tree), and how loot spawns,
-/// what it holds, the per-container loot rules, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, how a downed raider's flare flies, and the size of the bushes
+/// what it holds, the per-container loot rules, what breaches give, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, how a downed raider's flare flies, and the size of the bushes
 /// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
 /// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
@@ -77,6 +77,9 @@ public sealed class AresContent
 
     /// <summary>What destroyed ARCs hold, and how players search them.</summary>
     public const string ArcLootFile = "arc-loot.json";
+
+    /// <summary>The items breaches give raiders with the skill for it.</summary>
+    public const string BreachItemsFile = "breach-items.json";
 
     /// <summary>How raids fill their map with ARCs, and how killed ARCs come back.</summary>
     public const string ArcPopulationFile = "arc-population.json";
@@ -148,6 +151,7 @@ public sealed class AresContent
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
         _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
+        BreachItems = BreachItemsContent.Settings(Read<BreachItemsDocument>(BreachItemsFile), problem => Invalid(BreachItemsFile, problem));
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         Dictionary<ArcClass, ArcMovementProfile> movement = [];
@@ -368,7 +372,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, ExtractionCapsulesFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, ExtractionCapsulesFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -461,6 +465,9 @@ public sealed class AresContent
 
     /// <summary>How each unarmed ARC that calls others in scans, alerts and calls.</summary>
     public IReadOnlyDictionary<ArcClass, ArcReinforcementProfile> ArcReinforcement { get; }
+
+    /// <summary>How a breach gives a raider with the skill for it items.</summary>
+    public BreachItemSettings BreachItems { get; }
 
     /// <summary>How raids fill their map with ARCs on their own, and how killed ARCs come back.</summary>
     public ArcPopulationSettings ArcPopulation { get; }

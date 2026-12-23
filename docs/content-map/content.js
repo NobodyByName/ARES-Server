@@ -24,7 +24,7 @@ globalThis.AresContent = {
               "name": "Dodge rolls and vaults",
               "id": "dodge-vault",
               "status": "working",
-              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid, and so is jumping or dropping off a vault, whose animation other players do not see. A vault the server does not find itself costs no stamina, which is an assumption."
+              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid, and so is jumping or dropping off a vault. A vault the server does not find itself costs no stamina, which is an assumption."
             },
             {
               "name": "Riding ziplines",
@@ -322,7 +322,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 35 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 37 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
             },
             {
               "name": "Quests",
@@ -7727,8 +7727,8 @@ globalThis.AresContent = {
             {
               "name": "Breach Gift Oct Tree",
               "technical": "DA_CharacterSkill_BreachGift_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but breaching gives no materials yet."
+              "status": "present",
+              "note": "The first breach of a door or container drops 1 or 2 materials from the game's own list; where they land is a guess. Not yet shown in a live run."
             },
             {
               "name": "Breach Speed Oct Tree",
@@ -7891,8 +7891,8 @@ globalThis.AresContent = {
             {
               "name": "Level Two Breach Oct Tree",
               "technical": "DA_CharacterSkill_LevelTwoBreach_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but security lockers cannot be breached yet."
+              "status": "present",
+              "note": "Opens security lockers (the weapon racks), which nobody can search without it; not yet shown in a live run."
             },
             {
               "name": "Loot Reveal Speed Oct Tree",

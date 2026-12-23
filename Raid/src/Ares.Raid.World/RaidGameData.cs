@@ -42,6 +42,7 @@ public sealed class RaidGameData
         LooseRolls = new LooseItemRolls(Items.Definitions.LootItems.Where(item => Items.Carried.ContainsKey(checked((ushort)item.UsableIndex))), data.Loot, contents);
         LootRules = content.LootRules(data, Items.Definitions);
         ArcLoot = content.ArcLoot(data, Items.Definitions);
+        BreachItems = content.BreachItems;
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         ArcMovement = content.ArcMovement;
         ArcGround = content.ArcGround;
@@ -98,6 +99,9 @@ public sealed class RaidGameData
 
     /// <summary>What destroyed ARCs hold and how they are searched.</summary>
     public ArcLootSettings ArcLoot { get; }
+
+    /// <summary>How a breach gives a raider with the skill for it items.</summary>
+    public BreachItemSettings BreachItems { get; }
 
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }

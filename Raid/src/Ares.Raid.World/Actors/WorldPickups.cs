@@ -21,9 +21,9 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Item">The stack lying there; its amount is 0 once the whole stack was picked up.</param>
 /// <param name="Location">Where the actor stands.</param>
 /// <param name="Rotation">The actor's rotation.</param>
-/// <param name="DroppedBy">User id of the player who dropped the item; 0 for a map or operator pickup.</param>
-/// <param name="DroppingPlayerId">Player id (of the player state) of the player who dropped the item; 0 for a map or operator pickup.</param>
-/// <param name="DroppedAt">Raid world time of the drop or operator spawn, in seconds; 0 for a map pickup.</param>
+/// <param name="DroppedBy">User id of the player who dropped the item; 0 for a map pickup or one the raid spawned.</param>
+/// <param name="DroppingPlayerId">Player id (of the player state) of the player who dropped the item; 0 for a map pickup or one the raid spawned.</param>
+/// <param name="DroppedAt">Raid world time of the drop or spawn, in seconds; 0 for a map pickup.</param>
 public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, ContainerItem Item, Vector3D Location, Rotator Rotation, long DroppedBy, int DroppingPlayerId, double DroppedAt)
 {
     /// <summary>The pickup's interaction component (the "Pickup" prompt).</summary>
@@ -53,8 +53,8 @@ public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, Contain
     /// <summary>The map placed the item at the start of the raid (a loose item); no player dropped it.</summary>
     public bool FromMap { get; init; }
 
-    /// <summary>An operator spawned the item during the raid; no player dropped it.</summary>
-    public bool FromOperator { get; init; }
+    /// <summary>The raid spawned the item: an operator's stack, or what a breach gave. No player dropped it.</summary>
+    public bool FromRaid { get; init; }
 
     /// <summary>The character that picked the whole stack up, once one has.</summary>
     public ulong? PickedUpBy { get; init; }
@@ -67,11 +67,11 @@ public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, Contain
 }
 
 /// <summary>
-/// The item stacks lying in a raid: the loose items the map places at the start, player drops and the stacks an operator
-/// spawns. A drop joins the
+/// The item stacks lying in a raid: the loose items the map places at the start, player drops and the stacks the raid
+/// spawns for an operator or a breach. A drop joins the
 /// same player's nearby pickup of the item when it can, or spawns a pickup actor; a pickup is taken whole or in part,
 /// first come first served; a pickup taken whole floats to its picker on the clients and is destroyed shortly after.
-/// Drops and an operator's stacks fall to the ground below them and rest there; a resting pickup is not simulated.
+/// Drops and spawned stacks fall to the ground below them and rest there; a resting pickup is not simulated.
 /// </summary>
 public sealed class WorldPickups
 {
@@ -185,7 +185,7 @@ public sealed class WorldPickups
         ArgumentNullException.ThrowIfNull(item);
         int maximum = _items.MaxAmount(item.AssetIndex);
         if (maximum > Pickups.MergeStackSizeThreshold
-            && _pickups.Find(pickup => pickup is { PickedUpBy: null, Destroyed: false, FromMap: false, FromOperator: false } && pickup.DroppedBy == player
+            && _pickups.Find(pickup => pickup is { PickedUpBy: null, Destroyed: false, FromMap: false, FromRaid: false } && pickup.DroppedBy == player
                 && pickup.Item.AssetIndex == item.AssetIndex && pickup.Item.Amount + item.Amount <= maximum
                 && Distance(pickup.Location, release.Center) <= Pickups.MergeDistance) is { } target)
         {
@@ -220,7 +220,7 @@ public sealed class WorldPickups
     }
 
     /// <summary>
-    /// Spawns an item stack an operator hands out: a pickup no player dropped, which never takes merges. Clients get its
+    /// Spawns an item stack the raid gives (an operator's, or a breach's): a pickup no player dropped, which never takes merges. Clients get its
     /// drop time (they play the item's drop effects) but no dropping player. It falls as a drop does.
     /// </summary>
     /// <param name="player">User id of the player it was spawned for, for the event line.</param>
@@ -231,7 +231,7 @@ public sealed class WorldPickups
     public WorldPickup Spawn(long player, ContainerItem item, PickupRelease release, double worldSeconds)
     {
         ArgumentNullException.ThrowIfNull(item);
-        WorldPickup spawned = Release(item, release, worldSeconds) with { FromOperator = true };
+        WorldPickup spawned = Release(item, release, worldSeconds) with { FromRaid = true };
         _pickups[spawned.Index] = spawned;
         _events.Add($"spawn #{spawned.Index} {Describe(item)} for {player} at {Describe(spawned.Location)} guid 0x{spawned.Guid:x}");
         return spawned;
@@ -368,7 +368,7 @@ public sealed class WorldPickups
             DataAsset = pickup.DataAsset,
             Item = Item(pickup.Item, clip: !pickup.FromMap),
             DropServerWorldTime = pickup.FromMap ? null : pickup.DroppedAt,
-            DroppingPlayerId = pickup.FromMap || pickup.FromOperator ? null : pickup.DroppingPlayerId,
+            DroppingPlayerId = pickup.FromMap || pickup.FromRaid ? null : pickup.DroppingPlayerId,
             PickedUpBy = pickup.PickedUpBy,
         };
         ActorContentBlock actor = _replication.Encode(Pickups.ActorClass, properties.ToValues(), Objects(pickup));

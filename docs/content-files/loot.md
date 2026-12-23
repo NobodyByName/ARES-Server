@@ -193,6 +193,16 @@ A list has these fields:
 
 Each item has an `item` (technical name) and an `amount`, a random number from `min` to `max` (1 when left out).
 
+## Breaches
+
+A player with the skill A Little Extra gets items from the first breach of a door or container. The game files list which
+items each door and container can give, and the odds. `breach-items.json` decides the rest:
+
+| Field | Meaning |
+| --- | --- |
+| `draws` | How many stacks a breach gives: a random number from `min` to `max`, up to 10. With 1, a breach gives the 1 or 2 materials of the official game. |
+| `placement` | `ground` drops them in front of the player. `backpack` puts them in the backpack and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
+
 ## Checking your changes
 
 Raid's `raid_loot` log event counts what spawned. `loose.decided_by_rule` is the number of loose item sockets your rules

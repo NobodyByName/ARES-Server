@@ -111,6 +111,7 @@ public sealed partial class RaidWorld
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
             Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall)));
         LootStates = new LootStates(Loot, GameData.Items);
+        BreachItems = new BreachItems(GameData.Data, GameData.BreachItems, seed);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
 
@@ -510,6 +511,9 @@ public sealed partial class RaidWorld
 
     /// <summary>Loot container contents of this raid.</summary>
     public LootStates LootStates { get; }
+
+    /// <summary>What breaches give raiders with the skill for it.</summary>
+    public BreachItems BreachItems { get; }
 
     /// <summary>The loose items the raid placed on the map's sockets at its start (the first pickups).</summary>
     public LooseLoot LooseLoot { get; }

@@ -455,7 +455,8 @@ internal sealed class PlayerLoot : IPlayerFamily
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(container.Index, items, now, container.RevealDelaySeconds(raid.GameData.LootRules),
             player.Member.LootReveal.DurationMultiplier);
         int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
-        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, raid.LootStates.OpenedAt(container.Index) is null);
+        bool first = raid.LootStates.OpenedAt(container.Index) is null;
+        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, first);
         raid.LootStates.Open(container.Index, raid.WorldSeconds(now));
         raid.LootStates.SetSound(container.Index, _reveal.Sound(now));
         _search = null;
@@ -466,6 +467,10 @@ internal sealed class PlayerLoot : IPlayerFamily
             requestedAt + container.Class.AlignmentSeconds, player.NextInteractionSequence(), container.Class.SearchLocation, container.SearchAnimation));
         player.ShownInteractionEvent(LastInteractionEvent.Restaged);
         Opens++;
+        if (first && container.Class is { EquipsRaiderTool: true, BreachItems: { } list })
+        {
+            PlayerBreaches.GiveItems(player, raid.GameData.Data.Loot.FindBreachItemList(list), now);
+        }
     }
 
     // Shows the hidden slots whose reveal is due.

@@ -440,7 +440,7 @@ public sealed class PickupTests
         AdminResult result = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo, stack.ToString(CultureInfo.InvariantCulture));
         WorldPickup pickup = session.Raid.Pickups.All[^1];
         Assert.Equal(200, result.StatusCode);
-        Assert.Equal((ammo, stack, true, 0L), (pickup.Item.AssetIndex, pickup.Item.Amount, pickup.FromOperator, pickup.DroppedBy));
+        Assert.Equal((ammo, stack, true, 0L), (pickup.Item.AssetIndex, pickup.Item.Amount, pickup.FromRaid, pickup.DroppedBy));
         string location = string.Create(CultureInfo.InvariantCulture, $"({pickup.Location.X:0}, {pickup.Location.Y:0}, {pickup.Location.Z:0})");
         Assert.Equal($"Spawned pickup #{pickup.Index} ({ItemTechnicalNames.HeavyAmmo} x{stack}) id 0x{pickup.Guid:x} at {location}, falling to the ground in front of 42.",
             Assert.Single(result.Reply.Lines));
@@ -517,7 +517,7 @@ public sealed class PickupTests
             (tooMany.StatusCode, tooMany.Reply.Error, Assert.Single(tooMany.Reply.Lines)));
         Assert.Equal((400, AdminApi.InvalidCommand, "The quantity 0 is not a whole number of at least 1."), (none.StatusCode, none.Reply.Error, Assert.Single(none.Reply.Lines)));
         Assert.Equal((404, AdminApi.PlayerNotFound), (stranger.StatusCode, stranger.Reply.Error));
-        Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromOperator);
+        Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromRaid);
 
         // Every pickup channel busy: more pickups around the player than channels, none delivered yet.
         session.HoldAcknowledgements = true;
@@ -530,7 +530,7 @@ public sealed class PickupTests
         Assert.Equal(session.Raid.Channels.Pickups.Count, session.Channels.PickupChannelsInUse);
         AdminResult full = await AdminCommands.Run(admin, AdminApi.SpawnItem, "42", ItemTechnicalNames.HeavyAmmo);
         Assert.Equal((409, "no_pickup_channels"), (full.StatusCode, full.Reply.Error));
-        Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromOperator);
+        Assert.DoesNotContain(session.Raid.Pickups.All, pickup => pickup.FromRaid);
     }
 
     // A wide floor whose top is at a height, blocking items, with a square

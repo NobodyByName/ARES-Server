@@ -40,7 +40,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-17"></a>Armor Break Free Dodge Roll Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-18"></a>Armor Speed Compensation Oct Tree | Present | How much of a shield's slowdown it takes away is a setting, not the game's own value; not yet shown in a live run. |
 | <a id="content-root-8-1-19"></a>Bonus Field Craft Recipes Oct Tree | Not implemented | Can be unlocked, but there is no crafting in raids yet. |
-| <a id="content-root-8-1-20"></a>Breach Gift Oct Tree | Not implemented | Can be unlocked, but breaching gives no materials yet. |
+| <a id="content-root-8-1-20"></a>Breach Gift Oct Tree | Present | The first breach of a door or container drops 1 or 2 materials from the game's own list; where they land is a guess. Not yet shown in a live run. |
 | <a id="content-root-8-1-21"></a>Breach Speed Oct Tree | Present | Shortens breaches of barricaded doors and containers; not yet shown in a live run. |
 | <a id="content-root-8-1-22"></a>Breach Volume Oct Tree | Present | Makes breaches quieter for players, not for ARCs; not yet shown in a live run. |
 | <a id="content-root-8-1-23"></a>Carryable Vaulting | Not implemented | Can be unlocked, but vaulting with a carried object is not supported yet. |
@@ -68,7 +68,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-45"></a>Healing Stamina Regen Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-46"></a>Health Regen Oct Tree | Present | Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run. |
 | <a id="content-root-8-1-47"></a>Juggernaut | Not implemented | Can be unlocked, but does nothing yet. |
-| <a id="content-root-8-1-48"></a>Level Two Breach Oct Tree | Not implemented | Can be unlocked, but security lockers cannot be breached yet. |
+| <a id="content-root-8-1-48"></a>Level Two Breach Oct Tree | Present | Opens security lockers (the weapon racks), which nobody can search without it; not yet shown in a live run. |
 | <a id="content-root-8-1-49"></a>Loot Reveal Speed Oct Tree | Present | Speeds up searches; not yet shown in a live run. |
 | <a id="content-root-8-1-50"></a>Max Stamina Oct Tree | Present | Raises the maximum stamina to 125; not yet shown in a live run. |
 | <a id="content-root-8-1-51"></a>Melee Damage To Drones Oct Tree | Not assessed |  |

@@ -14,6 +14,7 @@ change your server.
 | What containers and loose item spots hold | `loot-contents.json` | [Loot](loot.md#what-it-holds) |
 | One specific container, or one type | `loot-rules.json` | [Loot](loot.md#rules-for-chosen-containers) |
 | What destroyed ARCs hold | `arc-loot.json` | [Loot](loot.md#destroyed-arcs) |
+| What breaching gives players with A Little Extra | `breach-items.json` | [Loot](loot.md#breaches) |
 | Trader offers and prices | `trader-offers.json` | [Stash and traders](stash-and-traders.md#trader-offers) |
 | The Nomadic Envoys' weekly offers | `envoy-offers.json` | [Stash and traders](stash-and-traders.md#nomadic-envoys) |
 | Trader tier unlocks | `unlock-items.json` | [Stash and traders](stash-and-traders.md#unlock-items) |

@@ -194,6 +194,7 @@ internal sealed class PlayerDoors : IPlayerFamily
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
             // A breached door cannot be breached again.
             player.Raid.Experience.Interacted(player.Member, player.Raid.Doors.Doors[breach.Door].Breach, [GameNames.Interactions.BreachDoor], first: true);
+            PlayerBreaches.GiveItems(player, player.Raid.GameData.Data.Names.DoorBreachItems, now);
             return;
         }
 

@@ -75,6 +75,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.BreachDuration,
         GameNames.SkillTags.BreachVolume,
         GameNames.SkillTags.LevelTwoBreach,
+        GameNames.SkillTags.BreachGeneratesResources,
 
         // Downed characters, and the carried weight.
         GameNames.SkillTags.DownedDamage,
