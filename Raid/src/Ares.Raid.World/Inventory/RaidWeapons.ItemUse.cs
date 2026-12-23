@@ -25,8 +25,8 @@ public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUse
 /// vitals; it lasts until the primary control is released. Releasing the control, putting the item away, a blocked
 /// primary control or the client's cancel end it on that frame. After the item's hold time, counted in input frames, its
 /// hold timer completes it: the rules are checked again, the use ends and the completion waits in
-/// <see cref="TakeCompletedUses"/> for its effect. The item node shows an end the hold timer decides one frame later,
-/// when one item leaves the used stack.
+/// <see cref="TakeCompletedUses"/> for its effect. One item leaves the used stack with the completion, so that nothing
+/// done to the stack afterwards can keep it; the item node shows that and the end one frame later.
 /// </summary>
 public sealed partial class RaidWeapons
 {
@@ -54,13 +54,10 @@ public sealed partial class RaidWeapons
 
         internal ItemEndUseReason Reason { get; private set; }
 
-        /// <summary>Whether the completed use takes one item from the stack, when the node shows its end.</summary>
-        internal bool Consumes { get; set; }
-
         /// <summary>Whether the frame the node shows the end from was applied.</summary>
         internal bool Shown { get; set; }
 
-        /// <summary>The frame one item left the stack for the use, or null.</summary>
+        /// <summary>The frame the node shows that one item left the stack for the use, or null when none did.</summary>
         internal uint? TakenAt { get; set; }
 
         internal bool Running(uint frame) => frame >= Start && (NodeEnd is not { } end || frame < end);
@@ -161,24 +158,24 @@ public sealed partial class RaidWeapons
 
     /// <summary>
     /// The hold timer of a use whose hold time passed: with the rules still allowing it and the stack holding an item to
-    /// consume, the use finishes (its item leaves the stack once the node shows the end); otherwise it is cancelled.
+    /// consume, the use finishes and its item leaves the stack; otherwise it is cancelled.
     /// </summary>
     private void Complete(ItemNode node, NodeUse use, uint frame)
     {
         HealingItemDefinition item = use.Item;
         bool consumes = item is { ConsumedOnUse: true, InfiniteUses: false };
         if (HealingRules.CanUse(item, _healingVitals(), SecondsSinceLastUse(node.Item, frame)) != HealingRefusal.None
-            || (consumes && Belt(node.Item) is not { Amount: > 0 }))
+            || (consumes && !inventory.TakeFrom(node.Item, 1)))
         {
             End(node, use, frame, ItemEndUseReason.Cancelled, timed: true);
             return;
         }
 
-        use.Consumes = consumes;
         _lastCompletion[node.Item] = frame;
         _completedUses.Add(new CompletedUse(item, node.Item, frame));
         CompletedItemUses++;
         End(node, use, frame, ItemEndUseReason.Finished, timed: true);
+        use.TakenAt = consumes ? use.NodeEnd : null;
     }
 
     private void End(ItemNode node, NodeUse use, uint frame, ItemEndUseReason reason, bool timed)
@@ -188,27 +185,15 @@ public sealed partial class RaidWeapons
         Version++;
     }
 
-    /// <summary>The client these weapons belong to is gone: the item of a finished use leaves its stack although the next frame never came.</summary>
-    public void Close() => TakeFinishedUses(uint.MaxValue);
-
     /// <summary>
-    /// Ends whose node frame came: a finished use that consumes its item takes it from the stack now, and the node's
-    /// change gets a frame.
+    /// Ends whose node frame came: the node's change gets a frame.
     /// </summary>
-    private void TakeFinishedUses(uint frame)
+    private void ShowEndedUses(uint frame)
     {
-        foreach (ItemNode node in _nodes)
+        foreach (NodeUse use in _nodes.SelectMany(node => node.Uses).Where(use => use.NodeEnd <= frame && !use.Shown))
         {
-            foreach (NodeUse use in node.Uses.Where(use => use.NodeEnd <= frame && !use.Shown))
-            {
-                use.Shown = true;
-                if (use.Consumes && inventory.TakeFrom(node.Item, 1))
-                {
-                    use.TakenAt = frame;
-                }
-
-                Version++;
-            }
+            use.Shown = true;
+            Version++;
         }
     }
 
@@ -236,7 +221,7 @@ public sealed partial class RaidWeapons
 
     /// <summary>
     /// A plain item node's stack and use fields at a frame: the stack's amount (one more
-    /// until the frame its completed use took one), the latest use's start, whether it runs, and the reason of the latest
+    /// until the frame the node shows what its completed use took), the latest use's start, whether it runs, and the reason of the latest
     /// use the node shows ended. The latest use's end time keeps its default.
     /// </summary>
     private List<PendulumIntegerValue> UseValues(ItemNode node, uint frame)

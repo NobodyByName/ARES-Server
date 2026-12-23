@@ -247,7 +247,6 @@ public sealed class RaidPlayer
             return;
         }
 
-        Weapons.Close();
         Weapons = _newWeapons(Weapons);
         Healing.Rebase();
     }

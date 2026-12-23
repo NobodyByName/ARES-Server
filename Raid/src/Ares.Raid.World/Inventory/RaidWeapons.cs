@@ -138,7 +138,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         AdvanceMood(frame, mood);
 
-        TakeFinishedUses(frame);
+        ShowEndedUses(frame);
         DropQuickItemsOutsideTheBelt(frame);
         StartQueuedSwitch(frame);
         if (!equipBlocked)

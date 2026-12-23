@@ -43,7 +43,7 @@ public sealed class HealingItemUseTests
     }
 
     [Fact]
-    public void A_held_use_completes_after_its_hold_time_waits_for_its_effect_and_takes_one_from_the_stack_a_frame_later()
+    public void A_held_use_completes_after_its_hold_time_takes_one_from_the_stack_and_shows_it_on_the_node_a_frame_later()
     {
         (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects, HealingItemDefinition item, Guid id) = Prepare(Bandage, 3);
         uint completion = Start + Frames(item.HoldDuration);
@@ -72,16 +72,17 @@ public sealed class HealingItemUseTests
         Assert.Equal(3, Belt(inventory, id)!.Amount);
         Run(weapons, objects, completion, completion, Hold);
 
-        // The hold timer ends the use: the item object shows it at once, the node still shows the use on the full stack.
+        // The hold timer ends the use and takes the item: the item object shows it at once, the node still shows the use on
+        // the full stack.
         Assert.Equal([new CompletedUse(item, id, completion)], weapons.TakeCompletedUses());
         Assert.Empty(weapons.TakeCompletedUses());
         Assert.Equal(new ItemUseState(id, false, ItemEndUseReason.Finished), weapons.UseState);
-        Assert.Equal(3, Belt(inventory, id)!.Amount);
+        Assert.Equal(2, Belt(inventory, id)!.Amount);
         Assert.True(weapons.HeldItem.BeingUsed);
         PendulumVariable ending = Node(weapons, completion, objects);
         Assert.Equal((1UL, Signed(3)), (Field(ending, QuickItemNodes.PlainItemNodeUseBitsField), Field(ending, QuickItemNodes.PlainItemNodeCountField)));
 
-        // The next frame shows the end on the node and takes the item.
+        // The next frame shows the end and the smaller stack on the node.
         Run(weapons, objects, completion + 1, completion + 1, Hold);
         Assert.Equal(2, Belt(inventory, id)!.Amount);
         PendulumVariable after = Node(weapons, completion + 1, objects);
@@ -93,20 +94,6 @@ public sealed class HealingItemUseTests
         Assert.Equal(Signed(3), Field(Node(weapons, completion, objects), QuickItemNodes.PlainItemNodeCountField));
         Assert.False(weapons.HeldItem.BeingUsed);
         Assert.Empty(weapons.TakeCompletedUses());
-    }
-
-    [Fact]
-    public void A_client_that_goes_right_after_its_use_completed_still_pays_the_item()
-    {
-        (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects, HealingItemDefinition item, Guid id) = Prepare(Bandage, 3);
-        Draw(weapons, objects);
-        weapons.Apply(new WeaponInput(Start, Press, Healing, 1), objects);
-        Run(weapons, objects, Start + 1, Start + Frames(item.HoldDuration), Hold);
-        Assert.Single(weapons.TakeCompletedUses());
-        Assert.Equal(3, Belt(inventory, id)!.Amount);
-
-        weapons.Close();
-        Assert.Equal(2, Belt(inventory, id)!.Amount);
     }
 
     [Fact]
@@ -301,6 +288,59 @@ public sealed class HealingItemUseTests
         Assert.Equal((ulong)WeaponProtocol.UnarmedHandle, PendulumCodec.Integer(
             PendulumRegistry.Descriptors[WeaponProtocol.InventoryDescriptor].Fields[WeaponProtocol.InventoryCurrentField],
             PendulumCodec.Default.Value(inventoryNode.DescriptorId, inventoryNode.Values)));
+    }
+
+    [Theory]
+    [InlineData(3, 2)]
+    [InlineData(1, 0)]
+    public void Dropping_the_stack_right_after_a_use_completes_still_costs_the_used_item(long carried, int dropped)
+    {
+        HealingItemDefinition item = Bandage();
+        ScriptedPlayer session = new(loadout: AddBeltItem(WeaponTests.WithWeapons(), 0, TestGameData.Data.Items.ByTechnicalName[item.TechnicalName].AssetId, carried));
+        session.Possess();
+        session.Member.Vitals.SetHealth(session.Member.Vitals.MaxHealth / 2);
+        RaidInventory inventory = session.Member.Inventory;
+        Guid id = inventory.Containers[inventory.Belt].Items[0]!.Id;
+        double now = 100;
+        for (uint latest = 33; latest <= 39; latest += 3)
+        {
+            Step(latest - 3, latest, 0);
+            // The items' links take a tick more than the frames.
+            session.AcknowledgeSent();
+            session.Service(now += 0.05);
+        }
+
+        session.Equip(40, session.Player.HeldItems[id], 1);
+        for (uint latest = 42; latest <= 75; latest += 3)
+        {
+            Step(latest - 3, latest, Allowed);
+        }
+
+        Assert.Equal(1, session.Member.Weapons.QuickItemRequests);
+        uint frame = 76;
+        Step(frame - 1, frame, Press);
+        while (session.Member.Weapons.CompletedItemUses == 0)
+        {
+            Assert.True(frame < 1000, "The use never completed.");
+            frame++;
+            Step(frame - 1, frame, Hold);
+        }
+
+        ItemContainerSlot slot = new(new ItemContainerHandle(inventory.Belt, 0), 0);
+        // The packet with the next input frame, before which the node still shows the used item, also drops the stack.
+        Step(frame, frame + 1, Hold, new InventoryCommand(InventoryCommandType.DropItem, slot, slot, 0, new ItemContainerHandle(-1, ushort.MaxValue)));
+        Step(frame + 1, frame + 2, Hold);
+
+        Assert.Null(Belt(inventory, id));
+        Assert.Equal(dropped, session.Raid.Pickups.All.Where(pickup => pickup.Item.Id == id).Sum(pickup => pickup.Item.Amount));
+        return;
+
+        void Step(uint from, uint to, ulong flags, InventoryCommand? command = null)
+        {
+            session.AcknowledgeSent();
+            session.Input(from, to, position: session.Member.Spawn.Location, inventory: command, weaponFlags: flags);
+            session.Service(now += 0.05);
+        }
     }
 
     [Fact]
