@@ -124,11 +124,117 @@ globalThis.AresContent = {
               "id": "weather",
               "status": "present",
               "note": "Raids draw one of their map's weathers; not yet checked in a live run."
+            }
+          ]
+        },
+        {
+          "name": "Map conditions",
+          "children": [
+            {
+              "name": "Raids under a map condition",
+              "id": "map-conditions",
+              "status": "present",
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes, so the schedule is a guess that content/map-conditions.json can change."
             },
             {
-              "name": "Map conditions",
-              "id": "map-conditions",
-              "status": "missing"
+              "name": "Night Raid",
+              "status": "present",
+              "note": "A raid at night with two extraction points, no Raider Hatches and its own ARCs. The loot is that of a regular raid, a little less on Blue Gate. Bringing a free loadout is not refused."
+            },
+            {
+              "name": "Cold Snap",
+              "status": "present",
+              "note": "Raiders cool outdoors, lose health below a certain temperature and warm up indoors. There are more fruit baskets, but the snow piles and the candleberries can't be searched yet. When exactly the damage stops indoors is a guess."
+            },
+            {
+              "name": "Snowblind",
+              "status": "present",
+              "note": "The cold of the storm and the Storm Huts with their loot, which open with their key. The snow piles can't be searched yet. The wind and the Queen are missing."
+            },
+            {
+              "name": "Lush Blooms",
+              "status": "present",
+              "note": "More fruit baskets, and on some maps more raider backpacks. The ARCs are those of a regular raid."
+            },
+            {
+              "name": "Bird City",
+              "status": "present",
+              "note": "The additional ziplines of Buried City. The birds are missing, and their nests can't be searched yet."
+            },
+            {
+              "name": "Harvester",
+              "status": "present",
+              "note": "Its ARCs, with the loot of a regular raid. The Queen, and the Harvester with its power cells and doors, are missing."
+            },
+            {
+              "name": "Matriarch",
+              "status": "present",
+              "note": "Its ARCs without the Matriarch herself, with the loot of a regular raid."
+            },
+            {
+              "name": "ARC Frigate",
+              "status": "present",
+              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate, its cannons and its cargo are missing."
+            },
+            {
+              "name": "Hurricane",
+              "status": "present",
+              "note": "Its ARCs, with the loot of a regular raid. The wind that pushes raiders and wears down shields is missing."
+            },
+            {
+              "name": "Electromagnetic Storm",
+              "status": "present",
+              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. The lightning strikes are missing."
+            },
+            {
+              "name": "Launch Tower Loot",
+              "status": "present",
+              "note": "The loot of the launch towers and their doors. The generators that power the doors are missing."
+            },
+            {
+              "name": "Hidden Bunker",
+              "status": "present",
+              "note": "A longer raid with the bunker's rooms and loot. The antennas that open it and the data to download are missing."
+            },
+            {
+              "name": "Locked Gate",
+              "status": "present",
+              "note": "A longer raid with the gate closed and the loot behind it. The key cards and the consoles that open the gate are missing."
+            },
+            {
+              "name": "Close Scrutiny",
+              "status": "present",
+              "note": "Open rooms and its loot. The Vaporizers and Surveyors it is about are missing."
+            },
+            {
+              "name": "Redirection",
+              "status": "present",
+              "note": "Its ARCs, with the loot of a regular raid. The Emperor Beacons are missing."
+            },
+            {
+              "name": "Uncovered Caches",
+              "status": "missing",
+              "note": "Not in the menu: the raider caches that destroy themselves are missing, and without them it is a plain raid."
+            },
+            {
+              "name": "Prospecting Probes",
+              "status": "missing",
+              "note": "Not in the menu: the ARC probes that land during the raid are missing, and without them it is a plain raid."
+            },
+            {
+              "name": "Husk Graveyard",
+              "status": "missing",
+              "note": "Not in the menu: the husks that shock whoever searches them are missing, and without them it is a plain raid."
+            },
+            {
+              "name": "Beachcombing",
+              "status": "missing",
+              "note": "Not in the menu: the dig spots, mines and detectors are missing."
+            },
+            {
+              "name": "Ceasefire",
+              "status": "missing",
+              "note": "Not in the menu: raids without fights between players are missing."
             }
           ]
         },

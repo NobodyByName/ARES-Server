@@ -43,7 +43,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-1-0"></a>Ferro | Almost complete | Waiting on: [PvP damage](core-mechanics.md#content-root-0-2-5), [Fitting weapon mods](core-mechanics.md#content-root-0-2-11), [Durability and repair](core-mechanics.md#content-root-0-2-12), [Dropping and picking up items](core-mechanics.md#content-root-0-3-2), [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-3-0-1-0"></a>Ferro | Almost complete | Waiting on: [PvP damage](core-mechanics.md#content-root-0-3-5), [Fitting weapon mods](core-mechanics.md#content-root-0-3-11), [Durability and repair](core-mechanics.md#content-root-0-3-12), [Dropping and picking up items](core-mechanics.md#content-root-0-4-2), [Crafting](core-mechanics.md#content-root-0-5-5). |
 | <a id="content-root-3-0-1-1"></a>Aphelion | Working | Draws, aims, charges, fires its bursts and reloads. |
 | <a id="content-root-3-0-1-2"></a>Amplified Aphelion | Present |  |
 | <a id="content-root-3-0-1-3"></a>Amplified Aphelion (Bigger Mag) | Present |  |
@@ -195,7 +195,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-3-1-0"></a>Energy Clip | Working | Loaded into its guns. Crafting and looting it are in, but not yet shown in a live run. |
-| <a id="content-root-3-1-1"></a>Heavy Ammo | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-4-5). |
+| <a id="content-root-3-1-1"></a>Heavy Ammo | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5). |
 | <a id="content-root-3-1-2"></a>Launcher Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
 | <a id="content-root-3-1-3"></a>Light Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
 | <a id="content-root-3-1-4"></a>Medium Ammo | Present | Crafted, looted and loaded into its guns; not yet shown in a live run. |
@@ -307,8 +307,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-3-3-0"></a>Heavy Shield | Present | Slows running and sprinting by 10%; not yet shown in a live run. |
-| <a id="content-root-3-3-1"></a>Light Shield | Working | No equip charge-up. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12). |
-| <a id="content-root-3-3-2"></a>Medium Shield | Working | No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-2-12). |
+| <a id="content-root-3-3-1"></a>Light Shield | Working | No equip charge-up. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-12). |
+| <a id="content-root-3-3-2"></a>Medium Shield | Working | No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-12). |
 
 <a id="content-root-3-4"></a>
 
@@ -316,18 +316,18 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-4-0"></a>Combat Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-0"></a>Combat Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-1"></a>Combat Mk. 2 | Present |  |
 | <a id="content-root-3-4-2"></a>Combat Mk. 3 (Aggressive) | Present |  |
 | <a id="content-root-3-4-3"></a>Combat Mk. 3 (Flanking) | Present |  |
 | <a id="content-root-3-4-4"></a>Free Loadout Augment | Present |  |
-| <a id="content-root-3-4-5"></a>Looting Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-5"></a>Looting Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-6"></a>Looting Mk. 2 | Present |  |
 | <a id="content-root-3-4-7"></a>Looting Mk. 3 (Cautious) | Present |  |
 | <a id="content-root-3-4-8"></a>Looting Mk. 3 (Survivor) | Present |  |
 | <a id="content-root-3-4-9"></a>Tactical Mk. 3 (Revival) | Present |  |
 | <a id="content-root-3-4-10"></a>Looting Mk. 3 (Safekeeper) | Present |  |
-| <a id="content-root-3-4-11"></a>Tactical Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-2-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-11"></a>Tactical Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-13), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-12"></a>Tactical Mk. 2 | Present |  |
 | <a id="content-root-3-4-13"></a>Tactical Mk. 3 (Defensive) | Present |  |
 | <a id="content-root-3-4-14"></a>Tactical Mk. 3 (Healing) | Present |  |
@@ -339,4 +339,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-5-0"></a>Raider Tool | Almost complete | Waiting on: [Melee](core-mechanics.md#content-root-0-2-6). |
+| <a id="content-root-3-5-0"></a>Raider Tool | Almost complete | Waiting on: [Melee](core-mechanics.md#content-root-0-3-6). |
