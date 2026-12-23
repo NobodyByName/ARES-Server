@@ -314,9 +314,11 @@ public sealed class HiddenBunkerTests
         Assert.Equal(BunkerDownloadState.Download, downloading.State);
         raid.RunTo(downloading.ChangedAt + downloads.DownloadSeconds + 0.5);
         BunkerConsole done = world.Downloads.Consoles[0];
+        int popups = player.Member.Experience.PopupsEnd;
         Assert.Equal(BunkerDownloadState.RetrieveData, done.State);
         Assert.All([player, other], one => Assert.Equal(1, Count(one, world.DownloadCatalog.UpdateBunch(0, channel, downloading, done)!)));
 
+        Assert.Equal(popups + 1, player.Member.Experience.PopupsEnd);
         ulong[] interactions = [.. Enum.GetValues<BunkerDownloadRole>().Select(role => world.DownloadCatalog.Interaction(0, role))];
         raid.Press(player, interactions[(int)BunkerDownloadRole.Retrieve]);
         raid.Run(downloads.Retrieve.EndsAt(0) + 0.5);

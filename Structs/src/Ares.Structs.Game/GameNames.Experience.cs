@@ -49,6 +49,9 @@ public static partial class GameNames
         /// <summary>Breaching a door.</summary>
         public const string BreachDoor = "DA_InteractQuest_BreachDoor";
 
+        /// <summary>Retrieving data at a console of the Hidden Bunker.</summary>
+        public const string RetrieveBunkerData = "DA_InteractQuest_HiddenBunker_DownloadInformation";
+
         /// <summary>Searching a dead raider.</summary>
         public const string LootRaider = "DA_InteractQuest_LootRaider";
     }

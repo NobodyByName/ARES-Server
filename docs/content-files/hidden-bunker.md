@@ -9,7 +9,7 @@ doors get power and open.
 
 Eight consoles stand inside. A player starts a download, and it runs for 60 seconds while someone stays within 8 or 9 metres.
 The data can then be retrieved for 30 seconds, by anyone. The console reboots after that, or as soon as nobody is near.
-Retrieving gives nothing yet: ARES doesn't count it for a quest, and it gives no experience.
+Retrieving gives the player a little [experience](players.md), once per console. ARES doesn't count it for a quest yet.
 
 ARCs come for whoever requests a connection, and for whoever starts a download. The game files say which ones, how many
 waves and how far apart. Those of a download are Fireballs, and once a console has brought some, its next downloads bring
@@ -40,6 +40,7 @@ The game files hold the places, the times and the texts, but not the server's ru
   So does the character of a player who lost their connection, which stays in the raid until it is killed.
 - A squad that retrieved a console's data can't use that console again. Other squads can.
 - A retrieval that starts within the 30 seconds still counts if it ends after them.
+- Retrieving data gives 200 experience. The amount is in `experience.json`.
 - ARCs hear the first 45 seconds of a download, from as far as they hear a door breach.
 - With the condition, the main door never takes a Hidden Bunker Key: it has no power before the fourth antenna, and opens
   by itself after it. In raids without the condition it has power from the start, and one key opens the whole entrance for

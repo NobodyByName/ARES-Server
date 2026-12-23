@@ -74,7 +74,8 @@ When an object counts as several interactions, they add up.
 | `firstOnly` | `true`: only the first player to use an object earns it. Default `false`. |
 | `repeats` | `true`: a player can earn it again from the same object. Default `false`. |
 
-`DA_InteractQuest_BreachDoor` is breaching a door. `DA_InteractQuest_LootRaider` is searching a dead raider; the shipped file
+`DA_InteractQuest_BreachDoor` is breaching a door. `DA_InteractQuest_HiddenBunker_DownloadInformation` is retrieving data at a
+console of the [Hidden Bunker](hidden-bunker.md). `DA_InteractQuest_LootRaider` is searching a dead raider; the shipped file
 doesn't list it. The interactions of each container and destroyed ARC are in the game data's `loot-container-classes.json`.
 
 ### Which values are guesses
@@ -84,7 +85,7 @@ The official value isn't known for:
 - `damagePerPoint` of every ARC except the wasp, hornet, surveyor, leaper, bastion, bombardier, rocketeer and matriarch
 - every `killAssist`
 - `knockdown` and `knockdownAssist`
-- the amount for breaching a door
+- the amounts for breaching a door and for retrieving data in the Hidden Bunker
 
 ### Console commands
 

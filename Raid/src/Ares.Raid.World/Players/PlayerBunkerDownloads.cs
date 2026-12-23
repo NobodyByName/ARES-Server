@@ -2,6 +2,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
@@ -100,6 +101,7 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
         if (downloads.Consoles[hold.Console].Hold?.Player != player.Member.Id)
         {
             _hold = null;
+            Reward(player, hold.Console, hold.Role);
             PlayerBunkerInteractions.Succeed(player, interaction, now);
         }
         else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
@@ -120,13 +122,18 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
     /// <returns>Whether an interaction ended unsuccessfully.</returns>
     public bool Interrupt(IPlayerChannelsContext player)
     {
-        if (_hold is null)
+        if (_hold is not { } hold)
         {
             return false;
         }
 
         _hold = null;
         bool stopped = player.Raid.Downloads?.Release(player.Member.Id) == true;
+        if (!stopped)
+        {
+            Reward(player, hold.Console, hold.Role);
+        }
+
         player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
         return stopped;
     }
@@ -145,6 +152,15 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
         }
 
         Bar(player, sender, downloads, catalog);
+    }
+
+    // Retrieving data gives experience, once per console and player.
+    private static void Reward(IPlayerChannelsContext player, int console, BunkerDownloadRole role)
+    {
+        if (role == BunkerDownloadRole.Retrieve && player.Raid.DownloadCatalog is { } catalog)
+        {
+            player.Raid.Experience.Interacted(player.Member, catalog.Interaction(console, role), [GameNames.Interactions.RetrieveBunkerData], first: true);
+        }
     }
 
     // Gives the client a console while it has the console's level.

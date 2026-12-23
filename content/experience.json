@@ -46,6 +46,7 @@
   "interactions": {
     "DA_InteractQuest_SearchContainer": { "amount": 200, "category": "scavenge" },
     "DA_InteractQuest_BreachDoor": { "amount": 100, "category": "explore" },
+    "DA_InteractQuest_HiddenBunker_DownloadInformation": { "amount": 200, "category": "explore" },
     "DA_InteractQuest_LootArc_Wasp": { "amount": 200, "category": "scavenge" },
     "DA_InteractQuest_LootArc_Hornet": { "amount": 250, "category": "scavenge" },
     "DA_InteractQuest_LootArc_Firefly": { "amount": 250, "category": "scavenge" },
