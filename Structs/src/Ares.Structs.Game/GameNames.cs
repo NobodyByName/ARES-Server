@@ -319,6 +319,9 @@ public static partial class GameNames
 
         /// <summary>The skill that brings back a little health of a badly hurt character (Back On Your Feet).</summary>
         public const string HealthRegeneration = "CharacterSkillData.HealthRegenCeiling";
+
+        /// <summary>The skill that makes melee hits stronger against flying ARCs (Sky-Clearing Swing).</summary>
+        public const string MeleeDamageToDrones = "CharacterSkillData.MeleeDamageToDronesMultiplier";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

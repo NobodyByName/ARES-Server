@@ -117,6 +117,17 @@ public static class SkilledCharacter
         return requiredSkill is null || catalog.Find(requiredSkill)?.Effect.GrantedTags.Any(skills.Has) == true;
     }
 
+    /// <summary>What the character's melee attacks do to an ARC.</summary>
+    /// <param name="skills">The player's skills.</param>
+    /// <param name="damage">The attack's damage.</param>
+    /// <param name="flying">Whether the ARC counts as a flying one.</param>
+    /// <returns>The damage, before the ARC's resistance.</returns>
+    public static double MeleeDamage(CharacterSkills skills, double damage, bool flying)
+    {
+        ArgumentNullException.ThrowIfNull(skills);
+        return flying ? damage * (skills.Value(GameNames.SkillTags.MeleeDamageToDrones) ?? 1) : damage;
+    }
+
     /// <summary>What the character takes and loses while it is downed.</summary>
     /// <param name="skills">The player's skills.</param>
     /// <returns>The downed modifiers.</returns>

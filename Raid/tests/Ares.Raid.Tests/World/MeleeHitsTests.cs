@@ -1,5 +1,6 @@
 using System.Numerics;
 using Ares.Common.Game.Experience;
+using Ares.Common.Game.Skills;
 using Ares.Common.Maps;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
@@ -9,6 +10,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Skills;
 
 namespace Ares.Raid.Tests.World;
 
@@ -37,6 +39,33 @@ public sealed class MeleeHitsTests
 
         Strike(session, feet, startedAt: 2000);
         Assert.Equal(2 * taken, full - health.Health[frame], 1e-3);
+    }
+
+    [Fact]
+    public void With_the_skill_for_it_an_attack_hurts_a_flying_arc_more()
+    {
+        CharacterSkillDefinition skill = PlayerSkillTests.Skill(GameNames.SkillTags.MeleeDamageToDrones);
+        double plain = Taken();
+        Assert.True(plain > 0);
+        Assert.Equal(plain * skill.LevelValues[0], Taken(new SkillRank(skill.AssetId, 1)), 1e-3);
+        Assert.Equal(plain * skill.LevelValues[^1], Taken(PlayerSkillTests.Highest(skill)), 1e-3);
+
+        // An ARC on the ground takes no more.
+        CharacterSkills skills = Raid(PlayerSkillTests.Highest(skill)).Member.Skills;
+        Assert.Equal(Damage, SkilledCharacter.MeleeDamage(skills, Damage, flying: false));
+        Assert.Equal(Damage * skill.LevelValues[^1], SkilledCharacter.MeleeDamage(skills, Damage, flying: true), 1e-9);
+        return;
+
+        static double Taken(params SkillRank[] skills)
+        {
+            ScriptedPlayer session = Raid(skills);
+            Vector3D feet = High(session);
+            (_, ArcHealth health) = Arc(session, feet with { X = feet.X + 150, Z = feet.Z + 100 });
+            Assert.True(health.Model.CanFly);
+            double full = health.Health[health.Model.FramePartId];
+            Strike(session, feet, 1000);
+            return full - health.Health[health.Model.FramePartId];
+        }
     }
 
     [Fact]
@@ -150,9 +179,9 @@ public sealed class MeleeHitsTests
         }
     }
 
-    private static ScriptedPlayer Raid()
+    private static ScriptedPlayer Raid(params SkillRank[] skills)
     {
-        ScriptedPlayer session = new();
+        ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
         session.Possess();
         return session;
     }

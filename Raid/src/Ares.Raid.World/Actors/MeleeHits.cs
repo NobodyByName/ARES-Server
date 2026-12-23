@@ -58,7 +58,7 @@ public sealed class MeleeHits(RaidWorld raid)
         {
             if (Touch(body.Centre, body.Radius, body.Radius) is { } touch && attack.Struck.Add((body.Index, 0)))
             {
-                raid.Arcs.Strike(body.Index, definition.Damage, touch.Impact, attacker, raid.Clock());
+                raid.Arcs.Strike(body.Index, definition.Damage, player.Skills, touch.Impact, attacker, raid.Clock());
             }
         }
 

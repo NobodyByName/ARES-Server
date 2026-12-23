@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -13,11 +14,12 @@ public sealed partial class WorldArcs
     /// not known, so the frame takes <see cref="ArcDamageRules.MeleeFrameShare"/> of the damage.
     /// </summary>
     /// <param name="index">The ARC's index.</param>
-    /// <param name="damage">The attack's damage.</param>
+    /// <param name="damage">The attack's damage, before the player's skills change it.</param>
+    /// <param name="skills">The player's skills.</param>
     /// <param name="impact">Where it hit, in world centimetres.</param>
     /// <param name="attacker">The player.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void Strike(int index, double damage, Vector3D impact, RoundShooter attacker, double now)
+    public void Strike(int index, double damage, CharacterSkills skills, Vector3D impact, RoundShooter attacker, double now)
     {
         ArgumentNullException.ThrowIfNull(attacker);
         ArcMotion motion = _motions[index];
@@ -27,8 +29,10 @@ public sealed partial class WorldArcs
         }
 
         WorldArc arc = _arcs[index];
-        double[] shares = [.. health.Health.Select((_, part) => part == health.Model.FramePartId ? _damage.MeleeFrameShare : 0)];
-        ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage, health.Model, health.Health, [new ArcAttackDamage(ArcDamageType.Melee, damage)], shares);
+        ArcDamageModel model = health.Model;
+        double[] shares = [.. health.Health.Select((_, part) => part == model.FramePartId ? _damage.MeleeFrameShare : 0)];
+        ArcAttackDamage dealt = new(ArcDamageType.Melee, SkilledCharacter.MeleeDamage(skills, damage, model.CanFly));
+        ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage, model, health.Health, [dealt], shares);
         Apply(arc, motion, health, outcome, impact, attacker.Pawn, now,
             string.Create(CultureInfo.InvariantCulture, $"struck by 0x{attacker.Pawn:x}: taken {outcome.TakenDamage:0.0}"), ArcDeathCause.Struck, ArcDamageType.Melee);
         if (!attacker.Vanished)

@@ -92,6 +92,9 @@ public sealed class AppliedSkills
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,
         GameNames.SkillTags.HealthRegeneration,
+
+        // Melee attacks.
+        GameNames.SkillTags.MeleeDamageToDrones,
     ];
 
     /// <summary>Whether Raid acts on <paramref name="skill"/>.</summary>
