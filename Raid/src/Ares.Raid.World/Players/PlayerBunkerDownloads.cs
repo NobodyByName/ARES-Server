@@ -1,0 +1,218 @@
+using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Movement;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.World.Players;
+
+/// <summary>
+/// The consoles of the Hidden Bunker as one player sees them while the client has their level, the player's holds on them,
+/// and which of them the player's squad cannot use again.
+/// </summary>
+internal sealed class PlayerBunkerDownloads : IPlayerFamily
+{
+    private readonly ChannelRange _channels;
+    private Dictionary<int, (ConsoleChannel State, ReliableKey[] Keys, BunkerConsole? Shown)> _consoles = [];
+    private HashSet<int> _failed = [];
+    private (int Console, BunkerDownloadRole Role, uint Frame)? _hold;
+    private int _barred;
+
+    /// <summary>Creates the consoles of a connection that has none of them yet.</summary>
+    /// <param name="channels">The channels of the consoles; none in a raid without a bunker.</param>
+    public PlayerBunkerDownloads(ChannelRange channels) => _channels = channels;
+
+    private enum ConsoleChannel
+    {
+        Closed,
+        Exporting,
+        Open,
+        Closing,
+    }
+
+    /// <summary>Consoles whose state this client has.</summary>
+    public int Ready => _consoles.Values.Count(console => console.State == ConsoleChannel.Open);
+
+    /// <summary>Whether this player uses an interaction of a console.</summary>
+    public bool Holding => _hold is not null;
+
+    /// <summary>A copy for speculative packet processing.</summary>
+    /// <returns>The copy.</returns>
+    public PlayerBunkerDownloads Copy()
+    {
+        PlayerBunkerDownloads copy = (PlayerBunkerDownloads)MemberwiseClone();
+        copy._consoles = new Dictionary<int, (ConsoleChannel, ReliableKey[], BunkerConsole?)>(_consoles);
+        copy._failed = [.. _failed];
+        return copy;
+    }
+
+    /// <inheritdoc />
+    public bool ChannelFailed(IPlayerChannelsContext player, int channel)
+    {
+        if (_channels.IndexOf(channel) is not { } index)
+        {
+            return false;
+        }
+
+        _failed.Add(index);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
+    {
+        RaidWorld raid = player.Raid;
+        if (raid.Downloads is not { } downloads || raid.DownloadCatalog?.Find(request.Target) is not { } found)
+        {
+            return false;
+        }
+
+        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target)
+            || !downloads.Hold(found.Console, found.Role, new BunkerDownloadHold(player.Member.Id, player.Member.Party[0], raid.WorldSeconds(now))))
+        {
+            return true;
+        }
+
+        _hold = (found.Console, found.Role, request.Frame);
+        PlayerBunkerInteractions.Begin(player, request, downloads.Interaction(found.Role), now);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool Usable(IPlayerChannelsContext player, ulong target) =>
+        player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog }
+        && catalog.Find(target) is { } found && !_failed.Contains(found.Console) && _consoles.GetValueOrDefault(found.Console).State == ConsoleChannel.Open
+        && downloads.Usable(found.Console, found.Role, player.Member.Party[0]);
+
+    /// <summary>Ends the player's hold once it succeeded, or when the player moves. A press runs to its end.</summary>
+    /// <param name="player">The player's channels.</param>
+    /// <param name="now">Raid clock.</param>
+    public void CancelHoldOnMovement(IPlayerChannelsContext player, double now)
+    {
+        if (_hold is not { } hold || player.Raid.Downloads is not { } downloads)
+        {
+            return;
+        }
+
+        BunkerInteraction interaction = downloads.Interaction(hold.Role);
+        if (downloads.Consoles[hold.Console].Hold?.Player != player.Member.Id)
+        {
+            _hold = null;
+            PlayerBunkerInteractions.Succeed(player, interaction, now);
+        }
+        else if (interaction.Type == StandardInteractionType.Hold && player.MovedSince(hold.Frame))
+        {
+            Interrupt(player);
+        }
+        else
+        {
+            _hold = hold with { Frame = Math.Max(hold.Frame, player.InputFrame ?? hold.Frame) };
+        }
+    }
+
+    /// <summary>The player lets go of the console: they moved, went down, were stunned or left. It is usable again.</summary>
+    /// <param name="player">The player's channels.</param>
+    /// <returns>Whether they used one.</returns>
+    public bool Interrupt(IPlayerChannelsContext player)
+    {
+        if (_hold is null)
+        {
+            return false;
+        }
+
+        _hold = null;
+        if (player.Raid.Downloads?.Release(player.Member.Id) != true)
+        {
+            return false;
+        }
+
+        player.ShownInteractionEvent(LastInteractionEvent.Failed);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
+    {
+        if (player.Raid is not { Downloads: { } downloads, DownloadCatalog: { } catalog })
+        {
+            return;
+        }
+
+        for (int index = 0; index < downloads.Consoles.Count; index++)
+        {
+            ServiceConsole(sender, catalog, index, downloads.Consoles[index], player.LevelVisible(catalog.Cell(index)));
+        }
+
+        Bar(player, sender, downloads, catalog);
+    }
+
+    // Gives the client a console while it has the console's level.
+    private void ServiceConsole(ReliableSender sender, BunkerDownloadCatalog catalog, int index, BunkerConsole console, bool present)
+    {
+        (ConsoleChannel state, ReliableKey[] keys, BunkerConsole? shown) = _consoles.GetValueOrDefault(index, (ConsoleChannel.Closed, [], null));
+        if (_failed.Contains(index) || Array.Exists(keys, sender.Pending))
+        {
+            return;
+        }
+
+        int channel = _channels.Channel(index);
+        switch (state)
+        {
+            case ConsoleChannel.Closed when present:
+                (state, keys) = (ConsoleChannel.Exporting, [sender.Queue(catalog.ExportBunch(index))]);
+                break;
+            case ConsoleChannel.Exporting when !present:
+            case ConsoleChannel.Closing:
+                (state, keys, shown) = (ConsoleChannel.Closed, [], null);
+                break;
+            case ConsoleChannel.Exporting:
+                (state, keys, shown) = (ConsoleChannel.Open, [sender.Queue(catalog.OpenBunch(index, channel, sender.NextSequence(channel), console))], console);
+                break;
+            case ConsoleChannel.Open when !present:
+                (state, keys) = (ConsoleChannel.Closing, [sender.Queue(Bunches.Close(channel, Bunches.LevelUnloaded))]);
+                break;
+            case ConsoleChannel.Open when !ReferenceEquals(console, shown):
+                (keys, shown) = (catalog.UpdateBunch(index, channel, shown!, console) is { } update ? [sender.Queue(update)] : [], console);
+                break;
+            default:
+                return;
+        }
+
+        _consoles[index] = (state, keys, shown);
+    }
+
+    // Tells the client which consoles it has and may not use again, whenever there are others than before.
+    private void Bar(IPlayerChannelsContext player, ReliableSender sender, BunkerDownloadStates downloads, BunkerDownloadCatalog catalog)
+    {
+        if (player.Phase != DeliveryPhase.Possessed || downloads.Retrieved.Count == 0)
+        {
+            return;
+        }
+
+        int barred = 0;
+        foreach ((int console, long squad) in downloads.Retrieved)
+        {
+            if (squad == player.Member.Party[0] && _consoles.GetValueOrDefault(console).State == ConsoleChannel.Open)
+            {
+                barred |= 1 << console;
+            }
+        }
+
+        if (barred == _barred)
+        {
+            return;
+        }
+
+        _barred = barred;
+        ulong[] interactions =
+        [
+            .. from console in Enumerable.Range(0, downloads.Consoles.Count)
+               where (barred & (1 << console)) != 0
+               from role in Enum.GetValues<BunkerDownloadRole>()
+               select catalog.Interaction(console, role),
+        ];
+        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorBarred(player.Player, interactions).Write));
+    }
+}

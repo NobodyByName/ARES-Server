@@ -194,7 +194,7 @@ globalThis.AresContent = {
             {
               "name": "Hidden Bunker",
               "status": "present",
-              "note": "A longer raid. Each raid has one antenna per direction, and once all four are activated the bunker opens and everyone is told. ARCs come for whoever requests a connection. The data to download in the bunker is missing. When the ARCs come, and that the doors open by themselves all together, is inferred."
+              "note": "A longer raid. Each raid has one antenna per direction, and once all four are activated the bunker opens and everyone is told. ARCs come for whoever requests a connection, and Fireballs for whoever starts a download at one of the eight consoles inside. Retrieving the data counts for nothing yet. When the ARCs come, that the doors open by themselves all together, when a download fails and who may use a console again are inferred."
             },
             {
               "name": "Locked Gate",

@@ -1,7 +1,13 @@
+using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -26,6 +32,7 @@ public sealed class HiddenBunkerTests
     {
         Raiders raid = new(condition: false);
         Assert.Null(raid.First.Raid.Bunker);
+        Assert.Null(raid.First.Raid.Downloads);
         Assert.Equal(0, raid.First.Raid.Channels.BunkerDevices.Count);
         Assert.Equal((0, ""), (raid.First.Channels.AntennasReady, raid.First.Channels.Bunker));
     }
@@ -148,6 +155,80 @@ public sealed class HiddenBunkerTests
     }
 
     [Fact]
+    public void A_download_runs_while_someone_is_near_and_its_squad_gets_the_data_once()
+    {
+        Raiders raid = new();
+        ScriptedPlayer player = raid.First;
+        RaidWorld world = player.Raid;
+        ScriptedPlayer other = raid.Join(43);
+        // The Fireballs it brings leave a vanished player alone.
+        player.Member.Vanished = true;
+        BunkerDownloads downloads = AtConsole(raid, player);
+        other.ReportVisible((downloads.Points[0].Cell, true, false));
+        raid.Run(1);
+        Assert.Equal((8, 8), (player.Channels.ConsolesReady, other.Channels.ConsolesReady));
+        int channel = world.Channels.BunkerConsoles.Channel(0);
+        Assert.Single(player.Sent, bunch => bunch.Channel == channel && bunch.Opened);
+
+        raid.Press(player, world.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start));
+        raid.Run(downloads.Start.EndsAt(0) + 0.5);
+        BunkerConsole downloading = world.Downloads!.Consoles[0];
+        Assert.Equal(BunkerDownloadState.Download, downloading.State);
+        raid.RunTo(downloading.ChangedAt + downloads.DownloadSeconds + 0.5);
+        BunkerConsole done = world.Downloads.Consoles[0];
+        Assert.Equal(BunkerDownloadState.RetrieveData, done.State);
+        Assert.All([player, other], one => Assert.Equal(1, Count(one, world.DownloadCatalog.UpdateBunch(0, channel, downloading, done)!)));
+
+        ulong[] interactions = [.. Enum.GetValues<BunkerDownloadRole>().Select(role => world.DownloadCatalog.Interaction(0, role))];
+        raid.Press(player, interactions[(int)BunkerDownloadRole.Retrieve]);
+        raid.Run(downloads.Retrieve.EndsAt(0) + 0.5);
+        Assert.True(world.Downloads.Consoles[0].Retrieved);
+        Assert.Equal((1, 0), (Count(player, Barred(player, interactions)), Count(other, Barred(other, interactions))));
+        Assert.EndsWith("consoles=8 retrieved=1", player.Channels.Bunker, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_download_brings_fireballs_that_land_at_its_console()
+    {
+        Raiders raid = new(solid: true);
+        ScriptedPlayer player = raid.First;
+        RaidWorld world = player.Raid;
+        player.Member.Vanished = true;
+        List<string> problems = [];
+        for (int console = 0; console < world.Downloads!.Consoles.Count; console++)
+        {
+            BunkerDownloads downloads = AtConsole(raid, player, console);
+            int before = world.Arcs.All.Count;
+            raid.Press(player, world.DownloadCatalog!.Interaction(console, BunkerDownloadRole.Start));
+            raid.Run(downloads.Start.EndsAt(0) + world.GameData.HiddenBunker.MaxDelaySeconds + 1);
+            WorldArc[] fireballs = [.. world.Arcs.All.Skip(before).Where(arc => arc.Class == Arcs.Fireball)];
+            double height = downloads.Points[console].Location.Z;
+            double[] above = [.. fireballs.Select(arc => arc.Location.Z - height)];
+            // On the floor or on something low there.
+            if (fireballs.Length is < 2 or > 3 || above.Any(gap => gap is < 0 or > 200))
+            {
+                problems.Add($"console {console}: {fireballs.Length} Fireballs, {string.Join(", ", above.Select(gap => $"{gap:0}"))} cm above it");
+            }
+        }
+
+        Assert.Empty(problems);
+    }
+
+    [Fact]
+    public void A_download_fails_once_nobody_is_near()
+    {
+        Raiders raid = new();
+        ScriptedPlayer player = raid.First;
+        RaidWorld world = player.Raid;
+        BunkerDownloads downloads = AtConsole(raid, player);
+        raid.Press(player, world.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start));
+        raid.Run(downloads.Start.EndsAt(0) + 5);
+        Assert.Equal(BunkerDownloadState.Download, world.Downloads!.Consoles[0].State);
+        raid.StandAt(player, player.Member.Spawn.Location);
+        Assert.Equal((BunkerDownloadState.Reboot, false), (world.Downloads.Consoles[0].State, world.Downloads.Consoles[0].Retrieved));
+    }
+
+    [Fact]
     public void The_announcement_names_the_antenna()
     {
         Raiders raid = new();
@@ -156,6 +237,21 @@ public sealed class HiddenBunkerTests
         Assert.Equal("ID_ANNOUNCEMENT_ANTENNA_EAST", HiddenBunkerAnnouncements.Activated(BunkerDirection.East).Key);
         Assert.NotEqual(Bunches.Actor(1, content.Write).Payload, Told(raid.First, null).Payload);
     }
+
+    // Opens the bunker, whose locked rooms burn whoever is inside, and puts a player at a console, with its level.
+    private static BunkerDownloads AtConsole(Raiders raid, ScriptedPlayer player, int console = 0)
+    {
+        MapData map = player.Raid.GameData.Map;
+        BunkerDownloads downloads = map.HiddenBunker!.Downloads;
+        player.Raid.DoorStates.UnlockEntrance(map.Doors.ToList().FindIndex(door => door.Cell == map.HiddenBunker.Relay.DoorCell && door.Actor == map.HiddenBunker.Relay.Door));
+        raid.StandAt(player, downloads.Points[console].Location);
+        player.ReportVisible((downloads.Points[console].Cell, true, false));
+        raid.Run(1);
+        return downloads;
+    }
+
+    private static ChannelBunch Barred(ScriptedPlayer player, ulong[] interactions) =>
+        Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorBarred(player.Player, interactions).Write);
 
     private static int Channel(ScriptedPlayer player, int antenna) => player.Raid.Channels.BunkerDevices.Channel(antenna);
 
@@ -169,18 +265,21 @@ public sealed class HiddenBunkerTests
     private sealed class Raiders
     {
         private readonly Dictionary<ScriptedPlayer, uint> _frames = [];
+        private readonly Dictionary<ScriptedPlayer, Vector3D> _places = [];
         private readonly List<ScriptedPlayer> _players = [];
         private double _now = 100;
 
-        public Raiders(bool condition = true)
+        public Raiders(bool condition = true, bool solid = false)
         {
             RealGameData.Require();
             Assert.SkipWhen(s_raid.Value is null, "the game data has no map with a Hidden Bunker");
-            First = new ScriptedPlayer(gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
+            First = new ScriptedPlayer(gameData: s_raid.Value, collision: solid ? Collision(s_raid.Value.Map.WorldName) : null, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
             Enter(First);
         }
 
         public ScriptedPlayer First { get; }
+
+        private static MapCollision Collision(string map) => MapCollisionLoader.Load(RealGameData.Directory, map, out string? problem) ?? throw new InvalidOperationException(problem);
 
         public double World => First.Raid.WorldSeconds(_now);
 
@@ -194,16 +293,25 @@ public sealed class HiddenBunkerTests
         public void Press(ScriptedPlayer player, ulong target)
         {
             uint frame = _frames[player];
-            player.Input(frame, frame + 3, target, focus: target, position: player.Member.Spawn.Location);
-            player.Input(frame, frame + 6, position: player.Member.Spawn.Location);
+            player.Input(frame, frame + 3, target, focus: target, position: _places[player]);
+            player.Input(frame, frame + 6, position: _places[player]);
             _frames[player] = frame + 6;
         }
 
         public void Move(ScriptedPlayer player)
         {
             uint frame = _frames[player];
-            player.Input(frame, frame + 3, position: player.Member.Spawn.Location, forward: 127);
+            player.Input(frame, frame + 3, position: _places[player], forward: 127);
             _frames[player] = frame + 3;
+        }
+
+        public void StandAt(ScriptedPlayer player, Vector3D place)
+        {
+            Assert.Equal(AdminRefusal.None, player.Channels.Teleport(place, 0));
+            Run(0.2);
+            _places[player] = place;
+            Run(0.5);
+            Assert.False(player.Channels.TeleportPending);
         }
 
         // Requests an antenna's connection, waits for it and activates the antenna.
@@ -227,7 +335,7 @@ public sealed class HiddenBunkerTests
                 foreach (ScriptedPlayer player in _players)
                 {
                     uint frame = _frames[player];
-                    player.Input(frame, frame + 3, position: player.Member.Spawn.Location);
+                    player.Input(frame, frame + 3, position: _places[player]);
                     _frames[player] = frame + 3;
                     player.Service(_now);
                 }
@@ -239,6 +347,7 @@ public sealed class HiddenBunkerTests
             player.Possess();
             (uint frame, _now) = player.Settle(30, _now);
             _players.Add(player);
+            _places[player] = player.Member.Spawn.Location;
             _frames[player] = frame;
             Run(DeliverySeconds);
         }

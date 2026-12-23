@@ -247,6 +247,20 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_hidden_bunker_has_consoles_to_download_data_from()
+    {
+        BunkerDownloads downloads = Assert.Single(Data.Maps, map => map.HiddenBunker is not null).HiddenBunker!.Downloads;
+
+        Assert.Equal(8, downloads.Points.Length);
+        Assert.Equal((60.0, 30.0, 240.0, 60.0),
+            (downloads.DownloadSeconds, downloads.RetrieveSeconds, downloads.RebootAfterRetrievalSeconds, downloads.RebootAfterFailureSeconds));
+        Assert.All([downloads.Start, downloads.Retrieve], interaction => Assert.Equal((StandardInteractionType.Hold, 3.0), (interaction.Type, interaction.HoldSeconds)));
+        Assert.Contains(downloads.EnemyTable, Data.EnemyTables.Keys);
+        Assert.DoesNotContain(downloads.Points, point => point.Radius is < 800 or > 900);
+        Assert.DoesNotContain(downloads.Points, point => Math.Abs(point.Centre.X - point.Location.X) + Math.Abs(point.Centre.Y - point.Location.Y) > point.Radius);
+    }
+
+    [RealDataFact]
     public void The_dam_exploit_prevention_areas_hold_the_locked_rooms_triggers()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

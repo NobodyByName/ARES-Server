@@ -70,6 +70,8 @@ public sealed partial class RaidWorld
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers);
         Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
         BunkerCatalog = worlds.HiddenBunker;
+        Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
+        DownloadCatalog = worlds.BunkerDownloads;
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -161,7 +163,7 @@ public sealed partial class RaidWorld
         LooseLoot.Place(Pickups);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
-            Bunker is null ? 0 : Bunker.Antennas.Count + 1);
+            Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -221,6 +223,7 @@ public sealed partial class RaidWorld
         LootStates.ReleaseAll(player);
         Arcs.WreckLoot?.ReleaseAll(player);
         Bunker?.Release(player);
+        Downloads?.Release(player);
 
         // A capsule that is leaving takes its players along, whose pods stay theirs.
         if (!Leaving(player))
@@ -795,6 +798,7 @@ public sealed partial class RaidWorld
             Lightning?.Advance(now, world);
             Frigate?.Advance(world, Timer.Elapsed(now));
             AdvanceBunker(now, world);
+            AdvanceDownloads(now, world);
         }
 
         foreach (RaidPlayer player in Players)
@@ -864,16 +868,7 @@ public sealed partial class RaidWorld
     {
         MultiProbeModel model = GameData.Map.MultiProbeModel!;
         Double3 centre = Double3.From(capsule.Spot.Location) + Double3.From(capsule.Spot.Rotation.Rotate(model.OutsideCenter));
-        PlayerStartCapsule body = PlayerStartCapsule.Group;
-        return [.. from player in Players
-                   where player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: not null } && Touches(player.Motion.Motion.Position)
-                   select player.Id];
-
-        bool Touches(Vector3D feet)
-        {
-            Vector3D nearest = feet with { Z = Math.Clamp(centre.Z, feet.Z + body.Radius, feet.Z + (2 * body.HalfHeight) - body.Radius) };
-            return (Double3.From(nearest) - centre).Length() <= model.OutsideRadius + body.Radius;
-        }
+        return [.. Players.Where(player => Touches(player, centre, model.OutsideRadius)).Select(player => player.Id)];
     }
 
     /// <summary>The players' input frame service in the loop profile.</summary>

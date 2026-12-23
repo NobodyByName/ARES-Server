@@ -72,7 +72,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum, HatchClasses.InteractionTypeEnum,
                 HatchClasses.CollisionEnum, MultiProbeClasses.CapsuleStateEnum, MultiProbeClasses.DoorAnimationEnum, MultiProbeClasses.DirectionEnum,
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent,
-                HiddenBunkerClasses.AntennaState],
+                HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -82,6 +82,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Hatches = new HatchCatalog(Replication, paths, gameData.Map, keys);
         MultiProbes = new MultiProbeCatalog(Replication, paths, gameData.Map);
         HiddenBunker = HiddenBunkerCatalog.Of(Replication, paths, gameData.Map);
+        BunkerDownloads = BunkerDownloadCatalog.Of(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
@@ -119,6 +120,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal MultiProbeCatalog MultiProbes { get; }
 
     internal HiddenBunkerCatalog? HiddenBunker { get; }
+
+    /// <summary>How clients get the consoles in the Hidden Bunker, or null on a map without them.</summary>
+    internal BunkerDownloadCatalog? BunkerDownloads { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

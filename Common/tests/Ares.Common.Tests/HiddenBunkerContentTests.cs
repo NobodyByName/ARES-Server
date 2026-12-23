@@ -21,12 +21,16 @@ public sealed class HiddenBunkerContentTests : IDisposable
     public void The_shipped_rules_send_the_waves()
     {
         Assert.Contains(AresContent.HiddenBunkerFile, AresContent.FileNames);
-        Assert.Equal(new HiddenBunkerRules(Enabled: true, MinDelaySeconds: 4, MaxDelaySeconds: 6, Spacing: 200, Height: 300, Awareness: 204, RoamRadius: 2500),
+        Assert.Equal(new HiddenBunkerRules(Enabled: true, MinDelaySeconds: 4, MaxDelaySeconds: 6, Spacing: 200, Height: 300, Awareness: 204, RoamRadius: 2500, DownloadNoise: true),
             ShippedContent.Value.HiddenBunker);
     }
 
     [Fact]
     public void An_operator_turns_the_waves_off() => Assert.False(With("\"enabled\": true", "\"enabled\": false").HiddenBunker.Enabled);
+
+    [Fact]
+    public void An_operator_makes_downloads_silent() =>
+        Assert.False(With("\"downloadNoise\": true", "\"downloadNoise\": false").HiddenBunker.DownloadNoise);
 
     [Theory]
     [InlineData("\"min\": 4", "\"min\": -1", "waves.delaySeconds")]

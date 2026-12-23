@@ -81,7 +81,7 @@ internal static class MapRulesExtractor
         IndoorVolumeReader indoor = new(packages, components);
         StormPointReader storms = new(sources, scenes);
         FrigateReader frigate = new(sources, scenes);
-        HiddenBunkerReader bunker = new(sources, scenes);
+        HiddenBunkerReader bunker = new(sources, components);
         DistantLandingsReader landings = new(sources, scenes);
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);

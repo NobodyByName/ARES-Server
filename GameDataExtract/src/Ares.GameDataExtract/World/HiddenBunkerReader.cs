@@ -11,12 +11,12 @@ namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads the devices of a map's Hidden Bunker (<see cref="HiddenBunker"/>): the actors that spawn its antennas, what the
-/// antennas share, and the relay they power. Read the persistent level and every cell with <see cref="ReadLevel"/>, then
+/// antennas share, the relay they power and the consoles data is downloaded from. Read the persistent level and every cell with <see cref="ReadLevel"/>, then
 /// <see cref="Build"/>.
 /// </summary>
 /// <param name="sources">The packages and script layouts.</param>
-/// <param name="scenes">Resolves scene components.</param>
-internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver scenes)
+/// <param name="components">Reads scene components and their shapes.</param>
+internal sealed class HiddenBunkerReader(MapRuleSources sources, ComponentReader components)
 {
     private const string LevelPrefix = "PersistentLevel.";
 
@@ -26,11 +26,12 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver s
         Enum.GetValues<BunkerDirection>().ToDictionary(direction => HiddenBunkerClasses.Antenna(direction).Class, StringComparer.Ordinal);
 
     private readonly List<BunkerAntennaSpot> _spots = [];
+    private readonly BunkerDownloadReader _downloads = new(sources, components);
     private readonly HashSet<string?> _layers = [];
     private readonly Dictionary<string, (string Cell, ExportRef Relay)> _relays = new(StringComparer.Ordinal);
 
-    /// <summary>Reads the spawners of antennas placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">A spawner does not decode as expected.</exception>
+    /// <summary>Reads the spawners of antennas and the consoles placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
+    /// <exception cref="InvalidDataException">A spawner or a console does not decode as expected.</exception>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => actor.Class == s_spawner))
@@ -49,15 +50,20 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver s
             }
 
             ZenExport root = package.Child(actor.Index, HiddenBunkerClasses.SpawnerRoot) ?? throw new InvalidDataException($"{placed.Path} has no {HiddenBunkerClasses.SpawnerRoot}");
-            (Vector3D location, Rotator rotation) = PlacedRoot.Read(scenes, new ExportRef(package, root), tilted: true);
+            (Vector3D location, Rotator rotation) = PlacedRoot.Read(components.Scenes, new ExportRef(package, root), tilted: true);
             _layers.Add(MapCells.DataLayer(cell));
             _spots.Add(new BunkerAntennaSpot(cell.PackageName, actor.Name, direction, location, rotation));
+        }
+
+        if (_downloads.ReadLevel(cell, package))
+        {
+            _layers.Add(MapCells.DataLayer(cell));
         }
     }
 
     /// <summary>The devices read so far, or null on a map without antennas.</summary>
     /// <exception cref="InvalidDataException">
-    /// The antennas are not in one data layer or do not power one relay, there is none of a direction, or a Blueprint does not decode as expected.
+    /// The antennas and consoles are not in one data layer, the antennas do not power one relay, there is none of a direction, or a Blueprint does not decode as expected.
     /// </exception>
     public HiddenBunker? Build()
     {
@@ -68,7 +74,7 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver s
 
         if (_layers.Count != 1 || _layers.Single() is not { } layer)
         {
-            throw new InvalidDataException("The bunker's antennas are not all in one data layer");
+            throw new InvalidDataException("The bunker's antennas and consoles are not all in one data layer");
         }
 
         if (_relays.Count != 1)
@@ -90,7 +96,8 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver s
 
         (string cell, ExportRef relay) = _relays.Values.Single();
         return new HiddenBunker(layer, Relay(cell, relay), antennas[0].Request, antennas[0].RequestSeconds, antennas[0].Activation, antennas[0].Waves,
-            [.. _spots.OrderBy(spot => spot.Cell, StringComparer.Ordinal).ThenBy(spot => spot.Actor, StringComparer.Ordinal)]);
+            [.. _spots.OrderBy(spot => spot.Cell, StringComparer.Ordinal).ThenBy(spot => spot.Actor, StringComparer.Ordinal)],
+            _downloads.Build());
     }
 
     // The direction of the antenna a spawner places; null for a spawner of anything else.
@@ -142,18 +149,26 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, SceneResolver s
     private BunkerWaves Waves(ExportRef component, Vector3D location)
     {
         PropertyBag settings = sources.Members(component, HiddenBunkerClasses.WaveSettings).Get<PropertyBag>(HiddenBunkerClasses.WaveSettings);
-        (PropertyBag spawner, CookedPackage package) = sources.Nearest(component, HiddenBunkerClasses.WaveSequence)
-            ?? throw new InvalidDataException($"{component.Path} has no {HiddenBunkerClasses.WaveSequence}");
-        ExportRef sequence = sources.Packages.Reference(package, spawner.Get<ObjectReference>(HiddenBunkerClasses.WaveSequence).Value)
-            ?? throw new InvalidDataException($"{component.Path}: the waves' class is a script class");
-        (PropertyBag defaults, CookedPackage owner) = sources.Nearest(sources.Export(sequence.Package.Name, $".Default__{sequence.Export.Name}"), HiddenBunkerClasses.WaveTable)
-            ?? throw new InvalidDataException($"{sequence.Path} has no {HiddenBunkerClasses.WaveTable}");
-        ExportRef table = sources.Packages.Reference(owner, defaults.Get<ObjectReference>(HiddenBunkerClasses.WaveTable).Value)
-            ?? throw new InvalidDataException($"{sequence.Path}: the enemy table is a script object");
-        return new BunkerWaves(settings.Get<int>(HiddenBunkerClasses.WaveCount), settings.Get<double>(HiddenBunkerClasses.WaveDelay), table.Export.Name, location);
+        return new BunkerWaves(settings.Get<int>(HiddenBunkerClasses.WaveCount), settings.Get<double>(HiddenBunkerClasses.WaveDelay),
+            BunkerEnemyTable.Name(sources, component, HiddenBunkerClasses.WaveSequence), location);
     }
 
     private sealed record AntennaValues(BunkerInteraction Request, double RequestSeconds, BunkerInteraction Activation, BunkerWaves Waves);
+}
+
+/// <summary>Reads which ARCs a device of the Hidden Bunker brings.</summary>
+internal static class BunkerEnemyTable
+{
+    /// <summary>
+    /// Name of the enemy group table of the class that member <paramref name="sequence"/> of the spawning component
+    /// <paramref name="component"/> names.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The component names no Blueprint class, or that class no table.</exception>
+    public static string Name(MapRuleSources sources, ExportRef component, string sequence)
+    {
+        ExportRef type = sources.Asset(component, sequence);
+        return sources.Asset(sources.Export(type.Package.Name, $".Default__{type.Export.Name}"), HiddenBunkerClasses.WaveTable).Export.Name;
+    }
 }
 
 /// <summary>Reads an interaction template of a device of the Hidden Bunker over the standard interaction's class defaults.</summary>

@@ -5,9 +5,11 @@ using Ares.Structs.Game.Enemies;
 namespace Ares.Common.Game.Content;
 
 /// <summary><c>hidden-bunker.json</c> (see <see cref="HiddenBunkerRules"/>).</summary>
-internal sealed record HiddenBunkerDocument([property: JsonPropertyName("waves")] BunkerWavesDocument Waves);
+internal sealed record HiddenBunkerDocument(
+    [property: JsonPropertyName("waves")] BunkerWavesDocument Waves,
+    [property: JsonPropertyName("downloadNoise")] bool DownloadNoise);
 
-/// <summary>How the ARCs that come for whoever uses an antenna arrive.</summary>
+/// <summary>How the ARCs that come for whoever uses a device of the Hidden Bunker arrive.</summary>
 internal sealed record BunkerWavesDocument(
     [property: JsonPropertyName("enabled")] bool Enabled,
     [property: JsonPropertyName("delaySeconds")] ArcSecondsDocument DelaySeconds,
@@ -41,7 +43,7 @@ internal static class HiddenBunkerContent
         }
 
         return waves.Awareness is >= 0 and <= ArcAiState.FullAwareness
-            ? new HiddenBunkerRules(waves.Enabled, delay.Min, delay.Max, waves.Spacing, waves.Height, waves.Awareness, waves.RoamRadius)
+            ? new HiddenBunkerRules(waves.Enabled, delay.Min, delay.Max, waves.Spacing, waves.Height, waves.Awareness, waves.RoamRadius, document.DownloadNoise)
             : throw invalid($"waves.awareness must be from 0 to {ArcAiState.FullAwareness}");
     }
 

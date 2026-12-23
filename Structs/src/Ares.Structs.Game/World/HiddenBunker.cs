@@ -6,8 +6,8 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Structs.Game.World;
 
 /// <summary>
-/// The devices of a map's Hidden Bunker condition: antennas around the map, of which a raid has one per direction, and the
-/// relay that powers the bunker's main door once enough of them are activated.
+/// The devices of a map's Hidden Bunker condition: antennas around the map, of which a raid has one per direction, the
+/// relay that powers the bunker's main door once enough of them are activated, and the consoles inside.
 /// </summary>
 /// <param name="DataLayer">Name of the data layer that streams them: a raid without it has no Hidden Bunker.</param>
 /// <param name="Relay">The relay the antennas power.</param>
@@ -16,6 +16,7 @@ namespace Ares.Structs.Game.World;
 /// <param name="Activation">The antenna's interaction that activates it once connected.</param>
 /// <param name="Waves">The ARCs that come for whoever uses an antenna.</param>
 /// <param name="Spots">The places an antenna can stand, ordered by level and actor name (ordinal).</param>
+/// <param name="Downloads">The consoles data is downloaded from.</param>
 public sealed record HiddenBunker(
     string DataLayer,
     BunkerRelay Relay,
@@ -23,7 +24,8 @@ public sealed record HiddenBunker(
     double RequestSeconds,
     BunkerInteraction Activation,
     BunkerWaves Waves,
-    ImmutableArray<BunkerAntennaSpot> Spots);
+    ImmutableArray<BunkerAntennaSpot> Spots,
+    BunkerDownloads Downloads);
 
 /// <summary>An interaction of a device of the Hidden Bunker, over the standard interaction's class defaults.</summary>
 /// <param name="Type">Press or hold.</param>

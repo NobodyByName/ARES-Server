@@ -48,10 +48,10 @@ public sealed record BunkerAntenna(BunkerAntennaSpot Spot, BunkerAntennaState St
     public CurrentInteractionState Interaction(BunkerAntennaRole role) => role == BunkerAntennaRole.Request ? Request : Activation;
 }
 
-/// <summary>A connection a player requested: ARCs come for them.</summary>
-/// <param name="Antenna">Index of the antenna.</param>
+/// <summary>A player used a device of the Hidden Bunker that brings ARCs: they come for them.</summary>
+/// <param name="Device">Index of the antenna or console.</param>
 /// <param name="Player">User id of the player.</param>
-public readonly record struct BunkerCall(int Antenna, long Player);
+public readonly record struct BunkerCall(int Device, long Player);
 
 /// <summary>
 /// The Hidden Bunker of one raid, shared by its connections. The raid has one antenna per direction. A player holds an

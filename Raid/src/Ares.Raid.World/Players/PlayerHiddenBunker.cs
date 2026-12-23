@@ -86,17 +86,7 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
         }
 
         _hold = (found.Antenna, found.Role, request.Frame);
-        player.Member.Weapons.InteractionBlocksReload(request.Frame);
-        BunkerInteraction interaction = raid.Bunker.Interaction(found.Role);
-        bool press = interaction.Type == StandardInteractionType.Press;
-        player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, at, at, interaction.HoldStartsAt(at), 0, Immobilizes: true),
-            press ? interaction.EndsAt(at) : null,
-            InteractNodeSource.Of(raid.GameData.Data, interaction.AnimationContainer, null, 0, interaction.AlignmentSeconds, press ? 0 : interaction.HoldSeconds, restages: false));
-        if (press)
-        {
-            player.ExtendFrameHold(now + interaction.EndsAt(0) + PlayerChannels.BreachEndingSeconds);
-        }
-
+        PlayerBunkerInteractions.Begin(player, request, raid.Bunker.Interaction(found.Role), now);
         return true;
     }
 
@@ -119,20 +109,14 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
             return;
         }
 
-        bool press = bunker.Interaction(hold.Role).Type == StandardInteractionType.Press;
+        BunkerInteraction interaction = bunker.Interaction(hold.Role);
         if (bunker.Antennas[hold.Antenna].Hold?.Player != player.Member.Id)
         {
             _hold = null;
             Completed++;
-            if (press)
-            {
-                return;
-            }
-
-            player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
-            player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+            PlayerBunkerInteractions.Succeed(player, interaction, now);
         }
-        else if (!press && player.MovedSince(hold.Frame))
+        else if (interaction.Type == StandardInteractionType.Hold && player.MovedSince(hold.Frame))
         {
             Interrupt(player);
         }

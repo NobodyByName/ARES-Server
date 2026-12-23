@@ -315,15 +315,19 @@ public sealed partial class PlayerChannels
     public string ProbeUse => $"calls={_probes.Calls} entries={_probes.Entries} cancelled={_probes.CancelledEntries} boardings={_probes.Boardings} exits={_probes.Exits}";
 
     /// <summary>
-    /// The Hidden Bunker: the antennas this client has, those activated in the raid, and this player's holds that succeeded
-    /// or were cancelled; empty in a raid without it.
+    /// The Hidden Bunker: the antennas this client has, those activated in the raid, this player's holds that succeeded or
+    /// were cancelled, and the consoles this client has and those whose data was retrieved; empty in a raid without it.
     /// </summary>
     public string Bunker => _raid.Bunker is { } bunker
         ? $"ready={_bunker.Ready} activated={bunker.Activations} opened={bunker.Opened} completed={_bunker.Completed} cancelled={_bunker.Cancelled}"
+            + $" consoles={_downloads.Ready} retrieved={_raid.Downloads?.Retrieved.Count}"
         : "";
 
     /// <summary>Antennas of the Hidden Bunker whose state this client has.</summary>
     public int AntennasReady => _bunker.Ready;
+
+    /// <summary>Consoles of the Hidden Bunker whose state this client has.</summary>
+    public int ConsolesReady => _downloads.Ready;
 
     /// <summary>
     /// This player's departure, as extraction point@server time it left (or hatch and its index), then each end-of-round step with its

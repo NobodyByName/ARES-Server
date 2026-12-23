@@ -1,6 +1,8 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Raids;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
@@ -9,6 +11,9 @@ namespace Ares.Raid.World;
 /// <content>What a raid's map condition brings to it.</content>
 public sealed partial class RaidWorld
 {
+    // Keeps what the consoles draw apart from the antennas.
+    private const int ConsoleSalt = 0x100;
+
     /// <summary>The Frigate of the round's map condition, null without any. Advanced on the game loop only.</summary>
     public RoundFrigate? Frigate { get; }
 
@@ -18,29 +23,80 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the devices of the Hidden Bunker, or null on a map without them.</summary>
     public HiddenBunkerCatalog? BunkerCatalog { get; }
 
+    /// <summary>The consoles in the Hidden Bunker, or null in a raid without it.</summary>
+    public BunkerDownloadStates? Downloads { get; }
+
+    /// <summary>How clients get the consoles of the Hidden Bunker, or null on a map without them.</summary>
+    public BunkerDownloadCatalog? DownloadCatalog { get; }
+
+    // Whether the capsule of a player who is alive and still in the raid touches a sphere.
+    private static bool Touches(RaidPlayer player, Double3 centre, double radius)
+    {
+        if (player is not { Left: false, Departed: false, Vitals.IsDead: false, Motion.Motion.Position: var feet })
+        {
+            return false;
+        }
+
+        PlayerStartCapsule body = PlayerStartCapsule.Group;
+        Vector3D nearest = feet with { Z = Math.Clamp(centre.Z, feet.Z + body.Radius, feet.Z + (2 * body.HalfHeight) - body.Radius) };
+        return (Double3.From(nearest) - centre).Length() <= radius + body.Radius;
+    }
+
+    // Whether someone is near enough to a console for its download to go on.
+    private bool Attended(BunkerDownloadPoint point) => Players.Any(player => Touches(player, Double3.From(point.Centre), point.Radius));
+
     // Moves the Hidden Bunker on, and sends ARCs to each antenna whose connection a player requested.
     private void AdvanceBunker(double now, double world)
     {
-        if (Bunker is not { } bunker)
+        if (Bunker is null)
         {
             return;
         }
 
-        bunker.Advance(world);
-        while (bunker.TryTakeCall(out BunkerCall call))
+        Bunker.Advance(world);
+        while (Bunker.TryTakeCall(out BunkerCall call))
         {
             BunkerWaves waves = GameData.Map.HiddenBunker!.Waves;
-            HiddenBunkerRules rules = GameData.HiddenBunker;
-            if (!rules.Enabled || GameData.Data.EnemyTables.GetValueOrDefault(waves.EnemyTable) is not { } table)
-            {
-                continue;
-            }
+            BunkerAntennaSpot spot = Bunker.Antennas[call.Device].Spot;
+            SendToDevice($"{spot.Direction} antenna", waves.EnemyTable, waves.Count, waves.DelaySeconds, spot.Place(waves.Location), call.Player, now,
+                unchecked((Seed * 397) ^ call.Device));
+        }
+    }
 
-            BunkerAntennaSpot spot = bunker.Antennas[call.Antenna].Spot;
-            Vector3D place = spot.Place(waves.Location);
-            Arcs.Send(new ArcWaves($"{spot.Direction} antenna", table, waves.Count, waves.DelaySeconds,
+    // Moves the consoles in the Hidden Bunker on: ARCs hear a download, and it brings some.
+    private void AdvanceDownloads(double now, double world)
+    {
+        if (Downloads is null)
+        {
+            return;
+        }
+
+        Downloads.Advance(world);
+        BunkerDownloads shared = GameData.Map.HiddenBunker!.Downloads;
+        while (Downloads.TryTakeCall(out BunkerCall call))
+        {
+            SendToDevice($"console {call.Device}", shared.EnemyTable, 1, 0, shared.Points[call.Device].EnemyLocation, call.Player, now,
+                unchecked((Seed * 397) ^ (ConsoleSalt + call.Device)));
+        }
+
+        for (int console = 0; GameData.HiddenBunker.DownloadNoise && console < Downloads.Consoles.Count; console++)
+        {
+            if (Downloads.Loud(console, world))
+            {
+                Arcs.HearWorldNoise(ArcWorldNoise.DoorBreach, shared.Points[console].Location, now);
+            }
+        }
+    }
+
+    // Sends the ARCs a device of the Hidden Bunker brings, alert to the player who used it.
+    private void SendToDevice(string sender, string enemyTable, int count, double delaySeconds, Vector3D place, long player, double now, int seed)
+    {
+        HiddenBunkerRules rules = GameData.HiddenBunker;
+        if (rules.Enabled && GameData.Data.EnemyTables.GetValueOrDefault(enemyTable) is { } table)
+        {
+            Arcs.Send(new ArcWaves(sender, table, count, delaySeconds,
                 new ArcArrivalProfile(rules.MinDelaySeconds, rules.MaxDelaySeconds, rules.Spacing, rules.Height, rules.Awareness, []), rules.RoamRadius, place,
-                State.FindPlayer(call.Player)?.AiTarget ?? 0, Player(call.Player)?.Motion?.Motion.Position ?? place), now, unchecked((Seed * 397) ^ call.Antenna));
+                State.FindPlayer(player)?.AiTarget ?? 0, Player(player)?.Motion?.Motion.Position ?? place), now, seed);
         }
     }
 }

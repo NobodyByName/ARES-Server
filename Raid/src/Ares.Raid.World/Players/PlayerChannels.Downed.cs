@@ -186,8 +186,8 @@ public sealed partial class PlayerChannels
         bool wreck = _arcs.InterruptWreck(this);
         bool breached = _doors.Interrupt(this);
         bool knockedOut = _knockouts.Interrupt(this);
-        bool antenna = _bunker.Interrupt(this);
-        if (searched || looted || wreck || breached || knockedOut || antenna)
+        bool bunker = _bunker.Interrupt(this) | _downloads.Interrupt(this);
+        if (searched || looted || wreck || breached || knockedOut || bunker)
         {
             _frames.FailInteraction();
         }

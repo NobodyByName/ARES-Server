@@ -24,7 +24,8 @@ public sealed class HiddenBunkerStatesTests
             .. from direction in Enum.GetValues<BunkerDirection>()
                from place in Enumerable.Range(0, 3)
                select new BunkerAntennaSpot(Cell, $"{direction}_{place}", direction, new Vector3D((int)direction, place, 0), default),
-        ]);
+        ],
+        BunkerDownloadStatesTests.Downloads);
 
     private static readonly ImmutableArray<DoorPlacement> s_doors =
     [
