@@ -54,18 +54,8 @@ internal sealed class PlayerShots : IPlayerFamily
         long cursor = _cursor ?? feed.End;
         if (cursor < feed.End)
         {
-            long at = Math.Max(cursor, feed.Start);
-            foreach (ArcFireMessage message in feed.Since(cursor))
-            {
-                if (!Send(player, sender, message) && now - message.Time < MostWaited)
-                {
-                    break;
-                }
-
-                at++;
-            }
-
-            cursor = at;
+            // The messages go out in order, up to the first that still waits for its projectile class.
+            cursor = Math.Max(cursor, feed.Start) + feed.Since(cursor).TakeWhile(message => Send(player, sender, message) || now - message.Time >= MostWaited).Count();
         }
 
         _cursor = cursor;

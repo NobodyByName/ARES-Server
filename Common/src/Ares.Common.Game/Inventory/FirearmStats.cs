@@ -35,6 +35,7 @@ public sealed class FirearmStats
             CriticalMultiplier = modifiers.Apply(WeaponStat.CriticalDamageMultiplier, firearm.Damage.CriticalMultiplier),
             AiWeakSpotMultiplier = modifiers.Apply(WeaponStat.AiWeakSpotDamageMultiplier, firearm.Damage.AiWeakSpotMultiplier),
         }, modifiers);
+        return;
 
         int RoundUp(WeaponStat stat, double authored) => checked((int)Math.Ceiling(modifiers.Apply(stat, authored)));
     }

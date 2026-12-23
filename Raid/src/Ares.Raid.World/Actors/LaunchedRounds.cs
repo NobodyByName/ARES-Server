@@ -147,11 +147,13 @@ public sealed class LaunchedRounds(WorldArcs arcs, CollisionWorld? collision, Pl
 
         foreach (ArcSensedPlayer player in targets)
         {
-            if (player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno && player.Target != round.Shooter.Target)
+            if (player.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno) || player.Target == round.Shooter.Target)
             {
-                double halfHeight = ArcBlast.HalfHeight(standing, player);
-                Take(null, player.Target, player.Location with { Z = player.Location.Z + halfHeight }, standing.Radius + round.Launched.Radius, halfHeight + round.Launched.Radius);
+                continue;
             }
+
+            double halfHeight = ArcBlast.HalfHeight(standing, player);
+            Take(null, player.Target, player.Location with { Z = player.Location.Z + halfHeight }, standing.Radius + round.Launched.Radius, halfHeight + round.Launched.Radius);
         }
 
         return nearest;
@@ -197,10 +199,9 @@ public sealed class LaunchedRounds(WorldArcs arcs, CollisionWorld? collision, Pl
             }
 
             ArcBlastHits? hits = arcs.Explode(Explosion(round, effect, area), origin, round.Shooter, now);
-            foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
+            foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in hits?.Players ?? [])
             {
-                Vector3D toward = player.Direction;
-                playerHit(new RoundPlayerHit(round.Shooter, round.Shot, round.Projectile.ProjectileClass, player.Target, player.Hit, true, origin, origin,
+                playerHit(new RoundPlayerHit(round.Shooter, round.Shot, round.Projectile.ProjectileClass, target, hit, true, origin, origin,
                     new Vector3D(-toward.X, -toward.Y, -toward.Z)));
             }
         }

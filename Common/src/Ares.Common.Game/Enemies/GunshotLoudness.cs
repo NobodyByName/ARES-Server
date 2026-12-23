@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using Ares.Structs.Game;
 
 namespace Ares.Common.Game.Enemies;
 
@@ -18,10 +19,10 @@ public static class GunshotLoudness
     // How far each loudness carries, in centimetres.
     private static readonly FrozenDictionary<string, double> s_ranges = new Dictionary<string, double>(StringComparer.Ordinal)
     {
-        ["AI.Audio.Gunshot.Muffled"] = 6300,
-        ["AI.Audio.Gunshot.Light"] = 20000,
-        ["AI.Audio.Gunshot.Medium"] = OrdinaryRange,
-        ["AI.Audio.Gunshot.Heavy"] = 31500,
+        [GameNames.GunshotTags.Muffled] = 6300,
+        [GameNames.GunshotTags.Light] = 20000,
+        [GameNames.GunshotTags.Medium] = OrdinaryRange,
+        [GameNames.GunshotTags.Heavy] = 31500,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>How far a gun carries against one of ordinary loudness.</summary>

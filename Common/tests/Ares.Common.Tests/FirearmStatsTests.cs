@@ -83,7 +83,7 @@ public sealed class FirearmStatsTests
     public void Falloff_modifiers_stretch_the_curve_and_soften_what_it_takes_away()
     {
         ArcDamageRules rules = ShippedContent.Value.ArcDamage;
-        FloatCurveKey[] falloff = [new FloatCurveKey(0, 1.5f, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(1000, 0.5f, CurveInterpolation.Linear, 0, 0)];
+        FloatCurveKey[] falloff = [new(0, 1.5f, CurveInterpolation.Linear, 0, 0), new(1000, 0.5f, CurveInterpolation.Linear, 0, 0)];
         FirearmDefinition firearm = s_rifle with { Damage = s_rifle.Damage with { Falloff = falloff } };
         ShotDamage shot = FirearmStats.Of(firearm, 0,
             [Mod((WeaponStat.FalloffDistance, new WeaponStatModifier(0, 0.5, 1)), (WeaponStat.FalloffDamageMultiplier, new WeaponStatModifier(0, 1.2, 1)))]).Damage;
@@ -95,7 +95,7 @@ public sealed class FirearmStatsTests
     [Fact]
     public void A_shots_damage_follows_its_charge_only_with_a_curve()
     {
-        FloatCurveKey[] charge = [new FloatCurveKey(0, 1, CurveInterpolation.Linear, 0, 0), new FloatCurveKey(1, 3, CurveInterpolation.Linear, 0, 0)];
+        FloatCurveKey[] charge = [new(0, 1, CurveInterpolation.Linear, 0, 0), new(1, 3, CurveInterpolation.Linear, 0, 0)];
         ShotDamage charged = FirearmStats.Of(s_rifle with { Damage = s_rifle.Damage with { ByCharge = charge } }, 0, []).Damage;
         ShotDamage plain = FirearmStats.Of(s_rifle, 0, []).Damage;
 

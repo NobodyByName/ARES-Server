@@ -33,16 +33,16 @@ public sealed class EveryFirearmTests
 
         // Four seconds of trigger charge and fire every kind; the charged bursts go with the release.
         weapons.Apply(new WeaponInput(Press, Fire | Pressed, 0, 0));
-        uint released = Press + (uint)(4 / PawnBlackboard.TickSeconds);
-        Run(weapons, Press + 1, released - 1, Fire);
-        Run(weapons, released, released + 30, 0);
+        const uint Released = Press + (uint)(4 / PawnBlackboard.TickSeconds);
+        Run(weapons, Press + 1, Released - 1, Fire);
+        Run(weapons, Released, Released + 30, 0);
         Assert.True(weapons.ShotsFired > 0, "it fired nothing");
         int left = Loaded(inventory, gun).AmmoInClip;
         Assert.True(left < stats.ClipSize, "its shots cost no round");
 
         int reserve = inventory.Rounds(Ammo(gun));
-        weapons.Apply(new WeaponInput(released + 31, Reload, 0, 0));
-        Run(weapons, released + 32, released + 32 + (uint)(30 / PawnBlackboard.TickSeconds), 0);
+        weapons.Apply(new WeaponInput(Released + 31, Reload, 0, 0));
+        Run(weapons, Released + 32, Released + 32 + (uint)(30 / PawnBlackboard.TickSeconds), 0);
         int loaded = Loaded(inventory, gun).AmmoInClip;
         Assert.True(loaded > left, "it did not reload");
         Assert.Equal(stats.Firearm.OneAmmoReloadsFullClip ? 1 : loaded - left, reserve - inventory.Rounds(Ammo(gun)));

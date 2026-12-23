@@ -70,13 +70,12 @@ public sealed record PelletHits(double Spread, IReadOnlyList<PelletTarget> Targe
     public static PelletHits Read(PendulumSlot slot)
     {
         ArgumentNullException.ThrowIfNull(slot);
-        PendulumDescriptor descriptor = PendulumRegistry.Descriptors[InputDescriptor];
-        if (slot.DescriptorId != InputDescriptor || slot.Value.Length != descriptor.Size)
+        (_, int size, IReadOnlyList<PendulumField> fields) = PendulumRegistry.Descriptors[InputDescriptor];
+        if (slot.DescriptorId != InputDescriptor || slot.Value.Length != size)
         {
             throw new InvalidPacketException("Invalid pellet hits");
         }
 
-        IReadOnlyList<PendulumField> fields = descriptor.Fields;
         PendulumArrayField targetArray = (PendulumArrayField)fields[TargetsField];
         PendulumArrayField hitArray = (PendulumArrayField)fields[HitsField];
         IReadOnlyList<byte[]> targets = PendulumCodec.Elements(targetArray, slot.Value, (int)Value(TargetCountField));
@@ -87,7 +86,8 @@ public sealed record PelletHits(double Spread, IReadOnlyList<PelletTarget> Targe
         List<PelletTarget> named = [];
         for (int index = 0; index < targets.Count; index++)
         {
-            byte[][] own = [.. hits.Where((hit, pellet) => (landed >> pellet & 1) != 0 && PendulumCodec.Integer(hitArray.ElementFields[1], hit) == (ulong)index + 1)];
+            ulong number = (ulong)index + 1;
+            byte[][] own = [.. hits.Where((hit, pellet) => (landed >> pellet & 1) != 0 && PendulumCodec.Integer(hitArray.ElementFields[1], hit) == number)];
             if (own.Length == 0)
             {
                 continue;

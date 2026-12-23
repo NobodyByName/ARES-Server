@@ -238,7 +238,7 @@ public static class WeaponItemDefaults
     public const double DudDamage = 10;
 
     /// <summary><c>WeaponLoudnessAIPerception</c> of an <c>AWeaponActor</c>.</summary>
-    public const string AiLoudness = "AI.Audio.Gunshot.Medium";
+    public const string AiLoudness = GameNames.GunshotTags.Medium;
 }
 
 /// <summary>

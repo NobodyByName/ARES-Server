@@ -62,8 +62,11 @@ public sealed class EveryFirearmTests : IDisposable
         for (int known = 0; known < made.Count;)
         {
             known = made.Count;
-            made.UnionWith(TestCatalog.Content.ItemUpgrades.Values.Where(item => made.Contains(item.GameAssetId)).SelectMany(item => item.Upgrades)
-                .Select(upgrade => upgrade.NextItemGameAssetId).ToArray());
+            made.UnionWith(
+            [
+                .. TestCatalog.Content.ItemUpgrades.Values.Where(item => made.Contains(item.GameAssetId)).SelectMany(item => item.Upgrades)
+                    .Select(upgrade => upgrade.NextItemGameAssetId),
+            ]);
         }
 
         Assert.All(Firearms, firearm => Assert.Contains(TestCatalog.Asset(firearm), made));

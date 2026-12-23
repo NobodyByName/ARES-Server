@@ -109,21 +109,21 @@ public sealed partial class RaidInventory
         return true;
     }
 
-    /// <summary>One shot of a carried gun: it takes a round from the magazine and wears the gun, down to no durability.</summary>
+    /// <summary>
+    /// One shot of a carried gun with a round in its magazine: it takes the round and wears the gun, down to no durability.
+    /// </summary>
     /// <param name="id">The gun.</param>
     /// <param name="wear">Durability the shot takes, as a fraction of maximum durability.</param>
-    /// <returns>Whether the gun fired: false for an item that is no carried gun, or an empty one.</returns>
-    public bool Fire(Guid id, double wear)
+    public void Fire(Guid id, double wear)
     {
         if (Gun(id) is not { } target || Item(target) is not { AmmoInClip: > 0 } gun)
         {
-            return false;
+            return;
         }
 
         ItemContainerState[] updated = [.. Containers];
         Replace(updated, target, gun with { AmmoInClip = gun.AmmoInClip - 1, Durability = Math.Max(0, gun.Durability - wear) });
         Commit(updated);
-        return true;
     }
 
     // The mods in the mod slots of an item of the set; none for an item without a mod container.

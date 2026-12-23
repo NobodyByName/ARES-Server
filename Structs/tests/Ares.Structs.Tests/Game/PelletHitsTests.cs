@@ -47,9 +47,12 @@ public sealed class PelletHitsTests
         IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[layout.Descriptor].Fields;
         byte[] node = PendulumCodec.Default.Value(layout.Descriptor, hits.NodeValues);
         Assert.All(hits.NodeValues, value => Assert.Contains(value.Field, layout.OwnFields));
-        Assert.Equal([1UL, 1UL, 40UL, 0UL], new[] { 16, 27, 50, 51 }.Select(field => PendulumCodec.Integer(fields[field], node)));
+        Assert.Equal([1UL, 1UL, 40UL, 0UL], [Sent(16), Sent(27), Sent(50), Sent(51)]);
         byte[] pellet = PendulumCodec.Elements((PendulumArrayField)fields[55], node, 1)[0];
         Assert.Equal([254UL, 1UL], ((PendulumArrayField)fields[55]).ElementFields.Take(2).Select(field => PendulumCodec.Integer(field, pellet)));
+        return;
+
+        ulong Sent(int field) => PendulumCodec.Integer(fields[field], node);
     }
 
     [Fact]

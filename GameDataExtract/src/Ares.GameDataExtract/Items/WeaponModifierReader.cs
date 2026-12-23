@@ -91,15 +91,15 @@ internal sealed class WeaponModifierReader
         }
 
         // A class without the function runs its script class's, which changes nothing.
-        ImmutableArray<WeaponModifiers> changes = [.. Enumerable.Repeat(WeaponModifiers.None, levels)];
-        if (_blueprints.Function(classExport, function) is { } found)
+        if (_blueprints.Function(classExport, function) is not { } found)
         {
-            ImmutableArray<ScriptExpression> statements = BlueprintFunction.Read(found);
-            PropertyBag defaults = _sources.Defaults.Resolve(ArcBlueprints.ClassDefault(classExport));
-            changes = [.. Enumerable.Range(0, levels).Select(level => WeaponModifierScript.Run(found.Path, statements, reference => NameOf(found.Package, reference), defaults, level))];
+            return _known[classExport.Path] = [.. Enumerable.Repeat(WeaponModifiers.None, levels)];
         }
 
-        return _known[classExport.Path] = changes;
+        ImmutableArray<ScriptExpression> statements = BlueprintFunction.Read(found);
+        PropertyBag defaults = _sources.Defaults.Resolve(ArcBlueprints.ClassDefault(classExport));
+        return _known[classExport.Path] =
+            [.. Enumerable.Range(0, levels).Select(level => WeaponModifierScript.Run(found.Path, statements, reference => NameOf(found.Package, reference), defaults, level))];
     }
 
     /// <summary>The last part of the path of an object a function of <paramref name="package"/> refers to.</summary>

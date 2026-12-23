@@ -14,7 +14,6 @@ namespace Ares.GameDataExtract.Items;
 /// </summary>
 internal sealed class FirearmProjectileReader
 {
-    private const string AntiArcLauncherScriptClass = "UAntiArcLauncher";
     private const string HitTargetScript = "UPioneerHitResultTargetType";
     private const string ExplosiveDamageTag = "Attribute.Damage.Explosive";
     private const string ProjectileMember = "ProjectileOverride";
@@ -51,7 +50,7 @@ internal sealed class FirearmProjectileReader
             Effects(defaults),
             ImpactItem(defaults),
             ArcDamageModelReader.Number(_blueprints.ScriptMembers(defaults), "TaggingTime", 0),
-            _sources.Derives(type.ScriptClass, AntiArcLauncherScriptClass) ? Launched(type, values, projectile) : null);
+            _sources.Derives(type.ScriptClass, FirearmNodes.LauncherScriptClass) ? Launched(type, values, projectile) : null);
     }
 
     private LaunchedProjectile Launched(ItemClass type, PropertyBag values, ExportRef projectile)
@@ -78,16 +77,16 @@ internal sealed class FirearmProjectileReader
     private ProjectileEffect Effect(PropertyBag effect, ExportRef projectile, CookedPackage package)
     {
         PropertyBag damage = effect.Get<PropertyBag>("DamageEffect");
-        double explosive = 0;
-        foreach (PropertyBag modifier in damage.Get<object[]>("Modifiers", []).Cast<PropertyBag>())
-        {
-            string tag = modifier.Get<PropertyBag>("SetByCaller").Get("TagName", CookedPackage.NoneName);
-            explosive += tag == ExplosiveDamageTag ? ArcDamageModelReader.Number(modifier, "Magnitude", 0)
-                : throw new InvalidDataException($"{projectile.Path} gives an effect {tag}, which is not read");
-        }
-
+        double explosive = damage.Get<object[]>("Modifiers", []).Cast<PropertyBag>().Sum(Explosive);
         return new ProjectileEffect(ClassPath(damage.Get<ObjectReference>(EffectMember), package) ?? throw new InvalidDataException($"{projectile.Path} has an effect without a class"),
             explosive, Area(effect.Get<ObjectReference>("TargetType"), projectile, package));
+
+        double Explosive(PropertyBag modifier)
+        {
+            string tag = modifier.Get<PropertyBag>("SetByCaller").Get("TagName", CookedPackage.NoneName);
+            return tag == ExplosiveDamageTag ? ArcDamageModelReader.Number(modifier, "Magnitude", 0)
+                : throw new InvalidDataException($"{projectile.Path} gives an effect {tag}, which is not read");
+        }
     }
 
     // The sphere of a target type; none for the script class that gives only the target of the hit.

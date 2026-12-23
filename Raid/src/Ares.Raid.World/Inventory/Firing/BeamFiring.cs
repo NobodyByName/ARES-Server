@@ -21,12 +21,13 @@ internal sealed class BeamFiring(BeamMechanism mechanism) : WindupFiring(windupS
         List<PendulumValue> values = BeamTarget is { } target
             ? [.. AimProtocol.BeamTarget(FirearmNodes.Beam.Descriptor, FirearmNodes.BeamTargetXField, target)]
             : [];
-        if (_rampAt is { } at)
+        if (_rampAt is not { } at)
         {
-            values.Add(new PendulumIntegerValue(FirearmNodes.BeamRampField, FirearmProtocol.ChargeProgress(_ramp)));
-            values.Add(new PendulumIntegerValue(FirearmNodes.BeamRampTimeField, PawnSlideState.TimeBias + ((ulong)at * PawnBlackboard.TimePerTick)));
+            return values;
         }
 
+        values.Add(new PendulumIntegerValue(FirearmNodes.BeamRampField, FirearmProtocol.ChargeProgress(_ramp)));
+        values.Add(new PendulumIntegerValue(FirearmNodes.BeamRampTimeField, PawnSlideState.TimeBias + ((ulong)at * PawnBlackboard.TimePerTick)));
         return values;
     }
 

@@ -23,7 +23,8 @@ internal class TriggerFiring : FirearmFiring
     {
         HeldFirearm gun = tick.Gun;
         FiringMode mode = tick.Stats.FiringMode;
-        bool more = !tick.Broken && tick.Loaded && mode switch
+        bool ready = tick is { Broken: false, Loaded: true };
+        bool more = ready && mode switch
         {
             FiringMode.Burst => gun.ConsecutiveShots < gun.BurstSize,
             FiringMode.Auto => tick.TriggerHeld,
@@ -34,7 +35,7 @@ internal class TriggerFiring : FirearmFiring
             case var _ when more:
                 Shoot(tick);
                 break;
-            case FiringMode.Burst when !tick.Broken && tick.Loaded:
+            case FiringMode.Burst when ready:
                 gun.State = WeaponProtocol.IdleState;
                 gun.SetTimer(tick.Frame, (long)Units(tick.Stats.CooldownSeconds), beforeStep: false);
                 break;
@@ -52,26 +53,25 @@ internal class TriggerFiring : FirearmFiring
     /// Starts firing unless the last shot's cooldown still runs: the burst count restarts and the first shot goes. A
     /// bolt-action gun then waits for its bolt cycle.
     /// </summary>
-    /// <returns>Whether a shot went.</returns>
-    private protected bool StartFire(in FiringTick tick)
+    private protected void StartFire(in FiringTick tick)
     {
         HeldFirearm gun = tick.Gun;
         if (gun.FireCooldown(tick.Frame) > 0)
         {
-            return false;
+            return;
         }
 
         gun.State = WeaponProtocol.FiringState;
         gun.ConsecutiveShots = 0;
         gun.BurstSize = tick.Stats.BurstSize;
         Shoot(tick);
-        if (tick.Stats.FiringMode == FiringMode.BoltAction)
+        if (tick.Stats.FiringMode != FiringMode.BoltAction)
         {
-            gun.State = FirearmProtocol.WaitForBoltActionState;
-            gun.SetTimer(tick.Frame, 0, beforeStep: false);
+            return;
         }
 
-        return true;
+        gun.State = FirearmProtocol.WaitForBoltActionState;
+        gun.SetTimer(tick.Frame, 0, beforeStep: false);
     }
 
     /// <summary>

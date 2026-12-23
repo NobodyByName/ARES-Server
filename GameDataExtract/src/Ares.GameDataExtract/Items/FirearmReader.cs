@@ -15,13 +15,7 @@ namespace Ares.GameDataExtract.Items;
 /// </summary>
 internal sealed class FirearmReader
 {
-    private const string FirearmScriptClass = "UFirearmItem";
     private const string LauncherScriptClass = "ULauncherItem";
-    private const string DoubleActionScriptClass = "UDoubleActionFirearm";
-    private const string ChargedBurstScriptClass = "UChargedBurstWeapon";
-    private const string RailgunScriptClass = "URailgunItem";
-    private const string BeamScriptClass = "UBeamFirearm";
-    private const string EnergyShotgunScriptClass = "UAdjustableEnergyShotgunItem";
     private const string DataAssetScriptClass = "UItemDataAsset";
 
     private const string AmmoTypeMember = "AmmoType";
@@ -54,7 +48,7 @@ internal sealed class FirearmReader
     public ImmutableArray<FirearmDefinition> Read(IReadOnlyList<ItemAsset> items)
     {
         Dictionary<string, string> technicalNames = items.ToDictionary(item => item.Asset.PackageName, item => item.Row.TechnicalName, StringComparer.Ordinal);
-        ItemAsset[] firearms = [.. items.Where(item => _sources.Derives(item.Class.ScriptClass, FirearmScriptClass) || _sources.Derives(item.Class.ScriptClass, LauncherScriptClass))
+        ItemAsset[] firearms = [.. items.Where(item => _sources.Derives(item.Class.ScriptClass, FirearmNodes.FirearmScriptClass) || _sources.Derives(item.Class.ScriptClass, LauncherScriptClass))
             .OrderBy(item => item.Class.Path, StringComparer.Ordinal)];
         return firearms.DistinctBy(item => item.Class.Path).Count() == firearms.Length
             ? [.. firearms.Select(item => Firearm(item, technicalNames))]
@@ -84,7 +78,7 @@ internal sealed class FirearmReader
             new FirearmDamage(
                 Number("BasePhysicalDamage", WeaponItemDefaults.BasePhysicalDamage),
                 // A launcher's projectile knows no critical bones.
-                _sources.Derives(script, FirearmScriptClass) ? Number("CriticalDamageMultiplier", WeaponItemDefaults.CriticalDamageMultiplier) : 1,
+                _sources.Derives(script, FirearmNodes.FirearmScriptClass) ? Number("CriticalDamageMultiplier", WeaponItemDefaults.CriticalDamageMultiplier) : 1,
                 Number("AIArmorDamageMultiplier", WeaponItemDefaults.AiArmorDamageMultiplier),
                 Number("AIArmorPropagationMultiplier", WeaponItemDefaults.AiArmorPropagationMultiplier),
                 Number("AIWeakSpotDamageMultiplier", WeaponItemDefaults.AiWeakSpotDamageMultiplier),
@@ -120,8 +114,8 @@ internal sealed class FirearmReader
     /// <summary>The firing mode a class that sets none takes from its script class: a charged burst fires bursts, a beam is automatic.</summary>
     private FiringMode DefaultFiring(string script)
     {
-        return _sources.Derives(script, ChargedBurstScriptClass) ? FiringMode.Burst
-            : _sources.Derives(script, BeamScriptClass) ? FiringMode.Auto
+        return _sources.Derives(script, FirearmNodes.ChargedBurstScriptClass) ? FiringMode.Burst
+            : _sources.Derives(script, FirearmNodes.BeamScriptClass) ? FiringMode.Auto
             : WeaponItemDefaults.Firing;
     }
 
@@ -136,14 +130,14 @@ internal sealed class FirearmReader
     /// <summary>What the firearm does between the press of its trigger and its shot, by its script class; null for a plain one.</summary>
     private FirearmMechanism? Mechanism(PropertyBag values, string script)
     {
-        if (_sources.Derives(script, DoubleActionScriptClass))
+        if (_sources.Derives(script, FirearmNodes.DoubleActionScriptClass))
         {
             DoubleActionMechanism defaults = FirearmMechanismDefaults.DoubleAction;
             return new DoubleActionMechanism(Number("TriggerDelay", defaults.TriggerSeconds), Number("TriggerDelayADS", defaults.AimedTriggerSeconds),
                 Number("PostFireSettleDelayADS", defaults.AimedSettleSeconds));
         }
 
-        if (_sources.Derives(script, ChargedBurstScriptClass))
+        if (_sources.Derives(script, FirearmNodes.ChargedBurstScriptClass))
         {
             ChargedBurstMechanism defaults = FirearmMechanismDefaults.ChargedBurst;
             return new ChargedBurstMechanism(_sources.Integer(values, script, "MinBurstSize", defaults.MinBurst), Number("FirstChargeDelaySec", defaults.FirstChargeSeconds),
@@ -151,7 +145,7 @@ internal sealed class FirearmReader
                 _sources.Flag(values, script, "bNoExtraWindupWhenCombat", defaults.NoWindupInCombat));
         }
 
-        if (_sources.Derives(script, RailgunScriptClass))
+        if (_sources.Derives(script, FirearmNodes.RailgunScriptClass))
         {
             RailgunMechanism defaults = FirearmMechanismDefaults.Railgun;
             return new RailgunMechanism(Number("FirstChargeDelay", defaults.ChargeSeconds), Number("ExtraNotAdsWindupSec", defaults.HipWindupSeconds),
@@ -159,22 +153,22 @@ internal sealed class FirearmReader
                 Number("PerHitDamageMultipier", defaults.DamagePerHit));
         }
 
-        if (_sources.Derives(script, BeamScriptClass))
+        if (_sources.Derives(script, FirearmNodes.BeamScriptClass))
         {
             BeamMechanism defaults = FirearmMechanismDefaults.Beam;
             return new BeamMechanism(Number("FirstChargeDelay", defaults.ChargeSeconds), Number("DamageRampPerHit", defaults.RampPerHit),
                 Number("DamageRampDecayPerSecond", defaults.RampDecayPerSecond));
         }
 
-        if (_sources.Derives(script, EnergyShotgunScriptClass))
+        if (!_sources.Derives(script, FirearmNodes.EnergyShotgunScriptClass))
         {
-            EnergyShotgunMechanism defaults = FirearmMechanismDefaults.EnergyShotgun;
-            return new EnergyShotgunMechanism(_sources.Integer(values, script, "HitsForFullDamage", defaults.HitsForFullDamage),
-                Number("HighDispersionValue", defaults.WideDispersion), Number("MaxRangeHighDispersion", defaults.WideRange),
-                Number("LowDispersionValue", defaults.NarrowDispersion), Number("MaxRangeLowDispersion", defaults.NarrowRange));
+            return null;
         }
 
-        return null;
+        EnergyShotgunMechanism shotgun = FirearmMechanismDefaults.EnergyShotgun;
+        return new EnergyShotgunMechanism(_sources.Integer(values, script, "HitsForFullDamage", shotgun.HitsForFullDamage),
+            Number("HighDispersionValue", shotgun.WideDispersion), Number("MaxRangeHighDispersion", shotgun.WideRange),
+            Number("LowDispersionValue", shotgun.NarrowDispersion), Number("MaxRangeLowDispersion", shotgun.NarrowRange));
 
         double Number(string member, double fallback) => _sources.Number(values, script, member, fallback);
     }

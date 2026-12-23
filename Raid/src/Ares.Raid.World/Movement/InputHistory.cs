@@ -120,7 +120,7 @@ public sealed class InputHistory
 
         double Sway(int field)
         {
-            double steps = (long)PendulumCodec.Integer(s_positionFields[field], slot.Value) - (long)((PendulumScalarField)s_positionFields[field]).Default;
+            double steps = (long)PendulumCodec.Integer(s_positionFields[field], slot.Value) - ((PendulumScalarField)s_positionFields[field]).Default;
             return double.DegreesToRadians(AimProtocol.MostSwayDegrees * steps / sbyte.MaxValue);
         }
     }

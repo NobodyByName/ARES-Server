@@ -61,13 +61,12 @@ public sealed class ArcFireLog
 {
     private const int Capacity = 256;
     private readonly Queue<ArcFireMessage> _messages = new();
-    private long _start;
 
     /// <summary>Position of the oldest message still kept.</summary>
-    public long Start => _start;
+    public long Start { get; private set; }
 
     /// <summary>Position after the newest message.</summary>
-    public long End => _start + _messages.Count;
+    public long End => Start + _messages.Count;
 
     /// <summary>Appends a message.</summary>
     /// <param name="message">The message.</param>
@@ -81,11 +80,11 @@ public sealed class ArcFireLog
         }
 
         _messages.Dequeue();
-        _start++;
+        Start++;
     }
 
     /// <summary>The messages from a cursor on (those still kept).</summary>
     /// <param name="cursor">Position the client has taken up to.</param>
     /// <returns>The messages, oldest first.</returns>
-    public IEnumerable<ArcFireMessage> Since(long cursor) => _messages.Skip((int)Math.Clamp(cursor - _start, 0, _messages.Count));
+    public IEnumerable<ArcFireMessage> Since(long cursor) => _messages.Skip((int)Math.Clamp(cursor - Start, 0, _messages.Count));
 }

@@ -277,13 +277,14 @@ public sealed partial class WorldArcs
             ArcHearingProfile hearing = senses.Profile.Hearing;
             ArcPose pose = Pose(arc);
             bool heard = ArcRoutes.Distance(pose.Location, from) <= hearing.GunshotRange * reach;
-            if (heard && bullet is null)
+            switch (heard)
             {
-                senses.Hear(shooter, from, pose, ArcSense.Gunshot, now);
-            }
-            else if (!heard && bullet is { } path && PassDistance(path.Start, path.End, pose.Location) <= hearing.NearMissRadius)
-            {
-                senses.Hear(shooter, from, pose, ArcSense.NearMiss, now);
+                case true when bullet is null:
+                    senses.Hear(shooter, from, pose, ArcSense.Gunshot, now);
+                    break;
+                case false when bullet is { } path && PassDistance(path.Start, path.End, pose.Location) <= hearing.NearMissRadius:
+                    senses.Hear(shooter, from, pose, ArcSense.NearMiss, now);
+                    break;
             }
         }
     }

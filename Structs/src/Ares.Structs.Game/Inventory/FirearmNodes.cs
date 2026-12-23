@@ -20,19 +20,7 @@ public sealed record FirearmNodeLayout(int Descriptor, int Pages, ImmutableArray
     /// <summary>The field that holds what a field of the plain weapon node holds.</summary>
     /// <param name="plain">A field of the plain weapon node.</param>
     /// <returns>The same field of this node.</returns>
-    public int Field(int plain)
-    {
-        int field = plain;
-        foreach (int own in OwnFields)
-        {
-            if (own <= field)
-            {
-                field++;
-            }
-        }
-
-        return field;
-    }
+    public int Field(int plain) => OwnFields.Aggregate(plain, (field, own) => own <= field ? field + 1 : field);
 }
 
 /// <summary>The node layout of each kind of firearm, by the script class its Blueprint derives from.</summary>

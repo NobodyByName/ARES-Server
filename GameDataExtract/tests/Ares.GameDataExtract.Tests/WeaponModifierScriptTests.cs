@@ -101,7 +101,7 @@ public sealed class WeaponModifierScriptTests
                 Let(Stat(AiNoise), Expression(ScriptToken.InstanceVariable, Noise)),
                 .. Returned(),
             ],
-            new() { [Mode] = (byte)FiringMode.Auto, [Noise] = -12.5f },
+            new Dictionary<string, object> { [Mode] = (byte)FiringMode.Auto, [Noise] = -12.5f },
             0);
 
         Assert.Equal((FiringMode.Auto, -12.5), (changes.FiringMode, changes.AiNoise));
@@ -138,7 +138,7 @@ public sealed class WeaponModifierScriptTests
     {
         WeaponModifiers changes = Run([Let(Stat("EquipTime"), Constant(ModifierStruct, Float(0.1f), Float(1.3f), Float(0.8f)))]);
 
-        Assert.NotEqual(0.8, (double)0.8f);
+        Assert.NotEqual(0.8, 0.8f);
         Assert.Equal(new WeaponStatModifier(0.1, 1.3, 0.8), changes.Stats[WeaponStat.EquipTime]);
     }
 

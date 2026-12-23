@@ -136,10 +136,10 @@ public sealed class BlueprintFunctionTests
     [Fact]
     public void A_truncated_script_is_refused()
     {
-        FunctionBytes cut = new([(byte)ScriptToken.DoubleConstant, 0, 0, 0], 9);
+        FunctionBytes cut = FunctionBytes.Of(ScriptToken.DoubleConstant) with { InMemory = 9 };
 
-        Assert.Contains("runs past the script's end", Refused(FunctionBytes.Export([], [FunctionBytes.Local(Stats), cut])), StringComparison.Ordinal);
-        Assert.Contains("runs past the script's end", Refused(FunctionBytes.Export([], [FunctionBytes.Of(ScriptToken.Return)])), StringComparison.Ordinal);
+        Assert.Contains("runs past the script's end", Refused(FunctionBytes.Export([], FunctionBytes.Local(Stats), cut)), StringComparison.Ordinal);
+        Assert.Contains("runs past the script's end", Refused(FunctionBytes.Export([], FunctionBytes.Of(ScriptToken.Return))), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -156,7 +156,7 @@ public sealed class BlueprintFunctionTests
 
     [Fact]
     public void A_script_without_its_end_is_refused() =>
-        Assert.Contains("the script ends at 9 of 9", Refused(FunctionBytes.Export([], [FunctionBytes.Local(Stats)])), StringComparison.Ordinal);
+        Assert.Contains("the script ends at 9 of 9", Refused(FunctionBytes.Export([], FunctionBytes.Local(Stats))), StringComparison.Ordinal);
 
     private static ImmutableArray<ScriptExpression> Read(FunctionBytes[] statements) => BlueprintFunction.Read(Function(FunctionBytes.Export([], statements)));
 

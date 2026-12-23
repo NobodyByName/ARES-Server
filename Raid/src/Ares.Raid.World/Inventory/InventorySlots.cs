@@ -29,7 +29,7 @@ public sealed class InventorySlots
     }
 
     /// <summary>Whether a slot holds a gun's node.</summary>
-    public bool HoldsGun(int slot) => slot - WeaponProtocol.FirstWeaponSlot is >= 0 and < GunSlots and int index && _holdsGun[index];
+    public bool HoldsGun(int slot) => slot is >= WeaponProtocol.FirstWeaponSlot and < WeaponProtocol.FirstWeaponSlot + GunSlots && _holdsGun[slot - WeaponProtocol.FirstWeaponSlot];
 
     /// <summary>The first page of a weapon slot's node; a first weapon slot that never held a gun leaves one page free.</summary>
     /// <param name="index">The weapon slot, from 0.</param>
@@ -54,7 +54,8 @@ public sealed class InventorySlots
     /// <returns>The slot.</returns>
     public int Allocate(int pages, uint frame, Func<int, bool> held)
     {
-        int slot = _holdsGun.AsSpan().LastIndexOf(true) is >= 0 and int last ? WeaponProtocol.FirstWeaponSlot + last + 1 : s_firstSlot;
+        int last = _holdsGun.AsSpan().LastIndexOf(true);
+        int slot = last >= 0 ? WeaponProtocol.FirstWeaponSlot + last + 1 : s_firstSlot;
         while (held(slot) || _items.Any(entry => entry.Slot == slot && entry.Pages != pages))
         {
             slot++;

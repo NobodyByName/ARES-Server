@@ -53,13 +53,13 @@ public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
     public bool AllowPrimary { get; init; }
 
     /// <summary>Whether the client allows the item's secondary use.</summary>
-    public bool AllowSecondary { get; init; }
+    public bool AllowSecondary { get; private init; }
 
     /// <summary>Reload control held.</summary>
-    public bool ReloadDown { get; init; }
+    public bool ReloadDown { get; private init; }
 
     /// <summary>Reload control held on the previous input.</summary>
-    public bool ReloadDownBefore { get; init; }
+    public bool ReloadDownBefore { get; private init; }
 
     /// <summary>Whether the item is in its primary use after its own update this tick.</summary>
     public bool BeingUsed { get; init; }

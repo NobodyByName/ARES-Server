@@ -80,6 +80,8 @@ internal sealed class WeaponModifierScript
                 throw Unsupported(statement);
         }
 
+        return;
+
         static ScriptExpression Member(ScriptExpression call, string member) => new(ScriptToken.StructMember, call.Offset, member, [call.Operands[0]]);
     }
 
