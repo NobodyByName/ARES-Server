@@ -39,6 +39,7 @@ public sealed partial class CollisionWorld
         WithoutFoliage = this;
         Air = source.Air;
         Blockers = source.Blockers;
+        Doors = source.Doors;
     }
 
     private static bool IsFoliage(MapCollision map, int index)

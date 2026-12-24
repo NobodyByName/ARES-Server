@@ -1,0 +1,252 @@
+using System.Numerics;
+using Ares.Common.GameData;
+using Ares.Common.Maps;
+using Ares.Common.Testing;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.World;
+using static Ares.Raid.Tests.World.Collision.SyntheticMaps;
+using Quaternion = System.Numerics.Quaternion;
+
+namespace Ares.Raid.Tests.World.Collision;
+
+/// <summary>Barricades collide only while their door is barricaded, and leaves where their door has them.</summary>
+public sealed class DoorCollisionTests
+{
+    private const string Cell = "/Game/Cell";
+    private const PlacementFlags Pawn = PlacementFlags.BlocksPawn;
+
+    [Fact]
+    public void A_barricade_is_in_the_way_until_its_door_is_breached()
+    {
+        (CollisionWorld world, DoorStates doors) = Doorways(new DoorPlacement(Cell, "Door") { StartAsSealed = true });
+        Assert.True(Blocked(world, 0));
+
+        Assert.True(doors.StartBreach(0, 0));
+        doors.Advance(1);
+        Assert.True(Blocked(world, 0));
+
+        doors.Advance(DoorClasses.BreachAlignmentSeconds + DoorClasses.BreachHoldSeconds + 1);
+        Assert.False(Blocked(world, 0));
+    }
+
+    /// <summary>The door of a puzzle is not in the map's tables, and it is never barricaded.</summary>
+    [Fact]
+    public void A_door_that_does_not_start_barricaded_has_no_barricade()
+    {
+        (CollisionWorld world, _) = Doorways(new DoorPlacement(Cell, "Door"), new DoorPlacement("/Game/Other", "Puzzle") { StartAsSealed = true });
+
+        Assert.False(Blocked(world, 0));
+        Assert.False(Blocked(world, 1));
+        Assert.True(Blocked(world, 2));
+    }
+
+    /// <summary>The leaf is at one of its two places, and goes to the other as soon as the door starts to move.</summary>
+    [Fact]
+    public void A_leaf_is_where_its_door_has_it()
+    {
+        MapCollisionBuilder builder = Builder();
+        int cell = builder.AddCell(Cell, []);
+        int leaf = builder.AddBody(Body("leaf", boxes: [Box(new Vector3(5, 100, 100))]));
+        foreach ((int index, string door) in ((string[])["Door", "Puzzle"]).Index())
+        {
+            builder.AddPlacement(leaf, cell, At(0, index * 20000, 0), Pawn);
+            builder.MakeDoorPart(door, DoorPartKind.ClosedLeaf);
+            builder.AddPlacement(leaf, cell, At(0, (index * 20000) + 10000, 0), Pawn);
+            builder.MakeDoorPart(door, DoorPartKind.OpenLeaf);
+        }
+
+        MapCollision map = builder.Build();
+        DoorPlacement[] doors = [new(Cell, "Door")];
+        DoorStates states = new(doors, []);
+        CollisionWorld world = new(map) { Doors = new DoorCollision(map, doors, states) };
+        AssertOpen(false);
+
+        Assert.True(states.Press(0, 0));
+        AssertOpen(true);
+        states.Advance(10);
+        AssertOpen(true);
+
+        Assert.True(states.Press(0, 10));
+        AssertOpen(false);
+        return;
+
+        // The door the raid has no state of stays closed.
+        void AssertOpen(bool open) => Assert.Equal([!open, open, true, false], Enumerable.Range(0, 4).Select(place => Blocked(world, place)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_door_that_starts_open_has_its_leaf_there(bool open)
+    {
+        DoorStates states = new([new DoorPlacement(Cell, "Door") { StartAsOpened = open }], []);
+
+        Assert.Equal(open, states.IsOpen(0));
+    }
+
+    /// <summary>Behind a barricade that is gone the wall is still there.</summary>
+    [Fact]
+    public void A_query_goes_on_behind_a_barricade_that_is_gone()
+    {
+        (CollisionWorld world, _) = Doorways(new DoorPlacement(Cell, "Door"));
+
+        Assert.Equal(490, Assert.NotNull(world.Raycast(new Vector3D(-300, 0, 0), Vector3.UnitX, 1000, Pawn)).Distance, 3);
+        Assert.Equal(480, Assert.NotNull(world.SweepSphere(new Vector3D(-300, 0, 0), new Vector3D(700, 0, 0), 10, Pawn)).Distance, 3);
+    }
+
+    /// <summary>On every map: the barricades of the doors that start barricaded are there, all the others are not.</summary>
+    [Theory]
+    [MemberData(nameof(ArcMapTests.Maps), MemberType = typeof(ArcMapTests))]
+    public void Only_the_doors_that_start_barricaded_are_barricaded_when_a_raid_starts(string name)
+    {
+        MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
+        MapCollision map = BarricadesOnly(MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem));
+        string[] layers = [.. data.DataLayers.Select(layer => layer.Name)];
+        CollisionWorld all = new(map);
+        CollisionWorld world = new(map) { Doors = new DoorCollision(map, data.Doors, new DoorStates(data.Doors, layers)) };
+        HashSet<(string, string)> barricaded = [.. data.Doors.Where(door => door.StartAsSealed).Select(door => (door.Cell, door.Actor))];
+
+        HashSet<(string, string)> found = [];
+        foreach (DoorPart part in map.DoorParts)
+        {
+            BodyPlacement placement = map.Placements[part.Placement];
+            (string, string) door = (map.Cells[placement.CellIndex].PackageName, part.Door);
+            Assert.True(IsHit(all, placement), $"{door}: nothing reaches its barricade");
+            bool hit = IsHit(world, placement);
+            Assert.True(hit == barricaded.Contains(door), $"{door}: its barricade is {(hit ? "" : "not ")}there");
+            if (hit)
+            {
+                found.Add(door);
+            }
+        }
+
+        // A door of loose metal sheets has nothing in front of it: a breach pushes the sheets themselves aside.
+        Assert.Equal(barricaded.Where(door => !door.Item2.StartsWith("BP_MetalSheet", StringComparison.Ordinal)).Order(), found.Order());
+    }
+
+    /// <summary>
+    /// On every map: a player fits into each doorway whose door starts open. Many of these doors exist twice, open and closed in
+    /// different data layers, so each is looked at in a raid with its own layer only.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ArcMapTests.Maps), MemberType = typeof(ArcMapTests))]
+    public void The_doorways_of_doors_that_start_open_are_free(string name)
+    {
+        MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
+        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        CollisionTrees trees = new(map);
+        ILookup<(string, string), BodyPlacement> barricades = map.DoorParts.Where(part => part.Kind == DoorPartKind.Barricade)
+            .Select(part => (part.Door, Placement: map.Placements[part.Placement])).ToLookup(part => (map.Cells[part.Placement.CellIndex].PackageName, part.Door), part => part.Placement);
+        DoorPlacement[] open = [.. data.Doors.Where(door => door is { StartAsOpened: true, StartAsSealed: false } && barricades.Contains((door.Cell, door.Actor)))];
+        Assert.NotEmpty(open);
+        List<string> blocked = [];
+        foreach (IGrouping<string?, DoorPlacement> doors in open.GroupBy(door => door.DataLayer))
+        {
+            string[] layers = doors.Key is { } layer ? [layer] : [];
+            CollisionWorld all = new(trees, layers);
+            CollisionWorld world = new(trees, layers) { Doors = new DoorCollision(map, data.Doors, new DoorStates(data.Doors, layers)) };
+            foreach (DoorPlacement door in doors)
+            {
+                BodyPlacement[] boards = [.. barricades[(door.Cell, door.Actor)]];
+                Vector3D middle = new(
+                    (boards.Min(board => board.WorldMinimum.X) + boards.Max(board => board.WorldMaximum.X)) / 2,
+                    (boards.Min(board => board.WorldMinimum.Y) + boards.Max(board => board.WorldMaximum.Y)) / 2,
+                    (boards.Min(board => board.WorldMinimum.Z) + boards.Max(board => board.WorldMaximum.Z)) / 2);
+                Assert.True(IsIn(all, middle), $"{door.Actor}: its leaves and barricade are not in the doorway");
+                if (IsIn(world, middle))
+                {
+                    blocked.Add($"{door.Actor} in {door.Cell}");
+                }
+            }
+        }
+
+        Assert.Empty(blocked);
+        return;
+
+        // A player's width, and less than their height: the floor is not always level.
+        static bool IsIn(CollisionWorld world, Vector3D place) => world.OverlapCapsule(place, Quaternion.Identity, 34, 60, Pawn);
+    }
+
+    // The map with nothing but its barricades, so that no leaf or frame in front of one takes a query's hit.
+    private static MapCollision BarricadesOnly(MapCollision map)
+    {
+        MapCollisionBuilder builder = new(map.GameBuildId, map.MapName);
+        Dictionary<int, int> cells = [];
+        Dictionary<int, int> bodies = [];
+        foreach (DoorPart part in map.DoorParts.Where(part => part.Kind == DoorPartKind.Barricade))
+        {
+            BodyPlacement placement = map.Placements[part.Placement];
+            if (!cells.TryGetValue(placement.CellIndex, out int cell))
+            {
+                cells.Add(placement.CellIndex, cell = builder.AddCell(map.Cells[placement.CellIndex].PackageName, []));
+            }
+
+            if (!bodies.TryGetValue(placement.BodyIndex, out int body))
+            {
+                bodies.Add(placement.BodyIndex, body = builder.AddBody(map.Bodies[placement.BodyIndex]));
+            }
+
+            Quaternion turn = placement.Rotation;
+            Vector3 scale = placement.Scale;
+            builder.AddPlacement(body, cell, new Transform(new Ares.Structs.Core.Geometry.Quaternion(turn.X, turn.Y, turn.Z, turn.W), placement.Translation, new Vector3D(scale.X, scale.Y, scale.Z)),
+                placement.Flags);
+            builder.MakeDoorPart(part.Door, part.Kind);
+        }
+
+        return builder.Build();
+    }
+
+    // Whether a sphere as wide as a placed body's bounds, moved up through them, hits anything.
+    private static bool IsHit(CollisionWorld world, in BodyPlacement placement)
+    {
+        Vector3D low = placement.WorldMinimum;
+        Vector3D high = placement.WorldMaximum;
+        Vector3D bottom = new((low.X + high.X) / 2, (low.Y + high.Y) / 2, low.Z);
+        return world.SweepSphere(bottom, bottom with { Z = high.Z }, Math.Max(high.X - low.X, high.Y - low.Y) / 2, placement.Flags) is not null;
+    }
+
+    // Three barricades 10000 cm apart, 10 cm thick, each with a wall 200 cm behind it: of a door, of one without a state, and a loose one.
+    private static (CollisionWorld World, DoorStates Doors) Doorways(params DoorPlacement[] doors)
+    {
+        MapCollisionBuilder builder = Builder();
+        int cell = builder.AddCell(Cell, []);
+        int plank = builder.AddBody(Body("plank", boxes: [Box(new Vector3(5, 100, 100))]));
+        int wall = builder.AddBody(Body("wall", boxes: [Box(new Vector3(10, 100, 100))]));
+        foreach ((int index, string? door) in ((string?[])["Door", "Puzzle", null]).Index())
+        {
+            builder.AddPlacement(plank, cell, At(0, index * 10000, 0), Pawn);
+            if (door is not null)
+            {
+                builder.MakeDoorPart(door, DoorPartKind.Barricade);
+            }
+
+            builder.AddPlacement(wall, cell, At(200, index * 10000, 0), Pawn);
+        }
+
+        MapCollision map = builder.Build();
+        DoorStates states = new(doors, []);
+        return (new CollisionWorld(map) { Doors = new DoorCollision(map, doors, states) }, states);
+    }
+
+    // Whether a barricade is in the way of every kind of query, also in the world that flying ARCs move in; they all agree.
+    private static bool Blocked(CollisionWorld world, int doorway)
+    {
+        Vector3D before = new(-100, doorway * 10000, 0);
+        Vector3D behind = new(100, doorway * 10000, 0);
+        Vector3D middle = new(0, doorway * 10000, 0);
+        bool[] blocked =
+        [
+            .. ((CollisionWorld[])[world, world.WithoutFoliage]).SelectMany(query => (bool[])
+            [
+                query.Raycast(before, Vector3.UnitX, 200, Pawn) is not null,
+                query.SweepSphere(before, behind, 10, Pawn) is not null,
+                query.SweepCapsule(before, behind, 10, 20, Pawn) is not null,
+                query.OverlapCapsule(middle, Quaternion.Identity, 10, 20, Pawn),
+                query.ComputePenetration(middle, Quaternion.Identity, 10, 20, Pawn) is not null,
+            ]),
+        ];
+        return Assert.Single(blocked.Distinct());
+    }
+}

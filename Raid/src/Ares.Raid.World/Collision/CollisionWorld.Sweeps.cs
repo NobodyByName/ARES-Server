@@ -563,7 +563,7 @@ public sealed partial class CollisionWorld
         {
             int placementIndex = world._placements[item];
             BodyPlacement placement = world.Map.Placements[placementIndex];
-            if ((placement.Flags & mask) == 0)
+            if ((placement.Flags & mask) == 0 || !world.Stands(placementIndex))
             {
                 return true;
             }

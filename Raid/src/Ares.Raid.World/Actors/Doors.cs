@@ -372,6 +372,11 @@ public sealed class DoorStates
     public bool Usable(int index) =>
         Present(index) && !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
+    /// <summary>Whether a door is open or on its way to it.</summary>
+    /// <param name="index">Door index.</param>
+    /// <returns>False once it is closed or closing.</returns>
+    public bool IsOpen(int index) => _states[index].State.Open is DoorOpenState.Open or DoorOpenState.Opening;
+
     /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
     /// <param name="index">Door index.</param>
     /// <returns>True while the barricade is up.</returns>

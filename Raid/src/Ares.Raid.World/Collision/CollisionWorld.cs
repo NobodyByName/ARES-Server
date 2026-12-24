@@ -16,7 +16,8 @@ namespace Ares.Raid.World.Collision;
 /// have no shapes or have a zero scale component are left out. Hulls and meshes take the placement's scale exactly; boxes,
 /// spheres and capsules stay rigid: a box scales each half extent by its body axis's absolute scale, a sphere's
 /// radius by the smallest absolute scale, a capsule's radius by the larger absolute X or Y scale and its full half
-/// height by the absolute Z scale. Read-only after construction, so queries may run on any thread.
+/// height by the absolute Z scale. Read-only after construction but for the raid's doors (<see cref="Doors"/>), whose
+/// states change on the raid's own thread: query there.
 /// </summary>
 public sealed partial class CollisionWorld
 {
@@ -95,6 +96,12 @@ public sealed partial class CollisionWorld
     /// has none. They have no collision, so no query of this world hits them.
     /// </summary>
     public Sight.VisibilityBlockerIndex? Blockers { get; init; }
+
+    /// <summary>
+    /// Which parts of the raid's doors are there: no query of this world hits the others. Null when every part always is, as
+    /// in a map without a raid.
+    /// </summary>
+    public DoorCollision? Doors { get; init; }
 
     /// <summary>The map the world was built from.</summary>
     private MapCollision Map => _trees.Map;
@@ -188,6 +195,9 @@ public sealed partial class CollisionWorld
     /// </summary>
     public double? GroundHeight(double x, double y, double fromZ, double maxDrop, PlacementFlags mask) =>
         Raycast(new Vector3D(x, y, fromZ), -Vector3.UnitZ, maxDrop, mask)?.Point.Z;
+
+    // Whether a placement is there; only parts of doors come and go.
+    private bool Stands(int placementIndex) => Doors?.Stands(placementIndex) != false;
 
     private static void ValidateMask(PlacementFlags mask)
     {
@@ -365,7 +375,8 @@ public sealed partial class CollisionWorld
         {
             int placementIndex = world._placements[item];
             if ((world.Map.Placements[placementIndex].Flags & mask) == 0
-                || !world.RaycastPlacement(placementIndex, complexity, origin, direction, maxDistance, out double t, out Double3 normal, out PhysicalSurfaceType surface))
+                || !world.RaycastPlacement(placementIndex, complexity, origin, direction, maxDistance, out double t, out Double3 normal, out PhysicalSurfaceType surface)
+                || !world.Stands(placementIndex))
             {
                 return maxDistance;
             }
