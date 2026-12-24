@@ -38,6 +38,12 @@ public sealed class MovementTuning
             throw new GameDataException($"{GameTables.CharacterGraph}: no run of {DeathAnimations.Clips.Count} death clips after the synced-animation clips");
         }
 
+        Ram = content.Ram;
+        if (Ram is { } ram && (CharacterGraphLayout.RamReactionStart(Graph.Nodes) < 0 || ram.Reactions.Count != RamParameters.Reactions))
+        {
+            throw new GameDataException($"{GameTables.CharacterGraph}: no run of {RamParameters.Reactions} reactions after the ram's clip");
+        }
+
         KnockbackLevels = content.KnockbackLevels;
         if (KnockbackLevels.IsEmpty)
         {
@@ -130,6 +136,9 @@ public sealed class MovementTuning
     /// <returns>The id.</returns>
     public ulong? KnockbackClipId(int level, KnockbackSide side) =>
         level >= 0 && level < KnockbackLevels.Length ? CharacterGraphLayout.IdBias + (ulong)(_knockbackClipStart + PawnKnockbackState.ClipIndex(level, side)) : null;
+
+    /// <summary>The ram, or null when not extracted, and nobody then rams.</summary>
+    public RamSequence? Ram { get; }
 
     /// <summary>The vault definition set for the character's equipment and condition.</summary>
     /// <param name="armed">Whether an item other than empty hands is held.</param>

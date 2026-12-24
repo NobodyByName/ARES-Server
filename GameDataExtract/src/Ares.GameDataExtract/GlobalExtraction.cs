@@ -211,6 +211,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.HeavyLandingLevels, Movement.HeavyLanding.Heavy, json.HeavyLandingLevel);
         writer.WriteTable(GameTables.RecoveryLandingLevels, Movement.HeavyLanding.Recovery, json.HeavyLandingLevel);
         writer.WriteTable(GameTables.KnockbackLevels, Movement.Knockbacks, json.KnockbackLevel);
+        writer.WriteTable(GameTables.Ram, [Movement.Ram], json.RamSequence);
         writer.WriteTable(GameTables.GraphStateTags, Movement.GraphStateTags, json.String);
         writer.WriteTable(GameTables.CharacterGraph, Movement.CharacterGraph, json.String);
         writer.WriteTable(GameTables.SnapHookItem, [Movement.SnapHook], json.SnapHookItemDefaults);

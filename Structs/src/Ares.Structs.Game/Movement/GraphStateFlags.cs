@@ -32,6 +32,7 @@ public sealed class GraphStateFlags
         LadderClimbing = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AbilityBlockInputCrouchPendulumMove,
             tags.GameplayEffectAttachedTraversalLadder);
         DodgeRolling = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AnimationPendulumDisplaySyncedPose, tags.AbilityDodgeRollActive);
+        Ramming = DodgeRolling | Lower(tags.AbilityRam, tags.AbilityBlockDodgeRollPendulumMove);
         Vaulting = BlockedActions | Lower(tags.AbilityBlockContextInteractPendulumMove, tags.AbilityBlockCrouchPendulumMove,
             tags.AnimationPendulumDisplaySyncedPose, tags.AbilityVault);
         WallRunning = Lower(tags.AbilityBlockFirePrimaryPendulumMove, tags.AbilityBlockFireSecondaryPendulumMove, tags.AbilityBlockEquipItemPendulumMove);
@@ -39,7 +40,7 @@ public sealed class GraphStateFlags
         LadderCrouchInputBlocked = Lower(tags.AbilityBlockInputCrouchPendulumMove);
         LadderSliding = Lower(tags.GameplayCueAbilityLadderSlide);
         LadderSprintActive = Lower(tags.AbilitySprintActive);
-        Simulated = HeavyLandingRecovery | KnockedBack | LadderClimbing | DodgeRolling | Vaulting | LadderSliding
+        Simulated = HeavyLandingRecovery | KnockedBack | LadderClimbing | DodgeRolling | Ramming | Vaulting | LadderSliding
             | Lower(tags.AbilitySprintActive, tags.AbilityCrouch, tags.AttributeStaminaBlockRechargePendulumMove, tags.AbilityBlockInputSprintPendulumMove,
                 tags.AnimationAbilityJumpStarted, tags.AbilityJumpPending, tags.AbilityFlashlightActive, tags.AbilityShoulderSwap, tags.AbilityJump,
                 tags.AbilityLandingRecovery, tags.AttributeStaminaBlockDrainForrestRun, tags.AttributeStaminaBlockRechargeForrestRun);
@@ -109,6 +110,9 @@ public sealed class GraphStateFlags
 
     /// <summary>Tags held while a roll runs.</summary>
     public ulong DodgeRolling { get; }
+
+    /// <summary>Tags held while the character rushes forward: its own, those of a roll, and rolls blocked.</summary>
+    public ulong Ramming { get; }
 
     /// <summary>Tags held while a vault runs.</summary>
     public ulong Vaulting { get; }

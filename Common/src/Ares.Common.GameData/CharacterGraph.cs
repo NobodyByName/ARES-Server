@@ -44,6 +44,17 @@ public sealed class CharacterGraph
     /// <returns>The id.</returns>
     public ulong FirstClip(CharacterGraphClips clips) => Stored(_firstClips[(int)clips]);
 
+    /// <summary>
+    /// The stored id of the clip node of a ram's reaction: they follow the ram's own clip, as
+    /// <see cref="CharacterGraphLayout.RamReactionStart"/> finds them in game data that has a ram.
+    /// </summary>
+    /// <param name="reaction">The reaction.</param>
+    /// <returns>The id.</returns>
+    public ulong RamReactionClip(RamReaction reaction) => FirstClip(CharacterGraphClips.Ram) + 1 + (ulong)reaction;
+
+    /// <summary>The stored id of the transition from the ram's own clip into a reaction's, which follows those.</summary>
+    public ulong RamReactionTransition => FirstClip(CharacterGraphClips.Ram) + 1 + RamParameters.Reactions;
+
     /// <summary>The number of clips in a run.</summary>
     /// <param name="clips">The run.</param>
     /// <returns>The count.</returns>

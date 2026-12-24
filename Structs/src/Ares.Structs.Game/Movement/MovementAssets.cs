@@ -18,6 +18,9 @@ public static class MovementAssets
     /// <summary>Knockback animations data asset (<c>UKnockbackAnimations</c>).</summary>
     public const string KnockbackAnimationsPackage = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_KnockbackAnimations";
 
+    /// <summary>The ram's metrics and animations (<c>URamSequenceData</c>).</summary>
+    public const string RamSequencePackage = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_Ram";
+
     /// <summary>The death animation database (<c>UDeathAnimationsDataAsset</c>) the character graph's death node picks its clip from.</summary>
     public const string DeathAnimationDatabasePackage = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_DeathAnimationDatabase";
 

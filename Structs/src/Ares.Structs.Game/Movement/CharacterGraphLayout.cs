@@ -50,6 +50,9 @@ public enum CharacterGraphClips
 
     /// <summary>One clip per dodge-roll variant, in <see cref="DodgeRollKind"/> order.</summary>
     DodgeRoll,
+
+    /// <summary>The one clip of the ram, which <see cref="CharacterGraphLayout.RamReactionStart"/>'s nodes follow.</summary>
+    Ram,
 }
 
 /// <summary>The graph transitions the server writes, each one entry of <see cref="CharacterGraphLayout.Transitions"/>.</summary>
@@ -106,6 +109,9 @@ public enum CharacterGraphTransitionKind
     /// <summary>The dodge roll back to ground movement.</summary>
     DodgeRollExit,
 
+    /// <summary>The ram back to ground movement.</summary>
+    RamExit,
+
     /// <summary>The slide back to ground movement.</summary>
     SlideExit,
 
@@ -126,6 +132,9 @@ public enum CharacterGraphTransitionKind
 
     /// <summary>The dodge roll into the death node.</summary>
     DodgeRollToDeath,
+
+    /// <summary>The ram into the death node.</summary>
+    RamToDeath,
 
     /// <summary>A heavy landing into the death node.</summary>
     HeavyLandingToDeath,
@@ -168,6 +177,9 @@ public enum CharacterGraphTransitionKind
 
     /// <summary>The dodge roll into the knockback.</summary>
     DodgeRollToKnockback,
+
+    /// <summary>The ram into the knockback.</summary>
+    RamToKnockback,
 
     /// <summary>A heavy landing into the knockback.</summary>
     HeavyLandingToKnockback,
@@ -361,6 +373,7 @@ public static class CharacterGraphLayout
         CharacterGraphClips.VaultJumpOff => "PendulumVaultJumpOffClipNodeData",
         CharacterGraphClips.HeavyLanding => "PendulumHeavyLandingClipNodeData",
         CharacterGraphClips.DodgeRoll => "PendulumDodgeRollClipNodeData",
+        CharacterGraphClips.Ram => "PendulumRamClipNodeData",
         _ => throw new ArgumentOutOfRangeException(nameof(clips)),
     };
 
@@ -388,6 +401,7 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.HeavyLandingFinishedExit => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.HeavyLandingQuickExit => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Ground, TransitionClass, 1),
             CharacterGraphTransitionKind.DodgeRollExit => (CharacterGraphNode.DodgeRoll, CharacterGraphNode.Ground, TransitionClass, 0),
+            CharacterGraphTransitionKind.RamExit => (CharacterGraphNode.Ram, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.SlideExit => (CharacterGraphNode.Slide, CharacterGraphNode.Ground, TransitionClass, 0),
             CharacterGraphTransitionKind.SlideToDodgeRoll => (CharacterGraphNode.Slide, CharacterGraphNode.DodgeRoll, "PendulumToDodgeRollTransitionNodeData", 0),
             CharacterGraphTransitionKind.InteractExit => (CharacterGraphNode.Interact, CharacterGraphNode.Ground, TransitionClass, 0),
@@ -395,6 +409,7 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.GroundToDeath => (CharacterGraphNode.Ground, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.SlideToDeath => (CharacterGraphNode.Slide, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.DodgeRollToDeath => (CharacterGraphNode.DodgeRoll, CharacterGraphNode.Death, TransitionClass, 0),
+            CharacterGraphTransitionKind.RamToDeath => (CharacterGraphNode.Ram, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.HeavyLandingToDeath => (CharacterGraphNode.HeavyLanding, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.VaultToDeath => (CharacterGraphNode.Vault, CharacterGraphNode.Death, TransitionClass, 0),
             CharacterGraphTransitionKind.VaultJumpToDeath => (CharacterGraphNode.VaultJumpOff, CharacterGraphNode.Death, TransitionClass, 0),
@@ -409,6 +424,7 @@ public static class CharacterGraphLayout
             CharacterGraphTransitionKind.GroundToKnockback => IntoKnockback(CharacterGraphNode.Ground),
             CharacterGraphTransitionKind.SlideToKnockback => IntoKnockback(CharacterGraphNode.Slide),
             CharacterGraphTransitionKind.DodgeRollToKnockback => IntoKnockback(CharacterGraphNode.DodgeRoll),
+            CharacterGraphTransitionKind.RamToKnockback => IntoKnockback(CharacterGraphNode.Ram),
             CharacterGraphTransitionKind.HeavyLandingToKnockback => IntoKnockback(CharacterGraphNode.HeavyLanding),
             CharacterGraphTransitionKind.VaultToKnockback => IntoKnockback(CharacterGraphNode.Vault),
             CharacterGraphTransitionKind.VaultJumpToKnockback => IntoKnockback(CharacterGraphNode.VaultJumpOff),
@@ -522,6 +538,20 @@ public static class CharacterGraphLayout
         int death = DeathClipStart(nodes, deathClips);
         int start = death + deathClips;
         return death >= 0 && clips > 0 && start + clips <= nodes.Count && Enumerable.Range(start, clips).All(index => nodes[index] == DeathClipClass) ? start : -1;
+    }
+
+    /// <summary>
+    /// The index of the ram node's first reaction clip in a node list: the node makes one plain clip node per
+    /// <see cref="RamReaction"/> right after its own clip, and then the transition into them.
+    /// </summary>
+    /// <param name="nodes">The node classes.</param>
+    /// <returns>The index, or -1 when the list has no such run.</returns>
+    public static int RamReactionStart(IReadOnlyList<string> nodes)
+    {
+        int start = IndexOf(nodes, ClipClass(CharacterGraphClips.Ram)) + 1;
+        int transition = start + RamParameters.Reactions;
+        return start > 0 && transition < nodes.Count && nodes[transition] == TransitionClass
+            && Enumerable.Range(start, RamParameters.Reactions).All(index => nodes[index] == DeathClipClass) ? start : -1;
     }
 
     /// <summary>The first index of a class in a node list, or -1.</summary>

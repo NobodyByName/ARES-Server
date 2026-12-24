@@ -30,6 +30,18 @@ public static class MovementAssetSchemas
         new PropertyField("NinjaDodgeRoll", PropertyType.StructOf(DodgeRollSequenceData)),
     ]);
 
+    /// <summary><c>URamSequenceData</c>: the ram's distance, its animation and the three that end it.</summary>
+    public static StructSchema RamSequenceData { get; } = new("RamSequenceData",
+    [
+        new PropertyField("Distance", PropertyType.Double),
+        new PropertyField("Sequence", PropertyType.Object),
+        new PropertyField("SequenceAuthoredDistance", PropertyType.Double),
+        new PropertyField("HitSuccessSequence", PropertyType.Object),
+        new PropertyField("HitFailSmallSequence", PropertyType.Object),
+        new PropertyField("HitFailBigSequence", PropertyType.Object),
+        new PropertyField("HitReactionBlendTime", PropertyType.Double),
+    ]);
+
     /// <summary><c>FDirectionalLandings</c>: one landing level and its animations by impact direction.</summary>
     public static StructSchema DirectionalLandings { get; } = new("DirectionalLandings",
     [

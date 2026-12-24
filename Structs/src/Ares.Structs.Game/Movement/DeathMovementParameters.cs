@@ -113,6 +113,13 @@ public static class PawnDeathClipState
 
     /// <summary>Field holding the clip's id: <see cref="CharacterGraphLayout.IdBias"/> plus the clip node's index.</summary>
     public const int ClipIdField = 1;
+
+    /// <summary>
+    /// Field holding the animation time the clip starts at, in time units (<see cref="PawnBlackboard.TimePerSecond"/>) added to
+    /// the field's default. The time runs from the start of the node that plays the clip, so a clip that starts later has a
+    /// negative one.
+    /// </summary>
+    public const int ClipTimeOffsetField = 2;
 }
 
 /// <summary>

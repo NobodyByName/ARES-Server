@@ -103,6 +103,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.KnockbackLevels"/>, empty when the table is missing.</summary>
     public ImmutableArray<KnockbackLevel> KnockbackLevels { get; init; } = [];
 
+    /// <summary>The one row of <see cref="GameTables.Ram"/>, null when the table is missing.</summary>
+    public RamSequence? Ram { get; init; }
+
     /// <summary><see cref="GameTables.GraphStateTags"/>.</summary>
     public ImmutableArray<string> GraphStateTags { get; init; } = [];
 

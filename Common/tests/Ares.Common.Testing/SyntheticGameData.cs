@@ -171,6 +171,9 @@ public sealed class SyntheticGameData
                 CharacterGraphLayout.TransitionClass,
                 .. Enum.GetValues<CharacterGraphClips>().SelectMany(clips => Enumerable.Repeat(CharacterGraphLayout.ClipClass(clips),
                     clips == CharacterGraphClips.DodgeRoll ? Enum.GetValues<DodgeRollKind>().Length : 1)),
+                // The run of clips ends with the ram's, which its reactions and the transition into them follow.
+                .. Enumerable.Repeat(CharacterGraphLayout.DeathClipClass, RamParameters.Reactions),
+                CharacterGraphLayout.TransitionClass,
                 .. CharacterGraphLayout.Transitions.Select(transition => transition.ClassName),
             ],
             GameplayTags = NetworkTags(),

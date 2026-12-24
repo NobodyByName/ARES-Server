@@ -314,6 +314,9 @@ public static partial class GameNames
         /// <summary>The skill that lets a character run up walls (Wall Run).</summary>
         public const string WallRun = "CharacterSkillEffect.WallClimb";
 
+        /// <summary>The skill that lets a sprinting character rush into others (Bull Rush).</summary>
+        public const string BullRush = "CharacterSkillEffect.Juggernaut";
+
         /// <summary>The skill that gives stamina to a character that is hurt (Fight Or Flight).</summary>
         public const string DamageStaminaBoost = "CharacterSkillData.DamageStaminaBoostMagnitude";
 
@@ -350,6 +353,9 @@ public static partial class GameNames
 
         /// <summary>Tag <c>Ability.Block.DodgeRoll.PendulumMelee</c>.</summary>
         public const string AbilityBlockDodgeRollPendulumMelee = "Ability.Block.DodgeRoll.PendulumMelee";
+
+        /// <summary>Tag <c>Ability.Block.DodgeRoll.PendulumMove</c>.</summary>
+        public const string AbilityBlockDodgeRollPendulumMove = "Ability.Block.DodgeRoll.PendulumMove";
 
         /// <summary>Tag <c>Ability.Block.EquipItem.Interact</c>.</summary>
         public const string AbilityBlockEquipItemInteract = "Ability.Block.EquipItem.Interact";
@@ -422,6 +428,9 @@ public static partial class GameNames
 
         /// <summary>Tag <c>Ability.Landing.Recovery</c>.</summary>
         public const string AbilityLandingRecovery = "Ability.Landing.Recovery";
+
+        /// <summary>Tag <c>Ability.Ram</c>.</summary>
+        public const string AbilityRam = "Ability.Ram";
 
         /// <summary>Tag <c>Ability.ShoulderSwap</c>: the camera is over the left shoulder.</summary>
         public const string AbilityShoulderSwap = "Ability.ShoulderSwap";

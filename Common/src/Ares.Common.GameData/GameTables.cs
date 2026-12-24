@@ -126,6 +126,9 @@ public static class GameTables
     /// <summary>The knockback levels (<see cref="KnockbackLevel"/>), in the order the character graph makes their clip nodes.</summary>
     public const string KnockbackLevels = "knockback-levels.json";
 
+    /// <summary>The ram of the Bull Rush skill (<see cref="RamSequence"/>), one row.</summary>
+    public const string Ram = "ram.json";
+
     /// <summary>
     /// The gameplay tags the character graph tracks (strings), in bit order: tag <c>k</c> is bit <c>k % 64</c> of tag
     /// word <c>k / 64</c> (see <see cref="MovementAssets.GraphTagWordBits"/>).

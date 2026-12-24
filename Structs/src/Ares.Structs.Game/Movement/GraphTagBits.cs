@@ -30,6 +30,7 @@ public sealed class GraphTagBits
         AbilityBlockContextInteractPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockContextInteractPendulumMove);
         AbilityBlockCrouchPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockCrouchPendulumMove);
         AbilityBlockDodgeRollPendulumMelee = bitOf(GameNames.GraphTags.AbilityBlockDodgeRollPendulumMelee);
+        AbilityBlockDodgeRollPendulumMove = bitOf(GameNames.GraphTags.AbilityBlockDodgeRollPendulumMove);
         AbilityBlockEquipItemInteract = bitOf(GameNames.GraphTags.AbilityBlockEquipItemInteract);
         AbilityBlockEquipItemPendulumMelee = bitOf(GameNames.GraphTags.AbilityBlockEquipItemPendulumMelee);
         AbilityBlockVaultPendulumItem = bitOf(GameNames.GraphTags.AbilityBlockVaultPendulumItem);
@@ -54,6 +55,7 @@ public sealed class GraphTagBits
         AbilityKnockback = bitOf(GameNames.GraphTags.AbilityKnockback);
         AbilityLandingHeavy = bitOf(GameNames.GraphTags.AbilityLandingHeavy);
         AbilityLandingRecovery = bitOf(GameNames.GraphTags.AbilityLandingRecovery);
+        AbilityRam = bitOf(GameNames.GraphTags.AbilityRam);
         AbilityShoulderSwap = bitOf(GameNames.GraphTags.AbilityShoulderSwap);
         AbilitySprintActive = bitOf(GameNames.GraphTags.AbilitySprintActive);
         AbilityVault = bitOf(GameNames.GraphTags.AbilityVault);
@@ -96,6 +98,9 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Ability.Block.DodgeRoll.PendulumMelee</c>.</summary>
     public GraphTagBit AbilityBlockDodgeRollPendulumMelee { get; }
+
+    /// <summary>Tag <c>Ability.Block.DodgeRoll.PendulumMove</c>.</summary>
+    public GraphTagBit AbilityBlockDodgeRollPendulumMove { get; }
 
     /// <summary>Tag <c>Ability.Block.EquipItem.Interact</c>.</summary>
     public GraphTagBit AbilityBlockEquipItemInteract { get; }
@@ -168,6 +173,9 @@ public sealed class GraphTagBits
 
     /// <summary>Tag <c>Ability.Landing.Recovery</c>.</summary>
     public GraphTagBit AbilityLandingRecovery { get; }
+
+    /// <summary>Tag <c>Ability.Ram</c>.</summary>
+    public GraphTagBit AbilityRam { get; }
 
     /// <summary>Tag <c>Ability.ShoulderSwap</c>.</summary>
     public GraphTagBit AbilityShoulderSwap { get; }

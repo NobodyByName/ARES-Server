@@ -61,6 +61,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(VaultDefinitionSet))]
 [JsonSerializable(typeof(HeavyLandingLevel))]
 [JsonSerializable(typeof(KnockbackLevel))]
+[JsonSerializable(typeof(RamSequence))]
 [JsonSerializable(typeof(SnapHookItemDefaults))]
 [JsonSerializable(typeof(WeightedCurveKey))]
 [JsonSerializable(typeof(InteractionAnimationContainer))]

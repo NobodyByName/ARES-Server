@@ -75,7 +75,7 @@ public sealed class ExtractionTests : IDisposable
             MapTables.DynamicLootSpawners(GameNames.Maps.Dam), MapTables.DynamicLootGroups(GameNames.Maps.Dam), MapTables.DynamicLootValues(GameNames.Maps.Dam),
             MapTables.CarryableSpawners(GameNames.Maps.Dam), MapTables.CarryableGroups(GameNames.Maps.Dam),
             GameTables.DodgeRolls, GameTables.VaultDefinitions, GameTables.HeavyLandingLevels, GameTables.RecoveryLandingLevels,
-            GameTables.KnockbackLevels, GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
+            GameTables.KnockbackLevels, GameTables.Ram, GameTables.GraphStateTags, GameTables.CharacterGraph, GameTables.SnapHookItem, GameTables.SprintBurstCurve, GameTables.GameplayTags,
             GameTables.LootContainerTypes, GameTables.LootContainerClasses, GameTables.StaticValueLootTables, GameTables.SkillLootTables,
             GameTables.BreachItemLists,
         ];
@@ -108,6 +108,10 @@ public sealed class ExtractionTests : IDisposable
         Assert.All(pushed.Clips.Index(), clip => Assert.Equal(clip.Index == (int)KnockbackSide.Backward, clip.Item is not null));
         RootMotionClip backward = pushed.Clips[(int)KnockbackSide.Backward]!;
         Assert.Equal((4 / 30f, 5, 20f), (backward.Length, backward.Root.Count, backward.Root[^1].Forward));
+        RamSequence ram = Assert.Single(data.ReadTable(GameTables.Ram, GameDataJsonContext.Default.RamSequence));
+        Assert.Equal(SyntheticMovementGame.Ram, (ram.Distance, ram.AuthoredDistance, ram.ReactionBlendSeconds));
+        Assert.Equal(RamParameters.Reactions, ram.Reactions.Count);
+        Assert.All(ram.Reactions.Prepend(ram.Clip), clip => Assert.Equal((backward.Name, backward.Root.Count), (clip.Name, clip.Root.Count)));
         Assert.Equal(new SnapHookItemDefaults(MovementAssets.SnapHookDataAsset, 1800, 60), Assert.Single(data.ReadTable(GameTables.SnapHookItem, GameDataJsonContext.Default.SnapHookItemDefaults)));
         Assert.Equal(SyntheticMovementGame.TagCount, data.ReadTable(GameTables.GraphStateTags, GameDataJsonContext.Default.String).Length);
         Assert.Equal(GameplayTagReader.Parse(NativeGameplayTags.Declared, GameplayTagReaderTests.Settings, [("AnimationTags.ini", GameplayTagReaderTests.TagFile)]),

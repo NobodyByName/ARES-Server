@@ -6,7 +6,7 @@ namespace Ares.GameDataExtract.Tests;
 
 /// <summary>
 /// Made-up movement assets for an extraction run: the packages of <see cref="MovementAssets"/> with one roll animation
-/// (shared by every dodge roll, whose metrics set nothing but the animation, and the one knockback) and one landing animation (every
+/// (shared by every dodge roll, whose metrics set nothing but the animation, the one knockback and the ram) and one landing animation (every
 /// heavy-landing level). Vault sets are empty, the graph tracks <see cref="TagCount"/> tags and its node list holds the
 /// fixed nodes, the interact node's transition, one clip of each run (one per roll for rolls) and the fixed-node transitions.
 /// </summary>
@@ -17,6 +17,9 @@ internal static class SyntheticMovementGame
 
     /// <summary>Duration of the one knockback level, which only has a backward animation.</summary>
     public const double KnockbackSeconds = 1.5;
+
+    /// <summary>The numbers of the ram, whose animations are all the knockback's.</summary>
+    public static readonly (double Distance, double AuthoredDistance, double BlendSeconds) Ram = (300, 450, 0.05);
 
     private const string RollAnimation = "/Game/Anims/Roll";
     private const string LandingAnimation = "/Game/Anims/Land";
@@ -49,6 +52,11 @@ internal static class SyntheticMovementGame
         // Long enough for its play length to be told from other numbers.
         yield return (KnockbackAnimation, Animation(KnockbackAnimation,
             [.. AnimationReaderTests.PerTrackExport(AnimationReaderTests.Track(1, 2, [0f, 5f, 10f, 15f, 20f]), 4 / 30f), .. new byte[64]], tagState: null));
+        // Its four animations are the knockback's.
+        byte[] ram = BitConverter.GetBytes(-1);
+        yield return (MovementAssets.RamSequencePackage, Asset(MovementAssets.RamSequencePackage, KnockbackAnimation,
+            [.. PropertyBlocks.Header(0, 1, 2, 3, 4, 5, 6), .. BitConverter.GetBytes(Ram.Distance), .. ram, .. BitConverter.GetBytes(Ram.AuthoredDistance), .. ram, .. ram, .. ram,
+                .. BitConverter.GetBytes(Ram.BlendSeconds)]));
         foreach (string vault in MovementAssets.VaultPackages)
         {
             yield return (vault, Asset(vault, RollAnimation, [.. PropertyBlocks.Header(11), .. BitConverter.GetBytes(0)]));
@@ -119,6 +127,9 @@ internal static class SyntheticMovementGame
         CharacterGraphLayout.TransitionClass,
         .. Enum.GetValues<CharacterGraphClips>().SelectMany(clips => Enumerable.Repeat(CharacterGraphLayout.ClipClass(clips),
             clips == CharacterGraphClips.DodgeRoll ? Enum.GetValues<DodgeRollKind>().Length : 1)),
+        // The run of clips ends with the ram's, which its reactions and the transition into them follow.
+        .. Enumerable.Repeat(CharacterGraphLayout.DeathClipClass, RamParameters.Reactions),
+        CharacterGraphLayout.TransitionClass,
         .. CharacterGraphLayout.Transitions.Select(transition => transition.ClassName),
     ];
 
