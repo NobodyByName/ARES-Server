@@ -14,7 +14,7 @@ namespace Ares.Structs.Net.Replication;
 /// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="LocalizedText"/> for texts; <see cref="Vector3D"/>; <see cref="Rotator"/>;
 /// <see cref="Quaternion"/>; <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
-/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles, 64-bit integers or objects.
+/// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ReplicatedTransform"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles, 64-bit integers or objects.
 /// </summary>
 public sealed partial class ValueCodec
 {
@@ -56,6 +56,9 @@ public sealed partial class ValueCodec
 
     /// <summary>An actor's replicated movement.</summary>
     public const string RepMovementStruct = "/Script/Engine.RepMovement";
+
+    /// <summary>The place of an actor clients move smoothly themselves (<see cref="ReplicatedTransform"/>).</summary>
+    public const string ReplicatedTransformStruct = "/Script/EmbarkGameplay.ReplicatedTransform";
 
     /// <summary>Hit result struct (<see cref="HitResult"/>).</summary>
     public const string HitResultStruct = "/Script/Engine.HitResult";
@@ -331,6 +334,9 @@ public sealed partial class ValueCodec
             case RepMovementStruct:
                 (value as RepMovement ?? throw Invalid()).Write(writer);
                 return;
+            case ReplicatedTransformStruct:
+                (value as ReplicatedTransform ?? throw Invalid()).Write(writer);
+                return;
             case DateTimeStruct:
                 writer.WriteBits(unchecked((ulong)(value as DateTime? ?? throw Invalid()).Ticks), 64);
                 return;
@@ -390,6 +396,8 @@ public sealed partial class ValueCodec
                 return HitResult.Read(reader);
             case RepMovementStruct:
                 return RepMovement.Read(reader);
+            case ReplicatedTransformStruct:
+                return ReplicatedTransform.Read(reader);
             case DateTimeStruct:
                 long ticks = unchecked((long)reader.ReadBits(64));
                 return ticks >= DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks ? new DateTime(ticks, DateTimeKind.Utc) : throw new InvalidPacketException("Date out of range");

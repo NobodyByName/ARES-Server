@@ -83,6 +83,7 @@ public static class PropertyNames
     public const string AttachChildren = "AttachChildren";
     public const string AttachComponent = "AttachComponent";
     public const string AttachParent = "AttachParent";
+    public const string AttachRule = "AttachRule";
     public const string AttachSocket = "AttachSocket";
     public const string AttachSocketIndex = "AttachSocketIndex";
     public const string AttachTo = "AttachTo";
@@ -455,6 +456,7 @@ public static class PropertyNames
     public const string Index = "Index";
     public const string Indooriness = "Indooriness";
     public const string IndoorinessValue = "IndoorinessValue";
+    public const string InitialAttachConfig = "InitialAttachConfig";
     public const string InitialExtraDelay = "InitialExtraDelay";
     public const string InitialProgress = "InitialProgress";
     public const string InputDevice = "InputDevice";
@@ -818,6 +820,7 @@ public static class PropertyNames
     public const string RepActiveDataLayerNames = "RepActiveDataLayerNames";
     public const string RepAnimMontageInfo = "RepAnimMontageInfo";
     public const string RepCarryable = "RepCarryable";
+    public const string RepCourier = "RepCourier";
     public const string RepEffectiveActiveDataLayerNames = "RepEffectiveActiveDataLayerNames";
     public const string RepEffectiveLoadedDataLayerNames = "RepEffectiveLoadedDataLayerNames";
     public const string RepLoadedDataLayerNames = "RepLoadedDataLayerNames";
@@ -833,6 +836,7 @@ public static class PropertyNames
     public const string ReplicatedMovementMode = "ReplicatedMovementMode";
     public const string ReplicatedPredictionKeyMap = "ReplicatedPredictionKeyMap";
     public const string ReplicatedRealtimeWorldTimeSeconds = "ReplicatedRealtimeWorldTimeSeconds";
+    public const string ReplicatedRootTransform = "ReplicatedRootTransform";
     public const string ReplicatedServerLastTransformUpdateTimeStamp = "ReplicatedServerLastTransformUpdateTimeStamp";
     public const string ReplicatedServerReceivingJitter = "ReplicatedServerReceivingJitter";
     public const string ReplicatedTargetDataHandle = "ReplicatedTargetDataHandle";

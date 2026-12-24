@@ -27,6 +27,8 @@ public static class ClassPaths
     public const string BreachableDoorActor = "/Script/Angelscript.BreachableDoorActor";
     public const string BulletSubsystemPlayerProxy = "/Script/Angelscript.BulletSubsystemPlayerProxy";
     public const string BunkerActivation = "/Script/Angelscript.BunkerActivation";
+    public const string CarryableBase = "/Script/Angelscript.CarryableBase";
+    public const string CarryableComponent = "/Script/Angelscript.CarryableComponent";
     public const string CharacterCustomizationComponent = "/Script/Angelscript.CharacterCustomizationComponent";
     public const string ClimbableLadder = "/Script/Angelscript.ClimbableLadder";
     public const string ColdSnapActor = "/Script/Angelscript.ColdSnapActor";
@@ -166,6 +168,7 @@ public static class ClassPaths
     public const string EmbarkFastReplicatorTransform = "/Script/EmbarkFastReplicator.EmbarkFastReplicatorTransform";
     public const string EmbarkActor = "/Script/EmbarkGameplay.EmbarkActor";
     public const string EmbarkActorBlackBoardFastReplicatorTransformInterpolator = "/Script/EmbarkGameplay.EmbarkActorBlackBoardFastReplicatorTransformInterpolator";
+    public const string EmbarkActorTransformInterpolatorComponent = "/Script/EmbarkGameplay.EmbarkActorTransformInterpolatorComponent";
     public const string EmbarkFastReplicatorTransformInterpolator = "/Script/EmbarkGameplay.EmbarkFastReplicatorTransformInterpolator";
     public const string EmbarkGameMode = "/Script/EmbarkGameplay.EmbarkGameMode";
     public const string EmbarkGameStateBase = "/Script/EmbarkGameplay.EmbarkGameStateBase";
@@ -240,6 +243,7 @@ public static class StructPaths
     public const string ArmorOverTimeConfig = "/Script/Angelscript.ArmorOverTimeConfig";
     public const string ArmorOverTimeState = "/Script/Angelscript.ArmorOverTimeState";
     public const string ArmorSlot = "/Script/Angelscript.ArmorSlot";
+    public const string AttachConfig = "/Script/Angelscript.AttachConfig";
     public const string BulletCompressedSpawnData = "/Script/Angelscript.BulletCompressedSpawnData";
     public const string BulletHitData = "/Script/Angelscript.BulletHitData";
     public const string BulletRepHitActorData = "/Script/Angelscript.BulletRepHitActorData";
@@ -326,6 +330,7 @@ public static class StructPaths
     public const string CompactPlayerProfile = "/Script/EmbarkGameplay.CompactPlayerProfile";
     public const string MatchIdDesc = "/Script/EmbarkGameplay.MatchIdDesc";
     public const string PartyInfo = "/Script/EmbarkGameplay.PartyInfo";
+    public const string ReplicatedTransform = "/Script/EmbarkGameplay.ReplicatedTransform";
     public const string NetConnectionSnapshot = "/Script/EmbarkNetDriver.NetConnectionSnapshot";
     public const string NetworkConnectionInfo = "/Script/EmbarkNetDriver.NetworkConnectionInfo";
     public const string ServerUnresponsiveSnapshot = "/Script/EmbarkNetDriver.ServerUnresponsiveSnapshot";
@@ -443,6 +448,7 @@ public static class EnumPaths
     public const string EEmbarkInputDevice = "/Script/EmbarkInput.EEmbarkInputDevice";
     public const string EuiColorState = "/Script/EmbarkUI.EUIColorState";
     public const string EEmbarkTeamId = "/Script/EmbarkUtils.EEmbarkTeamId";
+    public const string EAttachmentRule = "/Script/Engine.EAttachmentRule";
     public const string ECameraShakePlaySpace = "/Script/Engine.ECameraShakePlaySpace";
     public const string ECollisionChannel = "/Script/Engine.ECollisionChannel";
     public const string ECollisionEnabled = "/Script/Engine.ECollisionEnabled";

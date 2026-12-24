@@ -328,6 +328,9 @@ public static partial class GameNames
 
         /// <summary>The skill that lets a character strike with the gun in hand (Weapon Bash).</summary>
         public const string FirearmBash = "CharacterSkillEffect.FirearmBash";
+
+        /// <summary>The skill that lets a character jump and vault with an object in their hands (Vault 'n' Carry).</summary>
+        public const string CarryableVaulting = "CharacterSkillEffect.CarryableVaulting";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

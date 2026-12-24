@@ -15,6 +15,21 @@ public enum CurrentInteractionState : byte
     SuccessDisabled = 7,
 }
 
+/// <summary>Who may use an interaction component (<c>EInteractionAccess</c>).</summary>
+public enum InteractionAccess : byte
+{
+    Everyone = 0,
+    InSquadOnly = 1,
+    NotSelfAndInSquadOnly = 2,
+    NotInSquadOnlyOrDead = 3,
+
+    /// <summary>The characters whose interactor lists it in <c>SpecialAccessInteractions</c>.</summary>
+    AllowedById = 4,
+    DisallowedById = 5,
+    SelfOnly = 6,
+    OnlyWhenDead = 7,
+}
+
 /// <summary>Type of a standard interaction button (<c>EStandardInteractionType</c>).</summary>
 public enum StandardInteractionType : byte
 {
