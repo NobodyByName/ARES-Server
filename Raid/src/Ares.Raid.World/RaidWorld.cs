@@ -115,13 +115,7 @@ public sealed partial class RaidWorld
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer, worlds.Condition);
         ReplicationContext replication = worlds.Replication;
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
-        Collision = worlds.Collision is { } trees
-            ? new CollisionWorld(trees, ActiveDataLayers) { Air = GameData.AirNavigation, Blockers = SightBlockers, Doors = new DoorCollision(trees.Map, map.Doors, DoorStates) }
-            : null;
         LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
-        Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
-            Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall)));
-        LootStates = new LootStates(Loot, GameData.Items);
         LootValueAreas lootValues = new(lootRules.Areas);
         ExtractorCatalog = worlds.LandedExtractors;
         Extractors = LandedExtractorStates.Of(map.LandedExtractors, ActiveDataLayers, GameData.LandedExtractors.ShutdownSeconds, seed,
@@ -129,6 +123,17 @@ public sealed partial class RaidWorld
         LockerCatalog = worlds.HarvesterLockers;
         Lockers = HarvesterLockerStates.Of(map.Harvesters, ActiveDataLayers, seed,
             (locker, place, random) => FillHatch(locker.LootType, HarvesterClasses.LockerClass, locker.SlotCount, lootValues.At(place), random));
+        Collision = worlds.Collision is { } trees
+            ? new CollisionWorld(trees, ActiveDataLayers, [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? []])
+            {
+                Air = GameData.AirNavigation,
+                Blockers = SightBlockers,
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates),
+            }
+            : null;
+        Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
+            Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall)));
+        LootStates = new LootStates(Loot, GameData.Items);
         BreachItems = new BreachItems(GameData.Data, GameData.BreachItems, seed);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
@@ -607,16 +612,16 @@ public sealed partial class RaidWorld
         LootStates.Advance(world);
         AdvanceCarrying(world);
         DoorStates.Advance(now);
-        DropFromDoors(now);
+        DropFromGone(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
         ExtractionStates.Advance(world, PlayersInside);
     }
 
-    // Lets what rested on a part of a door fall once that part is gone.
-    private void DropFromDoors(double now)
+    // Lets what rested on a part of a door or on something that landed fall once that is gone.
+    private void DropFromGone(double now)
     {
-        if (Collision?.Doors?.TakeGone() is not { Count: > 0 } gone)
+        if (Collision?.TakeGone() is not { Count: > 0 } gone)
         {
             return;
         }
@@ -633,8 +638,8 @@ public sealed partial class RaidWorld
     /// <returns>The place the item falls from.</returns>
     public PickupRelease Release(RaidPlayer player, Vector3D feet, double yaw)
     {
-        // The hatches, the extraction points (an elevator's floor, a train) and what lands during the raid are not in the map
-        // collision; a character in the air stands on none of them.
+        // The hatches and the extraction points (an elevator's floor, a train) are not in the collision, and what lands during
+        // the raid only as far as its shapes are known; a character in the air stands on none of them.
         bool standing = Math.Abs(player.Motion?.Motion.Velocity.Z ?? 0) < AirborneSpeed;
         PickupRelease release = new(feet, PlayerStartCapsule.Group.HalfHeight, yaw);
         return release with

@@ -52,12 +52,12 @@ internal sealed class ScriptedPlayer
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
         MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null,
-        RoundConfiguration? condition = null)
+        RoundConfiguration? condition = null, MapCollision? arrivals = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         gameData ??= TestGameData.Raid;
         Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision,
-            condition: condition, wallClock: () => _now[0] + ClockStoodStill);
+            condition: condition, wallClock: () => _now[0] + ClockStoodStill, arrivals: arrivals);
         Principal = new SessionPrincipal(42, MatchId);
         // The rest of the party brings nothing.
         IReadOnlyList<PlayerLoadout>? loadouts = loadout is null ? null

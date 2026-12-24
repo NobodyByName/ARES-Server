@@ -31,10 +31,22 @@ public static class MapCollisionLoader
             return null;
         }
 
-        string path = Path.Combine(fullDirectory, GameDataFiles.CollisionPath(mapName));
+        return Read(Path.Combine(fullDirectory, GameDataFiles.CollisionPath(mapName)), "raids run without map collision", out problem);
+    }
+
+    /// <summary>Reads the shapes of what comes down during raids (<see cref="Arrival"/>), or explains why there are none, as <see cref="Load"/> does.</summary>
+    /// <param name="directory">The game data directory.</param>
+    /// <param name="problem">Why none were loaded, or null when they were.</param>
+    /// <returns>The shapes, a cell for each package, or null.</returns>
+    /// <exception cref="GameDataException">The file has the format of another ARES version.</exception>
+    public static MapCollision? LoadArrivals(string directory, out string? problem) =>
+        Read(Path.Combine(Path.GetFullPath(directory), GameDataFiles.ArrivalCollision), "nothing collides with what lands during a raid", out problem);
+
+    private static MapCollision? Read(string path, string consequence, out string? problem)
+    {
         if (!File.Exists(path))
         {
-            problem = $"Map collision file not found: {path}; raids run without map collision. Write it with ARES-GameDataExtract.";
+            problem = $"Collision file not found: {path}; {consequence}. Write it with ARES-GameDataExtract.";
             return null;
         }
 
@@ -47,11 +59,11 @@ public static class MapCollisionLoader
         }
         catch (MapCollisionFormatException error) when (error.Error == MapCollisionFileError.UnsupportedFormatVersion)
         {
-            throw new GameDataException($"Map collision file {path} was written by another ARES version: {error.Message} Run ARES-GameDataExtract again, the one of this version.", error);
+            throw new GameDataException($"Collision file {path} was written by another ARES version: {error.Message} Run ARES-GameDataExtract again, the one of this version.", error);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            problem = $"Map collision file {path} cannot be used: {error.Message} Raids run without map collision.";
+            problem = $"Collision file {path} cannot be used: {error.Message} So {consequence}.";
             return null;
         }
     }

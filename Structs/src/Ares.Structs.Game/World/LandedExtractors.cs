@@ -125,7 +125,9 @@ public sealed record ExtractorHatchParts(string Interaction, string InteractionT
 /// <summary>The classes of the landed extractors, their components and the script members the tables read.</summary>
 public static class ExtractorClasses
 {
-    private const string Package = "/Game/Pioneer/Environment/Props/Interactables/Extractor/BP_Extractor";
+    /// <summary>Package of the extractor's Blueprint.</summary>
+    public const string ExtractorPackage = "/Game/Pioneer/Environment/Props/Interactables/Extractor/BP_Extractor";
+
     private const string DescentPackage = "/Game/Pioneer/Environment/Props/Interactables/Probe_02/BP_Probe_02_A_SpawnOrchestrator";
 
     /// <summary>Class whose replication layout the extractor uses: its Blueprint adds no replicated member.</summary>
@@ -213,7 +215,7 @@ public static class ExtractorClasses
     public const string PersistHoldProgress = "bPersistHoldProgress";
 
     /// <summary>The extractor's Blueprint, with its class default.</summary>
-    public static ArchetypeClass Extractor { get; } = new($"{Package}.BP_Extractor_C", $"{Package}.Default__BP_Extractor_C");
+    public static ArchetypeClass Extractor { get; } = new($"{ExtractorPackage}.BP_Extractor_C", $"{ExtractorPackage}.Default__BP_Extractor_C");
 
     /// <summary>The Blueprint of the actor that lands it, with its class default.</summary>
     public static ArchetypeClass Descent { get; } = new($"{DescentPackage}.BP_Probe_02_A_SpawnOrchestrator_C", $"{DescentPackage}.Default__BP_Probe_02_A_SpawnOrchestrator_C");

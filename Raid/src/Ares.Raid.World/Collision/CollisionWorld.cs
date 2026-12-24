@@ -16,8 +16,8 @@ namespace Ares.Raid.World.Collision;
 /// have no shapes or have a zero scale component are left out. Hulls and meshes take the placement's scale exactly; boxes,
 /// spheres and capsules stay rigid: a box scales each half extent by its body axis's absolute scale, a sphere's
 /// radius by the smallest absolute scale, a capsule's radius by the larger absolute X or Y scale and its full half
-/// height by the absolute Z scale. Read-only after construction but for the raid's doors (<see cref="Doors"/>), whose
-/// states change on the raid's own thread: query there.
+/// height by the absolute Z scale. Read-only after construction but for the raid's doors (<see cref="Doors"/>) and what
+/// comes down during it (<see cref="Arrival"/>), whose states change on the raid's own thread: query there.
 /// </summary>
 public sealed partial class CollisionWorld
 {
@@ -42,26 +42,29 @@ public sealed partial class CollisionWorld
     /// Names of the raid's active data layers. A cell that belongs to data layers collides when any of them is active;
     /// base-map cells always collide. Null or empty keeps the base map only.
     /// </param>
-    public CollisionWorld(CollisionTrees trees, IReadOnlyCollection<string>? activeDataLayers = null)
+    /// <param name="arrivals">What can come down during the raid, at every place it can stand; none by default.</param>
+    public CollisionWorld(CollisionTrees trees, IReadOnlyCollection<string>? activeDataLayers = null, IReadOnlyList<Arrival>? arrivals = null)
     {
         ArgumentNullException.ThrowIfNull(trees);
         _trees = trees;
         MapCollision map = trees.Map;
+        _arrivals = arrivals is { Count: > 0 } && trees.Arrivals is { } shapes ? new ArrivalCollision(shapes, arrivals) : null;
         HashSet<string> active = new(activeDataLayers ?? [], StringComparer.Ordinal);
         bool[] activeCells = [.. map.Cells.Select(cell => cell.IsBaseMap || cell.DataLayers.Any(active.Contains))];
 
         List<int> placements = [];
-        List<WorldBox> placementBounds = [];
         for (int index = 0; index < map.Placements.Length; index++)
         {
             BodyPlacement placement = map.Placements[index];
-            if (!activeCells[placement.CellIndex] || !CollisionTrees.Collides(map, placement))
+            if (activeCells[placement.CellIndex] && CollisionTrees.Collides(map, placement))
             {
-                continue;
+                placements.Add(index);
             }
+        }
 
-            placements.Add(index);
-            placementBounds.Add(new WorldBox(Double3.From(placement.WorldMinimum), Double3.From(placement.WorldMaximum)));
+        if (_arrivals?.Placed is { } placed)
+        {
+            placements.AddRange(placed.Placements.Index().Where(placement => CollisionTrees.Collides(placed, placement.Item)).Select(placement => map.Placements.Length + placement.Index));
         }
 
         List<int> tiles = [];
@@ -79,7 +82,7 @@ public sealed partial class CollisionWorld
         }
 
         _placements = [.. placements];
-        _placementTree = BoundingVolumeHierarchy.Build([.. placementBounds]);
+        _placementTree = BoundingVolumeHierarchy.Build([.. placements.Select(BoundsAt)]);
         _tiles = [.. tiles];
         _tileBounds = [.. tileBounds];
         _tileTree = BoundingVolumeHierarchy.Build(_tileBounds);
@@ -125,7 +128,7 @@ public sealed partial class CollisionWorld
             return "landscape";
         }
 
-        string name = Map.Bodies[Map.Placements[hit.Index].BodyIndex].Name;
+        string name = BodyAt(hit.Index).Name;
         string leaf = name[(name.LastIndexOf('/') + 1)..];
         int dot = leaf.IndexOf('.', StringComparison.Ordinal);
         return dot > 0 ? leaf[..dot] : leaf;
@@ -196,9 +199,6 @@ public sealed partial class CollisionWorld
     public double? GroundHeight(double x, double y, double fromZ, double maxDrop, PlacementFlags mask) =>
         Raycast(new Vector3D(x, y, fromZ), -Vector3.UnitZ, maxDrop, mask)?.Point.Z;
 
-    // Whether a placement is there; only parts of doors come and go.
-    private bool Stands(int placementIndex) => Doors?.Stands(placementIndex) != false;
-
     private static void ValidateMask(PlacementFlags mask)
     {
         if (mask == PlacementFlags.None)
@@ -255,9 +255,9 @@ public sealed partial class CollisionWorld
     private bool RaycastPlacement(int placementIndex, CollisionComplexity complexity, Double3 origin, Double3 direction, double maxT, out double t,
         out Double3 normal, out PhysicalSurfaceType surface)
     {
-        ref readonly BodyPlacement placement = ref Map.Placements.ItemRef(placementIndex);
-        (int bodyIndex, _, Vector3D translation, Quaternion rotation, Vector3 scale, _, _) = placement;
-        CollisionBody body = Map.Bodies[bodyIndex];
+        ref readonly BodyPlacement placement = ref PlacementAt(placementIndex);
+        (_, _, Vector3D translation, Quaternion rotation, Vector3 scale, _, _) = placement;
+        CollisionBody body = BodyAt(placementIndex);
         surface = placement.Surface;
         Double3 frameOrigin = (origin - Double3.From(translation)).RotateInverse(rotation);
         Double3 frameDirection = direction.RotateInverse(rotation);
@@ -374,7 +374,7 @@ public sealed partial class CollisionWorld
         public double Visit(int item, double maxDistance)
         {
             int placementIndex = world._placements[item];
-            if ((world.Map.Placements[placementIndex].Flags & mask) == 0
+            if ((world.PlacementAt(placementIndex).Flags & mask) == 0
                 || !world.RaycastPlacement(placementIndex, complexity, origin, direction, maxDistance, out double t, out Double3 normal, out PhysicalSurfaceType surface)
                 || !world.Stands(placementIndex))
             {

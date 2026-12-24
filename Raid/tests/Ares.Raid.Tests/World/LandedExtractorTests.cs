@@ -1,4 +1,5 @@
 using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
@@ -223,12 +224,39 @@ public sealed class LandedExtractorTests
         Assert.Contains(items, item => item.AssetIndex == part);
     }
 
-    // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player(bool condition = true)
+    [Fact]
+    public void It_is_in_the_way_once_it_has_landed()
+    {
+        ScriptedRaiders raid = new(Player(solid: true));
+        RaidWorld world = raid.First.Raid;
+        LandedExtractorStates extractors = world.Extractors!;
+        double latest = raid.World + 300;
+        while (extractors.Count == 0)
+        {
+            Assert.True(raid.World < latest);
+            raid.Run(0.5);
+        }
+
+        Vector3D within = extractors.Get(0).Place(new Vector3D(100, 0, 20));
+        Assert.True(extractors.Get(0).Descending);
+        Assert.False(ArrivalCollisionTests.Blocked(world.Collision!, within));
+        while (extractors.Get(0).Descending)
+        {
+            Assert.True(raid.World < latest);
+            raid.Run(0.5);
+        }
+
+        raid.Run(0.5);
+        Assert.True(ArrivalCollisionTests.Blocked(world.Collision!, within));
+    }
+
+    // A player who has not possessed their character yet, and whom ARCs leave alone. A solid extractor is on a map without anything else to collide with.
+    private static ScriptedPlayer Player(bool condition = true, bool solid = false)
     {
         RealGameData.Require();
         Assert.SkipWhen(s_raid.Value is null, "the game data has no map extractors land on");
-        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null)
+        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null,
+            collision: solid ? ArrivalCollisionTests.Ground() : null, arrivals: solid ? ArrivalCollisionTests.Shapes(ExtractorClasses.ExtractorPackage) : null)
         {
             Member = { Vanished = true },
         };

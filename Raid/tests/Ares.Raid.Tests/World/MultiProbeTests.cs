@@ -1,8 +1,10 @@
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -289,6 +291,23 @@ public sealed class MultiProbeTests
     }
 
     [Fact]
+    public void A_capsule_is_in_the_way_while_it_stands_there()
+    {
+        Raiders raid = new(players: 1, solid: true);
+        CollisionWorld collision = raid.Players[0].Raid.Collision!;
+        Assert.All(raid.Players[0].Raid.MultiProbes.Consoles.SelectMany(console => console.Placement.LandingSpots), spot => Assert.False(Blocked(spot)));
+        MultiProbeCapsule capsule = raid.Call(raid.Players[0], 0);
+        Assert.True(Blocked(capsule.Spot));
+
+        raid.RunTo(raid.Players[0].Raid.MultiProbeStates.Get(0).DepartsAt + 1);
+        Assert.Equal(MultiProbeCapsuleState.Departing, raid.Capsule(capsule.Number).State);
+        Assert.False(Blocked(capsule.Spot));
+        return;
+
+        bool Blocked(MultiProbeLandingSpot spot) => ArrivalCollisionTests.Blocked(collision, spot.Location with { Z = spot.Location.Z + 20 });
+    }
+
+    [Fact]
     public void A_late_client_gets_the_console_then_the_capsule_it_owns_as_they_are()
     {
         Raiders raid = new(players: 1);
@@ -331,12 +350,15 @@ public sealed class MultiProbeTests
     {
         private readonly Dictionary<ScriptedPlayer, (uint Frame, ulong Focus)> _inputs = [];
         private readonly Dictionary<ScriptedPlayer, Vector3D> _places = [];
+        private readonly bool _solid;
         private double _now = 100;
 
         public List<ScriptedPlayer> Players { get; } = [];
 
-        public Raiders(int players)
+        // Solid capsules are on a map without anything else to collide with.
+        public Raiders(int players, bool solid = false)
         {
+            _solid = solid;
             RealGameData.Require();
             Assert.SkipWhen(s_raid.Value is null, "the game data has no map with MultiProbe points");
             for (int player = 0; player < players; player++)
@@ -375,7 +397,10 @@ public sealed class MultiProbeTests
 
         public ScriptedPlayer Join(long id)
         {
-            ScriptedPlayer player = Players.Count == 0 ? new ScriptedPlayer(gameData: s_raid.Value) : new ScriptedPlayer(Players[0], id);
+            ScriptedPlayer player = Players.Count == 0
+                ? new ScriptedPlayer(gameData: s_raid.Value, collision: _solid ? ArrivalCollisionTests.Ground() : null,
+                    arrivals: _solid ? ArrivalCollisionTests.Shapes(MultiProbeClasses.CapsulePackage) : null)
+                : new ScriptedPlayer(Players[0], id);
             player.Possess();
             (uint frame, _now) = player.Settle(30, _now);
             Players.Add(player);

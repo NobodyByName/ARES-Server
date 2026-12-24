@@ -19,7 +19,7 @@ public sealed partial class CollisionWorld
                 return built;
             }
 
-            CollisionWorld world = new(this, index => !IsFoliage(Map, index));
+            CollisionWorld world = new(this, index => !IsFoliage(PlacementAt(index), BodyAt(index)));
             return Interlocked.CompareExchange(ref field, world, null) ?? world;
         }
 
@@ -33,24 +33,15 @@ public sealed partial class CollisionWorld
         _tiles = source._tiles;
         _tileBounds = source._tileBounds;
         _tileTree = source._tileTree;
+        _arrivals = source._arrivals;
         _placements = [.. source._placements.Where(keep)];
-        _placementTree = BoundingVolumeHierarchy.Build([.. _placements.Select(index =>
-            new WorldBox(Double3.From(Map.Placements[index].WorldMinimum), Double3.From(Map.Placements[index].WorldMaximum)))]);
+        _placementTree = BoundingVolumeHierarchy.Build([.. _placements.Select(BoundsAt)]);
         WithoutFoliage = this;
         Air = source.Air;
         Blockers = source.Blockers;
         Doors = source.Doors;
     }
 
-    private static bool IsFoliage(MapCollision map, int index)
-    {
-        BodyPlacement placement = map.Placements[index];
-        if (placement.Surface == PhysicalSurfaceType.TreeLog)
-        {
-            return true;
-        }
-
-        string name = map.Bodies[placement.BodyIndex].Name;
-        return name.Contains("/Vegetation/", StringComparison.OrdinalIgnoreCase) || name.Contains("/Trees/", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool IsFoliage(in BodyPlacement placement, CollisionBody body) => placement.Surface == PhysicalSurfaceType.TreeLog
+        || body.Name.Contains("/Vegetation/", StringComparison.OrdinalIgnoreCase) || body.Name.Contains("/Trees/", StringComparison.OrdinalIgnoreCase);
 }

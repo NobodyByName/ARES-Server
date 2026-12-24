@@ -1,0 +1,94 @@
+using System.Numerics;
+using Ares.Common.Maps;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using static Ares.Raid.Tests.World.Collision.SyntheticMaps;
+using Quaternion = System.Numerics.Quaternion;
+
+namespace Ares.Raid.Tests.World.Collision;
+
+/// <summary>What comes down during a raid is in the way where it stands, and only while it stands there.</summary>
+public sealed class ArrivalCollisionTests
+{
+    private const string Pod = "/Game/Pod";
+    private const PlacementFlags Pawn = PlacementFlags.BlocksPawn;
+
+    private static readonly Vector3D s_place = new(1000, 2000, 50);
+
+    /// <summary>The pod is a beam along X, 100 cm in front of its place and 20 cm above it; at a quarter turn it lies along Y.</summary>
+    [Fact]
+    public void It_is_in_the_way_from_its_landing_until_it_leaves()
+    {
+        bool stands = false;
+        CollisionWorld world = World(new Arrival(Pod, s_place, new Rotator(0, 90, 0), () => stands));
+        Vector3D beam = new(s_place.X, s_place.Y + 100, s_place.Z + 20);
+        Assert.Empty(world.TakeGone());
+        Assert.False(Blocked(world, beam));
+
+        stands = true;
+        Assert.Empty(world.TakeGone());
+        Assert.True(Blocked(world, beam));
+        Assert.True(Blocked(world, beam with { Y = beam.Y + 70 }));
+        Assert.False(Blocked(world, beam with { X = beam.X + 70 }));
+        Assert.True(Blocked(world.WithoutFoliage, beam));
+        CollisionHit hit = world.Raycast(beam with { X = beam.X - 500 }, Vector3.UnitX, 1000, Pawn)!.Value;
+        Assert.Equal((490.0, "pod", PhysicalSurfaceType.Metal), (Math.Round(hit.Distance, 3), world.HitName(hit), hit.Surface));
+        Assert.Equal(beam.Z + 10, world.GroundHeight(beam.X, beam.Y, beam.Z + 300, 500, Pawn)!.Value, 3);
+
+        // What rested on it is found by the placements that went away.
+        stands = false;
+        IReadOnlyList<int> gone = world.TakeGone();
+        Assert.False(Blocked(world, beam));
+        Assert.True(world.Touches(gone, beam, beam, 5));
+        Assert.False(world.Touches(gone, s_place, s_place, 5));
+        Assert.Empty(world.TakeGone());
+    }
+
+    [Fact]
+    public void Each_place_counts_for_itself()
+    {
+        bool[] stands = [false, true];
+        CollisionWorld world = World([.. stands.Select((_, index) => new Arrival(Pod, s_place with { X = index * 5000 }, default, () => stands[index]))]);
+        world.TakeGone();
+
+        Assert.False(Blocked(world, new Vector3D(100, s_place.Y, s_place.Z + 20)));
+        Assert.True(Blocked(world, new Vector3D(5100, s_place.Y, s_place.Z + 20)));
+    }
+
+    /// <summary>Game data from before the shapes were read still works, and something without shapes is never in the way.</summary>
+    [Fact]
+    public void Without_shapes_nothing_is_in_the_way()
+    {
+        Arrival pod = new(Pod, s_place, default, () => true);
+        CollisionWorld none = new(new CollisionTrees(Ground()), arrivals: [pod]);
+        CollisionWorld other = World(pod with { Package = "/Game/Other" });
+        Assert.All((CollisionWorld[])[none, other], world =>
+        {
+            Assert.Empty(world.TakeGone());
+            Assert.False(Blocked(world, new Vector3D(s_place.X + 100, s_place.Y, s_place.Z + 20)));
+        });
+    }
+
+    /// <summary>Whether a small body at a place is in something.</summary>
+    internal static bool Blocked(CollisionWorld world, Vector3D place) => world.OverlapCapsule(place, Quaternion.Identity, 5, 5, Pawn);
+
+    /// <summary>The shapes of a package: a beam 100 cm in front of where it stands and 20 cm above it.</summary>
+    internal static MapCollision Shapes(string package)
+    {
+        MapCollisionBuilder shapes = Builder();
+        shapes.AddPlacement(shapes.AddBody(Body("/Game/Meshes/pod.pod", boxes: [Box(new Vector3(100, 10, 10))])), shapes.AddCell(package, []), At(100, 0, 20), Pawn,
+            PhysicalSurfaceType.Metal);
+        return shapes.Build();
+    }
+
+    private static CollisionWorld World(params IReadOnlyList<Arrival> arrivals) => new(new CollisionTrees(Ground(), Shapes(Pod)), arrivals: arrivals);
+
+    /// <summary>A map of nothing but a floor, 90 m to each side of the origin.</summary>
+    internal static MapCollision Ground()
+    {
+        MapCollisionBuilder ground = Builder();
+        ground.AddPlacement(ground.AddBody(Body("ground", boxes: [Box(new Vector3(9000, 9000, 50))])), ground.AddCell("/Game/Cell", []), At(0, 0, -50), Pawn);
+        return ground.Build();
+    }
+}

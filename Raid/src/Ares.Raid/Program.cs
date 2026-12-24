@@ -86,10 +86,15 @@ int port = ((IPEndPoint)socket.LocalEndPoint!).Port;
 log.Write(gameDataLoaded);
 long collisionStarted = Stopwatch.GetTimestamp();
 MapCollision? collision;
+MapCollision? arrivals = null;
 string? collisionProblem;
 try
 {
     collision = MapCollisionLoader.Load(configuration.GameDataDirectory, raidData.Map.WorldName, out collisionProblem);
+    if (collision is not null)
+    {
+        arrivals = MapCollisionLoader.LoadArrivals(configuration.GameDataDirectory!, out collisionProblem);
+    }
 }
 catch (GameDataException error)
 {
@@ -106,8 +111,13 @@ log.Write(collision is null
         ["height_fields"] = collision.HeightFields.Length,
         ["load_ms"] = (long)Stopwatch.GetElapsedTime(collisionStarted).TotalMilliseconds,
     });
+if (collision is not null && arrivals is null)
+{
+    log.Write(new JsonObject { ["arrival_collision"] = "unavailable", ["warning"] = collisionProblem });
+}
+
 LoopProfile profile = new();
-RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition);
+RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition, arrivals: arrivals);
 double fillSeconds = Math.Min(configuration.FillSeconds, condition?.LateJoinSeconds ?? RoundSessionDefaults.LateJoinSeconds);
 RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), configuration.Scenario, worlds, Clock,
     configuration.MaxPlayers, fillWindow: fillSeconds, log: log, mapCondition: condition?.Key);

@@ -30,6 +30,7 @@ internal readonly record struct WalkableSlope(byte Behavior, float Angle);
 /// when the body stores none (the class defaults apply).</param>
 /// <param name="Cooked">Cooked convex hulls and triangle meshes, or <see langword="null"/> when the body stores none.</param>
 /// <param name="PhysMaterial">Physical material of the simple shapes as stored, or <see langword="null"/> when the body stores none.</param>
+/// <param name="Bone">The bone a body of a physics asset moves with, or <see langword="null"/> when the body stores none.</param>
 internal sealed record BodySetupContents(
     ImmutableArray<CollisionSphere> Spheres,
     ImmutableArray<CollisionBox> Boxes,
@@ -39,16 +40,19 @@ internal sealed record BodySetupContents(
     CollisionTraceFlag TraceFlag,
     BodyInstanceValues? DefaultInstance,
     CookedBodyGeometry? Cooked,
-    StoredReference? PhysMaterial = null);
+    StoredReference? PhysMaterial = null,
+    string? Bone = null);
 
 /// <summary>
-/// Reads body setup exports: the unversioned properties (simple shapes, default collision, trace flag) front to back,
+/// Reads body setup exports, those of meshes and components as well as the bodies of physics assets: the unversioned properties (simple shapes, default collision, trace flag) front to back,
 /// then the native data after them (see <see cref="BodySetupNativeData"/>), which must end exactly at the export's end.
 /// </summary>
 internal static class BodySetupReader
 {
-    private const int MaxElements = 4096;
+    private const int MaxElements = 1 << 14;
     private const int MaxArrayLength = 1 << 20;
+
+    private static readonly PackageObjectIndex s_skeletalBodySetup = PackageObjectIndex.FromScriptPath(CollisionObjectClasses.SkeletalBodySetup);
 
     /// <summary>Reads the body setup <paramref name="export"/> of <paramref name="package"/>.</summary>
     /// <exception cref="InvalidDataException">The export is malformed or stores members or a cooked format this reader does not know.</exception>
@@ -63,9 +67,12 @@ internal static class BodySetupReader
         BodyInstanceValues? defaultInstance = null;
         WalkableSlope? walkableSlope = null;
         StoredReference? physMaterial = null;
+        string? bone = null;
+        int first = export.Class == s_skeletalBodySetup ? BodySetupMembers.SkeletalPart : 0;
         foreach (UnversionedMember member in header.Members.Where(member => member.IsNonZero))
         {
-            switch (member.Index)
+            int index = member.Index - first;
+            switch (index)
             {
                 case BodySetupMembers.AggregateGeometry:
                     geometry = ReadAggregateGeometry(package, ref at);
@@ -79,7 +86,11 @@ internal static class BodySetupReader
                     break;
                 case BodySetupMembers.PhysMaterial:
                     physMaterial = new StoredReference(package, package.ReadInt32(at));
-                    at += BodySetupMembers.FixedValueSize(member.Index) ?? 0;
+                    at += BodySetupMembers.FixedValueSize(index) ?? 0;
+                    break;
+                case BodySetupMembers.BoneName:
+                    bone = package.ReadName(at);
+                    at += BodySetupMembers.FixedValueSize(index) ?? 0;
                     break;
                 case BodySetupMembers.CollisionTraceFlag:
                     byte flag = package.ReadByte(at);
@@ -89,8 +100,8 @@ internal static class BodySetupReader
                     at++;
                     break;
                 default:
-                    at += BodySetupMembers.FixedValueSize(member.Index)
-                        ?? throw new InvalidDataException($"{package.Name}: body setup member {member.Index} of {export.Name} has an unknown size");
+                    at += BodySetupMembers.FixedValueSize(index)
+                        ?? throw new InvalidDataException($"{package.Name}: body setup member {index} of {export.Name} has an unknown size");
                     break;
             }
         }
@@ -103,7 +114,7 @@ internal static class BodySetupReader
         BodySetupCookedFormat? format = BodySetupNativeData.Read(package.Data.AsMemory(at, end - at));
         CookedBodyGeometry? cooked = format is { } found ? ReadCookedGeometry(package, export, found) : null;
         return new BodySetupContents(geometry.Spheres, geometry.Boxes, geometry.Capsules, geometry.ConvexElements, walkableSlope, traceFlag, defaultInstance, cooked,
-            physMaterial);
+            physMaterial, bone);
     }
 
     private static CookedBodyGeometry ReadCookedGeometry(CookedPackage package, ZenExport export, BodySetupCookedFormat format)

@@ -103,9 +103,9 @@ public sealed partial class CollisionWorld
 
     /// <summary>
     /// Whether a ball anywhere on a straight line penetrates one of some placements, whether or not those are there right
-    /// now: finds what touched a part of a door that just went away (<see cref="DoorCollision.TakeGone"/>).
+    /// now: finds what touched something that just went away (<see cref="TakeGone"/>).
     /// </summary>
-    /// <param name="placements">The placements, by index in <see cref="MapCollision.Placements"/>.</param>
+    /// <param name="placements">The placements, as <see cref="TakeGone"/> gives them.</param>
     /// <param name="from">World centre of the ball at one end of the line, in centimetres.</param>
     /// <param name="to">Its centre at the other end; the same for a ball that stays in one place.</param>
     /// <param name="radius">The ball's radius.</param>
@@ -120,12 +120,12 @@ public sealed partial class CollisionWorld
         WorldBox bounds = Bounds(center, test.Query.Extent);
         foreach (int index in placements)
         {
-            BodyPlacement placement = Map.Placements[index];
-            if (!bounds.Overlaps(new WorldBox(Double3.From(placement.WorldMinimum), Double3.From(placement.WorldMaximum))))
+            if (!bounds.Overlaps(BoundsAt(index)))
             {
                 continue;
             }
 
+            ref readonly BodyPlacement placement = ref PlacementAt(index);
             test.Enter(CollisionHitKind.Placement, index, Double3.From(placement.Translation), placement.Rotation);
             _ = TestPlacement(index, CollisionComplexity.Simple, ref test);
             if (test.Found)
@@ -193,7 +193,7 @@ public sealed partial class CollisionWorld
         Vector3D point = best.Point.ToVector3D();
         PhysicalSurfaceType surface = test.Kind == CollisionHitKind.HeightField
             ? Map.HeightFields[test.Index].SurfaceAt(point.X, point.Y)
-            : Map.Placements[test.Index].Surface;
+            : PlacementAt(test.Index).Surface;
         return new CollisionHit(best.Time * motion.Length(), point, best.Normal.ToVector3(), test.Kind, test.Index, best.StartPenetrating, best.Depth, surface);
     }
 
@@ -236,9 +236,8 @@ public sealed partial class CollisionWorld
     private bool TestPlacement<TTest>(int placementIndex, CollisionComplexity complexity, ref TTest test)
         where TTest : struct, IShapeTest
     {
-        BodyPlacement placement = Map.Placements[placementIndex];
-        CollisionBody body = Map.Bodies[placement.BodyIndex];
-        Vector3 scale = placement.Scale;
+        CollisionBody body = BodyAt(placementIndex);
+        Vector3 scale = PlacementAt(placementIndex).Scale;
         if (UsesComplexMeshes(body, complexity))
         {
             return TestMeshes(body.ComplexMeshes, scale, ref test);
@@ -598,7 +597,7 @@ public sealed partial class CollisionWorld
         private bool VisitPlacement(int item)
         {
             int placementIndex = world._placements[item];
-            BodyPlacement placement = world.Map.Placements[placementIndex];
+            ref readonly BodyPlacement placement = ref world.PlacementAt(placementIndex);
             if ((placement.Flags & mask) == 0 || !world.Stands(placementIndex))
             {
                 return true;

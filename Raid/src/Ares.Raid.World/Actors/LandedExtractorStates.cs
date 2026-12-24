@@ -45,6 +45,10 @@ public sealed class LandedExtractorStates
     /// <summary>Extractors that have come down or are on their way.</summary>
     public int Count => _extractors.Count;
 
+    /// <summary>Each extractor that can come down in the raid, in the way from its landing on.</summary>
+    public IEnumerable<Arrival> Arrivals => _arrivals.Select((arrival, index) => new Arrival(ExtractorClasses.ExtractorPackage, arrival.Location, new Rotator(0, arrival.Yaw, 0),
+        () => index < _extractors.Count && !_extractors[index].Shown.Descending));
+
     /// <summary>The extractors of a raid.</summary>
     /// <param name="landings">Those of the map, by data layer.</param>
     /// <param name="activeDataLayers">The raid's active data layers.</param>

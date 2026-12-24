@@ -22,6 +22,9 @@ public static partial class GameDataFiles
     /// <summary>File extension of map-collision files (the ARES map-collision format of <c>Ares.Common.Maps</c>).</summary>
     public const string CollisionExtension = ".collision";
 
+    /// <summary>Name of the file with the shapes of what comes down during raids: a map-collision file with a cell for each package.</summary>
+    public const string ArrivalCollision = "arrivals" + CollisionExtension;
+
     /// <summary>File extension of air navigation files (the ARES air navigation format of <c>Ares.Common.Maps</c>).</summary>
     public const string AirNavigationExtension = ".airnav";
 

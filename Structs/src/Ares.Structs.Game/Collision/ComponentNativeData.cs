@@ -64,4 +64,10 @@ public static class CollisionObjectClasses
 
     /// <summary>Script path of a body setup (a mesh's or component's collision shapes).</summary>
     public const string BodySetup = "/Script/Engine.BodySetup";
+
+    /// <summary>Script path of a body of a physics asset: the body setup of one bone of a skeletal mesh.</summary>
+    public const string SkeletalBodySetup = "/Script/Engine.SkeletalBodySetup";
+
+    /// <summary>Script path of a physics asset, which holds the bodies of a skeletal mesh.</summary>
+    public const string PhysicsAsset = "/Script/Engine.PhysicsAsset";
 }

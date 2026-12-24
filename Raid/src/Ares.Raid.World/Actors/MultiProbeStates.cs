@@ -77,6 +77,13 @@ public sealed class MultiProbeStates
     /// <returns>The capsule, or null once it is gone.</returns>
     public MultiProbeCapsule? Find(int number) => _points.SelectMany(point => point.Capsules).FirstOrDefault(capsule => capsule?.Number == number);
 
+    /// <summary>A capsule at each spot where one can land, in the way while its pods are usable.</summary>
+    public IEnumerable<Arrival> Arrivals =>
+        from point in _points
+        from spot in point.Placement.LandingSpots
+        select new Arrival(MultiProbeClasses.CapsulePackage, spot.Location, spot.Rotation,
+            () => Array.Exists(point.Capsules, capsule => capsule is { Usable: true } && capsule.Spot == spot));
+
     /// <summary>Whether a place is near a capsule that stands on the ground.</summary>
     /// <param name="place">The place.</param>
     /// <param name="reach">Largest distance to the capsule's landing spot, in centimetres.</param>

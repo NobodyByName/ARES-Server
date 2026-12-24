@@ -24,12 +24,13 @@ public sealed class CollisionTrees
 
     /// <summary>Builds the trees of every body the map places where something can collide with it, in any data layer.</summary>
     /// <param name="map">The map's static collision.</param>
-    public CollisionTrees(MapCollision map)
+    /// <param name="arrivals">The shapes of what comes down during a raid, a cell for each package (<see cref="Arrival"/>); null for none.</param>
+    public CollisionTrees(MapCollision map, MapCollision? arrivals = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         Map = map;
-        CollisionBody[] bodies = [.. map.Placements.Where(placement => Collides(map, placement)).Select(placement => placement.BodyIndex).Distinct()
-            .Select(index => map.Bodies[index])];
+        Arrivals = arrivals;
+        CollisionBody[] bodies = [.. Colliding(map), .. arrivals is null ? [] : Colliding(arrivals)];
         TriangleMesh[] meshes = [.. bodies.SelectMany(body => body.TriangleMeshes.Concat(body.ComplexMeshes))
             .Where(mesh => mesh.TriangleCount > MeshTreeMinimumTriangles).Distinct<TriangleMesh>(ReferenceEqualityComparer.Instance)];
         foreach ((TriangleMesh mesh, BoundingVolumeHierarchy tree) in meshes.AsParallel().Select(mesh => (mesh, ShapeRaycasts.MeshTree(mesh))))
@@ -46,6 +47,9 @@ public sealed class CollisionTrees
     /// <summary>The map the trees are of.</summary>
     public MapCollision Map { get; }
 
+    /// <summary>The shapes of what comes down during a raid, or null for none.</summary>
+    internal MapCollision? Arrivals { get; }
+
     /// <summary>The tree over a mesh's triangles, or null for a mesh too small for one to pay off.</summary>
     internal BoundingVolumeHierarchy? Of(TriangleMesh mesh) => _meshes.GetValueOrDefault(mesh);
 
@@ -55,6 +59,9 @@ public sealed class CollisionTrees
     /// <summary>Whether something can collide with a placement: it blocks a channel, has shapes and no zero scale component.</summary>
     internal static bool Collides(MapCollision map, in BodyPlacement placement) =>
         placement.Flags != PlacementFlags.None && HasVolume(placement) && HasShapes(map.Bodies[placement.BodyIndex]);
+
+    private static IEnumerable<CollisionBody> Colliding(MapCollision map) =>
+        map.Placements.Where(placement => Collides(map, placement)).Select(placement => placement.BodyIndex).Distinct().Select(index => map.Bodies[index]);
 
     private static bool HasVolume(in BodyPlacement placement) =>
         Math.Abs(placement.Scale.X) >= MinimumScale && Math.Abs(placement.Scale.Y) >= MinimumScale && Math.Abs(placement.Scale.Z) >= MinimumScale;

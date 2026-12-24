@@ -40,17 +40,24 @@ public static class BodySetupMembers
     /// <summary><c>BuildScale3D</c>: vector of three doubles.</summary>
     public const int BuildScale3D = 15;
 
+    /// <summary><c>BoneName</c>: name (8 bytes), the bone a body of a physics asset moves with.</summary>
+    public const int BoneName = 16;
+
     /// <summary>Unknown member, one byte.</summary>
     public const int Unknown17 = 17;
 
     /// <summary><c>CollisionTraceFlag</c>: one byte, a <see cref="Collision.CollisionTraceFlag"/>.</summary>
     public const int CollisionTraceFlag = 18;
 
+    /// <summary>Index where this chain starts in a <c>USkeletalBodySetup</c>, a body of a physics asset: after its two own members.</summary>
+    public const int SkeletalPart = 2;
+
     /// <summary>Bytes of the value of a fixed-size member; <see langword="null"/> for structs and unknown members.</summary>
     public static int? FixedValueSize(int member) => member switch
     {
         Unknown4 or Unknown7 or Unknown17 or CollisionTraceFlag => 1,
         PhysMaterial => 4,
+        BoneName => 8,
         BuildScale3D => 24,
         _ => null,
     };

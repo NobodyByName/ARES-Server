@@ -45,8 +45,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <param name="profile">Where the game loop's section times go; a private one by default.</param>
     /// <param name="condition">The map condition every raid is under, one of the game data's (<see cref="GameDataSet.MapConditions"/>); null for regular raids.</param>
     /// <param name="wallClock">The time of day in seconds, which goes on while the machine sleeps; the system's by default.</param>
+    /// <param name="arrivals">The shapes of what comes down during raids, or null when the operator has none.</param>
     public RaidWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null, Func<double>? wallClock = null)
+        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null, Func<double>? wallClock = null, MapCollision? arrivals = null)
     {
         WallClock = wallClock ?? (() => (DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds);
         Profile = profile ?? new LoopProfile();
@@ -61,7 +62,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Condition = condition;
         _lightings = gameData.Map.LightingsOf(condition ?? gameData.Map.Rounds[0]);
         _lighting = _lightings.Any(choice => choice.Tag == lighting) ? lighting : null;
-        Collision = collision is null ? null : new CollisionTrees(collision);
+        Collision = collision is null ? null : new CollisionTrees(collision, arrivals);
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithMeshClass(WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)))), gameData.Map);

@@ -71,12 +71,25 @@ public sealed class MapCollisionLoaderTests : IDisposable
         Assert.Equal(10, new CollisionWorld(map).GroundHeight(0, 0, 100, 200, PlacementFlags.BlocksPawn));
     }
 
-    private void Write(int gameBuildId)
+    /// <summary>Without the shapes of what lands, a raid goes on with its map's collision alone.</summary>
+    [Fact]
+    public void The_shapes_of_what_lands_have_a_file_of_their_own()
+    {
+        Write(GameBuild.GameDataBuildId);
+        Assert.Null(MapCollisionLoader.LoadArrivals(_directory, out string? problem));
+        Assert.Contains(Path.Combine(_directory, GameDataFiles.ArrivalCollision), problem, StringComparison.Ordinal);
+
+        Write(GameBuild.GameDataBuildId, GameDataFiles.ArrivalCollision);
+        Assert.Equal("/Game/Cell", Assert.Single(MapCollisionLoader.LoadArrivals(_directory, out problem)!.Cells).PackageName);
+        Assert.Null(problem);
+    }
+
+    private void Write(int gameBuildId, string? file = null)
     {
         MapCollisionBuilder builder = Builder(gameBuildId);
         int cell = builder.AddCell("/Game/Cell", []);
         builder.AddPlacement(builder.AddBody(Body("box", boxes: [Box(new Vector3(10, 10, 10))])), cell, At(0, 0, 0), PlacementFlags.BlocksPawn);
-        string path = Path.Combine(_directory, GameDataFiles.CollisionPath(MapName));
+        string path = Path.Combine(_directory, file ?? GameDataFiles.CollisionPath(MapName));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using FileStream stream = File.Create(path);
         MapCollisionFile.Write(stream, builder.Build());
