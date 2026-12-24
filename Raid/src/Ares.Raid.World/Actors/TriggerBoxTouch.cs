@@ -3,11 +3,19 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>Whether players touch the boxes of a map (<see cref="TriggerBox"/>).</summary>
+/// <summary>Whether players touch the boxes and capsules of a map (<see cref="TriggerBox"/>, <see cref="TriggerCapsule"/>).</summary>
 internal static class TriggerBoxTouch
 {
     // Halvings of the search for a body's point nearest to a box: well under a millimetre.
     private const int SearchSteps = 24;
+
+    /// <summary>Whether an upright body touches a capsule with any part of it.</summary>
+    /// <param name="capsule">The capsule.</param>
+    /// <param name="feet">World location of the body's feet, in centimetres.</param>
+    /// <param name="body">The body's capsule; without a size only the feet count.</param>
+    /// <returns>Whether it does.</returns>
+    public static bool Touches(this TriggerCapsule capsule, Vector3D feet, PlayerStartCapsule body) =>
+        new TriggerBox(capsule.Center, capsule.Rotation, new Vector3D(0, 0, capsule.HalfLength)).Near(feet, body, capsule.Radius);
 
     /// <param name="box">The box.</param>
     extension(TriggerBox box)
@@ -16,14 +24,17 @@ internal static class TriggerBoxTouch
         /// <param name="feet">World location of the body's feet, in centimetres.</param>
         /// <param name="body">The body's capsule; without a size only the feet count.</param>
         /// <returns>Whether it does.</returns>
-        public bool Touches(Vector3D feet, PlayerStartCapsule body)
+        public bool Touches(Vector3D feet, PlayerStartCapsule body) => box.Near(feet, body, 0);
+
+        // Whether a body comes within some distance of the box. A capsule is what lies within its radius of a line, a box without width.
+        private bool Near(Vector3D feet, PlayerStartCapsule body, double margin)
         {
             // The capsule is every point within its radius of an upright segment. The distance from the box to a point of the
             // segment has a single minimum along it.
             double low = feet.Z + body.Radius;
             double high = Math.Max(low, feet.Z + (2 * body.HalfHeight) - body.Radius);
-            double reach = body.Radius * body.Radius;
-            double farthest = ((high - low) / 2) + body.Radius;
+            double reach = body.Radius + margin;
+            double farthest = ((high - low) / 2) + reach;
             if (box.DistanceSquared(feet with { Z = (low + high) / 2 }) > farthest * farthest)
             {
                 return false;
@@ -42,7 +53,7 @@ internal static class TriggerBoxTouch
                 }
             }
 
-            return box.DistanceSquared(feet with { Z = (low + high) / 2 }) <= reach;
+            return box.DistanceSquared(feet with { Z = (low + high) / 2 }) <= reach * reach;
         }
 
         /// <summary>Whether a ball touches a box.</summary>

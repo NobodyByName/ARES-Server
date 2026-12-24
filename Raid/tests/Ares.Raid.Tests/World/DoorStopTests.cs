@@ -87,6 +87,21 @@ public sealed class DoorStopTests
     }
 
     /// <summary>The box is 2 m long across X and 1 m wide across Y; bodies reach into it before their middle does.</summary>
+    /// <summary>The capsule lies along X: a line of 2 m with 50 cm around it, a metre above the feet. A body is 40 cm wide on each side.</summary>
+    [Theory]
+    [InlineData(185, 0, true)]
+    [InlineData(195, 0, false)]
+    [InlineData(0, 85, true)]
+    [InlineData(0, 95, false)]
+    [InlineData(165, 65, false)]
+    public void A_body_touches_a_capsule_with_any_part_of_it(double x, double y, bool touches)
+    {
+        TriggerCapsule capsule = new(new Vector3D(0, 0, 100), new Rotator(90, 0, 0), HalfLength: 100, Radius: 50);
+        Assert.Equal(touches, capsule.Touches(new Vector3D(x, y, 0), PlayerStartCapsule.Group));
+        Assert.False(capsule.Touches(new Vector3D(x, y, 160), PlayerStartCapsule.Group));
+    }
+
+    /// <summary>The box is 2 m long across X and 1 m wide across Y; bodies reach into it before their middle does.</summary>
     [Theory]
     [InlineData(110, 0, true)]
     [InlineData(200, 0, false)]
