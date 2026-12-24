@@ -373,7 +373,7 @@ internal sealed class ArcStride
         for (int leg = 0; leg < _feet.Length; leg++)
         {
             Double3 home = Home(leg, _at, _yaw);
-            _feet[leg] = new Foot(Foothold(Ground, home) ?? home with { Z = floor }) { Lost = _feet[leg].Lost };
+            _feet[leg] = new Foot(FirstFoothold(home) ?? home with { Z = floor }) { Lost = _feet[leg].Lost };
         }
     }
 
@@ -435,7 +435,7 @@ internal sealed class ArcStride
         for (int leg = 0; leg < _legs.Length; leg++)
         {
             Double3 home = Home(leg, _at, _yaw);
-            _feet[leg] = new Foot(Foothold(Ground, home) ?? home) { Stood = double.PositiveInfinity };
+            _feet[leg] = new Foot(FirstFoothold(home) ?? home) { Stood = double.PositiveInfinity };
         }
 
         (_floor, _ahead, _right) = Plane();
@@ -679,6 +679,20 @@ internal sealed class ArcStride
         }
 
         return Down(place, expected) is { } hit && hit.Normal.Z >= s_leastUp ? Double3.From(hit.Point) : null;
+    }
+
+    // Where a foot is put down when it did not step there: where it belongs, or nearer the middle when there is nothing to stand on, such as past an edge.
+    private Double3? FirstFoothold(Double3 home)
+    {
+        foreach (double share in s_shorter)
+        {
+            if (Foothold(Ground, Ground + ((home - Ground) * share)) is { } hold)
+            {
+                return hold;
+            }
+        }
+
+        return null;
     }
 
     private double? Floor(Double3 place, double expected) => _collision is null ? _bottom : Down(place, expected)?.Point.Z;

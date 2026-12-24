@@ -242,6 +242,19 @@ public sealed class ArcStrideTests
         Assert.All(Feet(stride).Zip(belong), pair => Assert.InRange((pair.First - pair.Second).Length(), 0, Astray));
     }
 
+    // A metre and a half from where the ground ends: its front feet belong past the edge.
+    [Fact]
+    public void Put_down_next_to_a_drop_it_has_all_its_feet_on_the_ground()
+    {
+        const double Edge = 20000;
+        ArcStride stride = new(Profile, WalkerShape.Walker, World(0, null));
+        stride.Place(new Double3(Edge - 150, 0, 0), 0);
+
+        Assert.Contains(Feet(Place(null, 0)), foot => foot.X > 150);
+        Assert.All(Feet(stride), foot => Assert.InRange(foot.Z, -FootRoom, FootRoom));
+        Assert.All(Feet(stride), foot => Assert.InRange(foot.X, Edge - 1000, Edge));
+    }
+
     // From a block 10 m high, thrown down a little and thrown up a little.
     [Theory]
     [InlineData(1400, -50)]
