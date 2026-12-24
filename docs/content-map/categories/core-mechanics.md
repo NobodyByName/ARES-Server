@@ -80,13 +80,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-3-4"></a>Looting ARC wrecks | Working | Every ARC, one container per wreck. What they hold is a guess operators can edit. Without experience for searching. |
 | <a id="content-root-0-3-5"></a>PvP damage | Present | Bullets hurt, down and kill other players, squadmates included; not yet shown in a live run. |
 | <a id="content-root-0-3-6"></a>Melee | Present | The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits; untested in a live raid. Which part of an ARC it hits is not known, so its frame takes the damage. |
-| <a id="content-root-0-3-7"></a>Throwables | Not implemented |  |
-| <a id="content-root-0-3-8"></a>Deployables and traps | Not implemented |  |
-| <a id="content-root-0-3-9"></a>Gadgets | Working | Snap Hook only. |
-| <a id="content-root-0-3-10"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
-| <a id="content-root-0-3-11"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground. |
-| <a id="content-root-0-3-12"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids; none of it is shown in a live run yet. |
-| <a id="content-root-0-3-13"></a>Augment skills | Not implemented |  |
+| <a id="content-root-0-3-7"></a>Carried objects | Present | Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. Not yet shown in a live run. The depots that take the crates do nothing. |
+| <a id="content-root-0-3-8"></a>Throwables | Not implemented |  |
+| <a id="content-root-0-3-9"></a>Deployables and traps | Not implemented |  |
+| <a id="content-root-0-3-10"></a>Gadgets | Working | Snap Hook only. |
+| <a id="content-root-0-3-11"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
+| <a id="content-root-0-3-12"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground. |
+| <a id="content-root-0-3-13"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids; none of it is shown in a live run yet. |
+| <a id="content-root-0-3-14"></a>Augment skills | Not implemented |  |
 
 <a id="content-root-0-4"></a>
 

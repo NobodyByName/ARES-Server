@@ -43,7 +43,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-20"></a>Breach Gift Oct Tree | Present | The first breach of a door or container drops 1 or 2 materials from the game's own list; where they land is a guess. Not yet shown in a live run. |
 | <a id="content-root-8-1-21"></a>Breach Speed Oct Tree | Present | Shortens breaches of barricaded doors and containers; not yet shown in a live run. |
 | <a id="content-root-8-1-22"></a>Breach Volume Oct Tree | Present | Makes breaches quieter for players, not for ARCs; not yet shown in a live run. |
-| <a id="content-root-8-1-23"></a>Carryable Vaulting | Not implemented | Can be unlocked, but vaulting with a carried object is not supported yet. |
+| <a id="content-root-8-1-23"></a>Carryable Vaulting | Present | Lets a raider jump and vault with an object in their hands; not yet shown in a live run. |
 | <a id="content-root-8-1-24"></a>Carry Weight Increase Oct Tree | Present | Raises the carrying limit in raids; not yet shown in a live run. |
 | <a id="content-root-8-1-25"></a>Climb Speed Oct Tree | Present | Speeds up ladders and vaults; not yet shown in a live run. |
 | <a id="content-root-8-1-26"></a>Crouched Stamina Regen Oct Tree | Not assessed |  |

@@ -284,6 +284,12 @@ globalThis.AresContent = {
               "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits; untested in a live raid. Which part of an ARC it hits is not known, so its frame takes the damage."
             },
             {
+              "name": "Carried objects",
+              "id": "carrying",
+              "status": "present",
+              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. Not yet shown in a live run. The depots that take the crates do nothing."
+            },
+            {
               "name": "Throwables",
               "id": "throwables",
               "status": "missing"
@@ -7862,8 +7868,8 @@ globalThis.AresContent = {
             {
               "name": "Carryable Vaulting",
               "technical": "DA_CharacterSkill_CarryableVaulting",
-              "status": "missing",
-              "note": "Can be unlocked, but vaulting with a carried object is not supported yet."
+              "status": "present",
+              "note": "Lets a raider jump and vault with an object in their hands; not yet shown in a live run."
             },
             {
               "name": "Carry Weight Increase Oct Tree",
