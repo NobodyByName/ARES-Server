@@ -15,8 +15,8 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 public sealed class HarvesterBoxCatalog : IPlacedDevices<HarvesterBoxView>
 {
-    // Static ids of the meshes, after the generators' and before the ARCs'.
-    private const ulong FirstExportGuid = 0x3DF801;
+    // Static ids of the meshes, after that of the fire a dead ARC leaves and before the carried objects'.
+    private const ulong FirstExportGuid = 0x3DD001;
 
     private readonly ReplicationContext _replication;
     private readonly ImmutableArray<HarvesterBox> _boxes;
