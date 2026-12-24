@@ -249,6 +249,10 @@ nobody comes. Without its head it can't alert, but it still calls.
 never calls: it has no `call` and no `arrival`. It accompanies stronger ARCs, and flies away for good once it fights without
 them, so one placed by itself leaves at the first fight.
 
+`backup` in `arcs/bombardier.json` is how a Bombardier calls its two Spotters. It does so once it fights, unless its head is
+broken, and goes on fighting meanwhile. They appear around it, and leave as soon as it is dead. When both were destroyed it
+calls two more after a while. When it first calls, how many must be gone, and how they arrive are guesses.
+
 **To turn calls off:** set `call.callsPerArc` to 0. **To leave players more time:** raise `call.holdSeconds` or
 `call.windUpSeconds`.
 
@@ -282,6 +286,15 @@ them, so one placed by itself leaves at the first fight.
 | `leave.height` | How high it flies before it is gone. |
 | `leave.maxSeconds` | It is gone after this long at the latest. |
 | `leave.groupThreat` | Optional: it also leaves when it fights while the other ARCs of its group are together at most this dangerous. |
+
+| Field in `backup` | Meaning |
+| --- | --- |
+| `firstSeconds` | How long it fights before its first call. |
+| `enoughDestroyed` | How many of the ARCs it called must be gone before it calls again. |
+| `againSeconds` | Time from then to the next call. |
+| `windUpSeconds`, `windDownSeconds` | Time before the call goes out, and after. |
+| `roamRadius` | How far the ARCs it calls wander around while idle. |
+| `arrival` | The same as above. |
 
 What clients see of a finished call, `alertsBeforeCall`, `arrival.height`, `leave.height` and `leave.maxSeconds` are estimates. Raid logs each
 alert, call and arrival as a `raid_arc_call` event.

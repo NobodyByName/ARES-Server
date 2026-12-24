@@ -286,6 +286,7 @@ public sealed partial class WorldArcs
             Shockwaves = ShockwavesOf(arc.Class, sequence, log),
             Jump = JumpingOf(arc.Class, ground, collision, sequence, log, ~seed),
             Caller = CallerOf(arc.Class, log, ~seed),
+            Backup = BackupOf(arc.Class, sequence, log),
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision),
@@ -739,6 +740,12 @@ public sealed partial class WorldArcs
         public ArcCaller? Caller { get; init; }
 
         public ArcScanner? Scanner { get; init; }
+
+        // Its call for others to its side; none for an ARC without one. And the index of the ARC that called it to its
+        // side; none for one that came by itself.
+        public ArcBackup? Backup { get; init; }
+
+        public int? Leader { get; set; }
 
         public (Vector3D From, double Since)? Left { get; set; }
     }

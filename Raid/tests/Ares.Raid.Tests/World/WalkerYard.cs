@@ -30,6 +30,7 @@ internal sealed class WalkerYard
         | CollisionChannelMask.Of(GameCollisionChannels.Projectile) | CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile) | CollisionChannelMask.Of(CollisionChannel.WorldStatic);
 
     private readonly List<CapabilityStatePath> _states = [];
+    private readonly List<byte> _numbers = [];
     private long _logged;
     private int _frame;
 
@@ -96,6 +97,9 @@ internal sealed class WalkerYard
     // Every state its capabilities went through; its log forgets old ones.
     public IReadOnlyList<CapabilityStatePath> States() => _states;
 
+    // The number of every state change and event of its capabilities, in the order its clients get them.
+    public IReadOnlyList<byte> Numbers() => _numbers;
+
     public void Run(double seconds) => Until(() => false, seconds, required: false);
 
     public void Until(Func<bool> done, double seconds, bool required = true)
@@ -106,6 +110,7 @@ internal sealed class WalkerYard
             Arcs.Advance(_frame * Step);
             ArcFireLog log = Arcs.FireLog(Arc);
             _states.AddRange(log.Since(_logged).OfType<ArcCapabilityStatesMessage>().SelectMany(message => message.States.Select(state => state.State)));
+            _numbers.AddRange(log.Since(_logged).SelectMany(Numbers));
             _logged = log.End;
             if (done())
             {
@@ -115,6 +120,13 @@ internal sealed class WalkerYard
 
         Assert.False(required, $"not reached within {seconds} s; it is at {Pose.Location}, states {string.Join(", ", States())}");
     }
+
+    private static IEnumerable<byte> Numbers(ArcFireMessage message) => message switch
+    {
+        ArcCapabilityEventMessage told => [told.Event.Sequence],
+        ArcCapabilityStatesMessage told => told.States.Select(state => state.Sequence),
+        _ => [],
+    };
 
     private static CollisionWorld Floor((Vector3D At, Vector3 Half)[] walls)
     {

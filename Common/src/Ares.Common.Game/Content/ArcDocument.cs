@@ -22,6 +22,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Shrapnel">When it throws shrapnel around itself, for an ARC that does.</param>
 /// <param name="Shockwaves">When it lets out which shockwave around itself, for an ARC that does.</param>
 /// <param name="Jump">When it jumps, for a walking ARC that does.</param>
+/// <param name="Backup">When it calls which others to its side while it fights, for an ARC that does.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -38,7 +39,8 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("reinforcement")] ArcReinforcementDocument? Reinforcement = null,
     [property: JsonPropertyName("shrapnel")] ArcShrapnelDocument? Shrapnel = null,
     [property: JsonPropertyName("shockwaves")] IReadOnlyList<ArcShockwaveDocument>? Shockwaves = null,
-    [property: JsonPropertyName("jump")] ArcJumpDocument? Jump = null)
+    [property: JsonPropertyName("jump")] ArcJumpDocument? Jump = null,
+    [property: JsonPropertyName("backup")] ArcBackupDocument? Backup = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]

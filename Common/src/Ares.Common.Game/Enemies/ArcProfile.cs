@@ -30,6 +30,9 @@ public sealed record ArcProfile
     /// <summary>How it scans, alerts and calls others in, or null for an ARC that does not.</summary>
     public ArcReinforcementProfile? Reinforcement { get; init; }
 
+    /// <summary>When it calls which others to its side while it fights, or null for an ARC that does not.</summary>
+    public ArcBackupProfile? Backup { get; init; }
+
     /// <summary>When it throws shrapnel around itself, or null for an ARC that does not.</summary>
     public ArcShrapnelProfile? Shrapnel { get; init; }
 

@@ -91,6 +91,22 @@ public sealed class BombardierTests
     }
 
     [Fact]
+    public void Its_mortar_its_push_and_its_call_number_what_they_tell_in_one_sequence()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Shells(yard) >= 2 && Spotters(yard).Length == 2, 20);
+        yard.Players.Clear();
+        yard.Player(1200);
+        yard.Until(() => yard.Blasts.Any(blast => blast.Player.Push != Push.None), 12);
+        yard.Run(5);
+        Assert.InRange(yard.Numbers().Count, 25, 256);
+        Assert.Equal(Enumerable.Range(0, yard.Numbers().Count).Select(number => (byte)number), yard.Numbers().Order());
+    }
+
+    [Fact]
     public void It_pushes_no_one_who_is_out_of_reach()
     {
         WalkerYard yard = Yard();
@@ -147,6 +163,59 @@ public sealed class BombardierTests
         Assert.Equal(states, yard.States().Count(state => state.Equals(BombardierMortar.States.Windup)));
         Assert.False(yard.Arcs.IsWreck(yard.Arc));
     }
+
+    [Fact]
+    public void It_calls_two_spotters_once_it_fights_and_more_a_while_after_both_were_destroyed()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(5);
+        Assert.Empty(Spotters(yard));
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Spotters(yard).Length == 2, 10);
+        yard.Run(20);
+        Assert.Equal(2, Spotters(yard).Length);
+
+        // One is not enough.
+        yard.Arcs.Kill(Spotters(yard)[0]);
+        yard.Run(60);
+        yard.Arcs.Kill(Assert.Single(Spotters(yard)));
+        yard.Run(44);
+        Assert.Empty(Spotters(yard));
+        yard.Until(() => Spotters(yard).Length == 2, 12);
+    }
+
+    [Fact]
+    public void Its_spotters_leave_once_it_is_dead()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Spotters(yard).Length == 2, 10);
+        yard.Run(5);
+        Assert.All(Spotters(yard), spotter => Assert.Equal(ArcCallerPhase.Watching, yard.Arcs.CallerPhase(spotter)));
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(0.2);
+        Assert.All(Spotters(yard), spotter => Assert.Equal(ArcCallerPhase.Leaving, yard.Arcs.CallerPhase(spotter)));
+        yard.Until(() => Spotters(yard).Length == 0, 62);
+    }
+
+    [Fact]
+    public void No_spotter_comes_to_one_that_died_after_its_call()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => yard.Arcs.ArrivalsPending == 2, 6);
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(8);
+        Assert.Empty(Spotters(yard));
+    }
+
+    // The Spotters that are there and fly.
+    private static WorldArc[] Spotters(WalkerYard yard) => [.. yard.Arcs.All.Where(arc => arc.Class == Arcs.Spotter && !arc.Destroyed && !yard.Arcs.IsWreck(arc))];
 
     private static int Shells(WalkerYard yard) => yard.States().Count(state => state == BombardierMortar.States.Shot);
 

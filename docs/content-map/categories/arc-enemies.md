@@ -17,7 +17,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-0-2"></a>Firefly | Working | Flies, closes in and burns with its flamethrower. Its lasting burn damage on shields and health is an estimate. |
 | <a id="content-root-2-0-3"></a>Snitch | Working | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps, which drop in from the sky. How a finished call looks is an estimate. |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
-| <a id="content-root-2-0-5"></a>Spotter | Present | Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. Only operators can place it, because it comes with the Bombardier, and it flies away once it fights alone. |
+| <a id="content-root-2-0-5"></a>Spotter | Present | Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. A Bombardier calls two of them once it fights, and they fly away when it dies. Operators can place one by itself, which flies away once it fights alone. |
 | <a id="content-root-2-0-6"></a>Rocketeer | Working | Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |
 | <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
 | <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
@@ -35,7 +35,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-1-3"></a>Skulker | Present | Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it. |
 | <a id="content-root-2-1-4"></a>Bully | Not implemented |  |
 | <a id="content-root-2-1-5"></a>Bastion | Present | Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into. |
-| <a id="content-root-2-1-6"></a>Bombardier | Present | Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. It doesn't call its Spotters yet, and its shells can't be shot down. |
+| <a id="content-root-2-1-6"></a>Bombardier | Present | Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can't be shot down. |
 | <a id="content-root-2-1-7"></a>Queen | Not implemented |  |
 | <a id="content-root-2-1-8"></a>Matriarch | Not implemented |  |
 

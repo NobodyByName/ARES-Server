@@ -41,6 +41,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion,
                 Arcs.Bombardier],
             With(arc => arc.Flight is null ? arc.Movement : null));
+        Assert.Equal([Arcs.Bombardier], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Comet, Arcs.Surveyor], With(arc => arc.Ram));
@@ -210,6 +211,21 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"enoughDestroyed\": 2", "\"enoughDestroyed\": 3")]
+    [InlineData("\"enoughDestroyed\": 2", "\"enoughDestroyed\": 0")]
+    [InlineData("\"windUpSeconds\": 2,", "\"windUpSeconds\": 0,")]
+    [InlineData("\"arrival\": {", "\"arrivals\": {")]
+    public void A_call_for_backup_out_of_range_or_misspelled_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bombardier));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+    }
+
+    [Theory]
     [InlineData("\"bone\": \"Head_01\"", "\"bone\": \"\"")]
     [InlineData("\"turnRate\": 130,", "\"turnRate\": 0,")]
     [InlineData("\"gunTilt\": 45 }", "\"gunTilt\": 91 }")]
@@ -231,7 +247,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"wasp\": 2", "\"wasp\": 0", "snitch arrival")]
     [InlineData("\"height\": 25000", "\"height\": 0", "snitch leave")]
     [InlineData("\"hoverSpeed\": \"veryFast\"", "\"hoverSpeed\": \"warp\"", "snitch leave")]
-    [InlineData("\"reinforcement\": {", "\"backup\": {", "backup")]
+    [InlineData("\"reinforcement\": {", "\"helpers\": {", "helpers")]
     public void A_caller_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
     {
         ShippedContent.CopyTo(_directory);

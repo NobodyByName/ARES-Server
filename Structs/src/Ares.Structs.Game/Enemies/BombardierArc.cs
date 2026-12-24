@@ -23,6 +23,22 @@ public static class BombardierArc
     /// <summary>Capability id of the shockwave it pushes players away with.</summary>
     public const byte PushBackCapabilityId = 2;
 
+    /// <summary>Capability id of the call that brings its Spotters.</summary>
+    public const byte CallCapabilityId = 3;
+
+    // The state machine it calls its Spotters with.
+    private static readonly AbilityStates s_callStates = new(
+        WindUp: new CapabilityStatePath([18, 30]),
+        Ready: new CapabilityStatePath([18, 0]),
+        Active: new CapabilityStatePath([18, 4]),
+        Success: new CapabilityStatePath([18, 7]),
+        Failure: new CapabilityStatePath([18, 3]),
+        Ending: new CapabilityStatePath([18, 20]),
+        EndingFailed: new CapabilityStatePath([18, 24]),
+        WindDown: new CapabilityStatePath([18, 8]),
+        WindDownFailed: new CapabilityStatePath([18, 27]),
+        Idle: new CapabilityStatePath([18, 28]));
+
     /// <summary>The Bombardier. It has no debris list (-1): its parts are in the slot of its legs.</summary>
     public static ArcClass Class { get; } = new(
         "bombardier",
@@ -46,6 +62,7 @@ public static class BombardierArc
         SearchedPart = ("Scavengeable Part", HeadPartId),
         OtherSearchedParts = [17, 18, 23, 24, 29, 30, 35, 36, 41, 42, 47, 48],
         Shockwaves = [new ArcAbility(PushBackCapabilityId, LeaperArc.ShockwaveStates)],
+        Backup = (new ArcAbility(CallCapabilityId, s_callStates), HeadPartId),
     };
 }
 

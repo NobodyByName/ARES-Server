@@ -60,6 +60,9 @@ public readonly record struct ArcCallerSituation(bool Dead, bool CanAlert, bool 
     /// counted no further than past what it leaves at.
     /// </summary>
     public int GroupThreat { get; init; }
+
+    /// <summary>Whether the ARC that called it to its side is gone.</summary>
+    public bool Abandoned { get; init; }
 }
 
 /// <summary>
@@ -68,7 +71,7 @@ public readonly record struct ArcCallerSituation(bool Dead, bool CanAlert, bool 
 /// fights a player its alert repeats; one that can call does so once enough alerts went out and the target is in reach
 /// under open sky: it holds still for a while and calls. Losing its target or the part the call needs cuts the call short,
 /// and so does its death; a call that was cut short may be tried again. After its last call it leaves, and one that only
-/// accompanies others leaves when it fights without them. What a finished call shows clients is assumed to be what a
+/// accompanies others leaves when it fights without them, or once the ARC that called it is gone. What a finished call shows clients is assumed to be what a
 /// finished alert shows them. Everything clients are told goes to the ARC's <see cref="ArcFireLog"/>.
 /// </summary>
 public sealed class ArcCaller
@@ -130,6 +133,13 @@ public sealed class ArcCaller
         }
 
         Scan(now, situation.Alertness);
+        if (situation.Abandoned && Phase != ArcCallerPhase.Leaving)
+        {
+            _alert.Cut(now);
+            _call?.Cut(now);
+            Phase = ArcCallerPhase.Leaving;
+        }
+
         if (Phase == ArcCallerPhase.Leaving)
         {
             // Its last call winds down while it already leaves.
