@@ -216,7 +216,7 @@ globalThis.AresContent = {
             {
               "name": "Redirection",
               "status": "present",
-              "note": "Its ARCs. Panels open one after another and give an Emperor Beacon each, which calls a drop with loot. Which panel comes next, what the called ARCs do and what is in a drop are guesses. The debris that falls before a drop and the panels' place on the map are missing. The beacons are not yet shown in a live run."
+              "note": "Its ARCs. Panels open one after another and give an Emperor Beacon each, which calls a drop with loot. Which panel comes next, what the called ARCs do and what is in a drop are guesses. Debris comes down before a drop, and its large pieces hold loot. The debris that falls elsewhere on the map and the panels' place on the map are missing. The beacons are not yet shown in a live run."
             },
             {
               "name": "Uncovered Caches",
@@ -3491,7 +3491,7 @@ globalThis.AresContent = {
               "name": "Emperor Beacon",
               "technical": "DA_Item_Transmitter",
               "status": "present",
-              "note": "Raiders set it down under open sky in a Redirection raid. Its drop lands 22 seconds later, hurts and pushes who is below, and can be breached and searched. What is inside is a guess, and that it can't be set down in other raids is a choice of ARES. The debris before the landing is missing. Not yet shown in a live run."
+              "note": "Raiders set it down under open sky in a Redirection raid. Its drop lands 22 seconds later, hurts and pushes who is below, and can be breached and searched. What is inside is a guess, and that it can't be set down in other raids is a choice of ARES. Debris hits around it before that, and its large pieces can be searched. From where it falls, what is in it and that an empty piece goes away are guesses. Not yet shown in a live run."
             },
             {
               "name": "White Flag",
