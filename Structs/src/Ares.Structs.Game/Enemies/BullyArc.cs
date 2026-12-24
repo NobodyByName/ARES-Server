@@ -17,6 +17,23 @@ public static class BullyArc
     /// <summary>The head, which is searched once the Bully is dead.</summary>
     public const int HeadPartId = 20;
 
+    /// <summary>The capability id of its shotgun, which is on its head.</summary>
+    public const byte ShotgunCapabilityId = 1;
+
+    // Numbered as in the game's state machine. That they follow each other as those of other abilities do is assumed. It has
+    // the same states for a shot that works and one that does not.
+    private static readonly AbilityStates s_shotgunStates = new(
+        WindUp: new CapabilityStatePath([1, 4]),
+        Ready: new CapabilityStatePath([1, 14]),
+        Active: new CapabilityStatePath([1, 2]),
+        Success: new CapabilityStatePath([1, 20]),
+        Failure: new CapabilityStatePath([1, 6]),
+        Ending: new CapabilityStatePath([1, 11]),
+        EndingFailed: new CapabilityStatePath([1, 11]),
+        WindDown: new CapabilityStatePath([1, 3]),
+        WindDownFailed: new CapabilityStatePath([1, 3]),
+        Idle: new CapabilityStatePath([1, 26]));
+
     // Both parts of every leg.
     private static readonly int[] s_legParts = [32, 33, 39, 40, 46, 47, 53, 54];
 
@@ -37,6 +54,7 @@ public static class BullyArc
         SearchedPart = ("Head", HeadPartId),
         OtherSearchedParts = [FramePartId, .. s_legParts],
         OtherSearchedKinds = new Dictionary<int, string>(s_legParts.Select(part => KeyValuePair.Create(part, "Legs"))) { [FramePartId] = Arcs.FramePartKind },
+        Shotgun = new ArcAbility(ShotgunCapabilityId, s_shotgunStates),
     };
 }
 

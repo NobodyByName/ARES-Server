@@ -278,7 +278,7 @@ public sealed partial class WorldArcs
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
         IArcAbility?[] abilities =
         [
-            gun, flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
+            gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))

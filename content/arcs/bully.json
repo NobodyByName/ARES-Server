@@ -54,6 +54,10 @@
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 },
     "grenades": { "radius": 10, "bounciness": 0.25, "friction": 10 }
   },
+  "shotgun": {
+    "maxDistance": 3000,
+    "sensedSeconds": 0.5
+  },
   "awareness": {
     "sightRange": 1022,
     "combatSightRange": 1916,

@@ -29,6 +29,7 @@ internal static class ArcProfileContent
             SelfDestruct = document.SelfDestruct is { } selfDestruct ? ArcRollingContent.SelfDestruct(arc.Name, selfDestruct, invalid) : null,
             Reinforcement = document.Reinforcement is { } reinforcement ? ArcReinforcementContent.Profile(arc, reinforcement, invalid) : null,
             Backup = document.Backup is { } backup ? ArcReinforcementContent.Backup(arc, backup, invalid) : null,
+            Shotgun = document.Shotgun is { } shotgun ? ArcShotgunContent.Profile(arc.Name, shotgun, invalid) : null,
             Shrapnel = document.Shrapnel is { } shrapnel ? ArcShrapnelContent.Profile(arc.Name, shrapnel, invalid) : null,
             Shockwaves = document.Shockwaves is { } shockwaves ? ArcAttackContent.Shockwaves(arc.Name, shockwaves, invalid) : [],
             Jump = document.Jump is { } jump ? ArcAttackContent.Jump(arc.Name, jump, invalid) : null,

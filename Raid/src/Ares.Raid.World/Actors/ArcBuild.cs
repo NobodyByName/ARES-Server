@@ -33,6 +33,9 @@ public sealed record ArcBuild
     /// </summary>
     public ArcWeapon? UnknownWeapon { get; private init; }
 
+    /// <summary>The shotgun it has next to its weapon, or null for an ARC without one.</summary>
+    public ArcWeapon? Shotgun { get; private init; }
+
     /// <summary>Its flamethrower, or null for an ARC without one.</summary>
     public ArcFlame? Flame { get; private init; }
 
@@ -72,6 +75,9 @@ public sealed record ArcBuild
             Profile = profile,
             DamageModel = data.ArcDamage.ByClass.GetValueOrDefault(path)
                 ?? throw new GameDataException($"The game data has no damage model for {path}. Run the ARES-GameDataExtract of this ARES version again."),
+            Shotgun = arc.Shotgun is { } shotgun
+                ? data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons.FirstOrDefault(weapon => weapon.CapabilityId == shotgun.CapabilityId && weapon.Pellets is not null)
+                : null,
             Flame = arc.Flamethrower is { } thrower
                 ? data.ArcFlames.ByClass.GetValueOrDefault(path)?.Flames.FirstOrDefault(flame => flame.StateMachineClass == thrower.StateMachineClass)
                 : null,
@@ -86,7 +92,7 @@ public sealed record ArcBuild
         }.Armed(arc, data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons ?? []);
     }
 
-    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots or a procedural activation pattern.</summary>
+    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots or a procedural activation pattern. A shotgun is not one of them (<see cref="Shotgun"/>).</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="weapons">Its weapons.</param>
     /// <returns>The ARC with <see cref="Weapon"/> or <see cref="UnknownWeapon"/> set, or neither when it has no such weapon.</returns>
@@ -96,6 +102,7 @@ public sealed record ArcBuild
         [
             .. weapons.Where(static candidate => candidate is
             {
+                Pellets: null,
                 Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Procedural,
                 Muzzles.Count: > 0,
             }),

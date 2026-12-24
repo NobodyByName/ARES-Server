@@ -104,6 +104,11 @@ public sealed class WalkerBodyTests
         Assert.NotNull(launcher.Mortar?.Scatter);
         Assert.Equal((BullyLauncher.StateMachineClass, BullyLauncher.PartId), (launcher.StateMachineClass, Assert.Single(launcher.PartIds)));
 
+        // Its shotgun has all of its 25 pellets from the game, and the head carries it too.
+        ArcWeapon shotgun = RealGameData.Data.ArcWeapons.ByClass[BullyArc.Class.Class.Class].Weapons.Single(weapon => weapon.CapabilityId == BullyArc.ShotgunCapabilityId);
+        Assert.Equal((1.0, 1.0, 25, 0.01, 3.0), (shotgun.WindUpSeconds, shotgun.WindDownSeconds, shotgun.Pellets!.Count, shotgun.Pellets.ShotSeconds, shotgun.Pellets.HorizontalFactor));
+        Assert.Equal((-5.0, 0.0, new ArcAttackDamage(0, 15)), (shotgun.Pellets.FirstRise, shotgun.Pellets.LastRise, shotgun.Damage));
+
         // It is searched part by part: its body, its head, and both parts of every leg.
         ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[BullyArc.Class.Class.Class];
         Assert.Equal(["Part.Decorator.ID.Head"], model.Parts[BullyArc.Class.SearchedPart!.Value.PartId].Tags.Where(tag => tag.StartsWith("Part.Decorator.ID.", StringComparison.Ordinal)));

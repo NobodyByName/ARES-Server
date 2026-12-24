@@ -45,6 +45,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Bombardier], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
+        Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
         Assert.Equal([Arcs.Comet, Arcs.Surveyor], With(arc => arc.Ram));
         Assert.Equal([Arcs.Pop, Arcs.Comet], With(arc => arc.SelfDestruct));
         return;

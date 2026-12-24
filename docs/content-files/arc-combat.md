@@ -7,6 +7,7 @@
 - [Self-destruct](#self-destruct): when a Pop or a Comet blows itself up
 - [Charging](#charging): when a Comet or a Surveyor rams its target
 - [Shrapnel](#shrapnel): when a Shredder throws its fragments
+- [Shotgun](#shotgun): when a Bully fires the shotgun it has next to its launcher
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Trampling](#trampling): how the feet of a Queen hurt
@@ -180,6 +181,21 @@ with a shockwave that hurts whoever is close. Timing, fragments and damage come 
 | `bulletEffectRange`, `impactEffectRange` | Players this close to it see the fragments, and this close to an impact see that. |
 
 Raid logs each throw as a `raid_arc_shrapnel` event.
+
+## Shotgun
+
+`shotgun` in `arcs/bully.json` sets when a Bully fires the shotgun on its head, which it has next to its launcher. It does so
+once its target is near enough, and again each time it has cooled down, also while it walks. It fires where its head points
+by then. Its 25 pellets spread over a wide ellipse, but the game sees to it that a few of them hit: up to five at a player
+right in front of it, two or three at one 30 m away. Timing, spread and damage come from the game data. Cover stops pellets.
+The size of a player and who sees the pellets are those of its [`shooting`](#shooting).
+
+| Field | Meaning |
+| --- | --- |
+| `maxDistance` | It fires at a target this close. |
+| `sensedSeconds` | Only at a target it sensed at most this long ago. |
+
+Raid logs each shot as a `raid_arc_shotgun` event.
 
 ## Jumping at players
 

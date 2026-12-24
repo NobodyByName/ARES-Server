@@ -34,6 +34,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>Its jumps, for an ARC that walks.</summary>
     public IReadOnlyList<ArcAbility> Jumps { get; init; } = [];
 
+    /// <summary>The shotgun it has next to its gun, or null for an ARC without one.</summary>
+    public ArcAbility? Shotgun { get; init; }
+
     /// <summary>The shrapnel it throws around itself, or null for an ARC that throws none.</summary>
     public ArcAbility? Shrapnel { get; init; }
 

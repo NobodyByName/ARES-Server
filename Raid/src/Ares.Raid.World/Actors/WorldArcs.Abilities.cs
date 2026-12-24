@@ -10,7 +10,7 @@ namespace Ares.Raid.World.Actors;
 /// <summary>The abilities of the raid's ARCs (<see cref="IArcAbility"/>), and what they reach of the raid.</summary>
 public sealed partial class WorldArcs : IArcSurroundings
 {
-    private static readonly ArcAbilityKind[] s_weapons = [ArcAbilityKind.Gun, ArcAbilityKind.Flamethrower];
+    private static readonly ArcAbilityKind[] s_weapons = [ArcAbilityKind.Gun, ArcAbilityKind.Shotgun, ArcAbilityKind.Flamethrower];
     private static readonly ArcAbilityKind[] s_otherAbilities = [.. Enum.GetValues<ArcAbilityKind>().Except(s_weapons)];
 
     private readonly List<ArcSensedPlayer> _seen = [];
@@ -48,6 +48,12 @@ public sealed partial class WorldArcs : IArcSurroundings
     private ArcRamming? RammingOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
         ground is ArcRolling rolling && arc.Ram is { } ability && _builds[arc] is { Ram: { } ram, Profile.Ram: { } profile }
             ? new ArcRamming(ram, ability, profile, rolling, sequence, log)
+            : null;
+
+    // The shotgun of a new ARC, next to its gun; none for one without.
+    private ArcShotgun? ShotgunOf(ArcClass arc, ArcGun? gun, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log, int seed) =>
+        arc.Shotgun is { } ability && _builds[arc] is { Shotgun: { Pellets: { } pellets } weapon, Profile: { Shotgun: { } profile, Shooting: { } shooting } }
+            ? new ArcShotgun(weapon, pellets, ability, profile, new ArcTargetBody(shooting.AimHeight, shooting.TargetRadius, shooting.TargetHalfHeight), gun, ground, sequence, log, seed)
             : null;
 
     // The shrapnel blast of a new ARC; none for one that throws none.

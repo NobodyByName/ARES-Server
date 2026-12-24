@@ -63,6 +63,10 @@ public sealed record ArcWeapon(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcMortar? Mortar { get; init; }
 
+    /// <summary>The pellets each activation fires, for a shotgun; null for any other weapon.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcPellets? Pellets { get; init; }
+
     /// <summary>Whether each of its shots is an actor that explodes where it hits, not a bullet.</summary>
     [JsonIgnore]
     public bool FiresMissiles => Missile is not null || Mortar is not null;

@@ -10,6 +10,9 @@ internal enum ArcAbilityKind
     /// <summary>A gun, mortar or launcher (<see cref="ArcGun"/>), a weapon.</summary>
     Gun,
 
+    /// <summary>A shotgun next to its gun (<see cref="ArcShotgun"/>), a weapon.</summary>
+    Shotgun,
+
     /// <summary>A flamethrower (<see cref="ArcFlamer"/>), a weapon.</summary>
     Flamethrower,
 

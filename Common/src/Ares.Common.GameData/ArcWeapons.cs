@@ -75,6 +75,11 @@ public sealed class ArcWeapons
             throw Invalid($"{where} needs a shell blast with a radius and falloff keys in order, angles with the steepest below 90 degrees, a shell radius, no negative count of traces, and grenades, if any, with times, angles and speeds in order");
         }
 
+        if (weapon.Pellets is { Valid: false })
+        {
+            throw Invalid($"{where} needs pellets with a count, times, angles below 90 degrees and shares of hits in order");
+        }
+
         double within = 0;
         foreach (ArcRangeMode nearer in weapon.Nearer ?? [])
         {

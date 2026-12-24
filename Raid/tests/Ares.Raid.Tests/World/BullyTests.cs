@@ -92,6 +92,54 @@ public sealed class BullyTests
         Assert.Equal(0, Shells(yard));
     }
 
+    [Fact]
+    public void Its_shotgun_hits_a_player_near_it_with_a_few_of_its_pellets()
+    {
+        WalkerYard yard = Shooting(1500);
+        yard.Until(() => Shots(yard) == 1, 10);
+        yard.Run(1.5);
+
+        // Two or three by the distance, and one more at most; some of the rest may still fly into them by chance.
+        Assert.InRange(yard.Bullets.Count, 2, 5);
+        Assert.All(yard.Bullets, hit => Assert.Equal((WalkerYard.Target, 15.0), (hit.Target, hit.Weapon.Damage.Amount)));
+        Assert.Equal(0, Shells(yard));
+
+        // It fires again once it has cooled down, for as long as they stay.
+        yard.Until(() => Shots(yard) == 3, 10);
+    }
+
+    [Theory]
+    [InlineData(3400)]
+    [InlineData(6000)]
+    public void Its_shotgun_leaves_a_player_farther_away_to_the_launcher(double ahead)
+    {
+        WalkerYard yard = Shooting(ahead);
+        yard.Until(() => Shells(yard) == 1, 10);
+        Assert.Equal(0, Shots(yard));
+    }
+
+    [Fact]
+    public void Its_shotgun_does_not_reach_a_player_behind_a_wall()
+    {
+        WalkerYard yard = new(Arcs.Bully, shutIn: false, (WalkerYard.Place with { X = WalkerYard.Place.X + 1000 }, new System.Numerics.Vector3(50, 2000, 1000)));
+        yard.Run(1);
+        yard.Player(1500);
+        yard.Fight();
+        yard.Run(8);
+        Assert.Empty(yard.Bullets);
+    }
+
+    private static WalkerYard Shooting(double ahead)
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(ahead);
+        yard.Fight();
+        return yard;
+    }
+
+    private static int Shots(WalkerYard yard) => yard.States().Count(state => state == Arcs.Bully.Shotgun!.States.Active);
+
     private static int Shells(WalkerYard yard) => yard.States().Count(state => state == BullyLauncher.States.Shot);
 
     private static ArcBuild Built()

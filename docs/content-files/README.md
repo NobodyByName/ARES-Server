@@ -56,6 +56,7 @@ change your server.
 | When and how a Firefly or a Fireball burns | `arcs/firefly.json`, `arcs/fireball.json`, `flame` | [ARC combat](arc-combat.md#flamethrower) |
 | When a Pop or a Comet blows itself up | `arcs/pop.json`, `arcs/comet.json`, `selfDestruct` | [ARC combat](arc-combat.md#self-destruct) |
 | When a Comet or a Surveyor charges | `arcs/comet.json`, `arcs/surveyor.json`, `ram` | [ARC combat](arc-combat.md#charging) |
+| When a Bully fires its shotgun | `arcs/bully.json`, `shotgun` | [ARC combat](arc-combat.md#shotgun) |
 | When a Shredder throws shrapnel | `arcs/shredder.json`, `shrapnel` | [ARC combat](arc-combat.md#shrapnel) |
 | How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |

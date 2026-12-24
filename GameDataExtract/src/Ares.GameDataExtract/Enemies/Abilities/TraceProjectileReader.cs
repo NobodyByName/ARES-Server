@@ -54,6 +54,11 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
         ExportRef abilityClass = capability.Ability ?? throw new ArgumentException("The capability grants no ability", nameof(capability));
         ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
         IReadOnlyList<TurretMode> modes = _modes.Read(machineClass);
+        if (capability.AbilityScript is { } script && _sources.Derives(script, PelletReader.ShotgunAbility))
+        {
+            return Shotgun(capability, model, abilityClass, machineClass);
+        }
+
         PropertyBag turret = modes.Count > 0 ? modes[^1].Values : _stateMachines.Read(machineClass);
         ArcProjectileAbility projectile = Ability(abilityClass, hasRange: Reads(capability));
         (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style = Style(_blueprints.Export(capability.ArcClass));
@@ -73,6 +78,37 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))])
         {
             Nearer = modes.Count > 1 ? [.. modes.SkipLast(1).Select(Nearer)] : null,
+        };
+    }
+
+    // A shotgun, whose turret may be of either kind. It fires single shots of many pellets.
+    private ArcWeapon Shotgun(ArcCapability capability, ArcDamageModel model, ExportRef abilityClass, ExportRef machineClass)
+    {
+        TurretTiming timing = _stateMachines.ReadTiming(machineClass);
+        ArcActivationPattern pattern = Pattern(timing.Pattern);
+        if (pattern.Kind != ArcActivationPatternKind.Single)
+        {
+            throw new UnsupportedCapabilityException($"{machineClass.Path} fires its shotgun more than once");
+        }
+
+        ArcProjectileAbility projectile = Ability(abilityClass, hasRange: true);
+        (ExportRef Mesh, IReadOnlyList<SkeletalSocket> Sockets) style = Style(_blueprints.Export(capability.ArcClass));
+        return new ArcWeapon(
+            capability.Id,
+            capability.Name,
+            capability.PartIds,
+            capability.RequiredIntactness,
+            capability.RequireTargetToStart,
+            machineClass.Path,
+            timing.WindUpSeconds,
+            timing.WindDownSeconds,
+            timing.Locks,
+            pattern,
+            projectile,
+            AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
+            [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))])
+        {
+            Pellets = PelletReader.Read(_blueprints.ScriptMembers(ArcBlueprints.ClassDefault(abilityClass)), abilityClass.Path),
         };
     }
 

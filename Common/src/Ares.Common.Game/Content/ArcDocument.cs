@@ -24,6 +24,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Jump">When it jumps, for a walking ARC that does.</param>
 /// <param name="Backup">When it calls which others to its side while it fights, for an ARC that does.</param>
 /// <param name="Trample">How its feet hurt players near them, for a giant that walks.</param>
+/// <param name="Shotgun">When it fires the shotgun it has next to its gun, for an ARC with one.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -42,7 +43,8 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("shockwaves")] IReadOnlyList<ArcShockwaveDocument>? Shockwaves = null,
     [property: JsonPropertyName("jump")] ArcJumpDocument? Jump = null,
     [property: JsonPropertyName("backup")] ArcBackupDocument? Backup = null,
-    [property: JsonPropertyName("trample")] ArcTrampleDocument? Trample = null)
+    [property: JsonPropertyName("trample")] ArcTrampleDocument? Trample = null,
+    [property: JsonPropertyName("shotgun")] ArcShotgunDocument? Shotgun = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]
@@ -59,6 +61,7 @@ internal sealed record ArcDocument(
         { Jump: not null, Walking: null } => "has jump, which needs walking",
         { Trample: not null, Walking: null } => "has trample, which needs walking",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
+        { Shotgun: not null, Shooting: null } => "has shotgun, which needs shooting",
         { Shrapnel: not null, Crawling: null } => "has shrapnel, which needs crawling",
         { Shrapnel: not null, Pounce: not null } => "has both pounce and shrapnel, but an ARC uses one weapon",
         { Reinforcement: not null, Movement: null } => "has reinforcement, which needs movement",
