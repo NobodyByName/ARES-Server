@@ -137,6 +137,11 @@ public sealed class ObservedLargeFrameTests
             Assert.Contains(header.Baseline, _known);
             Dictionary<int, PendulumSlot> state = PendulumCodec.Others.ReadFrame(content, _states[header.Baseline]);
             Assert.All(_states[header.Latest].Values, slot => Assert.Equal(slot.DescriptorId, state[slot.Slot].DescriptorId));
+            foreach (PendulumSlot damage in _states[header.Latest].Values.Where(slot => slot.DescriptorId == ArcDamageTable.LargeDescriptorId))
+            {
+                Assert.Equal(damage.Value, state[damage.Slot].Value);
+            }
+
             _known.Add(header.Latest);
             frames.Add(new Frame(header.Baseline, header.Latest, bunch.PayloadBits));
         }
