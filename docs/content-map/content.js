@@ -196,7 +196,7 @@ globalThis.AresContent = {
             {
               "name": "Launch Tower Loot",
               "status": "present",
-              "note": "The loot of the launch towers. A fuel cell in a tower's generator and a pull at its switch give the tower's doors power, and they open by themselves. That nobody can breach them before that and how long the switch moves are inferred. The box on the roof that calls ARCs is missing."
+              "note": "The loot of the launch towers. A fuel cell in a tower's generator and a pull at its switch give the tower's doors power, and they open by themselves. That nobody can breach them before that and how long the switch moves are inferred. The box on each roof can be turned on once: an alarm sounds, three waves of ARCs come, and after a minute it opens. When exactly the ARCs come, how far they hear the alarm and what is inside are guesses."
             },
             {
               "name": "Hidden Bunker",
