@@ -86,7 +86,6 @@ public sealed class DoorStopTests
         Assert.Equal((DoorOpenState.Closed, false), (door.Get(0).State.Open, door.IsOpen(0)));
     }
 
-    /// <summary>The box is 2 m long across X and 1 m wide across Y; bodies reach into it before their middle does.</summary>
     /// <summary>The capsule lies along X: a line of 2 m with 50 cm around it, a metre above the feet. A body is 40 cm wide on each side.</summary>
     [Theory]
     [InlineData(185, 0, true)]
