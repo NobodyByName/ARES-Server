@@ -16,9 +16,9 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Open">The container this player has open and its id among their containers, or null.</param>
 public readonly record struct HarvesterCoreShown(
     HarvesterCoreView Core,
-    HarvesterCoreLootState First,
-    HarvesterCoreLootState Second,
-    HarvesterCoreLootState Third,
+    SharedContainerState First,
+    SharedContainerState Second,
+    SharedContainerState Third,
     (int Container, int ItemContainer)? Open = null)
 {
     /// <summary>What the player sees of the search of a container.</summary>

@@ -338,7 +338,7 @@ public sealed class HarvesterCoreTests
         HarvesterCoreStates core = world.HarvesterCore!;
         HarvesterCoreCatalogs catalogs = world.CoreCatalogs!;
         ChannelBunch opened = Opened(late, world.Channels.HarvesterCore.Channel(0));
-        HarvesterCoreLootState closed = new();
+        SharedContainerState closed = new();
         Assert.Equal(catalogs.Core.OpenBunch(0, opened.Channel, opened.Sequence!.Value, new HarvesterCoreShown(core.View, closed, closed, closed)).Payload, opened.Payload);
         for (int box = 0; box < core.Boxes; box++)
         {
