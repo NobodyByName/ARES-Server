@@ -8,8 +8,8 @@ namespace Ares.Common.Maps;
 
 /// <summary>
 /// Collects the cells, bodies, placements and height-field tiles of one map and builds a <see cref="MapCollision"/>.
-/// Bodies are shared by name: adding a body whose name is already known returns the existing index. Every addition is
-/// checked, so a built map is always valid.
+/// Bodies are shared by name: adding the same body again returns the existing index, and another body under a known name is
+/// refused. Every addition is checked, so a built map is always valid.
 /// </summary>
 public sealed class MapCollisionBuilder
 {
@@ -62,17 +62,18 @@ public sealed class MapCollisionBuilder
     public bool TryGetBody(string name, out int index) => _bodyIndices.TryGetValue(name, out index);
 
     /// <summary>
-    /// Adds a body and returns its index, or returns the index of the body already added under the same name (the new
-    /// body is then ignored).
+    /// Adds a body and returns its index, or returns the index of the same body already added under its name.
     /// </summary>
-    /// <exception cref="ArgumentException">The body is invalid.</exception>
+    /// <exception cref="ArgumentException">The body is invalid, or another body already has its name.</exception>
     public int AddBody(CollisionBody body)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentException.ThrowIfNullOrEmpty(body.Name, nameof(body));
         if (_bodyIndices.TryGetValue(body.Name, out int existing))
         {
-            return existing;
+            return _bodies[existing].CollidesLike(body)
+                ? existing
+                : throw new ArgumentException($"Another body is already named '{body.Name}'.", nameof(body));
         }
 
         string? error = MapCollisionRules.FindBodyError(body);

@@ -39,6 +39,35 @@ public sealed record CollisionBody(
 
     /// <summary>Whether complex queries hit the simple collision rather than <see cref="ComplexMeshes"/>.</summary>
     public bool UsesSimpleAsComplex => TraceFlag != CollisionTraceFlag.SimpleAndComplex;
+
+    /// <summary>Whether another body has the same shapes in the same order and offers them to the same queries.</summary>
+    /// <param name="other">The other body; its name does not matter.</param>
+    /// <returns>True when both collide alike.</returns>
+    public bool CollidesLike(CollisionBody other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return ReferenceEquals(this, other)
+            || (TraceFlag == other.TraceFlag
+                && Boxes.AsSpan().SequenceEqual(other.Boxes.AsSpan())
+                && Spheres.AsSpan().SequenceEqual(other.Spheres.AsSpan())
+                && Capsules.AsSpan().SequenceEqual(other.Capsules.AsSpan())
+                && Alike(ConvexHulls, other.ConvexHulls, SameHull)
+                && Alike(TriangleMeshes, other.TriangleMeshes, SameMesh)
+                && Alike(ComplexMeshes, other.ComplexMeshes, SameMesh));
+    }
+
+    private static bool Alike<T>(ImmutableArray<T> shapes, ImmutableArray<T> others, Func<T, T, bool> alike) => shapes == others
+        || (!shapes.IsDefault && !others.IsDefault && shapes.Length == others.Length && shapes.Zip(others, alike).All(same => same));
+
+    private static bool SameHull(ConvexHull hull, ConvexHull other) => ReferenceEquals(hull, other)
+        || (hull.Vertices.AsSpan().SequenceEqual(other.Vertices.AsSpan())
+            && hull.Polygons.AsSpan().SequenceEqual(other.Polygons.AsSpan())
+            && hull.PolygonVertexIndices.AsSpan().SequenceEqual(other.PolygonVertexIndices.AsSpan()));
+
+    private static bool SameMesh(TriangleMesh mesh, TriangleMesh other) => ReferenceEquals(mesh, other)
+        || (mesh.Vertices.AsSpan().SequenceEqual(other.Vertices.AsSpan())
+            && mesh.Indices.AsSpan().SequenceEqual(other.Indices.AsSpan())
+            && mesh.MaterialIndices.AsSpan().SequenceEqual(other.MaterialIndices.AsSpan()));
 }
 
 /// <summary>An oriented box in body space.</summary>

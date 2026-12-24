@@ -129,14 +129,22 @@ public sealed class MapCollisionFileTests
     }
 
     [Fact]
-    public void Bodies_are_shared_by_name()
+    public void The_same_body_is_shared_by_name_and_another_one_under_that_name_is_refused()
     {
         MapCollisionBuilder builder = new(GameBuild.GameDataBuildId, MapName);
         int first = builder.AddBody(BoxBody("/Game/Props/Crate"));
-        int again = builder.AddBody(SphereBody("/Game/Props/Crate"));
+        int again = builder.AddBody(BoxBody("/Game/Props/Crate"));
 
         Assert.Equal(first, again);
+        Assert.Throws<ArgumentException>(() => builder.AddBody(SphereBody("/Game/Props/Crate")));
         Assert.Equal(1, builder.BodyCount);
+
+        int hull = builder.AddBody(HullBody("/Game/Props/Wedge"));
+        Assert.Equal(hull, builder.AddBody(HullBody("/Game/Props/Wedge")));
+        int mesh = builder.AddBody(MeshBody("/Game/Props/Ramp"));
+        Assert.Equal(mesh, builder.AddBody(MeshBody("/Game/Props/Ramp")));
+        Assert.Throws<ArgumentException>(() => builder.AddBody(MeshBody("/Game/Props/Ramp") with { TraceFlag = CollisionTraceFlag.ComplexAsSimple }));
+        Assert.Throws<ArgumentException>(() => builder.AddBody(HullBody("/Game/Props/Ramp")));
         Assert.True(builder.TryGetBody("/Game/Props/Crate", out int found));
         Assert.Equal(first, found);
         Assert.False(builder.TryGetBody("/Game/Props/Barrel", out _));
