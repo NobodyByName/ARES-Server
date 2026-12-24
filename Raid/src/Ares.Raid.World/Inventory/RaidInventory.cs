@@ -86,7 +86,10 @@ public sealed partial class RaidInventory
         Add(nameof(Backpack), Branch(places.Backpack), places.Backpack);
         Add(nameof(Belt), Branch(places.QuickUse), places.QuickUse);
         Add(nameof(SafePouch), Branch(places.SafePockets), places.SafePockets);
-        Add(nameof(Auxiliary), []);
+        // The Auxiliary grenade slot of the augment tiers above 1 is sized like the frame has it, and stays empty: no
+        // equipment maps to it, so nothing can be moved in or carried home from it.
+        IReadOnlyList<long> extra = rules.ExtraBranches(FrameAssetId);
+        Add(nameof(Auxiliary), extra.Count > 0 ? Branch(extra[0]) : []);
         for (int container = 0, count = containers.Count; container < count; container++)
         {
             ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : Equip(item))];
@@ -152,13 +155,10 @@ public sealed partial class RaidInventory
 
         IReadOnlyList<ContainerItem?> Branch(long asset)
         {
-            if (branches.TryGetValue(asset, out ReadOnlyCollection<ContainerItem?>? contents))
-            {
-                return contents;
-            }
-
-            ItemSlotArray slots = rules.Container(FrameAssetId, asset);
-            return Array.AsReadOnly(new ContainerItem?[checked((int)slots.NumberOfSlots)]);
+            // A frame without this place carries nothing in it: the Free Loadout frame has no safe pocket.
+            return branches.TryGetValue(asset, out ReadOnlyCollection<ContainerItem?>? contents)
+                ? contents
+                : Array.AsReadOnly(new ContainerItem?[rules.ContainerSlots(FrameAssetId, asset)]);
         }
 
         // An item with its mod container, when it has one, holding its installed mods in the slots the loadout names.

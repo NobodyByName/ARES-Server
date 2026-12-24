@@ -550,6 +550,29 @@ public sealed class InventoryTests
     }
 
     [Fact]
+    public void The_auxiliary_slots_a_higher_augment_tier_adds_are_sized_and_take_nothing()
+    {
+        long asset = TestGameData.AssetId("DA_Item_Augment_Combat_T2")!.Value;
+        RaidInventory inventory = new(TestGameData.Items, StandardLoadout(asset));
+        Assert.Equal(TestGameData.Data.Menu.Augments.FrameAssetIds[asset], inventory.FrameAssetId);
+        int slots = TestGameData.Items.Definitions.ContainerSlots(inventory.FrameAssetId, TestGameData.Items.Definitions.ExtraBranches(inventory.FrameAssetId)[0]);
+        Assert.Equal(slots, inventory.Containers[inventory.Auxiliary].Items.Count);
+        Assert.All(inventory.Containers[inventory.Auxiliary].Items, Assert.Null);
+        Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, inventory.Auxiliary, 0)));
+        Assert.Equal(s_duckId, inventory.Containers[inventory.Backpack].Items[3]!.Id);
+    }
+
+    [Fact]
+    public void A_frame_without_a_safe_pocket_carries_nothing_in_it()
+    {
+        long asset = TestGameData.AssetId("DA_Item_Augment_Looting_FreeLoadout")!.Value;
+        RaidInventory inventory = new(TestGameData.Items, StandardLoadout(asset));
+        Assert.Equal(TestGameData.Data.Menu.Augments.FrameAssetIds[asset], inventory.FrameAssetId);
+        Assert.Empty(inventory.Containers[inventory.SafePouch].Items);
+        Assert.Empty(inventory.Containers[inventory.Auxiliary].Items);
+    }
+
+    [Fact]
     public void Spare_augments_keep_their_item_identity_and_cannot_move_into_quick_use_slots()
     {
         RaidInventory inventory = new(TestGameData.Items, StandardLoadout(TestGameData.Data.Names.CombatMk1.AssetId, TestGameData.Data.Names.TacticalMk1.AssetId));

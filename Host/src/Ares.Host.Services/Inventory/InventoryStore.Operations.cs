@@ -101,6 +101,12 @@ public sealed partial class InventoryStore
                     return ServiceReply.Error(400, "invalid_inventory_move");
                 }
 
+                // Refuse any move that leaves more containers or slots (mod slots included) than the client can carry into a raid.
+                if (moved && !Catalog.FitsInRaid(placed.Loadout))
+                {
+                    return ServiceReply.Error(400, "invalid_inventory_move");
+                }
+
                 candidate = placed;
                 changed = applied.Changed || moved || equipped || arranged;
             }

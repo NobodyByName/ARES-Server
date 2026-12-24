@@ -91,7 +91,7 @@ public static class GameTables
     public const string Carryables = "carryables.json";
 
     /// <summary>
-    /// Menu definitions (<see cref="MenuItem"/>) of the tier-1 augments and the inventory structures of their loadout
+    /// Menu definitions (<see cref="MenuItem"/>) of every augment and the inventory structures of their loadout
     /// frames and augment slot, ordered by asset id.
     /// </summary>
     public const string MenuAugments = "menu-augments.json";

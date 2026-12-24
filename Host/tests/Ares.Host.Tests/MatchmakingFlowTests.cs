@@ -101,9 +101,9 @@ public sealed class MatchmakingFlowTests : IAsyncLifetime
         using HttpRequestMessage read = new(HttpMethod.Get, "/v1/pioneer/inventory");
         read.Headers.Authorization = AuthenticationHeaderValue.Parse(bearer);
         JsonElement items = await HostHarness.Json(await _host.Client.SendAsync(read, TestContext.Current.CancellationToken));
-        // 230 inventory nodes (the Bonus stash slot and its empty first tier among them), 127 customization nodes, 11 workshop nodes
-        // Scrappy and 23 unlock items.
-        Assert.Equal(392, items.GetProperty("items").GetArrayLength());
+        // 833 inventory nodes (the Bonus stash slot and its empty first tier among them, and every augment frame the menu
+        // keeps present), 127 customization nodes, 11 workshop nodes, Scrappy and 23 unlock items.
+        Assert.Equal(995, items.GetProperty("items").GetArrayLength());
         JsonElement definitions = await _host.GetJson("/v1/pioneer/game-data");
         Assert.Contains(definitions.GetProperty("items-description").GetProperty("itemDescriptions").EnumerateArray(),
             item => item.GetProperty("gameAssetId").GetInt64() == TestCatalog.Asset(ItemTechnicalNames.RubberDuck));

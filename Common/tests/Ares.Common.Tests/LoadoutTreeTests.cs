@@ -4,6 +4,7 @@ using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Inventory;
 
 namespace Ares.Common.Tests;
 
@@ -103,7 +104,13 @@ public sealed class LoadoutTreeTests
             Dictionary<string, IReadOnlyList<InventoryItem?>> mods = [];
             foreach (long branch in ((StructuralItemSlots)Definitions.ByAsset[s_loadout.StandardFrameAssetId].SlotConfig!).SlotAssetIds)
             {
-                ItemSlotArray container = Definitions.Container(Definitions.FrameAssetId(augment), branch);
+                long frame = Definitions.FrameAssetId(augment);
+                if (Definitions.TryBranch(frame, branch) is null)
+                {
+                    continue;
+                }
+
+                ItemSlotArray container = Definitions.Container(frame, branch);
                 if (!((SingleItemSlot)Definitions.ByAsset[container.SlotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(weapon.GameAssetId))
                 {
                     continue;
@@ -123,13 +130,42 @@ public sealed class LoadoutTreeTests
         }
     }
 
+    [RealDataFact]
+    public void Every_augment_selects_a_frame_and_its_extra_place_is_served_empty()
+    {
+        foreach (AugmentDefinition augment in Data.Items.Augments)
+        {
+            Assert.True(Definitions.SupportsAugment(augment.AssetId), augment.TechnicalName);
+            long frame = Definitions.FrameAssetId(augment.AssetId);
+            Assert.Equal(augment.FrameAssetId, frame);
+            Assert.Equal(augment.MaxWeight, Definitions.MaximumWeight(augment.AssetId));
+
+            // A place the standard frame has no branch for keeps its own asset id as its branch: the Auxiliary grenade
+            // slots of the tiers above 1. They are served with the items the game allows in them, and stay empty.
+            IReadOnlyList<long> extra = Definitions.ExtraBranches(frame);
+            LoadoutTree tree = LoadoutTree.Build(Definitions, Contents(augment.AssetId), Structure);
+            PlayerLoadout loadout = InventorySnapshots.Loadout(new InventorySnapshot(1, 0, tree.Items, tree.Roots));
+            LoadoutContents parsed = LoadoutTree.Parse(Definitions, loadout);
+            foreach (long branch in extra)
+            {
+                Assert.Equal(branch, Definitions.StandardBranch(branch));
+                LoadoutSlot[] slots = [.. tree.Slots.Values.Where(candidate => candidate.Branch == branch && candidate.FrameAssetId == frame)];
+                Assert.NotEmpty(slots);
+                Assert.All(slots, slot => Assert.NotEmpty(slot.AllowedAssetIds));
+                Assert.All(parsed.Branches[branch], Assert.Null);
+            }
+        }
+    }
+
     // A loadout filling a slot of every kind: augment, firearm, armor, backpack, quick-use and safe pocket.
     private static LoadoutContents Contents(long? augment)
     {
         long frame = Definitions.FrameAssetId(augment);
         long[] frameBranches = [.. ((StructuralItemSlots)Definitions.ByAsset[s_loadout.StandardFrameAssetId].SlotConfig!).SlotAssetIds];
-        Dictionary<long, IReadOnlyList<InventoryItem?>> branches = frameBranches.ToDictionary(branch => branch,
-            IReadOnlyList<InventoryItem?> (branch) => new InventoryItem?[Definitions.Container(frame, branch).NumberOfSlots]);
+        // A place the frame has none of holds nothing: the Free Loadout frame has no safe pocket.
+        Dictionary<long, IReadOnlyList<InventoryItem?>> branches = frameBranches.Where(branch => Definitions.TryBranch(frame, branch) is not null)
+            .ToDictionary(branch => branch,
+                IReadOnlyList<InventoryItem?> (branch) => new InventoryItem?[Definitions.Container(frame, branch).NumberOfSlots]);
         Place(s_loadout.Branches.MainWeapon, 0, Item(Data.Names.FerroI.AssetId, 1));
         Place(s_loadout.Branches.Shield, 0, Item(Data.Names.LightShield.AssetId, 1));
         Place(s_loadout.Branches.Backpack, 1, Item(Data.Names.HeavyAmmo.AssetId, 40));
@@ -138,7 +174,13 @@ public sealed class LoadoutTreeTests
         Place(s_loadout.Branches.SafePockets, 0, Item(RubberDuck, 1));
         return new LoadoutContents(augment is { } equipped ? Item(equipped, 1) : null, branches);
 
-        void Place(long branch, int index, InventoryItem item) => ((InventoryItem?[])branches[branch])[index] = item;
+        void Place(long branch, int index, InventoryItem item)
+        {
+            if (branches.TryGetValue(branch, out IReadOnlyList<InventoryItem?>? slots))
+            {
+                ((InventoryItem?[])slots)[index] = item;
+            }
+        }
     }
 
     private static InventoryItem Item(long asset, long amount) => new(Guid.NewGuid().ToString("D"), asset, amount, [], 0.5, 1, "", "v1", 3);

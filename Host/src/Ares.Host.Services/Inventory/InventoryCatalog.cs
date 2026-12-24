@@ -10,6 +10,7 @@ using Ares.Structs.Backend;
 using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
+using Ares.Structs.Game.Inventory;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -429,15 +430,51 @@ public sealed class InventoryCatalog
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
 
+    /// <summary>
+    /// Whether <paramref name="loadout"/> fits inside the client's fixed container and slot arrays when carried into a raid,
+    /// counting the Auxiliary container and each carried weapon or armor item's mod container.
+    /// </summary>
+    internal bool FitsInRaid(PlayerLoadoutState loadout)
+    {
+        long frame = FrameAssetId(loadout);
+        IReadOnlyList<long> extra = Items.ExtraBranches(frame);
+        int containers = 5;
+        int slots = 5
+            + Items.ContainerSlots(frame, _carried.Backpack)
+            + Items.ContainerSlots(frame, _carried.QuickUse)
+            + Items.ContainerSlots(frame, _carried.SafePockets)
+            + (extra.Count > 0 ? Items.ContainerSlots(frame, extra[0]) : 0);
+        IEnumerable<OwnedItem> carried = new[] { loadout.MainWeapon, loadout.SecondaryWeapon, loadout.Shield }
+            .OfType<OwnedItem>()
+            .Concat(loadout.Backpack.Items)
+            .Concat(loadout.QuickUse.Items)
+            .Concat(loadout.SafePockets.Items);
+        foreach (OwnedItem item in carried)
+        {
+            long assetId = AssetId(item.Type);
+            if (Items.CarriedItems.FirstOrDefault(entry => entry.AssetId == assetId) is not { Category: ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor })
+            {
+                continue;
+            }
+
+            containers++;
+            slots += ByAsset[assetId].SlotConfig is StructuralItemSlots modSlots ? modSlots.SlotAssetIds.Count : 0;
+        }
+
+        return ItemContainerState.Fit(containers, slots);
+    }
+
     internal long AssetId(string name) => Items.AssetIds.TryGetValue(name, out long assetId) ? assetId
         : throw new InvalidDataException($"Unknown inventory item technical name: {name}");
 
     internal string TechnicalName(long assetId) => _technicalNames.TryGetValue(assetId, out string? name) ? name
         : throw new InvalidDataException($"Unsupported inventory item asset: {assetId}");
 
-    /// <summary>The place an equipment branch holds; null for a branch that stays empty (the melee branch).</summary>
-    internal InventoryPosition? Branch(long assetId) => _branches.TryGetValue(Items.StandardBranch(assetId), out InventoryPosition? position) ? position
-        : throw new InvalidDataException("Unsupported equipment branch");
+    /// <summary>
+    /// The place an equipment branch holds; null for a branch that stays empty: the melee branch, and a place only an
+    /// augment's frame has (the Auxiliary grenade slot of the tiers above 1), which no equipment of this loadout maps to.
+    /// </summary>
+    internal InventoryPosition? Branch(long assetId) => _branches.GetValueOrDefault(Items.StandardBranch(assetId));
 
     /// <summary>The upgrades of an item, a stash tier, a workshop room or a station level, the default one first; empty for none.</summary>
     internal IReadOnlyList<ItemUpgradeDescription> Upgrades(long assetId) => _upgrades.GetValueOrDefault(assetId) ?? [];
@@ -516,7 +553,7 @@ public sealed class InventoryCatalog
             ? checked((int)slots.NumberOfSlots)
             : throw new InvalidDataException("Unsupported stash container");
 
-    private int CapacityOf(PlayerLoadoutState loadout, long branch) => checked((int)Items.Container(FrameAssetId(loadout), branch).NumberOfSlots);
+    private int CapacityOf(PlayerLoadoutState loadout, long branch) => Items.ContainerSlots(FrameAssetId(loadout), branch);
 }
 
 /// <summary>The definition tables served during one Envoy window, and their hash.</summary>
