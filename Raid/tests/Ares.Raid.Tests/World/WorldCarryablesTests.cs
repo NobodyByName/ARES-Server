@@ -200,6 +200,31 @@ public sealed class WorldCarryablesTests
         Assert.True(carryables.PickUp(crate, First));
     }
 
+    /// <summary>The second slab is a hatch that is told to be gone while it still stands: what lay on it falls and comes to rest on it again.</summary>
+    [Fact]
+    public void Only_objects_that_lay_on_what_is_gone_fall()
+    {
+        WorldCarryables carryables = Raid(World(Ground(), new Slab(new Vector3D(1000, 0, 200), new Vector3(100, 100, 5), 0)));
+        int untouched = Place(carryables, new Vector3D(1000, 0, 225));
+        int beside = Place(carryables, new Vector3D(500, 0, 20));
+        int held = Place(carryables, new Vector3D(1050, 50, 225));
+        _raiders[First] = Standing(new Vector3D(960, 60, 205));
+        Assert.True(carryables.PickUp(held, First));
+
+        carryables.DropFrom([0], 10);
+        Assert.True(carryables.All[beside].Falling);
+        Assert.False(carryables.All[untouched].Falling);
+        Settle(carryables, beside, 10);
+
+        int placed = carryables.All[untouched].Revision;
+        carryables.DropFrom([1], 30);
+        Assert.Equal((true, placed + 1), (carryables.All[untouched].Falling, carryables.All[untouched].Revision));
+        Assert.False(carryables.All[beside].Falling || carryables.All[held].Falling);
+        Settle(carryables, untouched, 30);
+        Assert.InRange(carryables.All[untouched].Location.Z, 223, 227);
+        Assert.Equal(First, carryables.All[held].Carrier);
+    }
+
     [Fact]
     public void Players_get_the_objects_within_the_operators_distance_nearest_first()
     {

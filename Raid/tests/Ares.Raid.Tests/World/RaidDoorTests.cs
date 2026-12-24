@@ -92,6 +92,26 @@ public sealed class RaidDoorTests
         Assert.Equal(untouched, raid.Pickups.All[beside]);
     }
 
+    [Fact]
+    public void A_carried_object_on_a_hatch_falls_when_it_opens_under_it()
+    {
+        (RaidWorld raid, int door, _) = RaidWithHatches();
+        double now = raid.Clock();
+        WorldCarryable? placed = raid.Carryables.Place(TestGameData.Data.Carryables[0].Class, s_middle with { Z = s_hatch.Z + 100 }, default, new Vector3D(0, 0, -1),
+            raid.WorldSeconds(now));
+        Assert.NotNull(placed);
+        now = Run(raid, now, 12);
+        WorldCarryable resting = raid.Carryables.All[placed.Index];
+        Assert.False(resting.Falling);
+        Assert.InRange(resting.Location.Z, s_hatch.Z - 1, s_hatch.Z + 90);
+
+        now = Open(raid, door, now);
+        Assert.True(raid.Carryables.All[placed.Index].Falling);
+        Run(raid, now, 12);
+        Assert.False(raid.Carryables.All[placed.Index].Falling);
+        Assert.InRange(raid.Carryables.All[placed.Index].Location.Z, s_hatch.Z - 201, resting.Location.Z - 100);
+    }
+
     /// <summary>One that flew, one that rolled, one that crawled, one that stood and one that walked, each with the pieces that came off it.</summary>
     [Theory]
     [InlineData("Wasp")]

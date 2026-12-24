@@ -257,6 +257,34 @@ public sealed class WorldCarryables
         }
     }
 
+    /// <summary>
+    /// Makes the objects fall that lay on or against placed bodies that are gone, those nobody ever touched included. One that
+    /// something else holds comes to rest where it is.
+    /// </summary>
+    /// <param name="gone">The bodies (<see cref="DoorCollision.TakeGone"/>).</param>
+    /// <param name="worldSeconds">Raid world time.</param>
+    public void DropFrom(IReadOnlyList<int> gone, double worldSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(gone);
+        if (_collision is null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < _objects.Count; index++)
+        {
+            WorldCarryable carryable = _objects[index];
+            if (carryable is not { Carrier: null, Destroyed: false, Falling: false }
+                || PickupFall.From(_collision, carryable.Definition.Body, carryable.Location, carryable.Rotation, gone, 0) is not { } fall)
+            {
+                continue;
+            }
+
+            Fly(index, fall, worldSeconds);
+            _events.Add($"fall {Describe(carryable)}");
+        }
+    }
+
     /// <summary>The objects a player at a location gets.</summary>
     /// <param name="location">The player's location.</param>
     /// <returns>The objects, nearest first.</returns>
@@ -276,10 +304,12 @@ public sealed class WorldCarryables
         return hands.Object;
     }
 
-    private void Fly(int index, PickupRelease release, Vector3D from, Vector3D velocity, double worldSeconds)
+    private void Fly(int index, PickupRelease release, Vector3D from, Vector3D velocity, double worldSeconds) =>
+        Fly(index, PickupFall.Throw(_collision, _objects[index].Definition.Body, release, from, velocity), worldSeconds);
+
+    private void Fly(int index, PickupFall fall, double worldSeconds)
     {
         WorldCarryable carryable = _objects[index];
-        PickupFall fall = PickupFall.Throw(_collision, carryable.Definition.Body, release, from, velocity);
         _falls[index] = (fall, worldSeconds);
         _objects[index] = carryable with
         {

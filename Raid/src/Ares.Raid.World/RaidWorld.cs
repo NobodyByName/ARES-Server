@@ -758,6 +758,7 @@ public sealed partial class RaidWorld
 
         Arcs.DropFrom(gone, now);
         Pickups.DropFrom(gone, WorldSeconds(now));
+        Carryables.DropFrom(gone, WorldSeconds(now));
     }
 
     /// <summary>Where a player's character lets go of an item (see <see cref="WorldPickups.Drop"/>).</summary>
