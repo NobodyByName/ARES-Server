@@ -284,7 +284,8 @@ Raid logs each shockwave as a `raid_arc_shockwave` event and each landing as a `
 
 A foot of the Queen or the Matriarch that comes down hurts and pushes everyone near it, less the farther away they are. A foot on its way hits a
 player it meets, harder the faster it is; after that her feet spare that player for two seconds. Damage, reach and strength
-come from the game data. It counts even while she only walks past.
+come from the game data. It counts even while she only walks past. Nobody behind a wall is hurt;
+for a foot on its way that is a guess.
 
 | Field in `trample` | Meaning |
 | --- | --- |

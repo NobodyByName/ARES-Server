@@ -26,8 +26,8 @@ internal sealed class ArcTrampling(ArcTrample trample, ArcTrampleProfile profile
 
     private readonly ArcExplosion _landing = Blast(trample, trample.Area, trample.Damage.Amount) with { Push = trample.Push };
 
-    // Whom a foot on its way meets, which only its radius decides.
-    private readonly ArcExplosion _meeting = Blast(trample, new BlastArea(string.Empty, trample.Swing.Radius, s_even, Occluded: false), trample.Swing.MostDamage);
+    // Whom a foot on its way meets: all within its radius alike, but none behind a wall, like those near one that comes down.
+    private readonly ArcExplosion _meeting = Blast(trample, new BlastArea(string.Empty, trample.Swing.Radius, s_even, Occluded: true), trample.Swing.MostDamage);
 
     private readonly Dictionary<ulong, double> _spared = [];
 
