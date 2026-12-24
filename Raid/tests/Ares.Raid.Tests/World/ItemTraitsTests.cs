@@ -118,9 +118,11 @@ public sealed class ItemTraitsTests
         foreach (ItemDefinition usable in TestGameData.Items.Definitions.CarriedItems)
         {
             RaidInventory inventory = new(TestGameData.Items, new PlayerLoadout(43, 0, []));
-            int loot = inventory.OpenWorldContainer([Item(usable.UsableIndex) with { AmmoInClip = 1 }],
-                new Dictionary<ushort, double> { [(ushort)usable.UsableIndex] = 0 });
-            if (!Store(inventory, loot))
+            ContainerItem carried = Item(usable.UsableIndex) with { AmmoInClip = 1 };
+            int loot = inventory.OpenWorldContainer([carried], new Dictionary<ushort, double> { [(ushort)usable.UsableIndex] = 0 });
+
+            // An item that is only good for its raid comes home as another one, not as ammunition.
+            if (TestGameData.Items.OnExtraction(carried) is not null || !Store(inventory, loot))
             {
                 continue;
             }
