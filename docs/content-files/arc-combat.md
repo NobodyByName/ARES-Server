@@ -18,12 +18,12 @@
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
-Skulkers, Bastions, Bombardiers, Bullies and Queens shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
+Skulkers, Bastions, Bombardiers, Bullies, Queens and Matriarchs shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
-[calls others in](#calling-others-in), a Spotter alerts them, and a Matriarch [stomps](#stomping) at players and
-[tramples](#trampling) whoever is near her feet. A Queen does both too, and [lets out a shockwave](#shockwaves-and-long-jumps). The other weapons of these two are not in
-yet.
+[calls others in](#calling-others-in) and a Spotter alerts them. A Queen and a Matriarch also [stomp](#stomping) at players and
+[trample](#trampling) whoever is near their feet, and a Queen [lets out a shockwave](#shockwaves-and-long-jumps). The other weapons of
+these two are not in yet.
 
 ## Shooting
 
@@ -53,6 +53,8 @@ speed and range) comes from the game data. To change how much damage players tak
 | `grenades.radius` | Only for an ARC whose shells burst into grenades: radius of a grenade, in centimetres. In the game, grenades that lie close together also push each other apart; ARES leaves that out. |
 | `grenades.bounciness` | Share of its speed a grenade keeps when it bounces, from 0 to 1. |
 | `grenades.friction` | How quickly a grenade slows down along the ground. 0 never does. |
+| `missiles.sockets` | Only for an ARC with homing missiles, which fires none without `missiles`, and Raid then warns when it starts: the places on its body they leave from in turn, those whose name starts with this. A Matriarch has four `Head_Dispenser` on her head that point up, and one `Weapon_Launcher` that points ahead. A name she has none of means all of them. |
+| `missiles.speed` | How fast they leave, and the fastest they fly until they dive, in centimetres per second, up to 30000. Much faster ones fly past their target. |
 
 A burst always stops when the ARC dies or loses its target or weapon. `interrupt` can also stop it when the target gets out
 of sight:
@@ -90,6 +92,13 @@ where they land. The first goes to her target, the next ones to her other target
 than the one before, but not close to her. She doesn't have to see her target, but walls and roofs stop her grenades. Grenades,
 range and the ten seconds she cools down come from the game. Her first delay, the wait after she has cooled down, that she
 walks on meanwhile and that everyone she notices counts as a target are guesses.
+
+A Matriarch fires three homing missiles one after the other at her target, or six when she has four targets or more. They climb,
+turn over at the top and dive at the player, faster than they rose, and follow them until a second before they hit. They explode at the
+first thing in their way, so a roof or a wall keeps them off, and shooting one makes it explode where it is. She only fires under open
+sky and doesn't have to see her target. Damage, reach, flight, number and the pauses between missiles come from the game. How fast the
+missiles leave and from where are guesses, and `missiles` sets both. Players see the missiles where
+Raid has them, whatever is set there. Guesses too are her range, her first delay and the wait after she has cooled down.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,
@@ -308,7 +317,8 @@ the game data. How long she takes to put the foot back, and that it hurts no one
 | `sensedSeconds` | Only for a target she sensed at most this long ago. |
 | `againSeconds` | She waits this long after a stomp before the next. A guess. |
 
-A Queen uses one attack at a time. Where she could stomp and let out a shockwave she stomps first, which is a guess.
+A Queen uses one attack at a time, and so does a Matriarch, which is a guess. Where a Queen could stomp and
+let out a shockwave she stomps first, which is a guess too.
 
 Raid logs each stomp as a `raid_arc_stomp` event.
 
