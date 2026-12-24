@@ -104,6 +104,9 @@ internal sealed class PlayerHarvesterBoxes : ITimedFamily, IHeldDevices<(int Box
     /// <remarks>A player who is stopped at an open box keeps the cell, as far as what stopped them lets them.</remarks>
     public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => _hold.LetGo(player, this);
 
+    /// <inheritdoc />
+    public void Release(IPlayerChannelsContext player) => _hold.LetGo(player, this);
+
     BunkerInteraction IHeldDevices<(int Box, HarvesterBoxUse Use)>.Interaction(IPlayerChannelsContext player, (int Box, HarvesterBoxUse Use) device) =>
         player.Raid.HarvesterCore!.Design(device.Box).Interaction(device.Use);
 

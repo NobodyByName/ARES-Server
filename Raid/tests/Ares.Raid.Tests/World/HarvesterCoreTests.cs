@@ -102,6 +102,24 @@ public sealed class HarvesterCoreTests
         Assert.Equal((false, true), (player.Raid.Carryables.All[kept].Destroyed, player.Raid.Carryables.All[used].Destroyed));
     }
 
+    [Fact]
+    public void Who_disconnects_as_their_power_cell_goes_in_still_gets_the_experience()
+    {
+        ScriptedRaiders raid = new(HarvesterTests.Player());
+        ScriptedPlayer player = raid.Join(43);
+        player.Member.Vanished = true;
+        GiveCell(player);
+        AtBox(raid, player, 0);
+        OpenHatch(raid, player, 0);
+        int popups = player.Member.Experience.PopupsEnd;
+        raid.Press(player, Use(player, 0, HarvesterBoxUse.Drop));
+        ServeUntilFree(raid, raid.First, 0);
+        Assert.Equal((true, popups), (player.Raid.HarvesterCore!.Box(0).Loaded, player.Member.Experience.PopupsEnd));
+
+        raid.Disconnect(player);
+        Assert.Equal(popups + 1, player.Member.Experience.PopupsEnd);
+    }
+
     [Theory]
     [InlineData("disconnects")]
     [InlineData("moves")]
@@ -362,6 +380,18 @@ public sealed class HarvesterCoreTests
         raid.Press(player, Use(player, box, HarvesterBoxUse.Drop));
         raid.Run(player.Raid.HarvesterCore!.Design(box).Drop.Interaction.EndsAt(0) + PlayerChannels.BreachEndingSeconds + 0.3);
         Assert.True(player.Raid.HarvesterCore.Box(box).Loaded);
+    }
+
+    // Serves only one connection until nobody is at a box any more: those of the others do not know yet how that ended.
+    private static void ServeUntilFree(ScriptedRaiders raid, ScriptedPlayer served, int box)
+    {
+        HarvesterCoreStates core = served.Raid.HarvesterCore!;
+        for (int tick = 0; tick < 100 && core.Box(box).Hold is not null; tick++)
+        {
+            raid.ServeWithoutInput(served);
+        }
+
+        Assert.Null(core.Box(box).Hold);
     }
 
     // A player loads every box and waits until the shutters are open.
