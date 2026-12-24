@@ -192,12 +192,14 @@ internal sealed class CollisionExtractor
 
             _builder.MakeDoorPart(part.Door, part.Kind);
             _summary.CountDoorPart(part.Kind);
-            if (part.Kind == DoorPartKind.ClosedLeaf)
+            if (part.Kind == DoorPartKind.Barricade)
             {
-                // The same body once more, where it is while the door is open.
-                _builder.AddPlacement(bodyIndex, cellIndex, part.Open, flags, surface, materialSurfaces);
-                _builder.MakeDoorPart(part.Door, DoorPartKind.OpenLeaf);
+                return;
             }
+
+            // The same body once more, where the door has it in its other state.
+            _builder.AddPlacement(bodyIndex, cellIndex, part.Moved, flags, surface, materialSurfaces);
+            _builder.MakeDoorPart(part.Door, part.Kind == DoorPartKind.ClosedLeaf ? DoorPartKind.OpenLeaf : DoorPartKind.ClosedLeaf);
         }
         catch (ArgumentException error)
         {

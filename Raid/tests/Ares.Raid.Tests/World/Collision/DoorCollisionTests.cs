@@ -86,6 +86,26 @@ public sealed class DoorCollisionTests
         Assert.Equal(open, states.IsOpen(0));
     }
 
+    /// <summary>A lowered barrier shuts again by itself after each press, whichever state that leaves its door in.</summary>
+    [Fact]
+    public void A_metro_barrier_is_in_the_way_while_it_is_down_and_nobody_has_just_pressed_its_button()
+    {
+        DoorStates states = new([new DoorPlacement(Cell, "Barrier") { MetroTag = "Eastern" }], []);
+        Assert.True(states.IsOpen(0));
+
+        states.SetRaised(0, raised: false);
+        Assert.False(states.IsOpen(0));
+        foreach (double pressed in (double[])[10, 20])
+        {
+            Assert.True(states.Press(0, pressed));
+            Assert.True(states.IsOpen(0));
+            states.Advance(pressed + 3.9);
+            Assert.True(states.IsOpen(0));
+            states.Advance(pressed + 4);
+            Assert.False(states.IsOpen(0));
+        }
+    }
+
     /// <summary>Behind a barricade that is gone the wall is still there.</summary>
     [Fact]
     public void A_query_goes_on_behind_a_barricade_that_is_gone()

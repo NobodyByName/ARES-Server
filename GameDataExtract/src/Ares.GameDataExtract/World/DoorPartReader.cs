@@ -14,14 +14,15 @@ namespace Ares.GameDataExtract.World;
 /// <summary>A placed component that comes, goes or moves with the state of a door.</summary>
 /// <param name="Door">Name of the door's actor.</param>
 /// <param name="Kind">What it is of the door, as the level places it.</param>
-/// <param name="Open">Where a leaf is in the world once the door is open.</param>
-internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, Transform Open);
+/// <param name="Moved">Where a leaf is in the world once the door has moved: open, or shut for one placed open.</param>
+internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, Transform Moved);
 
 /// <summary>
 /// Tells the barricades (<see cref="DoorClasses.BarricadeTag"/>) and the leaves of doors from their fixed parts. A leaf is
 /// what the door's opening animation (<see cref="M"/>) moves, with everything attached to it; an open door has it at the end
 /// of the animation's curves. A door that can swing both ways is read the way it swings for
-/// <see cref="DoorSwingDirection.Forward"/>.
+/// <see cref="DoorSwingDirection.Forward"/>. The barrier of a metro station is placed open instead, and its own animation
+/// shuts it.
 /// </summary>
 internal sealed class DoorPartReader
 {
@@ -29,7 +30,7 @@ internal sealed class DoorPartReader
 
     private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
-    private readonly Dictionary<(CookedPackage, int), IReadOnlyDictionary<int, RelativePlace>> _openPlaces = [];
+    private readonly Dictionary<(CookedPackage, int), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
 
     /// <summary>A reader over <paramref name="sources"/> that finds places in the world with <paramref name="scenes"/>.</summary>
     public DoorPartReader(MapRuleSources sources, SceneResolver scenes)
@@ -56,22 +57,23 @@ internal sealed class DoorPartReader
             return new PlacedDoorPart(actor.Name, DoorPartKind.Barricade, world);
         }
 
-        if (!_openPlaces.TryGetValue((package, actor.Index), out IReadOnlyDictionary<int, RelativePlace>? places))
+        ZenExport? barrier = package.Child(actor.Index, M.BarrierComponent);
+        if (!_movedPlaces.TryGetValue((package, actor.Index), out IReadOnlyDictionary<int, RelativePlace>? places))
         {
-            places = OpenPlaces(package, actor);
-            _openPlaces.Add((package, actor.Index), places);
+            places = MovedPlaces(package, actor, barrier ?? package.Child(actor.Index, M.Component));
+            _movedPlaces.Add((package, actor.Index), places);
         }
 
-        Transform open = places.Count == 0 ? world : _scenes.WorldTransform(package, export, places);
-        return open == world ? null : new PlacedDoorPart(actor.Name, DoorPartKind.ClosedLeaf, open);
+        Transform moved = places.Count == 0 ? world : _scenes.WorldTransform(package, export, places);
+        return moved == world ? null : new PlacedDoorPart(actor.Name, barrier is null ? DoorPartKind.ClosedLeaf : DoorPartKind.OpenLeaf, moved);
     }
 
-    // The components the opening animation moves, by export index, with their places relative to what they are attached to
-    // once the door is open. Empty for a door without tracks.
-    private Dictionary<int, RelativePlace> OpenPlaces(CookedPackage package, ZenExport actor)
+    // The components a door's animation moves, by export index, with their places relative to what they are attached to at
+    // its end. Empty for a door without tracks.
+    private Dictionary<int, RelativePlace> MovedPlaces(CookedPackage package, ZenExport actor, ZenExport? animation)
     {
         Dictionary<int, RelativePlace> places = [];
-        if (package.Child(actor.Index, M.Component) is not { } animation
+        if (animation is null
             || _sources.Nearest(new ExportRef(package, animation), M.Tracks) is not { } stored)
         {
             return places;

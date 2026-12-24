@@ -312,6 +312,9 @@ public sealed class DoorStates
 {
     private const double AnimationSeconds = 2.0;
 
+    // The opening animation of a metro station's barrier: a second to open, two open and a second to shut again.
+    private const double BarrierAnimationSeconds = 4.0;
+
     private readonly IReadOnlyList<DoorPlacement> _placements;
     private readonly Dictionary<int, (DoorState State, int Revision, double? Until)> _states = [];
     private readonly Dictionary<int, double> _breaches = [];
@@ -346,7 +349,7 @@ public sealed class DoorStates
                 _absent.Add(index);
             }
 
-            if (placements[index].MetroTag is not null)
+            if (IsBarrier(index))
             {
                 _raised.Add(index);
             }
@@ -372,10 +375,15 @@ public sealed class DoorStates
     public bool Usable(int index) =>
         Present(index) && !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
-    /// <summary>Whether a door is open or on its way to it.</summary>
+    /// <summary>
+    /// Whether the way through a door is open: it is open or on its way to it. A metro station's barrier is open while it is
+    /// raised; lowered it opens for every press, whether the door's state then says opening or closing, and shuts again by itself.
+    /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>False once it is closed or closing.</returns>
-    public bool IsOpen(int index) => _states[index].State.Open is DoorOpenState.Open or DoorOpenState.Opening;
+    public bool IsOpen(int index) => IsBarrier(index)
+        ? _raised.Contains(index) || _states[index].Until is not null
+        : _states[index].State.Open is DoorOpenState.Open or DoorOpenState.Opening;
 
     /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
     /// <param name="index">Door index.</param>
@@ -641,8 +649,10 @@ public sealed class DoorStates
     {
         (DoorState state, int revision, _) = Get(index);
         DoorOpenState next = state.Open == DoorOpenState.Closed ? DoorOpenState.Opening : DoorOpenState.Closing;
-        _states[index] = (state with { Open = next }, revision + 1, now + AnimationSeconds);
+        _states[index] = (state with { Open = next }, revision + 1, now + (IsBarrier(index) ? BarrierAnimationSeconds : AnimationSeconds));
     }
+
+    private bool IsBarrier(int index) => _placements[index].MetroTag is not null;
 
     // What the door script applies at BeginPlay from the placed door's start flags.
     private static DoorState StartState(DoorPlacement placement) => new(

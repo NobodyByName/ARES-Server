@@ -50,10 +50,22 @@ public sealed class DoorPartReaderTests
         {
             PlacedDoorPart leaf = Assert.NotNull(part);
             Assert.Equal(("Door_1", DoorPartKind.ClosedLeaf), (leaf.Door, leaf.Kind));
-            Assert.Equal(place.X, leaf.Open.Translation.X, 6);
-            Assert.Equal(place.Y, leaf.Open.Translation.Y, 6);
-            Assert.Equal(place.Z, leaf.Open.Translation.Z, 6);
+            Assert.Equal(place.X, leaf.Moved.Translation.X, 6);
+            Assert.Equal(place.Y, leaf.Moved.Translation.Y, 6);
+            Assert.Equal(place.Z, leaf.Moved.Translation.Z, 6);
         }
+    }
+
+    /// <summary>The level places the barrier of a metro station raised.</summary>
+    [Fact]
+    public void A_barrier_is_placed_open_and_its_own_animation_shuts_it()
+    {
+        CookedPackage level = Level(Track(M.ByPicker, Adds, mirrored: 0), M.BarrierComponent);
+
+        PlacedDoorPart leaf = Assert.NotNull(Read(level, Leaf));
+        Assert.Equal(DoorPartKind.OpenLeaf, leaf.Kind);
+        Assert.Equal(1050, leaf.Moved.Translation.X, 6);
+        Assert.Null(Read(level, Frame));
     }
 
     /// <summary>The scale curves end at 2, 1 and 0.5.</summary>
@@ -62,8 +74,8 @@ public sealed class DoorPartReaderTests
     {
         CookedPackage level = Level(Track(M.ByPicker, Adds, mirrored: 0, scales: true));
 
-        Assert.Equal(new Vector3D(2, 1, 0.5), Assert.NotNull(Read(level, Leaf)).Open.Scale3D);
-        Assert.Equal(120, Assert.NotNull(Read(level, Handle)).Open.Translation.Y, 6);
+        Assert.Equal(new Vector3D(2, 1, 0.5), Assert.NotNull(Read(level, Leaf)).Moved.Scale3D);
+        Assert.Equal(120, Assert.NotNull(Read(level, Handle)).Moved.Translation.Y, 6);
     }
 
     [Fact]
@@ -83,8 +95,9 @@ public sealed class DoorPartReaderTests
     }
 
     /// <summary>A level with one door: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
-    private static CookedPackage Level(byte[] track)
+    private static CookedPackage Level(byte[] track, string animation = M.Component)
     {
+        IEnumerable<string> names = s_exports.Select(name => name == M.Component ? animation : name);
         PackageObjectIndex level = PackageObjectIndex.FromExport(1);
         PackageObjectIndex door = PackageObjectIndex.FromExport(2);
         PackageObjectIndex button = PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass);
@@ -104,7 +117,7 @@ public sealed class DoorPartReaderTests
             (PackageObjectIndex.Null, PackageObjectIndex.Null, Curves()),
             (PackageObjectIndex.Null, PackageObjectIndex.Null, [.. PropertyBlocks.Header(0, 1, 2), .. Curve(2), .. Curve(1), .. Curve(0.5f), 0, 0, 0, 0]),
         ];
-        return CookedPackage.Parse(SyntheticArchives.Package("/Game/Map/Cell", [.. exports.Zip(s_exports, (export, name) => (name, export.Outer, export.Class, 0UL, export.Block))],
+        return CookedPackage.Parse(SyntheticArchives.Package("/Game/Map/Cell", [.. exports.Zip(names, (export, name) => (name, export.Outer, export.Class, 0UL, export.Block))],
             templates: new Dictionary<int, PackageObjectIndex>
             {
                 [Array.IndexOf(s_exports, M.Component)] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),

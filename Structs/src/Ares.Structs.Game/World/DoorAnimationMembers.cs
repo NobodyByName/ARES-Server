@@ -9,6 +9,12 @@ public static class DoorAnimationMembers
     /// <summary>Name of the component that opens a door (<c>ADoorBase.DoorAnimation</c>).</summary>
     public const string Component = "DoorAnimation";
 
+    /// <summary>
+    /// Name of the component that lowers a metro station's barrier (<c>AMetroShutdownDoor.MetroShutdownDoorAnimation</c>). The
+    /// level places the barrier raised; the <see cref="Component"/> of a barrier ends where it starts.
+    /// </summary>
+    public const string BarrierComponent = "MetroShutdownDoorAnimation";
+
     /// <summary><c>USimpleAnimationSequenceComponent.AnimationTracks</c>.</summary>
     public const string Tracks = "AnimationTracks";
 
