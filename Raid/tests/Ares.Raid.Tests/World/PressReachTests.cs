@@ -82,7 +82,7 @@ public sealed class PressReachTests
         Assert.Equal(DoorOpenState.Open, session.Raid.DoorStates.Get(door.Index).State.Open);
         AssertRefused(session, door.Buttons[1], refused: true);
 
-        Press(session, door.Buttons[1], ClientReach, frame + 4, at + 1);
+        Press(session, door.Buttons[1], ClientReach, frame + 4, at + 0.2);
         Assert.Equal(DoorOpenState.Closing, session.Raid.DoorStates.Get(door.Index).State.Open);
     }
 

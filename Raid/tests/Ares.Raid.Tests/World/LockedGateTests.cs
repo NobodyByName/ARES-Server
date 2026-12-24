@@ -161,7 +161,9 @@ public sealed class LockedGateTests
         }
 
         Assert.Equal($"ready={Consoles + 1} on={Consoles} own={Consoles} missingItems=0", player.Channels.Circuits);
-        raid.Run(5);
+
+        // The gate takes more than a minute to open.
+        raid.Run(5 + doors.Max(door => world.GameData.Map.Doors[door].OpeningSeconds ?? 0));
         Assert.All(gate.Doors.Zip(doors), door => Assert.Equal(
             (DoorPowerState.Powered, DoorLockState.Unlocked, door.First.OpensWithPower ? DoorOpenState.Open : DoorOpenState.Closed),
             (world.DoorStates.Get(door.Second).State.Power, world.DoorStates.Get(door.Second).State.Lock, world.DoorStates.Get(door.Second).State.Open)));

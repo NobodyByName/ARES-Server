@@ -28,7 +28,7 @@ public sealed class RaidSessionTests
     // with its properties and controller, the active playable area with the character's registration to it, the raider
     // hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at rest,
     // the gun's spread and recoil, which start from nothing, and the character's crafting and repair components.
-    private const string ReferenceTrace = "5711707a20beeec5aae359cfb9271cdd0a9b27a10718ae5af3442cd2d10a4ddf";
+    private const string ReferenceTrace = "738e2c3f978b16a8cbdf331c4b40d753d1fd218ffe9df1dfd12d3923bc02624f";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

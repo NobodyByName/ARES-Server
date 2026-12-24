@@ -61,6 +61,13 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// <summary>Where its buttons are; <see langword="null"/> in game data older than them.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DoorButtonPlaces? ButtonPlaces { get; init; }
+
+    /// <summary>
+    /// Seconds it takes to open, and to close: the length of its opening animation (<see cref="DoorAnimationMembers"/>). That
+    /// of a metro station's barrier opens and shuts it. <see langword="null"/> in game data older than this.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? OpeningSeconds { get; init; }
 }
 
 /// <summary>Where the buttons of a door are, which is where the client shows their prompts, in world centimetres.</summary>

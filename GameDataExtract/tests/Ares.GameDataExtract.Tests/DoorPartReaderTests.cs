@@ -86,13 +86,27 @@ public sealed class DoorPartReaderTests
         Assert.Throws<InvalidDataException>(() => Read(level, Leaf));
     }
 
+    /// <summary>The last keys of the curves are a second after their first ones.</summary>
+    [Fact]
+    public void A_door_takes_as_long_to_open_as_the_curves_of_its_animation()
+    {
+        Assert.Equal(1, Seconds(Level(Track(M.ByPicker, Adds, mirrored: 0))));
+        Assert.Null(Seconds(Level(Track(M.ByPicker, Adds, mirrored: 0), "OtherAnimation")));
+        return;
+
+        static double? Seconds(CookedPackage level) => DoorPartReader.OpeningSeconds(new MapRuleSources(Packages(level), ScriptLayouts.Current), level, level.Exports[Array.IndexOf(s_exports, "Door_1")]);
+    }
+
     private static PlacedDoorPart? Read(CookedPackage level, string component)
     {
-        PackageCache packages = new(path => path == level.Name ? level : null, s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
+        PackageCache packages = Packages(level);
         SceneResolver scenes = new ComponentReader(packages).Scenes;
         ZenExport export = level.Exports[Array.IndexOf(s_exports, component)];
         return new DoorPartReader(new MapRuleSources(packages, ScriptLayouts.Current), scenes).Read(level, export, scenes.WorldTransform(level, export));
     }
+
+    private static PackageCache Packages(CookedPackage level) =>
+        new(path => path == level.Name ? level : null, s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
 
     /// <summary>A level with one door: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
     private static CookedPackage Level(byte[] track, string animation = M.Component)

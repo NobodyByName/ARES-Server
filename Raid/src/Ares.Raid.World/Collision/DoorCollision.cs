@@ -8,9 +8,9 @@ namespace Ares.Raid.World.Collision;
 
 /// <summary>
 /// Which parts of the map's doors are there right now: the boards and bars of a barricade only while its door is barricaded,
-/// and each leaf either where it is closed or where it is open. A leaf counts as at the end of its way as soon as the door
-/// starts to move. The door's state is asked for when a query of the <see cref="CollisionWorld"/> gets to such a part, so a
-/// change counts at once and no other query pays for it.
+/// and each leaf either where it is closed or where it is open (<see cref="DoorStates.IsOpen"/>). The door's state is asked for
+/// when a query of the <see cref="CollisionWorld"/> gets to such a part, so a change counts at once and no other query pays
+/// for it.
 /// </summary>
 public sealed class DoorCollision
 {

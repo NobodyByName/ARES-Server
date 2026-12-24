@@ -303,23 +303,30 @@ public readonly record struct DoorButtons(CurrentInteractionState OpenClose, Cur
 /// <summary>
 /// Door state of one raid, shared by its connections. Each door starts as the map places it (open, locked,
 /// barricaded, powered). A press on a usable door starts the opening or closing animation, which completes
-/// after a fixed time. Holding a barricaded door's breach button removes the barricade once the alignment and
+/// after the door's own time (<see cref="DoorPlacement.OpeningSeconds"/>): a client told that a door is open shows it wide
+/// open at once. Holding a barricaded door's breach button removes the barricade once the alignment and
 /// hold time have passed; doors whose map flag says so then open. A cancelled breach starts over. A locked door with
 /// unlock items stays unlocked once a player unlocks it; it cannot be unlocked while its room's exploit prevention area
 /// fires. Changes carry a revision so each connection sends them once.
 /// </summary>
 public sealed class DoorStates
 {
-    private const double AnimationSeconds = 2.0;
+    // How long a door moves with game data that does not say.
+    private const double UnknownOpeningSeconds = 2.0;
 
-    // The opening animation of a metro station's barrier: a second to open, two open and a second to shut again.
+    // The opening animation of a metro station's barrier takes a second to open it, and its last one to shut it again.
     private const double BarrierAnimationSeconds = 4.0;
+    private const double BarrierMoveSeconds = 1.0;
 
     private readonly IReadOnlyList<DoorPlacement> _placements;
     private readonly Dictionary<int, (DoorState State, int Revision, double? Until)> _states = [];
     private readonly Dictionary<int, double> _breaches = [];
     private readonly HashSet<int> _guarded = [];
     private readonly HashSet<int> _raised = [];
+
+    // The doors whose leaves are where the open door has them, and those that are to swap places and when.
+    private readonly HashSet<int> _open = [];
+    private readonly List<(double At, int Door, bool Open)> _swings = [];
 
     // The doors of a data layer the raid does not use: no client has them.
     private readonly HashSet<int> _absent = [];
@@ -353,6 +360,11 @@ public sealed class DoorStates
             {
                 _raised.Add(index);
             }
+
+            if (IsBarrier(index) || placements[index].StartAsOpened)
+            {
+                _open.Add(index);
+            }
         }
 
         _entrances = BunkerDoors.All(placements).ToDictionary(entrance => entrance.Main);
@@ -376,14 +388,13 @@ public sealed class DoorStates
         Present(index) && !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
     /// <summary>
-    /// Whether the way through a door is open: it is open or on its way to it. A metro station's barrier is open while it is
-    /// raised; lowered it opens for every press, whether the door's state then says opening or closing, and shuts again by itself.
+    /// Whether the way through a door is open: a door that opens or closes changes that halfway, while clients see its leaves
+    /// on their way. A metro station's barrier is open while it is raised; lowered it opens for every press, whether the
+    /// door's state then says opening or closing, and shuts again by itself.
     /// </summary>
     /// <param name="index">Door index.</param>
-    /// <returns>False once it is closed or closing.</returns>
-    public bool IsOpen(int index) => IsBarrier(index)
-        ? _raised.Contains(index) || _states[index].Until is not null
-        : _states[index].State.Open is DoorOpenState.Open or DoorOpenState.Opening;
+    /// <returns>False while its leaves are in the way.</returns>
+    public bool IsOpen(int index) => _open.Contains(index);
 
     /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
     /// <param name="index">Door index.</param>
@@ -416,7 +427,17 @@ public sealed class DoorStates
     /// </summary>
     /// <param name="index">Door index.</param>
     /// <param name="raised">Whether the barrier is up.</param>
-    public void SetRaised(int index, bool raised) => Mark(_raised, index, raised);
+    public void SetRaised(int index, bool raised)
+    {
+        if (raised == _raised.Contains(index))
+        {
+            return;
+        }
+
+        Mark(_raised, index, raised);
+        _swings.RemoveAll(swing => swing.Door == index);
+        Place(index, raised);
+    }
 
     private void Mark(HashSet<int> marked, int index, bool mark)
     {
@@ -640,7 +661,26 @@ public sealed class DoorStates
             DoorOpenState final = state.Open == DoorOpenState.Opening ? DoorOpenState.Open : DoorOpenState.Closed;
             _states[index] = (state with { Open = final }, revision + 1, null);
         }
+
+        if (_swings.Count > 0)
+        {
+            Swing(now);
+        }
     }
+
+    // Puts the leaves of moving doors at their other place once they are halfway.
+    private void Swing(double now)
+    {
+        foreach ((_, int index, bool open) in _swings.Where(swing => now >= swing.At))
+        {
+            Place(index, open);
+        }
+
+        _swings.RemoveAll(swing => now >= swing.At);
+    }
+
+    // Puts a door's leaves where the open or the closed door has them.
+    private void Place(int index, bool open) => Mark(_open, index, open);
 
     private bool HasUnlock(int index) => _placements[index].UnlockItems.Length > 0;
 
@@ -649,7 +689,16 @@ public sealed class DoorStates
     {
         (DoorState state, int revision, _) = Get(index);
         DoorOpenState next = state.Open == DoorOpenState.Closed ? DoorOpenState.Opening : DoorOpenState.Closing;
-        _states[index] = (state with { Open = next }, revision + 1, now + (IsBarrier(index) ? BarrierAnimationSeconds : AnimationSeconds));
+        double end = now + (_placements[index].OpeningSeconds ?? (IsBarrier(index) ? BarrierAnimationSeconds : UnknownOpeningSeconds));
+        _states[index] = (state with { Open = next }, revision + 1, end);
+        if (IsBarrier(index))
+        {
+            _swings.Add((now + (BarrierMoveSeconds / 2), index, true));
+            _swings.Add((end - (BarrierMoveSeconds / 2), index, false));
+            return;
+        }
+
+        _swings.Add(((now + end) / 2, index, next == DoorOpenState.Opening));
     }
 
     private bool IsBarrier(int index) => _placements[index].MetroTag is not null;

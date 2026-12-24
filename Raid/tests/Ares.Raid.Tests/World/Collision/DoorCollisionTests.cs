@@ -42,7 +42,30 @@ public sealed class DoorCollisionTests
         Assert.True(Blocked(world, 2));
     }
 
-    /// <summary>The leaf is at one of its two places, and goes to the other as soon as the door starts to move.</summary>
+    /// <summary>The door says it moves until its animation ends, and its leaf is in the way for half of that.</summary>
+    [Theory]
+    [InlineData(null, 2.0)]
+    [InlineData(0.8, 0.8)]
+    [InlineData(80.0, 80.0)]
+    public void A_door_takes_as_long_as_its_animation(double? animation, double seconds)
+    {
+        DoorStates states = new([new DoorPlacement(Cell, "Door") { OpeningSeconds = animation }], []);
+        double now = 10;
+        foreach ((DoorOpenState moving, DoorOpenState moved) in ((DoorOpenState, DoorOpenState)[])[(DoorOpenState.Opening, DoorOpenState.Open), (DoorOpenState.Closing, DoorOpenState.Closed)])
+        {
+            bool open = moved == DoorOpenState.Open;
+            Assert.True(states.Press(0, now));
+            foreach ((double share, bool swung, DoorOpenState state) in ((double, bool, DoorOpenState)[])[(0.49, false, moving), (0.51, true, moving), (0.99, true, moving), (1.01, true, moved)])
+            {
+                states.Advance(now + (share * seconds));
+                Assert.Equal((state, swung ? open : !open), (states.Get(0).State.Open, states.IsOpen(0)));
+            }
+
+            now += 2 * seconds;
+        }
+    }
+
+    /// <summary>The leaf is at one of its two places, and goes to the other halfway through the two seconds this door takes to move.</summary>
     [Fact]
     public void A_leaf_is_where_its_door_has_it()
     {
@@ -64,11 +87,17 @@ public sealed class DoorCollisionTests
         AssertOpen(false);
 
         Assert.True(states.Press(0, 0));
+        states.Advance(0.9);
+        AssertOpen(false);
+        states.Advance(1);
         AssertOpen(true);
         states.Advance(10);
         AssertOpen(true);
 
         Assert.True(states.Press(0, 10));
+        states.Advance(10.9);
+        AssertOpen(true);
+        states.Advance(11);
         AssertOpen(false);
         return;
 
@@ -97,12 +126,13 @@ public sealed class DoorCollisionTests
         Assert.False(states.IsOpen(0));
         foreach (double pressed in (double[])[10, 20])
         {
+            // It takes a second to open and one to shut, and is out of the way from the middle of the one to that of the other.
             Assert.True(states.Press(0, pressed));
-            Assert.True(states.IsOpen(0));
-            states.Advance(pressed + 3.9);
-            Assert.True(states.IsOpen(0));
-            states.Advance(pressed + 4);
-            Assert.False(states.IsOpen(0));
+            foreach ((double after, bool open) in ((double, bool)[])[(0.4, false), (0.5, true), (3.4, true), (3.5, false), (4, false)])
+            {
+                states.Advance(pressed + after);
+                Assert.Equal(open, states.IsOpen(0));
+            }
         }
     }
 

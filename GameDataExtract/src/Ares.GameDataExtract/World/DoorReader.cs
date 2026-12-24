@@ -26,6 +26,7 @@ internal sealed class DoorReader
     private const int MaxClassDepth = 32;
     private const string LevelPrefix = "PersistentLevel.";
     private const int PlaceDigits = 4;
+    private const int SecondsDigits = 4;
 
     private static readonly string[] s_flags = [.. DoorStartFlagMembers.Defaults.Select(flag => flag.Member)];
 
@@ -46,7 +47,7 @@ internal sealed class DoorReader
     }
 
     /// <summary>Reads the regular doors placed in the level <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">A door lacks a button, or its start flags, unlock items or area do not decode.</exception>
+    /// <exception cref="InvalidDataException">A door lacks a button, or its start flags, unlock items, area or animation do not decode.</exception>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
@@ -71,8 +72,10 @@ internal sealed class DoorReader
             string? metro;
             BunkerEntrance? entrance;
             DoorButtonPlaces places;
+            double? seconds;
             try
             {
+                seconds = DoorPartReader.OpeningSeconds(_sources, package, actor);
                 places = ButtonPlaces(package, actor);
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
                 entrance = bunker ? Entrance(new ExportRef(package, actor)) : null;
@@ -99,6 +102,7 @@ internal sealed class DoorReader
                 MetroTag = metro,
                 Bunker = entrance,
                 ButtonPlaces = places,
+                OpeningSeconds = seconds is { } known ? DecimalRounding.Round(known, SecondsDigits) : null,
             });
         }
     }

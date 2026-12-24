@@ -246,6 +246,18 @@ public sealed class GameDataRealTests
         });
     }
 
+    /// <summary>From a swing door to the one gate of the size of a tunnel.</summary>
+    [RealDataFact]
+    public void Every_door_says_how_long_it_takes_to_open()
+    {
+        double[] seconds = [.. Data.Maps.SelectMany(map => map.Doors).Select(door => Assert.NotNull(door.OpeningSeconds))];
+
+        Assert.All(seconds, opening => Assert.InRange(opening, 0.8, 80));
+        Assert.Single(seconds, 80.0);
+        Assert.All(Data.Maps.SelectMany(map => map.Doors).Where(door => door.MetroTag is not null), barrier => Assert.Equal(4, barrier.OpeningSeconds));
+        Assert.All(Data.Maps.SelectMany(map => map.Doors).Where(door => door.Bunker is not null), entrance => Assert.Equal(10, entrance.OpeningSeconds));
+    }
+
     [RealDataFact]
     public void The_hidden_bunker_has_one_entrance_for_its_condition_and_one_that_takes_a_key()
     {

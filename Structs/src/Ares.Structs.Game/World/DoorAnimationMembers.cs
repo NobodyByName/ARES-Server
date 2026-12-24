@@ -18,6 +18,9 @@ public static class DoorAnimationMembers
     /// <summary><c>USimpleAnimationSequenceComponent.AnimationTracks</c>.</summary>
     public const string Tracks = "AnimationTracks";
 
+    /// <summary><c>USimpleAnimationSequenceComponent.StandardPlaySpeed</c>, which no door sets.</summary>
+    public const string PlaySpeed = "StandardPlaySpeed";
+
     /// <summary><c>FSimpleAnimationSequenceTrack.ComponentIdentificationType</c>: how the track names its component.</summary>
     public const string IdentifiedBy = "ComponentIdentificationType";
 

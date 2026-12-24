@@ -68,6 +68,32 @@ internal sealed class DoorPartReader
         return moved == world ? null : new PlacedDoorPart(actor.Name, barrier is null ? DoorPartKind.ClosedLeaf : DoorPartKind.OpenLeaf, moved);
     }
 
+    /// <summary>
+    /// The seconds a door takes to open or to close: the latest key of the curves of its opening animation, over that
+    /// animation's play speed.
+    /// </summary>
+    /// <param name="sources">What the level refers to.</param>
+    /// <param name="package">The level.</param>
+    /// <param name="actor">The door.</param>
+    /// <returns>The seconds, or <see langword="null"/> for a door whose animation moves nothing.</returns>
+    /// <exception cref="InvalidDataException">The animation does not decode.</exception>
+    public static double? OpeningSeconds(MapRuleSources sources, CookedPackage package, ZenExport actor)
+    {
+        if (package.Child(actor.Index, M.Component) is not { } export || sources.Nearest(new ExportRef(package, export), M.Tracks) is not { } stored)
+        {
+            return null;
+        }
+
+        double latest = stored.Values.Get<object[]>(M.Tracks).Cast<PropertyBag>()
+            .SelectMany(track => (ObjectReference[])[track.Get(M.Curve, default(ObjectReference)), track.Get(M.ScaleCurve, default(ObjectReference))])
+            .Where(reference => !reference.IsNull)
+            .Select(reference => sources.Packages.Reference(stored.Package, reference.Value) ?? throw new InvalidDataException("A track of a door's animation names a curve that is not there"))
+            .Select(curve => (double)CurveKeyReader.LatestKeyTime(curve.Package, curve.Export, AnimationFormats.TranslateRotateCurveTrailer))
+            .DefaultIfEmpty().Max();
+        double speed = sources.Nearest(new ExportRef(package, export), M.PlaySpeed)?.Values.Get<double>(M.PlaySpeed) ?? ExtractionDefaults.AnimationPlaySpeed;
+        return latest > 0 && speed > 0 ? latest / speed : null;
+    }
+
     // The components a door's animation moves, by export index, with their places relative to what they are attached to at
     // its end. Empty for a door without tracks.
     private Dictionary<int, RelativePlace> MovedPlaces(CookedPackage package, ZenExport actor, ZenExport? animation)
