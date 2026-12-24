@@ -75,6 +75,10 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DoorStop? StopsClosing { get; init; }
+
+    /// <summary>How players hold the door open; <see langword="null"/> (left out of the table) for a door they press.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HeldDoor? Held { get; init; }
 }
 
 /// <summary>The box in a doorway that makes a closing door open again when someone touches it.</summary>
@@ -82,12 +86,41 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
 /// <param name="Arcs">Whether ARCs do that too, or only players.</param>
 public sealed record DoorStop(TriggerBox Box, bool Arcs);
 
+/// <summary>
+/// A door that opens after a hold of either open/close button and closes by itself (<c>AHarvesterDoor</c>). It has no breach
+/// and no unlock button.
+/// </summary>
+/// <param name="Exterior">How the button outside is held.</param>
+/// <param name="Interior">How the button inside is held.</param>
+/// <param name="OpenSeconds">Seconds the door stays open.</param>
+public sealed record HeldDoor(DoorHold Exterior, DoorHold Interior, double OpenSeconds);
+
+/// <summary>How a button of a door is held.</summary>
+/// <param name="AlignmentSeconds">Seconds the character lines up with the button before the hold starts.</param>
+/// <param name="HoldSeconds">Seconds the button is held after that.</param>
+public sealed record DoorHold(double AlignmentSeconds, double HoldSeconds)
+{
+    /// <summary>When the hold starts.</summary>
+    /// <param name="pressedAt">Time of the press.</param>
+    /// <returns>The time.</returns>
+    public double HoldStartsAt(double pressedAt) => pressedAt + AlignmentSeconds;
+
+    /// <summary>When the hold is through.</summary>
+    /// <param name="pressedAt">Time of the press.</param>
+    /// <returns>The time.</returns>
+    public double EndsAt(double pressedAt) => HoldStartsAt(pressedAt) + HoldSeconds;
+}
+
 /// <summary>Where the buttons of a door are, which is where the client shows their prompts, in world centimetres.</summary>
 /// <param name="Exterior">The open/close button outside.</param>
 /// <param name="Interior">The open/close button inside.</param>
-/// <param name="Breach">The breach button.</param>
-/// <param name="Unlock">The unlock button.</param>
-public sealed record DoorButtonPlaces(Vector3D Exterior, Vector3D Interior, Vector3D Breach, Vector3D Unlock);
+/// <param name="Breach">The breach button; null for a door without one.</param>
+/// <param name="Unlock">The unlock button; null for a door without one.</param>
+public sealed record DoorButtonPlaces(
+    Vector3D Exterior,
+    Vector3D Interior,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Vector3D? Breach = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Vector3D? Unlock = null);
 
 /// <summary>
 /// How the main entrance of the Hidden Bunker opens (<c>ADoorEventBunker</c>): once it gets power, every player is told so

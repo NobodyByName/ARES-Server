@@ -13,8 +13,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The map doors as one player sees them: the doors of the cells the client reports visible, with their state
-/// changes, and the player's presses, breaches and unlocks (a breach is loud to the raid's ARCs). Other players see the
-/// player's presses and breaches as the character's interaction. The doors come last among the families taking
+/// changes, and the player's presses, holds, breaches and unlocks (a breach is loud to the raid's ARCs). Other players see the
+/// player's presses, holds and breaches as the character's interaction. The doors come last among the families taking
 /// interaction requests: they take every request the others left.
 /// </summary>
 internal sealed class PlayerDoors : ITimedFamily
@@ -28,7 +28,9 @@ internal sealed class PlayerDoors : ITimedFamily
     private HashSet<int> _failed = [];
     private Dictionary<int, int> _breachRequests = [];
     private Dictionary<int, int> _unlockRequests = [];
-    private (int Door, uint Checked)? _breach;
+
+    // The door this player breaches, or holds open, and the input frame up to which they stood still.
+    private (int Door, bool Opens, uint Checked)? _hold;
 
     /// <summary>Creates the doors of a connection that has none yet.</summary>
     /// <param name="channels">The doors' channels, one each.</param>
@@ -45,6 +47,9 @@ internal sealed class PlayerDoors : ITimedFamily
 
     /// <summary>Door presses applied.</summary>
     public int Presses { get; private set; }
+
+    /// <summary>Doors this player held open.</summary>
+    public int HeldOpen { get; private set; }
 
     /// <summary>Door requests ignored (not a press, door not open on this connection, or still moving).</summary>
     public int IgnoredRequests { get; private set; }
@@ -119,10 +124,17 @@ internal sealed class PlayerDoors : ITimedFamily
             double started = pressed + InteractionMovementParameters.DoorButtonAlignmentSeconds;
             player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, started, 0), started);
         }
+        else if (_hold is null && UsableDoor(player, request.Target) is { } shut && raid.DoorStates.StartHold(shut.Index, shut.Buttons[0] == request.Target, now) is { } held)
+        {
+            _hold = (shut.Index, true, request.Frame);
+            player.Member.Weapons.InteractionBlocksReload(request.Frame);
+            double pressed = raid.WorldSeconds(now);
+            player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, held.HoldStartsAt(pressed), 0, Immobilizes: true), null);
+        }
         else if (BreachableDoor(player, request.Target) is { } barricaded && raid.DoorStates.StartBreach(barricaded.Index, now, breachHold))
         {
             Breaches++;
-            _breach = (barricaded.Index, request.Frame);
+            _hold = (barricaded.Index, false, request.Frame);
             player.Member.Weapons.InteractionBlocksReload(request.Frame);
             double pressed = raid.WorldSeconds(now);
             player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, pressed + DoorClasses.BreachAlignmentSeconds, 0,
@@ -177,39 +189,46 @@ internal sealed class PlayerDoors : ITimedFamily
         (player.Raid.Doors.ByButton(target) ?? player.Raid.Doors.ByBreach(target) ?? player.Raid.Doors.ByUnlock(target)) is { } door && Replicated(player, door);
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => _breach is not null;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
 
     /// <inheritdoc />
-    /// <remarks>Watches the breaching player's movement axes after the start frame, and ends a breach that is through.</remarks>
+    /// <remarks>Watches the movement axes of the player who breaches a door or holds one open after the start frame, and ends what is through.</remarks>
     public void FollowInput(IPlayerChannelsContext player, double now)
     {
-        if (_breach is not { } breach)
+        if (_hold is not { } hold)
         {
             return;
         }
 
-        if (!player.Raid.DoorStates.Breaching(breach.Door))
+        if (!Running(player.Raid.DoorStates))
         {
-            _breach = null;
+            _hold = null;
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+            if (hold.Opens)
+            {
+                HeldOpen++;
+                return;
+            }
+
             // A breached door cannot be breached again.
-            player.Raid.Experience.Interacted(player.Member, player.Raid.Doors.Doors[breach.Door].Breach, [GameNames.Interactions.BreachDoor], first: true);
+            player.Raid.Experience.Interacted(player.Member, player.Raid.Doors.Doors[hold.Door].Breach, [GameNames.Interactions.BreachDoor], first: true);
             PlayerBreaches.GiveItems(player, player.Raid.GameData.Data.Names.DoorBreachItems, now);
             return;
         }
 
-        if (player.MovedSince(breach.Checked))
+        if (player.MovedSince(hold.Checked))
         {
-            player.Raid.DoorStates.CancelBreach(breach.Door);
-            CancelledBreaches++;
-            _breach = null;
-            player.ShownInteractionEvent(LastInteractionEvent.Failed);
+            LetGo(player);
+            CancelledBreaches += hold.Opens ? 0 : 1;
             return;
         }
 
-        _breach = breach with { Checked = Math.Max(breach.Checked, player.InputFrame ?? breach.Checked) };
+        _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
     }
+
+    // Whether the breach or hold of this player is still under way.
+    private bool Running(DoorStates doors) => _hold is { } hold && (hold.Opens ? doors.Holding(hold.Door) : doors.Breaching(hold.Door));
 
     /// <inheritdoc />
     public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
@@ -217,21 +236,26 @@ internal sealed class PlayerDoors : ITimedFamily
     /// <inheritdoc />
     public void Release(IPlayerChannelsContext player) => LetGo(player);
 
-    // The player's breach ends unsuccessfully, and the door can be breached again, unless its barricade had gone already.
+    // The player's breach or hold ends unsuccessfully, and the door can be breached or held again, unless it was through already.
     private InterruptionOutcome LetGo(IPlayerChannelsContext player)
     {
-        if (_breach is not { } breach)
+        if (_hold is not { } hold)
         {
             return InterruptionOutcome.Nothing;
         }
 
-        bool unfinished = player.Raid.DoorStates.Breaching(breach.Door);
-        if (unfinished)
+        DoorStates doors = player.Raid.DoorStates;
+        bool unfinished = Running(doors);
+        if (unfinished && hold.Opens)
         {
-            player.Raid.DoorStates.CancelBreach(breach.Door);
+            doors.CancelHold(hold.Door);
+        }
+        else if (unfinished)
+        {
+            doors.CancelBreach(hold.Door);
         }
 
-        _breach = null;
+        _hold = null;
         player.ShownInteractionEvent(unfinished ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
         return unfinished ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
     }
@@ -243,7 +267,7 @@ internal sealed class PlayerDoors : ITimedFamily
         // channel with usable buttons, sends state changes, and closes the channel when the cell unloads.
         RaidWorld raid = player.Raid;
         // A breach is loud: ARCs in earshot hear it from the breaching player.
-        if (_breach is { } breach && raid.DoorStates.Breaching(breach.Door))
+        if (_hold is { Opens: false } && Running(raid.DoorStates))
         {
             raid.Arcs.HearWorldNoise(ArcWorldNoise.DoorBreach, player.RelevancePosition, now);
         }

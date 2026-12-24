@@ -21,17 +21,19 @@ public sealed class DoorReaderTests
     private const string Layer = "DataLayer_A";
     private const string Window = "/Game/Doors/BP_Window";
     private const string Harvester = "/Game/Doors/BP_Harvester";
-    private const string HarvesterClass = "/Script/Angelscript.HarvesterDoor";
+    private const string Other = "/Game/Doors/BP_Other";
+    private const string OtherClass = "/Script/Angelscript.SimpleDoorActor";
     private const string GeneratedClass = "/Script/Engine.BlueprintGeneratedClass";
     private const string World = "Map";
     private const string Area = "Area_1";
 
-    private static readonly string[] s_scripts =
-        [DoorClasses.ActorClass, HarvesterClass, .. new[] { DoorClasses.ActorClass, HarvesterClass }.Select(path => path.Replace(".", ".Default__", StringComparison.Ordinal)), GeneratedClass];
+    private static readonly string[] s_blueprints = [Window, Harvester, Other];
+    private static readonly string[] s_classes = [DoorClasses.ActorClass, DoorClasses.HarvesterDoorClass, OtherClass];
+    private static readonly string[] s_scripts = [.. s_classes, .. s_classes.Select(path => path.Replace(".", ".Default__", StringComparison.Ordinal)), GeneratedClass, DoorClasses.InteractionClass];
 
     private static readonly string[] s_buttons = [.. DoorClasses.InteractionComponents, DoorClasses.BreachInteractionComponent, DoorClasses.UnlockInteractionComponent];
 
-    private static readonly StructSchema s_door = ScriptLayouts.Current.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)).ForPath(DoorClasses.ActorClass)!;
+    private static readonly StructSchema s_door = Schema(DoorClasses.ActorClass);
 
     [Fact]
     public void A_door_is_told_by_its_script_class_and_not_by_its_name()
@@ -39,7 +41,7 @@ public sealed class DoorReaderTests
         ImmutableArray<DoorPlacement> doors = Read([], Level(Cell,
             ("StaticMeshActor_1", Window, Block((DoorStartFlagMembers.StartAsOpened, [1]))),
             ("BP_InteractiveDoor_FloodedPowerhousePuzzle_01_C_1", Window, Block()),
-            ("BP_Harvester_C_1", Harvester, Block())));
+            ("BP_Window_C_1", Other, Block())));
 
         DoorPlacement door = Assert.Single(doors);
         Assert.Equal((Cell, "StaticMeshActor_1", true, false, true), (door.Cell, door.Actor, door.StartAsOpened, door.StartAsLocked, door.StartAsPowered));
@@ -53,6 +55,19 @@ public sealed class DoorReaderTests
 
         Assert.Equal(new DoorButtonPlaces(Exterior: new Vector3D(100, 20, 30), Interior: new Vector3D(200, 20, 30), Breach: new Vector3D(300, 20, 30),
             Unlock: new Vector3D(400, 20, 30)), door.ButtonPlaces);
+        Assert.Null(door.Held);
+    }
+
+    [Fact]
+    public void A_door_of_a_Harvester_is_held_open_and_has_only_its_two_buttons()
+    {
+        byte[] block = Block(Schema(DoorClasses.HarvesterDoorClass), (HeldDoorMembers.OpenDuration, BitConverter.GetBytes(5.0)));
+
+        DoorPlacement door = Assert.Single(Read([], Level(Cell, ("Door_1", Harvester, block))));
+
+        DoorHold hold = new(HeldDoorMembers.DefaultAlignmentSeconds, HeldDoorMembers.DefaultHoldSeconds);
+        Assert.Equal(new HeldDoor(hold, hold, 5), door.Held);
+        Assert.Equal(new DoorButtonPlaces(Exterior: new Vector3D(100, 20, 30), Interior: new Vector3D(200, 20, 30)), door.ButtonPlaces);
     }
 
     [Fact]
@@ -112,7 +127,8 @@ public sealed class DoorReaderTests
         Dictionary<string, CookedPackage> packages = new(StringComparer.Ordinal)
         {
             [Window] = Blueprint(Window, DoorClasses.ActorClass, defaults),
-            [Harvester] = Blueprint(Harvester, HarvesterClass, Block()),
+            [Harvester] = Blueprint(Harvester, DoorClasses.HarvesterDoorClass, Block()),
+            [Other] = Blueprint(Other, OtherClass, Block()),
         };
         Dictionary<PackageObjectIndex, string> scripts = s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath);
         PackageCache cache = new(packages.GetValueOrDefault, scripts.GetValueOrDefault);
@@ -168,17 +184,21 @@ public sealed class DoorReaderTests
                 (component, PackageObjectIndex.FromExport(actor), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0UL, Button(100 * (index + 1)))));
         }
 
-        return CookedPackage.Parse(SyntheticArchives.Package(package, exports, importedPackages: [Window, Harvester], importedHashes: [1, 2],
+        return CookedPackage.Parse(SyntheticArchives.Package(package, exports, importedPackages: s_blueprints, importedHashes: [1, 2],
             extraNames: [Cell, OtherCell], templates: templates));
     }
 
     private static PackageObjectIndex Import(string blueprint, int hash) =>
-        new(((ulong)PackageObjectKind.PackageImport << 62) | ((blueprint == Window ? 0UL : 1UL) << 32) | (uint)hash);
+        new(((ulong)PackageObjectKind.PackageImport << 62) | ((ulong)Array.IndexOf(s_blueprints, blueprint) << 32) | (uint)hash);
+
+    private static StructSchema Schema(string script) => ScriptLayouts.Current.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)).ForPath(script)!;
 
     /// <summary>A door block storing <paramref name="members"/>.</summary>
-    private static byte[] Block(params (string Member, byte[] Value)[] members)
+    private static byte[] Block(params (string Member, byte[] Value)[] members) => Block(s_door, members);
+
+    private static byte[] Block(StructSchema door, params (string Member, byte[] Value)[] members)
     {
-        (int Index, byte[] Value)[] stored = [.. members.Select(member => (SchemaPrefix.IndexOf(s_door, member.Member), member.Value)).OrderBy(member => member.Item1)];
+        (int Index, byte[] Value)[] stored = [.. members.Select(member => (SchemaPrefix.IndexOf(door, member.Member), member.Value)).OrderBy(member => member.Item1)];
         return [.. PropertyBlocks.Header([.. stored.Select(member => member.Index)]), .. stored.SelectMany(member => member.Value), 0, 0, 0, 0];
     }
 
@@ -188,6 +208,6 @@ public sealed class DoorReaderTests
         .. items.SelectMany(item => (byte[])[.. PropertyBlocks.Header(0, 1, 2), .. BitConverter.GetBytes(item.Reference), .. BitConverter.GetBytes(item.Amount), 1]),
     ];
 
-    /// <summary>A soft path to <see cref="Area"/>, in a level that places one door: its name map holds seven exports, then the cells.</summary>
+    /// <summary>A soft path to <see cref="Area"/>, in a level that places one door: its name map holds the names of its seven exports, then the cells.</summary>
     private static byte[] AreaPath(string cell) => [.. PropertyBlocks.Name(cell == Cell ? 8 : 9), .. PropertyBlocks.Name(1), .. PropertyBlocks.String($"PersistentLevel.{Area}")];
 }

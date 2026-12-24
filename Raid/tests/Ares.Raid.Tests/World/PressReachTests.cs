@@ -220,12 +220,15 @@ public sealed class PressReachTests
         AssertRefused(session, falling.Interaction, refused: false);
     }
 
-    /// <summary>The two open/close buttons are on either side of the door, the others by one of them: no place is just the door's own.</summary>
+    /// <summary>
+    /// The two open/close buttons are on either side of the door, the others by one of them: no place is just the door's own.
+    /// A Harvester's doors are left out: they have only those two, right on the door.
+    /// </summary>
     [Fact]
     public void The_buttons_of_every_door_are_on_both_sides_of_it()
     {
         ScriptedPlayer session = new();
-        Assert.All(session.Raid.Doors.Doors, door =>
+        Assert.All(session.Raid.Doors.Doors.Where(door => session.Raid.DoorStates.Held(door.Index) is null), door =>
         {
             Vector3D[] sides = [.. door.Buttons.Select(PlaceOf)];
             Assert.InRange(Distance(sides[0], sides[1]), 80, 250);

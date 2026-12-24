@@ -6,7 +6,7 @@ namespace Ares.Structs.Game.World;
 /// <summary>
 /// The regular doors the map tables list (the doors, windows, gates and hatches whose Blueprint is made directly of
 /// <see cref="ActorClass"/>, with two open/close buttons; the Harvester, metro and bunker doors have script classes
-/// of their own, and the puzzles' doors open with their puzzle) and the parts of a door the server drives.
+/// of their own and are listed too; the puzzles' doors open with their puzzle) and the parts of a door the server drives.
 /// </summary>
 public static class DoorClasses
 {
@@ -18,6 +18,12 @@ public static class DoorClasses
 
     /// <summary>Script class of the doors of the Hidden Bunker's entrances, which replicate like the regular ones.</summary>
     public const string BunkerDoorClass = "/Script/Angelscript.DoorEventBunker";
+
+    /// <summary>
+    /// Script class of the doors of a Harvester, which replicate like the regular ones. Raiders hold a button to open one, and
+    /// it closes by itself (<see cref="HeldDoor"/>).
+    /// </summary>
+    public const string HarvesterDoorClass = "/Script/Angelscript.HarvesterDoor";
 
     /// <summary>Seconds from the moment the bunker's main entrance gets power until its announcement, as its Blueprint's graph has it.</summary>
     public const double BunkerAnnouncementSeconds = 5;
@@ -132,6 +138,22 @@ public static class DoorStartFlagMembers
         (StartAsPowered, true),
         (BreachOpensDoor, false),
     ];
+}
+
+/// <summary>The members a door that is held open is read from (<c>AHarvesterDoor</c>), with the values its script class sets.</summary>
+public static class HeldDoorMembers
+{
+    /// <summary>Seconds the door stays open.</summary>
+    public const string OpenDuration = "OpenDuration";
+
+    /// <summary><see cref="OpenDuration"/> of a door that sets none.</summary>
+    public const double DefaultOpenSeconds = 3;
+
+    /// <summary><c>HoldDuration</c> of its buttons when their Blueprint sets none.</summary>
+    public const double DefaultHoldSeconds = 3;
+
+    /// <summary><c>AlignmentTime</c> of its buttons when their Blueprint sets none.</summary>
+    public const double DefaultAlignmentSeconds = 0.2;
 }
 
 /// <summary>The members a locked door's unlock items are read from (<c>ADoorBase.UnlockRequiredItems</c>, <c>FRequiredItemInfo</c>).</summary>

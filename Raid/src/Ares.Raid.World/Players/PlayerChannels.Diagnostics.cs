@@ -67,6 +67,9 @@ public sealed partial class PlayerChannels
     /// <summary>Door presses applied.</summary>
     public int DoorPresses => _families.Of<PlayerDoors>().Presses;
 
+    /// <summary>Doors this player held open.</summary>
+    public int DoorsHeldOpen => _families.Of<PlayerDoors>().HeldOpen;
+
     /// <summary>Door requests ignored (not a press, door not open on this connection, or still moving).</summary>
     public int IgnoredDoorRequests => _families.Of<PlayerDoors>().IgnoredRequests;
 

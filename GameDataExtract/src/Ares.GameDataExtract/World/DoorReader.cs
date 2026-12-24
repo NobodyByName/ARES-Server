@@ -13,7 +13,7 @@ namespace Ares.GameDataExtract.World;
 /// Reads the regular doors placed in a map's persistent level and generated cells (<see cref="DoorPlacement"/>): actors
 /// of a Blueprint made directly of the door script class (<see cref="DoorClasses.ActorClass"/>) or of the metro stations'
 /// shutdown barriers (<see cref="DoorClasses.MetroBarrierClass"/>) or the Hidden Bunker's entrances
-/// (<see cref="DoorClasses.BunkerDoorClass"/>), other than the puzzles'
+/// (<see cref="DoorClasses.BunkerDoorClass"/>) or the Harvesters' doors (<see cref="DoorClasses.HarvesterDoorClass"/>), other than the puzzles'
 /// (<see cref="DoorClasses.PuzzleBlueprints"/>, <see cref="DoorClasses.PuzzleActorPrefix"/>), each with both
 /// <see cref="DoorClasses.InteractionComponents"/>. A door's
 /// start flags (<see cref="DoorStartFlagMembers"/>) are the ones its header or its Blueprint defaults' headers list,
@@ -55,7 +55,8 @@ internal sealed class DoorReader
             string? scriptClass = ScriptClass(package, actor.Class);
             bool barrier = scriptClass == DoorClasses.MetroBarrierClass;
             bool bunker = scriptClass == DoorClasses.BunkerDoorClass;
-            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !(barrier || bunker || scriptClass == DoorClasses.ActorClass))
+            bool holds = scriptClass == DoorClasses.HarvesterDoorClass;
+            if (actor.Name.StartsWith(DoorClasses.PuzzleActorPrefix, StringComparison.Ordinal) || !(barrier || bunker || holds || scriptClass == DoorClasses.ActorClass))
             {
                 continue;
             }
@@ -74,11 +75,13 @@ internal sealed class DoorReader
             DoorButtonPlaces places;
             double? seconds;
             DoorStop? stopsClosing;
+            HeldDoor? held;
             try
             {
                 stopsClosing = package.Child(actor.Index, DoorClasses.StopClosingComponent) is { } trigger ? Stop(package, trigger) : null;
                 seconds = DoorPartReader.OpeningSeconds(_sources, package, actor);
-                places = ButtonPlaces(package, actor);
+                places = ButtonPlaces(package, actor, holds);
+                held = holds ? Held(package, actor) : null;
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
                 entrance = bunker ? Entrance(new ExportRef(package, actor)) : null;
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
@@ -106,6 +109,7 @@ internal sealed class DoorReader
                 ButtonPlaces = places,
                 OpeningSeconds = seconds is { } known ? DecimalRounding.Round(known, SecondsDigits) : null,
                 StopsClosing = stopsClosing,
+                Held = held,
             });
         }
     }
@@ -127,12 +131,12 @@ internal sealed class DoorReader
         return [.. _doors.OrderBy(door => door.Cell, StringComparer.Ordinal).ThenBy(door => door.Actor, StringComparer.Ordinal)];
     }
 
-    /// <summary>Where the door's buttons are.</summary>
+    /// <summary>Where the door's buttons are; one that is held open has no others than its two open/close buttons.</summary>
     /// <exception cref="InvalidDataException">The door lacks a button, or its place does not decode.</exception>
-    private DoorButtonPlaces ButtonPlaces(CookedPackage package, ZenExport actor)
+    private DoorButtonPlaces ButtonPlaces(CookedPackage package, ZenExport actor, bool holds)
     {
-        return new DoorButtonPlaces(Place(DoorClasses.ExteriorInteractionComponent), Place(DoorClasses.InteriorInteractionComponent),
-            Place(DoorClasses.BreachInteractionComponent), Place(DoorClasses.UnlockInteractionComponent));
+        DoorButtonPlaces places = new(Place(DoorClasses.ExteriorInteractionComponent), Place(DoorClasses.InteriorInteractionComponent));
+        return holds ? places : places with { Breach = Place(DoorClasses.BreachInteractionComponent), Unlock = Place(DoorClasses.UnlockInteractionComponent) };
 
         Vector3D Place(string name)
         {
@@ -152,6 +156,22 @@ internal sealed class DoorReader
             DoorClasses.PlayersProfile => false,
             _ => throw new InvalidDataException($"The box that keeps the door from closing has the collision profile {profile}"),
         });
+    }
+
+    /// <summary>How the door is held open.</summary>
+    /// <exception cref="InvalidDataException">A value does not decode.</exception>
+    private HeldDoor Held(CookedPackage package, ZenExport actor)
+    {
+        double open = _sources.Members(new ExportRef(package, actor), HeldDoorMembers.OpenDuration).Get(HeldDoorMembers.OpenDuration, HeldDoorMembers.DefaultOpenSeconds);
+        return new HeldDoor(Button(DoorClasses.InteractionComponents[0]), Button(DoorClasses.InteractionComponents[1]), open);
+
+        DoorHold Button(string name)
+        {
+            PropertyBag settings = _sources.Members(PoweredActors.Component(package, actor, name), ExtractionMembers.HoldDuration, ExtractionMembers.AlignmentTime);
+            return new DoorHold(Seconds(ExtractionMembers.AlignmentTime, HeldDoorMembers.DefaultAlignmentSeconds), Seconds(ExtractionMembers.HoldDuration, HeldDoorMembers.DefaultHoldSeconds));
+
+            double Seconds(string member, double unset) => settings.Contains(member) ? LootNumbers.Single(settings.Get<float>(member)) : unset;
+        }
     }
 
     /// <summary>

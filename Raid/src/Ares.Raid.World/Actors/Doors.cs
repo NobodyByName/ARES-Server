@@ -14,7 +14,7 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Cell">World Partition cell package holding the door.</param>
 /// <param name="Guid">The door actor.</param>
 /// <param name="Buttons">Its open/close button components.</param>
-/// <param name="Breach">Its breach button component.</param>
+/// <param name="Breach">Its breach button component; 0 for a door without one.</param>
 /// <param name="Unlock">Its unlock button component when the door starts locked with unlock items, else null.</param>
 /// <param name="Keys">The items its unlock button asks for.</param>
 /// <param name="Area">Its locked room's exploit prevention area actor, or null.</param>
@@ -75,7 +75,11 @@ public sealed class DoorCatalog
         foreach (Door door in map.Doors.Select((placement, index) => Create(index, placement)))
         {
             doors.Add(door);
-            _breaches[door.Breach] = door;
+            if (door.Breach != 0)
+            {
+                _breaches[door.Breach] = door;
+            }
+
             if (door.Unlock is { } unlock)
             {
                 _unlocks[unlock] = door;
@@ -91,10 +95,15 @@ public sealed class DoorCatalog
                 continue;
             }
 
-            (_places[door.Buttons[0]], _places[door.Buttons[1]], _places[door.Breach]) = (places.Exterior, places.Interior, places.Breach);
-            if (door.Unlock is { } key)
+            (_places[door.Buttons[0]], _places[door.Buttons[1]]) = (places.Exterior, places.Interior);
+            if (places.Breach is { } breach)
             {
-                _places[key] = places.Unlock;
+                _places[door.Breach] = breach;
+            }
+
+            if (door.Unlock is { } key && places.Unlock is { } keyed)
+            {
+                _places[key] = keyed;
             }
         }
 
@@ -117,7 +126,7 @@ public sealed class DoorCatalog
             ulong actor = paths.MapObject(paths.Level(placement.Cell), placement.Actor);
             bool lockedWithKeys = placement is { StartAsLocked: true, UnlockItems.Length: > 0 };
             return new Door(index, placement.Cell, actor, [.. DoorClasses.InteractionComponents.Select(name => paths.MapObject(actor, name))],
-                paths.MapObject(actor, DoorClasses.BreachInteractionComponent),
+                placement.Held is null ? paths.MapObject(actor, DoorClasses.BreachInteractionComponent) : 0,
                 lockedWithKeys ? paths.MapObject(actor, DoorClasses.UnlockInteractionComponent) : null, keys.Of(placement.UnlockItems, $"Door {placement.Actor}"),
                 placement.ExploitPreventionArea is { } area ? paths.MapObject(paths.Level(placement.ExploitPreventionAreaCell ?? placement.Cell), area) : null);
         }
@@ -161,7 +170,7 @@ public sealed class DoorCatalog
     public IReadOnlyList<ChannelBunch> ExportBunches(Door door)
     {
         ArgumentNullException.ThrowIfNull(door);
-        ChannelBunch buttons = Bunches.Exports(Exports, [.. door.Buttons, door.Breach]);
+        ChannelBunch buttons = Bunches.Exports(Exports, door.Breach == 0 ? [.. door.Buttons] : [.. door.Buttons, door.Breach]);
         return door.Unlock is { } unlock ? [buttons, Bunches.Exports(Exports, [unlock])] : [buttons];
     }
 
@@ -244,7 +253,12 @@ public sealed class DoorCatalog
 
     private StaticSubobjectContent[] ButtonContent(Door door, DoorButtons buttons)
     {
-        StaticSubobjectContent[] content = [.. door.Buttons.Select(guid => new StaticSubobjectContent(guid, Button(buttons.OpenClose))), new(door.Breach, Button(buttons.Breach))];
+        StaticSubobjectContent[] content = [.. door.Buttons.Select(guid => new StaticSubobjectContent(guid, Button(buttons.OpenClose)))];
+        if (door.Breach != 0)
+        {
+            content = [.. content, new StaticSubobjectContent(door.Breach, Button(buttons.Breach))];
+        }
+
         return door.Unlock is { } unlock ? [.. content, new StaticSubobjectContent(unlock, Button(buttons.Unlock))] : content;
     }
 
@@ -265,7 +279,8 @@ public readonly record struct DoorButtons(CurrentInteractionState OpenClose, Cur
 /// open at once. Holding a barricaded door's breach button removes the barricade once the alignment and
 /// hold time have passed; doors whose map flag says so then open. A cancelled breach starts over. A locked door with
 /// unlock items stays unlocked once a player unlocks it; it cannot be unlocked while its room's exploit prevention area
-/// fires. Changes carry a revision so each connection sends them once.
+/// fires. A door that is held open (<see cref="HeldDoor"/>) opens at the end of the hold and closes by itself. Changes carry
+/// a revision so each connection sends them once.
 /// </summary>
 public sealed class DoorStates
 {
@@ -279,6 +294,9 @@ public sealed class DoorStates
     private readonly IReadOnlyList<DoorPlacement> _placements;
     private readonly Dictionary<int, (DoorState State, int Revision, double? Until)> _states = [];
     private readonly Dictionary<int, double> _breaches = [];
+
+    // When the hold of a door that is held open ends.
+    private readonly Dictionary<int, double> _holds = [];
     private readonly HashSet<int> _guarded = [];
     private readonly HashSet<int> _raised = [];
 
@@ -342,7 +360,7 @@ public sealed class DoorStates
     /// <returns>True when it is.</returns>
     public bool Present(int index) => !_absent.Contains(index);
 
-    /// <summary>A door's state, its revision and when its animation ends (null when idle).</summary>
+    /// <summary>A door's state, its revision and when its animation, or its time open when it closes by itself, ends (null when idle).</summary>
     /// <param name="index">Door index.</param>
     /// <returns>The state.</returns>
     public (DoorState State, int Revision, double? Until) Get(int index) => _states[index];
@@ -395,6 +413,16 @@ public sealed class DoorStates
     /// <returns>True from the breach start until the barricade comes off.</returns>
     public bool Breaching(int index) => _breaches.ContainsKey(index);
 
+    /// <summary>How players hold a door open.</summary>
+    /// <param name="index">Door index.</param>
+    /// <returns>The hold, or null for a door they press.</returns>
+    public HeldDoor? Held(int index) => _placements[index].Held;
+
+    /// <summary>Whether a player holds a door's button to open it.</summary>
+    /// <param name="index">Door index.</param>
+    /// <returns>True from the press until the door opens.</returns>
+    public bool Holding(int index) => _holds.ContainsKey(index);
+
     /// <summary>
     /// Whether a door's unlock button works: the door is locked, has unlock items and its room's area does not fire. A door
     /// of the Hidden Bunker also needs power, and nobody unlocks its entrance once that opens by itself: a key would be taken
@@ -435,6 +463,12 @@ public sealed class DoorStates
             return;
         }
 
+        Revise(index);
+    }
+
+    // What clients see of a door changed, other than its state.
+    private void Revise(int index)
+    {
         (DoorState state, int revision, double? until) = Get(index);
         _states[index] = (state, revision + 1, until);
     }
@@ -442,7 +476,8 @@ public sealed class DoorStates
     /// <summary>States of a door's buttons.</summary>
     /// <param name="index">Door index.</param>
     /// <returns>
-    /// Open/close: Disabled on unusable doors, SuccessIdle while the door moves, Idle otherwise. Breach: Idle on
+    /// Open/close: Disabled on unusable doors, Ongoing while a player holds one that is held open, SuccessIdle while the door
+    /// moves or stands open until it closes by itself, Idle otherwise. Breach: Idle on
     /// a barricaded door, Ongoing while it is breached, SuccessDisabled once breached (the client plays the
     /// interaction's success ending on that state; Idle or Disabled would end it as failed), Disabled on doors
     /// that never had a barricade or wait for power behind it. Unlock: Idle on a locked door with unlock items, Disabled while its room's area fires,
@@ -451,6 +486,7 @@ public sealed class DoorStates
     public DoorButtons Buttons(int index)
     {
         CurrentInteractionState openClose = !Usable(index) ? CurrentInteractionState.Disabled
+            : Holding(index) ? CurrentInteractionState.Ongoing
             : _states[index].Until is null ? CurrentInteractionState.Idle
             : CurrentInteractionState.SuccessIdle;
         CurrentInteractionState breach = Breaching(index) ? CurrentInteractionState.Ongoing
@@ -464,19 +500,47 @@ public sealed class DoorStates
         return new DoorButtons(openClose, breach, unlock);
     }
 
-    /// <summary>Starts opening a closed door, or closing an open one; ignored while it moves or when unusable.</summary>
+    /// <summary>Starts opening a closed door, or closing an open one; ignored while it moves, when unusable, and on a door that is held open.</summary>
     /// <param name="index">Door index.</param>
     /// <param name="now">Current time in seconds.</param>
     /// <returns>Whether the press was applied.</returns>
     public bool Press(int index, double now)
     {
-        if (Get(index).Until is not null || !Usable(index))
+        if (Get(index).Until is not null || !Usable(index) || Held(index) is not null)
         {
             return false;
         }
 
         Move(index, now);
         return true;
+    }
+
+    /// <summary>A player starts to hold a button of a door that is held open; ignored unless the door is closed and nobody else holds it.</summary>
+    /// <param name="index">Door index.</param>
+    /// <param name="outside">Whether it is the button outside.</param>
+    /// <param name="now">Current time in seconds.</param>
+    /// <returns>The hold that started, or null.</returns>
+    public DoorHold? StartHold(int index, bool outside, double now)
+    {
+        if (Held(index) is not { } held || !Usable(index) || Holding(index) || _states[index].State.Open != DoorOpenState.Closed)
+        {
+            return null;
+        }
+
+        DoorHold hold = outside ? held.Exterior : held.Interior;
+        _holds[index] = hold.EndsAt(now);
+        Revise(index);
+        return hold;
+    }
+
+    /// <summary>Stops a hold under way; the door stays closed and its buttons are usable again.</summary>
+    /// <param name="index">Door index.</param>
+    public void CancelHold(int index)
+    {
+        if (_holds.Remove(index))
+        {
+            Revise(index);
+        }
     }
 
     /// <summary>
@@ -600,8 +664,7 @@ public sealed class DoorStates
         }
 
         _breaches[index] = now + DoorClasses.BreachAlignmentSeconds + holdSeconds;
-        (DoorState state, int revision, double? until) = Get(index);
-        _states[index] = (state, revision + 1, until);
+        Revise(index);
         return true;
     }
 
@@ -609,13 +672,10 @@ public sealed class DoorStates
     /// <param name="index">Door index.</param>
     public void CancelBreach(int index)
     {
-        if (!_breaches.Remove(index))
+        if (_breaches.Remove(index))
         {
-            return;
+            Revise(index);
         }
-
-        (DoorState state, int revision, double? until) = Get(index);
-        _states[index] = (state, revision + 1, until);
     }
 
     // Stops the closing doors that someone is in the way of: each opens again a moment later.
@@ -630,7 +690,10 @@ public sealed class DoorStates
         }
     }
 
-    /// <summary>Completes the animations and breaches that ended, and opens the doors again that would close on someone.</summary>
+    /// <summary>
+    /// Completes the animations, breaches and holds that ended, closes the doors that close by themselves and opens those again
+    /// that would close on someone.
+    /// </summary>
     /// <param name="now">Current time in seconds.</param>
     public void Advance(double now)
     {
@@ -657,6 +720,15 @@ public sealed class DoorStates
             }
         }
 
+        foreach ((int index, double end) in _holds.ToArray())
+        {
+            if (now >= end)
+            {
+                _holds.Remove(index);
+                _opening.Enqueue(index);
+            }
+        }
+
         while (_opening.TryDequeue(out int index))
         {
             if (_states[index].State.Open == DoorOpenState.Closed)
@@ -672,8 +744,15 @@ public sealed class DoorStates
                 continue;
             }
 
-            DoorOpenState final = state.Open == DoorOpenState.Opening ? DoorOpenState.Open : DoorOpenState.Closed;
-            _states[index] = (state with { Open = final }, revision + 1, null);
+            if (state.Open == DoorOpenState.Open)
+            {
+                // Its time open is over.
+                Move(index, now);
+                continue;
+            }
+
+            bool opened = state.Open == DoorOpenState.Opening;
+            _states[index] = (state with { Open = opened ? DoorOpenState.Open : DoorOpenState.Closed }, revision + 1, opened && Held(index) is { } held ? now + held.OpenSeconds : null);
         }
 
         if (_watched.Count > 0)
