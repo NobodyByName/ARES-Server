@@ -31,8 +31,8 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Raiders who go down, land heavily or are caught by an ARC let go of what they carry, as if they put it down; one who
-    // dies or leaves the raid does at once. A stun does not make them.
+    // Raiders who go down, land heavily, are knocked back or are caught by an ARC let go of what they carry, as if they put
+    // it down; one who dies or leaves the raid does at once. A stun does not make them.
     private void AdvanceCarrying(double world)
     {
         foreach (RaidPlayer player in Players)
@@ -46,7 +46,8 @@ public sealed partial class RaidWorld
             {
                 Carryables.LetGo(player.Id, world);
             }
-            else if (player.Vitals.IsDbno || player.Grabs.PhaseAt(world) == GrabbedPhase.Held || player.Motion?.Motion.Character is { HeavyLandingTicks: > 0 })
+            else if (player.Vitals.IsDbno || player.Grabs.PhaseAt(world) == GrabbedPhase.Held
+                || player.Motion?.Motion.Character is { HeavyLandingTicks: > 0 } or { Pushed: true })
             {
                 Carryables.PutDown(player.Id, world);
             }

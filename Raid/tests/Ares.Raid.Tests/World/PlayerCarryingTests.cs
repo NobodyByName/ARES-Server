@@ -11,6 +11,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -301,6 +302,28 @@ public sealed class PlayerCarryingTests
         Assert.True(landing.Raid.Carryables.Hands(landing.Member.Id).Dropping);
         Run(landing, ref frame, ref at, 10);
         Assert.Equal((null, 2), (landing.Raid.Carryables.All[crate].Carrier, landing.Raid.Carryables.Hands(landing.Member.Id).Changes));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_push_makes_a_raider_let_go_or_miss_the_object_they_line_up_for(bool carrying)
+    {
+        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        int crate = carrying ? Hold(session, ref frame, ref at) : Place(session);
+        if (!carrying)
+        {
+            Run(session, ref frame, ref at, 12);
+            Press(session, ref frame, CarryableBunches.CarryInteraction(crate));
+        }
+
+        session.Member.Shove(new Push(ForceMagnitude.Medium, new Vector3D(0, 1, 0)));
+        Run(session, ref frame, ref at, 14);
+
+        Assert.True(session.Channels.SimulatedCharacter is { Knockback: not null });
+        Assert.Equal((null, carrying ? 2 : 0), (session.Raid.Carryables.All[crate].Carrier, session.Raid.Carryables.Hands(session.Member.Id).Changes));
+        Assert.Equal(carrying ? null : LastInteractionEvent.Failed, session.Member.Motion!.Interaction?.Event);
     }
 
     [Fact]
