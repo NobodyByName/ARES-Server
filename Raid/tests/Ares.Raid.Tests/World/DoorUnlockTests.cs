@@ -183,7 +183,7 @@ public sealed class DoorUnlockTests
         Door[] room = [.. Enumerable.Range(0, doors).Select(index => new Door(index, "cell", 1, [2, 3], 4, 5, [], 6))];
         ExploitPreventionAreaPlacement area = new("cell", "area")
         {
-            Triggers = [new ExploitTriggerBox(new Vector3D(1000, 0, 100), new Rotator(0, 90, 0), new Vector3D(200, 100, 200))],
+            Triggers = [new TriggerBox(new Vector3D(1000, 0, 100), new Rotator(0, 90, 0), new Vector3D(200, 100, 200))],
             DataLayer = areaLayer,
         };
         return (new ExploitAreaStates([new ExploitArea(0, room, 6, area)], states, resetSeconds, active), states);
