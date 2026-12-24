@@ -9,6 +9,7 @@
 - [Downed flare](#downed-flare)
 - [Carried objects](#carried-objects)
 - [Mines](#mines)
+- [Bull Rush](#bull-rush)
 
 ## Damage and death
 
@@ -217,3 +218,17 @@ These are ARES's guesses:
 - A mine stays when the player who put it down dies, extracts or leaves the raid.
 - ARCs a mine hurts go for its owner where they stood when they put it down.
 - A wall between a mine and an ARC keeps the mine from noticing it, whatever the ARC's size.
+
+## Bull Rush
+
+`bull-rush.json` sets how hard a raider with the Bull Rush skill pushes the first raider or ARC they run into. The rush does
+no damage, and an ARC turns on the raider who rushed it.
+
+| Field | Meaning |
+| --- | --- |
+| `raider` | The push of another raider, squadmates included. |
+| `arc` | The push of an ARC. It works like a [bullet's](arc-combat.md#bullet-force), so heavy ARCs hardly move. |
+| `full` | The force of an ordinary rush: `verySmall`, `small`, `medium`, `heavy`, `veryHeavy` or `none`. |
+| `weak` | The force of a rush that starts with less than 40 stamina, or right at the start of a sprint. |
+
+All four values are guesses, and so is that an ARC gets the same push as a raider and turns on whoever rushed it.

@@ -151,7 +151,8 @@ internal sealed record BulletImpactsDocument(
 /// </summary>
 internal static class ArcContent
 {
-    private const string ForceClassNames = "verySmall, small, medium, heavy, veryHeavy or none";
+    /// <summary>The force class names a content file can give.</summary>
+    public const string ForceClassNames = "verySmall, small, medium, heavy, veryHeavy or none";
 
     // The names of a hovering ARC's movement speeds, slowest first (the order of ArcPhysicsProfile.Speeds).
     private static readonly string[] s_speedNames = ["verySlow", "slow", "normal", "fast", "veryFast"];
@@ -310,7 +311,10 @@ internal static class ArcContent
             firearms.ToFrozenDictionary(StringComparer.Ordinal));
     }
 
-    private static ForceMagnitude? ForceClass(string? name) => name switch
+    /// <summary>The force class a content file names.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The class, or null for a name that is none of <see cref="ForceClassNames"/>.</returns>
+    public static ForceMagnitude? ForceClass(string? name) => name switch
     {
         "verySmall" => ForceMagnitude.VerySmall,
         "small" => ForceMagnitude.Small,

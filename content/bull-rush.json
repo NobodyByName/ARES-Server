@@ -1,0 +1,10 @@
+{
+  "raider": {
+    "full": "medium",
+    "weak": "small"
+  },
+  "arc": {
+    "full": "medium",
+    "weak": "small"
+  }
+}
