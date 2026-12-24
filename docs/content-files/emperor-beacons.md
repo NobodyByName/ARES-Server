@@ -19,15 +19,27 @@ also calls ARCs, like a panel. The drop opens 10 seconds after it landed. The fi
 seconds, and a breach that is cut short goes on from there next time. One raider at a time can search it, and what they leave
 inside stays for the others. Nothing can be put in. The drop stays where it is for the rest of the raid.
 
+**The debris.** 27 pieces come down around the drop, 2 to 15 seconds before it lands and 2 to 28 metres from its place. Each does
+30 damage within 5 metres, less towards the edge, and pushes away whoever is within 3 metres. A piece stops at the first thing
+below it, so a roof keeps raiders safe. None comes down where something is in the way higher up than it would start. About one in
+five is a large one, which one raider at a time can search. Nothing can be put in, and it goes away once it is empty. The others
+hold nothing and are gone after about 5 seconds.
+
+There are at most 128 pieces in a raid at once. The oldest ones on the ground make room for new ones, except one that someone is
+searching. When five or more drops come down at the same time, that isn't enough: the fifth gets only about 20 pieces, still on
+all sides, and the ones after it none.
+
 `emperor-beacons.json` sets the rest:
 
 | Field | Meaning |
 | --- | --- |
 | `panels.callSeconds` | How long the ARCs a panel or a drop calls stay on their way to it. |
 | `panels.shutWhenEmptied` | `true`: a panel shuts as soon as it is empty and nobody is at it. `false`: it stays open until its time is over. |
+| `debris.fallHeight` | How far above its beacon the debris comes from, in centimetres (1000 to 100000). |
 
 What is in a panel and in a drop comes from the type pools `Emperor Beacon panel` and `Emperor Beacon drop` in
-`loot-contents.json` ([loot](loot.md)).
+`loot-contents.json` ([loot](loot.md)). The large pieces of debris share the pool `Harvester locker` with the lockers in the
+Harvesters, because the game files give both the same kind of loot.
 
 The beacons need game data extracted with this version of ARES. ARES doesn't start with older data that has map conditions, and
 says which file is missing.
@@ -35,8 +47,8 @@ says which file is missing.
 ## In other raids
 
 A beacon a raider keeps can be carried into any raid, but it can only be set down in one that opens the panels: Pendola Pass
-under Redirection. Anywhere else the hold ends at once and the raider keeps the beacon. That and the limit of 32 are choices of
-ARES, not rules from the game files.
+under Redirection. Anywhere else the hold ends at once and the raider keeps the beacon. That, the limit of 32 beacons and the
+limit of 128 pieces of debris are choices of ARES, not rules from the game files.
 
 ## What is a guess
 
@@ -49,11 +61,14 @@ guesses:
 - That the drop appears when it starts to fall, and faces the way the beacon does.
 - What is in a drop. The files only say that it holds four to six stacks, mostly four; ARES draws the number evenly.
 - Which things block the sky above a beacon.
+- That debris falls straight down, from 200 metres above the beacon, and how its hits are spread over the 13 seconds.
+- That a large piece goes away once it is empty, and what is in it.
 
 ## What is missing
 
-- The debris that falls around the drop before it lands, and the loot in its large pieces.
+- The dust and the bang where a piece of debris hits, and debris that falls elsewhere on the map without a beacon.
 - The beacon itself doesn't draw ARCs, and nothing flies over before the drop.
 - The panels don't show on the map, and the ARCs that walk to them don't sound their alarm.
 - Only the game itself keeps a raider from setting a beacon down on something that moves, such as an ARC. ARES doesn't check.
-- Raiders, bullets and ARCs go through a drop as far as the server knows, and a beacon can be set down right beside one.
+- Raiders, bullets and ARCs go through a drop and debris as far as the server knows, and a beacon can be set down right beside
+  them.
