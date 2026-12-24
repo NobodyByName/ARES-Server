@@ -108,6 +108,14 @@ public sealed partial class WorldArcs
                 continue;
             }
 
+            bool abandoned = motion.Leader is { } leader && Gone(leader);
+            if (abandoned && motion.Dormant && !IsWreck(arc))
+            {
+                // It sleeps, so no one is there to see it fly away.
+                TakeOut(arc, now);
+                continue;
+            }
+
             ArcPerception perception = Perception(arc);
             Vector3D at = Pose(arc).Location;
             Vector3D? target = Known(perception);
@@ -118,7 +126,7 @@ public sealed partial class WorldArcs
                 TargetRange = target is { } known ? ArcRoutes.Distance(at, known) : double.PositiveInfinity,
                 SeesTarget = perception.TargetVisible,
                 GroupThreat = caller.Profile.Leave.GroupThreat is { } least && perception.Alertness >= ArcAiState.Combat ? GroupThreat(arc, least) : 0,
-                Abandoned = motion.Leader is { } leader && Gone(leader),
+                Abandoned = abandoned,
             };
             switch (caller.Update(now, situation))
             {
@@ -313,8 +321,7 @@ public sealed partial class WorldArcs
         (Vector3D start, double since) = motion.Left ??= (at, now);
         if (at.Z - start.Z >= leave.Height || now - since >= leave.MaxSeconds)
         {
-            _arcs[arc.Index] = arc with { Destroyed = true, Left = true };
-            LogCall(arc, now, "left");
+            TakeOut(arc, now);
             return;
         }
 
@@ -326,6 +333,13 @@ public sealed partial class WorldArcs
         engaged.Exit = (start.Z + leave.Height + LeaveMargin, leave.HoverSpeed);
         engaged.Advance(now, Perception(arc));
         Advanced(arc, motion, engaged.Body);
+    }
+
+    // Takes an ARC that left out of the raid.
+    private void TakeOut(WorldArc arc, double now)
+    {
+        _arcs[arc.Index] = arc with { Destroyed = true, Left = true };
+        LogCall(arc, now, "left");
     }
 
     // A scanner's aim: held on the point it sweeps over, or following the target the ARC fights.

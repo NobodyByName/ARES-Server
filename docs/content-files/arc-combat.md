@@ -293,7 +293,7 @@ calls two more after a while. When it first calls, how many must be gone, and ho
 | `enoughDestroyed` | How many of the ARCs it called must be gone before it calls again. |
 | `againSeconds` | Time from then to the next call. |
 | `windUpSeconds`, `windDownSeconds` | Time before the call goes out, and after. |
-| `roamRadius` | How far the ARCs it calls wander around while idle. |
+| `roamRadius` | How far around it the ARCs it calls wander while idle. They come along when it walks on. |
 | `arrival` | The same as above. |
 
 What clients see of a finished call, `alertsBeforeCall`, `arrival.height`, `leave.height` and `leave.maxSeconds` are estimates. Raid logs each

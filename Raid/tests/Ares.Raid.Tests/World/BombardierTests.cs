@@ -202,6 +202,49 @@ public sealed class BombardierTests
     }
 
     [Fact]
+    public void Its_spotters_are_gone_at_once_when_it_dies_while_they_sleep()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Spotters(yard).Length == 2, 10);
+        yard.Players.Clear();
+        yard.Arcs.Dormancy = true;
+        yard.Until(() => Spotters(yard).All(yard.Arcs.Sleeps), 90);
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(0.1);
+        Assert.Empty(Spotters(yard));
+        Assert.Equal(2, yard.Arcs.All.Count(arc => arc is { Destroyed: true, Left: true }));
+    }
+
+    [Fact]
+    public void Its_spotters_come_along_when_it_walks_on()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Spotters(yard).Length == 2, 10);
+
+        // The player keeps out of its mortar's reach, but in sight.
+        for (int second = 0; second < 40; second++)
+        {
+            yard.Players.Clear();
+            yard.Player(yard.Pose.Location.X - WalkerYard.Place.X + 11750);
+            yard.Run(1);
+        }
+
+        // While they watch a player they come along by themselves; now they wander around it.
+        yard.Players.Clear();
+        yard.Run(90);
+        Assert.True(yard.Distance(0) > 7000);
+        Assert.Equal(2, Spotters(yard).Length);
+        Assert.All(Spotters(yard), spotter => Assert.Equal(ArcAiState.Idle, yard.Arcs.Perception(spotter).Alertness));
+        Assert.All(Spotters(yard), spotter => Assert.True(ArcRoutes.Distance(yard.Arcs.Pose(spotter).Location, yard.Pose.Location) < 4000));
+    }
+
+    [Fact]
     public void No_spotter_comes_to_one_that_died_after_its_call()
     {
         WalkerYard yard = Yard();

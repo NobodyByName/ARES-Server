@@ -374,6 +374,11 @@ public sealed partial class WorldArcs
             return;
         }
 
+        if (motion.Leader is { } leader)
+        {
+            motion.Flight?.Center = Pose(_arcs[leader]).Location;
+        }
+
         if (motion.Caller is { Phase: ArcCallerPhase.Leaving } caller && !IsWreck(arc))
         {
             Leave(arc, motion, caller, now);

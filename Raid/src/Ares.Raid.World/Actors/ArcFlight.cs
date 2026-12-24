@@ -229,6 +229,12 @@ public sealed partial class ArcFlight
     /// <summary>How often it has given up on a home point it could not reach.</summary>
     public int Detours { get; private set; }
 
+    /// <summary>
+    /// The place it wanders around instead of its home point, which may move: an ARC that accompanies another stays with it.
+    /// Null for its home point.
+    /// </summary>
+    public Vector3D? Center { get; set; }
+
     /// <summary>The home point it is heading for or pausing at.</summary>
     public int Home { get; private set; }
 
@@ -419,7 +425,8 @@ public sealed partial class ArcFlight
     // where it cannot be, the next clearest direction is taken, then the home point; failing all, the clearest.
     private void Replan()
     {
-        Double3 home = Double3.From(_route.Points[Home]);
+        Double3 home = Double3.From(Center ?? _route.Points[Home]);
+        double lowest = Center is null ? RouteHeight(_route.Distances[Home]) : home.Z;
         Double3 toHome = new(home.X - _position.X, home.Y - _position.Y, 0);
         double heading = toHome.Length() > 1 ? Math.Atan2(toHome.Y, toHome.X) : _yaw;
         List<(Double3 Candidate, double Score)> probes = [];
@@ -443,7 +450,7 @@ public sealed partial class ArcFlight
         foreach ((Double3 candidate, _) in probes.OrderByDescending(probe => probe.Score).Append((home, 0)))
         {
             Double3 target = home + ((candidate - home) * _profile.WanderShare);
-            target = target with { Z = Math.Max(target.Z, RouteHeight(_route.Distances[Home])) };
+            target = target with { Z = Math.Max(target.Z, lowest) };
             target = Freed(target with { Z = Math.Max(Above(target).Z, Floor(target)) });
             clearest ??= target;
             picked = Unblocked(target);
