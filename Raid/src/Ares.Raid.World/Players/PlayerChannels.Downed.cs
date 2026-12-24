@@ -146,10 +146,9 @@ public sealed partial class PlayerChannels
         _crouchShown = crouched;
     }
 
-    // Going down, and dying, end the interaction the character runs, first thing: the server-run ones (a search, an open
-    // container or body, a breach; on death a descend hold, leaving through a hatch or a pod of a MultiProbe capsule too) end unsuccessfully, and the client is
-    // told its interactor's interaction ended unsuccessfully; a knockout it held stops too. A downed character keeps a descend hold, a hatch exit and its pod,
-    // which the game lets it use while downed.
+    // Going down, and dying, end the interaction the character runs, first thing: what it was using ends (each family says
+    // how, and what a downed character goes on with), and the client is told its interactor's interaction ended
+    // unsuccessfully, unless something goes on.
     // Ladders, zip lines and the Snap Hook end with the character's simulation, which leaves them for the death node.
     private void EndInteractions(ReliableSender sender, PlayerStateStatus status)
     {
@@ -158,17 +157,7 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        InterruptInteractions(sender);
-        PlayerExtractionPoints extraction = _families.Of<PlayerExtractionPoints>();
-        PlayerHatches hatches = _families.Of<PlayerHatches>();
-        PlayerMultiProbes probes = _families.Of<PlayerMultiProbes>();
-        if (status == PlayerStateStatus.Dead)
-        {
-            extraction.Interrupt(this);
-            hatches.Interrupt(this);
-            probes.Leave(this, _raid.Clock());
-        }
-        else if (extraction.Descending || hatches.Leaving || probes.Riding)
+        if (InterruptInteractions(sender, status == PlayerStateStatus.Dead ? Interruption.Died : Interruption.Downed, _raid.Clock()))
         {
             return;
         }
@@ -181,19 +170,16 @@ public sealed partial class PlayerChannels
         }
     }
 
-    // Ends the search, open container or body, breach and knockout the character runs, unsuccessfully.
-    private void InterruptInteractions(ReliableSender sender)
+    // Ends what the character is using, as far as the game does not let it go on. Returns whether something goes on.
+    private bool InterruptInteractions(ReliableSender sender, Interruption cause, double now)
     {
-        bool searched = _families.Of<PlayerLoot>().Interrupt(this, sender);
-        bool looted = _families.Of<PlayerBodyLoot>().Interrupt(this, sender);
-        bool wreck = _families.Of<PlayerArcs>().InterruptWreck(this);
-        bool breached = _families.Of<PlayerDoors>().Interrupt(this);
-        bool knockedOut = _families.Of<PlayerKnockouts>().Interrupt(this);
-        bool device = _families.Of<PlayerHiddenBunker>().Interrupt(this) | _families.Of<PlayerBunkerDownloads>().Interrupt(this) | _families.Of<PlayerPowerCircuits>().Interrupt(this);
-        if (searched || looted || wreck || breached || knockedOut || device)
+        InterruptionOutcome[] outcomes = [.. _families.Timed.Select(family => family.Interrupt(this, sender, cause, now))];
+        if (outcomes.Contains(InterruptionOutcome.Failed))
         {
             _frames.FailInteraction();
         }
+
+        return outcomes.Contains(InterruptionOutcome.GoesOn);
     }
 
     // The character's and the player state's life state with the downed effects it adds or removes.

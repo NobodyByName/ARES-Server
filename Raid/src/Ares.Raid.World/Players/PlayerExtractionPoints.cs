@@ -74,9 +74,6 @@ internal sealed class PlayerExtractionPoints : ITimedFamily
     /// <summary>Requests received on extraction point buttons, oldest first, as extraction point/button request@input frame.</summary>
     public IReadOnlyList<string> Requests => _requests;
 
-    /// <summary>Whether this player holds a descend switch now.</summary>
-    public bool Descending => _descent is not null;
-
     /// <summary>Whether the client has every extraction point it can have, so that it knows them by their ids.</summary>
     /// <returns>True once their channels are open, but for those that failed.</returns>
     public bool Delivered() => _catalog.Points.All(point => _failed.Contains(point.Index) || Open(point));
@@ -155,14 +152,11 @@ internal sealed class PlayerExtractionPoints : ITimedFamily
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => Descending;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _descent is not null;
 
-    /// <summary>
-    /// A descend hold is a hold that movement input cancels, like a breach (the client stops it on its side and sends
-    /// no request): the server watches the player's movement axes after the press frame.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    public void CancelDescentOnMovement(IPlayerChannelsContext player)
+    /// <inheritdoc />
+    /// <remarks>Watches the player's movement axes after the press frame of a descend hold.</remarks>
+    public void FollowInput(IPlayerChannelsContext player, double now)
     {
         if (_descent is not { } descent || !player.MovedSince(descent.Frame) || !player.Raid.ExtractionStates.CancelDescent(descent.Point.Index, player.Member.Id))
         {
@@ -176,12 +170,9 @@ internal sealed class PlayerExtractionPoints : ITimedFamily
     /// <summary>The player left with an extraction point: their descend hold ends with it.</summary>
     public void Depart() => _descent = null;
 
-    /// <summary>
-    /// The character died: its descend hold ends. A downed character keeps it (the descend switches are usable while
-    /// downed).
-    /// </summary>
+    /// <summary>The player lets go of the descend switch, which another can hold then.</summary>
     /// <param name="player">The player's channels.</param>
-    public void Interrupt(IPlayerChannelsContext player)
+    public void LetGo(IPlayerChannelsContext player)
     {
         if (_descent is not { } descent)
         {
@@ -190,6 +181,19 @@ internal sealed class PlayerExtractionPoints : ITimedFamily
 
         player.Raid.ExtractionStates.CancelDescent(descent.Point.Index, player.Member.Id);
         _descent = null;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Its descend hold ends. A downed character keeps it: the descend switches are usable while downed.</remarks>
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
+    {
+        if (_descent is not null && cause == Interruption.Downed)
+        {
+            return InterruptionOutcome.GoesOn;
+        }
+
+        LetGo(player);
+        return InterruptionOutcome.Nothing;
     }
 
     /// <inheritdoc />

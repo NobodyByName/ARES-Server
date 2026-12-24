@@ -331,12 +331,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             HandleRequest(request, now);
         }
 
-        _families.Of<PlayerDoors>().CancelBreachOnMovement(this, now);
-        _families.Of<PlayerExtractionPoints>().CancelDescentOnMovement(this);
-        _families.Of<PlayerMultiProbes>().CancelEntryOnMovement(this, now);
-        _families.Of<PlayerHiddenBunker>().CancelHoldOnMovement(this, now);
-        _families.Of<PlayerBunkerDownloads>().CancelHoldOnMovement(this, now);
-        _families.Of<PlayerPowerCircuits>().CancelHoldOnMovement(this, now);
+        foreach (ITimedFamily family in _families.Timed)
+        {
+            family.FollowInput(this, now);
+        }
+
         List<InventoryRequest> inventoryRequests = Taken(ref _inventoryRequests);
         if (Phase == DeliveryPhase.Possessed)
         {
@@ -431,15 +430,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         Action[] steps =
         [
             () => LogLife(PlayerLifeLog.ConnectionClosed),
-            () => _families.Of<PlayerLoot>().Release(this),
-            () => _families.Of<PlayerBodyLoot>().Release(this),
-            () => _families.Of<PlayerArcs>().ReleaseWreck(this),
-            () => _families.Of<PlayerKnockouts>().Interrupt(this),
-            () => _families.Of<PlayerDoors>().Interrupt(this),
+            .. _families.Timed.Select(family => (Action)(() => family.Release(this))),
             () => PlayerFieldWork.Stop(_member),
             DepartOrLeavePod,
-            () => _families.Of<PlayerExtractionPoints>().Interrupt(this),
-            () => _families.Of<PlayerHatches>().Interrupt(this),
+
+            // Only after the departure: a way out whose time was up has taken the player along by then.
+            () => _families.Of<PlayerExtractionPoints>().LetGo(this),
+            () => _families.Of<PlayerHatches>().Depart(this),
             () => _frames.EndShownInteraction(_member),
             () => _raid.ReleaseHolds(_member.Id),
             serverError ? LeaveAfterError : LeaveOnceOver,
@@ -796,9 +793,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     void IPlayerChannelsContext.ReleaseLoot()
     {
-        _families.Of<PlayerLoot>().Release(this);
-        _families.Of<PlayerBodyLoot>().Release(this);
-        _families.Of<PlayerArcs>().ReleaseWreck(this);
+        foreach (ILootingFamily family in _families.Looting)
+        {
+            family.Release(this);
+        }
     }
 
     /// <inheritdoc />

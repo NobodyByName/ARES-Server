@@ -56,9 +56,6 @@ internal sealed class PlayerHatches : ITimedFamily
     /// <summary>Times this player started leaving through a hatch.</summary>
     public int Exits { get; private set; }
 
-    /// <summary>Whether this player leaves through a hatch now.</summary>
-    public bool Leaving => _exit is not null;
-
     /// <inheritdoc />
     public IPlayerFamily Copy()
     {
@@ -127,14 +124,27 @@ internal sealed class PlayerHatches : ITimedFamily
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => Leaving;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _exit is not null;
 
-    /// <summary>
-    /// The character died, was stunned or left the raid another way: it no longer leaves through the hatch. A downed
-    /// character still does (the interaction is usable while downed), and movement input does not stop it.
-    /// </summary>
+    /// <inheritdoc />
+    /// <remarks>
+    /// It no longer leaves through the hatch. A downed character still does (the interaction is usable while downed), and
+    /// movement input does not stop it.
+    /// </remarks>
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
+    {
+        if (cause == Interruption.Downed)
+        {
+            return _exit is null ? InterruptionOutcome.Nothing : InterruptionOutcome.GoesOn;
+        }
+
+        Depart(player);
+        return InterruptionOutcome.Nothing;
+    }
+
+    /// <summary>The player left the raid, maybe another way: they no longer leave through a hatch.</summary>
     /// <param name="player">The player's channels.</param>
-    public void Interrupt(IPlayerChannelsContext player)
+    public void Depart(IPlayerChannelsContext player)
     {
         if (_exit is not { } exit)
         {

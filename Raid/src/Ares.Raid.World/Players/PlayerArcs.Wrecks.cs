@@ -29,22 +29,21 @@ internal sealed partial class PlayerArcs
     /// <returns>True when the request ends here.</returns>
     public bool KeepsBusy(InteractionRequest request) => _wrecks.Busy && (request.Request & PendulumInput.PressRequest) != 0;
 
-    /// <summary>The player's connection closed, or their character went down or died: their search of a wreck ends.</summary>
-    /// <param name="player">The player's channels.</param>
-    public void ReleaseWreck(IPlayerChannelsContext player) => _wrecks.Release(player);
+    /// <inheritdoc />
+    /// <remarks>Their search of a wreck ends.</remarks>
+    public void Release(IPlayerChannelsContext player) => _wrecks.Release(player);
 
-    /// <summary>The character went down: its search of a wreck ends unsuccessfully.</summary>
-    /// <param name="player">The player's channels.</param>
-    /// <returns>Whether one was under way.</returns>
-    public bool InterruptWreck(IPlayerChannelsContext player)
+    /// <inheritdoc />
+    /// <remarks>Its search of a wreck ends.</remarks>
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
     {
         if (!_wrecks.Release(player))
         {
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
-        return true;
+        return InterruptionOutcome.Failed;
     }
 
     // The wreck whose search interaction this client has, when there is something inside.

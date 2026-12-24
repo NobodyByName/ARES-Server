@@ -199,13 +199,9 @@ internal sealed class PlayerMultiProbes : ITimedFamily
     /// <inheritdoc />
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
-    /// <summary>
-    /// Getting into a closed pod is a hold that movement input cancels, like a breach (the client stops it on its side and
-    /// sends no request): the server watches the player's movement axes after the press frame.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="now">Raid clock.</param>
-    public void CancelEntryOnMovement(IPlayerChannelsContext player, double now)
+    /// <inheritdoc />
+    /// <remarks>Watches the player's movement axes after the press frame of getting into a closed pod, which is a hold.</remarks>
+    public void FollowInput(IPlayerChannelsContext player, double now)
     {
         if (_ride is not { Stage: RideStage.Entering, Target.Role: MultiProbeRole.Enter } ride || !player.MovedSince(ride.Frame)
             || !player.Raid.MultiProbeStates.StopEntering(player.Member.Id, player.Raid.WorldSeconds(now)))
@@ -218,18 +214,27 @@ internal sealed class PlayerMultiProbes : ITimedFamily
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
     }
 
-    /// <summary>The character was stunned: it no longer gets into a pod. One that is in a pod stays there.</summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="now">Raid clock.</param>
-    public void InterruptEntry(IPlayerChannelsContext player, double now)
+    /// <inheritdoc />
+    /// <remarks>
+    /// A stunned character no longer gets into a pod, but stays in one it is in. A downed one keeps its pod, which the game
+    /// lets it use while downed. A dead one leaves it to the others.
+    /// </remarks>
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
     {
-        if (_ride is not { Stage: RideStage.Entering } || !player.Raid.MultiProbeStates.StopEntering(player.Member.Id, player.Raid.WorldSeconds(now)))
+        switch (cause)
         {
-            return;
+            case Interruption.Downed when _ride is not null:
+                return InterruptionOutcome.GoesOn;
+            case Interruption.Died:
+                Leave(player, now);
+                break;
+            case Interruption.Stunned when _ride is { Stage: RideStage.Entering } && player.Raid.MultiProbeStates.StopEntering(player.Member.Id, player.Raid.WorldSeconds(now)):
+                _ride = null;
+                player.ShownInteractionEvent(LastInteractionEvent.Failed);
+                break;
         }
 
-        _ride = null;
-        player.ShownInteractionEvent(LastInteractionEvent.Failed);
+        return InterruptionOutcome.Nothing;
     }
 
     /// <summary>The character died, or the player left the raid or its connection closed: their pod is free for the others.</summary>

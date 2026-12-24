@@ -123,7 +123,7 @@ internal sealed class PlayerDeparture
 
             _departure = departure;
             families.Of<PlayerExtractionPoints>().Depart();
-            families.Of<PlayerHatches>().Interrupt(player);
+            families.Of<PlayerHatches>().Depart(player);
             families.Of<PlayerMultiProbes>().Leave(player, now);
             player.Member.Depart();
             string type = hatch is not null ? raid.GameData.Map.ExtractionHatch.ExtractionType

@@ -109,10 +109,9 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     /// <inheritdoc />
     public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
 
-    /// <summary>Ends the player's use of a switch once it succeeded, or when the player moves. An interaction without a hold runs to its end.</summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="now">Raid clock.</param>
-    public void CancelHoldOnMovement(IPlayerChannelsContext player, double now)
+    /// <inheritdoc />
+    /// <remarks>Also ends the player's use of a switch once it succeeded. An interaction without a hold runs to its end, whether they move or not.</remarks>
+    public void FollowInput(IPlayerChannelsContext player, double now)
     {
         if (_hold is not { } hold || player.Raid.Circuits is not { } circuits)
         {
@@ -134,7 +133,7 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
         }
         else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
         {
-            Interrupt(player);
+            LetGo(player);
         }
         else
         {
@@ -142,24 +141,22 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
         }
     }
 
-    /// <summary>
-    /// The player lets go of the switch: they moved, went down or were stunned. It is usable again, unless it had just
-    /// turned on: then the interaction ends as such.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <returns>Whether an interaction ended unsuccessfully.</returns>
-    public bool Interrupt(IPlayerChannelsContext player)
+    /// <inheritdoc />
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+
+    // The player lets go of the switch. It is usable again, unless it had just turned on: then the interaction ends as such.
+    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
     {
         if (_hold is not { } hold || player.Raid.Circuits is not { } circuits)
         {
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         circuits.Release(player.Member.Id);
         End(player, circuits, hold);
         bool stopped = !circuits.Get(hold.Device).Engaged;
         player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
-        return stopped;
+        return stopped ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
     }
 
     /// <inheritdoc />

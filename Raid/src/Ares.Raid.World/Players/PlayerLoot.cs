@@ -202,11 +202,8 @@ internal sealed class PlayerLoot : ILootingFamily
         return true;
     }
 
-    /// <summary>
-    /// The player's connection closed: their search ends and the container they have open closes with what they left
-    /// inside, so others may search it.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
+    /// <inheritdoc />
+    /// <remarks>Their search ends and the container they have open closes with what they left inside.</remarks>
     public void Release(IPlayerChannelsContext player)
     {
         if (_search is { } search)
@@ -221,14 +218,9 @@ internal sealed class PlayerLoot : ILootingFamily
         }
     }
 
-    /// <summary>
-    /// The character went down: its search ends unsuccessfully and the container it has open closes with what it left
-    /// inside, so others may search it. Its client is told the interaction ended by the caller.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="sender">The connection's sender.</param>
-    /// <returns>Whether a search or an open container ended.</returns>
-    public bool Interrupt(IPlayerChannelsContext player, ReliableSender sender)
+    /// <inheritdoc />
+    /// <remarks>Its search ends and the container it has open closes with what it left inside, so others may search it.</remarks>
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
     {
         RaidWorld raid = player.Raid;
         _press = null;
@@ -247,12 +239,12 @@ internal sealed class PlayerLoot : ILootingFamily
 
         if (ended is null)
         {
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         Push(sender, raid, ended);
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
-        return true;
+        return InterruptionOutcome.Failed;
     }
 
     /// <inheritdoc />

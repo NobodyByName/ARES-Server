@@ -179,13 +179,9 @@ internal sealed class PlayerDoors : ITimedFamily
     /// <inheritdoc />
     public bool HoldsFrames(IPlayerChannelsContext player) => _breach is not null;
 
-    /// <summary>
-    /// Watches the breaching player's movement axes after the start frame: the breach is a hold that movement input
-    /// cancels (the client stops it on its side and sends no request when it does).
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="now">Raid clock.</param>
-    public void CancelBreachOnMovement(IPlayerChannelsContext player, double now)
+    /// <inheritdoc />
+    /// <remarks>Watches the breaching player's movement axes after the start frame, and ends a breach that is through.</remarks>
+    public void FollowInput(IPlayerChannelsContext player, double now)
     {
         if (_breach is not { } breach)
         {
@@ -215,17 +211,18 @@ internal sealed class PlayerDoors : ITimedFamily
         _breach = breach with { Checked = Math.Max(breach.Checked, player.InputFrame ?? breach.Checked) };
     }
 
-    /// <summary>
-    /// The character was stunned or went down, or its player's connection closed: its breach ends unsuccessfully, and the door can
-    /// be breached again, unless its barricade had gone already.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <returns>Whether a breach ended unsuccessfully.</returns>
-    public bool Interrupt(IPlayerChannelsContext player)
+    /// <inheritdoc />
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+
+    /// <inheritdoc />
+    public void Release(IPlayerChannelsContext player) => LetGo(player);
+
+    // The player's breach ends unsuccessfully, and the door can be breached again, unless its barricade had gone already.
+    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
     {
         if (_breach is not { } breach)
         {
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         bool unfinished = player.Raid.DoorStates.Breaching(breach.Door);
@@ -236,7 +233,7 @@ internal sealed class PlayerDoors : ITimedFamily
 
         _breach = null;
         player.ShownInteractionEvent(unfinished ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
-        return unfinished;
+        return unfinished ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
     }
 
     /// <inheritdoc />

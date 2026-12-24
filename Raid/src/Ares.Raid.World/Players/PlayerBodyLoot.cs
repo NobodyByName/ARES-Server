@@ -150,8 +150,8 @@ internal sealed class PlayerBodyLoot : ILootingFamily
         _closeRequested = false;
     }
 
-    /// <summary>The player's connection closed or their character died: the body they have open closes with what they left inside.</summary>
-    /// <param name="player">The player's channels.</param>
+    /// <inheritdoc />
+    /// <remarks>The body they have open closes with what they left inside.</remarks>
     public void Release(IPlayerChannelsContext player)
     {
         _press = null;
@@ -250,24 +250,19 @@ internal sealed class PlayerBodyLoot : ILootingFamily
         sender.Queue(Bunches.Actor(PawnChannel(raid, owner), raid.State.BodyContainerContent(dead, null, sound, player.Member.LootReveal.Volume).Write));
     }
 
-    /// <summary>
-    /// The character went down: the body it has open closes, keeping what it left inside, and its loot is usable again.
-    /// Its client is told the interaction ended by the caller.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="sender">The connection's sender.</param>
-    /// <returns>Whether a body was open.</returns>
-    public bool Interrupt(IPlayerChannelsContext player, ReliableSender sender)
+    /// <inheritdoc />
+    /// <remarks>The body it has open closes, keeping what it left inside, and its loot is usable again.</remarks>
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now)
     {
         _closeRequested = false;
         if (_open is null)
         {
             _press = null;
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         Close(player, sender, succeeded: false);
-        return true;
+        return InterruptionOutcome.Failed;
     }
 
     // Closes the open body: the search stops, it keeps what the player left inside, its sound stops, its loot is usable

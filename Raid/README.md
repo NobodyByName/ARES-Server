@@ -61,20 +61,14 @@ The interface such a type implements asks it for what it has to answer:
 | `ITimedFamily` | what takes time to use, or stays open |
 | `ILootingFamily` | what opens the looting menu |
 
-`PlayerChannels` names the ones that take time in several other places. The compiler does not notice one that is forgotten:
-
-| Place in `PlayerChannels` | Needed by | Forgotten, it means |
-| --- | --- | --- |
-| `InterruptInteractions` | what a stunned or downed raider must stop using | They go on using it. |
-| `ServiceElectrified`, `EndInteractions` | what a downed raider may go on using, such as an elevator | A stunned or dead raider goes on using it, or going down stops it. |
-| `Commit` | what stops when the raider walks away, unless its `Service` sees to that | Walking away does not stop it. |
-| `ReleaseLoot` | what a raider can have open | It stays open to a player who died. |
+Two members of `ITimedFamily` do nothing unless the type has them, which the compiler does not point out: `FollowInput`, for
+what stops when the raider walks away, and `Release`, for what a player leaves open or held when their connection closes.
 
 A family that knows the place of its interactions also names it in `ReachOf`: a press from too far away is then refused and logged
 before the family gets it. Without it, a press counts from anywhere unless the family checks the distance itself. The check
 goes by the place the client reports for its character, which the raid does not question yet.
 
-Two places are outside it. `RaidWorld.ReleaseHolds` frees what a player holds when their connection is lost; without a line
+Two places are outside the type. `RaidWorld.ReleaseHolds` frees what a player holds when their connection is lost; without a line
 there, nobody else can use it any more. `PlayerDeparture` ends what must not go on once the player has left the raid.
 
 A status effect the player's own client shows goes through `ShownEffects`, which keeps the client's list of them in step. Its

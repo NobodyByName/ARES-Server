@@ -148,25 +148,26 @@ internal sealed class PlayerKnockouts : ITimedFamily
         }
     }
 
-    /// <summary>
-    /// The player went down, died or left: the knockout they hold stops and the downed character stays downed. Their client
-    /// is told the interaction ended by the caller.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <returns>Whether a knockout stopped.</returns>
-    public bool Interrupt(IPlayerChannelsContext player)
+    /// <inheritdoc />
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+
+    /// <inheritdoc />
+    public void Release(IPlayerChannelsContext player) => LetGo(player);
+
+    // The knockout the player holds stops, and the downed character stays downed.
+    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
     {
         _press = null;
         if (_hold is not { } hold)
         {
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         _hold = null;
         Interrupted++;
         player.Raid.Player(hold.Victim)?.Vitals.InterruptKnockout(player.Member.Id);
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
-        return true;
+        return InterruptionOutcome.Failed;
     }
 
     // Starts the knockout pressed when the downed character may still be knocked out by this player: the character shows

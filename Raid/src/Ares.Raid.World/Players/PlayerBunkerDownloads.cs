@@ -95,10 +95,9 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
     /// <inheritdoc />
     public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
 
-    /// <summary>Ends the player's hold once it succeeded, or when the player moves. An interaction without a hold runs to its end.</summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="now">Raid clock.</param>
-    public void CancelHoldOnMovement(IPlayerChannelsContext player, double now)
+    /// <inheritdoc />
+    /// <remarks>Also ends the player's hold once it succeeded. An interaction without a hold runs to its end, whether they move or not.</remarks>
+    public void FollowInput(IPlayerChannelsContext player, double now)
     {
         if (_hold is not { } hold || player.Raid.Downloads is not { } downloads)
         {
@@ -114,7 +113,7 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
         }
         else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
         {
-            Interrupt(player);
+            LetGo(player);
         }
         else
         {
@@ -122,17 +121,15 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
         }
     }
 
-    /// <summary>
-    /// The player lets go of the console: they moved, went down or were stunned. It is usable again, unless the interaction
-    /// had just succeeded: then it ends as such.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <returns>Whether an interaction ended unsuccessfully.</returns>
-    public bool Interrupt(IPlayerChannelsContext player)
+    /// <inheritdoc />
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+
+    // The player lets go of the console. It is usable again, unless the interaction had just succeeded: then it ends as such.
+    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
     {
         if (_hold is not { } hold)
         {
-            return false;
+            return InterruptionOutcome.Nothing;
         }
 
         _hold = null;
@@ -143,7 +140,7 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
         }
 
         player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
-        return stopped;
+        return stopped ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
     }
 
     /// <inheritdoc />
