@@ -97,6 +97,8 @@ public sealed class AppliedSkills
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,
         GameNames.SkillTags.HealthRegeneration,
+        GameNames.SkillTags.HealthRegenerationBasic,
+        GameNames.SkillTags.HealthRegenerationAdvanced,
 
         // Melee attacks.
         GameNames.SkillTags.MeleeDamageToDrones,

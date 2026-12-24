@@ -5,6 +5,7 @@ using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -51,7 +52,12 @@ public sealed class RaidPlayer
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
-        Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
+        double regenRate = Math.Max(
+            Skills.Has(GameNames.SkillTags.HealthRegeneration) ? CriticalHealthRegeneration.HealthPerPeriod : 0,
+            Math.Max(
+                Skills.Value(GameNames.SkillTags.HealthRegenerationBasic) ?? 0,
+                Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? 0));
+        Regeneration = regenRate > 0 ? new HealthRegeneration(Vitals, regenRate) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
         Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
