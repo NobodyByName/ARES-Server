@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 
@@ -7,7 +9,8 @@ namespace Ares.Raid.World.Actors;
 /// <summary>
 /// The Frigate a map condition brings to a raid (<see cref="RoundConfiguration.Frigate"/>): which of the map's places it
 /// stays over, and when it comes down there. Clients load the ship as a level of its own and see it from its arrival on.
-/// The server knows no more of it: nothing collides with it, and nothing aboard is there.
+/// Once it has come down it is solid (<see cref="Arrival"/>), with its doors and hatches as its level has them. The server
+/// knows no more of it: nothing aboard does anything.
 /// </summary>
 public sealed class RoundFrigate
 {
@@ -15,6 +18,7 @@ public sealed class RoundFrigate
     private const int PoseSalt = 0x46726967;
 
     private readonly FrigateArrival _arrival;
+    private bool _stands;
 
     private RoundFrigate(FrigateArrival arrival, string level, FrigatePose pose)
     {
@@ -44,6 +48,9 @@ public sealed class RoundFrigate
 
     /// <summary>World time the ship has come down, in seconds; null until the raid has started.</summary>
     public double? LandsAt => EntersAt + DescentSeconds;
+
+    /// <summary>The ship at its place, in the way once it has come down, not while it does.</summary>
+    public Arrival Arrival => new(LevelFile, Pose.Location, new Rotator(0, Pose.Yaw, 0), () => _stands);
 
     /// <summary>The Frigate of a raid.</summary>
     /// <param name="round">The raid's round configuration.</param>
@@ -79,7 +86,11 @@ public sealed class RoundFrigate
     /// <summary>Sets the time of the arrival. Call it every tick once the raid has started.</summary>
     /// <param name="world">World time, in seconds.</param>
     /// <param name="elapsed">Seconds since the raid started.</param>
-    public void Advance(double world, double elapsed) => EntersAt ??= world - elapsed + _arrival.ArrivesAfterSeconds;
+    public void Advance(double world, double elapsed)
+    {
+        EntersAt ??= world - elapsed + _arrival.ArrivesAfterSeconds;
+        _stands = Landed(world);
+    }
 
     /// <summary>Whether the ship has come down.</summary>
     /// <param name="world">World time, in seconds.</param>

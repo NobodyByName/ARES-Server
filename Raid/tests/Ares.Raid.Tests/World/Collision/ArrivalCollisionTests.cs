@@ -1,8 +1,10 @@
 using System.Numerics;
+using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.World;
 using static Ares.Raid.Tests.World.Collision.SyntheticMaps;
@@ -85,6 +87,32 @@ public sealed class ArrivalCollisionTests
         Assert.InRange(parts.Min(part => part.Translation.Z + part.Bounds.Minimum.Z), -30, 30);
         Assert.InRange(parts.Max(part => part.Translation.Z + part.Bounds.Maximum.Z), 200, 1000);
         Assert.Contains(parts, part => part.Flags.Blocks(GameCollisionChannels.PlayerPawn) && part.Flags.Blocks(GameCollisionChannels.PlayerTraceProjectile));
+    }
+
+    /// <summary>The Frigate of the game data hangs high over every place it can stay over on The Dam, and stops shots from below and from above.</summary>
+    [Fact]
+    public void The_real_ship_hangs_over_the_map()
+    {
+        GameDataSet data = RealGameData.Require();
+        MapData dam = data.Map(GameNames.Maps.Dam);
+        MapCollision shapes = MapCollisionLoader.LoadArrivals(RealGameData.Directory!, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out problem) ?? throw new InvalidOperationException(problem);
+        string ship = data.MapConditions["Frigate"].Frigate!.Level;
+        Assert.Null(MapCollisionLoader.MissingShip(shapes, ship));
+        CollisionTrees trees = new(map, shapes);
+        Assert.NotEmpty(dam.FrigatePoses);
+        Assert.All(dam.FrigatePoses, pose =>
+        {
+            CollisionWorld world = new(trees, arrivals: [new Arrival(ship, pose.Location, new Rotator(0, pose.Yaw, 0), () => true)]);
+            PlacementFlags shots = CollisionChannelMask.Of(GameCollisionChannels.PlayerTraceProjectile);
+            Vector3D sky = pose.Location with { Z = pose.Location.Z + 20000 };
+            double ground = world.GroundHeight(sky.X, sky.Y, sky.Z, 80000, shots)!.Value;
+            world.TakeGone();
+            double top = world.GroundHeight(sky.X, sky.Y, sky.Z, 80000, shots)!.Value;
+            double bottom = world.Raycast(sky with { Z = ground + 200 }, Vector3.UnitZ, 80000, shots)!.Value.Point.Z;
+            Assert.InRange(bottom - ground, 5000, 25000);
+            Assert.InRange(top - bottom, 1000, 10000);
+        });
     }
 
     /// <summary>Whether a small body at a place is in something.</summary>

@@ -51,6 +51,15 @@ public sealed class ArrivalCollision
         _owners = [.. owners];
     }
 
+    /// <summary>Leaves out the shapes of packages that never come down in a raid, so that it need not keep them.</summary>
+    /// <param name="shapes">The shapes: a cell for each package.</param>
+    /// <param name="absent">The packages to leave out.</param>
+    /// <returns>The shapes of the others.</returns>
+    internal static MapCollision Without(MapCollision shapes, IReadOnlySet<string> absent) =>
+        shapes.Cells.Any(cell => absent.Contains(cell.PackageName))
+            ? new ArrivalCollision(shapes, [.. shapes.Cells.Where(cell => !absent.Contains(cell.PackageName)).Select(cell => new Arrival(cell.PackageName, default, default, () => false))]).Placed
+            : shapes;
+
     /// <summary>The bodies at their places in the world.</summary>
     internal MapCollision Placed { get; }
 

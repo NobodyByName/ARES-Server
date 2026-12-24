@@ -135,7 +135,7 @@ public sealed partial class RaidWorld
         CoreFire = HarvesterCore is { } core ? new HarvesterCoreFire(RaidHarvester(map)!.Core.Heat, core, GameData.Data.Names.ThermalDamageTag) : null;
         CoreLoot = FillCore(map, seed, lootValues);
         Collision = worlds.Collision is { } trees
-            ? new CollisionWorld(trees, ActiveDataLayers, [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? []])
+            ? new CollisionWorld(trees, ActiveDataLayers, [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? [], .. Frigate is null ? Array.Empty<Arrival>() : [Frigate.Arrival]])
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,

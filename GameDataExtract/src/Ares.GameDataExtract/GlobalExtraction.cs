@@ -62,13 +62,15 @@ internal sealed record GlobalExtraction
         long start = Stopwatch.GetTimestamp();
         PackageCache packages = PackageCache.FromArchive(archive);
         LootDefinitionData loot = LootDefinitionExtractor.Extract(packages, registry, layouts, maps.SelectMany(map => map.ContainerClasses));
+        GameAssetTables? assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps, scenarios) : null;
         return new GlobalExtraction
         {
             GameplayTags = gameplayTags,
             Movement = MovementExtractor.Extract(packages),
             Loot = loot,
-            Arrivals = gameAssetTables ? CollisionExtractor.ExtractArrivals(packages, profiles, layouts) : null,
-            Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps, scenarios) : null,
+            Arrivals = assets is null ? null
+                : CollisionExtractor.ExtractArrivals(packages, profiles, layouts, assets.MapConditions.Select(round => round.Frigate?.Level).OfType<string>().Distinct()),
+            Assets = assets,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };
     }

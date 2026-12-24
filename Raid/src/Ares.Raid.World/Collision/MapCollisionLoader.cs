@@ -42,6 +42,18 @@ public static class MapCollisionLoader
     public static MapCollision? LoadArrivals(string directory, out string? problem) =>
         Read(Path.Combine(Path.GetFullPath(directory), GameDataFiles.ArrivalCollision), "nothing collides with what lands during a raid", out problem);
 
+    /// <summary>Says that the shapes of what comes down lack those of the raid's Frigate, as in game data from an earlier version of ARES.</summary>
+    /// <param name="arrivals">The shapes (<see cref="LoadArrivals"/>).</param>
+    /// <param name="ship">Package of the ship's level, or null for a raid without a Frigate.</param>
+    /// <returns>The problem, or null when there is none.</returns>
+    public static string? MissingShip(MapCollision arrivals, string? ship)
+    {
+        ArgumentNullException.ThrowIfNull(arrivals);
+        return ship is null || arrivals.Cells.Any(cell => cell.PackageName == ship)
+            ? null
+            : $"{GameDataFiles.ArrivalCollision} holds no shapes of the Frigate ({ship}); shots and ARCs pass through it. Run ARES-GameDataExtract again, the one of this version.";
+    }
+
     private static MapCollision? Read(string path, string consequence, out string? problem)
     {
         if (!File.Exists(path))

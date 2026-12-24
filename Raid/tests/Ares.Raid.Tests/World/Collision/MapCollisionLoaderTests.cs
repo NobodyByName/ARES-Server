@@ -84,6 +84,16 @@ public sealed class MapCollisionLoaderTests : IDisposable
         Assert.Null(problem);
     }
 
+    /// <summary>Game data from an earlier version has the file without the ship, which only a raid with a Frigate misses.</summary>
+    [Fact]
+    public void Shapes_without_the_raids_Frigate_are_reported()
+    {
+        MapCollision shapes = ArrivalCollisionTests.Shapes("/Game/Ship");
+        Assert.Null(MapCollisionLoader.MissingShip(shapes, null));
+        Assert.Null(MapCollisionLoader.MissingShip(shapes, "/Game/Ship"));
+        Assert.Contains("/Game/OtherShip", MapCollisionLoader.MissingShip(shapes, "/Game/OtherShip"), StringComparison.Ordinal);
+    }
+
     private void Write(int gameBuildId, string? file = null)
     {
         MapCollisionBuilder builder = Builder(gameBuildId);

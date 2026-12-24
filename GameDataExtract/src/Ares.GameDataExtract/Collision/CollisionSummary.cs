@@ -38,6 +38,7 @@ internal sealed class FailureCounts
 internal sealed partial class CollisionSummary
 {
     private readonly SortedDictionary<string, FailureCounts> _failures = new(StringComparer.Ordinal);
+    private readonly SortedSet<string> _missing = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, int> _surfaceFailures = new(StringComparer.Ordinal);
     private readonly Dictionary<DoorPartKind, int> _doorParts = [];
     private readonly SortedDictionary<PhysicalSurfaceType, int> _surfaces = [];
@@ -113,6 +114,11 @@ internal sealed partial class CollisionSummary
             _failures.Add(category, counts);
         }
 
+        if (wouldBlock is not false)
+        {
+            _missing.Add(reason);
+        }
+
         counts.Components++;
         if (wouldBlock is null)
         {
@@ -123,6 +129,9 @@ internal sealed partial class CollisionSummary
             counts.WouldBlock++;
         }
     }
+
+    /// <summary>Why components are missing that block something, or may: each reason once.</summary>
+    public IReadOnlyCollection<string> Missing => _missing;
 
     /// <summary>Counts a component (instanced: a component of instances) whose surface type was decoded.</summary>
     public void AddSurface(PhysicalSurfaceType surface) => _surfaces[surface] = _surfaces.GetValueOrDefault(surface) + 1;

@@ -62,7 +62,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Condition = condition;
         _lightings = gameData.Map.LightingsOf(condition ?? gameData.Map.Rounds[0]);
         _lighting = _lightings.Any(choice => choice.Tag == lighting) ? lighting : null;
-        Collision = collision is null ? null : new CollisionTrees(collision, arrivals);
+        Collision = collision is null ? null : new CollisionTrees(collision, arrivals is null ? null : ArrivalCollision.Without(arrivals, OtherShips(gameData.Data, condition)));
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithMeshClass(WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)))), gameData.Map);
@@ -341,6 +341,10 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
             : throw new InvalidPacketException("Player does not own this raid");
         return member.Left ? null : (raid, member);
     }
+
+    // The levels of the Frigates that never come to the raids of this server: their shapes are large.
+    private static HashSet<string> OtherShips(GameDataSet data, RoundConfiguration? condition) =>
+        [.. data.MapConditions.Values.Select(round => round.Frigate?.Level).OfType<string>().Where(level => level != condition?.Frigate?.Level)];
 
     // A weighted pick among the lightings a raid can have.
     private string PickLighting(int random)

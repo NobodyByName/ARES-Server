@@ -12,10 +12,11 @@ using Ares.Structs.Game.World;
 namespace Ares.GameDataExtract.Collision;
 
 /// <content>
-/// The shapes of what comes down during raids, which no level places: a cell for each Blueprint, with its bodies relative to
-/// where the actor stands. A capsule's are the components of its class default. The ones its Blueprint adds hang on something
-/// only its construction script names, so they are left out: its doors, and the boxes above it that stop players. An
-/// extractor's are the bodies of its skeletal mesh, in the mesh's reference pose.
+/// The shapes of what comes down during raids, which no level of a map places: a cell for each Blueprint, with its bodies
+/// relative to where the actor stands. A capsule's are the components of its class default. The ones its Blueprint adds hang on
+/// something only its construction script names, so they are left out: its doors, and the boxes above it that stop players. An
+/// extractor's are the bodies of its skeletal mesh, in the mesh's reference pose. A Frigate is a level of its own: a cell with
+/// everything it places, relative to the ship, with its doors and hatches as the level has them.
 /// </content>
 internal sealed partial class CollisionExtractor
 {
@@ -23,21 +24,37 @@ internal sealed partial class CollisionExtractor
     private static readonly PackageObjectIndex s_physicsAsset = PackageObjectIndex.FromScriptPath(CollisionObjectClasses.PhysicsAsset);
     private static readonly PackageObjectIndex s_skeletalBodySetup = PackageObjectIndex.FromScriptPath(CollisionObjectClasses.SkeletalBodySetup);
 
-    /// <summary>Extracts the shapes of extractors and extraction capsules.</summary>
+    // What a ship is known to lack here: the platform in front of its bridge, which moves, and a volume for its sounds.
+    private static readonly string[] s_leftOut = ["/Script/EmbarkGameplay.EmbarkStaticMeshComponent", "/Script/EmbarkAudio.Default__EmbarkAudioGameplayVolumeBase"];
+
+    /// <summary>Extracts the shapes of extractors, extraction capsules and Frigates.</summary>
     /// <param name="packages">The game's packages.</param>
     /// <param name="profiles">The collision profiles.</param>
     /// <param name="layouts">The script layouts cooked blocks are read by.</param>
+    /// <param name="ships">Packages of the levels the Frigates of map conditions are.</param>
     /// <returns>The shapes.</returns>
-    /// <exception cref="InvalidDataException">A Blueprint or its mesh does not decode, or has no shapes.</exception>
-    public static MapCollision ExtractArrivals(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts)
+    /// <exception cref="InvalidDataException">A Blueprint, its mesh or a ship's level does not decode, in whole or in part, or has no shapes.</exception>
+    public static MapCollision ExtractArrivals(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, IEnumerable<string> ships)
     {
         CollisionExtractor extractor = new(packages, profiles, layouts, "arrivals");
         extractor.AddCapsule();
         extractor.AddExtractor();
+        foreach (string ship in ships)
+        {
+            extractor.AddLevel(extractor.Blueprint(ship), extractor._builder.AddCell(ship, []), doorsMove: false);
+        }
+
+        // Nearly all of a ship is a single mesh, so what is left out here is not little, as it is on a map.
+        string[] missing = [.. extractor._summary.Missing.Where(reason => !s_leftOut.Any(known => reason.Contains(known, StringComparison.Ordinal)))];
+        if (missing.Length > 0)
+        {
+            throw new InvalidDataException($"The shapes of what comes down during raids are not complete: {string.Join("; ", missing)}");
+        }
+
         MapCollision shapes = extractor._builder.Build();
         return shapes.Placements.Select(placement => placement.CellIndex).Distinct().Count() == shapes.Cells.Length
             ? shapes
-            : throw new InvalidDataException("An extractor or extraction capsule has no shapes");
+            : throw new InvalidDataException("An extractor, an extraction capsule or a Frigate has no shapes");
     }
 
     private void AddCapsule()
@@ -48,7 +65,7 @@ internal sealed partial class CollisionExtractor
         HashSet<int> own = [.. package.ChildrenOf(classDefault.Index).Select(export => export.Index)];
         foreach (PlacedComponent component in _components.ReadCell(package.Name).Placed.Where(component => own.Contains(component.ExportIndex)))
         {
-            AddPlaced(package, component, cell);
+            AddPlaced(package, component, cell, doorsMove: false);
         }
     }
 

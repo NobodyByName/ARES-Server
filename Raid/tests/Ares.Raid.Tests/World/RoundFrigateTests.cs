@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Players;
@@ -71,6 +73,41 @@ public sealed class RoundFrigateTests
         Assert.Equal(160, frigate.EntersAt);
         Assert.False(frigate.Landed(189.9));
         Assert.True(frigate.Landed(190));
+    }
+
+    /// <summary>What the ship is made of here: a beam 100 cm in front of its place and 20 cm above it, whichever way the ship is turned.</summary>
+    [Fact]
+    public void The_ship_is_in_the_way_once_it_has_come_down()
+    {
+        RoundConfiguration condition = TestGameData.Data.MapConditions[Condition];
+        ScriptedPlayer session = Start(out double at, ArrivalCollisionTests.Ground(), ArrivalCollisionTests.Shapes(condition.Frigate!.Level));
+        RoundFrigate frigate = session.Raid.Frigate!;
+        double turn = frigate.Pose.Yaw * Math.PI / 180;
+        Vector3D place = frigate.Pose.Location;
+        Vector3D beam = new(place.X + (100 * Math.Cos(turn)), place.Y + (100 * Math.Sin(turn)), place.Z + 20);
+        double lands = at + frigate.LandsAt!.Value - session.Raid.WorldSeconds(at);
+
+        // Not while it comes down, which it does from far above.
+        session.Service(lands - 0.2);
+        session.Service(lands - 0.1);
+        Assert.False(ArrivalCollisionTests.Blocked(session.Raid.Collision!, beam));
+        session.Service(lands + 0.1);
+        session.Service(lands + 0.2);
+        Assert.True(ArrivalCollisionTests.Blocked(session.Raid.Collision!, beam));
+        Assert.False(ArrivalCollisionTests.Blocked(session.Raid.Collision!, beam with { Z = beam.Z + 50 }));
+    }
+
+    [Fact]
+    public void Only_a_raid_with_the_condition_keeps_the_shapes_of_the_ship()
+    {
+        RoundConfiguration condition = TestGameData.Data.MapConditions[Condition];
+        Assert.Single(Shapes(condition, condition.Frigate!.Level).Placements);
+        Assert.Empty(Shapes(null, condition.Frigate.Level).Placements);
+        Assert.Single(Shapes(null, ExtractorClasses.ExtractorPackage).Placements);
+        return;
+
+        static MapCollision Shapes(RoundConfiguration? condition, string package) =>
+            new ScriptedPlayer(condition: condition, collision: ArrivalCollisionTests.Ground(), arrivals: ArrivalCollisionTests.Shapes(package)).Worlds.Collision!.Arrivals!;
     }
 
     [Fact]
@@ -252,9 +289,9 @@ public sealed class RoundFrigateTests
     }
 
     // A raider who stands in a raid with the Frigate, with the time of the next service.
-    private static ScriptedPlayer Start(out double at)
+    private static ScriptedPlayer Start(out double at, MapCollision? collision = null, MapCollision? arrivals = null)
     {
-        ScriptedPlayer session = new(condition: TestGameData.Data.MapConditions[Condition]);
+        ScriptedPlayer session = new(condition: TestGameData.Data.MapConditions[Condition], collision: collision, arrivals: arrivals);
         session.Possess();
         (_, at) = session.Settle(30, 100);
         return session;

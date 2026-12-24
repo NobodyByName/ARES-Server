@@ -116,6 +116,11 @@ if (collision is not null && arrivals is null)
     log.Write(new JsonObject { ["arrival_collision"] = "unavailable", ["warning"] = collisionProblem });
 }
 
+if (arrivals is not null && MapCollisionLoader.MissingShip(arrivals, raidData.Map.FrigatePoses.IsEmpty ? null : condition?.Frigate?.Level) is { } missingShip)
+{
+    log.Write(new JsonObject { ["arrival_collision"] = "incomplete", ["warning"] = missingShip });
+}
+
 LoopProfile profile = new();
 RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition, arrivals: arrivals);
 double fillSeconds = Math.Min(configuration.FillSeconds, condition?.LateJoinSeconds ?? RoundSessionDefaults.LateJoinSeconds);

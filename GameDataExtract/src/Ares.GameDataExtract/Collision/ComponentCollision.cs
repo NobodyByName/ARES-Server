@@ -1,3 +1,4 @@
+using Ares.Common.Maps;
 using Ares.GameDataExtract.Bodies;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Profiles;
@@ -19,8 +20,7 @@ internal static class ComponentCollision
     /// <param name="mesh">Static mesh components: their mesh's body; <see langword="null"/> otherwise.</param>
     public static CollisionClassification? Classify(CollisionProfiles profiles, CollisionSettings settings, AssetBody? mesh)
     {
-        bool useDefault = settings.UseDefaultCollision ?? settings.ClassDefault?.UseDefaultCollision ?? false;
-        if (useDefault && mesh is not null)
+        if (UsesMeshDefault(settings) && mesh is not null)
         {
             return Classify(profiles, mesh.DefaultInstance, null);
         }
@@ -33,6 +33,14 @@ internal static class ComponentCollision
         BodyInstanceValues stored = new(settings.ObjectType, settings.CollisionEnabled, settings.ProfileName, settings.Responses);
         return Classify(profiles, stored, settings.ClassDefault?.ProfileName);
     }
+
+    /// <summary>Whether a component whose mesh does not decode would block something; <see langword="null"/> when only the mesh could tell.</summary>
+    /// <param name="profiles">The game's collision profiles.</param>
+    /// <param name="settings">The component's collision settings.</param>
+    public static bool? BlocksWithoutMesh(CollisionProfiles profiles, CollisionSettings settings) =>
+        UsesMeshDefault(settings) || Classify(profiles, settings, null) is not { } blocks ? null : blocks.Channels != PlacementFlags.None;
+
+    private static bool UsesMeshDefault(CollisionSettings settings) => settings.UseDefaultCollision ?? settings.ClassDefault?.UseDefaultCollision ?? false;
 
     /// <summary>
     /// What a body instance blocks. A known profile (the stored one, else <paramref name="fallbackProfile"/>) decides

@@ -94,21 +94,7 @@ internal sealed partial class CollisionExtractor
                 throw new InvalidDataException($"{cell.PackageName}: {error.Message}", error);
             }
 
-            CellComponents components = _components.ReadCell(cell.PackageName);
-            foreach (PlacedComponent component in components.Placed)
-            {
-                AddPlaced(package, component, cellIndex);
-            }
-
-            foreach (InstancedComponent component in components.Instanced)
-            {
-                AddInstanced(component, cellIndex);
-            }
-
-            foreach (ComponentFailure failure in components.Failures)
-            {
-                _summary.AddFailure(failure.Reason, WouldBlock(package, package.Exports[failure.ExportIndex]));
-            }
+            AddLevel(package, cellIndex, doorsMove: true);
         }
 
         _summary.Cells = cells.Count;
@@ -116,7 +102,28 @@ internal sealed partial class CollisionExtractor
         _summary.Bodies = _builder.BodyCount;
     }
 
-    private void AddPlaced(CookedPackage cell, PlacedComponent component, int cellIndex)
+    // Everything a level places.
+    private void AddLevel(CookedPackage level, int cellIndex, bool doorsMove)
+    {
+        CellComponents components = _components.ReadCell(level.Name);
+        foreach (PlacedComponent component in components.Placed)
+        {
+            AddPlaced(level, component, cellIndex, doorsMove);
+        }
+
+        foreach (InstancedComponent component in components.Instanced)
+        {
+            AddInstanced(component, cellIndex);
+        }
+
+        foreach (ComponentFailure failure in components.Failures)
+        {
+            _summary.AddFailure(failure.Reason, WouldBlock(level, level.Exports[failure.ExportIndex]));
+        }
+    }
+
+    // A component as the level places it; one of a door that moves in each of its states.
+    private void AddPlaced(CookedPackage cell, PlacedComponent component, int cellIndex, bool doorsMove)
     {
         ComponentCounts counts = _summary.Class(component.Kind.ToString());
         counts.Components++;
@@ -127,7 +134,7 @@ internal sealed partial class CollisionExtractor
         }
 
         ZenExport export = cell.Exports[component.ExportIndex];
-        PlacedDoorPart? doorPart = DoorPart(cell, export, component);
+        PlacedDoorPart? doorPart = doorsMove ? DoorPart(cell, export, component) : null;
         AssetBody? mesh;
         CollisionClassification? classification;
         try
@@ -139,7 +146,7 @@ internal sealed partial class CollisionExtractor
         }
         catch (InvalidDataException error)
         {
-            _summary.AddFailure(error.Message, null);
+            _summary.AddFailure(error.Message, ComponentCollision.BlocksWithoutMesh(_profiles, component.Collision));
             return;
         }
 
