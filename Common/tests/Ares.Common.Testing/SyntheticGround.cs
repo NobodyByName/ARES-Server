@@ -20,8 +20,9 @@ public static class SyntheticGround
     /// <param name="passages">The passages between corners, counted through the polygons.</param>
     /// <param name="links">The links.</param>
     /// <param name="closed">Polygons without any flag.</param>
+    /// <param name="agent">The name of the agent size it is for.</param>
     public static GroundNavigationMesh Build(IReadOnlyList<Vector3[]> polygons, IReadOnlyList<GroundPassage>? passages = null, IReadOnlyList<GroundLink>? links = null,
-        IReadOnlyCollection<int>? closed = null)
+        IReadOnlyCollection<int>? closed = null, string agent = Agent)
     {
         List<Vector3> vertices = [.. polygons.SelectMany(polygon => polygon).Distinct()];
         Dictionary<(Vector3 From, Vector3 To), int> edges = [];
@@ -38,7 +39,7 @@ public static class SyntheticGround
             }
         }
 
-        return new GroundNavigationMesh(new GroundAgent(Agent, AgentRadius, 100, 40), [.. vertices], [.. shapes],
+        return new GroundNavigationMesh(new GroundAgent(agent, AgentRadius, 100, 40), [.. vertices], [.. shapes],
             [.. polygons.SelectMany(polygon => polygon).Select(corner => vertices.IndexOf(corner))],
             [
                 .. polygons.SelectMany(polygon => polygon.Select((corner, at) =>

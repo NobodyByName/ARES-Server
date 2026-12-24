@@ -1,12 +1,17 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Common.Maps;
+using Ares.Common.Testing;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
-using Ares.Raid.World.Navigation;
+using Ares.Structs.Core;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -243,38 +248,77 @@ public sealed class BullyTests
     public void A_raid_lets_its_charge_burn_and_hit_a_player()
     {
         Assert.SkipWhen(TestGameData.Arc(Arcs.Bully).Ram is null, "The game data was extracted before it had the Bully's charge");
-        ScriptedPlayer session = new();
+        // Every raid of the same map starts the player at the same place.
+        Vector3D start = new ScriptedPlayer(gameData: OnFlatGround(default)).Member.Spawn.Location;
+        RaidGameData data = OnFlatGround(start);
+
+        // From some distances its legs pass on both sides of someone right in its way: then it only burns them.
+        (Push pushed, double lost) = (Push.None, 0);
+        for (double ahead = 4000; ahead < 6000 && pushed.Strength == ForceMagnitude.None; ahead += 200)
+        {
+            (pushed, lost) = ChargeInRaid(data, start, ahead);
+        }
+
+        Assert.InRange(pushed.Strength, ForceMagnitude.Heavy, ForceMagnitude.VeryHeavy);
+        Assert.True(lost > 5, $"it lost {lost}");
+    }
+
+    // Lets a Bully charge at the player of a new raid, whom it has to burn: how it pushed them, and what they lost at that moment.
+    private static (Push Pushed, double Lost) ChargeInRaid(RaidGameData data, Vector3D start, double ahead)
+    {
+        ScriptedPlayer session = new(gameData: data);
+        Assert.Equal(start, session.Member.Spawn.Location);
         session.Possess();
-        (_, double now) = session.Settle(30, 100);
-        Vector3D player = session.Channels.CharacterPosition!.Value;
-        IGroundPaths paths = session.Raid.GameData.GroundPaths()[Arcs.Bully.GroundAgent!];
-        Vector3D place = Enumerable.Range(0, 72).Select(turn => Math.SinCos(turn * Math.PI / 36))
-            .Select(way => new Vector3D(player.X + (way.Cos * 4000), player.Y + (way.Sin * 4000), player.Z)).First(from => LeadsStraight(paths, from, player));
-        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Bully, place with { Z = player.Z + 300 }, default)!;
+        double now = 100;
+        for (uint frame = 30; frame < 45; frame += 3, now += 0.1)
+        {
+            session.Input(frame, frame + 3, position: start);
+            session.Service(now);
+        }
+
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Bully, new Vector3D(start.X + ahead, start.Y, start.Z + 300), default)!;
         Assert.True(session.Raid.Arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Combat, session.Player.AiTarget)));
         (bool burned, Push pushed, double lost) = (false, Push.None, 0);
-        for (double end = now + 20; now < end && pushed.Strength == ForceMagnitude.None; now += 1.0 / 30)
+        for (double end = now + 12; now < end && pushed.Strength == ForceMagnitude.None; now += 1.0 / 30)
         {
             double before = Left();
+            session.Now = now;
             session.Raid.Tick(now);
             burned |= session.Member.Burning.IsBurning;
             (pushed, lost) = (session.Member.TakePush(), before - Left());
         }
 
-        Assert.True(burned);
-        Assert.InRange(pushed.Strength, ForceMagnitude.Heavy, ForceMagnitude.VeryHeavy);
-        Assert.True(lost > 5, $"it lost {lost}");
-        return;
+        Assert.True(burned, $"from {ahead} the Bully came to {session.Raid.Arcs.Pose(arc).Location}, the player is at {start}");
+        return (pushed, lost);
 
         double Left() => session.Member.Vitals.Health + session.Member.Vitals.Shield.Health;
     }
 
-    // Whether the ground is open from one place to another.
-    private static bool LeadsStraight(IGroundPaths paths, Vector3D from, Vector3D to)
+    // The raid rules of a map with the Dam's first places and nothing but level ground around a place for a Bully.
+    private static RaidGameData OnFlatGround(Vector3D place)
     {
-        Vector3D[] way = [from, .. paths.Approach(from, to, 150)];
-        return way.Length > 1 && ArcRoutes.Distance(way[^1] with { Z = to.Z }, to) < 150
-            && way.Skip(1).Zip(way, (next, last) => ArcRoutes.Distance(next with { Z = last.Z }, last)).Sum() < ArcRoutes.Distance(from, to) * 1.01;
+        MapData dam = TestGameData.Dam;
+        (float x, float y, float z) = ((float)place.X, (float)place.Y, (float)place.Z);
+        const float Half = 200000;
+        return new RaidGameData(TestGameData.Data, new SyntheticGameData().WithMap(content => content with
+        {
+            World = dam.World,
+            GameMode = dam.GameMode,
+            DataLayers = dam.DataLayers,
+            PlayerStarts = dam.PlayerStarts,
+            PlayableAreas = dam.PlayableAreas,
+            Rounds = dam.Rounds,
+            LightingScenarios = dam.LightingScenarios,
+            RoundLightingGroups = [.. dam.RoundLightingGroups.Select(group => new RoundLightingGroup(group.Key, group.Value))],
+            ExtractionHatch = dam.ExtractionHatch,
+            LootSocketMeshes = [],
+            LootSockets = [],
+            LooseItemSockets = [],
+            PlacedLoot = [],
+            Ladders = [],
+            GroundNavigation = new MapGroundNavigation(GameBuild.GameDataBuildId, dam.WorldName,
+                [SyntheticGround.Build([SyntheticGround.Rectangle(x - Half, y - Half, x + Half, y + Half, z)], agent: Arcs.Bully.GroundAgent!)]),
+        }).Build().Maps[0], ShippedContent.Value);
     }
 
     private static WalkerYard Charging()

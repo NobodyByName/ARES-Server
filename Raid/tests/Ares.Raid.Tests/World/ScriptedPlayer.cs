@@ -117,7 +117,8 @@ internal sealed class ScriptedPlayer
 
     public List<ChannelBunch> Sent { get; } = [];
 
-    private double Now
+    /// <summary>The raid's clock.</summary>
+    public double Now
     {
         get => _now[0];
         set => _now[0] = value;
