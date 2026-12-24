@@ -25,6 +25,9 @@ public sealed class WalkerFightTests
     private const double GiantFar = 4800;
     private const double Eyes = 150;
 
+    // How fast one runs whom a giant is to notice, in centimetres per second.
+    private const double RunSpeed = 500;
+
     // How far the ground may be from that on which a walker finds its way, and from that of a giant, in centimetres.
     private const double GroundReach = 150;
     private const double GiantGroundReach = 1000;
@@ -118,7 +121,9 @@ public sealed class WalkerFightTests
             return null;
         }
 
-        players.Add(new ArcSensedPlayer(Player, place, default, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive });
+        // A giant roams on meanwhile, and out of the corner of its eye it only notices one so far away who moves.
+        Vector3D velocity = type.Feet is null ? default : new Vector3D(RunSpeed, 0, 0);
+        players.Add(new ArcSensedPlayer(Player, place, velocity, CharacterStance.Stand, false, LocoMode.Still, null) { Status = PlayerStateStatus.Alive });
         if (!Until(() => arcs.Perception(arc) is { Alertness: ArcAiState.Combat, Target: Player }, 30))
         {
             return $"it did not notice the player at {place}, from {arcs.Pose(arc).Location}";
