@@ -1,0 +1,119 @@
+using System.Numerics;
+using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.World.Actors;
+
+/// <summary>
+/// Finds where a raider puts an item down, by the rules the client shows its preview with: along the aim up to the item's
+/// reach, or on the floor below the end of it.
+/// </summary>
+/// <param name="Location">Where the object stands.</param>
+/// <param name="Rotation">Its rotation.</param>
+public readonly record struct DeployPlacement(Vector3D Location, Rotator Rotation)
+{
+    private const double Tolerance = 1e-4;
+
+    // A steeper aim reaches as far up or down as a level one reaches ahead.
+    private static readonly double s_steepAim = Math.Sqrt(0.5);
+
+    /// <summary>The place a raider aims at.</summary>
+    /// <param name="collision">The raid's collision.</param>
+    /// <param name="eyes">Where the raider looks from.</param>
+    /// <param name="aim">Where the raider looks to.</param>
+    /// <param name="rules">The item's rules.</param>
+    /// <param name="height">Height of the object, which needs that much room above its place.</param>
+    /// <param name="characters">Middles of the characters that stand up near the place.</param>
+    /// <returns>The place, or null when the item cannot be put down there.</returns>
+    public static DeployPlacement? Find(CollisionWorld collision, Vector3D eyes, Rotator aim, DeployPlacementRules rules, double height, IEnumerable<Vector3D> characters)
+    {
+        ArgumentNullException.ThrowIfNull(collision);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(characters);
+        Double3 from = Double3.From(eyes);
+        Double3 end = from + Reach(Double3.From(aim.Rotate(new Vector3D(1, 0, 0))), rules.Range);
+        CollisionHit? ahead = Trace(collision, from, end, CollisionComplexity.Simple);
+        CollisionHit? found = ahead ?? (rules.GroundTrace > 0
+            ? Trace(collision, end, end - new Double3(0, 0, rules.GroundTrace), CollisionComplexity.Simple)
+            : null);
+        if (found is not { } surface || (rules.LevelOnly && surface.Normal.Z < Math.Cos(rules.MostSlope * Math.PI / 180) - Tolerance))
+        {
+            return null;
+        }
+
+        Double3 normal = Double3.From(surface.Normal).Normalized();
+        Double3 up = rules.AlignToSurface ? normal : ArcHoverMath.Up;
+        Double3 place = Double3.From(surface.Point) + (normal * rules.SurfaceOffset);
+        DeployPlacement placement = new(place.ToVector3D(), Facing(rules, normal, aim));
+        return placement.Free(collision, eyes, rules.Range, height, characters) && (ahead is not null || Seen(collision, from, place, up, height)) ? placement : null;
+    }
+
+    /// <summary>
+    /// Whether the item can still go where the raider began to put it down: they may have moved a little farther away, and
+    /// nothing may have come in its way.
+    /// </summary>
+    /// <param name="collision">The raid's collision.</param>
+    /// <param name="eyes">Where the raider looks from now; where to does not matter.</param>
+    /// <param name="rules">The item's rules.</param>
+    /// <param name="height">Height of the object.</param>
+    /// <param name="characters">Middles of the characters that stand up near the place.</param>
+    /// <returns>Whether the item goes there.</returns>
+    public bool StillAllowed(CollisionWorld collision, Vector3D eyes, DeployPlacementRules rules, double height, IEnumerable<Vector3D> characters)
+    {
+        ArgumentNullException.ThrowIfNull(collision);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(characters);
+        return Free(collision, eyes, rules.Range + DeployPlacementRules.WhileDeployingLeeway, height, characters);
+    }
+
+    // In reach, with room above it and no character on it.
+    private bool Free(CollisionWorld collision, Vector3D eyes, double range, double height, IEnumerable<Vector3D> characters)
+    {
+        Double3 place = Double3.From(Location);
+        Double3 up = Double3.From(Rotation.Rotate(new Vector3D(0, 0, 1)));
+        return Distance(Double3.From(eyes), place) <= range + Tolerance
+            && Trace(collision, place + up, place + (up * Math.Max(2, height)), CollisionComplexity.Simple) is null
+            && !characters.Any(middle => InCharacter(place, Double3.From(middle)));
+    }
+
+    /// <summary>How far a place is from the eyes: the larger of the level distance and the difference in height.</summary>
+    private static double Distance(Double3 eyes, Double3 place) => Math.Max(new Double3(place.X - eyes.X, place.Y - eyes.Y, 0).Length(), Math.Abs(place.Z - eyes.Z));
+
+    private static Double3 Reach(Double3 direction, double range)
+    {
+        double along = Math.Abs(direction.Z) > s_steepAim ? Math.Abs(direction.Z) : new Double3(direction.X, direction.Y, 0).Length();
+        return direction * (range / along);
+    }
+
+    private static Rotator Facing(DeployPlacementRules rules, Double3 normal, Rotator aim)
+    {
+        if (!rules.AlignToSurface)
+        {
+            return new Rotator(0, rules.AlignWithAim ? aim.Yaw : 0, 0);
+        }
+
+        Double3 ahead = rules.AlignWithAim ? Double3.From(aim.Rotate(new Vector3D(1, 0, 0))) : new Double3(1, 0, 0);
+        return ArcHoverMath.ToRotator(ArcHoverMath.FromZx(normal, ahead));
+    }
+
+    // A floor below the end of the reach has to be in sight: the foot of the object or its middle.
+    private static bool Seen(CollisionWorld collision, Double3 eyes, Double3 place, Double3 up, double height) =>
+        Trace(collision, eyes, place + (up * Tolerance), CollisionComplexity.Complex) is null
+        || Trace(collision, eyes, place + (up * (height / 2)), CollisionComplexity.Complex) is null;
+
+    private static bool InCharacter(Double3 place, Double3 middle)
+    {
+        PlayerStartCapsule body = PlayerStartCapsule.Group;
+        double along = Math.Clamp(place.Z - middle.Z, body.Radius - body.HalfHeight, body.HalfHeight - body.Radius);
+        return (place - (middle + new Double3(0, 0, along))).Length() < body.Radius + DeployPlacementRules.CharacterClearance;
+    }
+
+    private static CollisionHit? Trace(CollisionWorld collision, Double3 from, Double3 to, CollisionComplexity complexity)
+    {
+        Vector3 way = (to - from).ToVector3();
+        return collision.Raycast(from.ToVector3D(), way, (to - from).Length(), CollisionChannel.Visibility, complexity);
+    }
+}
