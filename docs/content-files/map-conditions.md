@@ -124,6 +124,7 @@ ARES's guesses:
 - A box's hatch waits for a player who is putting a cell in.
 - A player who goes down, is stunned or is pushed at a box keeps the cell.
 - Only bullets hurt weak points, over the same distances as ARCs. The rounds of launchers and melee attacks do not.
+- A bullet counts for a weak point when it lands within five metres of it.
 - A power cell put into a box gives 200 experience, set in `experience.json`.
 
 The core's shockwave and the Queen are missing.

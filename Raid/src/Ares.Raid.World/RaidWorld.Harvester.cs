@@ -3,7 +3,6 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
@@ -11,6 +10,10 @@ namespace Ares.Raid.World;
 /// <content>The Harvester of the round's map condition: its lockers, its core with the boxes for power cells, and the core's weak points.</content>
 public sealed partial class RaidWorld
 {
+    // How far (cm) from a weak point a bullet may land and still count for it. A guess, and a generous one: pellets are taken to
+    // land on the middle line of their shot, and the map only says where the middle of the weak point is.
+    private const double WeakPointMargin = 500;
+
     /// <summary>The lockers in the raid's Harvester, or null in a raid without one.</summary>
     public HarvesterLockerStates? Lockers { get; }
 
@@ -59,17 +62,20 @@ public sealed partial class RaidWorld
     // Whether a client's hit on an object landed on a weak point of the Harvester's core.
     private bool IsWeakPoint(ulong actor) => HarvesterCore is not null && CoreCatalogs?.WeakPoints.Find(actor) is not null;
 
-    // Lands a player's bullet on a weak point of the Harvester's core, whose client says it hit that. It has no armour and no
-    // parts: it takes the damage of the shot over the distance from the shooter's character.
+    // Lands a player's bullet on a weak point of the Harvester's core, whose client says it hit that, if it landed there. The
+    // weak point has no armour and no parts: it takes the damage of the shot over its distance from the shooter's character.
     private void HurtWeakPoint(BulletHit hit)
     {
-        if (HarvesterCore is null || CoreCatalogs?.WeakPoints.Find(hit.Actor) is not { } weakPoint || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage })
+        if (HarvesterCore is null || CoreCatalogs?.WeakPoints.Find(hit.Actor) is not { } weakPoint || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage }
+            || Shooter(hit)?.Location is not { } shooter)
         {
             return;
         }
 
-        Vector3D origin = Shooter(hit)?.Location ?? hit.TraceStart;
-        double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
-        _ = HarvesterCore.Hurt(weakPoint, damage.Damage.Physical * ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance));
+        Double3 place = Double3.From(HarvesterCore.WeakPointDesign(weakPoint).Location);
+        if ((Double3.From(hit.ImpactPoint) - place).Length() <= WeakPointMargin)
+        {
+            _ = HarvesterCore.Hurt(weakPoint, damage.Damage.Physical * ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, (Double3.From(shooter) - place).Length()));
+        }
     }
 }

@@ -55,6 +55,7 @@ public sealed class HarvesterCoreStates
     private readonly Func<long, int, bool> _take;
     private readonly HarvesterBoxView[] _boxes;
     private readonly double?[] _hatchesChangeAt;
+    private readonly HarvesterWeakPoint[] _weakPoints;
     private readonly double[] _health;
     private double? _changesAt;
     private double _settledAt;
@@ -71,7 +72,8 @@ public sealed class HarvesterCoreStates
         _ventDoors = ventDoors;
         _doors = doors;
         _take = take;
-        _health = [.. core.Sectors.SelectMany(sector => sector.WeakPoints).Select(point => point.Health)];
+        _weakPoints = [.. core.Sectors.SelectMany(sector => sector.WeakPoints)];
+        _health = [.. _weakPoints.Select(point => point.Health)];
         _boxes = [.. core.Sectors.Select(_ => new HarvesterBoxView(HarvesterBoxState.Closed))];
         _hatchesChangeAt = new double?[_boxes.Length];
     }
@@ -110,6 +112,11 @@ public sealed class HarvesterCoreStates
     /// <param name="box">Box index.</param>
     /// <returns>The box.</returns>
     public HarvesterBox Design(int box) => _core.Sectors[box].Box;
+
+    /// <summary>What the map says about a weak point.</summary>
+    /// <param name="weakPoint">Weak point index.</param>
+    /// <returns>The weak point.</returns>
+    public HarvesterWeakPoint WeakPointDesign(int weakPoint) => _weakPoints[weakPoint];
 
     /// <summary>A weak point as clients see it.</summary>
     /// <param name="weakPoint">Weak point index.</param>

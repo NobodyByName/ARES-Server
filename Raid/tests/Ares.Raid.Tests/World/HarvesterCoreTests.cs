@@ -15,6 +15,9 @@ namespace Ares.Raid.Tests.World;
 /// <summary>Players at the core of the Harvester, on a map that has one and through their connections.</summary>
 public sealed class HarvesterCoreTests
 {
+    // More than enough bullets to destroy a weak point.
+    private const int Shots = 100;
+
     [Fact]
     public void A_raid_without_the_condition_has_no_core()
     {
@@ -187,7 +190,7 @@ public sealed class HarvesterCoreTests
         AtCore(raid, other, 0);
 
         // The shutters are closed, and nobody can search the core.
-        Shoot(player, 0);
+        Shoot(player, 0, Shots);
         raid.Press(player, player.Raid.CoreCatalogs!.Core.Interaction(0));
         raid.Run(1);
         Assert.Equal((0, null), (core.Destroyed, player.Member.Inventory.OpenLoot));
@@ -217,6 +220,19 @@ public sealed class HarvesterCoreTests
         raid.CloseMenu(player);
         raid.Run(0.5);
         Search(raid, other, 0);
+    }
+
+    [Fact]
+    public void A_shot_counts_for_a_weak_point_only_when_it_lands_near_it()
+    {
+        ScriptedRaiders raid = new(HarvesterTests.Player());
+        ScriptedPlayer player = raid.First;
+        HarvesterCoreStates core = player.Raid.HarvesterCore!;
+        LoadBoxes(raid, player);
+        Shoot(player, 0, Shots, above: 1000);
+        Assert.Equal(new HarvesterWeakPointView(Active: true, Destroyed: false), core.WeakPoint(0));
+        Shoot(player, 0, Shots, above: 100);
+        Assert.True(core.WeakPoint(0).Destroyed);
     }
 
     [Theory]
@@ -326,11 +342,10 @@ public sealed class HarvesterCoreTests
         Assert.True(player.Raid.HarvesterCore.Box(box).Loaded);
     }
 
-    // A player loads every box, shoots every weak point and waits until the core is open.
-    private static void OpenCore(ScriptedRaiders raid, ScriptedPlayer player)
+    // A player loads every box and waits until the shutters are open.
+    private static void LoadBoxes(ScriptedRaiders raid, ScriptedPlayer player)
     {
-        HarvesterCoreStates core = player.Raid.HarvesterCore!;
-        for (int box = 0; box < core.Boxes; box++)
+        for (int box = 0; box < player.Raid.HarvesterCore!.Boxes; box++)
         {
             GiveCell(player);
             AtBox(raid, player, box);
@@ -338,27 +353,36 @@ public sealed class HarvesterCoreTests
         }
 
         RunUntil(raid, HarvesterCoreState.Stage3, 30);
-        for (int point = 0; point < core.WeakPoints; point++)
+    }
+
+    // A player loads every box, shoots every weak point and waits until the core is open.
+    private static void OpenCore(ScriptedRaiders raid, ScriptedPlayer player)
+    {
+        LoadBoxes(raid, player);
+        for (int point = 0; point < player.Raid.HarvesterCore!.WeakPoints; point++)
         {
-            while (core.WeakPoint(point).Active)
-            {
-                Shoot(player, point);
-            }
+            Shoot(player, point, Shots);
+            Assert.True(player.Raid.HarvesterCore.WeakPoint(point).Destroyed);
         }
 
         RunUntil(raid, HarvesterCoreState.Open, 10);
         raid.Run(0.5);
     }
 
-    // The player's client says that a bullet of the gun in their hands hit a weak point.
-    private static void Shoot(ScriptedPlayer player, int weakPoint)
+    // The player's client says that bullets of the gun in their hands hit a weak point, this far above it.
+    private static void Shoot(ScriptedPlayer player, int weakPoint, int shots, double above = 0)
     {
         ulong actor = player.Raid.CoreCatalogs!.WeakPoints.Actor(weakPoint);
-        Vector3D at = player.Member.Motion!.Motion.Position;
-        HitResult hit = new() { BlockingHit = true, Location = at, ImpactPoint = at, TraceStart = at, TraceEnd = at, HitObject = ActorInstanceHandle.Of(actor) };
+        Vector3D from = player.Member.Motion!.Motion.Position;
+        Vector3D at = player.Raid.HarvesterCore!.WeakPointDesign(weakPoint).Location;
+        at = at with { Z = at.Z + above };
+        HitResult hit = new() { BlockingHit = true, Location = at, ImpactPoint = at, TraceStart = from, TraceEnd = at, HitObject = ActorInstanceHandle.Of(actor) };
         BulletHit bullet = new BulletHit(player.Member.Id, "", 1, BulletHitTarget.World, actor, null, hit, 0, null, 0).FromHand(player.Raid);
         Assert.NotNull(bullet.Shot);
-        player.Raid.BulletHits.Sink!.Hit(bullet);
+        for (int shot = 0; shot < shots; shot++)
+        {
+            player.Raid.BulletHits.Sink!.Hit(bullet);
+        }
     }
 
     // A player at the open core looks into a container.
