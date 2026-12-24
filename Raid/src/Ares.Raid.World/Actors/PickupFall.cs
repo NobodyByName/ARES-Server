@@ -50,6 +50,9 @@ public sealed class PickupFall
     private const double CreepingGrowth = 2;
     private const double LongestFallSeconds = 10;
 
+    // How far from a resting item's outline what it lies on is looked for.
+    private const double TouchDistance = 2;
+
     // How far below its start an item looks for ground.
     private const double GroundDepth = 50000;
 
@@ -80,6 +83,9 @@ public sealed class PickupFall
     private readonly double _floorRadius;
     private readonly double _yaw;
     private readonly List<Contact> _contacts = [];
+
+    // When the fall began, in seconds since the item was let go, and its steps since then.
+    private double _startedAt;
     private int _steps;
 
     // Where the body was when it last moved on, the steps since then and whether it touched something in them; and the
@@ -133,8 +139,14 @@ public sealed class PickupFall
     /// <summary>Its angular velocity, in degrees per second.</summary>
     public Vector3D AngularVelocity => Resting ? default : (_body.AngularVelocityVector * (180 / Math.PI)).ToVector3D();
 
-    /// <summary>Whether the item came to rest; it then moves no more.</summary>
+    /// <summary>Whether the item came to rest; it then moves no more, unless it has to <see cref="FallAgain"/>.</summary>
     public bool Resting { get; private set; }
+
+    /// <summary>
+    /// The part of a door a resting item lies on or leans against (its index in the map's placements); null when it
+    /// touches none.
+    /// </summary>
+    public int? DoorPart { get; private set; }
 
     /// <summary>
     /// Lets go of an item: it starts <see cref="Pickups.DropDistance"/> ahead of the character at the height of its capsule's
@@ -178,7 +190,7 @@ public sealed class PickupFall
     /// <param name="mostSteps">Most steps to take; time beyond them is caught up by later calls.</param>
     public void Advance(double seconds, int mostSteps)
     {
-        int due = (int)Math.Min(seconds / StepSeconds, _steps + mostSteps);
+        int due = (int)Math.Min((seconds - _startedAt) / StepSeconds, _steps + mostSteps);
         while (!Resting && _steps < due)
         {
             Step();
@@ -189,6 +201,20 @@ public sealed class PickupFall
         {
             Place();
         }
+    }
+
+    /// <summary>Makes a resting item fall from where it lies, because what it lay on is gone.</summary>
+    /// <param name="seconds">Seconds since the item was let go.</param>
+    public void FallAgain(double seconds)
+    {
+        _startedAt = seconds;
+        _steps = 0;
+        _touching = 0;
+        (_stoodAt, _stoodTurned, _stoodFor, _stoodTouching) = (_body.PositionVector, _body.Orientation, 0, false);
+        _body.Velocity = default;
+        _body.AngularVelocity = default;
+        DoorPart = null;
+        Resting = false;
     }
 
     // How far around the character's feet the item finds a floor the collision does not have: everywhere when nothing lies
@@ -390,7 +416,33 @@ public sealed class PickupFall
         _body.Position = (position + new Double3(0, 0, lift)).ToVector3D();
         Place();
         Location = Whole(Location);
+        DoorPart = TouchedDoorPart();
         Resting = true;
+    }
+
+    // The first part of a door just beyond an outline point or straight below it.
+    private int? TouchedDoorPart()
+    {
+        if (_collision?.Doors is not { } doors)
+        {
+            return null;
+        }
+
+        Double3 position = _body.PositionVector;
+        foreach (Double3 point in _points)
+        {
+            Double3 arm = ArcHoverMath.Rotate(_body.Orientation, point);
+            Double3[] beyond = [arm + (arm.Normalized() * TouchDistance), arm - (ArcHoverMath.Up * TouchDistance)];
+            foreach (Double3 reach in beyond)
+            {
+                if (Sweep(position, position + reach, _radius) is { Kind: CollisionHitKind.Placement } hit && doors.IsPart(hit.Index))
+                {
+                    return hit.Index;
+                }
+            }
+        }
+
+        return null;
     }
 
     private void Place()

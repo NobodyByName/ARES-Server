@@ -42,6 +42,11 @@ public sealed class DoorCollision
         }
     }
 
+    /// <summary>Whether a placed body is a part of a door that comes and goes with the door's state.</summary>
+    /// <param name="placement">Index in <see cref="MapCollision.Placements"/>.</param>
+    /// <returns>True for a barricade and for a leaf at either of its places.</returns>
+    public bool IsPart(int placement) => _isPart[placement];
+
     /// <summary>Whether a placed body is there: true for everything but the parts of doors.</summary>
     /// <param name="placement">Index in <see cref="MapCollision.Placements"/>.</param>
     /// <returns>False for the barricade of a door that is not barricaded, and for a leaf that is at its other place.</returns>

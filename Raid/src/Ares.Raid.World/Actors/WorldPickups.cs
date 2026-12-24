@@ -105,6 +105,9 @@ public sealed class WorldPickups
     // The pickups that fall now, by index; empty while every pickup rests.
     private readonly Dictionary<int, PickupFall> _falls = [];
 
+    // The resting pickups that touch a part of a door, by index: they fall again once it is gone.
+    private readonly Dictionary<int, PickupFall> _onDoors = [];
+
     // The pickups that do not lie there for ever, by index, with the world time they vanish.
     private readonly List<(int Index, double At)> _vanishing = [];
 
@@ -248,7 +251,7 @@ public sealed class WorldPickups
 
     /// <summary>
     /// Moves the falling pickups to where they are at a time, and destroys those whose time is up. One that comes to rest is
-    /// a changed pickup and costs nothing from then on.
+    /// a changed pickup and costs nothing from then on, unless it lies on a door: it falls again when that opens under it.
     /// </summary>
     /// <param name="worldSeconds">Raid world time.</param>
     public void Advance(double worldSeconds)
@@ -273,6 +276,7 @@ public sealed class WorldPickups
             _events.Add($"vanish #{pickup} guid 0x{_pickups[pickup].Guid:x}");
         }
 
+        DropFromDoors(worldSeconds);
         if (_falls.Count == 0)
         {
             return;
@@ -298,6 +302,35 @@ public sealed class WorldPickups
 
             _falls.Remove(index);
             _events.Add($"rest #{index} at {Describe(fall.Location)}");
+            if (fall.DoorPart is not null)
+            {
+                _onDoors[index] = fall;
+            }
+        }
+    }
+
+    // Makes the pickups fall again whose part of a door is not where they touch it anymore.
+    private void DropFromDoors(double worldSeconds)
+    {
+        foreach ((int index, PickupFall fall) in _onDoors)
+        {
+            WorldPickup pickup = _pickups[index];
+            bool gone = pickup.PickedUpBy is not null || pickup.Destroyed;
+            if (!gone && _collision!.Doors!.Stands(fall.DoorPart!.Value))
+            {
+                continue;
+            }
+
+            _onDoors.Remove(index);
+            if (gone)
+            {
+                continue;
+            }
+
+            fall.FallAgain(worldSeconds - pickup.DroppedAt);
+            _falls[index] = fall;
+            _pickups[index] = pickup with { Falling = true, Revision = pickup.Revision + 1 };
+            _events.Add($"fall #{index} from {Describe(fall.Location)}");
         }
     }
 
