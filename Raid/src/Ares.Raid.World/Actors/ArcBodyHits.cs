@@ -82,10 +82,15 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
         _past.Enqueue((now, middles));
     }
 
-    // The part nearest to a player it touches, where that is and the way from it to them; null when none does. A part they stand
-    // on doesn't count, and none does while they stand on the body itself.
+    // The part nearest to a player it touches, where that is and the way from it to them; null when none does. A leg they stand
+    // on doesn't count, and nothing does while their feet are higher than the middle of the body, as they are on top of it.
     private (int Part, Double3 At, Double3 Way)? Touches(ArcSensedPlayer player, ArcSituation situation, (Double3 Place, Quaternion Turn)[] poses, Double3[] middles)
     {
+        if (ArcHoverMath.RotateInverse(walking.Stride.Turn, Double3.From(player.Location) - walking.Stride.Location).Z > 0)
+        {
+            return null;
+        }
+
         double halfHeight = ArcBlast.HalfHeight(standing, player);
         Double3 body = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
         Double3 upright = new(0, 0, Math.Max(halfHeight - standing.Radius, 0));
@@ -108,18 +113,8 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
             Double3 raised = there + ArcHoverMath.Rotate(back, new Double3(0, 0, StepHeight));
             foreach ((int id, Corners shape) in part.Shapes)
             {
-                if (situation.Health[id] <= 0 || Gjk.Distance(there, axis, shape, there - part.Middle, out Double3 on, out Double3 at) is var distance && distance > touching)
-                {
-                    continue;
-                }
-
-                bool stoodOn = Gjk.Distance(raised, axis, shape, raised - part.Middle, out _, out _) > touching;
-                if (stoodOn && !OnLeg(part.BodyPartId))
-                {
-                    return null;
-                }
-
-                if (stoodOn || distance > nearest)
+                if (situation.Health[id] <= 0 || Gjk.Distance(there, axis, shape, there - part.Middle, out Double3 on, out Double3 at) is var distance && distance > nearest
+                    || Gjk.Distance(raised, axis, shape, raised - part.Middle, out _, out _) > touching)
                 {
                     continue;
                 }
@@ -141,8 +136,6 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
         world.Land(new ArcBumpLanding(arc, player.Target, walking.Pose.Location, touch.At.ToVector3D(), hit, force == ForceMagnitude.None ? Push.None : new Push(force, touch.Way.ToVector3D()),
             hits.ImmuneSeconds));
     }
-
-    private bool OnLeg(int partId) => walking.Stride.Legs.Any(leg => partId == leg.UpperPartId || partId == leg.LowerPartId);
 
     // Where a part of its body is and how it is turned.
     private (Double3 Place, Quaternion Turn) PoseOf(int partId)
