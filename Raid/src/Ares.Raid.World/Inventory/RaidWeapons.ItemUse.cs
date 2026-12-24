@@ -272,12 +272,13 @@ public sealed partial class RaidWeapons
     // Asked for on every input frame, so each kind of item says it once.
     private HandItemUse? UseOf(ItemNode node)
     {
-        if (!_itemUses.TryGetValue(node.Asset, out HandItemUse? use))
+        if (_itemUses.TryGetValue(node.Asset, out HandItemUse? use))
         {
-            use = HandItemUse.Of(_items.Traits.Of(node.Asset));
-            _itemUses.Add(node.Asset, use);
+            return use;
         }
 
+        use = HandItemUse.Of(_items.Traits.Of(node.Asset));
+        _itemUses.Add(node.Asset, use);
         return use;
     }
 

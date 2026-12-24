@@ -63,13 +63,13 @@ public sealed partial class RaidWorld
     // parts: it takes the damage of the shot over the distance from the shooter's character.
     private void HurtWeakPoint(BulletHit hit)
     {
-        if (HarvesterCore is not { } core || CoreCatalogs?.WeakPoints.Find(hit.Actor) is not { } weakPoint || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage })
+        if (HarvesterCore is null || CoreCatalogs?.WeakPoints.Find(hit.Actor) is not { } weakPoint || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage })
         {
             return;
         }
 
         Vector3D origin = Shooter(hit)?.Location ?? hit.TraceStart;
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
-        _ = core.Hurt(weakPoint, damage.Damage.Physical * ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance));
+        _ = HarvesterCore.Hurt(weakPoint, damage.Damage.Physical * ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance));
     }
 }

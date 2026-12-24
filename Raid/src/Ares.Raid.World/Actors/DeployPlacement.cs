@@ -84,7 +84,7 @@ public readonly record struct DeployPlacement(Vector3D Location, Rotator Rotatio
 
     private static Double3 Reach(Double3 direction, double range)
     {
-        double along = Math.Abs(direction.Z) > s_steepAim ? Math.Abs(direction.Z) : new Double3(direction.X, direction.Y, 0).Length();
+        double along = Math.Abs(direction.Z) > s_steepAim ? Math.Abs(direction.Z) : (direction with { Z = 0 }).Length();
         return direction * (range / along);
     }
 

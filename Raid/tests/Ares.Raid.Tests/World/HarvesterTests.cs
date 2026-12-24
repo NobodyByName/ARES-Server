@@ -240,9 +240,10 @@ public sealed class HarvesterTests
     {
         RealGameData.Require();
         Assert.SkipWhen(s_raid.Value is null, "the game data has no map with a Harvester");
-        ScriptedPlayer player = new(loadout: WeaponTests.WithWeapons(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
-        player.Member.Vanished = true;
-        return player;
+        return new ScriptedPlayer(loadout: WeaponTests.WithWeapons(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null)
+        {
+            Member = { Vanished = true },
+        };
     }
 
     private static int[] HeldDoors(RaidWorld world) => [.. world.Doors.Doors.Select(door => door.Index).Where(door => world.DoorStates.Held(door) is not null)];

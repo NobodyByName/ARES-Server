@@ -110,8 +110,7 @@ internal sealed class PlayerPowerGenerators : ITimedFamily, IHeldDevices<(int Ge
     bool IHeldDevices<(int Generator, GeneratorUse Use)>.Holds(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device) =>
         player.Raid.Generators!.Get(device.Generator).Hold?.Player == player.Member.Id;
 
-    void IHeldDevices<(int Generator, GeneratorUse Use)>.LetGo(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device) =>
-        player.Raid.Generators!.Release(player.Member.Id);
+    void IHeldDevices<(int Generator, GeneratorUse Use)>.LetGo(IPlayerChannelsContext player) => player.Raid.Generators!.Release(player.Member.Id);
 
     // A drop box stays empty when the player held nothing for it any more.
     bool IHeldDevices<(int Generator, GeneratorUse Use)>.Ended(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device, uint frame)

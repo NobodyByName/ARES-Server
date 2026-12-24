@@ -53,13 +53,13 @@ public sealed partial class ArcPopulation
         }
 
         // One that wanders may start nearer to a player than its spawner is.
-        if (near && spawner.Route is null && spawner.Members.Any(member => Nearest(_arcs.StartOf(member.Kind.Class, point), observers) < spawner.Profile.MinDistanceToPlayer))
+        if (!near || spawner.Route is not null || spawner.Members.All(member => Nearest(_arcs.StartOf(member.Kind.Class, point), observers) >= spawner.Profile.MinDistanceToPlayer))
         {
-            spawner.Wait(now + _settings.Activation.TooCloseRetrySeconds);
-            return false;
+            return near;
         }
 
-        return near;
+        spawner.Wait(now + _settings.Activation.TooCloseRetrySeconds);
+        return false;
     }
 
     // How much farther ahead of a player a spawner becomes active: more the straighter a fast player heads for it.

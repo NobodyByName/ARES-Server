@@ -17,13 +17,11 @@ internal static class SyntheticHarvester
 
     private const string PryAnimation = "DA_InteractionAnimation_PryFromAbove";
 
-    private static readonly Lazy<RaidGameData> s_raid = new(Create, LazyThreadSafetyMode.ExecutionAndPublication);
+    // How far above the character's origin the lockers' hatches are, in their order: at its height, above its head and below
+    // its knees.
+    private static readonly double[] s_hatchHeights = [0, 100, -75];
 
-    /// <summary>
-    /// How far above the character's origin the lockers' hatches are, in their order: at its height, above its head and below
-    /// its knees.
-    /// </summary>
-    public static IReadOnlyList<double> HatchHeights { get; } = [0, 100, -75];
+    private static readonly Lazy<RaidGameData> s_raid = new(Create, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The raid rules of its map.</summary>
     public static RaidGameData Raid
@@ -41,8 +39,8 @@ internal static class SyntheticHarvester
         MapData dam = RealGameData.Dam;
         Vector3D place = dam.PlayerStarts.First(start => start.ClassName == PlayerStartClassNames.Group).RootLocation;
         string animation = data.Movement.InteractNodeContainers.First(container => container.Path.EndsWith(PryAnimation, StringComparison.Ordinal)).Path;
-        HarvesterLocker[] lockers = [.. HatchHeights.Select((height, index) => Locker($"Locker_{index}", new Vector3D(place.X + (500 * index), place.Y + 1000, place.Z), height, animation))];
-        HarvesterCore core = HarvesterCoreStatesTests.Core with
+        HarvesterLocker[] lockers = [.. s_hatchHeights.Select((height, index) => Locker($"Locker_{index}", new Vector3D(place.X + (500 * index), place.Y + 1000, place.Z), height, animation))];
+        HarvesterCore core = HarvesterCoreStatesTests.MadeUpCore with
         {
             Containers = [.. HarvesterCoreClasses.Containers.Select(names => new HarvesterCoreContainer(names.Interaction, names.Container, place, default, 0.2, "Loot.Activity.Harvester.Core.02", 4))],
         };
@@ -71,7 +69,7 @@ internal static class SyntheticHarvester
 
     private static DoorPlacement Door(Vector3D place) => new(Cell, "HarvesterDoor")
     {
-        ButtonPlaces = new DoorButtonPlaces(Exterior: place, Interior: new Vector3D(place.X, place.Y + 100, place.Z)),
+        ButtonPlaces = new DoorButtonPlaces(Exterior: place, Interior: place with { Y = place.Y + 100 }),
         OpeningSeconds = 1,
         Held = new HeldDoor(Exterior: new DoorHold(0.2, 3), Interior: new DoorHold(0.8, 3), OpenSeconds: 5),
     };

@@ -113,8 +113,7 @@ internal sealed class PlayerHarvesterBoxes : ITimedFamily, IHeldDevices<(int Box
     bool IHeldDevices<(int Box, HarvesterBoxUse Use)>.Holds(IPlayerChannelsContext player, (int Box, HarvesterBoxUse Use) device) =>
         player.Raid.HarvesterCore!.Box(device.Box).Hold?.Player == player.Member.Id;
 
-    void IHeldDevices<(int Box, HarvesterBoxUse Use)>.LetGo(IPlayerChannelsContext player, (int Box, HarvesterBoxUse Use) device) =>
-        player.Raid.HarvesterCore!.Release(player.Member.Id);
+    void IHeldDevices<(int Box, HarvesterBoxUse Use)>.LetGo(IPlayerChannelsContext player) => player.Raid.HarvesterCore!.Release(player.Member.Id);
 
     // A box stays empty when the player held no cell any more.
     bool IHeldDevices<(int Box, HarvesterBoxUse Use)>.Ended(IPlayerChannelsContext player, (int Box, HarvesterBoxUse Use) device, uint frame)
@@ -126,13 +125,14 @@ internal sealed class PlayerHarvesterBoxes : ITimedFamily, IHeldDevices<(int Box
             return true;
         }
 
-        if (box.Loaded)
+        if (!box.Loaded)
         {
-            Loaded++;
-            player.Raid.Experience.Interacted(player.Member, player.Raid.CoreCatalogs!.Boxes.Interaction(device.Box, device.Use), [GameNames.Interactions.PowerHarvesterCore], first: true);
+            return false;
         }
 
-        return box.Loaded;
+        Loaded++;
+        player.Raid.Experience.Interacted(player.Member, player.Raid.CoreCatalogs!.Boxes.Interaction(device.Box, device.Use), [GameNames.Interactions.PowerHarvesterCore], first: true);
+        return true;
     }
 
     /// <inheritdoc />

@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Players;
 /// ends the use itself once its time is over. Of a mine that a player disarms it knows nothing until the player is done.
 /// </summary>
 /// <typeparam name="TDevice">What names a device, and what the player does with it if there is more than one thing to do.</typeparam>
-internal interface IHeldDevices<TDevice>
+internal interface IHeldDevices<in TDevice>
     where TDevice : struct
 {
     /// <summary>What the character does while its player uses a device.</summary>
@@ -35,15 +35,12 @@ internal interface IHeldDevices<TDevice>
     /// Whether a use that the raid does not end itself has lasted long enough to end now. It ends only with the player's input,
     /// so a player who moved before then has not done it.
     /// </summary>
-    /// <param name="player">The player.</param>
-    /// <param name="device">The device.</param>
     /// <returns>Always false for devices whose uses the raid ends.</returns>
-    bool Lasted(IPlayerChannelsContext player, TDevice device) => false;
+    bool Lasted() => false;
 
-    /// <summary>The player lets go of a device before their use of it succeeded: others can use it.</summary>
+    /// <summary>The player lets go of the device they use before their use of it succeeded: others can use it.</summary>
     /// <param name="player">The player.</param>
-    /// <param name="device">The device.</param>
-    void LetGo(IPlayerChannelsContext player, TDevice device);
+    void LetGo(IPlayerChannelsContext player);
 
     /// <summary>
     /// The player's use of a device is over, because the raid ended it or because it has lasted long enough. Does what is left to
@@ -123,7 +120,7 @@ internal sealed class DeviceHold<TDevice>
         {
             LetGo(player, devices);
         }
-        else if (!goesOn || devices.Lasted(player, hold.Device))
+        else if (!goesOn || devices.Lasted())
         {
             _hold = null;
             if (!devices.Ended(player, hold.Device, hold.Checked))
@@ -158,7 +155,7 @@ internal sealed class DeviceHold<TDevice>
         bool succeeded = false;
         if (devices.Holds(player, hold.Device))
         {
-            devices.LetGo(player, hold.Device);
+            devices.LetGo(player);
             Cancelled++;
         }
         else

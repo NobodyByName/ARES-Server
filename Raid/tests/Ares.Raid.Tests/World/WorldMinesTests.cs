@@ -129,7 +129,7 @@ public sealed class WorldMinesTests
         Assert.True(mines.Hit(0, 1, Mate, 1));
         Assert.Equal(MinePhase.Triggered, mines.All[0].Phase);
         Assert.False(mines.Hit(0, 1, Mate, 1));
-        Assert.False(mines.Disarm(0, Owner, 1));
+        Assert.False(mines.Disarm(0, 1));
         mines.Advance(2);
         Assert.Single(_bursts);
     }
@@ -139,8 +139,8 @@ public sealed class WorldMinesTests
     {
         WorldMines mines = Raid();
         Place(mines);
-        Assert.True(mines.Disarm(0, Owner, 4));
-        Assert.False(mines.Disarm(0, Owner, 4));
+        Assert.True(mines.Disarm(0, 4));
+        Assert.False(mines.Disarm(0, 4));
         _near.Add(Beside(Stranger));
         mines.Advance(5);
         Assert.Equal((MinePhase.Disarmed, true, false), (mines.All[0].Phase, mines.All[0].Stands, mines.All[0].Gone));
@@ -184,7 +184,7 @@ public sealed class WorldMinesTests
         Place(mines);
         Place(mines);
         Assert.True(mines.Hit(0, 100, Stranger, 0));
-        Assert.True(mines.Disarm(2, Owner, 0));
+        Assert.True(mines.Disarm(2, 0));
 
         Place(mines);
         Assert.Equal([0, 1, 3], mines.Live);
@@ -207,13 +207,13 @@ public sealed class WorldMinesTests
         WorldMines mines = Raid();
         Place(mines);
         Place(mines);
-        Assert.True(mines.Disarm(1, Owner, 0));
+        Assert.True(mines.Disarm(1, 0));
         mines.Advance(2.9);
         Assert.Equal(0, _looks);
         mines.Advance(3);
         Assert.Equal(1, _looks);
 
-        Assert.True(mines.Disarm(0, Owner, 3));
+        Assert.True(mines.Disarm(0, 3));
         mines.Advance(4);
         Assert.Equal(1, _looks);
     }

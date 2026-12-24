@@ -92,8 +92,7 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
 
     private readonly ArcHead? _head;
 
-    // The part of its body, and the other parts that sit on it or on its head.
-    private readonly int _body;
+    // The parts that sit on its body, its head or a leg.
     private readonly IReadOnlyList<ArcWalkerPart> _carried;
 
     // Where it wanders without a route, or null, and whether its way leads to such a place.
@@ -124,7 +123,7 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
         _stretch = Math.Min(RouteStretch, (_route?.Length ?? 0) / LeastStops);
         _direction = new Random(seed).Next(2) == 0 ? 1 : -1;
         Stride = new ArcStride(profile, walker, collision, paths);
-        (_body, _carried) = (walker.Bodies[0].PartId, walker.Carried);
+        _carried = walker.Carried;
         _head = profile.Head is { } head ? new ArcHead(head, walker, yaw * 180 / Math.PI) : null;
         Double3 ground = Double3.From(location) - (ArcHoverMath.Up * profile.Height);
         if (_route is not null && _paths?.Start(ground.ToVector3D(), _route.Points, RouteReach) is { } start)
@@ -138,7 +137,8 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             ground = _wanderer.Home;
         }
 
-        _legParts = _carried.Where(part => part.BodyPartId != _body && part.BodyPartId != _head?.PartId).ToDictionary(part => part.PartId, OnLeg);
+        int body = walker.Bodies[0].PartId;
+        _legParts = _carried.Where(part => part.BodyPartId != body && part.BodyPartId != _head?.PartId).ToDictionary(part => part.PartId, OnLeg);
         Stride.Place(ground, yaw * 180 / Math.PI);
     }
 
@@ -359,13 +359,13 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     }
 
     /// <inheritdoc/>
-    public override (ArcFeet Feet, ArcStepCycle Cycle)? Steps => LowerLegs is { } legs
-        ? (new ArcFeet([.. legs.Select(part => Foot(Enumerable.Range(0, Stride.Legs.Count).First(leg => Stride.Legs[leg].LowerPartId == part)))]), new ArcStepCycle(Stride.Cycle.Phase, Stride.Cycle.Seconds))
+    public override (ArcFeet Feet, ArcStepCycle Cycle)? Steps => LowerLegs is not null
+        ? (new ArcFeet([.. LowerLegs.Select(part => Foot(Enumerable.Range(0, Stride.Legs.Count).First(leg => Stride.Legs[leg].LowerPartId == part)))]), new ArcStepCycle(Stride.Cycle.Phase, Stride.Cycle.Seconds))
         : null;
 
     /// <inheritdoc/>
     public override ArcPartPoses PartPoses(IReadOnlyList<int> gone) =>
-        new ArcPartPoses([.. (LowerLegs is null ? Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg) : []).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
+        new([.. (LowerLegs is null ? Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg) : []).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
 
     /// <inheritdoc/>
     public override Vector3D? PartLocation(int partId) =>

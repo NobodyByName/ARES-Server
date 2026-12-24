@@ -203,7 +203,7 @@ public sealed class PlayerMinesTests
     {
         ScriptedPlayer session = Ready(out uint frame, out double at);
         RaidMine mine = Place(session, at, Self);
-        Assert.True(session.Raid.Mines.Disarm(mine.Index, Self, session.Raid.WorldSeconds(at)));
+        Assert.True(session.Raid.Mines.Disarm(mine.Index, session.Raid.WorldSeconds(at)));
         Run(session, ref frame, ref at, 8);
 
         MineBunches bunches = session.Raid.MineBunches;
@@ -317,7 +317,8 @@ public sealed class PlayerMinesTests
     {
         ScriptedPlayer session = Ready(out uint frame, out double at);
         int channels = Enumerable.Range(0, ushort.MaxValue).Count(session.Raid.Channels.Mines.Contains);
-        RaidMine[] first = [.. Enumerable.Range(0, channels).Select(index => Place(session, at, Other, 2000 + (index * 10)))];
+        double start = at;
+        RaidMine[] first = [.. Enumerable.Range(0, channels).Select(index => Place(session, start, Other, 2000 + (index * 10)))];
         Run(session, ref frame, ref at, 40);
         MineBunches bunches = session.Raid.MineBunches;
         Assert.All(first, mine => Assert.Equal(1, Count(session, bunches.InteractionBunch(mine, 0))));

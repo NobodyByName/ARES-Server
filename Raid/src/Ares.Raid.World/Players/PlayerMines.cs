@@ -137,15 +137,15 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
     // Until the mine is disarmed, by them or somebody else, or goes off.
     bool IHeldDevices<int>.Holds(IPlayerChannelsContext player, int device) => player.Raid.Mines.All[device].Phase == MinePhase.Standing;
 
-    bool IHeldDevices<int>.Lasted(IPlayerChannelsContext player, int device) => _followed >= _done;
+    bool IHeldDevices<int>.Lasted() => _followed >= _done;
 
-    void IHeldDevices<int>.LetGo(IPlayerChannelsContext player, int device)
+    void IHeldDevices<int>.LetGo(IPlayerChannelsContext player)
     {
         // Only this player knows of it.
     }
 
     // Fails for a mine that is not standing any more.
-    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame) => player.Raid.Mines.Disarm(device, player.Member.Id, _followed);
+    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame) => player.Raid.Mines.Disarm(device, _followed);
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
@@ -323,16 +323,16 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
                 return link with { Shown = mine.Phase, Key = sender.Queue(Bunch.InteractionBunch(mine, link.Channel)) };
             }
 
-            ReliableKey? key = link.Key;
-            if (link.Shown == MinePhase.Standing)
-            {
-                sender.Queue(Bunch.InteractionBunch(mine, link.Channel));
-                key = sender.Queue(Bunch.TargetFoundBunch(link.Channel));
-            }
-
+            ReliableKey? key = link.Shown == MinePhase.Standing ? ShowSetOff(sender, mine, link.Channel) : link.Key;
             return mine.Phase == MinePhase.Flying
                 ? link with { Shown = mine.Phase, Key = sender.Queue(Bunch.JumpBunch(mine, link.Channel)), MovedAt = now }
                 : link with { Shown = mine.Phase, Key = key };
+        }
+
+        private ReliableKey ShowSetOff(ReliableSender sender, RaidMine mine, int channel)
+        {
+            sender.Queue(Bunch.InteractionBunch(mine, channel));
+            return sender.Queue(Bunch.TargetFoundBunch(channel));
         }
 
         // A lost movement does not matter: the next one follows.

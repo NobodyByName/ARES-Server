@@ -756,11 +756,13 @@ public sealed class DoorStates
 
         foreach ((int index, (_, double end)) in _holds.ToArray())
         {
-            if (now >= end)
+            if (now < end)
             {
-                _holds.Remove(index);
-                _opening.Enqueue(index);
+                continue;
             }
+
+            _holds.Remove(index);
+            _opening.Enqueue(index);
         }
 
         foreach (int index in _vented)

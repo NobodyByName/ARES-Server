@@ -128,7 +128,7 @@ internal sealed class ArcWalkerReader
     private static int Joints(Dictionary<string, PropertyBag> joints, string bone)
     {
         int count = 0;
-        for (string? above = bone; above is not null && joints.TryGetValue(above, out PropertyBag? joint) && count <= joints.Count; count++)
+        for (string above = bone; joints.TryGetValue(above, out PropertyBag? joint) && count <= joints.Count; count++)
         {
             above = joint.Get<string>("ConstraintBone2");
         }

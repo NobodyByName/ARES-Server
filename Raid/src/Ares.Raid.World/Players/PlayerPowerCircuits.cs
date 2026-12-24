@@ -102,7 +102,7 @@ internal sealed class PlayerPowerCircuits : ITimedFamily, IHeldDevices<int>
 
     bool IHeldDevices<int>.Holds(IPlayerChannelsContext player, int device) => player.Raid.Circuits!.Get(device).Hold?.Player == player.Member.Id;
 
-    void IHeldDevices<int>.LetGo(IPlayerChannelsContext player, int device) => player.Raid.Circuits!.Release(player.Member.Id);
+    void IHeldDevices<int>.LetGo(IPlayerChannelsContext player) => player.Raid.Circuits!.Release(player.Member.Id);
 
     // A switch that turned on has taken its items: the client learns it with the next pawn frame.
     bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame)

@@ -44,20 +44,20 @@ public readonly partial record struct NodeLayout
 
         RamSlots slots = Ram ?? new RamSlots(ram.Heading, ram.Weak, ram.Exhausting);
         NodeLayout next = this with { Roll = null, Ram = slots };
-        if (ram.Reaction is { } reaction && slots.Reaction is null)
+        if (ram.Reaction is not { } reaction || slots.Reaction is not null)
         {
-            int entry = next.Free();
-            int clip = next.Free(entry);
-            return next with
-            {
-                LaidOut = next.LaidOut | (1UL << entry) | (1UL << clip),
-                Ram = slots with { Reaction = reaction, ReactionStart = frame, Entry = entry, Clip = clip },
-            };
+            return slots.Entry >= 0 && frame - slots.ReactionStart >= ram.BlendTicks
+                ? next with { RollClipSlot = -1, Ram = slots with { Entry = -1 } }
+                : next;
         }
 
-        return slots.Entry >= 0 && frame - slots.ReactionStart >= ram.BlendTicks
-            ? next with { RollClipSlot = -1, Ram = slots with { Entry = -1 } }
-            : next;
+        int entry = next.Free();
+        int clip = next.Free(entry);
+        return next with
+        {
+            LaidOut = next.LaidOut | (1UL << entry) | (1UL << clip),
+            Ram = slots with { Reaction = reaction, ReactionStart = frame, Entry = entry, Clip = clip },
+        };
     }
 
     // The ram's variables as a frame holds them.

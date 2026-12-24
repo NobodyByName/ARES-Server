@@ -90,8 +90,8 @@ internal sealed class PlayerHarvesterLockers : ILootingFamily, ISearchedContaine
 
         HarvesterLockerState state = player.Raid.Lockers!.Get(found.Locker);
         return found.Use == LockerUse.Breach
-            ? _breach?.Locker == found.Locker || (!state.Breached && state.Hold is null)
-            : _search.Has(found.Locker) || (state.Breached && state.Hold is null);
+            ? _breach?.Locker == found.Locker || state is { Breached: false, Hold: null }
+            : _search.Has(found.Locker) || state is { Breached: true, Hold: null };
     }
 
     /// <inheritdoc />

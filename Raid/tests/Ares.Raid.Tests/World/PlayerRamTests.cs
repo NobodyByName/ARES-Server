@@ -42,11 +42,13 @@ public sealed class PlayerRamTests
         Assert.Equal(hits ? other.Player.AiTarget : null, impact?.Player);
         // Not one behind, and never the raider who rams.
         Assert.Null(session.Raid.MeleeHits.Rammed(session.Member, new RamSweep(spawn, new Vector3D(-1, 0, 0), 800, PawnBlackboard.TickSeconds)));
-        if (impact is { } hit)
+        if (impact is not { } hit)
         {
-            Assert.Null(hit.Arc);
-            Assert.Equal(1, hit.Direction.X, 1e-3);
+            return;
         }
+
+        Assert.Null(hit.Arc);
+        Assert.Equal(1, hit.Direction.X, 1e-3);
     }
 
     [Fact]

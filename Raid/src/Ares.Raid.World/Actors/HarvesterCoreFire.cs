@@ -56,7 +56,7 @@ public sealed class HarvesterCoreFire
     /// <returns>Whether it does.</returns>
     internal bool Reaches(Vector3D feet)
     {
-        foreach (TriggerBox box in _heat.Boxes)
+        foreach (TriggerBox box in _heat.Boxes.AsSpan())
         {
             if (box.Touches(feet, PlayerStartCapsule.Group))
             {
@@ -64,7 +64,7 @@ public sealed class HarvesterCoreFire
             }
         }
 
-        foreach (TriggerCapsule capsule in _heat.Capsules)
+        foreach (TriggerCapsule capsule in _heat.Capsules.AsSpan())
         {
             if (capsule.Touches(feet, PlayerStartCapsule.Group))
             {

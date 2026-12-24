@@ -45,7 +45,7 @@ internal readonly record struct SearchedContainer(
 
 /// <summary>Containers that belong to something else than the map's loot, which players search like loot containers.</summary>
 /// <typeparam name="TTarget">What names one of them.</typeparam>
-internal interface ISearchedContainers<TTarget>
+internal interface ISearchedContainers<in TTarget>
     where TTarget : struct
 {
     /// <summary>A container as it is now.</summary>
@@ -114,20 +114,19 @@ internal sealed class ContainerSearch<TTarget>
     private LootReveal _reveal = new();
 
     // The container pressed since the last service, and whether the press takes the raider tool out first; the search that
-    // runs; the container that is open, as the player's container of that id; and whether the client closed its looting menu.
+    // runs; and whether the client closed the looting menu of the container that is open.
     private (TTarget Target, bool DrawsTool)? _press;
     private Running? _search;
-    private (TTarget Target, int ItemContainer)? _open;
     private bool _closeRequested;
 
     /// <summary>The container this player has open, and its id among the player's containers.</summary>
-    public (TTarget Target, int ItemContainer)? Opened => _open;
+    public (TTarget Target, int ItemContainer)? Opened { get; private set; }
 
     /// <summary>Whether a search runs that has not opened its container yet.</summary>
     public bool Searching => _search is not null;
 
     /// <summary>Whether the player is at a container, or about to be.</summary>
-    public bool Busy => _press is not null || _search is not null || _open is not null;
+    public bool Busy => _press is not null || _search is not null || Opened is not null;
 
     /// <summary>Searches this player broke off, or that had no room for what is inside.</summary>
     public int Cancelled { get; private set; }
@@ -144,7 +143,7 @@ internal sealed class ContainerSearch<TTarget>
     /// <summary>Whether the player searches a container or has it open.</summary>
     /// <param name="target">The container.</param>
     /// <returns>True when they do.</returns>
-    public bool Has(TTarget target) => (_search is { } search && search.Target.Equals(target)) || (_open is { } open && open.Target.Equals(target));
+    public bool Has(TTarget target) => (_search is { } search && search.Target.Equals(target)) || (Opened is { } open && open.Target.Equals(target));
 
     /// <summary>The player pressed the search of a container; it starts with the next service.</summary>
     /// <param name="player">The player's channels.</param>
@@ -163,7 +162,7 @@ internal sealed class ContainerSearch<TTarget>
     /// <returns>True when it does.</returns>
     public bool ClosesMenu(InteractionRequest request)
     {
-        if (_open is null || (request.Request & PendulumInput.LootingMenuClosedRequest) == 0)
+        if (Opened is null || (request.Request & PendulumInput.LootingMenuClosedRequest) == 0)
         {
             return false;
         }
@@ -181,7 +180,7 @@ internal sealed class ContainerSearch<TTarget>
         _press = null;
         _closeRequested = false;
         double world = player.Raid.WorldSeconds(player.Raid.Clock());
-        if (_open is { } open)
+        if (Opened is { } open)
         {
             Close(player, containers, open.Target, world);
             return true;
@@ -235,7 +234,7 @@ internal sealed class ContainerSearch<TTarget>
                 containers.SetSound(player, search.Target, ItemContainerSoundState.Opening);
             }
         }
-        else if (_open is { } open)
+        else if (Opened is { } open)
         {
             SearchedContainer container = containers.Describe(player, open.Target);
             if (_closeRequested || (player.InputPosition is { } feet && (Double3.From(feet) - Double3.From(container.Location)).Length() > CloseDistance))
@@ -301,7 +300,7 @@ internal sealed class ContainerSearch<TTarget>
         containers.Open(player, target, raid.WorldSeconds(now));
         containers.SetSound(player, target, _reveal.Sound(now));
         _search = null;
-        _open = (target, id);
+        Opened = (target, id);
         containers.Show(player, sender, target);
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
             raid.State.InteractorCall(player.Player, FunctionNames.ClientOpenUiInteractionScreen, container.Interaction, LootContainerBlueprintMembers.InteractionClassPath).Write));
@@ -331,7 +330,7 @@ internal sealed class ContainerSearch<TTarget>
         _reveal.Stop(inventory.LootItems, inventory.LootSearchStatuses);
         containers.Store(player, target, inventory.CloseWorldContainer());
         containers.Release(player, target, world);
-        _open = null;
+        Opened = null;
     }
 
     // A search that runs: its input frame, when it was requested and when its hold starts (world time), and when the container

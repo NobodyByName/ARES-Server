@@ -52,6 +52,9 @@ internal sealed class ArcLift
     private readonly double _startsAt;
     private readonly Stretch[] _stretches;
 
+    // How far it carries the ARC from its place now, in centimetres.
+    private Vector3D _offset;
+
     /// <summary>A lift that starts now.</summary>
     /// <param name="order">How far and how fast.</param>
     /// <param name="yaw">The way the ARC faces, in radians.</param>
@@ -75,10 +78,7 @@ internal sealed class ArcLift
     /// <summary>How long it takes, in seconds.</summary>
     public double Seconds => _stretches.Sum(static stretch => stretch.Seconds);
 
-    /// <summary>How far it carries the ARC from its place now, in centimetres.</summary>
-    public Vector3D Offset { get; private set; }
-
-    /// <summary>How fast, in centimetres per second.</summary>
+    /// <summary>How fast it carries the ARC now, in centimetres per second.</summary>
     public Vector3D Velocity { get; private set; }
 
     /// <summary>Moves it on.</summary>
@@ -91,21 +91,21 @@ internal sealed class ArcLift
         {
             if (left < stretch.Seconds)
             {
-                (Offset, Velocity) = stretch.At(left);
+                (_offset, Velocity) = stretch.At(left);
                 return true;
             }
 
             left -= stretch.Seconds;
         }
 
-        (Offset, Velocity) = (default, default);
+        (_offset, Velocity) = (default, default);
         return false;
     }
 
     /// <summary>Where it carries something of the ARC.</summary>
     /// <param name="place">Its place without the lift.</param>
     /// <returns>Its place now.</returns>
-    public Vector3D Carried(Vector3D place) => new(place.X + Offset.X, place.Y + Offset.Y, place.Z + Offset.Z);
+    public Vector3D Carried(Vector3D place) => new(place.X + _offset.X, place.Y + _offset.Y, place.Z + _offset.Z);
 
     // A straight way from rest to rest, or a stay of some seconds.
     private readonly struct Stretch

@@ -59,9 +59,6 @@ public sealed class HarvesterCoreLoot
         _items = [.. containers.Select(container => fill(container, container.Location, random))];
     }
 
-    /// <summary>Number of containers.</summary>
-    public int Count => _states.Length;
-
     /// <summary>Whether they can be searched.</summary>
     public bool Open => _open();
 

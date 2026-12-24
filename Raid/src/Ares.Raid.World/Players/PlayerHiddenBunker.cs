@@ -121,8 +121,7 @@ internal sealed class PlayerHiddenBunker : ITimedFamily, IHeldDevices<(int Anten
     bool IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.Holds(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device) =>
         player.Raid.Bunker!.Antennas[device.Antenna].Hold?.Player == player.Member.Id;
 
-    void IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.LetGo(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device) =>
-        player.Raid.Bunker!.Release(player.Member.Id);
+    void IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.LetGo(IPlayerChannelsContext player) => player.Raid.Bunker!.Release(player.Member.Id);
 
     // Nothing but its success takes an antenna from who holds it.
     bool IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.Ended(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device, uint frame)

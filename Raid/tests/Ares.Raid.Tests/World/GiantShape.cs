@@ -12,11 +12,13 @@ internal static class GiantShape
     public const double UpperLength = 680;
     public const double LowerLength = 985;
 
-    /// <summary>The upper and the lower part of the front left leg, and the armour on each.</summary>
-    public const int UpperLeg = 21;
+    /// <summary>The lower part of the front left leg, and the armour on it and on the upper part.</summary>
     public const int LowerLeg = UpperLeg + 3;
     public const int LowerArmour = UpperLeg + 8;
     public const int UpperArmour = UpperLeg + 10;
+
+    // The upper part of the front left leg.
+    private const int UpperLeg = 21;
 
     // How far the upper part rises and the lower one falls at rest, in degrees, and where the armour is on them.
     private const double Rise = 20;

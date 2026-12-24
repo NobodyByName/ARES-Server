@@ -25,8 +25,8 @@ internal sealed class HarvesterCoreReader(MapRuleSources sources, SceneResolver 
     /// <exception cref="InvalidDataException">The level does not place exactly one, or it does not decode as expected.</exception>
     public HarvesterCore Read(CookedPackage package)
     {
-        ZenExport[] cores = [.. PlacedActors.Actors(package).Where(actor => PoweredActors.Is(package, actor.Class, HarvesterCoreClasses.Cores))];
-        if (cores is not [ZenExport actor])
+        ZenExport[] cores = [.. PlacedActors.Actors(package).Where(placed => PoweredActors.Is(package, placed.Class, HarvesterCoreClasses.Cores))];
+        if (cores is not [{ } actor])
         {
             throw new InvalidDataException($"{package.Name} places {cores.Length} cores of a Harvester");
         }

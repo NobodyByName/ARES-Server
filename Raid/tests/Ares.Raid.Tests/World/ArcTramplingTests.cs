@@ -83,7 +83,7 @@ public sealed class ArcTramplingTests
         yard.Player(8000);
         for (int index = 0; index < 13; index++)
         {
-            yard.Players.Add(yard.Players[0] with { Target = (ulong)(100 + index), Location = WalkerYard.Place with { X = WalkerYard.Place.X + 1800 + (index * 200), Y = WalkerYard.Place.Y + 900, Z = WalkerYard.FloorHeight } });
+            yard.Players.Add(yard.Players[0] with { Target = (ulong)(100 + index), Location = new Vector3D(WalkerYard.Place.X + 1800 + (index * 200), WalkerYard.Place.Y + 900, WalkerYard.FloorHeight) });
         }
 
         yard.Fight();
@@ -114,8 +114,10 @@ public sealed class ArcTramplingTests
         ArcTrampling feet = new(trample, profile.Trample!, walker.Stride);
         WorldArc arc = new(0, Arcs.Queen, 2, default, default);
         ArcPerception heard = new(ArcAiState.Alert, 7, null, false, new Vector3D(20000, 0, 0), 0, null, false);
-        IArcSurroundings world = DispatchProxy.Create<IArcSurroundings, Surroundings>();
-        Surroundings around = (Surroundings)world;
+        // The class of the proxy is made while the test runs: it derives from Surroundings and implements what the feet ask.
+        object proxy = DispatchProxy.Create<IArcSurroundings, Surroundings>();
+        IArcSurroundings world = (IArcSurroundings)proxy;
+        Surroundings around = (Surroundings)proxy;
         int landings = 0;
         bool stood = true;
         for (int step = 1; step < 30 * 40; step++)

@@ -22,13 +22,13 @@ public sealed class ArrivalCollisionTests
     [Fact]
     public void It_is_in_the_way_from_its_landing_until_it_leaves()
     {
-        bool stands = false;
-        CollisionWorld world = World(new Arrival(Pod, s_place, new Rotator(0, 90, 0), () => stands));
+        bool[] stands = [false];
+        CollisionWorld world = World(new Arrival(Pod, s_place, new Rotator(0, 90, 0), () => stands[0]));
         Vector3D beam = new(s_place.X, s_place.Y + 100, s_place.Z + 20);
         Assert.Empty(world.TakeGone());
         Assert.False(Blocked(world, beam));
 
-        stands = true;
+        stands[0] = true;
         Assert.Empty(world.TakeGone());
         Assert.True(Blocked(world, beam));
         Assert.True(Blocked(world, beam with { Y = beam.Y + 70 }));
@@ -39,7 +39,7 @@ public sealed class ArrivalCollisionTests
         Assert.Equal(beam.Z + 10, world.GroundHeight(beam.X, beam.Y, beam.Z + 300, 500, Pawn)!.Value, 3);
 
         // What rested on it is found by the placements that went away.
-        stands = false;
+        stands[0] = false;
         IReadOnlyList<int> gone = world.TakeGone();
         Assert.False(Blocked(world, beam));
         Assert.True(world.Touches(gone, beam, beam, 5));

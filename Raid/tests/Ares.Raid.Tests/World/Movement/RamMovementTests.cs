@@ -26,7 +26,7 @@ public sealed class RamMovementTests
 
         // The tick after the last step starts the blend, and nothing moves it any more.
         (RamState after, Vector3D velocity) = RamMovement.Step(s_sequence, steps[^1].Ram, default, default, againstWall: true, _ => Impact(), Tick);
-        Assert.Equal((16, null, default(Vector3D)), (after.Ticks, after.Reaction, velocity));
+        Assert.Equal((16, null, default), (after.Ticks, after.Reaction, velocity));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class RamMovementTests
         RamState ram = RamMovement.Begin(s_sequence, new Vector3D(500, 0, 0), 7, stamina, bursting);
         Assert.Equal((stamina < 40 || bursting, stamina < 40, 7U, 6), (ram.Weak, ram.Exhausting, ram.StartFrame, ram.BlendTicks));
         (RamState hit, Vector3D velocity) = RamMovement.Step(s_sequence, ram, default, new Vector3D(500, 0, 0), againstWall: true, null, Tick);
-        Assert.Equal((reaction, null, default(Vector3D)), (hit.Reaction, hit.Impact, velocity));
+        Assert.Equal((reaction, null, default), (hit.Reaction, hit.Impact, velocity));
 
         // Only the first tick at the wall stands still.
         Assert.True(RamMovement.Step(s_sequence, hit, default, default, againstWall: true, null, Tick).Velocity.X > 0);

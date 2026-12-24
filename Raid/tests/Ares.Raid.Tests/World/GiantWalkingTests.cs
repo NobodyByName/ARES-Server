@@ -60,11 +60,13 @@ public sealed class GiantWalkingTests
             walker.Advance(step * Step, heard, false);
             for (int leg = 0; leg < walker.Stride.Legs.Count; leg++)
             {
-                if (walker.Stride.Stands(leg))
+                if (!walker.Stride.Stands(leg))
                 {
-                    stood++;
-                    Assert.InRange(walker.Stride.Poses[leg].Foot.Z, Profile.AnkleHeight - 25, Profile.AnkleHeight + 25);
+                    continue;
                 }
+
+                stood++;
+                Assert.InRange(walker.Stride.Poses[leg].Foot.Z, Profile.AnkleHeight - 25, Profile.AnkleHeight + 25);
             }
 
             Assert.True(Enumerable.Range(0, 6).Count(walker.Stride.Stands) >= 3, "it stands on three feet at least");

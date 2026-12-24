@@ -96,12 +96,7 @@ public sealed class HarvesterSessionTests
     }
 
     // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player()
-    {
-        ScriptedPlayer player = new(loadout: InventoryTests.StandardLoadout(), gameData: SyntheticHarvester.Raid);
-        player.Member.Vanished = true;
-        return player;
-    }
+    private static ScriptedPlayer Player() => new(loadout: InventoryTests.StandardLoadout(), gameData: SyntheticHarvester.Raid) { Member = { Vanished = true } };
 
     // Puts a player at the outer button of the Harvester's door, with its level.
     private static Door AtDoor(ScriptedRaiders raid, ScriptedPlayer player)

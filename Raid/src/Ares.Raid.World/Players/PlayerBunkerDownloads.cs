@@ -113,8 +113,7 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily, IHeldDevices<(int Co
     bool IHeldDevices<(int Console, BunkerDownloadRole Role)>.Holds(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device) =>
         player.Raid.Downloads!.Consoles[device.Console].Hold?.Player == player.Member.Id;
 
-    void IHeldDevices<(int Console, BunkerDownloadRole Role)>.LetGo(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device) =>
-        player.Raid.Downloads!.Release(player.Member.Id);
+    void IHeldDevices<(int Console, BunkerDownloadRole Role)>.LetGo(IPlayerChannelsContext player) => player.Raid.Downloads!.Release(player.Member.Id);
 
     // Nothing but its success takes a console from who holds it. Retrieving data gives experience, once per console and player.
     bool IHeldDevices<(int Console, BunkerDownloadRole Role)>.Ended(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device, uint frame)

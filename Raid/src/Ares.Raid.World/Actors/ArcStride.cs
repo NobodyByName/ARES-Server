@@ -968,13 +968,11 @@ internal sealed class ArcStride
         return climbs[^1].Share;
     }
 
-    // One foot: where it is, where its latest step leads from and to, how much of that it did, how high it goes, and how long it has stood since.
+    // One foot: what it stands on or lands on next, where it is, where its latest step leads from and to, how much of that it did,
+    // how high it goes, and how long it has stood since.
     private readonly record struct Foot(ArcFooting Footing)
     {
         public Double3 At { get; init; } = Footing.Place;
-
-        // What it stands on, or lands on next.
-        public ArcFooting Footing { get; init; } = Footing;
 
         public bool Swings { get; init; }
 

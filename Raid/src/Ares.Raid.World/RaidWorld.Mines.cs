@@ -22,7 +22,7 @@ public sealed partial class RaidWorld
 
     // Where a raider who looks somewhere can put a mine down; null while the client says no view, or in a raid without collision.
     internal MinePlacing? PlacingFor(CameraView? view, double now) =>
-        view is { } looks && Collision is { } collision ? new MinePlacing(collision, looks, StandingRaiders, WorldSeconds(now)) : null;
+        view is { } looks && Collision is not null ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now)) : null;
 
     // Sets up a mine a raider put down.
     internal void PutDown(RaidPlayer player, PlacedMine placed, double now)

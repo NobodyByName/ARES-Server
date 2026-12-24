@@ -14,16 +14,17 @@ public sealed class HarvesterCoreStatesTests
     private const double Step = 0.1;
 
     private static readonly DropBox s_drop = new(default, new BunkerInteraction(StandardInteractionType.Press, 0, 0.5, null), ["Carryable.Harvester"], "/Game/Cell.Cell");
+    private static readonly string[] s_doors = ["own", "other"];
 
     /// <summary>A core with two boxes, each with two weak points.</summary>
-    internal static HarvesterCore Core { get; } = new("Core", HarvesterCoreClasses.DefaultVenting, new HarvesterHeat(default, [], []), 3, [Sector("A"), Sector("B")],
+    internal static HarvesterCore MadeUpCore { get; } = new("Core", HarvesterCoreClasses.DefaultVenting, new HarvesterHeat(default, [], []), 3, [Sector("A"), Sector("B")],
         [new HarvesterCoreContainer("Loot", "Items", new Vector3D(0, 0, 100), default, 0.2, "Loot.Core", 4)]);
 
     [Fact]
     public void It_vents_again_and_again_and_gets_hotter()
     {
         Raid raid = new();
-        HarvesterVenting venting = Core.Venting;
+        HarvesterVenting venting = MadeUpCore.Venting;
         raid.Run(venting.IdleSeconds - 1);
         Assert.Equal(new HarvesterCoreView(HarvesterCoreState.Idle, venting.Heat, venting.Baseline), raid.Core.View);
 
@@ -45,14 +46,14 @@ public sealed class HarvesterCoreStatesTests
     public void Its_doors_are_open_while_it_vents()
     {
         Raid raid = new();
-        raid.Run(Core.Venting.IdleSeconds + Core.Venting.WarningSeconds - 1);
+        raid.Run(MadeUpCore.Venting.IdleSeconds + MadeUpCore.Venting.WarningSeconds - 1);
         Assert.NotNull(raid.Doors.StartHold(0, 42, true, raid.Now));
         raid.Run(2);
         Assert.Equal((false, DoorOpenState.Opening), (raid.Doors.Holding(0), raid.Doors.Get(0).State.Open));
         Assert.Equal(DoorOpenState.Closed, raid.Doors.Get(1).State.Open);
 
         // Longer than the door stays open by itself.
-        raid.Run(Core.Venting.Seconds - 1.5);
+        raid.Run(MadeUpCore.Venting.Seconds - 1.5);
         Assert.Equal((HarvesterCoreState.Venting, DoorOpenState.Open), (raid.Core.State, raid.Doors.Get(0).State.Open));
         raid.Run(1);
         Assert.Equal((HarvesterCoreState.Idle, DoorOpenState.Closing), (raid.Core.State, raid.Doors.Get(0).State.Open));
@@ -68,7 +69,7 @@ public sealed class HarvesterCoreStatesTests
         Assert.True(raid.Core.Hold(0, HarvesterBoxUse.Hatch, Player, raid.Now));
         Assert.False(raid.Core.Hold(0, HarvesterBoxUse.Hatch, Other, raid.Now));
         Assert.Equal(CurrentInteractionState.Ongoing, raid.Core.Box(0).Interaction(HarvesterBoxUse.Hatch));
-        raid.Run(Core.Sectors[0].Box.Button.EndsAt(0) + Step);
+        raid.Run(MadeUpCore.Sectors[0].Box.Button.EndsAt(0) + Step);
         Assert.Equal(new HarvesterBoxView(HarvesterBoxState.Opening), raid.Core.Box(0));
         raid.Run(HarvesterCoreClasses.HatchSeconds + Step);
         Assert.Equal((HarvesterBoxState.Open, CurrentInteractionState.Idle), (raid.Core.Box(0).Hatch, raid.Core.Box(0).Interaction(HarvesterBoxUse.Drop)));
@@ -89,7 +90,7 @@ public sealed class HarvesterCoreStatesTests
     {
         Raid raid = new();
         raid.OpenBox(0);
-        raid.Run(Core.Sectors[0].Box.OpenSeconds - 0.3);
+        raid.Run(MadeUpCore.Sectors[0].Box.OpenSeconds - 0.3);
         Assert.True(raid.Core.Hold(0, HarvesterBoxUse.Drop, Player, raid.Now));
         raid.Run(0.4);
         Assert.Equal(HarvesterBoxState.Open, raid.Core.Box(0).Hatch);
@@ -167,7 +168,7 @@ public sealed class HarvesterCoreStatesTests
 
         raid.Run(Step);
         Assert.Equal(HarvesterCoreState.Opening, raid.Core.State);
-        raid.Run(Core.OpeningSeconds + Step);
+        raid.Run(MadeUpCore.OpeningSeconds + Step);
         Assert.Equal(HarvesterCoreState.Open, raid.Core.State);
         raid.Run(200);
         Assert.Equal((HarvesterCoreState.Open, 0), (raid.Core.State, raid.Core.Ventings));
@@ -183,8 +184,8 @@ public sealed class HarvesterCoreStatesTests
         public Raid()
         {
             DoorHold hold = new(0.2, 3);
-            Doors = new DoorStates([.. new[] { "own", "other" }.Select(name => new DoorPlacement("cell", name) { Held = new HeldDoor(hold, hold, 1) })], []);
-            Core = new HarvesterCoreStates(HarvesterCoreStatesTests.Core, [0], Doors, Take);
+            Doors = new DoorStates([.. s_doors.Select(name => new DoorPlacement("cell", name) { Held = new HeldDoor(hold, hold, 1) })], []);
+            Core = new HarvesterCoreStates(MadeUpCore, [0], Doors, Take);
             Run(0);
         }
 

@@ -69,7 +69,7 @@ public sealed class HarvesterCoreCatalog : IPlacedDevices<HarvesterCoreShown>
     /// <summary>The container an interaction id belongs to.</summary>
     /// <param name="interaction">Interaction id.</param>
     /// <returns>Its index, or null when it is none of the core's.</returns>
-    public int? Find(ulong interaction) => Array.FindIndex(_containers, container => container.Search == interaction) is >= 0 and var container ? container : null;
+    public int? Find(ulong interaction) => Array.FindIndex(_containers, candidate => candidate.Search == interaction) is >= 0 and var container ? container : null;
 
     /// <inheritdoc />
     public IReadOnlyList<ChannelBunch> ExportBunches(int device) => [Bunches.Exports(_exports, [_actor, .. _containers.SelectMany(container => (ulong[])[container.Search, container.Items])])];
@@ -145,7 +145,7 @@ public sealed record HarvesterCoreCatalogs(HarvesterCoreCatalog Core, HarvesterB
         return map.Harvesters switch
         {
             [] => null,
-            [Harvester harvester] => new HarvesterCoreCatalogs(new HarvesterCoreCatalog(replication, paths, harvester), new HarvesterBoxCatalog(replication, paths, harvester),
+            [{ } harvester] => new HarvesterCoreCatalogs(new HarvesterCoreCatalog(replication, paths, harvester), new HarvesterBoxCatalog(replication, paths, harvester),
                 new HarvesterWeakPointCatalog(replication, paths, harvester)),
             _ => throw new InvalidDataException($"{map.MapPackage} has more than one Harvester"),
         };

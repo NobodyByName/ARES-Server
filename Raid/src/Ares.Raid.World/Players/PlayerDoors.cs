@@ -260,17 +260,17 @@ internal sealed class PlayerDoors : ITimedFamily
 
         DoorStates doors = player.Raid.DoorStates;
         bool unfinished = Running(player);
-        if (unfinished && hold.Opens)
+        switch (unfinished)
         {
-            doors.CancelHold(hold.Door);
-        }
-        else if (unfinished)
-        {
-            doors.CancelBreach(hold.Door);
-        }
-        else
-        {
-            Succeed(player, hold.Door, hold.Opens, player.Raid.Clock());
+            case true when hold.Opens:
+                doors.CancelHold(hold.Door);
+                break;
+            case true:
+                doors.CancelBreach(hold.Door);
+                break;
+            default:
+                Succeed(player, hold.Door, hold.Opens, player.Raid.Clock());
+                break;
         }
 
         _hold = null;

@@ -28,6 +28,7 @@ public sealed class ReportedGroundTests
 
         Stand(5, _ => null);
         Assert.Contains(": stands on the level or on nothing; 0.2 s on the one before, 0 cm up", Assert.Single(session.Channels.TakeDescribedGround()), StringComparison.Ordinal);
+        return;
 
         void Stand(int frames, Func<uint, ReportedGround?> ground, double rise = 0)
         {

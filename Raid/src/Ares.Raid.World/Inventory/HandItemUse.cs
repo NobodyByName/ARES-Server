@@ -14,10 +14,10 @@ namespace Ares.Raid.World.Inventory;
 internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool WalkOnPrimaryUse, bool BlockSprintDuringPrimaryUse)
 {
     /// <summary>What it restores; null for an item that does not heal.</summary>
-    public HealingItemDefinition? Healing { get; init; }
+    public HealingItemDefinition? Healing { get; private init; }
 
     /// <summary>The mine it puts down; null for an item that puts down none.</summary>
-    public JumpMineDefinition? Mine { get; init; }
+    public JumpMineDefinition? Mine { get; private init; }
 
     /// <summary>Why the use ends when the control is released too early: the data of every mine says it is cancelled then.</summary>
     public ItemEndUseReason ReleaseReason => Mine is null ? ItemUseProtocol.InputReleasedEndUseReason : ItemEndUseReason.Cancelled;

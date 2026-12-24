@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Actors;
@@ -51,14 +50,12 @@ public sealed class HarvesterCoreStates
     private const double SettlingSeconds = 0.5;
 
     private readonly HarvesterCore _core;
-    private readonly ImmutableArray<HarvesterWeakPoint> _weakPoints;
     private readonly DoorStates _doors;
     private readonly int[] _ventDoors;
     private readonly Func<long, int, bool> _take;
     private readonly HarvesterBoxView[] _boxes;
     private readonly double?[] _hatchesChangeAt;
     private readonly double[] _health;
-    private HarvesterCoreState _state = HarvesterCoreState.Idle;
     private double? _changesAt;
     private double _settledAt;
 
@@ -74,8 +71,7 @@ public sealed class HarvesterCoreStates
         _ventDoors = ventDoors;
         _doors = doors;
         _take = take;
-        _weakPoints = [.. core.Sectors.SelectMany(sector => sector.WeakPoints)];
-        _health = [.. _weakPoints.Select(point => point.Health)];
+        _health = [.. core.Sectors.SelectMany(sector => sector.WeakPoints).Select(point => point.Health)];
         _boxes = [.. core.Sectors.Select(_ => new HarvesterBoxView(HarvesterBoxState.Closed))];
         _hatchesChangeAt = new double?[_boxes.Length];
     }
@@ -96,10 +92,10 @@ public sealed class HarvesterCoreStates
     public int Ventings { get; private set; }
 
     /// <summary>What the core does.</summary>
-    public HarvesterCoreState State => _state;
+    public HarvesterCoreState State { get; private set; } = HarvesterCoreState.Idle;
 
     /// <summary>The core as clients see it.</summary>
-    public HarvesterCoreView View => new(_state, _core.Venting.HeatOf(Ventings), _core.Venting.BaselineOf(Ventings));
+    public HarvesterCoreView View => new(State, _core.Venting.HeatOf(Ventings), _core.Venting.BaselineOf(Ventings));
 
     // The stage the cells in the boxes bring the core to.
     private HarvesterCoreState Stage => Loaded == _boxes.Length ? HarvesterCoreState.Stage3
@@ -121,7 +117,7 @@ public sealed class HarvesterCoreStates
     public HarvesterWeakPointView WeakPoint(int weakPoint)
     {
         bool destroyed = _health[weakPoint] <= 0;
-        return new HarvesterWeakPointView(!destroyed && _state == HarvesterCoreState.Stage3, destroyed);
+        return new HarvesterWeakPointView(!destroyed && State == HarvesterCoreState.Stage3, destroyed);
     }
 
     /// <summary>A player starts using a box; ignored while that is not usable or someone else is at it.</summary>
@@ -180,13 +176,13 @@ public sealed class HarvesterCoreStates
             AdvanceBox(box, world);
         }
 
-        _changesAt ??= _state == HarvesterCoreState.Idle ? world + _core.Venting.IdleSeconds : null;
-        if (_state is HarvesterCoreState.Open)
+        _changesAt ??= State == HarvesterCoreState.Idle ? world + _core.Venting.IdleSeconds : null;
+        if (State is HarvesterCoreState.Open)
         {
             return;
         }
 
-        if (_state != HarvesterCoreState.Opening && Destroyed == _health.Length)
+        if (State != HarvesterCoreState.Opening && Destroyed == _health.Length)
         {
             Change(HarvesterCoreState.Opening, world + _core.OpeningSeconds);
         }
@@ -194,16 +190,16 @@ public sealed class HarvesterCoreStates
         {
             Next(world);
         }
-        else if (_state <= HarvesterCoreState.Stage3 && world >= _settledAt)
+        else if (State <= HarvesterCoreState.Stage3 && world >= _settledAt)
         {
-            _state = Stage;
+            State = Stage;
         }
     }
 
     // What follows once the time of a state is over.
     private void Next(double world)
     {
-        switch (_state)
+        switch (State)
         {
             case HarvesterCoreState.VentingPrep:
                 Change(HarvesterCoreState.Venting, world + _core.Venting.Seconds);
@@ -225,7 +221,7 @@ public sealed class HarvesterCoreStates
     // The Harvester's doors are open while the core vents.
     private void Change(HarvesterCoreState state, double? until)
     {
-        (_state, _changesAt) = (state, until);
+        (State, _changesAt) = (state, until);
         foreach (int door in _ventDoors)
         {
             _doors.Vent(door, state == HarvesterCoreState.Venting);

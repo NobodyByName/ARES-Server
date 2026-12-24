@@ -18,11 +18,11 @@ internal readonly record struct RootPoint(double Right, double Forward);
 /// </summary>
 internal static class RootTrackReader
 {
-    /// <summary>First bytes of an export that hold the play length of an animation with few events.</summary>
-    public const int LengthSearchBytes = 128;
-
-    /// <summary>First bytes of an export that hold it also after many events, which come before it.</summary>
+    /// <summary>First bytes of an export that hold the play length of an animation also after many events, which come before it.</summary>
     public const int LongLengthSearchBytes = 512;
+
+    // First bytes of an export that hold the play length of an animation with few events.
+    private const int LengthSearchBytes = 128;
 
     private const int MaxTracks = 1024;
     private const int MaxPairs = 64;

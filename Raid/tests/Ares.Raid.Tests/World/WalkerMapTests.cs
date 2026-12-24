@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
@@ -245,12 +246,15 @@ public sealed class WalkerMapTests
     }
 
     // Where a walker is sent from a spawner: along its route, or around the spawner when it has none.
-    private static IEnumerable<Vector3D> Stops(RaidGameData game, ArcSpawner spawner) => spawner.Routes.Count > 0
+    private static ImmutableArray<Vector3D> Stops(RaidGameData game, ArcSpawner spawner) => spawner.Routes.Count > 0
         ? Route(game, spawner).Points
-        : from far in s_around
-          from turn in Enumerable.Range(0, 12)
-          let angle = turn * Math.PI / 6
-          select spawner.Location with { X = spawner.Location.X + (Math.Cos(angle) * far), Y = spawner.Location.Y + (Math.Sin(angle) * far) };
+        :
+        [
+            .. from far in s_around
+               from turn in Enumerable.Range(0, 12)
+               let angle = turn * Math.PI / 6
+               select spawner.Location with { X = spawner.Location.X + (Math.Cos(angle) * far), Y = spawner.Location.Y + (Math.Sin(angle) * far) },
+        ];
 
     private static SplinePathPlacement Route(RaidGameData game, ArcSpawner spawner) => game.Map.SplinePaths.First(path => path.Name == spawner.Routes[0]);
 

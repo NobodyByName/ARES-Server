@@ -70,8 +70,10 @@ public sealed class HarvesterLockerCatalog : IPlacedDevices<HarvesterLockerView>
         return map.Harvesters.IsEmpty ? null : new HarvesterLockerCatalog(replication, paths, map.Harvesters);
     }
 
-    /// <inheritdoc />
-    public string Cell(int device) => _lockers[device].Cell;
+    /// <summary>Package of the level a locker is in.</summary>
+    /// <param name="locker">Locker index.</param>
+    /// <returns>The package.</returns>
+    public string Cell(int locker) => _lockers[locker].Cell;
 
     /// <summary>Id of an interaction of a locker.</summary>
     /// <param name="locker">Locker index.</param>

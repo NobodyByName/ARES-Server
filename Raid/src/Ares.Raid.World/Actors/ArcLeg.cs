@@ -167,8 +167,8 @@ internal sealed class ArcLeg
             return null;
         }
 
-        return joint.Twist == most ? (first, most, static turn => turn.X)
-            : joint.Swing2 == most ? (second, most, static turn => turn.Y)
+        return joint.Twist.Equals(most) ? (first, most, static turn => turn.X)
+            : joint.Swing2.Equals(most) ? (second, most, static turn => turn.Y)
             : (Double3.Cross(first, second), most, static turn => turn.Z);
     }
 

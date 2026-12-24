@@ -108,7 +108,7 @@ internal sealed class JumpMineReader(ItemSources sources, ItemClasses classes)
             sources.Number(health, "UHealthWorldItemComponent", "MaxHealth"),
             sources.Flag(health, "UHealthWorldItemComponent", "bFriendlyFire", false));
 
-        double Delay(string name) => steps.Where(step => step.Get("OptionalName", "") == name).ToArray() is [var step]
+        double Delay(string name) => steps.Where(candidate => candidate.Get("OptionalName", "") == name).ToArray() is [var step]
             ? Convert.ToDouble(step.Get<object>("WithDelay"), null)
             : throw new InvalidDataException($"{mine.Path} has no single step {name}");
     }

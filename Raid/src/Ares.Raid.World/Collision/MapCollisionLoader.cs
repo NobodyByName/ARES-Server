@@ -25,13 +25,13 @@ public static class MapCollisionLoader
         }
 
         string fullDirectory = Path.GetFullPath(directory);
-        if (!Directory.Exists(fullDirectory))
+        if (Directory.Exists(fullDirectory))
         {
-            problem = $"Game data directory not found: {fullDirectory}; raids run without map collision.";
-            return null;
+            return Read(Path.Combine(fullDirectory, GameDataFiles.CollisionPath(mapName)), "raids run without map collision", out problem);
         }
 
-        return Read(Path.Combine(fullDirectory, GameDataFiles.CollisionPath(mapName)), "raids run without map collision", out problem);
+        problem = $"Game data directory not found: {fullDirectory}; raids run without map collision.";
+        return null;
     }
 
     /// <summary>Reads the shapes of what comes down during raids (<see cref="Arrival"/>), or explains why there are none, as <see cref="Load"/> does.</summary>

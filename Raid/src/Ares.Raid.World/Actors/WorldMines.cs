@@ -1,9 +1,7 @@
-using System.Globalization;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
-using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 
@@ -91,16 +89,12 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
 
     private readonly List<RaidMine> _mines = [];
     private readonly List<int> _live = [];
-    private readonly BoundedLog _events = new(256);
 
     /// <summary>Every mine of the raid by index, also those that are gone.</summary>
     public IReadOnlyList<RaidMine> All => _mines;
 
     /// <summary>Indices of the mines that are not gone, oldest first.</summary>
     public IReadOnlyList<int> Live => _live;
-
-    /// <summary>What happened to the mines, oldest first, one line each.</summary>
-    public IReadOnlyList<string> Events => _events;
 
     /// <summary>A raider put a mine down.</summary>
     /// <param name="owner">The raider.</param>
@@ -114,13 +108,12 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         // One that was set off runs its course, so the raid may have more than that for a moment.
         if (_live.Count >= rules.Most && (Oldest(MinePhase.Disarmed) ?? Oldest(MinePhase.Standing)) is { } oldest)
         {
-            End(oldest, MinePhase.Removed, world, "gave way to a newer one");
+            End(oldest, MinePhase.Removed, world);
         }
 
         RaidMine mine = new(_mines.Count, placed.Mine, owner, placed.Place.Location, placed.Place.Rotation, world, placed.Mine.Trigger.Health);
         _mines.Add(mine);
         _live.Add(mine.Index);
-        Log(mine, $"put down by {owner.Id}");
         return mine;
     }
 
@@ -165,11 +158,11 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
 
         if (hurt.Phase == MinePhase.Disarmed)
         {
-            End(hurt, MinePhase.Removed, world, $"broken by {by}");
+            End(hurt, MinePhase.Removed, world);
         }
         else
         {
-            Trigger(hurt, world, $"shot by {by}");
+            Trigger(hurt, world);
         }
 
         return true;
@@ -177,10 +170,9 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
 
     /// <summary>Somebody disarms a mine, which then never goes off.</summary>
     /// <param name="index">Index of the mine.</param>
-    /// <param name="player">User id of the raider.</param>
     /// <param name="world">Raid world time.</param>
     /// <returns>Whether they disarmed it; false for one that went off or was disarmed before.</returns>
-    public bool Disarm(int index, long player, double world)
+    public bool Disarm(int index, double world)
     {
         RaidMine mine = _mines[index];
         if (mine.Phase != MinePhase.Standing)
@@ -189,7 +181,6 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         }
 
         _mines[index] = mine with { Phase = MinePhase.Disarmed, Since = world };
-        Log(mine, $"disarmed by {player}");
         return true;
     }
 
@@ -200,18 +191,9 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
 
     private void Watch(RaidMine mine, IReadOnlyList<MineVisitor> near, double world)
     {
-        if (!Armed(mine, world))
+        if (Armed(mine, world) && near.Any(visitor => Notices(mine, visitor)))
         {
-            return;
-        }
-
-        foreach (MineVisitor visitor in near)
-        {
-            if (Notices(mine, visitor))
-            {
-                Trigger(mine, world, visitor.Player is { } player ? $"set off by {player}" : "set off by an ARC");
-                return;
-            }
+            Trigger(mine, world);
         }
     }
 
@@ -221,11 +203,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         && !(visitor.Player is { } player && friends(mine.Owner.Id, player))
         && sees(Off(mine.Location, Up(mine)), visitor.Centre);
 
-    private void Trigger(RaidMine mine, double world, string why)
-    {
-        _mines[mine.Index] = mine with { Phase = MinePhase.Triggered, Since = world };
-        Log(mine, why);
-    }
+    private void Trigger(RaidMine mine, double world) => _mines[mine.Index] = mine with { Phase = MinePhase.Triggered, Since = world };
 
     private void Jump(RaidMine mine, double world)
     {
@@ -288,11 +266,13 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
 
         foreach (MineVisitor visitor in near)
         {
-            if (ArcGunnery.CapsuleEntry(from, to, visitor.Centre, visitor.Radius, visitor.HalfHeight) is { } entry && ArcRoutes.Distance(from, entry.Point) < nearest)
+            if (ArcGunnery.CapsuleEntry(from, to, visitor.Centre, visitor.Radius, visitor.HalfHeight) is not { } entry || ArcRoutes.Distance(from, entry.Point) >= nearest)
             {
-                nearest = ArcRoutes.Distance(from, entry.Point);
-                end = entry.Point;
+                continue;
             }
+
+            nearest = ArcRoutes.Distance(from, entry.Point);
+            end = entry.Point;
         }
 
         return end;
@@ -300,15 +280,14 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
 
     private void Burst(RaidMine mine, double world)
     {
-        End(mine, MinePhase.Burst, world, "burst");
+        End(mine, MinePhase.Burst, world);
         burst(_mines[mine.Index]);
     }
 
-    private void End(RaidMine mine, MinePhase phase, double world, string why)
+    private void End(RaidMine mine, MinePhase phase, double world)
     {
         _mines[mine.Index] = mine with { Phase = phase, Since = world };
         _live.Remove(mine.Index);
-        Log(mine, why);
     }
 
     // The oldest mine in a phase that is not gone.
@@ -326,7 +305,4 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         Vector3D nearest = visitor.Centre with { Z = Math.Clamp(from.Z, visitor.Centre.Z - half, visitor.Centre.Z + half) };
         return Math.Max(ArcRoutes.Distance(from, nearest) - visitor.Radius, 0);
     }
-
-    private void Log(RaidMine mine, string what) => _events.Add(string.Create(CultureInfo.InvariantCulture,
-        $"{mine.Mine.TechnicalName} #{mine.Index} {what} at ({mine.Location.X:0}, {mine.Location.Y:0}, {mine.Location.Z:0})"));
 }
