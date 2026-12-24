@@ -1,11 +1,13 @@
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Experience;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Skills;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Players;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -143,6 +145,24 @@ public sealed class BreachSkillTests
     }
 
     [Theory]
+    [InlineData("disconnects", true)]
+    [InlineData("stunned", true)]
+    [InlineData("pushed", true)]
+    [InlineData("downed", true)]
+    [InlineData("dead", false)]
+    public void A_raider_who_is_stopped_as_their_door_breach_finishes_still_gets_what_it_gives(string what, bool earns)
+    {
+        ScriptedPlayer session = Session(LittleExtra);
+        WorldPickup gift = Assert.Single(BreachDoor(session, what), pickup => pickup.Item.Source == ItemSource.PickupEnvironmentBreachGift);
+        Assert.Equal((Index(DoorItem.Item), DoorItem.Amount), (gift.Item.AssetIndex, gift.Item.Amount));
+
+        // What the dead earned was final with their death.
+        ExperienceData experience = TestGameData.Raid.Experience;
+        InteractionExperience breach = experience.Rules.Interactions[GameNames.Interactions.BreachDoor];
+        Assert.Equal(earns, session.Member.Experience.Report.Entries.Contains(new ExperienceEntry(experience.CategoryId(breach.Category), breach.Amount)));
+    }
+
+    [Theory]
     [InlineData(false, 0, 2, 0)]
     [InlineData(true, 0, 0, 2)]
     [InlineData(true, 1, 1, 1)]
@@ -189,8 +209,9 @@ public sealed class BreachSkillTests
         }
     }
 
-    // Breaches a sealed door and returns what it dropped.
-    private static IReadOnlyList<WorldPickup> BreachDoor(ScriptedPlayer session)
+    // Breaches a sealed door and returns what it dropped. Something may stop the player once the breach is through, before
+    // their next input arrives.
+    private static IReadOnlyList<WorldPickup> BreachDoor(ScriptedPlayer session, string? stopped = null)
     {
         Door door = session.Raid.Doors.Doors.First(candidate => TestGameData.Dam.Doors[candidate.Index].StartAsSealed);
         session.Possess();
@@ -206,9 +227,20 @@ public sealed class BreachSkillTests
         Assert.Equal(before, session.Raid.Pickups.All.Count);
         const double End = 123.5 + DoorClasses.BreachAlignmentSeconds + DoorClasses.BreachHoldSeconds + 0.1;
         session.Service(End);
+        if (stopped == "disconnects")
+        {
+            session.Channels.Closed();
+            return [.. session.Raid.Pickups.All.Skip(before)];
+        }
+
+        if (stopped is not null)
+        {
+            session.Suffer(stopped);
+            session.Service(End + 0.05);
+        }
+
         session.Input(33, 36);
         session.Service(End + 0.1);
-
         return [.. session.Raid.Pickups.All.Skip(before)];
     }
 

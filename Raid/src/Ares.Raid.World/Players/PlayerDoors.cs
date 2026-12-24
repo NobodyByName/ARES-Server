@@ -211,15 +211,7 @@ internal sealed class PlayerDoors : ITimedFamily
             _hold = null;
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
-            if (hold.Opens)
-            {
-                HeldOpen++;
-                return;
-            }
-
-            // A breached door cannot be breached again.
-            player.Raid.Experience.Interacted(player.Member, player.Raid.Doors.Doors[hold.Door].Breach, [GameNames.Interactions.BreachDoor], first: true);
-            PlayerBreaches.GiveItems(player, player.Raid.GameData.Data.Names.DoorBreachItems, now);
+            Succeed(player, hold.Door, hold.Opens, now);
             return;
         }
 
@@ -231,6 +223,20 @@ internal sealed class PlayerDoors : ITimedFamily
         }
 
         _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
+    }
+
+    // Counts a door the player held open, or gives them what they get for the one they breached.
+    private void Succeed(IPlayerChannelsContext player, int door, bool opens, double now)
+    {
+        if (opens)
+        {
+            HeldOpen++;
+            return;
+        }
+
+        // A breached door cannot be breached again.
+        player.Raid.Experience.Interacted(player.Member, player.Raid.Doors.Doors[door].Breach, [GameNames.Interactions.BreachDoor], first: true);
+        PlayerBreaches.GiveItems(player, player.Raid.GameData.Data.Names.DoorBreachItems, now);
     }
 
     // Whether the breach or hold of this player is still under way.
@@ -259,6 +265,10 @@ internal sealed class PlayerDoors : ITimedFamily
         else if (unfinished)
         {
             doors.CancelBreach(hold.Door);
+        }
+        else
+        {
+            Succeed(player, hold.Door, hold.Opens, player.Raid.Clock());
         }
 
         _hold = null;
