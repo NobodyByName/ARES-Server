@@ -37,7 +37,7 @@ public interface IArcGrabs
 /// ground, and in the air reaches for players on its way. One it reached it holds on to and bites, until the player shakes
 /// it off, goes down, or it held on long enough. On its perch with a target it cannot jump at it drops to the ground.
 /// </summary>
-internal sealed class ArcPounce
+internal sealed class ArcPounce : IArcAbility
 {
     // Seconds before and after now of its way that a grab reaches along, how many places on it are looked at, and how long
     // after it landed it still reaches for players.
@@ -87,35 +87,39 @@ internal sealed class ArcPounce
     /// <summary>The player it holds on to, by their target component; 0 for none.</summary>
     public ulong Held { get; private set; }
 
+    /// <inheritdoc/>
+    public ArcAbilityKind Kind => ArcAbilityKind.Pounce;
+
+    /// <inheritdoc/>
+    public bool Idle => _jump.Idle && _grab.Idle && _drop.Idle && _climb.Idle;
+
     /// <summary>Whether the ARC stays where it is and turns to its target: from the warning to the jump.</summary>
     public bool HoldsStill => _jump.Prepares || _drop.Prepares || _climb.Prepares;
 
-    /// <summary>Whether it does anything clients still have to be told the end of.</summary>
-    public bool Runs => !_jump.Idle || !_grab.Idle || !_drop.Idle || !_climb.Idle;
+    /// <inheritdoc/>
+    public bool HoldsOthers => false;
 
     private ArcCrawlerBody Body => _ground.Crawler;
 
-    /// <summary>Moves it on to a time; a time not after the previous update changes nothing.</summary>
-    /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="arc">The ARC.</param>
-    /// <param name="situation">The ARC and its target now.</param>
-    /// <param name="players">The raid's players; only read while it runs (<see cref="Runs"/>).</param>
-    /// <param name="grabs">The players it can hold on to, or null to hold on to no one.</param>
-    public void Update(double now, WorldArc arc, ArcSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
+    /// <inheritdoc/>
+    /// <remarks>A time not after the previous update changes nothing.</remarks>
+    public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
     {
         if (!(now > _lastUpdate))
         {
             return;
         }
 
+        // It only looks for players while it runs.
+        IReadOnlyList<ArcSensedPlayer> players = Idle ? [] : world.Players;
         _lastUpdate = now;
         if (situation.Dead)
         {
-            Halt(now, arc, grabs);
+            Halt(now, arc, world.Grabs);
             return;
         }
 
-        Grab(now, arc, situation, players, grabs);
+        Grab(now, arc, situation, players, world.Grabs);
         // A target it lost while it wound up leaves it where it is.
         if (_jump.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Held == 0 && situation.TargetLocation is { } target)
         {
@@ -143,6 +147,15 @@ internal sealed class ArcPounce
         if (!_jump.Busy && !_drop.Busy && !_climb.Busy)
         {
             Choose(now, situation);
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Abandon(double now, WorldArc arc, IArcSurroundings world)
+    {
+        if (Held != 0)
+        {
+            Halt(now, arc, world.Grabs);
         }
     }
 

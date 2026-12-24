@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
@@ -20,6 +21,9 @@ internal interface IArcSurroundings
     /// <summary>Works out whom an explosion or a charge reaches; null when they reach no one.</summary>
     ArcBlast? Blast { get; }
 
+    /// <summary>The players ARCs can hold on to; null when they hold on to no one.</summary>
+    IArcGrabs? Grabs { get; }
+
     /// <summary>Where an ARC is now.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>Its pose.</returns>
@@ -29,6 +33,40 @@ internal interface IArcSurroundings
     /// <param name="arc">The ARC.</param>
     /// <returns>True for a wreck.</returns>
     bool IsWreck(WorldArc arc);
+
+    /// <summary>Whether an ARC is dead or gone from the raid by now.</summary>
+    /// <param name="index">The ARC's index in <see cref="WorldArcs.All"/>.</param>
+    /// <returns>True for one that fights no more.</returns>
+    bool Gone(int index);
+
+    /// <summary>Whether an ARC accompanied another, which called it to its side, and that one is gone.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True for one left alone.</returns>
+    bool Abandoned(WorldArc arc);
+
+    /// <summary>Whether an ARC sleeps, since no player is near.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True while it does.</returns>
+    bool Asleep(WorldArc arc);
+
+    /// <summary>What an ARC knows of its target, in combat or not; the situation only names a target it fights.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The perception.</returns>
+    ArcPerception Perception(WorldArc arc);
+
+    /// <summary>Whether nothing is above a place.</summary>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <returns>True under open sky.</returns>
+    bool UnderOpenSky(Vector3D place);
+
+    /// <summary>
+    /// How dangerous the other living ARCs of an ARC's group, those from its spawner and the one that called it, are together
+    /// (<see cref="ArcThreat"/>).
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="enough">Counted no further than past this.</param>
+    /// <returns>The danger; 0 for one without a group.</returns>
+    int GroupThreat(WorldArc arc, int enough);
 
     /// <summary>The players an ARC sees now. A target it lost sight of may be anywhere by now.</summary>
     /// <param name="arc">The ARC.</param>
@@ -76,6 +114,30 @@ internal interface IArcSurroundings
     /// <summary>An ARC's charge hits a player.</summary>
     /// <param name="landing">The hit.</param>
     void Land(ArcRamLanding landing);
+
+    /// <summary>An ARC alerts the others around its target to it.</summary>
+    /// <param name="sender">The ARC.</param>
+    /// <param name="target">The target component.</param>
+    /// <param name="place">Where the target is, in world centimetres.</param>
+    /// <param name="profile">How far the alert reaches, and what it does.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>How many ARCs it reached.</returns>
+    int Alert(WorldArc sender, ulong target, Vector3D place, ArcAlertSignalProfile profile, double now);
+
+    /// <summary>An ARC calls others in: a group is drawn, which arrives around the point below the ARC.</summary>
+    /// <param name="caller">The ARC.</param>
+    /// <param name="arrival">Which groups come, and how.</param>
+    /// <param name="roamRadius">How far from there they roam once they calmed down, in centimetres.</param>
+    /// <param name="target">The component of the target they come for.</param>
+    /// <param name="targetPlace">Where the target is, in world centimetres.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="toItsSide">Whether they stay with the ARC, which counts them (<see cref="ArcBackup"/>).</param>
+    void CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, double now, bool toItsSide);
+
+    /// <summary>An ARC that left is out of the raid.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void TakeOut(WorldArc arc, double now);
 
     /// <summary>Logs what an ARC did.</summary>
     /// <param name="name">The name of the log line.</param>

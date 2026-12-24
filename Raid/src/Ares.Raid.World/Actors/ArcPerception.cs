@@ -41,6 +41,9 @@ public readonly record struct ArcPerception(
     /// </summary>
     public double? LastSeenTime { get; init; }
 
+    /// <summary>Where it knows the target to be: where it sees them, else where it last knew them to be, if anywhere.</summary>
+    public Vector3D? KnownLocation => TargetVisible ? TargetLocation : LastKnownLocation;
+
     /// <summary>
     /// Raid clock from which <see cref="LastKnownLocation"/> dates. Older than <see cref="LastStimulusTime"/> when the ARC
     /// has only heard the target since it last saw them: a noise does not move where it last saw them.

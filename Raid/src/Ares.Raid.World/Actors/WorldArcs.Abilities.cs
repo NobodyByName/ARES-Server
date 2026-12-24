@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
@@ -22,9 +23,21 @@ public sealed partial class WorldArcs : IArcSurroundings
     /// <summary>Called for each player an ARC's charge hits.</summary>
     public Action<ArcRamLanding>? RamLanded { get; init; }
 
+    /// <summary>The players ARCs can hold on to; without, they hold on to no one.</summary>
+    public IArcGrabs? Grabs { get; init; }
+
     IReadOnlyList<ArcSensedPlayer> IArcSurroundings.Players => _abilityPlayers ??= Players?.Invoke() ?? [];
 
     CollisionWorld? IArcSurroundings.Collision => _collision;
+
+    /// <summary>The player an ARC holds on to.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The player's target component, 0 for none.</returns>
+    public ulong HeldBy(WorldArc arc)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Pounce?.Held ?? 0;
+    }
 
     // The ram of a new ARC; none for one that does not charge.
     private ArcRamming? RammingOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
@@ -59,7 +72,21 @@ public sealed partial class WorldArcs : IArcSurroundings
         return waves.Length == 0 && jumping is null ? null : new ArcShockwavesAndJumps(waves, jumping);
     }
 
-    // Moves on the abilities of every ARC, one kind after the other. A sleeping ARC only finishes what runs.
+    // The pounce of a new ARC; none for one that does not crawl.
+    private ArcPounce? PounceOf(ArcClass arc, ArcGround? ground, IArcMovement? movement, ArcFireLog log) =>
+        ground is ArcCrawling crawling && movement is ArcCrawlingProfile { Gravity: var gravity } && arc.Crawler is { } abilities && _builds[arc].Profile.Pounce is { } profile
+            ? new ArcPounce(abilities, profile, gravity, crawling, log)
+            : null;
+
+    // The alert and the call of a new ARC; none for one that calls no others in.
+    private ArcCaller? CallerOf(ArcClass arc, ArcFireLog log, int seed) =>
+        arc.Signals is { } signals && _builds[arc].Profile.Reinforcement is { } profile ? new ArcCaller(signals, profile, log, seed) : null;
+
+    // The call of a new ARC for others to its side; none for one without it.
+    private ArcBackup? BackupOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.Backup is { } backup && _builds[arc].Profile.Backup is { } profile ? new ArcBackup(backup.Ability, backup.PartId, profile, sequence, log) : null;
+
+    // Moves on the abilities of every ARC, one kind after the other. Those of a sleeping ARC only while they are not idle.
     private void UpdateAbilities(double now)
     {
         foreach (ArcAbilityKind kind in s_abilityKinds)
@@ -72,7 +99,16 @@ public sealed partial class WorldArcs : IArcSurroundings
                 foreach (IArcAbility ability in motion.Abilities)
                 {
                     WorldArc arc = _arcs[index];
-                    if (ability.Kind == kind && !arc.Destroyed && !(motion.Dormant && ability.Idle))
+                    if (ability.Kind != kind)
+                    {
+                        continue;
+                    }
+
+                    if (arc.Destroyed)
+                    {
+                        ability.Abandon(now, arc, this);
+                    }
+                    else if (!(motion.Dormant && ability.Idle))
                     {
                         ability.Update(now, arc, SituationOf(arc) with { Held = AnotherHolds(motion, ability) }, this);
                     }

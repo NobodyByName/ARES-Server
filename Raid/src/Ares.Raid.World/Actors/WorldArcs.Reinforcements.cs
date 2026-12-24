@@ -48,12 +48,6 @@ public sealed partial class WorldArcs
         return _motions[arc.Index].Caller?.Phase;
     }
 
-    private ArcCaller? CallerOf(ArcClass arc, ArcFireLog log, int seed) =>
-        arc.Signals is { } signals && _builds[arc].Profile.Reinforcement is { } profile ? new ArcCaller(signals, profile, log, seed) : null;
-
-    private ArcBackup? BackupOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
-        arc.Backup is { } backup && _builds[arc].Profile.Backup is { } profile ? new ArcBackup(backup.Ability, profile, sequence, log) : null;
-
     private ArcScanner? ScannerOf(ArcClass arc, ArcMovementProfile? movement) =>
         _builds[arc].Profile.Reinforcement is { } profile ? new ArcScanner(profile.Scan, movement?.HoverHeight ?? 0) : null;
 
@@ -83,7 +77,7 @@ public sealed partial class WorldArcs
 
             ArcPose pose = Pose(arc);
             ArcPerception perception = Perception(arc);
-            Vector3D? target = perception.Alertness > ArcAiState.Idle ? Known(perception) : null;
+            Vector3D? target = perception.Alertness > ArcAiState.Idle ? perception.KnownLocation : null;
             Vector3D? focus = target is { } feet ? feet with { Z = feet.Z + ScannedHeight } : null;
             double? height = Below(pose.Location) is { } ground ? pose.Location.Z - ground : null;
             scanner.Update(now, pose, height, focus, perception is { Alertness: >= ArcAiState.Combat, Target: not 0 });
@@ -91,92 +85,21 @@ public sealed partial class WorldArcs
         }
     }
 
-    // Moves on every caller's signals, and brings in the called ARCs that are due.
-    private void CallReinforcements(double now)
-    {
-        for (int index = 0; index < _arcs.Count; index++)
-        {
-            WorldArc arc = _arcs[index];
-            ArcMotion motion = _motions[index];
-            if (!arc.Destroyed && motion.Backup is { } backup)
-            {
-                CallBackup(arc, motion, backup, now);
-            }
+    bool IArcSurroundings.UnderOpenSky(Vector3D place) => UnderOpenSky(place);
 
-            if (arc.Destroyed || motion.Caller is not { } caller || arc.Class.Signals is not { } signals)
-            {
-                continue;
-            }
+    bool IArcSurroundings.Gone(int index) => Gone(index);
 
-            bool abandoned = motion.Leader is { } leader && Gone(leader);
-            if (abandoned && motion.Dormant && !IsWreck(arc))
-            {
-                // It sleeps, so no one is there to see it fly away.
-                TakeOut(arc, now);
-                continue;
-            }
+    bool IArcSurroundings.Abandoned(WorldArc arc) => _motions[arc.Index].Leader is { } leader && Gone(leader);
 
-            ArcPerception perception = Perception(arc);
-            Vector3D at = Pose(arc).Location;
-            Vector3D? target = Known(perception);
-            double distance = target is { } feet ? Math.Sqrt(((feet.X - at.X) * (feet.X - at.X)) + ((feet.Y - at.Y) * (feet.Y - at.Y))) : double.PositiveInfinity;
-            ArcCallerSituation situation = new(IsWreck(arc), Unbroken(motion, signals.Alert.PartId), signals.Call is { } call && Unbroken(motion, call.PartId), perception.Alertness,
-                perception.Target, target, distance, perception.LastStimulusTime, () => UnderOpenSky(at))
-            {
-                TargetRange = target is { } known ? ArcRoutes.Distance(at, known) : double.PositiveInfinity,
-                SeesTarget = perception.TargetVisible,
-                GroupThreat = caller.Profile.Leave.GroupThreat is { } least && perception.Alertness >= ArcAiState.Combat ? GroupThreat(arc, least) : 0,
-                Abandoned = abandoned,
-            };
-            switch (caller.Update(now, situation))
-            {
-                case ArcCallerOutcome.Alerted when target is { } place:
-                    int reached = Alert(arc, place, caller.Profile.Alert.Range, new ArcGroupAlert(perception.Target, place, caller.Profile.Alert.Awareness, now));
-                    LogCall(arc, now, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around 0x{perception.Target:x}"));
-                    break;
-                case ArcCallerOutcome.Called when caller.Profile.Arrival is { } arrival:
-                    CallIn(arc, arrival, caller.Profile.RoamRadius, perception.Target, target ?? at, at, now);
-                    break;
-                case ArcCallerOutcome.Interrupted:
-                    LogCall(arc, now, "call cut short");
-                    break;
-            }
-        }
+    bool IArcSurroundings.Asleep(WorldArc arc) => _motions[arc.Index].Dormant;
 
-        StartWaves(now);
-        Arrive(now);
-    }
-
-    // Moves on the call of an ARC for others to its side, which arrive around it.
-    private void CallBackup(WorldArc arc, ArcMotion motion, ArcBackup backup, double now)
-    {
-        ArcPerception perception = Perception(arc);
-        Vector3D at = Pose(arc).Location;
-        Vector3D? target = perception.Alertness == ArcAiState.Combat ? Known(perception) : null;
-        for (int index = backup.Arrived.Count - 1; index >= 0; index--)
-        {
-            if (Gone(backup.Arrived[index]))
-            {
-                backup.Arrived.RemoveAt(index);
-            }
-        }
-
-        bool works = !IsWreck(arc) && arc.Class.Backup is { } call && Unbroken(motion, call.PartId);
-        if (!backup.Update(now, works, target is null ? 0 : perception.Target, target ?? at, backup.Arrived.Count + backup.Coming))
-        {
-            return;
-        }
-
-        CallIn(arc, backup.Profile.Arrival, backup.Profile.RoamRadius, perception.Target, target ?? at, at, now, arc.Index);
-        backup.Sent(backup.Arrived.Count + backup.Coming);
-    }
+    void IArcSurroundings.TakeOut(WorldArc arc, double now) => TakeOut(arc, now);
 
     // Whether an ARC is no longer there to fight.
     private bool Gone(int index) => _arcs[index].Destroyed || IsWreck(_arcs[index]);
 
-    // How dangerous the other living ARCs of an ARC's group, those from its spawner and the one that called it, are together, counted until it is more
-    // than enough; one without a group is alone.
-    private int GroupThreat(WorldArc arc, int enough)
+    // The group of an ARC are those from its spawner and the one that called it.
+    int IArcSurroundings.GroupThreat(WorldArc arc, int enough)
     {
         int threat = _motions[arc.Index].Leader is { } leader && !Gone(leader) ? ArcThreat.Of(_arcs[leader].Class) : 0;
         if (threat > enough || arc.Spawner is not { } group)
@@ -212,6 +135,9 @@ public sealed partial class WorldArcs
         LogCall(sender, alert.SensedAt, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around it to 0x{alert.Target:x}"));
     }
 
+    int IArcSurroundings.Alert(WorldArc sender, ulong target, Vector3D place, ArcAlertSignalProfile profile, double now) =>
+        Alert(sender, place, profile.Range, new ArcGroupAlert(target, place, profile.Awareness, now));
+
     // An alert reaches the ARCs around a place, except the one that sends it.
     private int Alert(WorldArc? sender, Vector3D place, double range, ArcGroupAlert alert)
     {
@@ -231,14 +157,14 @@ public sealed partial class WorldArcs
         return reached;
     }
 
-    // A call went out: a group is drawn, which arrives around the point below the caller.
-    private void CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, Vector3D callerPlace, double now,
-        int? leader = null)
+    void IArcSurroundings.CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, double now, bool toItsSide)
     {
+        Vector3D callerPlace = Pose(caller).Location;
         Random random = new(unchecked((_motions[caller.Index].Seed * 397) ^ _arcs.Count));
         ArcCalledGroup group = Drawn(arrival.Groups, random);
         Vector3D ground = callerPlace with { Z = Below(callerPlace) ?? targetPlace.Z };
-        Bring(Describe(caller), group.Arcs, arrival, Around(caller.Class, ground with { Z = ground.Z + arrival.Height }, 0, roamRadius), target, targetPlace, ground, random, now, leader);
+        Bring(Describe(caller), group.Arcs, arrival, Around(caller.Class, ground with { Z = ground.Z + arrival.Height }, 0, roamRadius), target, targetPlace, ground, random, now,
+            toItsSide ? caller.Index : null);
     }
 
     // Each ARC of a group gets its place on the ground around a point, and its delay, during which its trail falls there.
@@ -358,11 +284,6 @@ public sealed partial class WorldArcs
     // The spawner an ARC that came from none stays around.
     private ArcSpawner Around(ArcClass arc, Vector3D place, double yaw, double radius) =>
         new(string.Create(CultureInfo.InvariantCulture, $"around-{arc.Name}-{_arcs.Count}"), arc.Name, arc.EnemyType, place, yaw, string.Empty, [], [], radius, 0);
-
-    private static Vector3D? Known(ArcPerception perception) => perception.TargetVisible ? perception.TargetLocation : perception.LastKnownLocation;
-
-    // An ARC that takes no damage keeps every part.
-    private static bool Unbroken(ArcMotion motion, int part) => motion.Health is not { } health || health.Health[part] > 0;
 
     // The height of the ground below a point; null without collision or with none in reach.
     private double? Below(Vector3D point) =>

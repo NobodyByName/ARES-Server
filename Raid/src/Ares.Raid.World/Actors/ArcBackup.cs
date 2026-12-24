@@ -9,18 +9,16 @@ namespace Ares.Raid.World.Actors;
 /// a while, and again some time after enough of them were destroyed.
 /// </summary>
 /// <param name="ability">The capability it calls with.</param>
+/// <param name="partId">The part it calls with.</param>
 /// <param name="profile">When it calls whom.</param>
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
-internal sealed class ArcBackup(ArcAbility ability, ArcBackupProfile profile, ArcCapabilitySequence sequence, ArcFireLog log)
+internal sealed class ArcBackup(ArcAbility ability, int partId, ArcBackupProfile profile, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
 {
     private readonly ArcAbilityRun _run = new(ability, profile.WindUpSeconds, profile.WindDownSeconds, sequence, log);
     private double? _fightsSince;
     private double? _goneSince;
     private int _sent;
-
-    /// <summary>When it calls whom.</summary>
-    public ArcBackupProfile Profile => profile;
 
     /// <summary>The ARCs it called that arrived, by index.</summary>
     public List<int> Arrived { get; } = [];
@@ -28,14 +26,46 @@ internal sealed class ArcBackup(ArcAbility ability, ArcBackupProfile profile, Ar
     /// <summary>How many of those it called have yet to arrive.</summary>
     public int Coming { get; set; }
 
-    /// <summary>Moves it on to a time.</summary>
-    /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="works">Whether the ARC lives and the part it calls with is unbroken.</param>
-    /// <param name="target">Its target's component in combat, 0 for none.</param>
-    /// <param name="place">Where it takes its target to be, in world centimetres.</param>
-    /// <param name="left">How many of those it called are left, with those that have yet to arrive.</param>
-    /// <returns>Whether its call goes out now.</returns>
-    public bool Update(double now, bool works, ulong target, Vector3D place, int left)
+    /// <inheritdoc/>
+    public ArcAbilityKind Kind => ArcAbilityKind.Call;
+
+    /// <summary>Never: it keeps count of those it called, even while the ARC sleeps.</summary>
+    public bool Idle => false;
+
+    /// <summary>Never: the ARC walks on while it calls.</summary>
+    public bool HoldsStill => false;
+
+    /// <inheritdoc/>
+    public bool HoldsOthers => false;
+
+    // How many of those it called are left, with those that have yet to arrive.
+    private int Left => Arrived.Count + Coming;
+
+    /// <inheritdoc/>
+    public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
+    {
+        for (int index = Arrived.Count - 1; index >= 0; index--)
+        {
+            if (world.Gone(Arrived[index]))
+            {
+                Arrived.RemoveAt(index);
+            }
+        }
+
+        ArcPerception perception = world.Perception(arc);
+        Vector3D? target = situation.InCombat ? perception.KnownLocation : null;
+        Vector3D place = target ?? situation.Location;
+        if (!GoesOut(now, !situation.Dead && situation.Health[partId] > 0, target is null ? 0 : perception.Target, place))
+        {
+            return;
+        }
+
+        world.CallIn(arc, profile.Arrival, profile.RoamRadius, perception.Target, place, now, toItsSide: true);
+        (_sent, _goneSince) = (Left, null);
+    }
+
+    // Moves the call on, toward its target in combat (0 for none) and where that is; whether it goes out now.
+    private bool GoesOut(double now, bool works, ulong target, Vector3D place)
     {
         if (!works)
         {
@@ -51,7 +81,7 @@ internal sealed class ArcBackup(ArcAbility ability, ArcBackupProfile profile, Ar
             return goesOut;
         }
 
-        _goneSince = _sent > 0 && left <= _sent - profile.EnoughDestroyed ? _goneSince ?? now : null;
+        _goneSince = _sent > 0 && Left <= _sent - profile.EnoughDestroyed ? _goneSince ?? now : null;
         double? due = _sent == 0 ? _fightsSince + profile.FirstSeconds : _goneSince + profile.AgainSeconds;
         if (target != 0 && now >= due)
         {
@@ -60,8 +90,4 @@ internal sealed class ArcBackup(ArcAbility ability, ArcBackupProfile profile, Ar
 
         return false;
     }
-
-    /// <summary>Takes note of a call that went out.</summary>
-    /// <param name="left">How many ARCs it has now, with those that have yet to arrive.</param>
-    public void Sent(int left) => (_sent, _goneSince) = (left, null);
 }

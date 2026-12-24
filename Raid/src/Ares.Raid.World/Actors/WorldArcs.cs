@@ -272,10 +272,13 @@ public sealed partial class WorldArcs
         flight?.Avoidance = contact?.Avoidance;
         ArcMovementProfile? profile = movement as ArcMovementProfile;
         ArcSelfDestruct? selfDestruct = SelfDestructOf(arc.Class, ground, sequence, log);
+        ArcPounce? pounce = PounceOf(arc.Class, ground, movement, log);
+        ArcBackup? backup = BackupOf(arc.Class, sequence, log);
+        ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
         IArcAbility?[] abilities =
         [
             RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
-            ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed),
+            ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, backup, caller,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
@@ -287,9 +290,9 @@ public sealed partial class WorldArcs
             Flame = FlamerOf(arc.Class, log, ~seed),
             Abilities = [.. abilities.OfType<IArcAbility>()],
             SelfDestruct = selfDestruct,
-            Pounce = PounceOf(arc.Class, ground, movement, log),
-            Caller = CallerOf(arc.Class, log, ~seed),
-            Backup = BackupOf(arc.Class, sequence, log),
+            Pounce = pounce,
+            Caller = caller,
+            Backup = backup,
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision),
@@ -347,9 +350,9 @@ public sealed partial class WorldArcs
         Burn(now);
         BurnOn(now);
         UpdateAbilities(now);
-        Pounce(now);
         EndArrivals(now);
-        CallReinforcements(now);
+        StartWaves(now);
+        Arrive(now);
         Land(now);
         FlyMissiles(now);
         SpreadFire(now);

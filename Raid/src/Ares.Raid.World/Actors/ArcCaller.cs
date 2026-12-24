@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Common.Game.Enemies;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
@@ -21,7 +22,7 @@ public enum ArcCallerPhase
 }
 
 /// <summary>What an ARC's signals did at an update.</summary>
-public enum ArcCallerOutcome
+internal enum ArcCallerOutcome
 {
     /// <summary>Nothing went out.</summary>
     None,
@@ -45,9 +46,10 @@ public enum ArcCallerOutcome
 /// <param name="TargetLocation">Where it knows its target to be, in world centimetres; null when it does not.</param>
 /// <param name="TargetDistance">Distance to there, measured level, in centimetres.</param>
 /// <param name="SensedAt">Raid clock at which it last sensed its target, in seconds.</param>
-/// <param name="UnderOpenSky">Finds out whether nothing is above it.</param>
-public readonly record struct ArcCallerSituation(bool Dead, bool CanAlert, bool CanCall, int Alertness, ulong Target, Vector3D? TargetLocation, double TargetDistance,
-    double SensedAt, Func<bool> UnderOpenSky)
+/// <param name="Location">Where the ARC is, in world centimetres.</param>
+/// <param name="World">Asked whether nothing is above it, only when it would call.</param>
+internal readonly record struct ArcCallerSituation(bool Dead, bool CanAlert, bool CanCall, int Alertness, ulong Target, Vector3D? TargetLocation, double TargetDistance,
+    double SensedAt, Vector3D Location, IArcSurroundings World)
 {
     /// <summary>Straight distance to where it knows its target to be, in centimetres.</summary>
     public double TargetRange { get; init; }
@@ -74,8 +76,9 @@ public readonly record struct ArcCallerSituation(bool Dead, bool CanAlert, bool 
 /// accompanies others leaves when it fights without them, or once the ARC that called it is gone. What a finished call shows clients is assumed to be what a
 /// finished alert shows them. Everything clients are told goes to the ARC's <see cref="ArcFireLog"/>.
 /// </summary>
-public sealed class ArcCaller
+internal sealed class ArcCaller : IArcAbility
 {
+    private readonly ArcSignals _signals;
     private readonly ArcSignalLog _log;
     private readonly byte _scanner;
     private readonly ArcSignal _alert;
@@ -96,9 +99,7 @@ public sealed class ArcCaller
     /// <param name="seed">Seed of its waits.</param>
     public ArcCaller(ArcSignals signals, ArcReinforcementProfile profile, ArcFireLog log, int seed)
     {
-        ArgumentNullException.ThrowIfNull(signals);
-        Profile = profile ?? throw new ArgumentNullException(nameof(profile));
-        ArgumentNullException.ThrowIfNull(log);
+        (_signals, Profile) = (signals, profile);
         _log = new ArcSignalLog(log);
         _scanner = signals.ScannerCapabilityId;
         _alert = new ArcSignal(signals.Alert, profile.Alert.WindUpSeconds, profile.Alert.WindDownSeconds, _log);
@@ -115,11 +116,56 @@ public sealed class ArcCaller
     /// <summary>Whether the ARC hovers in place: from before its call to the call's end.</summary>
     public bool HoldsStill => Phase is ArcCallerPhase.Holding or ArcCallerPhase.Calling;
 
-    /// <summary>Moves it on to a time; a time not after the previous update changes nothing.</summary>
-    /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="situation">The ARC and its target now.</param>
-    /// <returns>What went out.</returns>
-    public ArcCallerOutcome Update(double now, ArcCallerSituation situation)
+    /// <inheritdoc/>
+    public ArcAbilityKind Kind => ArcAbilityKind.Call;
+
+    /// <summary>Never: its scanner runs all the time, even while the ARC sleeps.</summary>
+    public bool Idle => false;
+
+    /// <inheritdoc/>
+    public bool HoldsOthers => false;
+
+    /// <inheritdoc/>
+    /// <remarks>A time not after the previous update changes nothing.</remarks>
+    public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
+    {
+        bool abandoned = world.Abandoned(arc);
+        if (abandoned && !situation.Dead && world.Asleep(arc))
+        {
+            // It sleeps, so no one is there to see it fly away.
+            world.TakeOut(arc, now);
+            return;
+        }
+
+        ArcPerception perception = world.Perception(arc);
+        Vector3D at = situation.Location;
+        Vector3D? target = perception.KnownLocation;
+        double distance = target is { } feet ? Math.Sqrt(((feet.X - at.X) * (feet.X - at.X)) + ((feet.Y - at.Y) * (feet.Y - at.Y))) : double.PositiveInfinity;
+        ArcCallerSituation known = new(situation.Dead, situation.Health[_signals.Alert.PartId] > 0, _signals.Call is { } call && situation.Health[call.PartId] > 0,
+            perception.Alertness, perception.Target, target, distance, perception.LastStimulusTime, at, world)
+        {
+            TargetRange = target is { } there ? ArcRoutes.Distance(at, there) : double.PositiveInfinity,
+            SeesTarget = perception.TargetVisible,
+            GroupThreat = Profile.Leave.GroupThreat is { } least && perception.Alertness >= ArcAiState.Combat ? world.GroupThreat(arc, least) : 0,
+            Abandoned = abandoned,
+        };
+        switch (Advance(now, known))
+        {
+            case ArcCallerOutcome.Alerted when target is { } place:
+                int reached = world.Alert(arc, perception.Target, place, Profile.Alert, now);
+                world.Log(WorldArcs.CallEventName, arc, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around 0x{perception.Target:x}"), now);
+                break;
+            case ArcCallerOutcome.Called when Profile.Arrival is { } arrival:
+                world.CallIn(arc, arrival, Profile.RoamRadius, perception.Target, target ?? at, now, toItsSide: false);
+                break;
+            case ArcCallerOutcome.Interrupted:
+                world.Log(WorldArcs.CallEventName, arc, "call cut short", now);
+                break;
+        }
+    }
+
+    // Moves its signals on, and says what went out.
+    private ArcCallerOutcome Advance(double now, ArcCallerSituation situation)
     {
         if (!(now > _lastUpdate))
         {
@@ -274,7 +320,7 @@ public sealed class ArcCaller
     private bool MayCall(double now, ArcCallerSituation situation) =>
         _call is not null && Profile.Call is { } call && _calls < call.CallsPerArc && situation.CanCall
         && (_alerts >= Profile.Alert.AlertsBeforeCall || !situation.CanAlert) && situation.TargetDistance <= call.MaxTargetDistance
-        && now - situation.SensedAt <= call.SensedSeconds && (!call.NeedsOpenSky || situation.UnderOpenSky());
+        && now - situation.SensedAt <= call.SensedSeconds && (!call.NeedsOpenSky || situation.World.UnderOpenSky(situation.Location));
 
     // Whether it still fights the target it stopped for, with the part its call needs.
     private bool CanGoOn(ArcCallerSituation situation) => situation.CanCall && Fights(situation) && situation.Target == _heldFor;

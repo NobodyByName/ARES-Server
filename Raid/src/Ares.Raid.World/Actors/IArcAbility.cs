@@ -17,6 +17,12 @@ internal enum ArcAbilityKind
 
     /// <summary>Shockwaves around itself and jumps (<see cref="ArcShockwavesAndJumps"/>).</summary>
     ShockwavesAndJumps,
+
+    /// <summary>A jump at its target, which it holds on to (<see cref="ArcPounce"/>).</summary>
+    Pounce,
+
+    /// <summary>Alerting other ARCs and calling more in (<see cref="ArcBackup"/>, <see cref="ArcCaller"/>).</summary>
+    Call,
 }
 
 /// <summary>
@@ -43,4 +49,13 @@ internal interface IArcAbility
     /// <param name="situation">What it knows of the ARC and its target now.</param>
     /// <param name="world">What it does to others goes there.</param>
     void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world);
+
+    /// <summary>Its ARC is gone from the raid, which is said again in every tick: it lets go of whom it holds on to.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="world">What it does to others goes there.</param>
+    void Abandon(double now, WorldArc arc, IArcSurroundings world)
+    {
+        // Most abilities hold on to no one.
+    }
 }
