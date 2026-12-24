@@ -92,7 +92,10 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
     public void Service(ReliableSender sender, IPlacedDevices<TState> devices, int device, TState value, bool present)
     {
         (Stage stage, ReliableKey[] keys, TState shown) = _devices.GetValueOrDefault(device, (Stage.Closed, [], default));
-        if (_failed.Contains(device) || Array.Exists(keys, sender.Pending))
+
+        // What follows on an open channel arrives in order, so a change does not wait for the last one: the client may need it
+        // for what comes next, such as a container's id for its loot screen.
+        if (_failed.Contains(device) || (stage != Stage.Open && Array.Exists(keys, sender.Pending)))
         {
             return;
         }
