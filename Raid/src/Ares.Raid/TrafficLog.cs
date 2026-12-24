@@ -109,8 +109,7 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
             JsonObject traffic = PlayerTraffic(channels);
             if (connections.TakeDeliveryTimings(peer) is { } delivery)
             {
-                traffic["delivery"] = DeliveryTraffic(delivery);
-                ReportNotSent(delivery);
+                traffic["delivery"] = Delivery(delivery);
             }
 
             players.Add(traffic);
@@ -136,6 +135,15 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
 
         log.Write(summary);
         _counts.Clear();
+    }
+
+    /// <summary>One player's delivery in the summary; what could not be sent for the first time also gets a line of its own.</summary>
+    /// <param name="delivery">The delivery since the last summary.</param>
+    /// <returns>The summary's part.</returns>
+    internal JsonObject Delivery(DeliveryTimings delivery)
+    {
+        ReportNotSent(delivery);
+        return DeliveryTraffic(delivery);
     }
 
     // What could not be sent to a player for the first time: one line for each kind, then the summaries count it.
