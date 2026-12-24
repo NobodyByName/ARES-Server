@@ -23,8 +23,8 @@ public sealed class MapConditionPlan
     /// <param name="gameData">The game data.</param>
     /// <param name="schedule">The content's schedule.</param>
     /// <param name="allowed">
-    /// Names of the only conditions to offer, on the maps whose schedule has them and without the turns in between; empty offers
-    /// none, and null follows the schedule.
+    /// Names of the only conditions to offer, on the maps whose schedule has them, off rotation or not, and without the turns in
+    /// between; empty offers none, and null follows the schedule.
     /// </param>
     /// <returns>The plan.</returns>
     /// <exception cref="AresContentException">The schedule names a map or a condition the game data does not have.</exception>
@@ -44,7 +44,7 @@ public sealed class MapConditionPlan
         }
 
         Check(gameData, schedule);
-        string[] offered = [.. schedule.Maps.Values.SelectMany(rotations => rotations.Regular.Concat(rotations.Optional)).OfType<string>().Distinct(StringComparer.Ordinal)];
+        string[] offered = [.. schedule.Maps.Values.SelectMany(rotations => rotations.Names).Distinct(StringComparer.Ordinal)];
         if (allowed?.FirstOrDefault(name => !offered.Contains(name, StringComparer.OrdinalIgnoreCase)) is { } unknown)
         {
             throw new CommandLineException($"--map-conditions: no map of {AresContent.MapConditionsFile} has {unknown}; they have {string.Join(", ", offered.Order(StringComparer.Ordinal))}");
@@ -54,7 +54,7 @@ public sealed class MapConditionPlan
         foreach ((string map, MapConditionRotations rotations) in schedule.Maps)
         {
             Add(plan._regular, map, rotations.Regular);
-            Add(plan._optional, map, rotations.Optional);
+            Add(plan._optional, map, allowed is null ? rotations.Optional : [.. rotations.Optional, .. rotations.OffRotation]);
         }
 
         return plan;
@@ -68,7 +68,7 @@ public sealed class MapConditionPlan
             ];
             if (conditions.Any(condition => condition is not null))
             {
-                turns.Add(map, new MapConditionTurns(conditions, schedule.Turn));
+                turns.Add(map, new MapConditionTurns(conditions, schedule.Clock));
             }
         }
     }
@@ -92,7 +92,7 @@ public sealed class MapConditionPlan
                 throw new AresContentException($"{AresContent.MapConditionsFile}: the game data has no raid map {map}; it has {string.Join(", ", gameData.RaidMaps.Select(known => known.Scenario))}");
             }
 
-            if (rotations.Regular.Concat(rotations.Optional).FirstOrDefault(name => name is not null && !gameData.MapConditions.ContainsKey(name)) is { } unknown)
+            if (rotations.Names.FirstOrDefault(name => !gameData.MapConditions.ContainsKey(name)) is { } unknown)
             {
                 throw new AresContentException($"{AresContent.MapConditionsFile}: {map}: the game data has no map condition {unknown}; it has "
                     + string.Join(", ", gameData.MapConditions.Keys.Order(StringComparer.Ordinal)));

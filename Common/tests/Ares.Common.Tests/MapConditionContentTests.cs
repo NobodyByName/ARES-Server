@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Raids;
 using Ares.Common.Testing;
@@ -23,33 +24,85 @@ public sealed class MapConditionContentTests : IDisposable
         MapConditionSchedule schedule = ShippedContent.Value.MapConditions;
 
         Assert.Contains(AresContent.MapConditionsFile, AresContent.FileNames);
-        Assert.Equal(TimeSpan.FromHours(1), schedule.Turn);
+        Assert.Equal(new MapConditionClock(TimeSpan.FromHours(1), 1, TimeSpan.FromHours(2)), schedule.Clock);
         Assert.Equal(7, schedule.Maps.Count);
         foreach (MapConditionRotations rotations in schedule.Maps.Values)
         {
             Assert.Contains(null, rotations.Regular);
-            Assert.Contains("NightRaid", rotations.Optional);
+            Assert.Contains("NightRaid", rotations.Names);
 
             // The client drops the second card of a map when both have the same condition.
-            Assert.Empty(rotations.Regular.OfType<string>().Intersect(rotations.Optional.OfType<string>()));
+            Assert.Empty(rotations.Regular.OfType<string>().Intersect(rotations.Optional.OfType<string>().Concat(rotations.OffRotation)));
+            Assert.Empty(rotations.Optional.OfType<string>().Intersect(rotations.OffRotation));
         }
+    }
+
+    // Hours of the European servers. The rotation starts an hour later each day, so the hours around midnight, 22:00 UTC, are the same.
+    [Theory]
+    [InlineData("2026-12-24T14:30Z", "Spaceport", null, "Frigate")]
+    [InlineData("2026-12-24T14:30Z", "TheBlueGate", "Spearmint", null)]
+    [InlineData("2026-12-24T14:59Z", "TheDam", null, null)]
+    [InlineData("2026-12-24T15:00Z", "TheDam", "Harvester", "NightRaid")]
+    [InlineData("2026-12-24T16:00Z", "BuriedCity", null, "Frigate")]
+    [InlineData("2026-12-25T21:59Z", "TheDam", "HarvestSeason", null)]
+    [InlineData("2026-12-25T22:00Z", "TheDam", "HarvestSeason", null)]
+    [InlineData("2026-12-25T23:00Z", "TheDam", "Harvester", null)]
+    public void The_shipped_schedule_follows_the_hours_of_the_game(string time, string map, string? regular, string? optional)
+    {
+        MapConditionSchedule schedule = ShippedContent.Value.MapConditions;
+        MapConditionRotations rotations = schedule.Maps[map];
+        long turn = schedule.Clock.TurnAt(DateTimeOffset.Parse(time, CultureInfo.InvariantCulture));
+
+        Assert.Equal((regular, optional), (In(rotations.Regular), In(rotations.Optional)));
+        return;
+
+        string? In(IReadOnlyList<string?> rotation) => rotation[schedule.Clock.EntryOf(turn, rotation.Count)];
+    }
+
+    [Fact]
+    public void A_condition_off_the_placeholders_takes_its_turns()
+    {
+        Assert.DoesNotContain("ProbeHeist", ShippedContent.Value.MapConditions.Maps["TheDam"].Names);
+
+        MapConditionSchedule schedule = Changed("[\"Ceasefire\", \"ProbeHeist\"]", "[\"Ceasefire\"]").MapConditions;
+
+        Assert.Equal("ProbeHeist", schedule.Maps["TheDam"].Regular[13]);
+        Assert.DoesNotContain("Ceasefire", schedule.Maps.Values.SelectMany(rotations => rotations.Names));
+    }
+
+    [Fact]
+    public void A_file_without_a_daily_shift_repeats_its_lists_by_the_clock_alone()
+    {
+        MapConditionClock clock = Changed("\"dailyShift\": 1,\n  \"utcOffsetHours\": 2,", "").MapConditions.Clock;
+
+        Assert.Equal(new MapConditionClock(TimeSpan.FromHours(1)), clock);
+        Assert.Equal([1, 2, 0], new long[] { 25, 26, 27 }.Select(turn => clock.EntryOf(turn, 3)));
     }
 
     [Theory]
     [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 0", "turnMinutes")]
     [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 10081", "turnMinutes")]
-    [InlineData("\"optional\": [\"NightRaid\"]", "\"optional\": [\" \"]", "MountainCompound")]
+    [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 7", "dailyShift")]
+    [InlineData("\"dailyShift\": 1", "\"dailyShift\": -1", "dailyShift")]
+    [InlineData("\"utcOffsetHours\": 2", "\"utcOffsetHours\": 15", "utcOffsetHours")]
+    [InlineData("\"regular\": [null],", "\"regular\": [\" \"],", "MountainCompound")]
+    [InlineData("\"offRotation\": [\"NightRaid\"]", "\"offRotation\": [\" \"]", "FrozenTrail")]
     [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 60, \"extra\": 1", "")]
     public void Values_out_of_range_are_refused(string find, string replacement, string message)
     {
-        ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.MapConditionsFile);
-        string text = File.ReadAllText(path);
-        Assert.Contains(find, text, StringComparison.Ordinal);
-        File.WriteAllText(path, text.Replace(find, replacement, StringComparison.Ordinal));
-
-        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+        AresContentException error = Assert.Throws<AresContentException>(() => Changed(find, replacement));
         Assert.Contains(AresContent.MapConditionsFile, error.Message, StringComparison.Ordinal);
         Assert.Contains(message, error.Message, StringComparison.Ordinal);
+    }
+
+    // The shipped content with a change in map-conditions.json.
+    private AresContent Changed(string find, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.MapConditionsFile);
+        string text = File.ReadAllText(path).ReplaceLineEndings("\n");
+        Assert.Contains(find, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(find, replacement, StringComparison.Ordinal));
+        return AresContent.Load(_directory);
     }
 }

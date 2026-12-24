@@ -1,33 +1,101 @@
 {
   "turnMinutes": 60,
+  "dailyShift": 1,
+  "utcOffsetHours": 2,
+  "placeholders": ["Ceasefire", "ProbeHeist"],
   "maps": {
     "TheDam": {
-      "regular": [null, "HarvestSeason", null],
-      "optional": ["NightRaid","ElectromagneticStorm", "Harvester", "Frostbite", "Spearmint", "WindStorm", "Extractor", "Frigate"]
+      "regular": [
+        null, null, "Harvester", "Spearmint", null, "Spearmint",
+        null, null, "Harvester", null, null, null,
+        null, "ProbeHeist", "Harvester", "Spearmint", null, null,
+        null, "HarvestSeason", "Harvester", "Spearmint", null, "Spearmint"
+      ],
+      "optional": [
+        "Ceasefire", null, "NightRaid", null, null, null,
+        null, "Frigate", null, "Ceasefire", null, "Frostbite",
+        null, null, "NightRaid", null, "ElectromagneticStorm", null,
+        null, null, "Ceasefire", null, "Extractor", null
+      ],
+      "offRotation": ["WindStorm"]
     },
     "BuriedCity": {
-      "regular": [null, "BirdCity", null, "HarvestSeason"],
-      "optional": ["Frostbite", "NightRaid", "WindStorm", "Extractor", "Frigate"]
+      "regular": [
+        "BirdCity", null, "BirdCity", null, "BirdCity", null,
+        "BirdCity", "HarvestSeason", "BirdCity", null, "BirdCity", null,
+        "BirdCity", null, "BirdCity", null, "BirdCity", null,
+        "BirdCity", null, "BirdCity", null, "BirdCity", null
+      ],
+      "optional": [
+        null, null, null, "Frostbite", null, "Ceasefire",
+        "NightRaid", null, null, "Frigate", null, "Ceasefire",
+        null, null, "Ceasefire", "Frigate", null, null,
+        "NightRaid", null, null, "Frostbite", null, "Ceasefire"
+      ],
+      "offRotation": ["WindStorm", "Extractor"]
     },
     "Spaceport": {
-      "regular": [null, null, "HarvestSeason"],
-      "optional": ["HiddenBunker", "TowerDefence", "NightRaid", "Harvester", "ElectromagneticStorm", "Spearmint", "Frostbite", "WindStorm", "Extractor", "Frigate"]
+      "regular": [
+        null, null, null, null, "Harvester", "ProbeHeist",
+        null, "TowerDefence", null, "Spearmint", "Harvester", "Spearmint",
+        null, null, null, "TowerDefence", "Harvester", null,
+        null, null, null, "HarvestSeason", "Harvester", "TowerDefence"
+      ],
+      "optional": [
+        "Frostbite", "WindStorm", null, "Frigate", null, null,
+        "Ceasefire", null, null, null, "Ceasefire", null,
+        "HiddenBunker", "Frigate", "Extractor", "Frostbite", null, "Frostbite",
+        "Ceasefire", "Frigate", "WindStorm", null, null, null
+      ],
+      "offRotation": ["NightRaid", "ElectromagneticStorm"]
     },
     "TheBlueGate": {
-      "regular": ["HarvestSeason", null, null],
-      "optional": ["LockedGate", "Spearmint", "Frostbite", "NightRaid", "WindStorm", "Harvester", "ElectromagneticStorm", "Extractor", "Frigate"]
+      "regular": [
+        "Harvester", "Spearmint", null, "HarvestSeason", null, null,
+        "Harvester", "Spearmint", null, null, null, null,
+        "Harvester", "Spearmint", "HarvestSeason", null, "HarvestSeason", "Spearmint",
+        "Harvester", "Spearmint", null, "ProbeHeist", null, null
+      ],
+      "optional": [
+        null, null, "Ceasefire", null, "ElectromagneticStorm", "Frigate",
+        "Extractor", null, null, null, "LockedGate", "Frigate",
+        null, "Ceasefire", null, "Ceasefire", null, null,
+        "LockedGate", "Frostbite", null, null, "Ceasefire", null
+      ],
+      "offRotation": ["NightRaid", "WindStorm"]
     },
     "MountainCompound": {
       "regular": [null],
-      "optional": ["NightRaid"]
+      "optional": [
+        "NightRaid", null, null, "Ceasefire", "NightRaid", null,
+        null, null, "NightRaid", null, null, null,
+        "NightRaid", null, null, null, "NightRaid", "Ceasefire",
+        null, null, "NightRaid", null, null, null
+      ]
     },
     "RivenTides": {
-      "regular": [null, "HarvestSeason", null],
-      "optional": ["NightRaid", "Frostbite"]
+      "regular": [
+        null, null, null, null, null, null,
+        null, null, null, null, null, "HarvestSeason",
+        null, null, null, null, null, null,
+        null, null, null, null, null, null
+      ],
+      "optional": [
+        null, "Ceasefire", null, null, null, null,
+        null, "Frostbite", "Ceasefire", null, "NightRaid", null,
+        "Ceasefire", null, null, null, "Ceasefire", null,
+        null, null, null, "Ceasefire", "NightRaid", "Frostbite"
+      ]
     },
     "FrozenTrail": {
       "regular": [null, "Redirection"],
-      "optional": ["Blizzard", "NightRaid", "Frigate"]
+      "optional": [
+        null, "Frigate", "Blizzard", null, "Ceasefire", "Blizzard",
+        null, "Ceasefire", null, "Blizzard", null, null,
+        null, "Blizzard", null, null, null, "Blizzard",
+        null, "Ceasefire", null, "Blizzard", null, "Blizzard"
+      ],
+      "offRotation": ["NightRaid"]
     }
   }
 }

@@ -46,6 +46,28 @@ public sealed class MapConditionTests
     }
 
     [Fact]
+    public void A_daily_shift_repeats_the_last_turn_of_a_day_and_the_client_gets_the_times_in_UTC()
+    {
+        // Midnight is at 22:00 UTC. The turns from 20:00 on: Night Raid, none, none again, Night Raid.
+        MapConditionSchedule schedule = Schedule([], [Night, null]) with { Clock = new MapConditionClock(TimeSpan.FromHours(1), 1, TimeSpan.FromHours(2)) };
+        RaidScenarios scenarios = Scenarios(schedule, null);
+
+        MapConditionTurns turns = scenarios.Find(OptionalDam)!.Conditions!;
+        Assert.Equal([Night, null, null, Night], Enumerable.Range(20, 4).Select(hour => turns.At(DateTimeOffset.FromUnixTimeSeconds(hour * Hour))?.Key));
+        Assert.Equal([20 * Hour, 23 * Hour, 25 * Hour], Conditions(scenarios, OptionalDam, 20 * Hour + 5).ConditionSettings.Take(3).Select(setting => setting.StartTime));
+    }
+
+    [Fact]
+    public void A_condition_off_the_rotation_comes_only_when_chosen()
+    {
+        MapConditionSchedule schedule = new(new MapConditionClock(TimeSpan.FromHours(1)),
+            new Dictionary<string, MapConditionRotations> { [Dam] = new([null, Harvest], [], [Night]) });
+
+        Assert.Equal([Dam], Scenarios(schedule, null).All.Select(scenario => scenario.Name));
+        Assert.Equal([new MapConditionSetting(Night, 0, 0, 101)], Conditions(Scenarios(schedule, [Night]), OptionalDam, 5).ConditionSettings);
+    }
+
+    [Fact]
     public void Chosen_conditions_are_always_in_force_on_the_maps_that_have_them()
     {
         RaidScenarios scenarios = Scenarios(Schedule([null, Harvest], [Night, null]), ["nightraid"]);
@@ -77,7 +99,7 @@ public sealed class MapConditionTests
             Assert.Throws<AresContentException>(() => Scenarios(Schedule([], ["Drizzle"]), null)).Message, StringComparison.Ordinal);
         Assert.Contains("no raid map Atlantis", Assert.Throws<AresContentException>(() => Scenarios(schedule with
         {
-            Maps = new Dictionary<string, MapConditionRotations> { ["Atlantis"] = new([], []) },
+            Maps = new Dictionary<string, MapConditionRotations> { ["Atlantis"] = new([], [], []) },
         }, null)).Message, StringComparison.Ordinal);
     }
 
@@ -222,7 +244,7 @@ public sealed class MapConditionTests
 
     private static IEnumerable<(string Scenario, string Condition)> Offers() => ShippedContent.Value.MapConditions.Maps.SelectMany(map =>
         map.Value.Regular.OfType<string>().Select(name => (map.Key, name))
-            .Concat(map.Value.Optional.OfType<string>().Select(name => (map.Key + ScenarioNames.OptionalSuffix, name))));
+            .Concat(map.Value.Optional.OfType<string>().Select(name => (map.Key + ScenarioNames.OptionalSuffix, name))).Distinct());
 
     // Signs in a party of two whose member is ready.
     private static async Task<(string Leader, string Member)> Party(HostHarness host)
@@ -241,7 +263,7 @@ public sealed class MapConditionTests
         host.Post("/v1/shared/match/start", new { matchmakingScenario = scenario }, bearer);
 
     private static MapConditionSchedule Schedule(string?[] regular, string?[] optional) =>
-        new(TimeSpan.FromHours(1), new Dictionary<string, MapConditionRotations> { [Dam] = new(regular, optional) });
+        new(new MapConditionClock(TimeSpan.FromHours(1)), new Dictionary<string, MapConditionRotations> { [Dam] = new(regular, optional, []) });
 
     private static RaidScenarios Scenarios(MapConditionSchedule schedule, IReadOnlyList<string>? allowed) =>
         RaidScenarios.Of(s_data, MapConditionPlan.Of(s_data, schedule, allowed));

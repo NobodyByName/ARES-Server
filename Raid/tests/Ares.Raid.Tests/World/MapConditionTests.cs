@@ -57,7 +57,7 @@ public sealed class MapConditionTests
         RaidGameData data = Load(name);
         MapConditionRotations rotations = ShippedContent.Value.MapConditions.Maps[data.Data.RaidMaps.Single(map => map.World == name).Scenario];
         List<string> problems = [];
-        foreach (string key in rotations.Regular.Concat(rotations.Optional).OfType<string>())
+        foreach (string key in rotations.Names)
         {
             RoundConfiguration condition = data.Data.MapConditions[key];
             RaidWorld raid = new ScriptedPlayer(gameData: data, condition: condition).Raid;
@@ -171,7 +171,7 @@ public sealed class MapConditionTests
         RoundConfiguration regular = data.Map.Rounds[0];
         RoundConfiguration[] conditions =
         [
-            .. rotations.Regular.Concat(rotations.Optional).OfType<string>().Distinct().Order(StringComparer.Ordinal).Select(key => data.Data.MapConditions[key]),
+            .. rotations.Names.Order(StringComparer.Ordinal).Select(key => data.Data.MapConditions[key]),
         ];
         int[] regularGroups = Groups(regular);
         RoundConfiguration[] ownLoot = [.. conditions.Where(condition => Groups(condition).Except(regularGroups).Any() || OwnLayersHoldLoot(condition))];

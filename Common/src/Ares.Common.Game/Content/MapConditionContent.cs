@@ -4,22 +4,31 @@ using Ares.Common.Game.Raids;
 
 namespace Ares.Common.Game.Content;
 
-/// <summary><c>map-conditions.json</c> (see <see cref="MapConditionSchedule"/>).</summary>
+/// <summary><c>map-conditions.json</c> (see <see cref="MapConditionSchedule"/> and <see cref="MapConditionClock"/>).</summary>
 internal sealed record MapConditionDocument(
     [property: JsonPropertyName("turnMinutes")] int TurnMinutes,
-    [property: JsonPropertyName("maps")] IReadOnlyDictionary<string, MapConditionRotationsDocument> Maps);
+    [property: JsonPropertyName("maps")] IReadOnlyDictionary<string, MapConditionRotationsDocument> Maps,
+    [property: JsonPropertyName("dailyShift")] int DailyShift = 0,
+    [property: JsonPropertyName("utcOffsetHours")] int UtcOffsetHours = 0,
+    [property: JsonPropertyName("placeholders")] IReadOnlyList<string>? Placeholders = null);
 
 /// <summary>One of the <c>maps</c> of <c>map-conditions.json</c> (see <see cref="MapConditionRotations"/>).</summary>
 internal sealed record MapConditionRotationsDocument(
     [property: JsonPropertyName("regular")] IReadOnlyList<string?> Regular,
-    [property: JsonPropertyName("optional")] IReadOnlyList<string?> Optional);
+    [property: JsonPropertyName("optional")] IReadOnlyList<string?> Optional,
+    [property: JsonPropertyName("offRotation")] IReadOnlyList<string>? OffRotation = null);
 
 /// <summary>Turns <c>map-conditions.json</c> into the schedule, refusing values out of range.</summary>
 internal static class MapConditionContent
 {
-    private const int LongestTurnMinutes = 7 * 24 * 60;
+    private const int DayMinutes = 24 * 60;
+    private const int LongestTurnMinutes = 7 * DayMinutes;
 
-    /// <summary>Checks the file: a turn from a minute to a week, and no blank condition name. The names are checked against the game data later.</summary>
+    /// <summary>
+    /// Checks the file: a turn from a minute to a week, a daily shift only with turns that fill a day, a time zone that exists,
+    /// and no blank condition name. The names are checked against the game data later. The turns of a placeholder, a condition
+    /// ARES cannot run yet, become turns without one.
+    /// </summary>
     /// <param name="document">The file.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The schedule.</returns>
@@ -30,15 +39,34 @@ internal static class MapConditionContent
             throw invalid($"turnMinutes must be from 1 to {LongestTurnMinutes}");
         }
 
+        if (document.DailyShift is < 0 or > DayMinutes || (document.DailyShift > 0 && DayMinutes % document.TurnMinutes != 0))
+        {
+            throw invalid($"dailyShift must be from 0 to {DayMinutes}, and needs a turnMinutes that divides a day evenly");
+        }
+
+        if (document.UtcOffsetHours is < -12 or > 14)
+        {
+            throw invalid("utcOffsetHours must be from -12 to 14");
+        }
+
         foreach ((string map, MapConditionRotationsDocument? rotations) in document.Maps)
         {
             if (rotations is null || rotations.Regular.Concat(rotations.Optional).Any(name => name is not null && string.IsNullOrWhiteSpace(name)))
             {
                 throw invalid($"{map}: needs a regular and an optional list of condition names, with null for a turn without a condition");
             }
+
+            if (rotations.OffRotation?.Any(string.IsNullOrWhiteSpace) ?? false)
+            {
+                throw invalid($"{map}: offRotation must be a list of condition names");
+            }
         }
 
-        return new MapConditionSchedule(TimeSpan.FromMinutes(document.TurnMinutes),
-            document.Maps.ToFrozenDictionary(pair => pair.Key, pair => new MapConditionRotations(pair.Value.Regular, pair.Value.Optional), StringComparer.Ordinal));
+        return new MapConditionSchedule(
+            new MapConditionClock(TimeSpan.FromMinutes(document.TurnMinutes), document.DailyShift, TimeSpan.FromHours(document.UtcOffsetHours)),
+            document.Maps.ToFrozenDictionary(pair => pair.Key,
+                pair => new MapConditionRotations(Playable(pair.Value.Regular), Playable(pair.Value.Optional), pair.Value.OffRotation ?? []), StringComparer.Ordinal));
+
+        string?[] Playable(IReadOnlyList<string?> names) => [.. names.Select(name => name is not null && (document.Placeholders?.Contains(name) ?? false) ? null : name)];
     }
 }

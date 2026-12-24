@@ -13,14 +13,41 @@ The game files hold the conditions and their rules. Which map has which one, and
 | Field | Meaning |
 | --- | --- |
 | `turnMinutes` | How long each entry of a list lasts, from 1 minute to a week. |
+| `dailyShift` | How many turns later the lists start each day. Needs a `turnMinutes` that divides a day evenly. Default: 0. |
+| `utcOffsetHours` | Time zone of the clock the turns follow, in hours ahead of UTC. Its midnight starts a day. Default: 0. |
+| `placeholders` | Conditions the lists name but ARES can't run yet. Their turns are like `null`. |
 | `maps.<map>.regular` | What the map's normal raid is, turn after turn. `null` is a plain raid; a condition replaces it for that turn. |
 | `maps.<map>.optional` | A second raid the map offers next to the normal one, turn after turn. `null` offers none for that turn. |
+| `maps.<map>.offRotation` | Conditions the map has too, but which take no turns. Only the `map-conditions` setting brings them, as the second raid. |
 
-Maps have the names of the `raid-maps` setting. After its last entry a list starts again. The turns follow the clock (UTC),
-so they are the same after a restart. A list with a single condition has it all the time. Don't put the same condition in both
-lists of a map: the game then hides the second raid.
+Maps have the names of the `raid-maps` setting. After its last entry a list starts again. The turns follow the clock, so they
+are the same after a restart. A list with a single condition has it all the time. Don't put the same condition in both lists
+of a map: the game then hides the second raid.
 
 The game shows the second raid only to players with 4 raids behind them.
+
+### The rotation
+
+The shipped lists follow the timetable players have worked out for the game's own servers, as of 24 December 2026. ARES has not
+compared it with the game yet. Every map has 24 hours that start one hour later each day (`dailyShift`), so a condition comes
+back after 25 hours. All regions have the same timetable, each with a midnight of its own. For the hours of another region,
+change `utcOffsetHours`:
+
+| Region | `utcOffsetHours` |
+| --- | --- |
+| Europe | 2 |
+| East Asia | 7 |
+| Oceania | 11 |
+| Brazil | -4 |
+| North America | -5 |
+
+What the timetable doesn't say:
+
+- Which of the two raids has a condition. The game shows no more than two per map, and in the timetable Bird City, Harvester,
+  Matriarch, Launch Tower Loot and Redirection overlap with other conditions but never with each other. So they share one of
+  the two, and ARES takes it for the normal raid. That Lush Blooms and Prospecting Probes are normal raids too is a guess.
+- When Redirection comes. It has times of its own, about every other hour, without a pattern found yet. Every other hour is a
+  guess.
 
 | Name | In the menu |
 | --- | --- |
@@ -45,18 +72,18 @@ The game shows the second raid only to players with 4 raids behind them.
 | `Blizzard` | Snowblind |
 | `Redirection` | Redirection |
 
-The maps each condition is on follow the game files, which hold ARCs, loot and places for it there. The order and the length of
-the turns are guesses.
+The maps in `offRotation` follow the game files, which hold ARCs, loot and places for the condition there.
 
-Some conditions are in no list, because what sets them apart is not in ARES yet and they would play like a plain raid:
+Some conditions are only placeholders or in no list, because what sets them apart is not in ARES yet and they would play like a
+plain raid:
 
-| Name | What is missing |
-| --- | --- |
-| `CacheThemAll` | The raider caches that destroy themselves. |
-| `ProbeHeist` | The ARC probes that land during the raid. |
-| `HuskusPocus` | The husks that shock whoever searches them. |
-| `BuriedTreasure` | The dig spots, mines and detectors. |
-| `Ceasefire` | Raids without fights between players. |
+| Name | What is missing | In the rotation |
+| --- | --- | --- |
+| `CacheThemAll` | The raider caches that destroy themselves. | No |
+| `ProbeHeist` | The ARC probes that land during the raid. | Placeholder |
+| `HuskusPocus` | The husks that shock whoever searches them. | No |
+| `BuriedTreasure` | The dig spots, mines and detectors. | No |
+| `Ceasefire` | Raids without fights between players. | Placeholder |
 
 What works of the others is in the [content map](../content-map/README.md).
 
