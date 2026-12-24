@@ -457,7 +457,7 @@ internal sealed class ScriptedPlayer
             Now = Math.Max(now, _firstInput.Value.At + ((latest - (double)_firstInput.Value.Frame - InputPace.SlackFrames) * PawnBlackboard.TickSeconds));
         }
 
-        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera));
+        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera, MovingGround));
         (_focus, _position) = (focus, position);
         Channels.Commit();
         Now = now;
@@ -468,6 +468,9 @@ internal sealed class ScriptedPlayer
     /// take to have passed: by default the clock is that far while the raid takes them.
     /// </summary>
     public bool CountsFramesTooFast { get; init; }
+
+    /// <summary>What the client's frames say of an object under the character that can move, by frame.</summary>
+    public Dictionary<uint, ReportedGround> MovingGround { get; } = [];
 
     /// <summary>From <paramref name="frame"/> on, the input names <paramref name="target"/> as the item wanted in hand, like the client's equip requests.</summary>
     public void Equip(uint frame, ulong target, byte change) => _equipInputs[frame] = (target, change);
@@ -482,7 +485,8 @@ internal sealed class ScriptedPlayer
     // (the new frames optionally report a position and focus a button, and the latest frame optionally presses one).
     private static byte[] InputPayload(uint baseline, uint latest, ulong? press, (ulong Baseline, ulong Latest) focus, (Vector3D? Baseline, Vector3D? Latest) reported, Dictionary<uint, InventoryCommand> inventory,
         Dictionary<uint, ulong>? weapons = null, Dictionary<uint, (sbyte Forward, MovementButtons Buttons)>? movement = null, int request = PendulumInput.PressRequest,
-        SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null, (double Height, double Down)? camera = null)
+        SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null, (double Height, double Down)? camera = null,
+        Dictionary<uint, ReportedGround>? grounds = null)
     {
         BitWriter writer = new();
         writer.WriteBit(true);
@@ -564,6 +568,16 @@ internal sealed class ScriptedPlayer
                     PendulumCodec.Apply(PendulumRegistry.Descriptors[descriptor].Fields, value,
                         [new PendulumIntegerValue(WeaponProtocol.InputEquipTargetField, equip.Value.Target),
                             new PendulumIntegerValue(WeaponProtocol.InputEquipChangeField, equip.Value.Change)]);
+                }
+
+                if (slot is PendulumInput.PositionSlot or PendulumInput.MovementSlot && grounds?.TryGetValue(frame, out ReportedGround ground) == true)
+                {
+                    PendulumCodec.Apply(PendulumRegistry.Descriptors[descriptor].Fields, value, slot == PendulumInput.MovementSlot
+                        ? [new PendulumIntegerValue(PendulumInput.MovementObjectField, ground.Object)]
+                        : [
+                            new PendulumIntegerValue(PendulumInput.PlatformTimeField, (ulong)Math.Round(ground.PoseTime / PendulumInput.PlatformTimeRange * ((1 << 30) - 1))),
+                            new PendulumIntegerValue(PendulumInput.PlatformYawField, (ulong)Math.Round(32768 + (ground.Yaw * 65536 / 360))),
+                        ]);
                 }
 
                 int size = (value.Length + 255) / 256;

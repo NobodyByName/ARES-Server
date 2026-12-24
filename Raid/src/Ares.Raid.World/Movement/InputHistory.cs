@@ -49,6 +49,9 @@ public sealed class InputHistory
     private static readonly PendulumQuaternionField s_actionRotationField = (PendulumQuaternionField)
         PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]].Fields[PendulumInput.ActionRotationField];
 
+    private static readonly PendulumField s_movementObjectField =
+        PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.MovementSlot]].Fields[PendulumInput.MovementObjectField];
+
     private Dictionary<uint, Dictionary<int, PendulumSlot>> _frames = new() { [0] = [] };
 
     /// <summary>The object the client focuses in its latest frame (its prompt shows), or 0.</summary>
@@ -91,6 +94,24 @@ public sealed class InputHistory
         }
 
         return new Vector3D(WorldCoordinate(x, s_positionX), WorldCoordinate(y, s_positionY), WorldCoordinate(z, s_positionZ));
+    }
+
+    /// <summary>What a frame the client sent says of the object under its character.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>What it says, or null when the frame is unknown or says nothing of an object.</returns>
+    public ReportedGround? Ground(uint frame)
+    {
+        if (PositionInput(frame) is not { } position)
+        {
+            return null;
+        }
+
+        PendulumScalarField time = (PendulumScalarField)s_positionFields[PendulumInput.PlatformTimeField];
+        PendulumScalarField yaw = (PendulumScalarField)s_positionFields[PendulumInput.PlatformYawField];
+        ReportedGround ground = new(PendulumCodec.Kept(time, position.Value) * PendulumInput.PlatformTimeRange / (time.Maximum - 1.0),
+            (PendulumCodec.Kept(yaw, position.Value) - (double)yaw.Default) * 360 / yaw.Maximum,
+            RotationInput(frame) is { } movement ? PendulumCodec.Integer(s_movementObjectField, movement.Value) : 0);
+        return ground == default ? null : ground;
     }
 
     // The lowest and highest representable integers map to the two world-range endpoints. A client's delta can lead past

@@ -76,6 +76,21 @@ public static class PendulumInput
     public const int PositionZField = 9;
 
     /// <summary>
+    /// Field of the position slot holding, while the character stands on an object that can move, the world time of the pose the
+    /// client saw it in: 0 to <see cref="PlatformTimeRange"/> maps to 0 to Maximum - 1. It is 0 on any other ground.
+    /// </summary>
+    public const int PlatformTimeField = 11;
+
+    /// <summary>Longest world time, in seconds, that <see cref="PlatformTimeField"/> spans.</summary>
+    public const double PlatformTimeRange = 10800;
+
+    /// <summary>Field of the position slot holding the character's world heading along with <see cref="PlatformTimeField"/>, half a turn either way around its default.</summary>
+    public const int PlatformYawField = 12;
+
+    /// <summary>Field of the movement slot naming an object, 0 on ordinary ground. Probably the one the character stands on.</summary>
+    public const int MovementObjectField = 10;
+
+    /// <summary>
     /// Field of the position slot holding the camera location relative to the character's feet, along the control
     /// heading (Y: to its right, Z: up, following): <see cref="CameraPositionRange"/> either way maps to 0 and Maximum - 1.
     /// </summary>

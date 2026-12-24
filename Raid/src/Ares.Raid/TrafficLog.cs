@@ -70,6 +70,11 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
             {
                 log.Write("position_jump", jump);
             }
+
+            foreach (string ground in channels.TakeDescribedGround())
+            {
+                log.Write("moving_ground", ground);
+            }
         }
 
         foreach (IPEndPoint gone in _phases.Keys.Where(peer => current.All(entry => !entry.Peer.Equals(peer))).ToArray())
