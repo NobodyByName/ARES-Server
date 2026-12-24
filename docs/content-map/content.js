@@ -306,7 +306,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "present",
-              "note": "Raiders put down the Explosive Mine, which goes off when a foe or an ARC comes near and can be disarmed by its owner, or by others with a skill; not yet shown in a live run. Jolt, Pulse and Gas Mines, barricades, traps and placed ziplines are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when a foe or an ARC comes near and can be disarmed by their owner, or by others with a skill; not yet shown in a live run. Barricades, traps and placed ziplines are missing."
             },
             {
               "name": "Gadgets",
@@ -3369,19 +3369,19 @@ globalThis.AresContent = {
               "name": "Jolt Mine",
               "technical": "DA_Item_JoltMine",
               "status": "present",
-              "note": "An item in the stash and in loot; it cannot be put down yet. Its burst still has to stun raiders and ARCs."
+              "note": "Raiders put it down; its burst stuns the raiders and ARCs near it. That it stuns every ARC as a whole and equally long is a guess, and an ARC does not show that it is stunned. Not yet shown in a live run."
             },
             {
               "name": "Pulse Mine",
               "technical": "DA_Item_JumpMine_Impulse",
               "status": "present",
-              "note": "An item in the stash and in loot; it cannot be put down yet. Its burst still has to push away whoever is near."
+              "note": "Raiders put it down; its burst pushes the raiders and ARCs near it away and hurts nobody. That walls shield from it is a guess. Not yet shown in a live run."
             },
             {
               "name": "Gas Mine",
               "technical": "DA_Item_JumpMine_StaminaDoT",
               "status": "present",
-              "note": "An item in the stash and in loot; it cannot be put down yet. Its burst still has to leave a cloud of gas that takes stamina."
+              "note": "Raiders put it down; its burst leaves a cloud of gas that takes the stamina of every raider in it and keeps them from sprinting. That the gas reaches through walls is a guess. Not yet shown in a live run."
             },
             {
               "name": "Blaze Grenade Trap",

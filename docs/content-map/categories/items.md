@@ -64,9 +64,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-4-2-0"></a>Explosive Mine | Present | Raiders put it down; it jumps and bursts when a foe or an ARC comes near, or when it is shot. How much it slows down in the air is a guess. Not yet checked in a live run. |
-| <a id="content-root-4-2-1"></a>Jolt Mine | Present | An item in the stash and in loot; it cannot be put down yet. Its burst still has to stun raiders and ARCs. |
-| <a id="content-root-4-2-2"></a>Pulse Mine | Present | An item in the stash and in loot; it cannot be put down yet. Its burst still has to push away whoever is near. |
-| <a id="content-root-4-2-3"></a>Gas Mine | Present | An item in the stash and in loot; it cannot be put down yet. Its burst still has to leave a cloud of gas that takes stamina. |
+| <a id="content-root-4-2-1"></a>Jolt Mine | Present | Raiders put it down; its burst stuns the raiders and ARCs near it. That it stuns every ARC as a whole and equally long is a guess, and an ARC does not show that it is stunned. Not yet shown in a live run. |
+| <a id="content-root-4-2-2"></a>Pulse Mine | Present | Raiders put it down; its burst pushes the raiders and ARCs near it away and hurts nobody. That walls shield from it is a guess. Not yet shown in a live run. |
+| <a id="content-root-4-2-3"></a>Gas Mine | Present | Raiders put it down; its burst leaves a cloud of gas that takes the stamina of every raider in it and keeps them from sprinting. That the gas reaches through walls is a guess. Not yet shown in a live run. |
 | <a id="content-root-4-2-4"></a>Blaze Grenade Trap | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-2-5"></a>Smoke Grenade Trap | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-2-6"></a>Gas Grenade Trap | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
