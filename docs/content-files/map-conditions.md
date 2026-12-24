@@ -129,6 +129,23 @@ ARES's guesses:
 
 The core's shockwave is missing. The Queen is there and walks, but fires nothing yet.
 
+## ARC Frigate
+
+A minute into the raid, a Frigate comes down over one of the map's places for it, which takes 30 seconds. It hangs there for the
+rest of the raid, in most places more than 80 metres up. Once it is there it is solid: it stops shots, and ARCs fly around it. A
+Snitch calls other ARCs only under open sky, so it calls none while it is under the ship.
+
+The game files hold the ship, its shape and its places, but not the server's rules. These are ARES's guesses:
+
+- While it comes down, the ship is in nothing's way.
+- Its doors and hatches stay the way they are when it arrives.
+
+Its crew, its cannons, the Couriers that carry raiders aboard and all there is to do aboard are missing. The moving platform at its bridge is not solid. The shape of the ship needs
+game data extracted with this version of ARES. With older game data, shots and ARCs pass through it, and the log of the raid says so.
+
+A flying ARC climbs over what is in its way, by up to 50 metres. In the few places where the hull is nearer than that above it, it
+may be held up below the ship for a moment.
+
 ## Redirection
 
 Panels on Pendola Pass open one after another, each with an Emperor Beacon inside. Set down under open sky, a beacon calls a drop
