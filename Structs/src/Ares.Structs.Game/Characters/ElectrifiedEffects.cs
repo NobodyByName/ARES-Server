@@ -21,6 +21,10 @@ public static class ElectrifiedEffects
     public static GameplayEffectDefinition JoltMineStun { get; } = Timed(GameNames.ElectrifiedEffects.JoltMineStun, 4, 0.1, [], [],
         GameNames.ElectrifiedTags.StunGrantedTags);
 
+    /// <summary>The stun of a giant's shockwave, which lasts as long as its slow and grants the same tags.</summary>
+    public static GameplayEffectDefinition GiantStun { get; } = Timed(GameNames.ElectrifiedEffects.GiantStun, 3, 0.1, [], [],
+        GameNames.ElectrifiedTags.StunGrantedTags);
+
     /// <summary>The slow the stun applies with itself.</summary>
     public static GameplayEffectDefinition Slow { get; } = Timed(GameNames.ElectrifiedEffects.Slow, 3, 0,
         [

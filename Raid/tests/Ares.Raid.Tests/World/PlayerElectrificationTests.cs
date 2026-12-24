@@ -52,6 +52,20 @@ public sealed class PlayerElectrificationTests
     }
 
     [Fact]
+    public void The_stun_of_a_giant_ends_with_its_slow_and_the_next_shock_lasts_as_long_as_its_own()
+    {
+        (PlayerElectrification shock, _) = Shock();
+        Assert.True(shock.Electrify(10, ElectrifiedEffects.GiantStun));
+
+        Assert.Equal((true, true, false), At(shock, 12.99));
+        Assert.Equal((false, false, true), At(shock, 13));
+        Assert.Equal((false, false, true), At(shock, 15.99));
+        Assert.Equal((false, false, false), At(shock, 16));
+        Assert.True(shock.Electrify(16));
+        Assert.Equal((false, false, true), At(shock, 17));
+    }
+
+    [Fact]
     public void The_owner_is_shown_the_end_of_the_slow_before_that_of_a_jolt_mines_stun()
     {
         (ScriptedPlayer session, double at, _) = Ready();

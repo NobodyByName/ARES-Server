@@ -12,7 +12,11 @@ namespace Ares.Raid.World.Enemies;
 /// <param name="Arc">The ARC.</param>
 /// <param name="Origin">Where it went off, in world centimetres.</param>
 /// <param name="Player">The player, and what they take.</param>
-public sealed record ArcBlastLanding(WorldArc Arc, Vector3D Origin, ArcBlastPlayerHit Player);
+public sealed record ArcBlastLanding(WorldArc Arc, Vector3D Origin, ArcBlastPlayerHit Player)
+{
+    /// <summary>Class path of the effect it applies; empty when that does no more than its damage.</summary>
+    public string Effect { get; init; } = string.Empty;
+}
 
 /// <summary>
 /// The explosions that reach the raid's ARCs: those of an ARC that blows itself up, of an ARC's missile and of a player's
@@ -106,7 +110,7 @@ public sealed partial class WorldArcs
     {
         foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
         {
-            BlastLanded?.Invoke(new ArcBlastLanding(arc, origin, player));
+            BlastLanded?.Invoke(new ArcBlastLanding(arc, origin, player) { Effect = explosion.DamageEffect });
         }
 
         foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])

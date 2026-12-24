@@ -21,9 +21,10 @@ public sealed partial class PlayerChannels
     private double _electrifiedShownAt;
     private int[] _electrifiedEffects = [];
 
-    // The classes of the effects of an electric shock, and the stun of a Jolt Mine's.
+    // The classes of the effects of an electric shock, and the stuns of a Jolt Mine's and of a giant's.
     private static string[] ElectrifiedEffectClasses => [ElectrifiedEffects.Stun.EffectClass, ElectrifiedEffects.Slow.EffectClass, ElectrifiedEffects.Immunity.EffectClass];
     private static string[] JoltMineEffectClasses => [ElectrifiedEffects.JoltMineStun.EffectClass];
+    private static string[] GiantStunEffectClasses => [ElectrifiedEffects.GiantStun.EffectClass];
 
     private bool Stunned(double now) => _member.Electrification.IsStunned(_raid.WorldSeconds(now));
 

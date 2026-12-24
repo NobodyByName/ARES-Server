@@ -99,19 +99,26 @@ public sealed partial class RaidWorld
 
     /// <summary>
     /// Lands an ARC's explosion on a player it reached (<see cref="WorldArcs.BlastLanded"/>), through
-    /// <see cref="PlayerDamage"/>. A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
+    /// <see cref="PlayerDamage"/>. A player who left the raid, left it with an elevator or vanished meanwhile takes nothing,
+    /// and neither does one who is sheltered (<see cref="RaidPlayer.Sheltered"/>).
+    /// The damage of a stun comes with it: one who cannot be stunned now is only pushed.
     /// </summary>
     /// <param name="hit">The explosion and what the player takes of it.</param>
-    /// <returns>What the hit did; null when it landed on no one.</returns>
+    /// <returns>What the hit did; null when it landed on no one or did not stun who it should.</returns>
     public PlayerDamageOutcome? ApplyArcBlast(ArcBlastLanding hit)
     {
         ArgumentNullException.ThrowIfNull(hit);
-        if (PlayerOf(hit.Player.Target) is not { } player)
+        if (PlayerOf(hit.Player.Target) is not { Sheltered: false } player)
         {
             return null;
         }
 
         player.Shove(hit.Player.Push);
+        if (hit.Effect == ElectrifiedEffects.GiantStun.EffectClass && !player.Electrification.Electrify(WorldSeconds(Clock()), ElectrifiedEffects.GiantStun))
+        {
+            return null;
+        }
+
         Vector3D toward = hit.Player.Direction;
         bool blunt = hit.Player.Hit.Damage.All(part => part.Type == ArcDamageType.Blunt);
         PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Origin, new Vector3D(-toward.X, -toward.Y, -toward.Z),
