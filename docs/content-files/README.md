@@ -35,6 +35,7 @@ change your server.
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
+| The mines players put down | `mines.json` | [Players](players.md#mines) |
 | Where ARCs spawn on a map | `maps/<map>/arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
 | Which map conditions (Night Raid…) a map offers, and when | `map-conditions.json` | [Map conditions](map-conditions.md) |

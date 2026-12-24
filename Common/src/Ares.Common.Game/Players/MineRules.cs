@@ -1,0 +1,7 @@
+namespace Ares.Common.Game.Players;
+
+/// <summary>The rules of the mines raiders put down that the game files do not hold, loaded from <c>mines.json</c>.</summary>
+/// <param name="Most">Most mines in a raid at once: one more takes the oldest away.</param>
+/// <param name="CullDistance">Distance within which players see a mine, in centimetres.</param>
+/// <param name="JumpSlowing">Share of its speed a mine that jumped loses each second, besides what gravity does.</param>
+public sealed record MineRules(int Most, double CullDistance, double JumpSlowing);

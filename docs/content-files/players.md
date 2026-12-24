@@ -8,6 +8,7 @@
 - [Starting cosmetics](#starting-cosmetics)
 - [Downed flare](#downed-flare)
 - [Carried objects](#carried-objects)
+- [Mines](#mines)
 
 ## Damage and death
 
@@ -193,3 +194,23 @@ These are ARES's guesses:
 - Both numbers above.
 - A player who dies, extracts or leaves the raid drops the object where they were.
 - An object lies where it fell for the rest of the raid, and is never moved back.
+
+## Mines
+
+The game files say how long a mine takes to put down and to arm, what sets it off and what its burst does. `mines.json` sets
+the rest:
+
+| Field | Meaning |
+| --- | --- |
+| `most` | Most mines in a raid at once, at least 1. One more takes the oldest away. |
+| `cullDistance` | How far away players see a mine, in centimetres. |
+| `jumpSlowing` | Share of its speed a mine that jumped loses each second, besides what gravity does. 0: only gravity slows it. |
+
+So far players can put down only the Explosive Mine.
+
+These are ARES's guesses:
+
+- All three numbers above.
+- A mine stays when the player who put it down dies, extracts or leaves the raid.
+- ARCs a mine hurts go for its owner where they stood when they put it down.
+- A wall between a mine and an ARC keeps the mine from noticing it, whatever the ARC's size.
