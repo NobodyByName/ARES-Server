@@ -456,7 +456,7 @@ public sealed class HiddenBunkerTests
     }
 
     private static ChannelBunch Barred(ScriptedPlayer player, ulong[] interactions) =>
-        Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorBarred(player.Player, interactions).Write);
+        Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorAccess(player.Player, SpecialAccess.None with { Barred = interactions }).Write);
 
     private static int Channel(ScriptedPlayer player, int antenna) => player.Raid.Channels.BunkerDevices.Channel(antenna);
 

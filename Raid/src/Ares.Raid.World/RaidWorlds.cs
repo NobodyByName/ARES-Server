@@ -74,7 +74,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum, HatchClasses.InteractionTypeEnum,
                 HatchClasses.CollisionEnum, MultiProbeClasses.CapsuleStateEnum, MultiProbeClasses.DoorAnimationEnum, MultiProbeClasses.DirectionEnum,
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent, KnownEnums.WorldItemTrigger,
-                HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState],
+                HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);

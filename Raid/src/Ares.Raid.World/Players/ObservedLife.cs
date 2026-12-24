@@ -1,4 +1,5 @@
 using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Serialization;
@@ -84,7 +85,7 @@ internal readonly record struct ObservedLife(
         GrabbedPhase grabbed = member.Grabs.PhaseAt(now);
         Condition cause = new(vitals.Status, vitals.Crawling, member.Electrification.PhaseAt(now), grabbed, member.Burning.IsBurning,
             member.Cold?.FreezingSince is not null,
-            PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held });
+            PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held }, HandsOf(raid, member));
         HealthAttributes health = HealthAttributes.Of(vitals);
         WeightAttributes? weight = WeightOf(member);
         DownedInteractionStates wanted = DownedInteractionStates.Of(vitals);
@@ -167,7 +168,19 @@ internal readonly record struct ObservedLife(
             GrabbedPhase.Released => [.. tags.Union(GrabbedEffects.Release.GrantedTags, StringComparer.Ordinal)],
             _ => tags,
         };
-        return cause.Freezing ? [.. tags, GameNames.FreezingTags.Freezing] : tags;
+        tags = cause.Freezing ? [.. tags, GameNames.FreezingTags.Freezing] : tags;
+        return [.. tags.Union(CarryingTags(cause.Hands), StringComparer.Ordinal)];
+    }
+
+    // The tags of a raider with an object in their hands, and of one who is putting it down.
+    private static IEnumerable<string> CarryingTags(ObservedHands hands) => hands.Full
+        ? [hands.Dropping ? GameNames.CarryingTags.Drop : GameNames.CarryingTags.Carry, .. hands.Vaults ? GameNames.CarryingTags.Granted.Except(GameNames.CarryingTags.NotWithVaulting, StringComparer.Ordinal) : GameNames.CarryingTags.Granted]
+        : [];
+
+    private static ObservedHands HandsOf(RaidWorld raid, RaidPlayer member)
+    {
+        CarryingHands hands = raid.Carryables.Hands(member.Id);
+        return hands.Object is null ? default : new ObservedHands(true, hands.Dropping, member.Skills.Has(GameNames.SkillTags.CarryableVaulting));
     }
 
     // The tags the character's downed and dead effects grant: the downed status's while down or dead, the movement
@@ -201,7 +214,10 @@ internal readonly record struct ObservedLife(
         [.. tags.Select(raid.GameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
 
     // What the effects on a character come from: its life state, whether it crawls, its electric shock, an ARC's hold on it, fire,
-    // freezing and its load, with the slow of that load or hold.
+    // freezing, its load, with the slow of that load or hold, and what it has in its hands.
     private readonly record struct Condition(PlayerStateStatus Status, bool Crawling, ElectrifiedPhase Shock, GrabbedPhase Grabbed, bool Burning, bool Freezing,
-        CarriedMovement Load);
+        CarriedMovement Load, ObservedHands Hands);
+
+    // Whether a raider has an object in their hands, whether they are putting it down and whether they vault with it.
+    private readonly record struct ObservedHands(bool Full, bool Dropping, bool Vaults);
 }

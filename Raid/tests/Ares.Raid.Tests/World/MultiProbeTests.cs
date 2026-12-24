@@ -54,7 +54,7 @@ public sealed class MultiProbeTests
         int frames = other.Channels.BlackboardFrames;
         raid.RunTo(seated + 0.3);
         ulong abort = Interaction(capsule, MultiProbeRole.Abort, 1);
-        Assert.True(Received(other, ChannelLayout.Pawn, other.Raid.State.InteractorAccess(other.Player, abort, MultiProbeClasses.InteractionClass)));
+        Assert.True(Received(other, ChannelLayout.Pawn, other.Raid.State.InteractorAccess(other.Player, SpecialAccess.None with { WayOut = abort })));
         Assert.Equal(frames, other.Channels.BlackboardFrames);
         raid.Look(other, abort);
         raid.Run(0.3);
@@ -65,7 +65,7 @@ public sealed class MultiProbeTests
         capsule = raid.Capsule(capsule.Number);
         Assert.Equal((1, MultiProbeDoorAnimation.HoldOpen), (capsule.Engaged, capsule.Pods[1].Door));
         Assert.False(other.Member.Sheltered);
-        Assert.True(Received(other, ChannelLayout.Pawn, other.Raid.State.InteractorAccess(other.Player, null, MultiProbeClasses.InteractionClass)));
+        Assert.True(Received(other, ChannelLayout.Pawn, other.Raid.State.InteractorAccess(other.Player, SpecialAccess.None)));
 
         double leaves = other.Raid.MultiProbeStates.Get(0).DepartsAt;
         Assert.Equal(pressed + model.Enter.EndsAt(0) + model.EarlyDepartureSeconds, leaves, 0.2);

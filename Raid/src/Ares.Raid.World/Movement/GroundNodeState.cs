@@ -197,7 +197,10 @@ public readonly record struct GroundNodeState(IReadOnlyList<PendulumIntegerValue
 
     private ulong Time(uint frame) => PawnSlideState.TimeBias + ((ulong)(frame - StartFrame) * PawnBlackboard.TimePerTick);
 
-    private static double Strength(MovementInput movement) =>
+    /// <summary>How strong a movement input is.</summary>
+    /// <param name="movement">The movement input.</param>
+    /// <returns>Its strength, from zero to one.</returns>
+    public static double Strength(MovementInput movement) =>
         Math.Min(1, Math.Sqrt((movement.Forward * movement.Forward) + (movement.Right * movement.Right)) / PendulumInput.MovementAxisMaximum);
 
     private static ulong Default(int field) => s_fields[field] switch

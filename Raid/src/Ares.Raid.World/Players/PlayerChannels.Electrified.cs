@@ -1,5 +1,6 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -78,14 +79,16 @@ public sealed partial class PlayerChannels
 
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks
     // firing and using an item as the client's own fire block does, and equipping and reloading as the movement does; an ARC
-    // that holds on blocks the same, except equipping.
+    // that holds on blocks the same, except equipping. An object in the hands blocks all of it, and aiming.
     private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned, bool held)
     {
-        WeaponInput controls = stunned || held ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
+        bool carrying = Carrying;
+        WeaponInput controls = stunned || held || carrying ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
         bool low = movement?.Latest.Stance is CharacterStance.Crouch or CharacterStance.Slide;
+        MoodInput mood = movement?.MoodInput ?? default;
         Vector3D? bashAim = _member.Weapons.CanBash ? _input.BashAim(input.Frame, MeleePose.Centre(low) + WeaponBashProtocol.OriginHeight) : null;
-        _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || (movement?.EquipBlocked ?? false), stunned || held || (movement?.ReloadBlocked ?? false),
-            movement?.MoodInput ?? default, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim);
+        _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || carrying || (movement?.EquipBlocked ?? false), stunned || held || carrying || (movement?.ReloadBlocked ?? false),
+            carrying ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim);
         // A fall on an earlier tick of the same packet may have downed the character.
         EndBlockedAttack(stunned, held);
         if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)

@@ -61,6 +61,8 @@ public sealed class RaidGameData
         PlayerDamage = content.PlayerDamage;
         PlayerDowned = content.PlayerDowned;
         DownedFlare = content.DownedFlare;
+        content.CheckCarrying(data);
+        Carrying = content.Carrying;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
@@ -167,6 +169,9 @@ public sealed class RaidGameData
 
     /// <summary>How a downed raider's flare flies.</summary>
     public DownedFlareFlight DownedFlare { get; }
+
+    /// <summary>The rules of the objects raiders carry (operator content).</summary>
+    public CarryingRules Carrying { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }

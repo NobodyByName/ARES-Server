@@ -678,7 +678,8 @@ public sealed class PlayerMovement
                 input.Position(frame), electrified, modifiers.Sprint(armed) with { DurationBonus = _skills.SprintBurstSeconds },
                 slide: slide with { FrictionMultiplier = slide.FrictionMultiplier * _skills.SlideFrictionMultiplier },
                 crouched: GroundMovementParameters.Crouched with { MaximumSpeed = modifiers.CrouchSpeed }, unsettled: _air.Unsettled,
-                vaults: leavesKnockback ? null : _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults), pitch: input.Pitch(frame) ?? 0,
+                vaults: leavesKnockback || modifiers.VaultsBlocked ? null : _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults),
+                pitch: input.Pitch(frame) ?? 0,
                 heldItem: HeldControls(heldItem, input.Weapon(frame), aimBlocked), fatalFall: landingFatally, aimingSpeed: modifiers.AimingSpeed,
                 loaded: modifiers),
         };

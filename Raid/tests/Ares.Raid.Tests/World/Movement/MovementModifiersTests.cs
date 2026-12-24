@@ -98,6 +98,20 @@ public sealed class MovementModifiersTests
     }
 
     [Fact]
+    public void An_object_in_the_hands_forces_the_walk_and_blocks_rolls_and_without_the_skill_jumps_and_vaults()
+    {
+        MovementModifiers held = MovementModifiers.From((CarriedMovement.None with { Object = CarriedObject.Held }).Input(electrified: false));
+        MovementModifiers vaulting = MovementModifiers.From((CarriedMovement.None with { Object = CarriedObject.HeldVaulting }).Input(electrified: false));
+        MovementModifiers free = MovementModifiers.From(CarriedMovement.None.Input(electrified: false));
+        Assert.Equal((true, true, true, true), (held.WalkForced, held.RollBlocked, held.JumpBlocked, held.VaultsBlocked));
+        Assert.Equal((true, true, false, false), (vaulting.WalkForced, vaulting.RollBlocked, vaulting.JumpBlocked, vaulting.VaultsBlocked));
+        Assert.Equal((false, false, false, false), (free.WalkForced, free.RollBlocked, free.JumpBlocked, free.VaultsBlocked));
+
+        // Only a load has the graph's tags.
+        Assert.Equal(0u, held.GraphTags(TestGameData.Tags));
+    }
+
+    [Fact]
     public void Exhaustion_picks_the_exhausted_vaults_unless_disabled_but_a_heavy_load_always_does()
     {
         Assert.True(MovementModifiers.From(MovementModifierInput.Default with { Exhausted = true }).ExhaustedVaults);

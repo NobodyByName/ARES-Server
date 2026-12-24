@@ -82,6 +82,9 @@ public sealed record WorldPlayer(
     /// <summary>The character's repair component (<see cref="FieldWorkProtocol.RepairComponent"/>).</summary>
     public ulong FieldRepair { get; init; }
 
+    /// <summary>The character's component that says what it carries (<see cref="Carryables.Courier"/>).</summary>
+    public ulong Courier { get; init; }
+
     /// <summary>The character's component that keeps to playable areas (<see cref="PlayableAreaClasses.AgentComponentName"/>).</summary>
     public ulong PlayableAreaAgent { get; init; }
 
@@ -292,6 +295,7 @@ public sealed partial class WorldState
             player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next(), Announcements = Next() };
             player = player with { FieldCrafting = Next(), FieldRepair = Next() };
             player = player with { RoundComponents = [.. _imports.RoundComponents.Select(_ => Next())] };
+            player = player with { Courier = Next() };
             _players[principal.UserId] = player;
             return player;
         }
@@ -629,23 +633,20 @@ public sealed partial class WorldState
         return new StableSubobjectContent(player.Interactor, call);
     }
 
-    /// <summary>
-    /// Gives the character's interactor access to an interaction that needs it, as the only one it may focus: how it gets out
-    /// of where it is. Or takes that access away again.
-    /// </summary>
+    /// <summary>Tells the character's interactor which interactions are special to it.</summary>
     /// <param name="player">The player.</param>
-    /// <param name="interaction">The interaction component, which the client must have named; null for none.</param>
-    /// <param name="interactionClass">Its class.</param>
+    /// <param name="access">The interactions, which the client must have named.</param>
     /// <returns>The content.</returns>
-    public StableSubobjectContent InteractorAccess(WorldPlayer player, ulong? interaction, string interactionClass)
+    public StableSubobjectContent InteractorAccess(WorldPlayer player, SpecialAccess access)
     {
         ArgumentNullException.ThrowIfNull(player);
-        object?[] accessible = interaction is { } allowed ? [allowed] : [];
+        ArgumentNullException.ThrowIfNull(access);
+        IReadOnlyList<ulong> interactions = access.Interactions;
         return new StableSubobjectContent(player.Interactor, Replication.Encode(ClassPaths.InteractorComponent, new Dictionary<string, object?>
         {
-            [PropertyNames.SpecialAccessInteractions] = accessible,
-            [PropertyNames.ForcedExitInteraction] = interaction ?? 0UL,
-        }, interaction is { } mapped ? new Dictionary<ulong, string> { [mapped] = interactionClass } : null));
+            [PropertyNames.SpecialAccessInteractions] = interactions.Cast<object?>().ToArray(),
+            [PropertyNames.ForcedExitInteraction] = access.WayOut ?? 0UL,
+        }, interactions.ToDictionary(interaction => interaction, _ => ClassPaths.StandardInteractionComponent)));
     }
 
     /// <summary>Names the controller's end-of-round component.</summary>

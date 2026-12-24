@@ -18,6 +18,9 @@ public enum UnreliableContent
     /// <summary>The movement of an item in the world.</summary>
     PickupFrame,
 
+    /// <summary>The movement of an object that raiders carry in their hands, after one let go of it.</summary>
+    CarryableFrame,
+
     /// <summary>A bullet or its impact.</summary>
     BulletEffect,
 

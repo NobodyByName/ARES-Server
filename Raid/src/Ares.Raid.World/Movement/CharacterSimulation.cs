@@ -122,7 +122,7 @@ public sealed partial class CharacterSimulation
         bool vaultMissed = false;
         if ((StepWallRun(input, movement, yaw, pitch, seconds, vaults, electrified, runScale)
             ?? StepVault(input, movement, yaw, pitch, seconds, vaults, electrified, runScale, out vaultMissed)
-            ?? StartWallRun(input, movement, yaw, pitch, seconds, vaults, electrified, runScale)) is { } replaced)
+            ?? (loaded is { VaultsBlocked: true } ? null : StartWallRun(input, movement, yaw, pitch, seconds, vaults, electrified, runScale))) is { } replaced)
         {
             return replaced;
         }
@@ -328,7 +328,7 @@ public sealed partial class CharacterSimulation
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
-            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified || State.MeleeAttacking, againstWall: body is { AgainstWall: true }):
+            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified || State.MeleeAttacking || loaded is { RollBlocked: true }, againstWall: body is { AgainstWall: true }):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
                 roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }, _skills.QuickRoll), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;

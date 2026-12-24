@@ -218,9 +218,10 @@ public static class InteractionMovement
                 return state with { Event = stopped };
             }
 
-            if (settings is { CancelOnMovementInput: true, Immobilizes: true } && input.Strength < InteractionMovementParameters.CancelInputStrength)
+            if (settings is { CancelOnMovementInput: true, Immobilizes: true }
+                && StillAcceptable(state.LastAcceptableDirection, input.Direction, input.Strength) is { } acceptable)
             {
-                state = state with { LastAcceptableDirection = InputDirection.None };
+                state = state with { LastAcceptableDirection = acceptable };
             }
 
             if (state.Event == LastInteractionEvent.Restaged && input.LootingMenuClosed)
@@ -263,6 +264,19 @@ public static class InteractionMovement
             ? state with { Event = settings.OpensLootWindow ? LastInteractionEvent.Restaged : LastInteractionEvent.Succeeded }
             : state;
     }
+
+    /// <summary>
+    /// The movement input that may go on during an interaction that immobilizes the character: the direction held when it
+    /// began, until the player lets go of it. Any other firm input ends the interaction.
+    /// </summary>
+    /// <param name="acceptable">The direction that could go on until this tick.</param>
+    /// <param name="direction">Eight-way direction of the tick's movement input.</param>
+    /// <param name="strength">Its strength, 0 to 1.</param>
+    /// <returns>The direction that can go on from this tick, or null when the input ends the interaction.</returns>
+    public static InputDirection? StillAcceptable(InputDirection acceptable, InputDirection direction, double strength) =>
+        strength < InteractionMovementParameters.CancelInputStrength ? InputDirection.None
+            : direction == acceptable ? acceptable
+            : null;
 
     /// <summary>Whether the persistent action layer holds the interaction tags.</summary>
     /// <param name="state">Interactor state after the tick.</param>
@@ -357,8 +371,8 @@ public static class InteractionMovement
             return input.EndedSuccessfully ? LastInteractionEvent.Succeeded : LastInteractionEvent.Failed;
         }
 
-        bool turned = settings is { CancelOnMovementInput: true, Immobilizes: true } && input.Strength >= InteractionMovementParameters.CancelInputStrength
-            && input.Direction != state.LastAcceptableDirection;
+        bool turned = settings is { CancelOnMovementInput: true, Immobilizes: true }
+            && StillAcceptable(state.LastAcceptableDirection, input.Direction, input.Strength) is null;
         bool cancelled = input.Blocked || input.PromptDistanceSquared > reach || (settings.HoldOrContinuous && input.EquipRequested)
             || (settings.EquipsRaiderTool && !input.RaiderToolReady) || turned;
 

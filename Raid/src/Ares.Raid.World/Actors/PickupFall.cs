@@ -166,6 +166,25 @@ public sealed class PickupFall
         return new PickupFall(collision, known, release, start, FloorRadius(collision, release, start));
     }
 
+    /// <summary>
+    /// Throws an object out of a character's hands: it starts where they hold it, or at the centre of their capsule when
+    /// something stands in between, so it never starts behind a wall.
+    /// </summary>
+    /// <param name="collision">The raid's collision; without one the object lands at the height of the character's feet.</param>
+    /// <param name="outline">The object's outline, or null when none is known.</param>
+    /// <param name="release">Who throws it, and the yaw it leaves with.</param>
+    /// <param name="hands">Where they hold it.</param>
+    /// <param name="velocity">The velocity it leaves with, in cm/s.</param>
+    /// <returns>The fall.</returns>
+    public static PickupFall Throw(CollisionWorld? collision, PickupBody? outline, PickupRelease release, Vector3D hands, Vector3D velocity)
+    {
+        PickupBody known = outline is { Points.Length: > 0 } ? outline : s_unknown;
+        Vector3D center = release.Center;
+        bool blocked = release.Blocked || collision?.SweepSphere(center, hands, known.BoundsRadius, CollisionChannel.WorldDynamic, CollisionComplexity.Simple) is not null;
+        Vector3D start = Whole(blocked ? center : hands);
+        return new PickupFall(collision, known, release, start, FloorRadius(collision, release, start)) { _body = { Velocity = velocity } };
+    }
+
     /// <summary>Lays an item on the ground: its lowest side on the surface, tilted with it unless the surface is steep.</summary>
     /// <param name="ground">The ground.</param>
     /// <param name="yaw">The item's yaw, in degrees.</param>

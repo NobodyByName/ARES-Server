@@ -161,6 +161,9 @@ public sealed partial class RaidWorld
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
+        Carryables = new WorldCarryables(GameData.Data.Carryables, GameData.Carrying, Collision) { Carrier = CarrierOf };
+        PlaceCarryables(map, round, seed);
+        CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0);
@@ -225,6 +228,7 @@ public sealed partial class RaidWorld
         Bunker?.Release(player);
         Downloads?.Release(player);
         Circuits?.Release(player);
+        Carryables.LetGo(player, WorldSeconds(Clock()));
 
         // A capsule that is leaving takes its players along, whose pods stay theirs.
         if (!Leaving(player))
@@ -727,6 +731,7 @@ public sealed partial class RaidWorld
         Flares.Advance(now);
         Pickups.Advance(world);
         LootStates.Advance(world);
+        AdvanceCarrying(world);
         DoorStates.Advance(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);

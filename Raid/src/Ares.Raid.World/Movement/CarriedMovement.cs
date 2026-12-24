@@ -1,5 +1,18 @@
 namespace Ares.Raid.World.Movement;
 
+/// <summary>What an object in a character's hands keeps it from.</summary>
+public enum CarriedObject : byte
+{
+    /// <summary>Empty hands.</summary>
+    None = 0,
+
+    /// <summary>The character walks and neither rolls, jumps nor vaults.</summary>
+    Held = 1,
+
+    /// <summary>The character walks and does not roll; its skill lets it jump and vault.</summary>
+    HeldVaulting = 2,
+}
+
 /// <summary>What a carried load does to its character's movement.</summary>
 /// <param name="Load">The load's class.</param>
 /// <param name="SpeedMultiplier">What the heavy effect multiplies <c>MaxSpeedModifier</c> by; 1 below the carrying limit.</param>
@@ -7,6 +20,9 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
 {
     /// <summary>Whether an ARC holds on to the character, whose slow replaces the load's slowdown.</summary>
     public bool Grabbed { get; init; }
+
+    /// <summary>The object in the character's hands.</summary>
+    public CarriedObject Object { get; init; }
 
     /// <summary>A load below the carrying limit: it changes nothing.</summary>
     public static CarriedMovement None { get; } = new(CarriedLoad.Normal, 1);
@@ -32,5 +48,10 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
         electrified ? MovementModifiers.ElectrifiedAttributes
             : Grabbed ? MovementModifiers.GrabbedAttributes
             : SpeedAttributes.Default.WithMaxSpeedMultiplier(SpeedMultiplier),
-        Heavy: Load != CarriedLoad.Normal, SuperHeavy: Load == CarriedLoad.SuperHeavy);
+        Heavy: Load != CarriedLoad.Normal, SuperHeavy: Load == CarriedLoad.SuperHeavy, ForcedWalk: Object != CarriedObject.None,
+        SlowedByCarryable: Object != CarriedObject.None)
+    {
+        RollBlocked = Object != CarriedObject.None,
+        JumpsBlocked = Object == CarriedObject.Held,
+    };
 }

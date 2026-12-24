@@ -17,6 +17,7 @@ internal sealed class PlayerFamilies
             // Before the others that can be looted: it has to see every request, also one that closes their looting menu.
             new PlayerLoot(raid.Channels.Loot),
             new PlayerPickups(raid.Channels.Pickups),
+            new PlayerCarryables(raid.Channels.Carryables),
             new PlayerArcs(raid.Channels.Arcs),
             new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction),
             new PlayerHatches(raid.Channels.Hatches),

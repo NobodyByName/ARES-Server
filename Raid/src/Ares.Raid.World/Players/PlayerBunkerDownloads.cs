@@ -233,6 +233,6 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
                from role in Enum.GetValues<BunkerDownloadRole>()
                select catalog.Interaction(console, role),
         ];
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorBarred(player.Player, interactions).Write));
+        player.ShowAccess(sender, player.Access with { Barred = interactions });
     }
 }

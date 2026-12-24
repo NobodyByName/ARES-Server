@@ -243,6 +243,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceGrabbed(io.Sender, now);
+        ServiceCarrying(io.Sender);
         ServiceCarriedLoad(io.Sender, now);
         ServiceShieldSlowdown(io.Sender, now);
         ServiceStamina(io.Sender, now);
@@ -820,6 +821,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.MovedSince(uint frame) => _input.MovedSince(frame);
+
+    /// <inheritdoc />
+    MovementInput? IPlayerChannelsContext.Movement(uint frame) => _input.Movement(frame);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.MapObjects(IEnumerable<ulong> objects) => _mapped.UnionWith(objects);

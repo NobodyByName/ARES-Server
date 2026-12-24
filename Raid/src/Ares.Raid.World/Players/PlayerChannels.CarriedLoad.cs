@@ -46,7 +46,7 @@ public sealed partial class PlayerChannels
             _loadChange = null;
         }
 
-        CarriedMovement load = LoadOf(_raid, _member) with { Grabbed = _grabbedShown == GrabbedPhase.Held };
+        CarriedMovement load = LoadOf(_raid, _member) with { Grabbed = _grabbedShown == GrabbedPhase.Held, Object = CarriedObjectShown };
         if (load == _loadShown)
         {
             return;
@@ -57,6 +57,14 @@ public sealed partial class PlayerChannels
             // The hold's own effects went out before; the load's effects stay as they are.
             _loadShown = _loadShown with { Grabbed = load.Grabbed };
             _loadChange = ShowMaxSpeed(sender) ?? _grabbedChange;
+            return;
+        }
+
+        if (load.Object != _loadShown.Object)
+        {
+            // The client gives itself the effects of the object once it has it in hand.
+            _loadShown = _loadShown with { Object = load.Object };
+            _loadChange = _carrying.Sent;
             return;
         }
 

@@ -17,6 +17,7 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
     // How many entries of each of the raid's lists are logged.
     private (RaidWorld? World, int Pickups, int LootOpens, int BulletPayloads, int PlayerDamage, int PlayerHealing, int PlayerLife) _raid;
     private int _landingsLogged;
+    private int _carryingLogged;
 
     /// <summary>Logs what happened since the last call.</summary>
     public void Report()
@@ -30,6 +31,7 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
         {
             _raid = (raid, 0, 0, 0, 0, 0, 0);
             _landingsLogged = 0;
+            _carryingLogged = 0;
             LogLootSpawn(raid);
             LogMissingSwitchItems(raid);
         }
@@ -43,6 +45,12 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
         foreach (string entry in raid.Pickups.Events.Skip(_raid.Pickups))
         {
             log.Write("raid_pickup", entry);
+        }
+
+        // Objects raiders carry: where they were placed, who took them, and where they fell.
+        foreach (string entry in raid.Carryables.Events.Skip(_carryingLogged))
+        {
+            log.Write("raid_carry", entry);
         }
 
         // First openings of containers, with what they held.
@@ -105,6 +113,7 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
         }
 
         _landingsLogged = raid.Landings.Events.Count;
+        _carryingLogged = raid.Carryables.Events.Count;
         _raid = (raid, raid.Pickups.Events.Count, raid.LootStates.Events.Count, raid.BulletHits.RawPayloads.Count, raid.PlayerDamage.Events.Count,
             raid.HealingLog.Events.Count, raid.LifeLog.Events.Count);
     }

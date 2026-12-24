@@ -383,7 +383,7 @@ internal sealed class PlayerMultiProbes : ITimedFamily
     // Lets the client use the interaction that gets it out of its pod, as the only one it may focus, or none again. Guess 7
     // (docs/content-files/extraction-capsules.md): the server offers the way out like this.
     private static void Allow(IPlayerChannelsContext player, ReliableSender sender, ulong? interaction) =>
-        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorAccess(player.Player, interaction, MultiProbeClasses.InteractionClass).Write));
+        player.ShowAccess(sender, player.Access with { WayOut = interaction });
 
     // Gives the client a console of a level it has: exports its interaction by path, then opens its channel with its state.
     // The channel gets every later change, and closes when the level unloads.

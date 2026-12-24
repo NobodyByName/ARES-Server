@@ -65,6 +65,9 @@ public sealed class ChannelLayout
     // together fit.
     private const int ArrivalChannels = 16;
 
+    // Channels the objects raiders carry share; each holds one only while it is delivered, moves or changes.
+    private const int CarryableChannels = 16;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -102,6 +105,7 @@ public sealed class ChannelLayout
         BunkerConsoles = new ChannelRange(BunkerDevices.End, bunkerConsoles);
         FirePatches = new ChannelRange(BunkerConsoles.End, FirePatchChannels);
         PowerDevices = new ChannelRange(FirePatches.End, powerDevices);
+        Carryables = new ChannelRange(PowerDevices.End, CarryableChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -166,6 +170,9 @@ public sealed class ChannelLayout
 
     /// <summary>The consoles in the Hidden Bunker, one channel each.</summary>
     public ChannelRange BunkerConsoles { get; }
+
+    /// <summary>The channels the objects raiders carry share.</summary>
+    public ChannelRange Carryables { get; }
 
     /// <summary>The channels the burning ground of dead ARCs shares.</summary>
     public ChannelRange FirePatches { get; }

@@ -56,6 +56,11 @@ internal interface IPlayerChannelsContext
     /// <returns>True when a later frame moves.</returns>
     bool MovedSince(uint frame);
 
+    /// <summary>The movement axes and buttons of an input frame.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>The movement input, or null when the frame did not arrive or is no longer kept.</returns>
+    MovementInput? Movement(uint frame);
+
     /// <summary>The client has these objects named: calls and properties sent to it may refer to them by their ids.</summary>
     /// <param name="objects">The objects' ids.</param>
     void MapObjects(IEnumerable<ulong> objects);
@@ -96,6 +101,14 @@ internal interface IPlayerChannelsContext
 
     /// <summary>Whether the client has the character's interactor named, so it takes the interaction calls on it.</summary>
     bool InteractorExported { get; }
+
+    /// <summary>The interactions that are special to the character, as its client was last told.</summary>
+    SpecialAccess Access { get; }
+
+    /// <summary>Tells the client which interactions are special to its character, once its interactor is named.</summary>
+    /// <param name="sender">The connection's sender.</param>
+    /// <param name="access">The interactions, which the client must have named.</param>
+    void ShowAccess(ReliableSender sender, SpecialAccess access);
 
     /// <summary>Names the character's interactor to the client once; it counts as named once acknowledged.</summary>
     /// <param name="sender">The connection's sender.</param>

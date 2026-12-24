@@ -64,6 +64,12 @@ public readonly record struct MovementModifierInput(
     double EncumberedMoveSpeedMultiplier = 1,
     double CrouchSpeedMultiplier = 1)
 {
+    /// <summary>Whether the character cannot jump, vault or run up a wall (<c>Ability.Block.Jump</c>, <c>.ContextualJump</c>, <c>.Vault</c>).</summary>
+    public bool JumpsBlocked { get; init; }
+
+    /// <summary>Whether the character cannot roll (<c>Ability.Block.DodgeRoll</c>).</summary>
+    public bool RollBlocked { get; init; }
+
     /// <summary>A new character's input: default attributes, no load effects, statuses or skills.</summary>
     public static MovementModifierInput Default { get; } = new(SpeedAttributes.Default);
 }
@@ -88,7 +94,7 @@ public readonly record struct MovementModifierInput(
 /// </param>
 /// <param name="SprintBurstAllowed">Whether a sprint starts with the authored burst (not with a heavy load).</param>
 /// <param name="WalkForced">Whether the upright ground speed is forced to a walk (super-heavy load or carrying).</param>
-/// <param name="JumpBlocked">Whether jumping is blocked (<c>Ability.Block.Jump</c> from the super-heavy effect).</param>
+/// <param name="JumpBlocked">Whether jumping is blocked (<c>Ability.Block.Jump</c> from the super-heavy effect or a carried object).</param>
 /// <param name="HeavyRoll">Whether the roll picks its heavy-load variant.</param>
 /// <param name="ExhaustedVaults">Whether vaults use the exhausted definition set.</param>
 public readonly record struct MovementModifiers(
@@ -114,13 +120,19 @@ public readonly record struct MovementModifiers(
     // The input the modifiers were computed from.
     private MovementModifierInput Input { get; init; }
 
+    /// <summary>Whether the character neither vaults nor runs up walls.</summary>
+    public bool VaultsBlocked => Input.JumpsBlocked;
+
+    /// <summary>Whether the character does not roll.</summary>
+    public bool RollBlocked => Input.RollBlocked;
+
     /// <summary>Graph-state tag bits the load effects hold: the heavy and super-heavy movement attributes.</summary>
     /// <param name="tags">The graph state tag bits.</param>
     /// <returns>The bits.</returns>
     public ulong GraphTags(GraphTagBits tags)
     {
         ArgumentNullException.ThrowIfNull(tags);
-        return (HeavyRoll ? tags.AttributeMovementHeavy.Mask : 0) | (JumpBlocked ? tags.AttributeMovementSuperHeavy.Mask : 0);
+        return (HeavyRoll ? tags.AttributeMovementHeavy.Mask : 0) | (Input.SuperHeavy ? tags.AttributeMovementSuperHeavy.Mask : 0);
     }
 
     /// <summary>The attributes of an electrified character.</summary>
@@ -170,7 +182,7 @@ public readonly record struct MovementModifiers(
             run,
             !input.Heavy,
             input.SuperHeavy || input.ForcedWalk,
-            input.SuperHeavy,
+            input.SuperHeavy || input.JumpsBlocked,
             input.Heavy,
             input is { Exhausted: true, DisableExhaustedVault: false } || input.Heavy)
         {
