@@ -147,6 +147,15 @@ foreach ((ArcClass arc, ArcBuild build) in raidData.ArcBuilds)
     }
 }
 
+foreach (ArcClass arc in raidData.MissingWalkers)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "ARC does not spawn: the game data has no body for it, or the map no ground for its size; extract the game data again",
+        ["arc"] = arc.Name,
+    });
+}
+
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);

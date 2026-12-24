@@ -36,6 +36,7 @@ public sealed class WalkerFightTests
     {
         RaidGameData game = new(RealGameData.Require(), RealGameData.Data.Map(name), ShippedContent.Value);
         ScriptedPlayer session = new(gameData: game, collision: MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem));
+        Assert.Empty(game.MissingWalkers);
         List<string> wrong = [];
         int walkers = 0;
         foreach ((ArcClass type, string leg) in s_walkers)

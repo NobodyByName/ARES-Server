@@ -48,6 +48,8 @@ public sealed class RaidGameData
         Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
         ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value));
+        MissingWalkers = [.. arcs.Where(pair => pair.Value.Movement is null && content.ArcProfiles[pair.Key].Movement is not null
+            && ArcSpawners.Any(spawner => spawner.EnemyTypes.Contains(pair.Key.EnemyType))).Select(pair => pair.Key)];
         ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, arcs);
         BulletImpacts = content.BulletImpacts;
         ArcDamage = content.ArcDamage;
@@ -121,6 +123,9 @@ public sealed class RaidGameData
 
     /// <summary>The map's ground for each body size (<see cref="ArcClass.GroundAgent"/>) it has one for.</summary>
     public IReadOnlyDictionary<string, GroundMesh> GroundMeshes { get; }
+
+    /// <summary>The ARCs with spawners on the map that walk on their legs and stay out of the raids, since the game data has no body for them or the map no ground for their size.</summary>
+    public IReadOnlyList<ArcClass> MissingWalkers { get; }
 
     /// <summary>What finds ways over the map's ground for each body size, for one raid.</summary>
     /// <returns>The searches, by body size.</returns>
