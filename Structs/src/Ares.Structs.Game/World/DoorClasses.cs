@@ -1,4 +1,5 @@
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.World;
@@ -140,7 +141,10 @@ public static class DoorStartFlagMembers
     ];
 }
 
-/// <summary>The members a door that is held open is read from (<c>AHarvesterDoor</c>), with the values its script class sets.</summary>
+/// <summary>
+/// The members a door that is held open is read from (<c>AHarvesterDoor</c>), with the values its script class sets. Its buttons
+/// line up like those of any door (<see cref="InteractionMovementParameters.DoorButtonAlignmentSeconds"/>).
+/// </summary>
 public static class HeldDoorMembers
 {
     /// <summary>Seconds the door stays open.</summary>
@@ -151,9 +155,6 @@ public static class HeldDoorMembers
 
     /// <summary><c>HoldDuration</c> of its buttons when their Blueprint sets none.</summary>
     public const double DefaultHoldSeconds = 3;
-
-    /// <summary><c>AlignmentTime</c> of its buttons when their Blueprint sets none.</summary>
-    public const double DefaultAlignmentSeconds = 0.2;
 }
 
 /// <summary>The members a locked door's unlock items are read from (<c>ADoorBase.UnlockRequiredItems</c>, <c>FRequiredItemInfo</c>).</summary>

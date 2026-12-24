@@ -8,6 +8,7 @@ using Ares.GameDataExtract.World;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Tests;
@@ -65,7 +66,7 @@ public sealed class DoorReaderTests
 
         DoorPlacement door = Assert.Single(Read([], Level(Cell, ("Door_1", Harvester, block))));
 
-        DoorHold hold = new(HeldDoorMembers.DefaultAlignmentSeconds, HeldDoorMembers.DefaultHoldSeconds);
+        DoorHold hold = new(InteractionMovementParameters.DoorButtonAlignmentSeconds, HeldDoorMembers.DefaultHoldSeconds);
         Assert.Equal(new HeldDoor(hold, hold, 5), door.Held);
         Assert.Equal(new DoorButtonPlaces(Exterior: new Vector3D(100, 20, 30), Interior: new Vector3D(200, 20, 30)), door.ButtonPlaces);
     }

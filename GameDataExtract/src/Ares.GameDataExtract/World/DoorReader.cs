@@ -5,6 +5,7 @@ using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -168,7 +169,7 @@ internal sealed class DoorReader
         DoorHold Button(string name)
         {
             PropertyBag settings = _sources.Members(PoweredActors.Component(package, actor, name), ExtractionMembers.HoldDuration, ExtractionMembers.AlignmentTime);
-            return new DoorHold(Seconds(ExtractionMembers.AlignmentTime, HeldDoorMembers.DefaultAlignmentSeconds), Seconds(ExtractionMembers.HoldDuration, HeldDoorMembers.DefaultHoldSeconds));
+            return new DoorHold(Seconds(ExtractionMembers.AlignmentTime, InteractionMovementParameters.DoorButtonAlignmentSeconds), Seconds(ExtractionMembers.HoldDuration, HeldDoorMembers.DefaultHoldSeconds));
 
             double Seconds(string member, double unset) => settings.Contains(member) ? LootNumbers.Single(settings.Get<float>(member)) : unset;
         }
