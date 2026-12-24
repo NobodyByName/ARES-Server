@@ -206,18 +206,22 @@ the rest:
 | `most` | Most mines in a raid at once, at least 1. One more takes the oldest away: a disarmed one first, and never one that was set off. |
 | `cullDistance` | How far away players see a mine, in centimetres. |
 | `jumpSlowing` | Share of its speed a mine that jumped loses each second, besides what gravity does. 0: only gravity slows it. |
+| `pushesThroughWalls` | Whether a Pulse Mine also pushes players and ARCs behind a wall. |
 
 What is missing so far:
 
-- Players can put down only the Explosive Mine.
+- Players can put down only the Explosive Mine and the Pulse Mine.
 - Only bullets damage a mine. Explosions, another mine's included, and melee attacks do nothing to it.
 
 These are ARES's guesses:
 
-- All three numbers above.
+- All values above.
+- A Pulse Mine pushes its owner and their squad like everyone else. An ARC it pushes doesn't go for its owner.
 - A mine stays when the player who put it down dies, extracts or leaves the raid.
 - ARCs a mine hurts go for its owner where they stood when they put it down.
 - A wall between a mine and an ARC keeps the mine from noticing it, whatever the ARC's size.
+- No mine does anything to a player in the pod of an extraction capsule while `podProtection` in
+  [`extraction-capsules.json`](extraction-capsules.md) is on.
 
 ## Bull Rush
 

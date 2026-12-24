@@ -45,6 +45,21 @@ public sealed record ArcBlastArcHit(int Index, double Share, Vector3D Direction)
 /// <param name="Arcs">The ARCs.</param>
 public sealed record ArcBlastHits(IReadOnlyList<ArcBlastPlayerHit> Players, IReadOnlyList<ArcBlastArcHit> Arcs);
 
+/// <summary>A player a wave without damage reaches.</summary>
+/// <param name="Target">The character's <see cref="ArcAiState.TargetComponentName"/> component (see <see cref="ArcSensedPlayer"/>).</param>
+/// <param name="Way">From the wave's middle to that of the character, in centimetres.</param>
+public readonly record struct ReachedPlayer(ulong Target, Vector3D Way);
+
+/// <summary>An ARC a wave without damage reaches.</summary>
+/// <param name="Index">Index in <see cref="WorldArcs.All"/>.</param>
+/// <param name="Way">From the wave's middle to that of the ARC, in centimetres.</param>
+public readonly record struct ReachedArc(int Index, Vector3D Way);
+
+/// <summary>Whom a wave without damage reaches.</summary>
+/// <param name="Players">The players, up or downed.</param>
+/// <param name="Arcs">The ARCs.</param>
+public sealed record BlastReach(IReadOnlyList<ReachedPlayer> Players, IReadOnlyList<ReachedArc> Arcs);
+
 /// <summary>
 /// Works out whom an explosion reaches in one raid's world, and whom a ball runs into, and changes nothing. The blast is a sphere: it reaches a player
 /// or an ARC whose body the sphere touches, unless the world's collision stands between it and every point of the body it
@@ -142,18 +157,36 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
     /// <returns>Their target components (see <see cref="ArcSensedPlayer"/>).</returns>
     public IEnumerable<ulong> Shocked(Vector3D origin, double radius, IEnumerable<ArcSensedPlayer> players)
     {
+        return Around(origin, radius, false, players, []).Players.Select(player => player.Target);
+    }
+
+    /// <summary>Whom a wave without damage of its own reaches: the players and ARCs whose body its sphere touches.</summary>
+    /// <param name="origin">The sphere's middle, in world centimetres.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <param name="throughWalls">Whether it also reaches those the world stands in front of.</param>
+    /// <param name="players">The players in the raid; it spares the dead.</param>
+    /// <param name="arcs">The ARCs in the raid that are no wrecks.</param>
+    /// <returns>Whom it reaches.</returns>
+    public BlastReach Around(Vector3D origin, double radius, bool throughWalls, IEnumerable<ArcSensedPlayer> players, IEnumerable<ArcBlastBody> arcs)
+    {
         ArgumentNullException.ThrowIfNull(players);
+        ArgumentNullException.ThrowIfNull(arcs);
         Double3 from = Double3.From(origin);
-        foreach (ArcSensedPlayer player in players.Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
-        {
-            double halfHeight = HalfHeight(player);
-            Double3 centre = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
-            if (Nearest(from, centre, standing.Radius, halfHeight) <= radius
-                && Reaches(from, centre, standing.Radius, halfHeight, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex))
-            {
-                yield return player.Target;
-            }
-        }
+        return new BlastReach(
+        [
+            .. players.Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno)
+                .Select(player => (player.Target, player.Location, Half: HalfHeight(player)))
+                .Select(player => (player.Target, player.Half, Centre: Double3.From(player.Location) + new Double3(0, 0, player.Half)))
+                .Where(player => Nearest(from, player.Centre, standing.Radius, player.Half) <= radius
+                    && (throughWalls || Reaches(from, player.Centre, standing.Radius, player.Half, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex)))
+                .Select(player => new ReachedPlayer(player.Target, (player.Centre - from).ToVector3D())),
+        ],
+        [
+            .. arcs.Select(arc => (arc.Index, arc.Radius, Centre: Double3.From(arc.Centre)))
+                .Where(arc => Nearest(from, arc.Centre, arc.Radius, arc.Radius) <= radius
+                    && (throughWalls || Reaches(from, arc.Centre, arc.Radius, arc.Radius, ArcExplosionDefaults.PartOcclusionTraceChannel, CollisionComplexity.Simple)))
+                .Select(arc => new ReachedArc(arc.Index, (arc.Centre - from).ToVector3D())),
+        ]);
     }
 
     /// <summary>The player a ball is inside of, if any; it passes through the dead.</summary>

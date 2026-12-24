@@ -95,6 +95,19 @@ public sealed class ArcBlastTests
         Assert.Single(new ArcBlast(wall, s_capsule).Resolve(through, s_origin, [Standing(150)], []).Players);
     }
 
+    [Theory]
+    [InlineData(300, false, false, true)]
+    [InlineData(300, true, false, false)]
+    [InlineData(300, true, true, true)]
+    [InlineData(100, false, true, false)]
+    public void A_wave_without_damage_reaches_the_bodies_its_sphere_touches(double radius, bool wall, bool throughWalls, bool reaches)
+    {
+        ArcBlastBody ball = new(4, new Vector3D(250, 0, 28.5), 28.5);
+        BlastReach reach = new ArcBlast(wall ? Wall(300) : null, s_capsule).Around(s_origin, radius, throughWalls, [Standing(200)], [ball]);
+        Assert.Equal(reaches ? [new ReachedPlayer(Player, new Vector3D(200, 0, 63.5))] : [], reach.Players);
+        Assert.Equal(reaches ? [new ReachedArc(4, new Vector3D(250, 0, 0))] : [], reach.Arcs);
+    }
+
     [Fact]
     public void Collision_that_does_not_block_the_damage_shields_nobody() =>
         Assert.Single(Hits(Wall(300, CollisionChannelMask.Of(GameCollisionChannels.PlayerPawn)), Standing(150)).Players);

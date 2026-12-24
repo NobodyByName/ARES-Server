@@ -77,6 +77,13 @@ public sealed partial class WorldArcs
     /// <returns>Their target components; empty when explosions reach no one.</returns>
     public IReadOnlyList<ulong> Shocked(Vector3D origin, double radius) => [.. Blast?.Shocked(origin, radius, Players?.Invoke() ?? []) ?? []];
 
+    /// <summary>Whom a wave without damage of its own reaches (see <see cref="ArcBlast.Around"/>).</summary>
+    /// <param name="origin">Where it goes off, in world centimetres.</param>
+    /// <param name="radius">How far it reaches, in centimetres.</param>
+    /// <param name="throughWalls">Whether it also reaches those the world stands in front of.</param>
+    /// <returns>The players and ARCs; null when explosions reach no one.</returns>
+    public BlastReach? Around(Vector3D origin, double radius, bool throughWalls) => Blast?.Around(origin, radius, throughWalls, Players?.Invoke() ?? [], Bodies);
+
     // Deals the damage of an explosion that is no ARC's own to an ARC it reaches; false when the ARC takes none anymore.
     private bool Reached(ArcBlastArcHit hit, ArcExplosion explosion, uint instigator, string what, ArcDeathCause cause, double now)
     {

@@ -3,13 +3,18 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
@@ -71,11 +76,45 @@ public sealed partial class RaidWorld
     // What a mine does to those around it as it bursts.
     private void Burst(RaidMine mine)
     {
-        if (mine.Mine.Burst.Blast is not { Damage: { } damage } blast)
+        if (mine.Mine.Burst.Blast is { Damage: { } damage } blast)
+        {
+            Hurt(mine, blast, damage);
+        }
+
+        if (mine.Mine.Burst.Push is { } push)
+        {
+            Shove(mine, push);
+        }
+    }
+
+    // Pushes everyone around a mine away from it, its owner and their squad too. An ARC does not learn from it whose mine it was.
+    private void Shove(RaidMine mine, JumpMinePush push)
+    {
+        double radius = ForceMagnitudes.Radius(push.Reach);
+        if (Arcs.Around(mine.Location, radius, GameData.Mines.PushesThroughWalls) is not { } reach)
         {
             return;
         }
 
+        BlastPush strength = push.Weakens ? BlastPush.Even(radius, push.Force, ForceMagnitude.VerySmall) : new BlastPush(radius, [new BlastPushStep(double.PositiveInfinity, push.Force)]);
+        foreach (ReachedPlayer reached in reach.Players)
+        {
+            Unsheltered(reached.Target)?.Shove(new Push(strength.At(Double3.From(reached.Way).Length()), reached.Way));
+        }
+
+        foreach (ReachedArc reached in reach.Arcs)
+        {
+            Double3 way = Double3.From(reached.Way);
+            Arcs.ApplyBulletHit(Arcs.All[reached.Index], (Double3.From(mine.Location) + way).ToVector3D(), reached.Way, strength.At(way.Length()));
+        }
+    }
+
+    // The player behind a target, for what a mine does besides damage; null for one the pod of an extraction capsule shelters.
+    private RaidPlayer? Unsheltered(ulong target) => PlayerOf(target) is { Sheltered: false } player ? player : null;
+
+    // The damage of a mine's burst.
+    private void Hurt(RaidMine mine, JumpMineBlast blast, ArcAttackDamage damage)
+    {
         ArcExplosion explosion = new(0, mine.Mine.TechnicalName, [], 0, false, "", 0, 0, "", 0, "", [damage], blast.Area, []);
         foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, mine.Location, mine.Owner, Clock())?.Players ?? [])
         {

@@ -31,8 +31,8 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         {
             Healing = item,
         },
-        // Raid does not carry out a burst without damage of its own (a push, a stun, a cloud), so those mines stay in the stack.
-        { Mine: { Burst.Blast.Damage: not null } mine } => new HandItemUse(mine.HoldDuration, mine.ConsumedOnUse, mine.WalkOnPrimaryUse, mine.BlockSprintDuringPrimaryUse)
+        // Raid does not carry out a burst that only stuns or leaves something behind, so those mines stay in the stack.
+        { Mine: { Burst: { Blast.Damage: not null } or { Push: not null } } mine } => new HandItemUse(mine.HoldDuration, mine.ConsumedOnUse, mine.WalkOnPrimaryUse, mine.BlockSprintDuringPrimaryUse)
         {
             Mine = mine,
         },

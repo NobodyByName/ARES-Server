@@ -4,4 +4,5 @@ namespace Ares.Common.Game.Players;
 /// <param name="Most">Most mines in a raid at once: one more takes the oldest away.</param>
 /// <param name="CullDistance">Distance within which players see a mine, in centimetres.</param>
 /// <param name="JumpSlowing">Share of its speed a mine that jumped loses each second, besides what gravity does.</param>
-public sealed record MineRules(int Most, double CullDistance, double JumpSlowing);
+/// <param name="PushesThroughWalls">Whether a mine that pushes also pushes those behind a wall.</param>
+public sealed record MineRules(int Most, double CullDistance, double JumpSlowing, bool PushesThroughWalls);

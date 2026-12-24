@@ -21,8 +21,9 @@ public sealed class MineContentTests : IDisposable
     public void An_operator_changes_the_shipped_rules()
     {
         Assert.Contains(AresContent.MinesFile, AresContent.FileNames);
-        Assert.Equal(new MineRules(200, 20000, 1), ShippedContent.Value.Mines);
-        Assert.Equal(new MineRules(5, 20000, 1), Changed("\"most\": 200", "\"most\": 5").Mines);
+        MineRules shipped = new(200, 20000, 1, false);
+        Assert.Equal(shipped, ShippedContent.Value.Mines);
+        Assert.Equal(shipped with { PushesThroughWalls = true }, Changed("\"pushesThroughWalls\": false", "\"pushesThroughWalls\": true").Mines);
     }
 
     [Theory]

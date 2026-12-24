@@ -4,6 +4,7 @@ using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
@@ -314,6 +315,57 @@ public sealed class PlayerMinesTests
     }
 
     [Fact]
+    public void A_mine_that_pushes_throws_back_its_owner_and_an_arc_without_hurting_them()
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.JumpMines.All(mine => mine.Burst.Push is null), "The game data has no mine that pushes.");
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        Vector3D spawn = session.Member.Spawn.Location;
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 800, spawn.Y, spawn.Z + 300), default)!;
+        double full = session.Raid.Arcs.Health(arc)!.Health.Sum();
+        RaidMine mine = Place(session, at, Self, 400, mine => mine.Burst.Push is not null);
+        Run(session, ref frame, ref at, 8);
+
+        Assert.True(session.Raid.Mines.Hit(mine.Index, 1000, Self, session.Raid.WorldSeconds(at)));
+        double before = 0;
+        for (int step = 0; step < 40 && !session.Raid.Mines.All[mine.Index].Gone; step++)
+        {
+            before = session.Raid.Arcs.Pose(arc).Location.X;
+            Assert.Null(session.Channels.SimulatedCharacter!.Value.Knockback);
+            Run(session, ref frame, ref at, 1);
+        }
+
+        Run(session, ref frame, ref at, 5);
+        KnockbackState thrown = Assert.NotNull(session.Channels.SimulatedCharacter!.Value.Knockback);
+        Assert.Equal(mine.Mine.Burst.Push!.Force, thrown.Push.Strength);
+        Assert.True(thrown.Push.Direction.X < 0);
+        Assert.True(session.Raid.Arcs.Pose(arc).Location.X > before + 20);
+        Assert.True(session.Member.Vitals.IsFullHealth);
+        Assert.Equal(full, session.Raid.Arcs.Health(arc)!.Health.Sum());
+    }
+
+    [Fact]
+    public void No_mine_does_anything_to_a_raider_in_the_pod_of_an_extraction_capsule()
+    {
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        session.Member.Sheltered = true;
+        foreach (JumpMineDefinition kind in TestGameData.Data.Items.JumpMines)
+        {
+            RaidMine mine = Place(session, at, Self, 200, other => other == kind);
+            Assert.True(session.Raid.Mines.Hit(mine.Index, 1000, Self, session.Raid.WorldSeconds(at)));
+            for (int step = 0; step < 40 && !session.Raid.Mines.All[mine.Index].Gone; step++)
+            {
+                Run(session, ref frame, ref at, 1);
+            }
+
+            Assert.True(session.Raid.Mines.All[mine.Index].Gone);
+            Run(session, ref frame, ref at, 5);
+            Assert.True(session.Member.Vitals.IsFullHealth);
+            Assert.Null(session.Channels.SimulatedCharacter!.Value.Knockback);
+            Assert.False(session.Member.Electrification.IsStunned(session.Raid.WorldSeconds(at)));
+        }
+    }
+
+    [Fact]
     public void A_mine_near_the_client_takes_the_channel_of_the_farthest_when_all_are_taken()
     {
         ScriptedPlayer session = Ready(out uint frame, out double at);
@@ -366,12 +418,13 @@ public sealed class PlayerMinesTests
         Assert.Equal(MinePhase.Triggered, session.Raid.Mines.All[mine.Index].Phase);
     }
 
-    // A mine with a burst that hurts, beside the raider or this far from them, put down by one of the raiders.
-    private static RaidMine Place(ScriptedPlayer session, double at, long owner, double ahead = 0) => PlaceAt(session, session.Raid.WorldSeconds(at), owner, ahead);
+    // A mine with a burst that hurts, unless another kind is asked for, beside the raider or this far from them, put down by one of the raiders.
+    private static RaidMine Place(ScriptedPlayer session, double at, long owner, double ahead = 0, Func<JumpMineDefinition, bool>? kind = null) =>
+        PlaceAt(session, session.Raid.WorldSeconds(at), owner, ahead, kind);
 
-    private static RaidMine PlaceAt(ScriptedPlayer session, double world, long owner, double ahead = 0)
+    private static RaidMine PlaceAt(ScriptedPlayer session, double world, long owner, double ahead = 0, Func<JumpMineDefinition, bool>? kind = null)
     {
-        JumpMineDefinition definition = TestGameData.Data.Items.JumpMines.First(mine => mine.Burst.Blast?.Damage is not null);
+        JumpMineDefinition definition = TestGameData.Data.Items.JumpMines.First(kind ?? (mine => mine.Burst.Blast?.Damage is not null));
         Vector3D spawn = session.Member.Spawn.Location;
         Vector3D place = spawn with { X = spawn.X + ahead };
         uint pawn = checked((uint)(session.Raid.State.FindPlayer(owner)?.Pawn ?? 0));

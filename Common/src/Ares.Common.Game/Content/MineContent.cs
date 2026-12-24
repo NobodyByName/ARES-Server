@@ -7,7 +7,8 @@ namespace Ares.Common.Game.Content;
 internal sealed record MineDocument(
     [property: JsonPropertyName("most")] int Most,
     [property: JsonPropertyName("cullDistance")] double CullDistance,
-    [property: JsonPropertyName("jumpSlowing")] double JumpSlowing);
+    [property: JsonPropertyName("jumpSlowing")] double JumpSlowing,
+    [property: JsonPropertyName("pushesThroughWalls")] bool PushesThroughWalls);
 
 /// <summary>Turns <c>mines.json</c> into the rules of the mines raiders put down, refusing values out of range.</summary>
 internal static class MineContent
@@ -29,7 +30,7 @@ internal static class MineContent
         }
 
         return document.JumpSlowing >= 0 && double.IsFinite(document.JumpSlowing)
-            ? new MineRules(document.Most, document.CullDistance, document.JumpSlowing)
+            ? new MineRules(document.Most, document.CullDistance, document.JumpSlowing, document.PushesThroughWalls)
             : throw invalid("jumpSlowing must be a finite number from 0 up");
     }
 }
