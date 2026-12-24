@@ -739,9 +739,19 @@ public sealed partial class RaidWorld
         LootStates.Advance(world);
         AdvanceCarrying(world);
         DoorStates.Advance(now);
+        DropFromDoors(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
         ExtractionStates.Advance(world, PlayersInside);
+    }
+
+    // Lets what rested on a part of a door fall once that part is gone.
+    private void DropFromDoors(double now)
+    {
+        if (Collision?.Doors?.TakeGone() is { Count: > 0 } gone)
+        {
+            Pickups.DropFrom(gone, WorldSeconds(now));
+        }
     }
 
     /// <summary>Where a player's character lets go of an item (see <see cref="WorldPickups.Drop"/>).</summary>

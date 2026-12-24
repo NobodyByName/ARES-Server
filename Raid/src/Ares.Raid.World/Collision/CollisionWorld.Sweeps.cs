@@ -102,6 +102,42 @@ public sealed partial class CollisionWorld
     }
 
     /// <summary>
+    /// Whether a ball anywhere on a straight line penetrates one of some placements, whether or not those are there right
+    /// now: finds what touched a part of a door that just went away (<see cref="DoorCollision.TakeGone"/>).
+    /// </summary>
+    /// <param name="placements">The placements, by index in <see cref="MapCollision.Placements"/>.</param>
+    /// <param name="from">World centre of the ball at one end of the line, in centimetres.</param>
+    /// <param name="to">Its centre at the other end; the same for a ball that stays in one place.</param>
+    /// <param name="radius">The ball's radius.</param>
+    /// <returns>True when it does.</returns>
+    public bool Touches(IReadOnlyList<int> placements, Vector3D from, Vector3D to, double radius)
+    {
+        ArgumentNullException.ThrowIfNull(placements);
+        Double3 start = FinitePosition(from, nameof(from));
+        Double3 halfAxis = (FinitePosition(to, nameof(to)) - start) * 0.5;
+        Double3 center = start + halfAxis;
+        OverlapTest test = new(center, halfAxis, radius);
+        WorldBox bounds = Bounds(center, test.Query.Extent);
+        foreach (int index in placements)
+        {
+            BodyPlacement placement = Map.Placements[index];
+            if (!bounds.Overlaps(new WorldBox(Double3.From(placement.WorldMinimum), Double3.From(placement.WorldMaximum))))
+            {
+                continue;
+            }
+
+            test.Enter(CollisionHitKind.Placement, index, Double3.From(placement.Translation), placement.Rotation);
+            _ = TestPlacement(index, CollisionComplexity.Simple, ref test);
+            if (test.Found)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// The translation that moves a penetrating capsule clear of every surface, or null when it penetrates none
     /// (deeper than 0.001 cm). The capsule is pushed out of the shape it penetrates deepest by the shortest way, then
     /// again for what it still penetrates, up to 16 times: exact for one shape or for flat neighbouring shapes. It can

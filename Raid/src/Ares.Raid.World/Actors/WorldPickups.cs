@@ -38,7 +38,10 @@ public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, Contain
     /// </summary>
     public int Revision { get; init; }
 
-    /// <summary>The pickup was let go in the raid: clients get it as a simulated body, awake while it falls and asleep once it rests.</summary>
+    /// <summary>
+    /// The pickup was let go in the raid, or what it lay on went away: clients get it as a simulated body, awake while it
+    /// falls and asleep once it rests.
+    /// </summary>
     public bool Simulated { get; init; }
 
     /// <summary>The pickup falls now: its location, rotation and velocities change until it comes to rest.</summary>
@@ -104,9 +107,6 @@ public sealed class WorldPickups
 
     // The pickups that fall now, by index; empty while every pickup rests.
     private readonly Dictionary<int, PickupFall> _falls = [];
-
-    // The resting pickups that touch a part of a door, by index: they fall again once it is gone.
-    private readonly Dictionary<int, PickupFall> _onDoors = [];
 
     // The pickups that do not lie there for ever, by index, with the world time they vanish.
     private readonly List<(int Index, double At)> _vanishing = [];
@@ -251,7 +251,7 @@ public sealed class WorldPickups
 
     /// <summary>
     /// Moves the falling pickups to where they are at a time, and destroys those whose time is up. One that comes to rest is
-    /// a changed pickup and costs nothing from then on, unless it lies on a door: it falls again when that opens under it.
+    /// a changed pickup and costs nothing from then on.
     /// </summary>
     /// <param name="worldSeconds">Raid world time.</param>
     public void Advance(double worldSeconds)
@@ -276,7 +276,6 @@ public sealed class WorldPickups
             _events.Add($"vanish #{pickup} guid 0x{_pickups[pickup].Guid:x}");
         }
 
-        DropFromDoors(worldSeconds);
         if (_falls.Count == 0)
         {
             return;
@@ -302,34 +301,35 @@ public sealed class WorldPickups
 
             _falls.Remove(index);
             _events.Add($"rest #{index} at {Describe(fall.Location)}");
-            if (fall.DoorPart is not null)
-            {
-                _onDoors[index] = fall;
-            }
         }
     }
 
-    // Makes the pickups fall again whose part of a door is not where they touch it anymore.
-    private void DropFromDoors(double worldSeconds)
+    /// <summary>
+    /// Makes the resting pickups fall that lay on or against placed bodies that are gone, those the map placed included. One
+    /// that something else holds comes to rest where it is.
+    /// </summary>
+    /// <param name="gone">The bodies (<see cref="DoorCollision.TakeGone"/>).</param>
+    /// <param name="worldSeconds">Raid world time.</param>
+    public void DropFrom(IReadOnlyList<int> gone, double worldSeconds)
     {
-        foreach ((int index, PickupFall fall) in _onDoors)
+        ArgumentNullException.ThrowIfNull(gone);
+        if (_collision is null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < _pickups.Count; index++)
         {
             WorldPickup pickup = _pickups[index];
-            bool gone = pickup.PickedUpBy is not null || pickup.Destroyed;
-            if (!gone && _collision!.Doors!.Stands(fall.DoorPart!.Value))
+            if (pickup is not { PickedUpBy: null, Destroyed: false, Falling: false }
+                || PickupFall.From(_collision, _items.PickupBodies.GetValueOrDefault(pickup.Item.AssetIndex), pickup.Location, pickup.Rotation, gone,
+                    worldSeconds - pickup.DroppedAt) is not { } fall)
             {
                 continue;
             }
 
-            _onDoors.Remove(index);
-            if (gone)
-            {
-                continue;
-            }
-
-            fall.FallAgain(worldSeconds - pickup.DroppedAt);
             _falls[index] = fall;
-            _pickups[index] = pickup with { Falling = true, Revision = pickup.Revision + 1 };
+            _pickups[index] = pickup with { Simulated = true, Falling = true, Revision = pickup.Revision + 1 };
             _events.Add($"fall #{index} from {Describe(fall.Location)}");
         }
     }

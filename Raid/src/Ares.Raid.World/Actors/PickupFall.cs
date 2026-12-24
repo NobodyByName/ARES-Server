@@ -50,7 +50,7 @@ public sealed class PickupFall
     private const double CreepingGrowth = 2;
     private const double LongestFallSeconds = 10;
 
-    // How far from a resting item's outline what it lies on is looked for.
+    // How far from a resting item's outline what it lies on or against may be.
     private const double TouchDistance = 2;
 
     // How far below its start an item looks for ground.
@@ -85,7 +85,7 @@ public sealed class PickupFall
     private readonly List<Contact> _contacts = [];
 
     // When the fall began, in seconds since the item was let go, and its steps since then.
-    private double _startedAt;
+    private readonly double _startedAt;
     private int _steps;
 
     // Where the body was when it last moved on, the steps since then and whether it touched something in them; and the
@@ -96,12 +96,13 @@ public sealed class PickupFall
     private bool _stoodTouching;
     private int _touching;
 
-    private PickupFall(CollisionWorld? collision, PickupBody outline, PickupRelease release, Vector3D start, double floorRadius)
+    private PickupFall(CollisionWorld? collision, PickupBody outline, PickupRelease release, Vector3D start, Rotator rotation, double startedAt)
     {
         _collision = collision;
         _feet = release.Feet;
         _yaw = release.Yaw;
-        _floorRadius = floorRadius;
+        _floorRadius = FloorRadius(collision, release, start);
+        _startedAt = startedAt;
         _center = Double3.From(outline.CenterOfMass);
         Double3 lowest = new(double.MaxValue, double.MaxValue, double.MaxValue);
         Double3 highest = -lowest;
@@ -121,10 +122,10 @@ public sealed class PickupFall
             Math.Max(1, ((size.Y * size.Y) + (size.Z * size.Z)) / 12),
             Math.Max(1, ((size.X * size.X) + (size.Z * size.Z)) / 12),
             Math.Max(1, ((size.X * size.X) + (size.Y * size.Y)) / 12));
-        Quaternion orientation = ArcHoverMath.FromRotator(new Rotator(0, release.Yaw, 0));
+        Quaternion orientation = ArcHoverMath.FromRotator(rotation);
         _body = new ArcRigidBody(1, _inertia.ToVector3D(), 0, 0, 0, (Double3.From(start) + ArcHoverMath.Rotate(orientation, _center)).ToVector3D(), orientation);
         Location = start;
-        Rotation = new Rotator(0, release.Yaw, 0);
+        Rotation = rotation;
     }
 
     /// <summary>Where the pickup actor is.</summary>
@@ -139,14 +140,8 @@ public sealed class PickupFall
     /// <summary>Its angular velocity, in degrees per second.</summary>
     public Vector3D AngularVelocity => Resting ? default : (_body.AngularVelocityVector * (180 / Math.PI)).ToVector3D();
 
-    /// <summary>Whether the item came to rest; it then moves no more, unless it has to <see cref="FallAgain"/>.</summary>
+    /// <summary>Whether the item came to rest; this fall is then over.</summary>
     public bool Resting { get; private set; }
-
-    /// <summary>
-    /// The part of a door a resting item lies on or leans against (its index in the map's placements); null when it
-    /// touches none.
-    /// </summary>
-    public int? DoorPart { get; private set; }
 
     /// <summary>
     /// Lets go of an item: it starts <see cref="Pickups.DropDistance"/> ahead of the character at the height of its capsule's
@@ -162,8 +157,31 @@ public sealed class PickupFall
         Vector3D center = release.Center;
         Vector3D ahead = release.Ahead;
         bool blocked = release.Blocked || collision?.SweepSphere(center, ahead, known.BoundsRadius, CollisionChannel.WorldDynamic, CollisionComplexity.Simple) is not null;
-        Vector3D start = Whole(blocked ? center : ahead);
-        return new PickupFall(collision, known, release, start, FloorRadius(collision, release, start));
+        return new PickupFall(collision, known, release, Whole(blocked ? center : ahead), new Rotator(0, release.Yaw, 0), 0);
+    }
+
+    /// <summary>Lets a resting item fall from where it lies, when it lay on or against placed bodies that are gone.</summary>
+    /// <param name="collision">The raid's collision.</param>
+    /// <param name="outline">The item's outline, or null when none is known.</param>
+    /// <param name="location">Where the pickup actor is.</param>
+    /// <param name="rotation">Its rotation.</param>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <param name="seconds">Seconds since the item was let go, or since any time <see cref="Advance"/> counts from.</param>
+    /// <returns>The fall, or null when the item touched none of them.</returns>
+    public static PickupFall? From(CollisionWorld collision, PickupBody? outline, Vector3D location, Rotator rotation, IReadOnlyList<int> gone, double seconds)
+    {
+        ArgumentNullException.ThrowIfNull(collision);
+        PickupBody known = outline is { Points.Length: > 0 } ? outline : s_unknown;
+
+        // No point of the outline is farther from another than its bounding sphere is wide.
+        Vector3D center = (Double3.From(location) + ArcHoverMath.Rotate(ArcHoverMath.FromRotator(rotation), Double3.From(known.CenterOfMass))).ToVector3D();
+        if (!collision.Touches(gone, center, center, (2 * known.BoundsRadius) + TouchDistance))
+        {
+            return null;
+        }
+
+        PickupFall fall = new(collision, known, new PickupRelease(location, 0, rotation.Yaw), location, rotation, seconds);
+        return fall.Touches(gone) ? fall : null;
     }
 
     /// <summary>
@@ -182,7 +200,7 @@ public sealed class PickupFall
         Vector3D center = release.Center;
         bool blocked = release.Blocked || collision?.SweepSphere(center, hands, known.BoundsRadius, CollisionChannel.WorldDynamic, CollisionComplexity.Simple) is not null;
         Vector3D start = Whole(blocked ? center : hands);
-        return new PickupFall(collision, known, release, start, FloorRadius(collision, release, start)) { _body = { Velocity = velocity } };
+        return new PickupFall(collision, known, release, start, new Rotator(0, release.Yaw, 0), 0) { _body = { Velocity = velocity } };
     }
 
     /// <summary>Lays an item on the ground: its lowest side on the surface, tilted with it unless the surface is steep.</summary>
@@ -220,20 +238,6 @@ public sealed class PickupFall
         {
             Place();
         }
-    }
-
-    /// <summary>Makes a resting item fall from where it lies, because what it lay on is gone.</summary>
-    /// <param name="seconds">Seconds since the item was let go.</param>
-    public void FallAgain(double seconds)
-    {
-        _startedAt = seconds;
-        _steps = 0;
-        _touching = 0;
-        (_stoodAt, _stoodTurned, _stoodFor, _stoodTouching) = (_body.PositionVector, _body.Orientation, 0, false);
-        _body.Velocity = default;
-        _body.AngularVelocity = default;
-        DoorPart = null;
-        Resting = false;
     }
 
     // How far around the character's feet the item finds a floor the collision does not have: everywhere when nothing lies
@@ -435,33 +439,14 @@ public sealed class PickupFall
         _body.Position = (position + new Double3(0, 0, lift)).ToVector3D();
         Place();
         Location = Whole(Location);
-        DoorPart = TouchedDoorPart();
         Resting = true;
     }
 
-    // The first part of a door just beyond an outline point or straight below it.
-    private int? TouchedDoorPart()
+    // Whether the body touches one of some placed bodies where it is, at an outline point or on the way to one.
+    private bool Touches(IReadOnlyList<int> placements)
     {
-        if (_collision?.Doors is not { } doors)
-        {
-            return null;
-        }
-
         Double3 position = _body.PositionVector;
-        foreach (Double3 point in _points)
-        {
-            Double3 arm = ArcHoverMath.Rotate(_body.Orientation, point);
-            Double3[] beyond = [arm + (arm.Normalized() * TouchDistance), arm - (ArcHoverMath.Up * TouchDistance)];
-            foreach (Double3 reach in beyond)
-            {
-                if (Sweep(position, position + reach, _radius) is { Kind: CollisionHitKind.Placement } hit && doors.IsPart(hit.Index))
-                {
-                    return hit.Index;
-                }
-            }
-        }
-
-        return null;
+        return _points.Any(point => _collision!.Touches(placements, _body.Position, (position + ArcHoverMath.Rotate(_body.Orientation, point)).ToVector3D(), _radius + TouchDistance));
     }
 
     private void Place()

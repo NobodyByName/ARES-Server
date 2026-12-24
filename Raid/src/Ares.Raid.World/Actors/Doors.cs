@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Replication;
@@ -324,9 +325,11 @@ public sealed class DoorStates
     private readonly HashSet<int> _guarded = [];
     private readonly HashSet<int> _raised = [];
 
-    // The doors whose leaves are where the open door has them, and those that are to swap places and when.
+    // The doors whose leaves are where the open door has them, those that are to swap places and when, and the parts of
+    // doors that went away lately.
     private readonly HashSet<int> _open = [];
     private readonly List<(double At, int Door, bool Open)> _swings = [];
+    private readonly List<(int Door, DoorPartKind Part)> _gone = [];
 
     // The doors of a data layer the raid does not use: no client has them.
     private readonly HashSet<int> _absent = [];
@@ -395,6 +398,20 @@ public sealed class DoorStates
     /// <param name="index">Door index.</param>
     /// <returns>False while its leaves are in the way.</returns>
     public bool IsOpen(int index) => _open.Contains(index);
+
+    /// <summary>The parts of doors that went away since the last call: barricades that came off, and leaves from the place they left.</summary>
+    /// <returns>The parts; empty when no door changed.</returns>
+    public IReadOnlyList<(int Door, DoorPartKind Part)> TakeGone()
+    {
+        if (_gone.Count == 0)
+        {
+            return [];
+        }
+
+        (int Door, DoorPartKind Part)[] gone = [.. _gone];
+        _gone.Clear();
+        return gone;
+    }
 
     /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
     /// <param name="index">Door index.</param>
@@ -637,6 +654,7 @@ public sealed class DoorStates
             (DoorState state, int revision, double? until) = Get(index);
             state = state with { Seal = DoorSealState.Unsealed };
             _states[index] = (state, revision + 1, until);
+            _gone.Add((index, DoorPartKind.Barricade));
             if (_placements[index].BreachOpensDoor && state.Open == DoorOpenState.Closed)
             {
                 Move(index, now);
@@ -680,7 +698,13 @@ public sealed class DoorStates
     }
 
     // Puts a door's leaves where the open or the closed door has them.
-    private void Place(int index, bool open) => Mark(_open, index, open);
+    private void Place(int index, bool open)
+    {
+        if (open ? _open.Add(index) : _open.Remove(index))
+        {
+            _gone.Add((index, open ? DoorPartKind.ClosedLeaf : DoorPartKind.OpenLeaf));
+        }
+    }
 
     private bool HasUnlock(int index) => _placements[index].UnlockItems.Length > 0;
 

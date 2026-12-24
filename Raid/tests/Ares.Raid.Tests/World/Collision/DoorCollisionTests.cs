@@ -26,9 +26,11 @@ public sealed class DoorCollisionTests
         Assert.True(doors.StartBreach(0, 0));
         doors.Advance(1);
         Assert.True(Blocked(world, 0));
+        Assert.Empty(world.Doors!.TakeGone());
 
         doors.Advance(DoorClasses.BreachAlignmentSeconds + DoorClasses.BreachHoldSeconds + 1);
         Assert.False(Blocked(world, 0));
+        Assert.Equal([0], world.Doors.TakeGone());
     }
 
     /// <summary>The door of a puzzle is not in the map's tables, and it is never barricaded.</summary>
@@ -83,14 +85,18 @@ public sealed class DoorCollisionTests
         MapCollision map = builder.Build();
         DoorPlacement[] doors = [new(Cell, "Door")];
         DoorStates states = new(doors, []);
-        CollisionWorld world = new(map) { Doors = new DoorCollision(map, doors, states) };
+        DoorCollision parts = new(map, doors, states);
+        CollisionWorld world = new(map) { Doors = parts };
         AssertOpen(false);
 
         Assert.True(states.Press(0, 0));
         states.Advance(0.9);
         AssertOpen(false);
+        Assert.Empty(parts.TakeGone());
         states.Advance(1);
         AssertOpen(true);
+        Assert.Equal([0], parts.TakeGone());
+        Assert.Empty(parts.TakeGone());
         states.Advance(10);
         AssertOpen(true);
 
@@ -99,6 +105,7 @@ public sealed class DoorCollisionTests
         AssertOpen(true);
         states.Advance(11);
         AssertOpen(false);
+        Assert.Equal([1], parts.TakeGone());
         return;
 
         // The door the raid has no state of stays closed.

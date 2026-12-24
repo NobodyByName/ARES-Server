@@ -18,6 +18,7 @@ public sealed class DoorCollision
     private const int Unknown = -1;
 
     private readonly FrozenDictionary<int, (int Door, DoorPartKind Kind)> _parts;
+    private readonly ILookup<(int Door, DoorPartKind Kind), int> _placements;
     private readonly DoorStates _states;
 
     // Which placements are parts of doors: asked for every body near a moving shape, where a dictionary would be slow.
@@ -35,6 +36,7 @@ public sealed class DoorCollision
         Dictionary<(string Cell, string Actor), int> indexes = doors.Index().ToDictionary(door => (door.Item.Cell, door.Item.Actor), door => door.Index);
         _parts = map.DoorParts.ToFrozenDictionary(part => part.Placement,
             part => (indexes.GetValueOrDefault((map.Cells[map.Placements[part.Placement].CellIndex].PackageName, part.Door), Unknown), part.Kind));
+        _placements = _parts.ToLookup(part => part.Value, part => part.Key);
         _isPart = new BitArray(map.Placements.Length);
         foreach (DoorPart part in map.DoorParts)
         {
@@ -42,10 +44,16 @@ public sealed class DoorCollision
         }
     }
 
-    /// <summary>Whether a placed body is a part of a door that comes and goes with the door's state.</summary>
-    /// <param name="placement">Index in <see cref="MapCollision.Placements"/>.</param>
-    /// <returns>True for a barricade and for a leaf at either of its places.</returns>
-    public bool IsPart(int placement) => _isPart[placement];
+    /// <summary>
+    /// The placed bodies that went away since the last call, by index in <see cref="MapCollision.Placements"/>: barricades
+    /// that came off and leaves that moved. What rested on them has to fall.
+    /// </summary>
+    /// <returns>The placements; empty when no door changed.</returns>
+    public IReadOnlyList<int> TakeGone()
+    {
+        IReadOnlyList<(int Door, DoorPartKind Kind)> parts = _states.TakeGone();
+        return parts.Count == 0 ? [] : [.. parts.SelectMany(part => _placements[part])];
+    }
 
     /// <summary>Whether a placed body is there: true for everything but the parts of doors.</summary>
     /// <param name="placement">Index in <see cref="MapCollision.Placements"/>.</param>
