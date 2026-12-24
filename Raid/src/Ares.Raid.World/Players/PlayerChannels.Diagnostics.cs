@@ -357,6 +357,21 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The map's generators, such as the launch towers': those this client has, those that are on, the drop boxes this player
+    /// filled, the generators they turned on, and uses of a box refused for want of an object; empty in a raid without any.
+    /// </summary>
+    public string Generators
+    {
+        get
+        {
+            PlayerPowerGenerators own = _families.Of<PlayerPowerGenerators>();
+            return _raid.Generators is { } generators
+                ? $"ready={own.Ready} on={generators.Running} filled={own.Filled} started={own.Started} emptyHands={own.EmptyHands}"
+                : "";
+        }
+    }
+
+    /// <summary>
     /// The extractors ARCs brought down: those there are and those this client has, the hatches this player breached or broke
     /// off, the descents this client refused, and what each extractor is doing; empty in a raid without any.
     /// </summary>

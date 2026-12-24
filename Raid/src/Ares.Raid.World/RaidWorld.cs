@@ -74,6 +74,8 @@ public sealed partial class RaidWorld
         DownloadCatalog = worlds.BunkerDownloads;
         CircuitCatalog = worlds.PowerCircuits;
         Circuits = PowerCircuitStates.Of(map.PowerCircuits, map.Doors, DoorStates, ActiveDataLayers, PayForSwitch);
+        GeneratorCatalog = worlds.PowerGenerators;
+        Generators = PowerGeneratorStates.Of(map.PowerGenerators, map.Doors, DoorStates, ActiveDataLayers, TakeForGenerator);
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -171,7 +173,7 @@ public sealed partial class RaidWorld
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
-            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0));
+            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -233,6 +235,7 @@ public sealed partial class RaidWorld
         Bunker?.Release(player);
         Downloads?.Release(player);
         Circuits?.Release(player);
+        Generators?.Release(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
@@ -834,6 +837,7 @@ public sealed partial class RaidWorld
             AdvanceBunker(now, world);
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);
+            Generators?.Advance(world);
             AdvanceExtractors(now, world);
         }
 

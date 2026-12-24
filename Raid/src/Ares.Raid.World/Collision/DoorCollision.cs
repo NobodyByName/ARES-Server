@@ -69,7 +69,7 @@ public sealed class DoorCollision
         bool known = part.Door != Unknown;
         return part.Kind switch
         {
-            DoorPartKind.Barricade => known && _states.Breachable(part.Door),
+            DoorPartKind.Barricade => known && _states.Barricaded(part.Door),
             DoorPartKind.OpenLeaf => known && _states.IsOpen(part.Door),
             _ => !known || !_states.IsOpen(part.Door),
         };

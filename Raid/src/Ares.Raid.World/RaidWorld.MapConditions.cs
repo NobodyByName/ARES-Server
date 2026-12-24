@@ -44,6 +44,12 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the switches and relays, or null on a map without any.</summary>
     public PowerCircuitCatalog? CircuitCatalog { get; }
 
+    /// <summary>The generators of the raid, such as the launch towers', or null in a raid without any.</summary>
+    public PowerGeneratorStates? Generators { get; }
+
+    /// <summary>How clients get the generators, or null on a map without any.</summary>
+    public PowerGeneratorCatalog? GeneratorCatalog { get; }
+
     /// <summary>The extractors ARCs bring down, or null in a raid without any.</summary>
     public LandedExtractorStates? Extractors { get; }
 
@@ -72,6 +78,18 @@ public sealed partial class RaidWorld
                 .Distinct(StringComparer.Ordinal),
         ];
     }
+
+    /// <summary>Whether a player has an object in their hands that the drop box of a generator takes.</summary>
+    /// <param name="player">User id of the player.</param>
+    /// <param name="generator">Generator index.</param>
+    /// <returns>True when they have.</returns>
+    internal bool CarriesFor(long player, int generator) => Accepted(player, generator) is not null;
+
+    // Takes the object out of the hands of the player who puts it into a generator, unless they hold none by now.
+    private bool TakeForGenerator(long player, int generator) => Accepted(player, generator) is { } tag && Carryables.Take(player, tag) is not null;
+
+    // The tag for which a generator takes the object a player holds, or null when it does not.
+    private string? Accepted(long player, int generator) => Generators!.Design(generator).Box.Accepts.FirstOrDefault(tag => Carryables.HeldBy(player, tag) is not null);
 
     // Takes the items a switch asks for from the player who used it, unless one is missing by now.
     private bool PayForSwitch(long player, int device)

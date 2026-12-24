@@ -83,3 +83,19 @@ The game files hold the printers, the consoles and the doors, but not the server
   prints once they are done.
 
 The mines of this condition are missing.
+
+## Launch Tower Loot
+
+Two launch towers of the Spaceport have barricaded doors without power, and a generator each. A player carries one of the
+[fuel cells](players.md#carried-objects) of the raid to a generator and puts it in, which uses it up. After that anyone can use
+the generator's switch, once. It gives the tower's two doors power for the rest of the raid: they lose their barricades and open by
+themselves. The other tower needs its own fuel cell. Without fuel cells in the raid (`leftOut` in `carrying.json`), both towers
+stay shut.
+
+The game files hold the generators, the fuel cells and the doors, but not the server's rules. These are ARES's guesses:
+
+- Nobody can breach the doors while they have no power.
+- The doors open once the switch has finished moving, after 0.8 seconds.
+- A player who goes down, is stunned or is pushed while they put in the fuel cell doesn't use it up.
+
+The box on the roof of each tower, which calls ARCs, is missing.

@@ -64,7 +64,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Collision = collision is null ? null : new CollisionTrees(collision);
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
-            WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData))), gameData.Map);
+            WorldImports.WithMeshClass(WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)))), gameData.Map);
         Imports = new WorldImports(catalog, gameData, condition);
         Replication = new ReplicationContext(
             catalog,
@@ -74,7 +74,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.ExperienceRewardSource, KnownEnums.AnnouncementPriority, DownedProtocol.PlayerStateStatusEnum, HatchClasses.InteractionTypeEnum,
                 HatchClasses.CollisionEnum, MultiProbeClasses.CapsuleStateEnum, MultiProbeClasses.DoorAnimationEnum, MultiProbeClasses.DirectionEnum,
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent, KnownEnums.WorldItemTrigger,
-                HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum],
+                HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
+                PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -86,6 +87,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         HiddenBunker = HiddenBunkerCatalog.Of(Replication, paths, gameData.Map);
         BunkerDownloads = BunkerDownloadCatalog.Of(Replication, paths, gameData.Map);
         PowerCircuits = PowerCircuitCatalog.Of(Replication, paths, gameData.Map, keys);
+        PowerGenerators = PowerGeneratorCatalog.Of(Replication, paths, gameData.Map);
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
@@ -132,6 +134,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the devices of the map's power circuits, or null on a map without any.</summary>
     internal PowerCircuitCatalog? PowerCircuits { get; }
+
+    /// <summary>How clients get the map's generators, or null on a map without any.</summary>
+    internal PowerGeneratorCatalog? PowerGenerators { get; }
 
     /// <summary>How clients get the extractors ARCs bring down, or null on a map none lands on.</summary>
     internal LandedExtractorCatalog? LandedExtractors { get; }

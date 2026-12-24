@@ -2,6 +2,7 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -233,6 +234,20 @@ public sealed class WorldImports
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path))
             .Select(path => new ReferenceClass(path, ClassPaths.Object))];
         return unknown.Length == 0 ? catalog : catalog.WithReferenceClasses(unknown);
+    }
+
+    /// <summary>
+    /// The replication schemas with the class of static meshes, which the schemas know only as the type of the member that
+    /// names one: a full drop box replicates the mesh of what is in it.
+    /// </summary>
+    /// <param name="catalog">The replication schemas.</param>
+    /// <returns>The schemas with the mesh class.</returns>
+    public static ReplicationCatalog WithMeshClass(ReplicationCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        return catalog.Classes.ContainsKey(CollisionObjectClasses.StaticMesh) || catalog.ReferenceClasses.ContainsKey(CollisionObjectClasses.StaticMesh)
+            ? catalog
+            : catalog.WithReferenceClasses([new ReferenceClass(CollisionObjectClasses.StaticMesh, ClassPaths.Object)]);
     }
 
     /// <summary>The class of the sounds an announcement names.</summary>

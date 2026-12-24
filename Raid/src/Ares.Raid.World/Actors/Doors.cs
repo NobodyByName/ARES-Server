@@ -413,10 +413,19 @@ public sealed class DoorStates
         return gone;
     }
 
-    /// <summary>Whether a door's breach button works: the door is barricaded by the map.</summary>
+    /// <summary>Whether a door's barricade is up, which nobody gets through, with or without power.</summary>
     /// <param name="index">Door index.</param>
-    /// <returns>True while the barricade is up.</returns>
-    public bool Breachable(int index) => Present(index) && _states[index].State.Seal == DoorSealState.Sealed;
+    /// <returns>True until a breach, or power that opens the door, takes it off.</returns>
+    public bool Barricaded(int index) => Present(index) && _states[index].State.Seal == DoorSealState.Sealed;
+
+    /// <summary>
+    /// Whether a door's breach button works: the door is barricaded by the map and has power. The game files do not say that
+    /// it takes power. Only the doors of the launch towers start barricaded without any. They open by themselves once a
+    /// generator powers them, and a breach would make the generators pointless.
+    /// </summary>
+    /// <param name="index">Door index.</param>
+    /// <returns>True while the barricade is up and the door has power.</returns>
+    public bool Breachable(int index) => Barricaded(index) && _states[index].State.Power != DoorPowerState.Unpowered;
 
     /// <summary>Whether a breach of the door is under way.</summary>
     /// <param name="index">Door index.</param>
@@ -473,7 +482,7 @@ public sealed class DoorStates
     /// Open/close: Disabled on unusable doors, SuccessIdle while the door moves, Idle otherwise. Breach: Idle on
     /// a barricaded door, Ongoing while it is breached, SuccessDisabled once breached (the client plays the
     /// interaction's success ending on that state; Idle or Disabled would end it as failed), Disabled on doors
-    /// that never had a barricade. Unlock: Idle on a locked door with unlock items, Disabled while its room's area fires,
+    /// that never had a barricade or wait for power behind it. Unlock: Idle on a locked door with unlock items, Disabled while its room's area fires,
     /// SuccessDisabled once unlocked (as for the breach), Disabled otherwise.
     /// </returns>
     public DoorButtons Buttons(int index)
@@ -483,7 +492,7 @@ public sealed class DoorStates
             : CurrentInteractionState.SuccessIdle;
         CurrentInteractionState breach = Breaching(index) ? CurrentInteractionState.Ongoing
             : Breachable(index) ? CurrentInteractionState.Idle
-            : _placements[index].StartAsSealed ? CurrentInteractionState.SuccessDisabled
+            : _placements[index].StartAsSealed && _states[index].State.Seal != DoorSealState.Sealed ? CurrentInteractionState.SuccessDisabled
             : CurrentInteractionState.Disabled;
         CurrentInteractionState unlock = Unlockable(index) ? CurrentInteractionState.Idle
             : HasUnlock(index) && _placements[index].StartAsLocked && _states[index].State.Lock == DoorLockState.Unlocked ? CurrentInteractionState.SuccessDisabled
@@ -574,8 +583,8 @@ public sealed class DoorStates
     }
 
     /// <summary>
-    /// Gives a door power from a relay. One that opens with it is unlocked too, and opens at the next <see cref="Advance"/>;
-    /// a locked one that does not stays locked.
+    /// Gives a door power from a relay or a generator. One that opens with it is unlocked and loses its barricade too, and
+    /// opens at the next <see cref="Advance"/>; one that does not keeps both.
     /// </summary>
     /// <param name="index">Door index.</param>
     /// <param name="opens">Whether the door opens by itself when it gets power.</param>
@@ -595,6 +604,13 @@ public sealed class DoorStates
     {
         Power(index);
         Unlocked(index);
+        (DoorState state, int revision, double? until) = Get(index);
+        if (state.Seal == DoorSealState.Sealed && !Breaching(index))
+        {
+            _states[index] = (state with { Seal = DoorSealState.Unsealed }, revision + 1, until);
+            _gone.Add((index, DoorPartKind.Barricade));
+        }
+
         _opening.Enqueue(index);
     }
 
@@ -708,7 +724,7 @@ public sealed class DoorStates
 
     private bool HasUnlock(int index) => _placements[index].UnlockItems.Length > 0;
 
-    // Starts a door's opening or closing animation. A breach opens a door this way even without power.
+    // Starts a door's opening or closing animation.
     private void Move(int index, double now)
     {
         (DoorState state, int revision, _) = Get(index);

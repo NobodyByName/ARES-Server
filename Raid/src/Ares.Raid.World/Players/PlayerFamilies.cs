@@ -25,6 +25,7 @@ internal sealed class PlayerFamilies
             new PlayerHiddenBunker(raid.Channels.BunkerDevices),
             new PlayerBunkerDownloads(raid.Channels.BunkerConsoles),
             new PlayerPowerCircuits(raid.Channels.PowerDevices),
+            new PlayerPowerGenerators(raid.Channels.Generators),
             new PlayerLandedExtractors(raid.Channels.Extractors),
             new PlayerObserved(),
             new PlayerBodyLoot(),

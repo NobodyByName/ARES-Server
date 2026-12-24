@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
@@ -342,12 +343,36 @@ public sealed class RaidSessionTests
         Assert.Equal(frames + 1, session.Channels.BlackboardFrames);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_breach_is_started_once_and_a_door_breaches_open_when_its_map_flag_says_so(bool powered)
+    [Fact]
+    public void A_barricaded_door_without_power_cannot_be_breached_until_it_gets_some()
     {
-        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true, StartAsPowered = powered }], []);
+        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true, StartAsPowered = false }], []);
+        Assert.True(states.Barricaded(0));
+        Assert.False(states.StartBreach(0, 10.0));
+        Assert.Equal(CurrentInteractionState.Disabled, states.Buttons(0).Breach);
+
+        states.PowerFromRelay(0, false);
+        Assert.Equal(CurrentInteractionState.Idle, states.Buttons(0).Breach);
+        Assert.True(states.StartBreach(0, 11.0));
+        Assert.True(states.Barricaded(0));
+    }
+
+    [Fact]
+    public void A_barricaded_door_that_opens_with_power_loses_its_barricade()
+    {
+        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, StartAsPowered = false }], []);
+        states.PowerFromRelay(0, true);
+
+        // What lies on the barricade falls.
+        Assert.Equal([(0, DoorPartKind.Barricade)], states.TakeGone());
+        states.Advance(10.0);
+        Assert.Equal((DoorOpenState.Opening, DoorSealState.Unsealed, false), (states.Get(0).State.Open, states.Get(0).State.Seal, states.Barricaded(0)));
+    }
+
+    [Fact]
+    public void A_breach_is_started_once_and_a_door_breaches_open_when_its_map_flag_says_so()
+    {
+        DoorStates states = new([new DoorPlacement("cell", "door") { StartAsSealed = true, BreachOpensDoor = true, StartAsPowered = true }], []);
         Assert.True(states.StartBreach(0, 10.0));
         Assert.False(states.StartBreach(0, 10.5));
         Assert.False(states.Press(0, 10.5));

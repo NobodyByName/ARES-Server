@@ -189,7 +189,7 @@ globalThis.AresContent = {
             {
               "name": "Launch Tower Loot",
               "status": "present",
-              "note": "The loot of the launch towers and their doors. The generators that power the doors are missing."
+              "note": "The loot of the launch towers. A fuel cell in a tower's generator and a pull at its switch give the tower's doors power, and they open by themselves. That nobody can breach them before that and how long the switch moves are inferred. The box on the roof that calls ARCs is missing."
             },
             {
               "name": "Hidden Bunker",
