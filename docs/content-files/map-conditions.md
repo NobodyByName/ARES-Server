@@ -92,13 +92,22 @@ the generator's switch, once. It gives the tower's two doors power for the rest 
 themselves. The other tower needs its own fuel cell. Without fuel cells in the raid (`leftOut` in `carrying.json`), both towers
 stay shut.
 
-The game files hold the generators, the fuel cells and the doors, but not the server's rules. These are ARES's guesses:
+On the roof of each tower stands a loot box. Anyone can turn it on by holding it for 5 seconds, without a key or a fuel cell, but
+only once in a raid. An alarm sounds, and three waves of a Hornet and a Wasp come for the player who did it, 20 seconds apart. After
+60 seconds the box opens, and players can search it one at a time. `hidden-bunker.json` also sets how these ARCs arrive
+([Hidden Bunker](hidden-bunker.md)). What is inside is in `loot-contents.json`, under `RaiderWeaponsHigh`. With game data
+extracted before ARES knew the boxes, they are missing, and the raid server warns about it when it starts.
+
+The game files hold the generators, the fuel cells, the doors and the boxes, but not the server's rules. These are ARES's guesses:
 
 - Nobody can breach the doors while they have no power.
 - The doors open once the switch has finished moving, after 0.8 seconds.
 - A player who goes down, is stunned or is pushed while they put in the fuel cell doesn't use it up.
-
-The box on the roof of each tower, which calls ARCs, is missing.
+- The ARCs of a box come once it is turned on. The names in its Blueprint hint that the game already calls them when a player starts
+  to hold it. They arrive like those of the Hidden Bunker.
+- A player who moves, goes down, is stunned or is pushed while they hold a box has to start over.
+- ARCs hear a box until it opens, from as far as they hear a door breach.
+- A box holds what the best weapon cases hold. The game counts a search of it as one of a weapon cache, but doesn't say what is inside.
 
 ## Harvester
 

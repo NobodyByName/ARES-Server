@@ -14,11 +14,12 @@ Retrieving gives the player a little [experience](players.md), once per console.
 ARCs come for whoever requests a connection, and for whoever starts a download. The game files say which ones, how many
 waves and how far apart. Those of a download are Fireballs, and once a console has brought some, its next downloads bring
 none for 120 seconds.
-`hidden-bunker.json` sets how they arrive:
+`hidden-bunker.json` sets how they arrive. Its `waves` also apply to the ARCs that the boxes on the launch towers call
+([Launch Tower Loot](map-conditions.md#launch-tower-loot)):
 
 | Field | Meaning |
 | --- | --- |
-| `waves.enabled` | `false`: no ARCs come. |
+| `waves.enabled` | `false`: no ARCs come, neither for an antenna nor for a box on a launch tower. |
 | `waves.delaySeconds` | How long the trail of an ARC falls before it arrives, drawn for each between `min` and `max`. |
 | `waves.spacing` | Distance between the places the ARCs of a wave arrive at, in centimetres. |
 | `waves.height` | How high above the ground flying ones arrive, in centimetres. |
