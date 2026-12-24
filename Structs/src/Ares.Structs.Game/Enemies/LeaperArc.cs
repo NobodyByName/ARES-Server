@@ -21,8 +21,8 @@ public static class LeaperArc
     /// <summary>Descriptor of its transform variable.</summary>
     public const int TransformDescriptorId = 21;
 
-    // Both shockwaves and both jumps share their state machine's graph.
-    private static readonly AbilityStates s_shockwaveStates = new(
+    /// <summary>The states of its shockwaves, which other ARCs' shockwaves have too.</summary>
+    internal static AbilityStates ShockwaveStates { get; } = new(
         WindUp: new CapabilityStatePath([2, 21]),
         Ready: new CapabilityStatePath([2, 23]),
         Active: new CapabilityStatePath([2, 30]),
@@ -34,6 +34,7 @@ public static class LeaperArc
         WindDownFailed: new CapabilityStatePath([2, 1]),
         Idle: new CapabilityStatePath([2, 34]));
 
+    // Both jumps share their state machine's graph.
     private static readonly AbilityStates s_jumpStates = new(
         WindUp: new CapabilityStatePath([36, 18]),
         Ready: new CapabilityStatePath([36, 25]),
@@ -71,6 +72,6 @@ public static class LeaperArc
         PartPosesSlot = PartPosesSlot,
         SearchedPart = ("Core", CorePartId),
         Jumps = [new ArcAbility(0, s_jumpStates), new ArcAbility(4, s_jumpStates)],
-        Shockwaves = [new ArcAbility(1, s_shockwaveStates), new ArcAbility(2, s_shockwaveStates)],
+        Shockwaves = [new ArcAbility(1, ShockwaveStates), new ArcAbility(2, ShockwaveStates)],
     };
 }

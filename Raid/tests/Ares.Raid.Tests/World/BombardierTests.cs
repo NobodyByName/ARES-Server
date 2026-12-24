@@ -1,5 +1,6 @@
 using System.Numerics;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -55,6 +56,49 @@ public sealed class BombardierTests
         yard.Fight();
         yard.Run(8);
         Assert.Equal(0, Shells(yard));
+    }
+
+    [Fact]
+    public void It_pushes_a_player_near_it_away_after_a_warning()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(1200);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(new CapabilityStatePath([2, 21])), 5);
+        double warned = yard.Now;
+        yard.Until(() => yard.Blasts.Count > 0, 6);
+
+        // Three seconds to get away, then one wave.
+        Assert.InRange(yard.Now - warned, 2.9, 3.3);
+        Assert.Equal(WalkerYard.Target, yard.Blasts[0].Player.Target);
+        Assert.NotEqual(Push.None, yard.Blasts[0].Player.Push);
+        yard.Run(2);
+        Assert.Single(yard.Blasts);
+        Assert.Equal(0, Shells(yard));
+    }
+
+    [Fact]
+    public void Without_its_mortar_it_comes_near_enough_to_push()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(4000);
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, yard.Arcs.Health(yard.Arc)!.Model.Parts[BombardierMortar.PartId].Bone));
+        yard.Fight();
+        yard.Until(() => yard.Blasts.Count > 0, 30);
+        Assert.NotEqual(Push.None, yard.Blasts[0].Player.Push);
+    }
+
+    [Fact]
+    public void It_pushes_no_one_who_is_out_of_reach()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(3000);
+        yard.Fight();
+        yard.Run(8);
+        Assert.DoesNotContain(new CapabilityStatePath([2, 21]), yard.States());
     }
 
     [Fact]

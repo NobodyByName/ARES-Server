@@ -54,6 +54,9 @@
     "target": { "radius": 35, "halfHeight": 90 },
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
   },
+  "shockwaves": [
+    { "capability": 2, "maxDistance": 1750, "sensedSeconds": 1.5 }
+  ],
   "awareness": {
     "sightRange": 4971,
     "combatSightRange": 16569,

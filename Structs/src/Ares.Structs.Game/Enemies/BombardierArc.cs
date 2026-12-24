@@ -20,6 +20,9 @@ public static class BombardierArc
     /// <summary>Slot of its legs and head (<see cref="ArcPartPoses"/>).</summary>
     public const int PartPosesSlot = 2;
 
+    /// <summary>Capability id of the shockwave it pushes players away with.</summary>
+    public const byte PushBackCapabilityId = 2;
+
     /// <summary>The Bombardier. It has no debris list (-1): its parts are in the slot of its legs.</summary>
     public static ArcClass Class { get; } = new(
         "bombardier",
@@ -42,6 +45,7 @@ public static class BombardierArc
         TurretAimKind = 2,
         SearchedPart = ("Scavengeable Part", HeadPartId),
         OtherSearchedParts = [17, 18, 23, 24, 29, 30, 35, 36, 41, 42, 47, 48],
+        Shockwaves = [new ArcAbility(PushBackCapabilityId, LeaperArc.ShockwaveStates)],
     };
 }
 

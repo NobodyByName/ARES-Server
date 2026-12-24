@@ -72,7 +72,8 @@ once, without winding down. How far its bullets stray and how fast it notices pl
 A Bombardier lobs one shell at a time in a high arc, so it reaches players behind cover. Under a roof it only reaches one
 near the edge. It stops as soon as it sees its target in range and has a way for its shell, and fires
 until the target is out of sight or too far away. Its head turns ahead of a target that runs. It doesn't fire at anyone
-nearer than `start.minDistance`, which is a guess, and so are its first delay and how fast it notices players.
+nearer than `start.minDistance`, which is a guess, and so are its first delay and how fast it notices players. Anyone near
+it is pushed away by its [shockwave](#shockwaves-and-long-jumps) instead.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,
@@ -207,7 +208,9 @@ A Leaper has two attacks. Near its target it stops, winds up and lets out a shoc
 hard down onto where its target will be, and hurts everyone near where it lands. It can't steer in the air. Damage, reach and
 wind-up come from the game data. When it attacks is set here, and derived from how the original game weighs its attacks.
 
-`shockwaves` in `arcs/leaper.json` has an entry for each shockwave it uses by itself:
+A Bombardier only has the shockwave. It stops and warns for three seconds, then pushes everyone near it away.
+
+`shockwaves` in `arcs/leaper.json` and `arcs/bombardier.json` has an entry for each shockwave the ARC uses by itself:
 
 | Field | Meaning |
 | --- | --- |
