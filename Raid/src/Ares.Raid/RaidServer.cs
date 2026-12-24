@@ -40,6 +40,9 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     private readonly RaidEventLog _events = new(log, currentRaid ?? (() => null));
     private readonly TrafficLog _traffic = new(log, connections, clock, currentRaid ?? (() => null), profile);
 
+    // Why a packet could not be sent in this pass of the loop, if one could not.
+    private SocketError? _sendError;
+
     /// <summary>Serves until <paramref name="stop"/> is cancelled.</summary>
     /// <param name="stop">Stops the loop.</param>
     public void Run(CancellationToken stop)
@@ -72,6 +75,13 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
                 _traffic.Admin.Add(administered);
                 _events.Report();
                 _traffic.Report();
+                if (_sendError is not { } failed)
+                {
+                    continue;
+                }
+
+                _sendError = null;
+                log.Write("socket_error", failed.ToString());
             }
             catch (SocketException error)
             {
@@ -101,7 +111,15 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
     {
         if (result.Reply is { } reply)
         {
-            socket.SendTo(reply, peer);
+            try
+            {
+                socket.SendTo(reply, peer);
+            }
+            catch (SocketException error)
+            {
+                // The other players' packets still go out.
+                _sendError = error.SocketErrorCode;
+            }
         }
 
         _traffic.Count(result.Event);

@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Net;
+using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using Ares.Common.Control;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Logging;
 using Ares.Raid.Tests.World;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
@@ -220,6 +223,53 @@ public sealed class RaidIntegrationTests
         client.Quit();
         Assert.Same(channels, Current(connections));
         worlds.Leave(matchId, [42]);
+    }
+
+    /// <summary>A player whose packets cannot be sent does not take the other players' packets with them.</summary>
+    [Fact]
+    public async Task Packets_still_reach_the_others_when_one_cannot_be_sent()
+    {
+        RaidWorlds worlds = new(TestGameData.Raid, () => _now[0]);
+        RaidAllocations allocations = new(new GameServerEndpoint("ares-raid", "127.0.0.1", 7777, "", false, "LOCAL"), ScenarioNames.TheDam, worlds, () => _now[0], maxPlayers: 2);
+        Allocation allocation = allocations.Reserve(new AllocationRequest(Ticket, ScenarioNames.TheDam, [42, 43])).Allocation!;
+        HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: () => _now[0]);
+        RaidConnections connections = new(handshake, new RoutingAuthenticator(allocations), worlds, packet => UdpPadding.Remove(packet), () => _now[0]);
+        using Socket server = Bound();
+        using Socket other = Bound();
+
+        // The system refuses to send to everyone on a socket that did not ask for it.
+        Connect(42, new IPEndPoint(IPAddress.Broadcast, 40000));
+        Connect(43, (IPEndPoint)other.LocalEndPoint!);
+
+        // Both are due their unanswered challenge again, in the same pass of the loop.
+        _now[0] += 1.5;
+        await using StringWriter output = new();
+        using CancellationTokenSource stop = new();
+        Task running = Serve(new RaidServer(server, connections, new JsonEventLog(output), () => _now[0]), stop.Token);
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(10));
+        SocketReceiveFromResult received = await other.ReceiveFromAsync(new byte[2048], SocketFlags.None, new IPEndPoint(IPAddress.Any, 0), timeout.Token);
+        await stop.CancelAsync();
+        await running;
+
+        Assert.Equal(server.LocalEndPoint, received.RemoteEndPoint);
+        Assert.Contains("""{"socket_error":"AccessDenied"}""", output.ToString(), StringComparison.Ordinal);
+        return;
+
+        static Task Serve(RaidServer raid, CancellationToken stopped) => Task.Run(() => raid.Run(stopped), CancellationToken.None);
+
+        void Connect(long user, IPEndPoint peer)
+        {
+            Client client = new(connections, Convert.FromBase64String(allocation.RoutingTokenFor(user)), peer);
+            client.Handshake();
+            client.SendControl(new ControlHello(GameBuild.NetworkChecksum, user.ToString(CultureInfo.InvariantCulture), 0));
+        }
+
+        static Socket Bound()
+        {
+            Socket socket = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            socket.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+            return socket;
+        }
     }
 
     // The next server tick, with what it did for the only player, in order; nothing when there was nothing to send.
