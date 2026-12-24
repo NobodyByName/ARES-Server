@@ -105,6 +105,13 @@ public static partial class MapTables
     public static string PowerCircuits(string mapName) => GameDataFiles.MapFile(mapName, "power-circuits.json");
 
     /// <summary>
+    /// The map's generators and the doors they power (<see cref="PowerGenerator"/>), ordered by level and actor name (ordinal);
+    /// no rows on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string PowerGenerators(string mapName) => GameDataFiles.MapFile(mapName, "power-generators.json");
+
+    /// <summary>
     /// The extractors ARCs bring down to the map (<see cref="ExtractorLandings"/>), one row for each data layer with places for
     /// them, ordered by its name (ordinal); no rows on a map without any.
     /// </summary>

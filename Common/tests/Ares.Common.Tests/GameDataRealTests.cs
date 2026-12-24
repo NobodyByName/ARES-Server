@@ -314,6 +314,31 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Two_generators_take_a_fuel_cell_and_power_the_doors_of_the_launch_towers()
+    {
+        MapData map = Assert.Single(Data.Maps, map => !map.PowerGenerators.IsEmpty);
+        Assert.Equal(2, map.PowerGenerators.Length);
+        Assert.All(map.PowerGenerators, generator =>
+        {
+            string tag = Assert.Single(generator.Box.Accepts);
+            Assert.Contains(Data.Carryables, carryable => carryable.Has(tag));
+            Assert.EndsWith(".SM_FuseBattery_01_A", generator.Box.Mesh, StringComparison.Ordinal);
+            Assert.Equal((StandardInteractionType.Press, StandardInteractionType.Press), (generator.Box.Interaction.Type, generator.Switch.Type));
+            Assert.InRange(Distance(generator.Box.Location, generator.SwitchLocation), 100, 250);
+
+            Assert.Equal(2, generator.Doors.Length);
+            Assert.All(generator.Doors, door =>
+            {
+                DoorPlacement placed = Assert.Single(map.Doors, placed => placed.Cell == door.Cell && placed.Actor == door.Actor);
+                Assert.Equal((true, false, true, generator.DataLayer), (placed.StartAsSealed, placed.StartAsPowered, placed.BreachOpensDoor, placed.DataLayer));
+            });
+        });
+
+        // No other door of the game starts barricaded without power.
+        Assert.Equal(4, Data.Maps.SelectMany(other => other.Doors).Count(door => door is { StartAsSealed: true, StartAsPowered: false }));
+    }
+
+    [RealDataFact]
     public void Extractors_land_on_four_maps()
     {
         MapData[] maps = [.. Data.Maps.Where(map => !map.LandedExtractors.IsEmpty)];

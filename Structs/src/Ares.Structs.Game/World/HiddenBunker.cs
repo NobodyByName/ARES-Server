@@ -163,7 +163,10 @@ public static class HiddenBunkerClasses
     /// <summary><c>FActorSpawnerWeightedActorClass.ActorType</c>.</summary>
     public const string SpawnedType = "ActorType";
 
-    /// <summary><c>APoweredActorSpawner.PowerOutConnections</c>: what the spawned actor powers.</summary>
+    /// <summary>
+    /// <c>APoweredActorSpawner.PowerOutConnections</c>: what the spawned actor powers. A power component
+    /// (<c>UPowerComponent</c>) has such a member too, for what it powers in its own level.
+    /// </summary>
     public const string Powers = "PowerOutConnections";
 
     /// <summary>Name of a spawner's root component.</summary>

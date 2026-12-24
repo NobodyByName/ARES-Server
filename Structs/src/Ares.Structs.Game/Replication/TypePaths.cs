@@ -42,6 +42,7 @@ public static class ClassPaths
     public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";
+    public const string DropzoneComponent = "/Script/Angelscript.DropzoneComponent";
     public const string ElectromagneticLightningStorm = "/Script/Angelscript.ElectromagneticLightningStorm";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";
@@ -124,6 +125,8 @@ public static class ClassPaths
     public const string PlayableAreaAgentComponent = "/Script/Angelscript.PlayableAreaAgentComponent";
     public const string PlayableAreaLimiter = "/Script/Angelscript.PlayableAreaLimiter";
     public const string PowerSwitch = "/Script/Angelscript.PowerSwitch";
+    public const string PowerSwitchBase = "/Script/Angelscript.PowerSwitchBase";
+    public const string PowerSwitchDropzoneActivatable = "/Script/Angelscript.PowerSwitchDropzoneActivatable";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
     public const string SalvageExtractionMultiProbeContainer = "/Script/Angelscript.SalvageExtractionMultiProbeContainer";
@@ -259,6 +262,8 @@ public static class StructPaths
     public const string DialoguePing = "/Script/Angelscript.DialoguePing";
     public const string DistantArcImpactEffectData = "/Script/Angelscript.DistantArcImpactEffectData";
     public const string DistantLightsData = "/Script/Angelscript.DistantLightsData";
+    public const string DropZoneAcceptedCarryableInfo = "/Script/Angelscript.DropZoneAcceptedCarryableInfo";
+    public const string DropZoneAcceptedItemInfo = "/Script/Angelscript.DropZoneAcceptedItemInfo";
     public const string EmoteActionAssetIdArray = "/Script/Angelscript.EmoteActionAssetIdArray";
     public const string EmoteAnimationData = "/Script/Angelscript.EmoteAnimationData";
     public const string EmoteDialogueData = "/Script/Angelscript.EmoteDialogueData";
@@ -441,6 +446,8 @@ public static class EnumPaths
     public const string EPlayerRelationEord = "/Script/Angelscript.EPlayerRelationEORD";
     public const string EPlayerStateStatus = "/Script/Angelscript.EPlayerStateStatus";
     public const string EPointOfInterestEnemyThreatLevel = "/Script/Angelscript.EPointOfInterestEnemyThreatLevel";
+    public const string EPowerSwitchBaseEnabledState = "/Script/Angelscript.EPowerSwitchBaseEnabledState";
+    public const string EPowerSwitchBaseSwitchState = "/Script/Angelscript.EPowerSwitchBaseSwitchState";
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";

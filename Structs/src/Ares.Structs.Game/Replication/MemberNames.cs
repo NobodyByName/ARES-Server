@@ -17,6 +17,11 @@ public static class PropertyNames
     public const string AbilityToCancel = "AbilityToCancel";
     public const string AbilityToEnd = "AbilityToEnd";
     public const string Acceleration = "Acceleration";
+    public const string AcceptedCarryables = "AcceptedCarryables";
+    public const string AcceptedCarryablesInner = "AcceptedCarryables_Inner";
+    public const string AcceptedItems = "AcceptedItems";
+    public const string AcceptedItemsInner = "AcceptedItems_Inner";
+    public const string AcceptedTags = "AcceptedTags";
     public const string AccessToken = "AccessToken";
     public const string Action = "Action";
     public const string ActionComponent = "ActionComponent";
@@ -221,6 +226,7 @@ public static class PropertyNames
     public const string CurrentPlates = "CurrentPlates";
     public const string CurrentPredictionKey = "CurrentPredictionKey";
     public const string CurrentProgress = "CurrentProgress";
+    public const string CurrentSlotIndex = "CurrentSlotIndex";
     public const string CurrentStageTimer = "CurrentStageTimer";
     public const string CurrentTransform = "CurrentTransform";
     public const string CurrentValue = "CurrentValue";
@@ -269,6 +275,7 @@ public static class PropertyNames
     public const string DoorAnimation03 = "DoorAnimation_03";
     public const string DoorState = "DoorState";
     public const string DropServerWorldTime = "DropServerWorldTime";
+    public const string DroppedMesh = "DroppedMesh";
     public const string DroppingPlayerId = "DroppingPlayerId";
     public const string DurabilityReward = "DurabilityReward";
     public const string DurabilityVal = "DurabilityVal";
@@ -289,6 +296,8 @@ public static class PropertyNames
     public const string EmoteAnimationData = "EmoteAnimationData";
     public const string EmoteAssetId = "EmoteAssetId";
     public const string EmotePath = "EmotePath";
+    public const string EnabledState = "EnabledState";
+    public const string EnabledStateChangedTimestamp = "EnabledStateChangedTimestamp";
     public const string EncodedValue = "EncodedValue";
     public const string EndABoneIndex = "EndABoneIndex";
     public const string EndAComponent = "EndAComponent";
@@ -769,6 +778,7 @@ public static class PropertyNames
     public const string PredictionKey = "PredictionKey";
     public const string PredictionKeyWhenActivated = "PredictionKeyWhenActivated";
     public const string PredictionKeys = "PredictionKeys";
+    public const string PreviewStaticMesh = "PreviewStaticMesh";
     public const string PreviousHealth = "PreviousHealth";
     public const string PreviousHighscore = "PreviousHighscore";
     public const string Priority = "Priority";
@@ -852,6 +862,7 @@ public static class PropertyNames
     public const string RequiredItem = "RequiredItem";
     public const string RequiredItems = "RequiredItems";
     public const string RequiredItemsInner = "RequiredItems_Inner";
+    public const string RequiredQuantity = "RequiredQuantity";
     public const string RequiredSkill = "RequiredSkill";
     public const string RespawnInfo = "RespawnInfo";
     public const string RespawnTime = "RespawnTime";
@@ -997,6 +1008,8 @@ public static class PropertyNames
     public const string Summary = "Summary";
     public const string SurfaceTrackMoverId = "SurfaceTrackMoverId";
     public const string Switch = "Switch";
+    public const string SwitchState = "SwitchState";
+    public const string SwitchStateChangedTimestamp = "SwitchStateChangedTimestamp";
     public const string SyncedAnimTag = "SyncedAnimTag";
     public const string SyncedAnimationTriggerData = "SyncedAnimationTriggerData";
     public const string SystemState = "SystemState";

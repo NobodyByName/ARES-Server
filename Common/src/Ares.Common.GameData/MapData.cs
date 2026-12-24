@@ -62,6 +62,7 @@ public sealed class MapData
         FrigatePoses = content.FrigatePoses;
         HiddenBunker = content.HiddenBunker;
         PowerCircuits = content.PowerCircuits;
+        PowerGenerators = content.PowerGenerators;
         LandedExtractors = content.LandedExtractors;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
@@ -251,6 +252,9 @@ public sealed class MapData
 
     /// <summary>The switches players turn on and the doors they power together; most belong to one map condition.</summary>
     public ImmutableArray<PowerCircuit> PowerCircuits { get; }
+
+    /// <summary>The generators players start with an object they carry, and the doors they power; most belong to one map condition.</summary>
+    public ImmutableArray<PowerGenerator> PowerGenerators { get; }
 
     /// <summary>The extractors ARCs bring down to the map, for each data layer with places for them; a round has one of these layers at most.</summary>
     public ImmutableArray<ExtractorLandings> LandedExtractors { get; }

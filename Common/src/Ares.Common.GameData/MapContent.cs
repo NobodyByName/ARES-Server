@@ -125,6 +125,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.PowerCircuits"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
     public ImmutableArray<PowerCircuit> PowerCircuits { get; init; } = [];
 
+    /// <summary><see cref="MapTables.PowerGenerators"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
+    public ImmutableArray<PowerGenerator> PowerGenerators { get; init; } = [];
+
     /// <summary><see cref="MapTables.LandedExtractors"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
     public ImmutableArray<ExtractorLandings> LandedExtractors { get; init; } = [];
 

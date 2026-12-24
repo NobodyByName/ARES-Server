@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
-using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
@@ -15,19 +14,18 @@ namespace Ares.GameDataExtract.World;
 /// <param name="scenes">Resolves the switches' world transforms.</param>
 internal sealed class PowerCircuitReader(MapRuleSources sources, SceneResolver scenes)
 {
-    private const string LevelPrefix = "PersistentLevel.";
-
-    private readonly List<(PowerSwitchPlacement Switch, string? DataLayer, SoftObjectPath Relay)> _switches = [];
+    private readonly PoweredActors _power = new(sources);
+    private readonly List<(PowerSwitchPlacement Switch, string? DataLayer, ExportRef Relay)> _switches = [];
 
     /// <summary>Reads the switches placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
     /// <exception cref="InvalidDataException">A switch does not decode as expected, or does not power one actor.</exception>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
-        foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => IsSwitch(package, actor.Class)))
+        foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => PoweredActors.Is(package, actor.Class, PowerCircuitClasses.Switches)))
         {
             string path = package.Header.ExportPath(actor.Index);
-            ExportRef interaction = Component(package, actor, PowerCircuitClasses.InteractionComponent);
-            SoftObjectPath[] powered = Powers(Component(package, actor, PowerCircuitClasses.SwitchPower));
+            ExportRef interaction = PoweredActors.Component(package, actor, PowerCircuitClasses.InteractionComponent);
+            ExportRef[] powered = _power.Powers(PoweredActors.Component(package, actor, PowerCircuitClasses.SwitchPower));
             if (powered is not [var relay])
             {
                 throw new InvalidDataException($"{path} powers {powered.Length} actors, not one relay");
@@ -48,42 +46,17 @@ internal sealed class PowerCircuitReader(MapRuleSources sources, SceneResolver s
             .OrderBy(circuit => circuit.Relay.Cell, StringComparer.Ordinal).ThenBy(circuit => circuit.Relay.Actor, StringComparer.Ordinal),
     ];
 
-    private PowerCircuit Circuit(SoftObjectPath path, string?[] layers, IEnumerable<PowerSwitchPlacement> switches)
+    private PowerCircuit Circuit(ExportRef relay, string?[] layers, IEnumerable<PowerSwitchPlacement> switches)
     {
         if (layers.Length != 1)
         {
-            throw new InvalidDataException($"The switches of {path.Path} are in {layers.Length} data layers");
+            throw new InvalidDataException($"The switches of {relay.Path} are in {layers.Length} data layers");
         }
 
-        ExportRef relay = Placed(path);
-        ExportRef power = Component(relay.Package, relay.Export, HiddenBunkerClasses.RelayPower);
+        ExportRef power = PoweredActors.Component(relay.Package, relay.Export, HiddenBunkerClasses.RelayPower);
         int required = sources.Members(power, HiddenBunkerClasses.ActivationsRequired).Get(HiddenBunkerClasses.ActivationsRequired, HiddenBunkerClasses.DefaultActivationsRequired);
-        return new PowerCircuit(layers[0], new PowerRelay(path.PackageName, relay.Export.Name, required),
+        return new PowerCircuit(layers[0], new PowerRelay(relay.Package.Name, relay.Export.Name, required),
             [.. switches.OrderBy(entry => entry.Cell, StringComparer.Ordinal).ThenBy(entry => entry.Actor, StringComparer.Ordinal)],
-            [.. Powers(power).Select(Door)]);
+            [.. _power.Powers(power).Select(_power.Door)]);
     }
-
-    // A powered actor that is not a door has no such member, which is an error.
-    private PoweredDoor Door(SoftObjectPath path)
-    {
-        ExportRef door = Placed(path);
-        bool opens = sources.Flags(door, [PowerCircuitClasses.OpensWithPower]).GetValueOrDefault(PowerCircuitClasses.OpensWithPower, PowerCircuitClasses.DefaultOpensWithPower);
-        return new PoweredDoor(path.PackageName, door.Export.Name, opens);
-    }
-
-    private static ExportRef Component(CookedPackage package, ZenExport actor, string name) =>
-        new(package, package.Child(actor.Index, name) ?? throw new InvalidDataException($"{package.Header.ExportPath(actor.Index)} has no {name}"));
-
-    private SoftObjectPath[] Powers(ExportRef component) =>
-        [.. sources.Members(component, HiddenBunkerClasses.RelayPowers).Get<object[]>(HiddenBunkerClasses.RelayPowers, []).Cast<SoftObjectPath>()];
-
-    // The placed actor a path names.
-    private ExportRef Placed(SoftObjectPath path) => path.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)
-        ? sources.Export(path.PackageName, ":" + path.SubPath)
-        : throw new InvalidDataException($"{path.Path} is not an actor of a level");
-
-    private static bool IsSwitch(CookedPackage package, PackageObjectIndex index) =>
-        index.Kind == PackageObjectKind.PackageImport
-        && index.ImportedPackageIndex < package.Header.ImportedPackageNames.Count
-        && PowerCircuitClasses.Switches.Contains(package.Header.ImportedPackageNames[index.ImportedPackageIndex], StringComparer.Ordinal);
 }
