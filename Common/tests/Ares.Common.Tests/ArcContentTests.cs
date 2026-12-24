@@ -32,10 +32,10 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
-        // Bastion, the Bombardier, the Bully and the Queen walk and shoot. The Matriarch only walks so far.
+        // Bastion, the Bombardier, the Bully, the Queen and the Matriarch walk and shoot.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully],
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch],
             With(arc => arc.Shooting));
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));

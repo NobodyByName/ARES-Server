@@ -110,6 +110,14 @@ internal interface IArcSurroundings
     /// <returns>The missile.</returns>
     WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight, Vector3D target = default);
 
+    /// <summary>A missile of an ARC that finds its target by itself flies off, which clients see as an actor.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="weapon">What fired it.</param>
+    /// <param name="muzzle">Where it starts, in world centimetres.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="flight">How it flies.</param>
+    void LaunchHoming(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcHomingFlight flight);
+
     /// <summary>The players and the other ARCs an ARC's explosion reaches.</summary>
     /// <param name="arc">The ARC, which it does not reach.</param>
     /// <param name="explosion">The explosion.</param>

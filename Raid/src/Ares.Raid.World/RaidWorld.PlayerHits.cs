@@ -44,9 +44,15 @@ public sealed partial class RaidWorld
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
-    // Lands a bullet that hit neither an ARC nor a player on the mine or the weak point it hit, if it did.
+    // Lands a bullet that hit neither an ARC nor a player on the mine, the weak point or the missile it hit, if it did.
     private void HitDevice(BulletHit hit)
     {
+        // A missile has a single point of health, so any shot that hurts will do.
+        if (hit.Shot is { Damage.Damage.Physical: > 0 })
+        {
+            Arcs.ShootableMissile(hit.Actor)?.Shoot();
+        }
+
         HitMine(hit);
         HurtWeakPoint(hit);
     }
@@ -105,7 +111,7 @@ public sealed partial class RaidWorld
             int before = landed.GetValueOrDefault(target.Actor);
             BulletHitTarget? body = arc is not null ? BulletHitTarget.Arc
                 : victim != 0 ? BulletHitTarget.Player
-                : IsWeakPoint(target.Actor) ? BulletHitTarget.World
+                : IsWeakPoint(target.Actor) || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
                 : null;
             if (body is not { } struck || strike.Shot.Together(target.Pellets, before) is not { } shot)
             {

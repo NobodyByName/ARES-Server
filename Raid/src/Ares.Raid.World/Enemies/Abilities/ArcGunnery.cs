@@ -91,6 +91,26 @@ public static class ArcGunnery
         return Normalize(toward with { Z = flat * slope });
     }
 
+    /// <summary>A direction turned toward a place, no farther than to point there.</summary>
+    /// <param name="direction">The direction (unit).</param>
+    /// <param name="from">Where it starts.</param>
+    /// <param name="place">The place.</param>
+    /// <param name="degrees">How far it turns at most.</param>
+    /// <returns>The turned unit direction.</returns>
+    public static Vector3D Toward(Vector3D direction, Vector3D from, Vector3D place, double degrees)
+    {
+        Vector3D aim = Normalize(Sub(place, from));
+        Vector3D across = Sub(aim, Scale(direction, Dot(aim, direction)));
+        double sine = Length(across);
+        if (sine < 1e-6)
+        {
+            return direction;
+        }
+
+        (double sin, double cos) = Math.SinCos(Math.Min(degrees * ToRadians, Math.Atan2(sine, Dot(aim, direction))));
+        return Normalize(Add(Scale(direction, cos), across, sin / sine));
+    }
+
     /// <summary>A direction drawn uniformly within a cone around a unit direction.</summary>
     /// <param name="direction">The cone's axis (unit).</param>
     /// <param name="halfAngleDegrees">The cone's half angle, in degrees.</param>

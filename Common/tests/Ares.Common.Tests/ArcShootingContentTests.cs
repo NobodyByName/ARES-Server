@@ -29,6 +29,20 @@ public sealed class ArcShootingContentTests : IDisposable
         Assert.Equal((35.0, 90.0, 13000.0, 5000.0), (wasp.TargetRadius, wasp.TargetHalfHeight, wasp.BulletEffectRange, wasp.ImpactEffectRange));
     }
 
+    [Theory]
+    [InlineData("\"speed\": 0")]
+    [InlineData("\"speed\": 40000")]
+    [InlineData("\"speed\": 1e999")]
+    public void Missiles_that_leave_at_no_speed_or_too_fast_are_refused(string speed)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Matriarch));
+        string text = File.ReadAllText(path);
+        Assert.Contains("\"speed\": 2000 }", text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"speed\": 2000 }", speed + " }", StringComparison.Ordinal));
+        Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+    }
+
     [Fact]
     public void A_shooting_profile_out_of_range_or_incomplete_is_refused()
     {

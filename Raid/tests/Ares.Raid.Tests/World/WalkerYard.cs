@@ -152,7 +152,10 @@ internal sealed class WalkerYard
         _ => [],
     };
 
-    private static CollisionWorld Floor((Vector3D At, Vector3 Half)[] walls)
+    /// <summary>A wide floor around <see cref="Place"/> with walls on it.</summary>
+    /// <param name="walls">The middle and half size of each wall.</param>
+    /// <returns>The level.</returns>
+    internal static CollisionWorld Floor(params (Vector3D At, Vector3 Half)[] walls)
     {
         MapCollisionBuilder builder = SyntheticMaps.Builder();
         int cell = builder.AddCell("/Game/Cell", []);

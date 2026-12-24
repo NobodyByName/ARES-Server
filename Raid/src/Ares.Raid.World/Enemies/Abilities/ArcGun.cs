@@ -29,7 +29,7 @@ internal sealed class ArcGun(ArcFireControl control, ArcGround? ground) : IArcAb
     /// that lobs its shells on the move not at all; and while it stays to fire again (<see cref="ArcFireControl.HoldsPosition"/>).
     /// </summary>
     public bool HoldsStill => control.HoldsPosition
-        || (Fires && (ground is not { FiresOnTheMove: true } || (control.Phase == ArcFirePhase.CoolingDown && control.Weapon.Mortar?.Lob is null)));
+        || (Fires && (ground is not { FiresOnTheMove: true } || control is { Phase: ArcFirePhase.CoolingDown, Weapon: { Mortar.Lob: null } or { Mortar: null, Missile: null or { Homing: null } } }));
 
     /// <inheritdoc/>
     public bool HoldsOthers => false;

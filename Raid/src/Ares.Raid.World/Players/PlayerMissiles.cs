@@ -13,7 +13,8 @@ namespace Ares.Raid.World.Players;
 /// of its own as soon as it is fired; its class default is named beforehand, once an ARC that fires it is in the raid. Its
 /// movement follows unreliably while it flies. When it ends, its last movement goes reliably, since that one makes the
 /// client show the explosion, and the channel closes a moment later. The shell of a mortar goes the same way, but as the
-/// world item it is (<see cref="ArcShells"/>), and its explosion is a call. So do the shells that burst and their grenades
+/// world item it is (<see cref="ArcShells"/>), and its explosion is a call; a missile that finds its target by itself too
+/// (<see cref="ArcHomingMissiles"/>). So do the shells that burst and their grenades
 /// (<see cref="ArcGrenades"/>), which need no component; a grenade's hop is a call too.
 /// </summary>
 internal sealed class PlayerMissiles : IPlayerFamily
@@ -156,7 +157,7 @@ internal sealed class PlayerMissiles : IPlayerFamily
             bool named = player.HasArc(missile.Arc.Index);
             if (missile.Kind != MissileKind.Body)
             {
-                sender.Queue(missile.Kind == MissileKind.Shell ? ArcShellBunches.ComponentExportBunch(missile) : ArcMissileBunches.ComponentExportBunch(missile));
+                sender.Queue(missile.Kind != MissileKind.Missile ? ArcShellBunches.ComponentExportBunch(missile) : ArcMissileBunches.ComponentExportBunch(missile));
             }
 
             int sequence = sender.NextSequence(link.Channel);
@@ -165,7 +166,7 @@ internal sealed class PlayerMissiles : IPlayerFamily
                 Stage = ActorChannelStage.Spawning,
                 Key = sender.Queue(missile.Kind switch
                 {
-                    MissileKind.Shell => ArcShellBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sequence, named),
+                    MissileKind.Shell or MissileKind.Homing => ArcShellBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sequence, named),
                     MissileKind.Body => ArcGrenadeBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sequence, named),
                     _ => ArcMissileBunches.OpenBunch(Raid.State.Replication, missile, Archetype(missile), link.Channel, sequence, named),
                 }),
@@ -225,7 +226,7 @@ internal sealed class PlayerMissiles : IPlayerFamily
 
         private ChannelBunch Movement(WorldMissile missile, int channel) => missile.Kind switch
         {
-            MissileKind.Shell => ArcShellBunches.MovementBunch(Raid.State.Replication, missile, channel),
+            MissileKind.Shell or MissileKind.Homing => ArcShellBunches.MovementBunch(Raid.State.Replication, missile, channel),
             MissileKind.Body => ArcGrenadeBunches.MovementBunch(Raid.State.Replication, missile, channel),
             _ => ArcMissileBunches.MovementBunch(Raid.State.Replication, missile, channel),
         };
@@ -233,7 +234,7 @@ internal sealed class PlayerMissiles : IPlayerFamily
         // What shows its end: a missile's last movement, without speed, and for the others a call.
         private ChannelBunch Explosion(WorldMissile missile, int channel) => missile.Kind switch
         {
-            MissileKind.Shell => ArcShellBunches.HitBunch(Raid.State.Replication, missile, channel),
+            MissileKind.Shell or MissileKind.Homing => ArcShellBunches.HitBunch(Raid.State.Replication, missile, channel),
             MissileKind.Body => ArcGrenadeBunches.EndBunch(Raid.State.Replication, missile, channel),
             _ => Movement(missile, channel),
         };

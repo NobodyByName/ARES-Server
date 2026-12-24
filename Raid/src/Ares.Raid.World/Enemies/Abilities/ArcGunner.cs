@@ -1,4 +1,5 @@
 using System.Numerics;
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
@@ -41,7 +42,9 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
 
         bool steady = world.Tilt(arc) <= control.Profile.MaxTiltDegrees
             && (feet is not { } at || ground?.PointsAt(at with { Z = at.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != false);
-        bool points = dead || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
+
+        // Missiles that find their target by themselves need no aim: they leave upward anyway.
+        bool points = dead || control.Weapon.Missile?.Homing is not null || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
             || ground?.HoldsFire(Muzzle(), ground.Aim ?? aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true;
         bool armed = !dead && ArcGun.IntactPart(control.Weapon, situation.Health) is not null;
         return new ArcFireSituation(armed, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady) { Points = points, Held = situation.Held };
@@ -77,6 +80,11 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
             return (null, FireShell(mortar, now, target));
         }
 
+        if (control.Weapon.Missile?.Homing is { } homing)
+        {
+            return (null, control.Profile.Missiles is { } launch && FireHoming(homing, launch, now, target));
+        }
+
         ArcProjectileAbility ability = control.Weapon.Ability;
         Vector3D start = Muzzle();
         Vector3D direction = ArcGunnery.Spread(ArcGunnery.Direction(start, aimPoint, world.Pose(arc), ability.MuzzleSpeed, ability.GravityScale),
@@ -102,7 +110,8 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
     public double DistanceTo(Vector3D location) => ArcRoutes.Distance(world.Pose(arc).Location, location);
 
     /// <inheritdoc/>
-    public bool Reaches(ulong target) => control.Weapon.Mortar is not { Lob: null } mortar || Shot(mortar, target) is not null;
+    public bool Reaches(ulong target) => control.Weapon.Missile?.Homing is { } homing ? !homing.NeedsOpenSky || world.UnderOpenSky(world.Pose(arc).Location)
+        : control.Weapon.Mortar is not { Lob: null } mortar || Shot(mortar, target) is not null;
 
     /// <inheritdoc/>
     public int CountTargets(ulong target) => 1 + world.SeenBy(arc).Count(player => player.Target != target);
@@ -211,6 +220,31 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
         float gravity = (float)ability.GravityScale;
         ArcBulletImpact? impact = world.Collision is { } collision ? ArcBulletTrace.Trace(collision, shot.Muzzle, velocity, range, gravity) : null;
         world.LaunchMissile(arc, control.Weapon, shot.Muzzle, velocity, now, new ArcBulletFlight(shot.Muzzle, velocity, range, gravity, impact, control.Profile), shot.Target);
+        return true;
+    }
+
+    // Launches a missile that finds its target by itself from the next of the sockets its content file names, or of all when it
+    // has none of that name: turned toward the target as far as the ability allows, and off that a little at random.
+    private bool FireHoming(ArcHoming homing, ArcMissileLaunchProfile launch, double now, ulong target)
+    {
+        ArcSensedPlayer? live = Live(target);
+        if ((control.Forced && live is { } forced ? forced.Location : _perception.KnownLocation ?? live?.Location) is not { } feet)
+        {
+            return false;
+        }
+
+        ArcProjectileAbility ability = control.Weapon.Ability;
+        ArcMuzzle[] named = [.. homing.Muzzles.Where(candidate => candidate.Socket.StartsWith(launch.Sockets, StringComparison.Ordinal))];
+        IReadOnlyList<ArcMuzzle> sockets = named.Length > 0 ? named : homing.Muzzles;
+        ArcMuzzle socket = sockets[control.Shots % sockets.Count];
+        Vector3D centre = feet with { Z = feet.Z + control.Profile.AimHeight };
+        Vector3D muzzle = ArcGunnery.Muzzle(GunPose, socket.Transform);
+        Vector3D forward = ArcGunnery.Toward(ArcGunnery.MuzzleDirection(GunPose, socket.Transform), muzzle, centre, ability.MaxMuzzleDeviationDegrees);
+        double ahead = ability.SpawnLocationOutOffset;
+        Vector3D start = new(muzzle.X + (forward.X * ahead), muzzle.Y + (forward.Y * ahead), muzzle.Z + (forward.Z * ahead));
+        Vector3D direction = ArcGunnery.Spread(ArcGunnery.Toward(forward, start, centre, homing.TiltDegrees), homing.SpreadDegrees, control.Random);
+        world.LaunchHoming(arc, control.Weapon, start, now, new ArcHomingFlight(homing, launch.Speed, ability.GravityScale,
+            new ArcTargetBody(control.Profile.AimHeight, control.Profile.TargetRadius, control.Profile.TargetHalfHeight), start, direction, target, centre, world.Collision));
         return true;
     }
 

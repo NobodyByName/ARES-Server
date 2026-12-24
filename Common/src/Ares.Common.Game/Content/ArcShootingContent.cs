@@ -11,7 +11,8 @@ internal sealed record ArcShootingDocument(
     [property: JsonPropertyName("aim")] ArcShootingAimDocument Aim,
     [property: JsonPropertyName("target")] ArcShootingTargetDocument Target,
     [property: JsonPropertyName("audience")] ArcShootingAudienceDocument Audience,
-    [property: JsonPropertyName("grenades")] ArcGrenadeDocument? Grenades = null);
+    [property: JsonPropertyName("grenades")] ArcGrenadeDocument? Grenades = null,
+    [property: JsonPropertyName("missiles")] ArcMissileLaunchDocument? Missiles = null);
 
 /// <summary>When an ARC starts a pattern.</summary>
 internal sealed record ArcShootingStartDocument(
@@ -62,11 +63,17 @@ internal sealed record ArcGrenadeDocument(
     [property: JsonPropertyName("bounciness")] double Bounciness,
     [property: JsonPropertyName("friction")] double Friction);
 
+/// <summary>How an ARC's missiles that find their target by themselves leave (see <see cref="ArcMissileLaunchProfile"/>).</summary>
+internal sealed record ArcMissileLaunchDocument(
+    [property: JsonPropertyName("sockets")] string Sockets,
+    [property: JsonPropertyName("speed")] double Speed);
+
 /// <summary>Turns the <c>shooting</c> of an ARC's file into its shooting profile.</summary>
 internal static class ArcShootingContent
 {
     private const double MaxAngle = 180;
     private const double MaxGrenadeRadius = 100;
+    private const double MaxMissileSpeed = 30000;
 
     /// <summary>
     /// Checks an ARC's shooting: a first delay range and distances whose minimum is at most their maximum, angles up to 180 degrees, and
@@ -104,6 +111,7 @@ internal static class ArcShootingContent
             MinDistance = start.MinDistance,
             HoldsPosition = start.HoldsPosition,
             Grenades = row.Grenades is { } grenades ? Bouncing(name, grenades, invalid) : null,
+            Missiles = row.Missiles is { } missiles ? Leaving(name, missiles, invalid) : null,
         };
     }
 
@@ -111,6 +119,11 @@ internal static class ArcShootingContent
         row.Radius is > 0 and <= MaxGrenadeRadius && row.Bounciness is >= 0 and <= 1 && ZeroOrMore(row.Friction)
             ? new ArcGrenadeProfile(row.Radius, row.Bounciness, row.Friction)
             : throw invalid($"{name}: shooting.grenades needs a radius above 0 and up to {MaxGrenadeRadius}, a bounciness from 0 to 1 and a friction of zero or more");
+
+    private static ArcMissileLaunchProfile Leaving(string name, ArcMissileLaunchDocument row, Func<string, AresContentException> invalid) =>
+        !string.IsNullOrWhiteSpace(row.Sockets) && row.Speed is > 0 and <= MaxMissileSpeed
+            ? new ArcMissileLaunchProfile(row.Sockets, row.Speed)
+            : throw invalid($"{name}: shooting.missiles needs the name of its sockets and a speed above 0 and up to {MaxMissileSpeed}");
 
     private static bool ZeroOrMore(params ReadOnlySpan<double> values)
     {

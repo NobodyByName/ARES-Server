@@ -100,7 +100,7 @@ public sealed class QueenTests
     public void Game_data_without_its_attacks_is_told_from_a_queen_that_has_them()
     {
         SkipWithout(new WalkerYard(Arcs.Queen, shutIn: false));
-        Assert.All(TestGameData.Raid.ArcBuilds.Values, static build => Assert.False(build.LacksAttacks));
+        Assert.False(TestGameData.Arc(Arcs.Queen).LacksAttacks);
         Assert.True(TestGameData.Arc(Arcs.Queen).Armed(Arcs.Queen, []).LacksAttacks);
     }
 

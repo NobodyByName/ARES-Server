@@ -7,7 +7,10 @@ using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Enemies.Abilities;
 
-/// <summary>What clients are sent about a shell of an ARC's mortar (see <see cref="ArcShells"/>).</summary>
+/// <summary>
+/// What clients are sent about a shell of an ARC's mortar (see <see cref="ArcShells"/>), and about a missile that finds its target
+/// by itself (<see cref="ArcHomingMissiles"/>), which is a world item too but has another component.
+/// </summary>
 public static class ArcShellBunches
 {
     // How far before and behind the point it hit a shell's last stretch is told to go, in centimetres.
@@ -21,7 +24,9 @@ public static class ArcShellBunches
         ArgumentNullException.ThrowIfNull(shell);
         ObjectExports exports = new([
             new DynamicActorExport(shell.Guid),
-            new StableSubobjectExport(shell.Prediction, shell.Guid, ArcShells.ProjectileComponent, ArcShells.ProjectileExportChecksum),
+            shell.Kind == MissileKind.Homing
+                ? new StableSubobjectExport(shell.Prediction, shell.Guid, ArcHomingMissiles.MovementComponent, ArcHomingMissiles.MovementExportChecksum)
+                : new StableSubobjectExport(shell.Prediction, shell.Guid, ArcShells.ProjectileComponent, ArcShells.ProjectileExportChecksum),
         ]);
         return Bunches.Exports(exports, [shell.Prediction]);
     }
@@ -43,8 +48,12 @@ public static class ArcShellBunches
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
             [PropertyNames.ReplicatedMovement] = Movement(shell),
             [PropertyNames.Role] = (ulong)NetRole.Authority,
-            [PropertyNames.MyRepCollisionEnabled] = ArcShells.CollisionEnabled,
         };
+        if (shell.Kind != MissileKind.Homing)
+        {
+            values[PropertyNames.MyRepCollisionEnabled] = ArcShells.CollisionEnabled;
+        }
+
         if (named)
         {
             values[PropertyNames.Instigator] = shell.Arc.Guid;
@@ -59,7 +68,7 @@ public static class ArcShellBunches
         // A client that gets it in flight flies it on from here, so the component has the velocity it has now.
         return new ActorInitialization(spawn, null, [actor])
         {
-            Components = [new StableSubobjectContent(shell.Prediction, ArcShells.Launch(shell.Velocity))],
+            Components = [new StableSubobjectContent(shell.Prediction, shell.Kind == MissileKind.Homing ? Homing(shell) : ArcShells.Launch(shell.Velocity))],
         }.ToBunch(channel, sequence, []);
     }
 
@@ -72,7 +81,12 @@ public static class ArcShellBunches
     {
         ArgumentNullException.ThrowIfNull(replication);
         ArgumentNullException.ThrowIfNull(shell);
-        return Bunches.Actor(channel, replication.Encode(ArcShells.ActorClass, new Dictionary<string, object?> { [PropertyNames.ReplicatedMovement] = Movement(shell) }));
+        ActorContentBlock actor = replication.Encode(ArcShells.ActorClass, new Dictionary<string, object?> { [PropertyNames.ReplicatedMovement] = Movement(shell) });
+        return shell.Kind != MissileKind.Homing ? Bunches.Actor(channel, actor) : Bunches.Actor(channel, writer =>
+        {
+            actor.Write(writer);
+            new StableSubobjectContent(shell.Prediction, Homing(shell)).Write(writer);
+        });
     }
 
     /// <summary>Tells a client what a shell hit, for it to show the explosion there.</summary>
@@ -99,6 +113,8 @@ public static class ArcShellBunches
         };
         return Bunches.Actor(channel, replication.Calls().Call(ArcShells.ActorClass, ArcShells.Hit, new Dictionary<string, object?> { [PropertyNames.Impact] = hit }, RpcDirection.Multicast));
     }
+
+    private static ActorContentBlock Homing(WorldMissile missile) => ArcHomingMissiles.Movement(missile.MaxSpeed, missile.MovedAt);
 
     private static RepMovement Movement(WorldMissile shell) => new(shell.Location, Heading(shell.Velocity)) { LinearVelocity = shell.Velocity };
 

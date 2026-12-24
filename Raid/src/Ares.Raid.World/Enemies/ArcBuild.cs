@@ -29,7 +29,8 @@ public sealed record ArcBuild
 
     /// <summary>
     /// The weapon it has but does not fire, because the states of its state machine are not known (<see cref="ArcClass.TurretStates"/>)
-    /// or its profile does not tell how its grenades bounce (<see cref="ArcShootingProfile.Grenades"/>); else null.
+    /// or its profile does not tell how its grenades bounce (<see cref="ArcShootingProfile.Grenades"/>) or its homing missiles leave
+    /// (<see cref="ArcShootingProfile.Missiles"/>); else null.
     /// </summary>
     public ArcWeapon? UnknownWeapon { get; private init; }
 
@@ -119,7 +120,8 @@ public sealed record ArcBuild
             }),
         ];
         ArcWeapon? known = candidates.FirstOrDefault(weapon => arc.TurretStates.ContainsKey(weapon.StateMachineClass)
-            && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null));
+            && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null)
+            && (weapon.Missile?.Homing is null || Profile.Shooting?.Missiles is not null));
         return this with { Weapon = known, UnknownWeapon = known is null ? candidates.FirstOrDefault() : null };
     }
 

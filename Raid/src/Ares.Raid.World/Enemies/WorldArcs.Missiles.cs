@@ -16,6 +16,9 @@ public enum MissileKind
     /// <summary>A mortar's shell that clients fly by its projectile component (<see cref="ArcShells"/>).</summary>
     Shell,
 
+    /// <summary>A missile that finds its target by itself, which clients move from place to place (<see cref="ArcHomingMissiles"/>).</summary>
+    Homing,
+
     /// <summary>A body clients move by its physics: a shell that bursts, or one of its grenades (<see cref="ArcGrenades"/>).</summary>
     Body,
 }
@@ -59,7 +62,7 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     public Vector3D Muzzle { get; } = muzzle;
 
     /// <summary>What it is to clients.</summary>
-    public MissileKind Kind => Weapon.Mortar is not { } mortar ? MissileKind.Missile : mortar.Scatter is null ? MissileKind.Shell : MissileKind.Body;
+    public MissileKind Kind => flight is ArcHomingFlight ? MissileKind.Homing : Weapon.Mortar is not { } mortar ? MissileKind.Missile : mortar.Scatter is null ? MissileKind.Shell : MissileKind.Body;
 
     /// <summary>Class path of the actor.</summary>
     public string ProjectileClass => IsGrenade ? Weapon.Mortar!.Scatter!.Grenade.ProjectileClass : Weapon.Ability.ProjectileClass;
@@ -94,6 +97,12 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
     /// <summary>Its velocity, in centimetres per second; none once it ended.</summary>
     public Vector3D Velocity => EndedAt is null ? flight.Velocity : default;
 
+    /// <summary>The fastest it flies now, in centimetres per second; only of one that finds its target by itself.</summary>
+    internal double MaxSpeed => (flight as ArcHomingFlight)?.MaxSpeed ?? 0;
+
+    /// <summary>Raid clock when it was where it is.</summary>
+    internal double MovedAt { get; private set; } = firedAt;
+
     /// <summary>Its velocity, also once it ended: what it had last.</summary>
     internal Vector3D LastVelocity => flight.Velocity;
 
@@ -103,13 +112,22 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
         Math.Atan2(velocity.Y, velocity.X) * 180 / Math.PI,
         0);
 
+    /// <summary>Someone shot it, which only one that finds its target by itself minds: it explodes where it is, on its next move.</summary>
+    internal void Shoot() => (flight as ArcHomingFlight)?.Shoot();
+
     /// <summary>Flies it on.</summary>
     /// <param name="now">Raid clock.</param>
     /// <param name="players">The players, where they stand now.</param>
     /// <returns>Where its explosion goes off when it hit something, else null.</returns>
     internal Vector3D? Advance(double now, IReadOnlyList<ArcSensedPlayer> players)
     {
-        if (EndedAt is not null || flight.Advance(now - FiredAt, players) is not { } end)
+        if (EndedAt is not null)
+        {
+            return null;
+        }
+
+        MovedAt = now;
+        if (flight.Advance(now - FiredAt, players) is not { } end)
         {
             return null;
         }
@@ -169,6 +187,12 @@ public sealed partial class WorldArcs
     /// <summary>The missiles in flight and those that ended a moment ago, in the order they were fired.</summary>
     public IReadOnlyList<WorldMissile> Missiles => _missiles;
 
+    /// <summary>The missile in flight a client names by its actor and that can be shot, or null.</summary>
+    /// <param name="guid">The actor's network id.</param>
+    /// <returns>The missile.</returns>
+    internal WorldMissile? ShootableMissile(ulong guid) =>
+        _missiles.Find(missile => missile.Guid == guid && missile is { Kind: MissileKind.Homing, EndedAt: null });
+
     /// <summary>Fires a missile.</summary>
     /// <param name="arc">The ARC that fires it.</param>
     /// <param name="weapon">Its weapon, which fires missiles (<see cref="ArcWeapon.FiresMissiles"/>).</param>
@@ -188,6 +212,9 @@ public sealed partial class WorldArcs
             ? AddMissile(arc, weapon, muzzle, velocity, now, new ArcMissileFlight(flight, weapon.Mortar?.Scatter, target))
             : throw new ArgumentException($"{weapon.Name} fires no missiles.", nameof(weapon));
     }
+
+    void IArcSurroundings.LaunchHoming(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcHomingFlight flight) =>
+        AddMissile(arc, weapon, muzzle, new Vector3((float)flight.Velocity.X, (float)flight.Velocity.Y, (float)flight.Velocity.Z), now, flight);
 
     /// <summary>Adds something an ARC fired, or that burst out of it.</summary>
     /// <param name="arc">The ARC.</param>

@@ -33,6 +33,8 @@ public static class MatriarchArc
         HeadPartId = HeadPartId,
         SearchedPart = ("Core", CorePartId),
         Stomp = new ArcAbility(StompCapabilityId, LeaperArc.ShockwaveStates),
+        // As the Queen, which is a guess.
+        OneAttackAtATime = true,
         // Of each leg the upper and the lower half and the armor on both.
         OtherSearchedParts = [30, 33, 38, 40, 41, 44, 49, 51, 52, 55, 60, 62, 63, 66, 71, 73, 74, 77, 82, 84, 85, 88, 93, 95],
     };

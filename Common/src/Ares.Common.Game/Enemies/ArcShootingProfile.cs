@@ -56,7 +56,15 @@ public sealed record ArcShootingProfile(
 
     /// <summary>How its grenades bounce, for an ARC whose shells burst into some; null for any other.</summary>
     public ArcGrenadeProfile? Grenades { get; init; }
+
+    /// <summary>How its missiles leave, for an ARC whose missiles find their target by themselves; without it such an ARC fires none.</summary>
+    public ArcMissileLaunchProfile? Missiles { get; init; }
 }
+
+/// <summary>How the missiles of an ARC that find their target by themselves leave, which the game data does not hold.</summary>
+/// <param name="Sockets">The sockets they leave from, one after the other: those whose name starts with this.</param>
+/// <param name="Speed">How fast they leave, and the fastest they fly before they lock on, in centimetres per second.</param>
+public sealed record ArcMissileLaunchProfile(string Sockets, double Speed);
 
 /// <summary>How the grenades of an ARC bounce about the level.</summary>
 /// <param name="Radius">Radius of a grenade, in centimetres.</param>
