@@ -61,6 +61,7 @@ change your server.
 | When a Bully fires its shotgun | `arcs/bully.json`, `shotgun` | [ARC combat](arc-combat.md#shotgun) |
 | When a Shredder throws shrapnel | `arcs/shredder.json`, `shrapnel` | [ARC combat](arc-combat.md#shrapnel) |
 | How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
+| Whom a Bombardier or a Matriarch calls to its side, and when | `arcs/bombardier.json`, `arcs/matriarch.json`, `backup` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |
 | When a Leaper jumps or lets out a shockwave | `arcs/leaper.json`, `jump` and `shockwaves` | [ARC combat](arc-combat.md#shockwaves-and-long-jumps) |
 | When a Queen or a Matriarch stomps | `arcs/queen.json`, `arcs/matriarch.json`, `stomp` | [ARC combat](arc-combat.md#stomping) |

@@ -13,7 +13,7 @@
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
 - [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
-- [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, and how a Spotter alerts
+- [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, how a Spotter alerts, and whom a Bombardier and a Matriarch call
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
 
@@ -347,11 +347,27 @@ nobody comes. Without its head it can't alert, but it still calls.
 never calls: it has no `call` and no `arrival`. It accompanies stronger ARCs, and flies away for good once it fights without
 them, so one placed by itself leaves at the first fight.
 
-`backup` in `arcs/bombardier.json` is how a Bombardier calls its two Spotters. It does so once it fights, unless its head is
-broken, and goes on fighting meanwhile. They appear around it, and leave as soon as it is dead. When both were destroyed it
-calls two more after a while. When it first calls, how many must be gone, and how they arrive are guesses.
+`backup` in `arcs/bombardier.json` and `arcs/matriarch.json` is how these two call others to their side. They do so once they
+fight, and go on fighting meanwhile. A Bombardier needs its head for it and calls two Spotters, which appear around it and leave as
+soon as it is dead. When both were destroyed it calls two more after a while.
 
-**To turn calls off:** set `call.callsPerArc` to 0. **To leave players more time:** raise `call.holdSeconds` or
+A Matriarch has three calls. Of those that are due she uses the one she has not used for the longest time, `mobility` first. What
+they bring lands 50 m from her toward her target, on open ground and never within 10 m of where a player is when the call goes
+out; one that finds no room does not come. Those that landed stay when she is dead, except her Spotters, which leave, and those
+still on their way do not come. When few enough of all she called are left, she calls again. A stun breaks off a call that is not
+out yet, and so does losing her target.
+
+| Call | From | Brings | With her target 150 m away or more |
+| --- | --- | --- | --- |
+| `mobility` | the start of the fight | a Leaper, three Fireballs, two Hornets | three Wasps, two Hornets, a Rocketeer |
+| `closeRange` | 10 seconds | a Bastion, three Wasps, six Ticks | six Wasps, a Rocketeer |
+| `intimidating` | 30 seconds | a Bastion, a Rocketeer, a Leaper, a Bombardier | two Rocketeers, a Bombardier, two Spotters |
+
+Whom a call brings, its times and how dangerous those left may be are from the game's files. Guesses are how the ARCs arrive and the 10 m they keep from players, that
+the pause after a Matriarch's call counts for all three, that only ARCs she called herself count, and that she calls as soon as she
+may. A fourth call the game has for her is not in: nothing in her files ever chooses it.
+
+**To turn calls off:** set `call.callsPerArc` to 0, or leave out `backup`. **To leave players more time:** raise `call.holdSeconds` or
 `call.windUpSeconds`.
 
 | Field | Meaning |
@@ -387,12 +403,19 @@ calls two more after a while. When it first calls, how many must be gone, and ho
 
 | Field in `backup` | Meaning |
 | --- | --- |
-| `firstSeconds` | How long it fights before its first call. |
-| `enoughDestroyed` | How many of the ARCs it called must be gone before it calls again. |
-| `againSeconds` | Time from then to the next call. |
-| `windUpSeconds`, `windDownSeconds` | Time before the call goes out, and after. |
-| `roamRadius` | How far around it the ARCs it calls wander while idle. They come along when it walks on. |
-| `arrival` | The same as above. |
+| `windUpSeconds`, `windDownSeconds` | Time before a call goes out, and after. |
+| `roamRadius` | How far around it the ARCs it calls wander while idle. Flying ones come along when it walks on. |
+| `mostThreat` | How dangerous those left of all it called may be together for it to call again. The game rates each ARC: a Tick 2, a Spotter 5, a Fireball 6, a Wasp 8, a Hornet 14, a Leaper or a Bombardier 50, a Bastion 55, a Rocketeer 60. |
+| `farDistance` | Only with `farGroups`: from which distance to its target on a call brings those. |
+| `arrival` | The same as above, without `groups`. |
+| `arrival.towardTarget` | Optional: they arrive this far from it toward its target instead of around it. Such a call breaks off when the target is lost before it is out. |
+| `calls` | Its calls by name: `spotters` for a Bombardier; `mobility`, `closeRange` and `intimidating` for a Matriarch. It never uses one you leave out. |
+| `calls.….firstSeconds` | How long it fights before it may use this call. |
+| `calls.….groups`, `calls.….farGroups` | The groups the call can bring, as in `arrival.groups` above, and those it brings to a target far away. |
+| `calls.….againSeconds` | Time it waits with this call once few enough of those it called are left. |
+| `calls.….sameAgainSeconds` | Optional: time it waits on top of that when it used this call before. |
+| `calls.….pauseSeconds` | Optional: time after this call before it calls again at all. |
+| `calls.….mostOwnThreat` | Optional: how dangerous those left of the ones this call brought may be together for it to use the call again. |
 
 What clients see of a finished call, `alertsBeforeCall`, `arrival.height`, `leave.height` and `leave.maxSeconds` are estimates. Raid logs each
 alert, call and arrival as a `raid_arc_call` event.
