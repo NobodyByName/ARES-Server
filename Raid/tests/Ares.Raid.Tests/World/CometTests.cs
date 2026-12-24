@@ -65,7 +65,7 @@ public sealed class CometTests
         AbilityStates states = CometAbilities.Ram.States;
         Assert.Equal([states.WindUp, states.Ready, states.Active, states.Success, states.Ending, states.WindDown],
             yard.States().Where(state => state.Levels[0] == states.WindUp.Levels[0]));
-        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == WorldArcs.RamEventName && entry.Entry.Contains("hitting 1 players", StringComparison.Ordinal));
+        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == ArcRamming.EventName && entry.Entry.Contains("hitting 1 players", StringComparison.Ordinal));
     }
 
     [Fact]

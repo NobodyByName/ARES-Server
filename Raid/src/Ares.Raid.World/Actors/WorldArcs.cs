@@ -271,6 +271,8 @@ public sealed partial class WorldArcs
         ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);
         flight?.Avoidance = contact?.Avoidance;
         ArcMovementProfile? profile = movement as ArcMovementProfile;
+        ArcRamming? ram = RammingOf(arc.Class, ground, sequence, log);
+        IArcAbility?[] abilities = [ram, ShrapnelOf(arc.Class, sequence, log, ~seed)];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
             Movement = movement,
@@ -279,9 +281,9 @@ public sealed partial class WorldArcs
             FireLog = log,
             Fire = FireControlOf(arc.Class, sequence, log, ~seed),
             Flame = FlamerOf(arc.Class, log, ~seed),
+            Abilities = [.. abilities.OfType<IArcAbility>()],
             SelfDestruct = SelfDestructOf(arc.Class, sequence, log),
-            Ram = RammingOf(arc.Class, ground, sequence, log),
-            Shrapnel = ShrapnelOf(arc.Class, sequence, log, ~seed),
+            Ram = ram,
             Pounce = PounceOf(arc.Class, ground, movement, log),
             Shockwaves = ShockwavesOf(arc.Class, sequence, log),
             Jump = JumpingOf(arc.Class, ground, collision, sequence, log, ~seed),
@@ -343,8 +345,7 @@ public sealed partial class WorldArcs
         Fire(now);
         Burn(now);
         BurnOn(now);
-        Ram(now);
-        Shrapnel(now);
+        UpdateAbilities(now);
         SelfDestruct(now);
         Attack(now);
         Pounce(now);
@@ -723,11 +724,10 @@ public sealed partial class WorldArcs
 
         public bool Exploded { get; set; }
 
-        // Its charge at its target; none for an ARC that does not charge.
-        public ArcRamming? Ram { get; init; }
+        // Its abilities, and the charge among them, which its self-destruct waits for; none for an ARC that does not charge.
+        public IArcAbility[] Abilities { get; init; } = [];
 
-        // Its shrapnel blast; none for an ARC that throws none.
-        public ArcShrapnelBlast? Shrapnel { get; init; }
+        public ArcRamming? Ram { get; init; }
 
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }

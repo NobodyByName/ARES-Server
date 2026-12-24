@@ -1,6 +1,9 @@
+using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -20,8 +23,11 @@ namespace Ares.Raid.World.Actors;
 /// <param name="ground">What moves the ARC.</param>
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
-internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile profile, ArcRolling ground, ArcCapabilitySequence sequence, ArcFireLog log)
+internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile profile, ArcRolling ground, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
 {
+    /// <summary>Name of the log line of each charge of an ARC, once it is over.</summary>
+    public const string EventName = "raid_arc_ram";
+
     // Seconds between two looks at whether the way to its target is clear.
     private const double LookSeconds = 0.25;
 
@@ -58,11 +64,14 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     private bool _over;
     private bool _rushes;
 
-    /// <summary>The ram.</summary>
-    public ArcRam Ram => ram;
+    // Whom it runs into now.
+    private readonly List<(ulong Target, Vector3D Middle)> _hit = [];
 
-    /// <summary>Whether it charges now.</summary>
-    public bool Charging => ground.Charge is not null;
+    /// <inheritdoc/>
+    public ArcAbilityKind Kind => ArcAbilityKind.Ram;
+
+    /// <inheritdoc/>
+    public bool Idle => _run.Idle;
 
     /// <summary>Whether it keeps the ARC in its place: from its start to the charge.</summary>
     public bool HoldsStill => _run.Prepares;
@@ -70,19 +79,27 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     /// <summary>Whether it prepares, charges or still has the speed of its charge.</summary>
     public bool PreparesOrRushes => _run.Prepares || _rushes;
 
-    /// <summary>Whether it neither runs nor winds down.</summary>
-    public bool Idle => _run.Idle;
+    private bool Charging => ground.Charge is not null;
 
-    /// <summary>The share of its damage it deals at its speed now.</summary>
-    public double Share => ram.DamageBySpeed ? Math.Min(ground.Ball.Speed / profile.Gait.Speed, 1) : 1;
+    // The share of its damage it deals at its speed now.
+    private double Share => ram.DamageBySpeed ? Math.Min(ground.Ball.Speed / profile.Gait.Speed, 1) : 1;
 
-    /// <summary>Whether it is fast enough to hit someone.</summary>
-    public bool Hits => Charging && ram.Hits && ground.Ball.Speed > ram.MinSpeed;
+    // Whether it is fast enough to hit someone.
+    private bool Hits => Charging && ram.Hits && ground.Ball.Speed > ram.MinSpeed;
 
-    /// <summary>Moves it on to a time.</summary>
-    /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="situation">The ARC and its target now.</param>
-    public void Update(double now, ArcSituation situation)
+    /// <inheritdoc/>
+    public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
+    {
+        bool charged = Charging;
+        Advance(now, situation);
+        int hit = Hits ? RunInto(arc, world) : 0;
+        if (charged && !Charging)
+        {
+            world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"charged, hitting {hit} players"), now);
+        }
+    }
+
+    private void Advance(double now, ArcSituation situation)
     {
         if (situation.Dead)
         {
@@ -120,8 +137,39 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         }
     }
 
-    /// <summary>Ends the charge: it hit someone.</summary>
-    public void End()
+    // Hits every player it runs into, which ends the charge; how many those are.
+    private int RunInto(WorldArc arc, IArcSurroundings world)
+    {
+        ArcPose pose = world.Pose(arc);
+        double ahead = ram.LookAheadSeconds;
+        Vector3D to = new(pose.Location.X + (pose.Velocity.X * ahead), pose.Location.Y + (pose.Velocity.Y * ahead), pose.Location.Z + (pose.Velocity.Z * ahead));
+        _hit.Clear();
+        world.Blast?.Ram(pose.Location, to, ram.Reach, world.Players, _hit);
+        if (_hit.Count == 0)
+        {
+            return 0;
+        }
+
+        double share = Share;
+        End();
+        foreach ((ulong target, Vector3D middle) in _hit)
+        {
+            PlayerHit hit = new([.. ram.Damage.Select(damage => new PlayerDamagePart(damage.Type, damage.Amount * share))], Zone: null);
+            world.Land(new ArcRamLanding(arc, target, pose.Location, middle, hit) { Push = new Push(ram.Force, PushedAlong(pose, middle)) });
+        }
+
+        return _hit.Count;
+    }
+
+    // Which way a charge pushes whom it runs into: halfway between the way it goes and straight away from it.
+    private static Vector3D PushedAlong(ArcPose pose, Vector3D middle)
+    {
+        Double3 along = Double3.From(pose.Velocity).Normalized();
+        Double3 away = (Double3.From(middle) - Double3.From(pose.Location)).Normalized();
+        return (along + away).ToVector3D();
+    }
+
+    private void End()
     {
         ground.Charge = null;
         _over = true;

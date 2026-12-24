@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
@@ -25,8 +26,11 @@ internal readonly record struct ArcFragment(Vector3 Velocity, double Range);
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
 /// <param name="seed">Seed of its directions.</param>
-internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability, ArcShrapnelProfile profile, ArcCapabilitySequence sequence, ArcFireLog log, int seed)
+internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability, ArcShrapnelProfile profile, ArcCapabilitySequence sequence, ArcFireLog log, int seed) : IArcAbility
 {
+    // Name of the log line of each blast of an ARC, at its first wave.
+    private const string EventName = "raid_arc_shrapnel";
+
     // An update this little before a wave is due counts.
     private const double TimeTolerance = 0.005;
 
@@ -41,39 +45,33 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     private int _angle;
     private double _waveAt;
 
-    /// <summary>The blast.</summary>
-    public ArcShrapnel Shrapnel => shrapnel;
+    // How many waves of the blast that runs are still to come.
+    private int _wavesLeft;
 
-    /// <summary>When it throws, and the size of whom it hits.</summary>
-    public ArcShrapnelProfile Profile => profile;
-
-    /// <summary>The shockwave of a wave.</summary>
-    public ArcExplosion Shockwave { get; } = new(shrapnel.Weapon.CapabilityId, shrapnel.Weapon.Name, shrapnel.Weapon.PartIds, shrapnel.Weapon.RequiredIntactness, false,
+    // The shockwave of a wave.
+    private readonly ArcExplosion _shockwave = new(shrapnel.Weapon.CapabilityId, shrapnel.Weapon.Name, shrapnel.Weapon.PartIds, shrapnel.Weapon.RequiredIntactness, false,
         shrapnel.Weapon.StateMachineClass, 0, 0, shrapnel.Weapon.Ability.AbilityClass, 0, shrapnel.ShockwaveEffect, [shrapnel.ShockwaveDamage], shrapnel.Shockwave, [])
     {
         Push = shrapnel.Push,
     };
 
+    /// <inheritdoc/>
+    public ArcAbilityKind Kind => ArcAbilityKind.Shrapnel;
+
+    /// <inheritdoc/>
+    public bool Idle => _run.Idle;
+
     /// <summary>Whether it keeps the ARC in its place: from its start until its last wave.</summary>
     public bool HoldsStill => _run.Busy;
 
-    /// <summary>How many waves of the blast that runs are still to come.</summary>
-    public int WavesLeft { get; private set; }
-
-    /// <summary>Whether it neither runs nor winds down.</summary>
-    public bool Idle => _run.Idle;
-
-    /// <summary>Moves it on to a time.</summary>
-    /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="situation">The ARC and its target now.</param>
-    /// <returns>Whether a wave goes off now.</returns>
-    public bool Update(double now, ArcSituation situation)
+    /// <inheritdoc/>
+    public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
     {
-        if (situation.Dead || !ArcExplosionRules.Works(Shockwave, situation.Health))
+        if (situation.Dead || !ArcExplosionRules.Works(_shockwave, situation.Health))
         {
-            WavesLeft = 0;
+            _wavesLeft = 0;
             _run.Halt(now);
-            return false;
+            return;
         }
 
         if (_run.Idle)
@@ -83,40 +81,61 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
                 _run.Start(now, situation.Target, target);
             }
 
-            return false;
+            return;
         }
 
-        if (_run.Update(now, WavesLeft == 0))
+        if (_run.Update(now, _wavesLeft == 0))
         {
-            (_run.Works, WavesLeft, _waveAt) = (true, shrapnel.Weapon.Pattern.NumberOfActivations, now + shrapnel.DelaySeconds);
+            (_run.Works, _wavesLeft, _waveAt) = (true, shrapnel.Weapon.Pattern.NumberOfActivations, now + shrapnel.DelaySeconds);
             _aimed.Clear();
             _pushed.Clear();
             Shuffle();
         }
 
-        if (WavesLeft == 0 || now < _waveAt - TimeTolerance)
+        if (_wavesLeft == 0 || now < _waveAt - TimeTolerance)
         {
-            return false;
+            return;
         }
 
-        WavesLeft--;
+        bool first = _wavesLeft == shrapnel.Weapon.Pattern.NumberOfActivations;
+        _wavesLeft--;
         _waveAt = now + shrapnel.Weapon.Pattern.TimeBetweenActivations;
         log.Add(new ArcCustomActivationMessage(now, ability.CapabilityId));
-        return true;
+        Throw(now, arc, first, world);
     }
 
-    /// <summary>Whom the shockwave of a wave hits, and how: a blast pushes each player only with the first wave that reaches them.</summary>
-    /// <param name="hits">Whom it reaches.</param>
-    /// <returns>The hits.</returns>
-    public ArcBlastHits PushingOnce(ArcBlastHits hits) =>
+    // One wave: its fragments fly off, and its shockwave reaches everyone around.
+    private void Throw(double now, WorldArc arc, bool first, IArcSurroundings world)
+    {
+        ArcPose pose = world.Pose(arc);
+        ArcWeapon weapon = shrapnel.Weapon;
+        float gravity = (float)weapon.Ability.GravityScale;
+        Vector3D start = ArcGunnery.Muzzle(pose, weapon.Muzzles[0].Transform);
+        IReadOnlyList<ArcSensedPlayer> players = world.SeenBy(arc);
+        for (int number = 0; number < shrapnel.FragmentsPerWave; number++)
+        {
+            ArcFragment thrown = Next(pose, start, players);
+            float range = (float)thrown.Range;
+            ArcBulletImpact? impact = world.Collision is { } collision ? ArcBulletTrace.Trace(collision, start, thrown.Velocity, range, gravity) : null;
+            world.Launch(arc, weapon, start, now, new ArcBulletFlight(start, thrown.Velocity, range, gravity, impact, profile.Target));
+            log.Add(new ArcShotMessage(now, start, thrown.Velocity, range, gravity, weapon.Ability.ProjectileClass));
+        }
+
+        ArcBlastHits? hits = world.Reach(arc, _shockwave, pose.Location);
+        if (first)
+        {
+            world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"throws shrapnel at {players.Count} players it knows of"), now);
+        }
+
+        world.Hurt(arc, _shockwave, pose.Location, hits is null ? null : PushingOnce(hits), now, shrapnel.ShockwaveDamage.Type);
+    }
+
+    // Whom the shockwave of a wave hits, and how: a blast pushes each player only with the first wave that reaches them.
+    private ArcBlastHits PushingOnce(ArcBlastHits hits) =>
         hits with { Players = [.. hits.Players.Select(player => _pushed.Add(player.Target) ? player : player with { Push = Push.None })] };
 
-    /// <summary>The next fragment.</summary>
-    /// <param name="pose">Where the ARC is.</param>
-    /// <param name="from">Where the fragment starts, in world centimetres.</param>
-    /// <param name="players">The players it knows of.</param>
-    /// <returns>The fragment.</returns>
-    public ArcFragment Next(ArcPose pose, Vector3D from, IReadOnlyList<ArcSensedPlayer> players)
+    // The next fragment, which starts at a place and may be aimed at one of the players.
+    private ArcFragment Next(ArcPose pose, Vector3D from, IReadOnlyList<ArcSensedPlayer> players)
     {
         double range = shrapnel.MinRange + ((shrapnel.MaxRange - shrapnel.MinRange) * _random.NextDouble());
         double turn = pose.Yaw + (_angles[_angle] * Math.PI / 180);

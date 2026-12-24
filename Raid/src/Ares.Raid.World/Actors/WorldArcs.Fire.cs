@@ -125,8 +125,9 @@ public sealed partial class WorldArcs
     public (double BulletEffectRange, double ImpactEffectRange) ShotAudience(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return _builds[arc.Class].Profile.Shooting is { } profile ? (profile.BulletEffectRange, profile.ImpactEffectRange)
-            : _motions[arc.Index].Shrapnel?.Profile is { } thrown ? (thrown.BulletEffectRange, thrown.ImpactEffectRange)
+        ArcBuild build = _builds[arc.Class];
+        return build.Profile.Shooting is { } profile ? (profile.BulletEffectRange, profile.ImpactEffectRange)
+            : build is { Shrapnel: not null, Profile.Shrapnel: { } thrown } && arc.Class.Shrapnel is not null ? (thrown.BulletEffectRange, thrown.ImpactEffectRange)
             : (0, 0);
     }
 
