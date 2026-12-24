@@ -33,12 +33,22 @@ internal sealed class ArcWanderer
     public ArcWanderer(ArcWandering profile, IGroundPaths? paths, Double3 ground, int seed)
     {
         (_profile, _paths, _random) = (profile, paths, new Random(seed));
-        Vector3D[] around = [.. Enumerable.Range(0, Around).Select(place => Beyond(ground, 2 * Math.PI * place / Around, profile.Radius * AroundShare).ToVector3D())];
-        Home = paths?.Start(ground.ToVector3D(), around, Beside) is { } start ? Double3.From(start) : ground;
+        Home = HomeOf(profile, paths, ground);
     }
 
     /// <summary>The middle of where it wanders: the ground where it came to, or ground nearby that most of what is around can be reached from.</summary>
     public Double3 Home { get; }
+
+    /// <summary>Works out <see cref="Home"/>, where the ARC also starts.</summary>
+    /// <param name="profile">How it wanders.</param>
+    /// <param name="paths">Finds ways over the map's ground for its size, or null to go straight.</param>
+    /// <param name="ground">The ground where it is to come to, in world centimetres.</param>
+    /// <returns>The place on the ground.</returns>
+    public static Double3 HomeOf(ArcWandering profile, IGroundPaths? paths, Double3 ground)
+    {
+        Vector3D[] around = [.. Enumerable.Range(0, Around).Select(place => Beyond(ground, 2 * Math.PI * place / Around, profile.Radius * AroundShare).ToVector3D())];
+        return paths?.Start(ground.ToVector3D(), around, Beside) is { } start ? Double3.From(start) : ground;
+    }
 
     /// <summary>Chooses the next place.</summary>
     /// <param name="from">Where it is.</param>

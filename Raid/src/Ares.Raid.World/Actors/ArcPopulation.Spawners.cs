@@ -52,6 +52,13 @@ public sealed partial class ArcPopulation
             near |= FromAbove(point, observer.Location) <= spawner.Profile.SpawnDistance * Stretch(observer, point);
         }
 
+        // One that wanders may start nearer to a player than its spawner is.
+        if (near && spawner.Route is null && spawner.Members.Any(member => Nearest(_arcs.StartOf(member.Kind.Class, point), observers) < spawner.Profile.MinDistanceToPlayer))
+        {
+            spawner.Wait(now + _settings.Activation.TooCloseRetrySeconds);
+            return false;
+        }
+
         return near;
     }
 

@@ -3,6 +3,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -30,6 +31,33 @@ public sealed class ArcTests
         ArcWalkingProfile walk = (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Queen].Movement!;
         Double3 away = Double3.From(Assert.IsType<WorldArc>(spawned).Location) - Double3.From(session.Channels.CharacterPosition!.Value);
         Assert.InRange((away with { Z = 0 }).Length(), walk.FeetRadius + walk.BodyRadius - 2, walk.FeetRadius + walk.BodyRadius + 2);
+    }
+
+    [Fact]
+    public void A_giant_whose_ground_lies_nearer_to_the_player_comes_from_another_side()
+    {
+        const double Distance = 3000;
+        // Ahead of the player it would start ten metres nearer to them.
+        Vector3D player = new(0, 0, 0);
+        WorldArcs arcs = new ArcYard { Ways = new Dictionary<string, IGroundPaths> { [GroundAgents.Giant] = new Nearer(player, 1000) } }.Build();
+
+        WorldArc arc = arcs.SpawnAway(Arcs.Queen, player, 0, Distance, 900)!;
+
+        Vector3D start = arcs.Pose(arc).Location;
+        Assert.InRange(double.Hypot(start.X - player.X, start.Y - player.Y), Distance - 2, Distance + 2);
+        Assert.True(start.Y > Distance / 2, "it comes from the side");
+    }
+
+    /// <summary>Ground on which whoever would start ahead of a place starts nearer to it.</summary>
+    private sealed class Nearer(Vector3D to, double by) : IGroundPaths
+    {
+        public IReadOnlyList<Vector3D> Find(Vector3D from, Vector3D place) => [place];
+
+        public Vector3D? Nearest(Vector3D point, double maxDistance) => point;
+
+        public GroundSpot? Spot(Vector3D point, double maxDistance, int? piece) => new GroundSpot(point, 0);
+
+        public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance) => Math.Abs(near.Y - to.Y) < 1 ? near with { X = near.X - by } : near;
     }
 
     [Fact]

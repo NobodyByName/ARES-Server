@@ -17,12 +17,64 @@ public sealed partial class WorldArcs
     /// <summary>What finds ways over the map's ground, by body size (<see cref="ArcClass.GroundAgent"/>); without, ARCs go straight.</summary>
     public IReadOnlyDictionary<string, IGroundPaths>? GroundPaths { get; init; }
 
+    // Which way an ARC may come instead of the one asked for, in degrees beside it.
+    private static readonly double[] s_turns = [0, 45, -45, 90, -90, 135, -135, 180];
+
     // How an ARC moves, flying or not; null for one that cannot.
     private IArcMovement? MovementOf(ArcClass arc) => _builds[arc].Profile.Movement;
 
     // What finds an ARC's ways: over the ground for its size, else over the one for the smallest; null when the map has neither.
     private IGroundPaths? PathsOf(ArcClass arc) =>
         arc.GroundAgent is { } agent ? GroundPaths?.GetValueOrDefault(agent) ?? GroundPaths?.GetValueOrDefault(GroundAgents.ExtraSmall) : null;
+
+    /// <summary>Where the middle of an ARC spawned at a place comes to: one that wanders starts on ground nearby that it can get away from.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="place">Where it is to be spawned, without a route.</param>
+    /// <returns>The place.</returns>
+    public Vector3D StartOf(ArcClass arc, Vector3D place)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        if (MovementOf(arc) is not ArcWalkingProfile { Wandering: { } wandering } walking)
+        {
+            return place;
+        }
+
+        Double3 middle = ArcHoverMath.Up * walking.Height;
+        return (ArcWanderer.HomeOf(wandering, PathsOf(arc), Double3.From(place) - middle) + middle).ToVector3D();
+    }
+
+    /// <summary>
+    /// Spawns an ARC at a distance from a place, facing it: in a direction, or else in the first one beside it in which the ARC does
+    /// not come nearer (<see cref="StartOf"/>). When it does in all of them, it comes where it is farthest away.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="from">The place, in world centimetres.</param>
+    /// <param name="yaw">The direction, in radians.</param>
+    /// <param name="distance">How far away, in centimetres, as seen from above.</param>
+    /// <param name="rise">How far above the place, in centimetres.</param>
+    /// <returns>The spawned ARC, or null when the raid spawned <see cref="MaxArcs"/> already.</returns>
+    public WorldArc? SpawnAway(ArcClass arc, Vector3D from, double yaw, double distance, double rise)
+    {
+        (Vector3D Place, double Facing, double Away) best = (default, 0, double.NegativeInfinity);
+        foreach (double turn in s_turns)
+        {
+            double way = yaw + (turn * Math.PI / 180);
+            Vector3D place = new(Math.Round(from.X + (distance * Math.Cos(way))), Math.Round(from.Y + (distance * Math.Sin(way))), Math.Round(from.Z + rise));
+            Vector3D start = StartOf(arc, place);
+            double away = double.Hypot(start.X - from.X, start.Y - from.Y);
+            if (away > best.Away)
+            {
+                best = (place, ((((way * 180 / Math.PI) + 180) % 360) + 360) % 360, away);
+            }
+
+            if (away >= distance - 1)
+            {
+                break;
+            }
+        }
+
+        return Spawn(arc, best.Place, new Rotator(0, Math.Round(best.Facing, 1), 0));
+    }
 
     // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it.
     private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null, ArcHomePoints? route = null)

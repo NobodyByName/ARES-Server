@@ -219,10 +219,7 @@ public sealed partial class PlayerChannels
         double body = movement?.BodyRadius ?? 0;
         double legs = movement is ArcWalkingProfile walking ? walking.FeetRadius + body : 0;
         double distance = Math.Max(Math.Max(SpawnedArcDistance, SpawnedArcBodies * body), legs);
-        Vector3D location = new(Math.Round(feet.X + (distance * Math.Cos(yaw))), Math.Round(feet.Y + (distance * Math.Sin(yaw))),
-            Math.Round(feet.Z + Math.Max(SpawnedArcHeight, SpawnedArcBodies / 2 * body)));
-        double facing = (((yaw * 180 / Math.PI) + 180) % 360 + 360) % 360;
-        arc = _raid.Arcs.Spawn(type, location, new Rotator(0, Math.Round(facing, 1), 0));
+        arc = _raid.Arcs.SpawnAway(type, feet, yaw, distance, Math.Max(SpawnedArcHeight, SpawnedArcBodies / 2 * body));
         return arc is null ? AdminRefusal.NoArcIds : AdminRefusal.None;
     }
 
