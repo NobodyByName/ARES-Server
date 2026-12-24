@@ -114,12 +114,6 @@ public sealed class RaidConnections
     public const double DefaultServiceInterval = 1.0 / 30;
 
     /// <summary>
-    /// Packets a poll sends to one connection at most. Official servers send a burst whole, up to 33 packets in a tick; the
-    /// smaller number is a guess, so that a burst cannot fill a slow line at once.
-    /// </summary>
-    public const int PacketsPerPoll = 8;
-
-    /// <summary>
     /// Seconds of refused packets after which a client counts as stuck on them (a guess). A refused packet is not
     /// acknowledged, so the client sends its reliable bunches again and again, and everything behind them on their channel
     /// waits for ever.
@@ -192,6 +186,12 @@ public sealed class RaidConnections
 
     /// <summary>When the next server tick is due (raid clock), or null before the first poll or without ticks.</summary>
     public double? NextTickAt { get; private set; }
+
+    /// <summary>
+    /// When the next <see cref="Poll"/> has something to do without another datagram (raid clock): the next server tick, or
+    /// earlier the rest of a burst. Null when no tick is scheduled and nothing waits.
+    /// </summary>
+    public double? NextPollAt => _states.Values.Where(state => state.Backlogged).Select(state => state.Pace.ResumesAt(state.Io.Sender.UnansweredPackets)).Append(NextTickAt).Min();
 
     /// <summary>Number of connections with connection state.</summary>
     public int Count => _states.Count;
@@ -337,9 +337,9 @@ public sealed class RaidConnections
 
     /// <summary>
     /// Runs the server tick when it is due: the world's tick (<see cref="IRaidWorld.Tick"/>), then a service of every
-    /// connection (its world updates, retries and keepalives) and sends what is due to it, up to
-    /// <see cref="PacketsPerPoll"/> packets. Between ticks it services only the connections whose bunches are waiting (the
-    /// rest of a burst, retries, answers to the client's own requests), so they go out at once.
+    /// connection (its world updates, retries and keepalives) and sends what is due to it. Between ticks it services only
+    /// the connections whose bunches are waiting (the rest of a burst, retries, answers to the client's own requests), so
+    /// they go out at once, as far as <see cref="SendPace"/> allows.
     /// </summary>
     /// <returns>Datagrams to send.</returns>
     public IReadOnlyList<(IPEndPoint Peer, ConnectionResult Result)> Poll()
@@ -359,7 +359,7 @@ public sealed class RaidConnections
         _ended.Clear();
         foreach ((IPEndPoint peer, ConnectionState state) in _states.ToArray())
         {
-            if (state.Hello is null || (!tick && !state.Backlogged))
+            if (state.Hello is null || (!tick && !(state.Backlogged && MaySend(state, now, tick))))
             {
                 continue;
             }
@@ -381,26 +381,31 @@ public sealed class RaidConnections
                 }
 
                 using LoopProfile.Timer send = _pollSend.Time();
+                if (!MaySend(state, now, tick))
+                {
+                    Polled(state, now);
+                    continue;
+                }
+
                 IReadOnlyList<ReliableKey> selected = state.Io.Sender.Select(now, Budget(state));
 
                 // Like official servers, a tick also sends when the client's packets since the last one wait for acknowledgement.
                 if (selected.Count == 0 && !(tick && state.AcknowledgementsOwed) && state.LastSentAt is { } sentAt && now - sentAt < _keepaliveInterval)
                 {
-                    Serviced(state, now);
+                    Polled(state, now);
                     continue;
                 }
 
                 // What does not fit into the first packet follows at once, such as updates in pieces.
-                int packets = 0;
                 do
                 {
                     byte[] reply = Encode(state, _handshake.Connections[peer], selected, now);
                     results.Add((peer, new ConnectionResult(reply, ConnectionEvent.KeepaliveSent)));
-                    selected = ++packets < PacketsPerPoll ? state.Io.Sender.Select(now, Budget(state)) : [];
+                    selected = MaySend(state, now, tick: false) ? state.Io.Sender.Select(now, Budget(state)) : [];
                 }
                 while (selected.Count > 0);
 
-                Serviced(state, now);
+                Polled(state, now);
             }
             catch (Exception error) when (error is ReliableOverflowException or AuthenticationRejectedException)
             {
@@ -785,8 +790,15 @@ public sealed class RaidConnections
         return new ChannelBunch(0, writer.ToArray(), writer.Length) { Name = ChannelName.Control };
     }
 
-    // After a connection's packet or service: whether bunches still wait, for the polls between ticks.
+    // After a connection's packet: whether bunches wait, for the polls between ticks.
     private static void Serviced(ConnectionState state, double now) => state.Backlogged = state.Io.Sender.HasDue(now);
+
+    // After a poll, which sent all it could: whether bunches wait only because the connection got enough for now.
+    private static void Polled(ConnectionState state, double now) => state.Backlogged = !MaySend(state, now, tick: false) && state.Io.Sender.HasDue(now);
+
+    // Whether the connection may get another packet now.
+    private static bool MaySend(ConnectionState state, double now, bool tick) =>
+        state.Pace.Allows(now, state.Io.Sender.UnansweredPackets, tick);
 
     private static long Budget(ConnectionState state)
     {
@@ -821,6 +833,7 @@ public sealed class RaidConnections
 
         state.Window.CommitSent();
         state.LastSentAt = now;
+        state.Pace = state.Pace.Sent(now);
         state.AcknowledgementsOwed = false;
         return datagram;
     }
@@ -902,7 +915,10 @@ public sealed class RaidConnections
         /// <summary>Whether client packets arrived since the last packet sent to it, which acknowledges them.</summary>
         public bool AcknowledgementsOwed { get; set; }
 
-        /// <summary>Whether bunches waited to be sent after its last packet or service.</summary>
+        /// <summary>How fast packets go to it.</summary>
+        public SendPace Pace { get; set; }
+
+        /// <summary>Whether bunches waited to be sent after its last packet or poll.</summary>
         public bool Backlogged { get; set; }
 
         /// <summary>When the first and the last of the packets came that are refused one after another, and whether that was told; null before the first.</summary>
@@ -935,6 +951,7 @@ public sealed class RaidConnections
             WelcomeKey = WelcomeKey,
             Player = Player?.Copy(),
             Backlogged = Backlogged,
+            Pace = Pace,
             AcknowledgementsOwed = AcknowledgementsOwed,
             Refusals = Refusals,
         };

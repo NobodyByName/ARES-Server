@@ -222,6 +222,9 @@ public sealed class ReliableSender
     /// <summary>Raid clock for delivery timings, set before the connection's work on each packet and poll.</summary>
     public double Now { get; set; }
 
+    /// <summary>Packets with bunches that the peer has not answered yet; the sender forgets the oldest ones beyond 256.</summary>
+    public int UnansweredPackets => _packets.Count;
+
     /// <summary>Channels whose opening bunch was acknowledged.</summary>
     public IReadOnlySet<int> OpenAcknowledged => _openAcknowledged;
 

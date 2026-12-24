@@ -191,40 +191,132 @@ public sealed class RaidConnectionTests
         Assert.Empty(connections.Poll());
     }
 
-    /// <summary>A burst goes out at once but for a bound, and the rest without waiting for the next tick or for the client.</summary>
+    private const int UpdateChannel = 3;
+
+    // Fills most of a packet.
+    private static readonly ChannelBunch s_update = new(UpdateChannel, new byte[750], 6000) { Name = ChannelName.Actor };
+
+    /// <summary>A burst goes out in a few packets at a time, and the rest is due before the next tick, without the client.</summary>
     [Fact]
-    public void A_burst_goes_out_in_several_packets_per_poll()
+    public void A_burst_goes_out_in_several_packets_before_the_next_tick()
     {
-        const int Channel = 3;
-        const int Packets = RaidConnections.PacketsPerPoll + 2;
+        const int Packets = SendPace.PacketsPerBurst + 2;
         (RaidConnections connections, Client client) = Start();
         EnterRaid(client);
-        _now[0] = connections.NextTickAt ?? _now[0];
         connections.Poll();
-
-        // Each update fills most of a packet.
-        ChannelBunch update = new(Channel, new byte[750], 6000) { Name = ChannelName.Actor };
         _world.Updates = io =>
         {
-            io.Sender.Queue(update with { Opened = true });
-            for (int count = 1; count < Packets; count++)
-            {
-                io.Sender.QueueUnreliable(update, UnreliableContent.ArcFrame);
-            }
+            io.Sender.Queue(s_update with { Opened = true });
+            QueueUpdates(io, Packets - 1);
         };
         _now[0] = connections.NextTickAt!.Value;
         List<ConnectionPacket> burst = Sent();
-        Assert.Equal(RaidConnections.PacketsPerPoll, burst.Count);
+        Assert.Equal(SendPace.PacketsPerBurst, burst.Count);
+
+        // However often the server polls meanwhile, the rest waits until the next part of the burst may go.
+        Assert.Empty(connections.Poll());
+        Assert.Equal(_now[0] + SendPace.BurstInterval, connections.NextPollAt);
+        Assert.True(connections.NextPollAt < connections.NextTickAt);
+        _now[0] = connections.NextPollAt!.Value;
         burst.AddRange(Sent());
         Assert.Equal(Packets, burst.Count);
+        Assert.Equal(connections.NextTickAt, connections.NextPollAt);
         Assert.Empty(connections.Poll());
 
-        Assert.All(burst, packet => Assert.Equal(Channel, Assert.Single(packet.Bunches).Channel));
+        Assert.All(burst, packet => Assert.Equal(UpdateChannel, Assert.Single(packet.Bunches).Channel));
         int first = burst[0].Notification.Sequence;
         Assert.Equal(Enumerable.Range(0, Packets).Select(index => (first + index) & PacketSequence.Mask), burst.Select(packet => packet.Notification.Sequence));
         return;
 
         List<ConnectionPacket> Sent() => [.. connections.Poll().Select(sent => Client.Packet(sent.Result.Reply!))];
+    }
+
+    /// <summary>The server polls after every datagram of any player; that does not raise what one player gets.</summary>
+    [Fact]
+    public void Frequent_polls_do_not_send_a_player_more_packets()
+    {
+        const int PollsPerSecond = 1300;
+        (RaidConnections connections, Client client) = Start();
+        EnterRaid(client);
+        connections.Poll();
+        _world.Updates = io => io.Sender.Queue(s_update with { Opened = true });
+        double start = _now[0] = connections.NextTickAt!.Value;
+        int packets = 0;
+        for (int poll = 0; poll < PollsPerSecond; poll++)
+        {
+            _now[0] = start + ((double)poll / PollsPerSecond);
+            _world.Updates ??= io => QueueUpdates(io, 40);
+            foreach ((IPEndPoint _, ConnectionResult sent) in connections.Poll())
+            {
+                Assert.Equal(ConnectionEvent.KeepaliveSent, sent.Event);
+                client.Read(sent.Reply!);
+                packets++;
+            }
+
+            if (poll % 20 == 0)
+            {
+                client.SendEmpty();
+            }
+        }
+
+        // The bursts start with the first poll after the last one's time, so there are a few less than fit into a second.
+        int most = SendPace.PacketsPerBurst * (int)Math.Round(1 / SendPace.BurstInterval);
+        Assert.InRange(packets, most * 8 / 10, most);
+    }
+
+    /// <summary>A client that stops answering gets one packet per tick, so the server forgets them later, and the rest once it answers.</summary>
+    [Fact]
+    public void A_player_who_does_not_answer_gets_no_more_bursts()
+    {
+        (RaidConnections connections, Client client) = Start();
+        EnterRaid(client);
+        connections.Poll();
+        _world.Updates = io => io.Sender.Queue(s_update with { Opened = true });
+        _now[0] = connections.NextTickAt!.Value;
+        Read();
+        client.SendEmpty();
+
+        // The queue never runs empty.
+        double silent = _now[0];
+        int packets = 0;
+        int ticks = 0;
+        while (_now[0] < silent + 0.9)
+        {
+            _world.Updates ??= io => QueueUpdates(io, 40);
+            _now[0] = connections.NextPollAt!.Value;
+            ticks += _now[0] >= connections.NextTickAt ? 1 : 0;
+            packets += Read();
+        }
+
+        Assert.InRange(packets, SendPace.MaxUnansweredPackets + 1, SendPace.MaxUnansweredPackets + ticks);
+        Assert.Equal(connections.NextTickAt, connections.NextPollAt);
+        _now[0] = connections.NextTickAt!.Value;
+        Assert.Equal(1, Read());
+
+        client.SendEmpty();
+        _now[0] = connections.NextTickAt!.Value;
+        Assert.Equal(SendPace.PacketsPerBurst, Read());
+        return;
+
+        int Read()
+        {
+            IReadOnlyList<(IPEndPoint Peer, ConnectionResult Result)> sent = connections.Poll();
+            foreach ((IPEndPoint _, ConnectionResult result) in sent)
+            {
+                Assert.Equal(ConnectionEvent.KeepaliveSent, result.Event);
+                client.Read(result.Reply!);
+            }
+
+            return sent.Count;
+        }
+    }
+
+    private static void QueueUpdates(ChannelIo io, int count)
+    {
+        for (int index = 0; index < count; index++)
+        {
+            io.Sender.QueueUnreliable(s_update, UnreliableContent.ArcFrame);
+        }
     }
 
     [Fact]
@@ -872,7 +964,7 @@ public sealed class RaidConnectionTests
             ConnectionPacket packet = Packet(reply);
             _lastServer = packet.Notification.Sequence;
             List<ControlMessage> messages = [];
-            foreach (ChannelBunch bunch in packet.Bunches)
+            foreach (ChannelBunch bunch in packet.Bunches.Where(bunch => bunch.Channel == 0))
             {
                 BitReader reader = new(bunch.Payload, bunch.PayloadBits);
                 while (reader.Remaining > 0)

@@ -85,15 +85,16 @@ public sealed class RaidServer(Socket socket, RaidConnections connections, JsonE
         }
     }
 
-    // Without client traffic the loop wakes for the next server tick (every 50 ms without ticks).
+    // Without client traffic the loop wakes for the rest of a burst and for the next server tick (every 50 ms without ticks).
     private int WaitMicroseconds()
     {
-        if (connections.NextTickAt is not { } next)
+        bool ticks = connections.ServiceInterval > 0;
+        if (connections.NextPollAt is not { } next)
         {
-            return connections.ServiceInterval > 0 ? 1000 : 50_000;
+            return ticks ? 1000 : 50_000;
         }
 
-        return (int)Math.Clamp((next - clock()) * 1_000_000, 1000, connections.ServiceInterval * 1_000_000);
+        return (int)Math.Clamp((next - clock()) * 1_000_000, 1000, ticks ? connections.ServiceInterval * 1_000_000 : 50_000);
     }
 
     private void Send(ConnectionResult result, EndPoint peer)
