@@ -83,6 +83,9 @@ public sealed record DeliveryTimings(
 
     /// <summary>Number of unreliable bunches of the interval that were not sent because too many others waited.</summary>
     public int CrowdedOut { get; init; }
+
+    /// <summary>How many unreliable bunches of the interval were not sent, by what they carried; null when all were.</summary>
+    public IReadOnlyDictionary<UnreliableContent, int>? Dropped { get; init; }
 }
 
 /// <summary>Bunches that did not fit into one packet.</summary>
@@ -145,6 +148,7 @@ public sealed class ReliableSender
     private OversizedBunches _splits;
     private OversizedBunches _oversized;
     private int _crowdedOut;
+    private Dictionary<UnreliableContent, int>? _dropped;
     private int _waitingUnreliable;
 
     /// <summary>Creates a sender.</summary>
@@ -190,6 +194,7 @@ public sealed class ReliableSender
         _oversized = other._oversized;
         _crowdedOut = other._crowdedOut;
         _waitingUnreliable = other._waitingUnreliable;
+        _dropped = other._dropped is { } dropped ? new Dictionary<UnreliableContent, int>(dropped) : null;
         Now = other.Now;
     }
 
@@ -296,8 +301,9 @@ public sealed class ReliableSender
     /// packet, or finds too many others waiting, is not sent at all and counts as lost: a client can always miss one.
     /// </summary>
     /// <param name="bunch">The bunch (no sequence, name, open or close).</param>
+    /// <param name="content">What it carries, to tell which ones were not sent.</param>
     /// <returns>Its key; <see cref="Arrived"/> later tells whether it arrived.</returns>
-    public ReliableKey QueueUnreliable(ChannelBunch bunch)
+    public ReliableKey QueueUnreliable(ChannelBunch bunch, UnreliableContent content)
     {
         ArgumentNullException.ThrowIfNull(bunch);
         bunch = bunch with { Name = null };
@@ -309,21 +315,18 @@ public sealed class ReliableSender
 
         SizedBunch? sized = _splitter.Sized(bunch);
         ReliableKey key = new(bunch.Channel, --_nextUnreliable);
-        if (sized is not { } whole)
-        {
-            _oversized = _oversized.With(bunch);
-        }
-        else if (_waitingUnreliable >= MaxWaitingUnreliable)
-        {
-            _crowdedOut++;
-        }
-        else
+        if (sized is { } whole && _waitingUnreliable < MaxWaitingUnreliable)
         {
             _records[key] = new OutgoingBunch(key, whole.Bunch, whole.WireBits);
             _order.Add(key);
             _waitingUnreliable++;
+            return key;
         }
 
+        _oversized = sized is null ? _oversized.With(bunch) : _oversized;
+        _crowdedOut += sized is null ? 0 : 1;
+        _dropped ??= [];
+        _dropped[content] = _dropped.GetValueOrDefault(content) + 1;
         return key;
     }
 
@@ -572,14 +575,16 @@ public sealed class ReliableSender
     {
         OutgoingBunch[] waiting = [.. _records.Values.Where(record => record.Key.Sequence >= 0)];
         (int count, double total, double max, int channel, double sendWait, int attempts) = _waits;
-        (OversizedBunches splits, OversizedBunches oversized, int crowdedOut) = (_splits, _oversized, _crowdedOut);
-        (_waits, _splits, _oversized, _crowdedOut) = (default, default, default, 0);
+        (OversizedBunches splits, OversizedBunches oversized) = (_splits, _oversized);
+        (int crowdedOut, Dictionary<UnreliableContent, int>? dropped) = (_crowdedOut, _dropped);
+        (_waits, _splits, _oversized, _crowdedOut, _dropped) = (default, default, default, 0, null);
         return new DeliveryTimings(count, count == 0 ? 0 : total / count, max, channel, sendWait, attempts, waiting.Length,
             waiting.Length == 0 ? 0 : Now - waiting.Min(record => record.QueuedAt))
         {
             Splits = splits,
             Oversized = oversized,
             CrowdedOut = crowdedOut,
+            Dropped = dropped,
         };
     }
 

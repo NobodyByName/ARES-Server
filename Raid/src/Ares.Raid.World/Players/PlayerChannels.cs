@@ -675,7 +675,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
-        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.GameState, _raid.State.WorldTime(_raid.WorldSeconds(now), _raid.Timer.TimeLeft(now))));
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.GameState, _raid.State.WorldTime(_raid.WorldSeconds(now), _raid.Timer.TimeLeft(now))),
+            UnreliableContent.WorldTime);
 
         // Updates keep their cadence between ticks; after a gap it starts again from now.
         _worldTimeDueAt = now - _worldTimeDueAt < WorldTimeInterval ? _worldTimeDueAt + WorldTimeInterval : now + WorldTimeInterval;
@@ -812,7 +813,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         ChannelBunch call = Bunches.Actor(ChannelLayout.Controller, _raid.State.Replication.Calls(_raid.State.Objects(_mapped))
             .Call(PlayerClasses.PlayerController.Class, function, parameters, RpcDirection.Client));
-        _ = reliable ? sender.Queue(call) : sender.QueueUnreliable(call);
+        _ = reliable ? sender.Queue(call) : sender.QueueUnreliable(call, UnreliableContent.ControllerCall);
     }
 
     /// <inheritdoc />

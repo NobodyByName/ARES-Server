@@ -82,7 +82,7 @@ internal sealed partial class PlayerArcs
         Vector3 start = new((float)shot.Start.X, (float)shot.Start.Y, (float)shot.Start.Z);
         BulletSpawnEffect effect = new(Projectile(player, shot.ProjectileClass), start, shot.Velocity, shot.Range, shot.GravityScale,
             ArcWeaponDefaults.BulletTraceChannel, firedBy);
-        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, effect.ToBlock()).Write));
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, effect.ToBlock()).Write), UnreliableContent.BulletEffect);
     }
 
     // One bullet's impact on the world, when the client is near enough to it.
@@ -96,7 +96,8 @@ internal sealed partial class PlayerArcs
 
         BulletHitData data = new(Projectile(player, message.ProjectileClass), impact.Point, QuantizedDirection.Compress(impact.Normal),
             QuantizedDirection.Compress(impact.Direction), NetObjectReference.None, true);
-        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, new BulletHitEffect(data).ToBlock()).Write));
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, new BulletHitEffect(data).ToBlock()).Write),
+            UnreliableContent.BulletEffect);
     }
 
     /// <summary>

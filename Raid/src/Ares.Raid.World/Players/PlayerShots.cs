@@ -91,7 +91,7 @@ internal sealed class PlayerShots : IPlayerFamily
     }
 
     private static void Call(IPlayerChannelsContext player, ReliableSender sender, ActorContentBlock block) =>
-        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, block).Write));
+        sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Controller, new StableSubobjectContent(player.Player.BulletProxy, block).Write), UnreliableContent.BulletEffect);
 
     // A projectile class once the client has it and its bullet proxy named; the first time, the names are queued.
     private NetObjectReference? Named(IPlayerChannelsContext player, ReliableSender sender, string projectileClass)

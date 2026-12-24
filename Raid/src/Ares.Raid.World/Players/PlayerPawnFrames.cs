@@ -444,7 +444,7 @@ internal sealed partial class PlayerPawnFrames
             if (!weightChanged && member.Vitals.IsDbno && (health with { DbnoHealth = _health.DbnoHealth }) == _health)
             {
                 // A downed character's bleed changes only its downed health: the update goes unreliable, the next one follows anyway.
-                sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Pawn, attributes.Write));
+                sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Pawn, attributes.Write), UnreliableContent.HealthAttributes);
             }
             else
             {
@@ -458,7 +458,7 @@ internal sealed partial class PlayerPawnFrames
         foreach (NamedHit[] batch in hits.Chunk(HitsPerBunch))
         {
             ActorContentBlock cues = PlayerHitMessages.CueBlock(batch.Select(hit => PlayerHitMessages.Cue(hit.Hit, hit.Names.Instigator, member.Vitals.MaxHealth)));
-            sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Pawn, new StableSubobjectContent(actors.AbilitySystem, cues).Write));
+            sender.QueueUnreliable(Bunches.Actor(ChannelLayout.Pawn, new StableSubobjectContent(actors.AbilitySystem, cues).Write), UnreliableContent.HitCues);
         }
 
         QueueFinishEffects(raid, actors, member.Healing, sender, keys);

@@ -287,7 +287,7 @@ internal sealed class PlayerPickups : IPlayerFamily
                     return link;
                 }
 
-                sender.QueueUnreliable(raid.Pickups.MovementBunch(pickup, link.Channel));
+                sender.QueueUnreliable(raid.Pickups.MovementBunch(pickup, link.Channel), UnreliableContent.PickupFrame);
                 return link with { MovedAt = now };
             }
 

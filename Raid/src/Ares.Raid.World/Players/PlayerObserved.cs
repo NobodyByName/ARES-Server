@@ -381,7 +381,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             frame = WorldState.Merge(raid.State.ObservedPitch(pitch), frame);
         }
 
-        ObservedFrame sent = new(sender.QueueUnreliable(Bunches.Actor(channel, frame)), motion.Tick, state, pitch);
+        ObservedFrame sent = new(sender.QueueUnreliable(Bunches.Actor(channel, frame), UnreliableContent.CharacterFrame), motion.Tick, state, pitch);
         return observed with
         {
             Stage = ObservedStage.Visible,

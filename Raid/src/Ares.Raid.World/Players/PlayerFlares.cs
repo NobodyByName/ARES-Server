@@ -231,7 +231,7 @@ internal sealed class PlayerFlares : IPlayerFamily
                 return link;
             }
 
-            sender.QueueUnreliable(World.FlareUpdateBunch(state, link.Channel, moved));
+            sender.QueueUnreliable(World.FlareUpdateBunch(state, link.Channel, moved), UnreliableContent.FlareFrame);
             return link with { SentAt = now, Sent = state };
         }
 

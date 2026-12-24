@@ -76,8 +76,8 @@ public sealed class ReliableChannelTests
         sender.Sent(10, [open], 0);
         sender.Acknowledge(Ack(0, 10, 1));
 
-        ReliableKey lost = sender.QueueUnreliable(Queued(3, "B"));
-        ReliableKey arrived = sender.QueueUnreliable(Queued(3, "C"));
+        ReliableKey lost = sender.QueueUnreliable(Queued(3, "B"), UnreliableContent.BulletEffect);
+        ReliableKey arrived = sender.QueueUnreliable(Queued(3, "C"), UnreliableContent.BulletEffect);
         Assert.All(sender.Bunches([lost, arrived]), bunch => Assert.True(bunch.Sequence is null && bunch.Name is null));
         Assert.Equal([lost, arrived], sender.Select(0, 1000));
         sender.Sent(11, [lost], 0);
@@ -92,11 +92,11 @@ public sealed class ReliableChannelTests
         Assert.Empty(sender.Select(10, 1000));
 
         // Closing the channel drops unreliable data not sent yet.
-        ReliableKey unsent = sender.QueueUnreliable(Queued(3, "D"));
+        ReliableKey unsent = sender.QueueUnreliable(Queued(3, "D"), UnreliableContent.BulletEffect);
         ReliableKey close = sender.Queue(Queued(3, close: 1));
         Assert.False(sender.Arrived(unsent));
         Assert.Equal([close], sender.Select(10, 1000));
-        Assert.Throws<InvalidPacketException>(() => sender.QueueUnreliable(Queued(3, "E")));
+        Assert.Throws<InvalidPacketException>(() => sender.QueueUnreliable(Queued(3, "E"), UnreliableContent.BulletEffect));
     }
 
     /// <summary>A burst of effects cannot throw a player out: what finds no room is missed, and reliable bunches keep theirs.</summary>
@@ -105,11 +105,12 @@ public sealed class ReliableChannelTests
     {
         ReliableSender sender = new(10);
         ReliableKey open = sender.Queue(Queued(3, "A", opened: true));
-        ReliableKey[] burst = [.. Enumerable.Range(0, 2000).Select(_ => sender.QueueUnreliable(Queued(3, "B")))];
+        ReliableKey[] burst = [.. Enumerable.Range(0, 2000).Select(_ => sender.QueueUnreliable(Queued(3, "B"), UnreliableContent.BulletEffect))];
 
         Assert.All(burst[..512], key => Assert.True(sender.Pending(key)));
         Assert.All(burst[512..], key => Assert.Equal((false, null), (sender.Pending(key), sender.Arrived(key))));
         Assert.Equal(1488, sender.Copy().TakeTimings().CrowdedOut);
+        Assert.Equal(KeyValuePair.Create(UnreliableContent.BulletEffect, 1488), Assert.Single(sender.Copy().TakeTimings().Dropped!));
         Assert.Equal((1488, 0), (sender.TakeTimings().CrowdedOut, sender.TakeTimings().CrowdedOut));
 
         // A reliable bunch behind the whole burst still arrives.
@@ -130,7 +131,7 @@ public sealed class ReliableChannelTests
         ReliableSender copy = sender.Copy();
         foreach (ReliableSender one in (ReliableSender[])[sender, copy])
         {
-            ReliableKey[] next = [.. Enumerable.Range(0, 11).Select(_ => one.QueueUnreliable(Queued(3, "D")))];
+            ReliableKey[] next = [.. Enumerable.Range(0, 11).Select(_ => one.QueueUnreliable(Queued(3, "D"), UnreliableContent.BulletEffect))];
             Assert.Equal(10, next.Count(one.Pending));
         }
     }
@@ -144,15 +145,16 @@ public sealed class ReliableChannelTests
         sender.Sent(10, [open], 0);
         sender.Acknowledge(Ack(0, 10, 1));
 
-        ReliableKey large = sender.QueueUnreliable(new ChannelBunch(3, new byte[2000], 16000) { Name = ChannelName.Actor });
-        ReliableKey small = sender.QueueUnreliable(Queued(3, "B"));
+        ReliableKey large = sender.QueueUnreliable(new ChannelBunch(3, new byte[2000], 16000) { Name = ChannelName.Actor }, UnreliableContent.ArcFrame);
+        ReliableKey small = sender.QueueUnreliable(Queued(3, "B"), UnreliableContent.BulletEffect);
 
         Assert.Equal((null, false), (sender.Arrived(large), sender.Pending(large)));
         Assert.Equal([small], sender.Select(0, 100_000));
         Assert.Equal(new OversizedBunches(1, 16000, 3), sender.Copy().TakeTimings().Oversized);
         DeliveryTimings timings = sender.TakeTimings();
         Assert.Equal((new OversizedBunches(1, 16000, 3), default, 0), (timings.Oversized, timings.Splits, timings.CrowdedOut));
-        Assert.Equal(default, sender.TakeTimings().Oversized);
+        Assert.Equal(KeyValuePair.Create(UnreliableContent.ArcFrame, 1), Assert.Single(timings.Dropped!));
+        Assert.Equal((default, null), (sender.TakeTimings().Oversized, sender.TakeTimings().Dropped));
     }
 
     [Fact]

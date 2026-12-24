@@ -370,7 +370,7 @@ internal sealed partial class PlayerArcs : IPlayerFamily
             }
 
             (ActorContentBlock frame, uint number, bool reset) = Next(arc, link, state);
-            ArcFrame sent = new(sender.QueueUnreliable(Bunches.Actor(link.Channel, frame)), number, state);
+            ArcFrame sent = new(sender.QueueUnreliable(Bunches.Actor(link.Channel, frame), UnreliableContent.ArcFrame), number, state);
             return Record(link, sent, reset);
         }
 

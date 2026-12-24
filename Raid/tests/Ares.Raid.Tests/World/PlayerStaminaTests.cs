@@ -1,6 +1,7 @@
 using Ares.Common.Game;
 using Ares.Common.Game.Skills;
 using Ares.Common.Testing;
+using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
@@ -126,7 +127,7 @@ public sealed class PlayerStaminaTests
         StaminaAttributes lost = Assert.Single(Shown());
         for (int other = 0; other < 300; other++)
         {
-            _session.Io.Sender.QueueUnreliable(new ChannelBunch(ChannelLayout.Pawn, [], 0));
+            _session.Io.Sender.QueueUnreliable(new ChannelBunch(ChannelLayout.Pawn, [], 0), UnreliableContent.Stamina);
         }
 
         _session.Flush("other updates");

@@ -221,7 +221,7 @@ internal sealed class PlayerMissiles : IPlayerFamily
                 return link;
             }
 
-            sender.QueueUnreliable(Movement(missile, link.Channel));
+            sender.QueueUnreliable(Movement(missile, link.Channel), UnreliableContent.MissileFrame);
             return link with { SentAt = now };
         }
 

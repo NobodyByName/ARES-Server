@@ -42,7 +42,7 @@ internal readonly record struct ShownStamina(StaminaAttributes Attributes)
             return shown;
         }
 
-        ReliableKey key = sender.QueueUnreliable(Bunches.Actor(channel, state.StaminaContent(player, attributes, maximum: false).Write));
+        ReliableKey key = sender.QueueUnreliable(Bunches.Actor(channel, state.StaminaContent(player, attributes, maximum: false).Write), UnreliableContent.Stamina);
         return new ShownStamina(attributes) { Update = (key, now, false) };
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Net;
 using System.Text.Json.Nodes;
 using Ares.Common.Logging;
@@ -24,6 +25,7 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
 
     private readonly Dictionary<ConnectionEvent, int> _counts = [];
     private readonly Dictionary<IPEndPoint, DeliveryPhase> _phases = [];
+    private readonly HashSet<UnreliableContent> _notSent = [];
     private double _summaryAt = clock() + SummaryInterval;
     private (long Allocated, int Gen0, int Gen1, int Gen2) _gc = Collections();
 
@@ -100,6 +102,7 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
             if (connections.TakeDeliveryTimings(peer) is { } delivery)
             {
                 traffic["delivery"] = DeliveryTraffic(delivery);
+                ReportNotSent(delivery);
             }
 
             players.Add(traffic);
@@ -125,6 +128,19 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
 
         log.Write(summary);
         _counts.Clear();
+    }
+
+    // What could not be sent to a player for the first time: one line for each kind, then the summaries count it.
+    private void ReportNotSent(DeliveryTimings delivery)
+    {
+        foreach ((UnreliableContent content, int count) in delivery.Dropped ?? ReadOnlyDictionary<UnreliableContent, int>.Empty)
+        {
+            if (_notSent.Add(content))
+            {
+                log.Write("unreliable_not_sent", FormattableString.Invariant(
+                    $"{content}: {count} not sent to a player ({delivery.Oversized.Count} updates too large, {delivery.CrowdedOut} with too many others waiting)"));
+            }
+        }
     }
 
     // Each timed section over the interval, busiest first: runs, total, average and worst in milliseconds, and runs longer
@@ -167,7 +183,8 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
 
     // Reliable delivery over the interval, in milliseconds: queued to acknowledged (average, worst and the worst one's
     // channel), queued to first sent, most sends of one bunch, what still waits, and the bunches too large for one packet:
-    // reliable ones were split, unreliable ones (oversized) not sent, nor were those with too many others waiting.
+    // reliable ones were split, unreliable ones (oversized) not sent, nor were those with too many others waiting; "not_sent"
+    // counts both by what they carried.
     private static JsonObject DeliveryTraffic(DeliveryTimings delivery) => new()
     {
         ["split"] = delivery.Splits.Count,
@@ -177,6 +194,7 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
         ["largest_oversized_bits"] = delivery.Oversized.LargestBits,
         ["largest_oversized_channel"] = delivery.Oversized.LargestChannel,
         ["crowded_out"] = delivery.CrowdedOut,
+        ["not_sent"] = delivery.Dropped is { } dropped ? new JsonObject(dropped.Select(entry => KeyValuePair.Create(entry.Key.ToString(), (JsonNode?)entry.Value))) : null,
         ["delivered"] = delivery.Delivered,
         ["average_ms"] = Milliseconds(delivery.AverageSeconds),
         ["max_ms"] = Milliseconds(delivery.MaxSeconds),
