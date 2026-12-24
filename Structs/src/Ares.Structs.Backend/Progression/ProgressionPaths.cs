@@ -43,7 +43,7 @@ public static class ProgressionPaths
     public const string UpgradeSkill = "/v1/pioneer/skill-tree/upgrade-skill";
 
     /// <summary><c>POST</c> without a body: takes back every point the player spent; reply <see cref="InventoryOperationsResponse"/>.</summary>
-    public const string RefundSkills = "/v1/pioneer/skill-tree/refund-skills";
+    public const string RefundSkills = "/v1/pioneer/skill-tree/refund";
 
     /// <summary><c>GET</c>; reply <see cref="QuestsResponse"/>.</summary>
     public const string Quests = "/v1/pioneer/quests";

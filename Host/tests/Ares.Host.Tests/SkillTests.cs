@@ -274,7 +274,7 @@ public sealed class SkillTests : IDisposable
 
         // The refund settles the finished raid first, as every inventory change does.
         host.Raid.Results = [new RaidResult(ticket, TestDatabase.UserId, loadout.Revision, RaidOutcomes.Lost, [])];
-        HttpResponseMessage reset = await host.Post("/v1/pioneer/skill-tree/refund-skills", new { }, bearer);
+        HttpResponseMessage reset = await host.Post("/v1/pioneer/skill-tree/refund", new { }, bearer);
         Assert.Equal(HttpStatusCode.OK, reset.StatusCode);
         Assert.Equal((0, 2), (store.Skills.Ranks.Count, store.Skills.PointsLeft));
     }
