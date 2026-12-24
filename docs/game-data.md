@@ -46,8 +46,8 @@ from the game: keep them on your own servers and never distribute them.
 
 The manifest and collision header identify the source game build. Run the extractor at first setup
 and whenever the required **data build** changes. Run it on an install of game build 27291732 (see
-[Requirements](../README.md#requirements)), the build Host and Raid check for. An extract made by an earlier ARES
-version does not load.
+[Requirements](../README.md#requirements)), the build Host and Raid check for. Run it again after updating ARES
+too: a Raid does not start on collision files in the format of another ARES version.
 
 **What it needs:**
 
@@ -112,4 +112,5 @@ server, for example `scp -r gamedata user@server:/srv/ares/`, and set `game-data
 item count and maps. When Host starts a raid, the Host log shows the Raid's same event and
 `"map_collision": "loaded"` with its placement and height-field counts. Map collision stays optional:
 `"map_collision": "unavailable"` comes with a `warning` that says why (the collision file is missing or
-unusable), and raids then run without collision.
+damaged), and raids then run without collision. A collision file in the format of another ARES version is no such case:
+the Raid exits with code 2 and `ARES-Raid: cannot start:` followed by the file and what to do, and the match fails.

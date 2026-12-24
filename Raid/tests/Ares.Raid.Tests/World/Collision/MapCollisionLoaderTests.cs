@@ -43,6 +43,24 @@ public sealed class MapCollisionLoaderTests : IDisposable
         Assert.Contains($"game build {GameBuild.GameDataBuildId + 1}, expected {GameBuild.GameDataBuildId}", problem, StringComparison.Ordinal);
     }
 
+    /// <summary>A raid must not go on without its walls because the operator updated ARES and not the game data.</summary>
+    [Fact]
+    public void A_file_in_the_format_of_another_version_stops_the_raid()
+    {
+        Write(GameBuild.GameDataBuildId);
+        string path = Path.Combine(_directory, GameDataFiles.CollisionPath(MapName));
+        using (FileStream file = File.OpenWrite(path))
+        {
+            // The format version follows the eight letters the file starts with.
+            file.Position = 8;
+            file.Write(BitConverter.GetBytes(MapCollisionFile.FormatVersion - 1));
+        }
+
+        GameDataException error = Assert.Throws<GameDataException>(() => MapCollisionLoader.Load(_directory, MapName, out _));
+        Assert.Contains(path, error.Message, StringComparison.Ordinal);
+        Assert.Contains("Run ARES-GameDataExtract again", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_file_for_this_build_is_loaded()
     {

@@ -85,7 +85,18 @@ int port = ((IPEndPoint)socket.LocalEndPoint!).Port;
 
 log.Write(gameDataLoaded);
 long collisionStarted = Stopwatch.GetTimestamp();
-MapCollision? collision = MapCollisionLoader.Load(configuration.GameDataDirectory, raidData.Map.WorldName, out string? collisionProblem);
+MapCollision? collision;
+string? collisionProblem;
+try
+{
+    collision = MapCollisionLoader.Load(configuration.GameDataDirectory, raidData.Map.WorldName, out collisionProblem);
+}
+catch (GameDataException error)
+{
+    Console.Error.WriteLine($"ARES-Raid: cannot start: {error.Message}");
+    return 2;
+}
+
 log.Write(collision is null
     ? new JsonObject { ["map_collision"] = "unavailable", ["warning"] = collisionProblem }
     : new JsonObject

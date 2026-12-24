@@ -8,12 +8,14 @@ public static class MapCollisionLoader
 {
     /// <summary>
     /// Reads the collision file of a map, or explains why there is none. Raids run without collision when it is
-    /// missing or unusable, so problems are returned instead of thrown.
+    /// missing or damaged, so those problems are returned instead of thrown. A file another ARES version wrote is no such
+    /// problem: every raid would quietly lose its walls after an update.
     /// </summary>
     /// <param name="directory">The configured game data directory, or null when none is configured.</param>
     /// <param name="mapName">The map's world name; the file's path (<see cref="GameDataFiles.CollisionPath"/>) is derived from it.</param>
     /// <param name="problem">Why no collision was loaded, or null when it was.</param>
     /// <returns>The map's collision, or null.</returns>
+    /// <exception cref="GameDataException">The file has the format of another ARES version.</exception>
     public static MapCollision? Load(string? directory, string mapName, out string? problem)
     {
         if (directory is null)
@@ -42,6 +44,10 @@ public static class MapCollisionLoader
             MapCollision map = MapCollisionFile.Read(stream);
             problem = null;
             return map;
+        }
+        catch (MapCollisionFormatException error) when (error.Error == MapCollisionFileError.UnsupportedFormatVersion)
+        {
+            throw new GameDataException($"Map collision file {path} was written by another ARES version: {error.Message} Run ARES-GameDataExtract again, the one of this version.", error);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
