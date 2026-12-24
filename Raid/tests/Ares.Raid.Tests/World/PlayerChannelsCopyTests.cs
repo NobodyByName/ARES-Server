@@ -33,9 +33,6 @@ public sealed class PlayerChannelsCopyTests
     private static readonly string[] s_pawnFramesReplacedWhole = ["_blackboardKeys", "_blackboardState", "_itemObjects", "_itemObjectClasses", "_exportedItemClasses",
         "_finishEffects", "_exportedEffects", "_containersSent", "<ContainersShown>k__BackingField"];
 
-    // The families of world actors on a connection.
-    private static readonly string[] s_families = ["_doors", "_ladders", "_loot", "_pickups", "_arcs", "_extraction", "_hatches", "_probes", "_observed"];
-
     [Fact]
     public void A_copy_shares_no_collection_the_channels_change_in_place()
     {
@@ -74,20 +71,16 @@ public sealed class PlayerChannelsCopyTests
         Assert.Empty(sharedInside);
 
         // Each family of world actors (doors, ladders, pickups, ...) is copied, with everything it holds.
-        FieldInfo[] families =
-        [
-            .. typeof(PlayerChannels).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .Where(field => field.FieldType.GetInterface("Ares.Raid.World.Players.IPlayerFamily") is not null),
-        ];
-        Assert.All(s_families, name => Assert.Contains(families, field => field.Name == name));
-        Assert.All(families, field => Assert.False(ReferenceEquals(field.GetValue(channels), field.GetValue(copy)), field.Name));
+        (IPlayerFamily Original, IPlayerFamily Copy)[] families = [.. Families(channels).Zip(Families(copy))];
+        Assert.All(families, static family => Assert.Equal(family.Original.GetType(), family.Copy.GetType()));
+        Assert.All(families, static family => Assert.False(ReferenceEquals(family.Original, family.Copy), family.Original.GetType().Name));
         string[] sharedInFamilies =
         [
-            .. families.SelectMany(field => SharedCollections(field.GetValue(channels), field.GetValue(copy)).Select(inner => $"{field.Name}.{inner}")),
-            .. families.SelectMany(field => FieldsOf(field.GetValue(channels))
+            .. families.SelectMany(family => SharedCollections(family.Original, family.Copy).Select(inner => $"{family.Original.GetType().Name}.{inner}")),
+            .. families.SelectMany(family => FieldsOf(family.Original)
                 .Where(inner => inner.FieldType.Assembly == typeof(PlayerChannels).Assembly)
-                .SelectMany(inner => SharedCollections(inner.GetValue(field.GetValue(channels)), inner.GetValue(field.GetValue(copy)))
-                    .Select(nested => $"{field.Name}.{inner.Name}.{nested}"))),
+                .SelectMany(inner => SharedCollections(inner.GetValue(family.Original), inner.GetValue(family.Copy))
+                    .Select(nested => $"{family.Original.GetType().Name}.{inner.Name}.{nested}"))),
         ];
         Assert.Empty(sharedInFamilies);
 
@@ -114,23 +107,37 @@ public sealed class PlayerChannelsCopyTests
         Assert.Empty(SharedCollections(departure, Field(copy, "_departure")));
     }
 
-    // A type with a Copy of its own changes in place, so a field the channels' Copy leaves out would be shared.
+    // A type with a Copy of its own changes in place, so a field that the Copy of the channels or of a family leaves out would be
+    // shared.
     [Fact]
     public void A_copy_has_its_own_of_every_part_with_a_copy_method()
     {
         PlayerChannels channels = new ScriptedPlayer().Channels;
         PlayerChannels copy = (PlayerChannels)channels.Copy();
+        (object Original, object Copy)[] owners = [(channels, copy), .. Families(channels).Zip(Families(copy), static (family, copied) => ((object)family, (object)copied))];
 
-        FieldInfo[] copyable =
+        (string Name, bool Shared)[] parts =
         [
-            .. typeof(PlayerChannels).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .Where(field => field.FieldType.IsClass && field.FieldType.GetMethod(nameof(PlayerChannels.Copy), Type.EmptyTypes) is not null),
+            .. owners.SelectMany(static owner => owner.Original.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                .Where(field => field.FieldType.IsClass && field.FieldType.GetMethod(nameof(PlayerChannels.Copy), Type.EmptyTypes) is not null)
+                .Where(field => field.GetValue(owner.Original) is not null)
+                .Select(field => ($"{owner.Original.GetType().Name}.{field.Name}", ReferenceEquals(field.GetValue(owner.Original), field.GetValue(owner.Copy))))),
         ];
 
-        Assert.Contains(copyable, field => field.Name == "_input");
-        Assert.Contains(copyable, field => field.Name == "_effects");
-        Assert.All(copyable, field => Assert.False(ReferenceEquals(field.GetValue(channels), field.GetValue(copy)), field.Name));
+        Assert.All((string[])["PlayerChannels._input", "PlayerChannels._effects", "PlayerLoot._reveal", "PlayerArcs._wrecks"], name => Assert.Contains(parts, part => part.Name == name));
+        Assert.Empty(parts.Where(static part => part.Shared).Select(static part => part.Name));
     }
+
+    // A family that is not in the connection's list never reaches the client.
+    [Fact]
+    public void A_connection_has_every_family_once()
+    {
+        IEnumerable<string> all = typeof(IPlayerFamily).Assembly.GetTypes().Where(static type => type.IsClass && type.IsAssignableTo(typeof(IPlayerFamily))).Select(static type => type.Name);
+
+        Assert.Equal(all.Order(StringComparer.Ordinal), Families(new ScriptedPlayer().Channels).Select(static family => family.GetType().Name).Order(StringComparer.Ordinal));
+    }
+
+    private static IReadOnlyList<IPlayerFamily> Families(PlayerChannels channels) => ((PlayerFamilies)Field(channels, "_families")!).All;
 
     private static object? Field(object? owner, string name) =>
         owner?.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(owner);

@@ -107,9 +107,8 @@ internal sealed class PlayerLoot : IPlayerFamily
     public int Waiting(IPlayerChannelsContext player) =>
         player.Raid.Loot.Relevant(player.RelevancePosition).Count(container => Known(container.Index) is null && !_failed.Contains(container.Index));
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerLoot Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerLoot copy = (PlayerLoot)MemberwiseClone();
         copy._reveal = _reveal.Copy();

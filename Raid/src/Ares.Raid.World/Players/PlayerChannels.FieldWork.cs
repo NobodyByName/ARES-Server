@@ -76,7 +76,7 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        _pickups.PlaceDrops(this, now);
+        _families.Of<PlayerPickups>().PlaceDrops(this, now);
         _frames.InventoryChangedAt(InputFrame ?? 0);
     }
 

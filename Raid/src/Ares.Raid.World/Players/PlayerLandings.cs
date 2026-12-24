@@ -31,9 +31,9 @@ internal sealed class PlayerLandings : IPlayerFamily
         Closing,
     }
 
-    /// <summary>A copy for speculative packet processing; it holds values only.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerLandings Copy() => (PlayerLandings)MemberwiseClone();
+    /// <inheritdoc />
+    /// <remarks>It holds values only.</remarks>
+    public IPlayerFamily Copy() => (PlayerLandings)MemberwiseClone();
 
     /// <inheritdoc />
     public bool ChannelFailed(IPlayerChannelsContext player, int channel)

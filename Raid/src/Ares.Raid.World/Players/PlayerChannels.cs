@@ -94,33 +94,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // The interaction whose press was last refused for its distance.
     private ulong? _outOfReach;
-    private PlayerDoors _doors;
-    private PlayerExploitAreas _areas;
-    private PlayerLadders _ladders;
-    private PlayerZiplines _ziplines;
-    private PlayerLoot _loot;
-    private PlayerPickups _pickups;
-    private PlayerArcs _arcs;
-    private PlayerFlares _flares;
-    private PlayerMissiles _missiles;
-    private PlayerShots _shots = new();
-    private PlayerArrivals _arrivals;
-    private PlayerFirePatches _firePatches;
-    private PlayerLandings _landings = new();
-    private PlayerLightning _lightning = new();
-    private PlayerFrigate _frigate = new();
-    private PlayerExtractionPoints _extraction;
-    private PlayerHatches _hatches;
-    private PlayerMultiProbes _probes;
-    private PlayerHiddenBunker _bunker;
-    private PlayerBunkerDownloads _downloads;
-    private PlayerPowerCircuits _circuits;
-    private PlayerObserved _observed = new();
-    private PlayerSquad _squad = new();
+    private PlayerFamilies _families;
     private PlayerBullets _bullets = new();
     private PlayerDeparture _departure = new();
-    private PlayerBodyLoot _bodyLoot = new();
-    private PlayerKnockouts _knockouts = new();
 
     /// <summary>Creates the channels of a joined player.</summary>
     /// <param name="raid">The raid.</param>
@@ -135,35 +111,20 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _login = login ?? throw new ArgumentNullException(nameof(login));
         _bindings = [(ChannelLayout.Controller, player.Controller), (ChannelLayout.PlayerState, player.PlayerState), (ChannelLayout.Pawn, player.Pawn)];
         _effects = new ShownEffects(raid.State, player);
-        _doors = new PlayerDoors(raid.Channels.Doors);
-        _areas = new PlayerExploitAreas(raid.Channels.ExploitAreas);
-        _ladders = new PlayerLadders(raid.Channels.Ladders);
-        _ziplines = new PlayerZiplines(raid.Channels.Ziplines);
-        _loot = new PlayerLoot(raid.Channels.Loot);
-        _pickups = new PlayerPickups(raid.Channels.Pickups);
-        _arcs = new PlayerArcs(raid.Channels.Arcs);
-        _flares = new PlayerFlares(raid.Channels.Flares);
-        _missiles = new PlayerMissiles(raid.Channels.Missiles);
-        _arrivals = new PlayerArrivals(raid.Channels.Arrivals);
-        _firePatches = new PlayerFirePatches(raid.Channels.FirePatches);
-        _extraction = new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction);
-        _hatches = new PlayerHatches(raid.Channels.Hatches);
-        _probes = new PlayerMultiProbes(raid.Channels.ProbeConsoles, raid.Channels.ProbeCapsules);
-        _bunker = new PlayerHiddenBunker(raid.Channels.BunkerDevices);
-        _downloads = new PlayerBunkerDownloads(raid.Channels.BunkerConsoles);
-        _circuits = new PlayerPowerCircuits(raid.Channels.PowerDevices);
+        _families = new PlayerFamilies(raid);
         _popupsSent = member.Experience.PopupsEnd;
     }
 
     /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
     public uint? InputFrame { get; private set; }
 
-    // The families of world actors on this connection, in the order they are serviced. The flares come after the other
-    // players, whose characters their launchers attach to.
-    private IPlayerFamily[] Families => [_doors, _areas, _ladders, _ziplines, _loot, _pickups, _arcs, _extraction, _hatches, _probes, _bunker, _downloads, _circuits, _observed, _bodyLoot, _knockouts, _squad, _flares, _missiles, _shots, _arrivals, _firePatches, _landings, _lightning, _frigate];
-
     // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder => [_loot, _bodyLoot, _knockouts, _pickups, _arcs, _ladders, _ziplines, _extraction, _hatches, _probes, _bunker, _downloads, _circuits, _doors];
+    private IPlayerFamily[] RequestOrder =>
+    [
+        _families.Of<PlayerLoot>(), _families.Of<PlayerBodyLoot>(), _families.Of<PlayerKnockouts>(), _families.Of<PlayerPickups>(), _families.Of<PlayerArcs>(), _families.Of<PlayerLadders>(),
+        _families.Of<PlayerZiplines>(), _families.Of<PlayerExtractionPoints>(), _families.Of<PlayerHatches>(), _families.Of<PlayerMultiProbes>(), _families.Of<PlayerHiddenBunker>(),
+        _families.Of<PlayerBunkerDownloads>(), _families.Of<PlayerPowerCircuits>(), _families.Of<PlayerDoors>(),
+    ];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -201,34 +162,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._rejectedInventory = _rejectedInventory.Copy();
         copy._refusedRequests = _refusedRequests.Copy();
         copy._effects = _effects.Copy();
-        copy._doors = _doors.Copy();
-        copy._areas = _areas.Copy();
-        copy._ladders = _ladders.Copy();
-        copy._ziplines = _ziplines.Copy();
-        copy._loot = _loot.Copy();
-        copy._pickups = _pickups.Copy();
-        copy._arcs = _arcs.Copy();
-        copy._flares = _flares.Copy();
-        copy._missiles = _missiles.Copy();
-        copy._shots = _shots.Copy();
-        copy._arrivals = _arrivals.Copy();
-        copy._firePatches = _firePatches.Copy();
-        copy._landings = _landings.Copy();
-        copy._lightning = _lightning.Copy();
-        copy._frigate = _frigate.Copy();
-        copy._extraction = _extraction.Copy();
-        copy._hatches = _hatches.Copy();
-        copy._probes = _probes.Copy();
-        copy._bunker = _bunker.Copy();
-        copy._downloads = _downloads.Copy();
-        copy._circuits = _circuits.Copy();
-        copy._observed = _observed.Copy();
-        copy._squad = _squad.Copy();
+        copy._families = _families.Copy();
         copy._bullets = _bullets.Copy();
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
-        copy._bodyLoot = _bodyLoot.Copy();
-        copy._knockouts = _knockouts.Copy();
         copy._emotes = _emotes.Copy();
         copy._fieldWork = _fieldWork.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
@@ -280,7 +217,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // Map actors (doors, loot, other players...) replicate while the client loads,
             // once the HUD is assigned: their BeginPlay sets up screen helpers. Using them waits for possession.
             _raid.AdvanceWithoutTicks(now);
-            foreach (IPlayerFamily family in Families)
+            foreach (IPlayerFamily family in _families.All)
             {
                 family.Service(this, io.Sender, now);
             }
@@ -296,7 +233,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             ServiceBurning(io.Sender);
             ServiceFreezing(io.Sender);
             ServiceLightningEffect(io.Sender, now);
-            _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
+            _departure.Service(this, _families, io.Sender, now);
             return;
         }
 
@@ -327,14 +264,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceTimeAnnouncements(io.Sender, now);
         ServiceShutdownTimes(io.Sender);
         _raid.AdvanceWithoutTicks(now);
-        foreach (IPlayerFamily family in Families)
+        foreach (IPlayerFamily family in _families.All)
         {
             using LoopProfile.Timer timer = _raid.FamilySections.For(family.GetType()).Time();
             family.Service(this, io.Sender, now);
         }
 
         ServiceExperience(io.Sender);
-        _departure.Service(this, _extraction, _hatches, _probes, io.Sender, now);
+        _departure.Service(this, _families, io.Sender, now);
     }
 
     /// <inheritdoc />
@@ -344,7 +281,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     public void ActorChannelFailed(int channel)
     {
         // The family whose channel it is takes it.
-        _ = Array.Exists(Families, family => family.ChannelFailed(this, channel));
+        _ = _families.All.Any(family => family.ChannelFailed(this, channel));
     }
 
     /// <inheritdoc />
@@ -403,12 +340,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             HandleRequest(request, now);
         }
 
-        _doors.CancelBreachOnMovement(this, now);
-        _extraction.CancelDescentOnMovement(this);
-        _probes.CancelEntryOnMovement(this, now);
-        _bunker.CancelHoldOnMovement(this, now);
-        _downloads.CancelHoldOnMovement(this, now);
-        _circuits.CancelHoldOnMovement(this, now);
+        _families.Of<PlayerDoors>().CancelBreachOnMovement(this, now);
+        _families.Of<PlayerExtractionPoints>().CancelDescentOnMovement(this);
+        _families.Of<PlayerMultiProbes>().CancelEntryOnMovement(this, now);
+        _families.Of<PlayerHiddenBunker>().CancelHoldOnMovement(this, now);
+        _families.Of<PlayerBunkerDownloads>().CancelHoldOnMovement(this, now);
+        _families.Of<PlayerPowerCircuits>().CancelHoldOnMovement(this, now);
         List<InventoryRequest> inventoryRequests = Taken(ref _inventoryRequests);
         if (Phase == DeliveryPhase.Possessed)
         {
@@ -417,7 +354,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 if (_member.Inventory.Apply(command, out string? rejection))
                 {
                     InventoryMoves++;
-                    _pickups.PlaceDrops(this, now);
+                    _families.Of<PlayerPickups>().PlaceDrops(this, now);
                 }
                 else
                 {
@@ -503,15 +440,15 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         Action[] steps =
         [
             () => LogLife(PlayerLifeLog.ConnectionClosed),
-            () => _loot.Release(this),
-            () => _bodyLoot.Release(this),
-            () => _arcs.ReleaseWreck(this),
-            () => _knockouts.Interrupt(this),
-            () => _doors.Interrupt(this),
+            () => _families.Of<PlayerLoot>().Release(this),
+            () => _families.Of<PlayerBodyLoot>().Release(this),
+            () => _families.Of<PlayerArcs>().ReleaseWreck(this),
+            () => _families.Of<PlayerKnockouts>().Interrupt(this),
+            () => _families.Of<PlayerDoors>().Interrupt(this),
             () => PlayerFieldWork.Stop(_member),
             DepartOrLeavePod,
-            () => _extraction.Interrupt(this),
-            () => _hatches.Interrupt(this),
+            () => _families.Of<PlayerExtractionPoints>().Interrupt(this),
+            () => _families.Of<PlayerHatches>().Interrupt(this),
             () => _frames.EndShownInteraction(_member),
             () => _raid.ReleaseHolds(_member.Id),
             serverError ? LeaveAfterError : LeaveOnceOver,
@@ -544,7 +481,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
         else
         {
-            _probes.Leave(this, _raid.Clock());
+            _families.Of<PlayerMultiProbes>().Leave(this, _raid.Clock());
         }
     }
 
@@ -595,7 +532,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private void HandleRequest(InteractionRequest request, double now)
     {
         // The loot sees every request first: a looting-menu close ends there, before its repeat is counted.
-        if (_loot.ClosesMenu(this, request) || _bodyLoot.ClosesMenu(request) || _arcs.ClosesMenu(request))
+        PlayerArcs arcs = _families.Of<PlayerArcs>();
+        if (_families.Of<PlayerLoot>().ClosesMenu(this, request) || _families.Of<PlayerBodyLoot>().ClosesMenu(request) || arcs.ClosesMenu(request))
         {
             return;
         }
@@ -633,7 +571,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 // As without the life state for it, the character's frames keep no focus on it, until the player is in reach. A
                 // button still held then presses anew.
                 _outOfReach = request.Target;
-                _loot.PressRefused();
+                _families.Of<PlayerLoot>().PressRefused();
                 if (!repeated)
                 {
                     _refusedRequests.Add($"OutOfReach {distance:F0} cm 0x{request.Target:x} {request.Request}@{request.Frame}");
@@ -649,7 +587,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
         }
 
-        if (_arcs.KeepsBusy(request))
+        if (arcs.KeepsBusy(request))
         {
             return;
         }
@@ -869,14 +807,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     void IPlayerChannelsContext.ReleaseLoot()
     {
-        _loot.Release(this);
-        _bodyLoot.Release(this);
-        _arcs.ReleaseWreck(this);
+        _families.Of<PlayerLoot>().Release(this);
+        _families.Of<PlayerBodyLoot>().Release(this);
+        _families.Of<PlayerArcs>().ReleaseWreck(this);
     }
 
     /// <inheritdoc />
     (NetObjectReference Instigator, NetObjectReference Causer) IPlayerChannelsContext.HitNames(ReliableSender sender, PlayerHitSource source) =>
-        _arcs.HitNames(this, sender, source);
+        _families.Of<PlayerArcs>().HitNames(this, sender, source);
 
     internal static string Seconds(double value) => value.ToString("0.000", CultureInfo.InvariantCulture);
 
@@ -929,8 +867,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.HasInteraction(ulong interaction) =>
-        _loot.Has(_raid, interaction) || _doors.Has(this, interaction) || _bodyLoot.Usable(this, interaction) || PlayerKnockouts.Has(this, interaction)
-        || _arcs.Usable(this, interaction);
+        _families.Of<PlayerLoot>().Has(_raid, interaction) || _families.Of<PlayerDoors>().Has(this, interaction) || _families.Of<PlayerBodyLoot>().Usable(this, interaction)
+        || PlayerKnockouts.Has(this, interaction) || _families.Of<PlayerArcs>().Usable(this, interaction);
 
     /// <inheritdoc />
     void IPlayerChannelsContext.ExtendFrameHold(double until) => _frames.ExtendFrameHold(until);
@@ -941,12 +879,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && Array.Exists(Families, family => family.Usable(this, target))
+    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && _families.All.Any(family => family.Usable(this, target))
         && !(target == _outOfReach && InputFrame is { } newest && OutOfReach(target, newest) is not null);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _doors.Breaching || _loot.Searching || _extraction.Descending || _hatches.Leaving || _probes.HoldsFrames(this)
-        || _knockouts.Holding || _arcs.SearchingWreck || _bunker.Holding || _downloads.Holding || _circuits.Holding;
+    bool IPlayerChannelsContext.InteractionRunning => _families.Of<PlayerDoors>().Breaching || _families.Of<PlayerLoot>().Searching || _families.Of<PlayerExtractionPoints>().Descending
+        || _families.Of<PlayerHatches>().Leaving || _families.Of<PlayerMultiProbes>().HoldsFrames(this) || _families.Of<PlayerKnockouts>().Holding || _families.Of<PlayerArcs>().SearchingWreck
+        || _families.Of<PlayerHiddenBunker>().Holding || _families.Of<PlayerBunkerDownloads>().Holding || _families.Of<PlayerPowerCircuits>().Holding;
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)

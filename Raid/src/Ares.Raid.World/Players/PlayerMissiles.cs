@@ -43,9 +43,8 @@ internal sealed class PlayerMissiles : IPlayerFamily
     /// <summary>Missile channels open now (or on the way).</summary>
     public int ChannelsInUse => _links.Count;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerMissiles Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerMissiles copy = (PlayerMissiles)MemberwiseClone();
         copy._links = _links.Copy();

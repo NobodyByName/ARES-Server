@@ -65,28 +65,28 @@ public sealed partial class PlayerChannels
     public double WorstPositionReseed => _frames.Movement?.WorstReseed ?? 0;
 
     /// <summary>Door presses applied.</summary>
-    public int DoorPresses => _doors.Presses;
+    public int DoorPresses => _families.Of<PlayerDoors>().Presses;
 
     /// <summary>Door requests ignored (not a press, door not open on this connection, or still moving).</summary>
-    public int IgnoredDoorRequests => _doors.IgnoredRequests;
+    public int IgnoredDoorRequests => _families.Of<PlayerDoors>().IgnoredRequests;
 
     /// <summary>Door breaches started.</summary>
-    public int DoorBreaches => _doors.Breaches;
+    public int DoorBreaches => _families.Of<PlayerDoors>().Breaches;
 
     /// <summary>Door breaches this player stopped by moving.</summary>
-    public int CancelledBreaches => _doors.CancelledBreaches;
+    public int CancelledBreaches => _families.Of<PlayerDoors>().CancelledBreaches;
 
     /// <summary>Request values received on breach buttons, with their counts (a hold sends more than a press).</summary>
-    public IReadOnlyDictionary<int, int> BreachRequests => _doors.BreachRequests;
+    public IReadOnlyDictionary<int, int> BreachRequests => _families.Of<PlayerDoors>().BreachRequests;
 
     /// <summary>Doors unlocked.</summary>
-    public int DoorUnlocks => _doors.Unlocks;
+    public int DoorUnlocks => _families.Of<PlayerDoors>().Unlocks;
 
     /// <summary>Unlock presses refused because the player lacked the unlock items.</summary>
-    public int MissingDoorKeys => _doors.MissingKeys;
+    public int MissingDoorKeys => _families.Of<PlayerDoors>().MissingKeys;
 
     /// <summary>Request values received on unlock buttons, with their counts.</summary>
-    public IReadOnlyDictionary<int, int> UnlockRequests => _doors.UnlockRequests;
+    public IReadOnlyDictionary<int, int> UnlockRequests => _families.Of<PlayerDoors>().UnlockRequests;
 
     /// <summary>Whole-stack inventory swaps accepted.</summary>
     public int InventoryMoves { get; private set; }
@@ -122,42 +122,42 @@ public sealed partial class PlayerChannels
     public IReadOnlyList<string> ReloadLog => _member.Weapons.ReloadLog;
 
     /// <summary>Ladders whose climbable actor and interactions this client has.</summary>
-    public int LaddersReady => _ladders.Ready;
+    public int LaddersReady => _families.Of<PlayerLadders>().Ready;
 
     /// <summary>Ladders whose delivery started and has not finished.</summary>
-    public int LaddersInProgress => _ladders.InProgress;
+    public int LaddersInProgress => _families.Of<PlayerLadders>().InProgress;
 
     /// <summary>Rideable ziplines whose attach interaction this client has.</summary>
-    public int ZiplinesReady => _ziplines.Ready;
+    public int ZiplinesReady => _families.Of<PlayerZiplines>().Ready;
 
     /// <summary>Attach presses on ziplines this client has.</summary>
-    public int ZiplineAttaches => _ziplines.Attaches;
+    public int ZiplineAttaches => _families.Of<PlayerZiplines>().Attaches;
 
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
-    public int LootReady => _loot.Ready;
+    public int LootReady => _families.Of<PlayerLoot>().Ready;
 
     /// <summary>Whether this client has a loot container (it keeps it while the container is dormant).</summary>
     /// <param name="container">Container index.</param>
     /// <returns>True once the container's state reached the client.</returns>
-    public bool HasLoot(int container) => _loot.Has(container);
+    public bool HasLoot(int container) => _families.Of<PlayerLoot>().Has(container);
 
     /// <summary>Loot channels open now (or on the way): containers being delivered or updated.</summary>
-    public int LootChannelsInUse => _loot.ChannelsInUse;
+    public int LootChannelsInUse => _families.Of<PlayerLoot>().ChannelsInUse;
 
     /// <summary>Loot channel opens so far: first deliveries and state changes.</summary>
-    public int LootChannelOpens => _loot.ChannelOpens;
+    public int LootChannelOpens => _families.Of<PlayerLoot>().ChannelOpens;
 
     /// <summary>Loot containers whose channel the client closed: they are not delivered again to this player.</summary>
-    public int LootFailed => _loot.Failed;
+    public int LootFailed => _families.Of<PlayerLoot>().Failed;
 
     /// <summary>
     /// The first loot containers whose channel the client closed, oldest first, as source:class@stage (the step whose
     /// bunch the channel was on: Spawning = the open, Naming = the component names, Open = a state).
     /// </summary>
-    public IReadOnlyList<string> LootFailures => _loot.Failures;
+    public IReadOnlyList<string> LootFailures => _families.Of<PlayerLoot>().Failures;
 
     /// <summary>Loot containers relevant to the player that the client does not have yet.</summary>
-    public int LootWaiting => _loot.Waiting(this);
+    public int LootWaiting => _families.Of<PlayerLoot>().Waiting(this);
 
     /// <summary>First openings of the raid's containers with what they held, oldest first.</summary>
     public IReadOnlyList<string> LootEvents => _raid.LootStates.Events;
@@ -168,118 +168,118 @@ public sealed partial class PlayerChannels
     public string DescribeLoot(int index) => _raid.LootStates.Describe(index);
 
     /// <summary>Searches started on loot containers.</summary>
-    public int LootSearches => _loot.Searches;
+    public int LootSearches => _families.Of<PlayerLoot>().Searches;
 
     /// <summary>Searches the player stopped by moving.</summary>
-    public int CancelledSearches => _loot.CancelledSearches;
+    public int CancelledSearches => _families.Of<PlayerLoot>().CancelledSearches;
 
     /// <summary>Loot containers opened by this player.</summary>
-    public int LootOpens => _loot.Opens;
+    public int LootOpens => _families.Of<PlayerLoot>().Opens;
 
     /// <summary>Other players' bodies opened by this player.</summary>
-    public int BodyOpens => _bodyLoot.Opens;
+    public int BodyOpens => _families.Of<PlayerBodyLoot>().Opens;
 
     /// <summary>Downed characters this player knocked out.</summary>
-    public int Knockouts => _knockouts.Completed;
+    public int Knockouts => _families.Of<PlayerKnockouts>().Completed;
 
     /// <summary>Knockouts this player started that stopped before completing.</summary>
-    public int InterruptedKnockouts => _knockouts.Interrupted;
+    public int InterruptedKnockouts => _families.Of<PlayerKnockouts>().Interrupted;
 
     /// <summary>Presses on downed characters' knockout or revive interactions this player was refused.</summary>
-    public int RefusedDownedInteractions => _knockouts.Refused;
+    public int RefusedDownedInteractions => _families.Of<PlayerKnockouts>().Refused;
 
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
-    public IReadOnlyList<string> LootRequests => _loot.Requests;
+    public IReadOnlyList<string> LootRequests => _families.Of<PlayerLoot>().Requests;
 
     /// <summary>Items this player dropped into the world.</summary>
-    public int ItemsDropped => _pickups.ItemsDropped;
+    public int ItemsDropped => _families.Of<PlayerPickups>().ItemsDropped;
 
     /// <summary>Pickup requests of this player that took items.</summary>
-    public int PickupsTaken => _pickups.Taken;
+    public int PickupsTaken => _families.Of<PlayerPickups>().Taken;
 
     /// <summary>Pickups whose actor and interaction this client has.</summary>
-    public int PickupsReady => _pickups.Ready;
+    public int PickupsReady => _families.Of<PlayerPickups>().Ready;
 
     /// <summary>Whether this client has a pickup (it keeps it while the pickup is dormant).</summary>
     /// <param name="pickup">Pickup index.</param>
     /// <returns>True once the pickup reached the client and until it is destroyed there.</returns>
-    public bool HasPickup(int pickup) => _pickups.Has(pickup);
+    public bool HasPickup(int pickup) => _families.Of<PlayerPickups>().Has(pickup);
 
     /// <summary>Pickup channels open now (or on the way).</summary>
-    public int PickupChannelsInUse => _pickups.ChannelsInUse;
+    public int PickupChannelsInUse => _families.Of<PlayerPickups>().ChannelsInUse;
 
     /// <summary>Whether this client has a downed raider's flare launcher open.</summary>
     /// <param name="flare">Flare index.</param>
     /// <returns>True from the launcher's spawn reaching the client until its channel closes.</returns>
-    public bool HasFlareLauncher(int flare) => _flares.HasLauncher(flare);
+    public bool HasFlareLauncher(int flare) => _families.Of<PlayerFlares>().HasLauncher(flare);
 
     /// <summary>Whether this client has a downed raider's flare open.</summary>
     /// <param name="flare">Flare index.</param>
     /// <returns>True from the flare's spawn reaching the client until its channel closes.</returns>
-    public bool HasFlare(int flare) => _flares.HasFlare(flare);
+    public bool HasFlare(int flare) => _families.Of<PlayerFlares>().HasFlare(flare);
 
     /// <summary>Flare launcher and flare channels open now (or on the way).</summary>
-    public int FlareChannelsInUse => _flares.ChannelsInUse;
+    public int FlareChannelsInUse => _families.Of<PlayerFlares>().ChannelsInUse;
 
     /// <summary>Missile channels open now (or on the way).</summary>
-    public int MissileChannelsInUse => _missiles.ChannelsInUse;
+    public int MissileChannelsInUse => _families.Of<PlayerMissiles>().ChannelsInUse;
 
     /// <summary>Channels of arriving ARCs' smoke trails open now (or on the way).</summary>
-    public int ArrivalChannelsInUse => _arrivals.ChannelsInUse;
+    public int ArrivalChannelsInUse => _families.Of<PlayerArrivals>().ChannelsInUse;
 
     /// <summary>Channels of burning ground open now (or on the way).</summary>
-    public int FirePatchChannelsInUse => _firePatches.ChannelsInUse;
+    public int FirePatchChannelsInUse => _families.Of<PlayerFirePatches>().ChannelsInUse;
 
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
-    public IReadOnlyList<string> PickupRequests => _pickups.Requests;
+    public IReadOnlyList<string> PickupRequests => _families.Of<PlayerPickups>().Requests;
 
     /// <summary>What happened to the raid's pickups, oldest first.</summary>
     public IReadOnlyList<string> PickupEvents => _raid.Pickups.Events;
 
     /// <summary>ARCs whose actor and ability system this client has.</summary>
-    public int ArcsReady => _arcs.Ready;
+    public int ArcsReady => _families.Of<PlayerArcs>().Ready;
 
     /// <summary>ARC blackboard frames sent to this client after the first ones, and how many it confirmed.</summary>
-    public (int Sent, int Confirmed) ArcFrames => _arcs.Frames;
+    public (int Sent, int Confirmed) ArcFrames => _families.Of<PlayerArcs>().Frames;
 
     /// <summary>Whether this client has an ARC.</summary>
     /// <param name="arc">ARC index.</param>
     /// <returns>True from the ability system's content until the channel closes.</returns>
-    public bool HasArc(int arc) => _arcs.Has(arc);
+    public bool HasArc(int arc) => _families.Of<PlayerArcs>().Has(arc);
 
     /// <summary>ARC channels open now (or on the way).</summary>
-    public int ArcChannelsInUse => _arcs.ChannelsInUse;
+    public int ArcChannelsInUse => _families.Of<PlayerArcs>().ChannelsInUse;
 
     /// <summary>ARCs whose channel the client refused, as index@stage.</summary>
-    public IReadOnlyList<string> ArcFailures => _arcs.Failures;
+    public IReadOnlyList<string> ArcFailures => _families.Of<PlayerArcs>().Failures;
 
     /// <summary>Counts of the damage the raid's ARCs took (raid-wide).</summary>
     public ArcDamageCounts ArcDamage => _raid.Arcs.DamageCounts;
 
     /// <summary>Extraction points whose state and buttons this client has.</summary>
-    public int ExtractionPointsReady => _extraction.Ready;
+    public int ExtractionPointsReady => _families.Of<PlayerExtractionPoints>().Ready;
 
     /// <summary>
     /// Extraction point states this client has, by index: the state (Called while the call press runs) and the
     /// server world time it started, with the descend switch held (+switch@press, ~hold@hold start once the hold runs)
     /// or, once the extraction point left, the one that sent it (^switch).
     /// </summary>
-    public string ExtractionPointStates => _extraction.States;
+    public string ExtractionPointStates => _families.Of<PlayerExtractionPoints>().States;
 
     /// <summary>Calls of an extraction point by this player.</summary>
-    public int ExtractionCalls => _extraction.Calls;
+    public int ExtractionCalls => _families.Of<PlayerExtractionPoints>().Calls;
 
     /// <summary>Extraction point state changes this client got, oldest first, as index:state@server time (see <see cref="ExtractionPointStates"/>).</summary>
-    public IReadOnlyList<string> ExtractionPointChanges => _extraction.Changes;
+    public IReadOnlyList<string> ExtractionPointChanges => _families.Of<PlayerExtractionPoints>().Changes;
 
     /// <summary>Descend holds started by this player.</summary>
-    public int Descents => _extraction.Descents;
+    public int Descents => _families.Of<PlayerExtractionPoints>().Descents;
 
     /// <summary>Descend holds this player stopped by moving.</summary>
-    public int CancelledDescents => _extraction.CancelledDescents;
+    public int CancelledDescents => _families.Of<PlayerExtractionPoints>().CancelledDescents;
 
     /// <summary>Descend holds of this player that sent an extraction point off.</summary>
-    public int CompletedDescents => _extraction.CompletedDescents;
+    public int CompletedDescents => _families.Of<PlayerExtractionPoints>().CompletedDescents;
 
     /// <summary>
     /// Players inside each extraction point when it last left (its doors closed), as index@server time the doors started
@@ -291,57 +291,76 @@ public sealed partial class PlayerChannels
         .Select(entry => $"{entry.Index}@{entry.Departure!.At.ToString("0.000", CultureInfo.InvariantCulture)}:{string.Join(' ', entry.Departure.Players)}"));
 
     /// <summary>Raider hatches whose state and interactions this client has.</summary>
-    public int HatchesReady => _hatches.Ready;
+    public int HatchesReady => _families.Of<PlayerHatches>().Ready;
 
     /// <summary>Raider hatch states this client has, by hatch index, as hatch:state@server world time it started.</summary>
-    public string HatchStates => _hatches.States;
+    public string HatchStates => _families.Of<PlayerHatches>().States;
 
     /// <summary>Raider hatches unlocked by this player.</summary>
-    public int HatchUnlocks => _hatches.Unlocks;
+    public int HatchUnlocks => _families.Of<PlayerHatches>().Unlocks;
 
     /// <summary>Hatch unlock presses refused because the player lacked the key.</summary>
-    public int MissingHatchKeys => _hatches.MissingKeys;
+    public int MissingHatchKeys => _families.Of<PlayerHatches>().MissingKeys;
 
     /// <summary>Times this player started leaving through a raider hatch.</summary>
-    public int HatchExits => _hatches.Exits;
+    public int HatchExits => _families.Of<PlayerHatches>().Exits;
 
     /// <summary>MultiProbe consoles whose state this client has.</summary>
-    public int ProbesReady => _probes.Ready;
+    public int ProbesReady => _families.Of<PlayerMultiProbes>().Ready;
 
     /// <summary>
     /// The MultiProbe points this client has, as console:state@server world time it started, then each capsule as
     /// #number:state@the time its animation ends+players in its pods.
     /// </summary>
-    public string ProbeStates => _probes.States;
+    public string ProbeStates => _families.Of<PlayerMultiProbes>().States;
 
     /// <summary>
     /// What this player did with the MultiProbe points: capsules called, times they started to get into a pod, stopped by
     /// moving, were in one and got out again.
     /// </summary>
-    public string ProbeUse => $"calls={_probes.Calls} entries={_probes.Entries} cancelled={_probes.CancelledEntries} boardings={_probes.Boardings} exits={_probes.Exits}";
+    public string ProbeUse
+    {
+        get
+        {
+            PlayerMultiProbes probes = _families.Of<PlayerMultiProbes>();
+            return $"calls={probes.Calls} entries={probes.Entries} cancelled={probes.CancelledEntries} boardings={probes.Boardings} exits={probes.Exits}";
+        }
+    }
 
     /// <summary>
     /// The Hidden Bunker: the antennas this client has, those activated in the raid, this player's holds that succeeded or
     /// were cancelled, and the consoles this client has and those whose data was retrieved; empty in a raid without it.
     /// </summary>
-    public string Bunker => _raid.Bunker is { } bunker
-        ? $"ready={_bunker.Ready} activated={bunker.Activations} opened={bunker.Opened} completed={_bunker.Completed} cancelled={_bunker.Cancelled}"
-            + $" consoles={_downloads.Ready} retrieved={_raid.Downloads?.Retrieved.Count}"
-        : "";
+    public string Bunker
+    {
+        get
+        {
+            PlayerHiddenBunker antennas = _families.Of<PlayerHiddenBunker>();
+            return _raid.Bunker is { } bunker
+                ? $"ready={antennas.Ready} activated={bunker.Activations} opened={bunker.Opened} completed={antennas.Completed} cancelled={antennas.Cancelled}"
+                    + $" consoles={ConsolesReady} retrieved={_raid.Downloads?.Retrieved.Count}"
+                : "";
+        }
+    }
 
     /// <summary>
     /// The map's power circuits, such as the Locked Gate's: the switches and relays this client has, the switches turned on in
     /// the raid and by this player, and uses refused for want of an item; empty in a raid without any.
     /// </summary>
-    public string Circuits => _raid.Circuits is { } circuits
-        ? $"ready={_circuits.Ready} on={circuits.Engaged} own={_circuits.Engaged} missingItems={_circuits.MissingItems}"
-        : "";
+    public string Circuits
+    {
+        get
+        {
+            PlayerPowerCircuits devices = _families.Of<PlayerPowerCircuits>();
+            return _raid.Circuits is { } circuits ? $"ready={devices.Ready} on={circuits.Engaged} own={devices.Engaged} missingItems={devices.MissingItems}" : "";
+        }
+    }
 
     /// <summary>Antennas of the Hidden Bunker whose state this client has.</summary>
-    public int AntennasReady => _bunker.Ready;
+    public int AntennasReady => _families.Of<PlayerHiddenBunker>().Ready;
 
     /// <summary>Consoles of the Hidden Bunker whose state this client has.</summary>
-    public int ConsolesReady => _downloads.Ready;
+    public int ConsolesReady => _families.Of<PlayerBunkerDownloads>().Ready;
 
     /// <summary>
     /// This player's departure, as extraction point@server time it left (or hatch and its index), then each end-of-round step with its
@@ -351,7 +370,7 @@ public sealed partial class PlayerChannels
     public string Departure => _departure.Summary;
 
     /// <summary>Requests received on extraction point buttons, oldest first, as extraction point/button request@input frame.</summary>
-    public IReadOnlyList<string> ExtractionRequests => _extraction.Requests;
+    public IReadOnlyList<string> ExtractionRequests => _families.Of<PlayerExtractionPoints>().Requests;
 
     /// <summary>
     /// Presses on no target or on an object the server does not know, oldest first, as target request@input frame.

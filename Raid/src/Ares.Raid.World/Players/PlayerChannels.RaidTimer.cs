@@ -94,7 +94,7 @@ public sealed partial class PlayerChannels
     // Gives the client the times the extraction points shut down, once it knows them.
     private void ServiceShutdownTimes(ReliableSender sender)
     {
-        if (_shutdownTimesSent || _raid.Shutdowns.All.Count == 0 || !_extraction.Delivered())
+        if (_shutdownTimesSent || _raid.Shutdowns.All.Count == 0 || !_families.Of<PlayerExtractionPoints>().Delivered())
         {
             return;
         }

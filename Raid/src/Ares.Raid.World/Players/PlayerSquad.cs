@@ -19,9 +19,8 @@ internal sealed class PlayerSquad : IPlayerFamily
     private int _rostered;
     private ReliableKey[] _keys = [];
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerSquad Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerSquad copy = (PlayerSquad)MemberwiseClone();
         copy._members = [.. _members];

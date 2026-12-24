@@ -47,9 +47,8 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
     /// <summary>Whether this player holds an interaction of an antenna.</summary>
     public bool Holding => _hold is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerHiddenBunker Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerHiddenBunker copy = (PlayerHiddenBunker)MemberwiseClone();
         copy._antennas = new Dictionary<int, (AntennaChannel, ReliableKey[], BunkerAntenna?)>(_antennas);

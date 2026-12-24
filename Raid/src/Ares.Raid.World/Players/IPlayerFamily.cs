@@ -5,11 +5,15 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// One family of world actors on a player's connection (doors, ladders, loot, pickups, ARCs, elevators): it owns what
-/// the client has of them, sends them, and takes the client's interaction requests on them. Each family also has a
-/// <c>Copy</c> for speculative packet processing that shares nothing it changes in place with the original.
+/// the client has of them, sends them, and takes the client's interaction requests on them. <see cref="PlayerFamilies"/>
+/// lists them.
 /// </summary>
 internal interface IPlayerFamily
 {
+    /// <summary>A copy for speculative packet processing, which shares nothing the family changes in place with the original.</summary>
+    /// <returns>The copy.</returns>
+    IPlayerFamily Copy();
+
     /// <summary>Sends the family's actors and their changes to the client.</summary>
     /// <param name="player">The player's channels.</param>
     /// <param name="sender">The connection's sender.</param>

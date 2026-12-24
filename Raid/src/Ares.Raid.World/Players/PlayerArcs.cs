@@ -72,9 +72,8 @@ internal sealed partial class PlayerArcs : IPlayerFamily
     /// <returns>True from the ability system's content until the channel closes.</returns>
     public bool Has(int arc) => _links.TryGet(arc, out ArcLink link) && link.Stage == ActorChannelStage.Open;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerArcs Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerArcs copy = (PlayerArcs)MemberwiseClone();
         copy._links = _links.Copy();

@@ -18,9 +18,9 @@ internal sealed class PlayerFrigate : IPlayerFamily
     private bool _descends;
     private bool _failed;
 
-    /// <summary>A copy for speculative packet processing; it holds values only.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerFrigate Copy() => (PlayerFrigate)MemberwiseClone();
+    /// <inheritdoc />
+    /// <remarks>It holds values only.</remarks>
+    public IPlayerFamily Copy() => (PlayerFrigate)MemberwiseClone();
 
     /// <inheritdoc />
     public bool ChannelFailed(IPlayerChannelsContext player, int channel)

@@ -81,9 +81,8 @@ internal sealed class PlayerExtractionPoints : IPlayerFamily
     /// <returns>True once their channels are open, but for those that failed.</returns>
     public bool Delivered() => _catalog.Points.All(point => _failed.Contains(point.Index) || Open(point));
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerExtractionPoints Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerExtractionPoints copy = (PlayerExtractionPoints)MemberwiseClone();
         copy._delivered = new Dictionary<int, (PointChannel, ReliableKey[])>(_delivered);

@@ -43,9 +43,8 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
     /// <summary>Bodies this player opened.</summary>
     public int Opens { get; private set; }
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerBodyLoot Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerBodyLoot copy = (PlayerBodyLoot)MemberwiseClone();
         copy._naming = new Dictionary<long, ReliableKey>(_naming);

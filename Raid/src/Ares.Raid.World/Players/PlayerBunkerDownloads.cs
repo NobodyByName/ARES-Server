@@ -39,9 +39,8 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
     /// <summary>Whether this player uses an interaction of a console.</summary>
     public bool Holding => _hold is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerBunkerDownloads Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerBunkerDownloads copy = (PlayerBunkerDownloads)MemberwiseClone();
         copy._consoles = new Dictionary<int, (ConsoleChannel, ReliableKey[], BunkerConsole?)>(_consoles);

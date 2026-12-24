@@ -59,9 +59,8 @@ internal sealed class PlayerHatches : IPlayerFamily
     /// <summary>Whether this player leaves through a hatch now.</summary>
     public bool Leaving => _exit is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerHatches Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerHatches copy = (PlayerHatches)MemberwiseClone();
         copy._hatches = new Dictionary<int, (HatchChannel, ReliableKey[])>(_hatches);

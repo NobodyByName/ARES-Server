@@ -40,9 +40,8 @@ internal sealed class PlayerLadders : IPlayerFamily
     /// <summary>Ladders whose delivery started and has not finished.</summary>
     public int InProgress => _ladders.Values.Count(ladder => ladder.State is not (LadderChannel.Closed or LadderChannel.Open));
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerLadders Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerLadders copy = (PlayerLadders)MemberwiseClone();
         copy._ladders = new Dictionary<int, (LadderChannel, ReliableKey?)>(_ladders);

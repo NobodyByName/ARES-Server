@@ -16,9 +16,9 @@ internal sealed class PlayerLightning : IPlayerFamily
     private int _sent;
     private bool _failed;
 
-    /// <summary>A copy for speculative packet processing; it holds values only.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerLightning Copy() => (PlayerLightning)MemberwiseClone();
+    /// <inheritdoc />
+    /// <remarks>It holds values only.</remarks>
+    public IPlayerFamily Copy() => (PlayerLightning)MemberwiseClone();
 
     /// <inheritdoc />
     public bool ChannelFailed(IPlayerChannelsContext player, int channel)

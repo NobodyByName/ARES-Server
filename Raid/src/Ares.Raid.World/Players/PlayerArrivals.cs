@@ -29,9 +29,8 @@ internal sealed class PlayerArrivals : IPlayerFamily
     /// <summary>Trail channels open now (or on the way).</summary>
     public int ChannelsInUse => _links.Count;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerArrivals Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerArrivals copy = (PlayerArrivals)MemberwiseClone();
         copy._links = _links.Copy();

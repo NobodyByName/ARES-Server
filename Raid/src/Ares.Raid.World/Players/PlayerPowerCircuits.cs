@@ -43,9 +43,8 @@ internal sealed class PlayerPowerCircuits : IPlayerFamily
     /// <summary>Whether this player uses a switch.</summary>
     public bool Holding => _hold is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerPowerCircuits Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerPowerCircuits copy = (PlayerPowerCircuits)MemberwiseClone();
         copy._devices = new Dictionary<int, (DeviceChannel, ReliableKey[], PowerDevice)>(_devices);

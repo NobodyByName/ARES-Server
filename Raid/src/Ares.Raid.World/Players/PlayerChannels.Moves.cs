@@ -40,7 +40,7 @@ public sealed partial class PlayerChannels
         }
 
         ReportedMoves moves = _member.ReportedMoves;
-        if (!_movesFollowed || _teleport is not null || _member.Vitals.IsDead || _probes.Riding)
+        if (!_movesFollowed || _teleport is not null || _member.Vitals.IsDead || _families.Of<PlayerMultiProbes>().Riding)
         {
             _movesFollowed = true;
             moves.StartAgain(movement.Frame + 1);

@@ -47,9 +47,9 @@ public sealed partial class PlayerChannels
         if (phase == ElectrifiedPhase.Stunned)
         {
             InterruptInteractions(sender);
-            _extraction.Interrupt(this);
-            _hatches.Interrupt(this);
-            _probes.InterruptEntry(this, now);
+            _families.Of<PlayerExtractionPoints>().Interrupt(this);
+            _families.Of<PlayerHatches>().Interrupt(this);
+            _families.Of<PlayerMultiProbes>().InterruptEntry(this, now);
         }
 
         _effects.Remove(sender, _electrifiedEffects);

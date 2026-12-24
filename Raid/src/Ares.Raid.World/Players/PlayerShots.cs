@@ -29,9 +29,8 @@ internal sealed class PlayerShots : IPlayerFamily
     private long? _cursor;
     private Dictionary<string, ReliableKey> _named = new(StringComparer.Ordinal);
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerShots Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerShots copy = (PlayerShots)MemberwiseClone();
         copy._named = new Dictionary<string, ReliableKey>(_named, StringComparer.Ordinal);

@@ -29,9 +29,8 @@ internal sealed class PlayerFirePatches : IPlayerFamily
     /// <summary>Patch channels open now (or on the way).</summary>
     public int ChannelsInUse => _links.Count;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerFirePatches Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerFirePatches copy = (PlayerFirePatches)MemberwiseClone();
         copy._links = _links.Copy();

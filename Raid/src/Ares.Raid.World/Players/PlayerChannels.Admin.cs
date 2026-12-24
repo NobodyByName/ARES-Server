@@ -85,7 +85,7 @@ public sealed partial class PlayerChannels
             return AdminRefusal.TeleportPending;
         }
 
-        if (_frames.InteractionFramesHeld(this, _raid.Clock()) || _loot.ContainerOpen)
+        if (_frames.InteractionFramesHeld(this, _raid.Clock()) || _families.Of<PlayerLoot>().ContainerOpen)
         {
             return AdminRefusal.Busy;
         }
@@ -185,7 +185,7 @@ public sealed partial class PlayerChannels
             return refusal;
         }
 
-        if (_pickups.ChannelsFull)
+        if (_families.Of<PlayerPickups>().ChannelsFull)
         {
             return AdminRefusal.NoPickupChannels;
         }

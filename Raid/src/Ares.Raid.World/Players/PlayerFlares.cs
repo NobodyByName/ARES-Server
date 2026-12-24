@@ -46,9 +46,8 @@ internal sealed class PlayerFlares : IPlayerFamily
     /// <returns>True from its spawn's delivery until its channel closes.</returns>
     public bool HasFlare(int flare) => _links.TryGet((flare * ActorsPerFlare) + 1, out FlareLink link) && link.Stage == ActorChannelStage.Open;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerFlares Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerFlares copy = (PlayerFlares)MemberwiseClone();
         copy._links = _links.Copy();

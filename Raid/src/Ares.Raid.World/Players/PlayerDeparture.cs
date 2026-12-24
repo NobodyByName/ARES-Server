@@ -86,12 +86,10 @@ internal sealed class PlayerDeparture
     /// the main menu by itself. A client that never says it is ready is sent back to the main menu.
     /// </summary>
     /// <param name="player">The player's channels.</param>
-    /// <param name="extraction">The player's extraction points, whose descend hold ends with the departure.</param>
-    /// <param name="hatches">The player's raider hatches, which they no longer leave through after the departure.</param>
-    /// <param name="probes">The player's MultiProbe points, whose pod they are out of after the departure.</param>
+    /// <param name="families">The player's families: a descend hold, an exit through a hatch and the stay in a pod end with the departure.</param>
     /// <param name="sender">The connection's sender.</param>
     /// <param name="now">Raid clock.</param>
-    public void Service(IPlayerChannelsContext player, PlayerExtractionPoints extraction, PlayerHatches hatches, PlayerMultiProbes probes, ReliableSender sender, double now)
+    public void Service(IPlayerChannelsContext player, PlayerFamilies families, ReliableSender sender, double now)
     {
         RaidWorld raid = player.Raid;
         double at = raid.WorldSeconds(now);
@@ -124,9 +122,9 @@ internal sealed class PlayerDeparture
             }
 
             _departure = departure;
-            extraction.Depart();
-            hatches.Interrupt(player);
-            probes.Leave(player, now);
+            families.Of<PlayerExtractionPoints>().Depart();
+            families.Of<PlayerHatches>().Interrupt(player);
+            families.Of<PlayerMultiProbes>().Leave(player, now);
             player.Member.Depart();
             string type = hatch is not null ? raid.GameData.Map.ExtractionHatch.ExtractionType
                 : probe is not null ? raid.GameData.Map.MultiProbeModel!.ExtractionType

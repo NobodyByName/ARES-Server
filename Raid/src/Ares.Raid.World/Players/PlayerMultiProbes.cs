@@ -88,9 +88,8 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
     /// <summary>Whether this player is in a pod, or gets in or out of one.</summary>
     public bool Riding => _ride is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerMultiProbes Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerMultiProbes copy = (PlayerMultiProbes)MemberwiseClone();
         copy._consoles = new Dictionary<int, (ActorChannel, ReliableKey[])>(_consoles);

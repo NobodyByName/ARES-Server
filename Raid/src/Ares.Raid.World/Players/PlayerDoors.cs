@@ -70,9 +70,8 @@ internal sealed class PlayerDoors : IPlayerFamily
     /// <summary>Whether this player breaches a door now.</summary>
     public bool Breaching => _breach is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerDoors Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerDoors copy = (PlayerDoors)MemberwiseClone();
         copy._doors = new Dictionary<int, (DoorChannel, ReliableKey[])>(_doors);

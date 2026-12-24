@@ -1,0 +1,68 @@
+namespace Ares.Raid.World.Players;
+
+/// <summary>The families of world actors on a player's connection. A new one gets its line here.</summary>
+internal sealed class PlayerFamilies
+{
+    private readonly IPlayerFamily[] _all;
+
+    /// <summary>Creates the families of a connection that has sent nothing yet.</summary>
+    /// <param name="raid">The raid.</param>
+    public PlayerFamilies(RaidWorld raid)
+        : this([
+            new PlayerDoors(raid.Channels.Doors),
+            new PlayerExploitAreas(raid.Channels.ExploitAreas),
+            new PlayerLadders(raid.Channels.Ladders),
+            new PlayerZiplines(raid.Channels.Ziplines),
+            new PlayerLoot(raid.Channels.Loot),
+            new PlayerPickups(raid.Channels.Pickups),
+            new PlayerArcs(raid.Channels.Arcs),
+            new PlayerExtractionPoints(raid.Channels.ExtractionPoints, raid.Extraction),
+            new PlayerHatches(raid.Channels.Hatches),
+            new PlayerMultiProbes(raid.Channels.ProbeConsoles, raid.Channels.ProbeCapsules),
+            new PlayerHiddenBunker(raid.Channels.BunkerDevices),
+            new PlayerBunkerDownloads(raid.Channels.BunkerConsoles),
+            new PlayerPowerCircuits(raid.Channels.PowerDevices),
+            new PlayerObserved(),
+            new PlayerBodyLoot(),
+            new PlayerKnockouts(),
+            new PlayerSquad(),
+
+            // After the other players, whose characters their launchers attach to.
+            new PlayerFlares(raid.Channels.Flares),
+            new PlayerMissiles(raid.Channels.Missiles),
+            new PlayerShots(),
+            new PlayerArrivals(raid.Channels.Arrivals),
+            new PlayerFirePatches(raid.Channels.FirePatches),
+            new PlayerLandings(),
+            new PlayerLightning(),
+            new PlayerFrigate(),
+        ])
+    {
+    }
+
+    private PlayerFamilies(IPlayerFamily[] all) => _all = all;
+
+    /// <summary>All of them, in the order they are serviced.</summary>
+    public IReadOnlyList<IPlayerFamily> All => _all;
+
+    /// <summary>A family by its type, for what only it has.</summary>
+    /// <typeparam name="T">The family's type.</typeparam>
+    /// <returns>The family.</returns>
+    public T Of<T>()
+        where T : class, IPlayerFamily
+    {
+        foreach (IPlayerFamily family in _all)
+        {
+            if (family is T found)
+            {
+                return found;
+            }
+        }
+
+        throw new InvalidOperationException($"The connection has no {typeof(T).Name}");
+    }
+
+    /// <summary>A copy for speculative packet processing.</summary>
+    /// <returns>The copy.</returns>
+    public PlayerFamilies Copy() => new(Array.ConvertAll(_all, static family => family.Copy()));
+}

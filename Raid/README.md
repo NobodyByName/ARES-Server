@@ -51,14 +51,12 @@ Doors, containers, hatches and the like follow one pattern:
 - a type in `Players` holds what one client knows of it and implements `IPlayerFamily`, such as `PlayerDoors`: it sends the
   actors and takes the client's requests.
 
-`PlayerChannels` holds each family in a field, and names it in several other places. The compiler does not notice one that is
-forgotten:
+Every family has its line in `PlayerFamilies`; `PlayerChannelsCopyTests` fails without it, and when its `Copy` shares something with
+the original (see step 4). `PlayerChannels` names the ones players can use in several other places. The compiler does not notice one
+that is forgotten:
 
 | Place in `PlayerChannels` | Needed by | Forgotten, it means |
 | --- | --- | --- |
-| `Families` | every family | The client never gets the actors, and cannot use them. |
-| `Copy` | every family | A refused packet still changes it (see step 4). `PlayerChannelsCopyTests` fails. |
-| `Receive` | actors the client sends something on the channel of | Its packets are refused. |
 | `RequestOrder` | what players can use | Using it does nothing. The doors come last: they take whatever is left. |
 | `KnownInteraction` | what players can use | Requests nobody took are logged as unknown. |
 | `LifeAllows` | what a downed raider can use | Only raiders who are up can use it. |

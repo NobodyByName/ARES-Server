@@ -65,9 +65,8 @@ internal sealed class PlayerPickups : IPlayerFamily
     /// <returns>True once the pickup reached the client and until it is destroyed there.</returns>
     public bool Has(int pickup) => _known.ContainsKey(pickup);
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerPickups Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerPickups copy = (PlayerPickups)MemberwiseClone();
         copy._links = _links.Copy();

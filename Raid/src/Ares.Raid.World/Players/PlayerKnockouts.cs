@@ -38,9 +38,8 @@ internal sealed class PlayerKnockouts : IPlayerFamily
     /// <summary>Whether this player holds a knockout now.</summary>
     public bool Holding => _hold is not null;
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerKnockouts Copy() => (PlayerKnockouts)MemberwiseClone();
+    /// <inheritdoc />
+    public IPlayerFamily Copy() => (PlayerKnockouts)MemberwiseClone();
 
     /// <inheritdoc />
     public bool ChannelFailed(IPlayerChannelsContext player, int channel) => false;

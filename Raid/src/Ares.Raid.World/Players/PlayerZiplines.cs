@@ -38,9 +38,8 @@ internal sealed class PlayerZiplines : IPlayerFamily
     /// <summary>Attach presses on lines this client has.</summary>
     public int Attaches { get; private set; }
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerZiplines Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerZiplines copy = (PlayerZiplines)MemberwiseClone();
         copy._lines = new Dictionary<int, (LineChannel, ReliableKey[])>(_lines);

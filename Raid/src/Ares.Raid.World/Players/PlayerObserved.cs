@@ -42,9 +42,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         Gone,
     }
 
-    /// <summary>A copy for speculative packet processing.</summary>
-    /// <returns>The copy.</returns>
-    public PlayerObserved Copy()
+    /// <inheritdoc />
+    public IPlayerFamily Copy()
     {
         PlayerObserved copy = (PlayerObserved)MemberwiseClone();
         copy._observed = new Dictionary<long, ObservedPlayer>(_observed);

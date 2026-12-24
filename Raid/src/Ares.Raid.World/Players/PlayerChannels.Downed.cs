@@ -159,13 +159,16 @@ public sealed partial class PlayerChannels
         }
 
         InterruptInteractions(sender);
+        PlayerExtractionPoints extraction = _families.Of<PlayerExtractionPoints>();
+        PlayerHatches hatches = _families.Of<PlayerHatches>();
+        PlayerMultiProbes probes = _families.Of<PlayerMultiProbes>();
         if (status == PlayerStateStatus.Dead)
         {
-            _extraction.Interrupt(this);
-            _hatches.Interrupt(this);
-            _probes.Leave(this, _raid.Clock());
+            extraction.Interrupt(this);
+            hatches.Interrupt(this);
+            probes.Leave(this, _raid.Clock());
         }
-        else if (_extraction.Descending || _hatches.Leaving || _probes.Riding)
+        else if (extraction.Descending || hatches.Leaving || probes.Riding)
         {
             return;
         }
@@ -181,12 +184,12 @@ public sealed partial class PlayerChannels
     // Ends the search, open container or body, breach and knockout the character runs, unsuccessfully.
     private void InterruptInteractions(ReliableSender sender)
     {
-        bool searched = _loot.Interrupt(this, sender);
-        bool looted = _bodyLoot.Interrupt(this, sender);
-        bool wreck = _arcs.InterruptWreck(this);
-        bool breached = _doors.Interrupt(this);
-        bool knockedOut = _knockouts.Interrupt(this);
-        bool device = _bunker.Interrupt(this) | _downloads.Interrupt(this) | _circuits.Interrupt(this);
+        bool searched = _families.Of<PlayerLoot>().Interrupt(this, sender);
+        bool looted = _families.Of<PlayerBodyLoot>().Interrupt(this, sender);
+        bool wreck = _families.Of<PlayerArcs>().InterruptWreck(this);
+        bool breached = _families.Of<PlayerDoors>().Interrupt(this);
+        bool knockedOut = _families.Of<PlayerKnockouts>().Interrupt(this);
+        bool device = _families.Of<PlayerHiddenBunker>().Interrupt(this) | _families.Of<PlayerBunkerDownloads>().Interrupt(this) | _families.Of<PlayerPowerCircuits>().Interrupt(this);
         if (searched || looted || wreck || breached || knockedOut || device)
         {
             _frames.FailInteraction();
