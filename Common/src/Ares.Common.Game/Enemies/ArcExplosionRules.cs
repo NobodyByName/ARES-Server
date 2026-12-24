@@ -51,8 +51,7 @@ public static class ArcExplosionRules
     public static bool Works(ArcExplosion explosion, IReadOnlyList<double> health)
     {
         ArgumentNullException.ThrowIfNull(explosion);
-        ArgumentNullException.ThrowIfNull(health);
-        return explosion.PartIds.Count(part => health[part] > 0) >= Math.Max(Math.Floor(explosion.PartIds.Count * explosion.RequiredIntactness), 1);
+        return ArcCapabilityRules.Works(explosion.PartIds, explosion.RequiredIntactness, health);
     }
 
     /// <summary>

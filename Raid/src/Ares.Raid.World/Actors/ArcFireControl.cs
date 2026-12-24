@@ -134,10 +134,9 @@ internal sealed class ArcFireControl
     /// <param name="states">The states of the weapon's state machine.</param>
     /// <param name="profile">The ARC's shooting profile.</param>
     /// <param name="log">The ARC's fire log, which it appends to.</param>
-    /// <param name="fullHealth">Each part's full health by part id, null for an ARC that takes no damage.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which the aim stamp counts from.</param>
     /// <param name="seed">Seed of its delays, patterns and spread.</param>
-    public ArcFireControl(ArcWeapon weapon, TurretStates states, ArcShootingProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
+    public ArcFireControl(ArcWeapon weapon, TurretStates states, ArcShootingProfile profile, ArcFireLog log, double worldStart, int seed)
     {
         IReadOnlyList<ArcRangeMode> nearer = weapon.Nearer ?? [];
         if (nearer.Count != states.Nearer.Count)
@@ -154,7 +153,6 @@ internal sealed class ArcFireControl
         Weapon = weapon;
         Profile = profile;
         _log = log;
-        FullHealth = fullHealth;
         _worldStart = worldStart;
         _capability = checked((byte)weapon.CapabilityId);
         Random = new Random(seed);
@@ -165,9 +163,6 @@ internal sealed class ArcFireControl
 
     /// <summary>The ARC's shooting profile.</summary>
     public ArcShootingProfile Profile { get; }
-
-    /// <summary>Each part's full health by part id, null for an ARC that takes no damage.</summary>
-    public IReadOnlyList<double>? FullHealth { get; }
 
     /// <summary>Its random numbers: delays, patterns and spread.</summary>
     public Random Random { get; }

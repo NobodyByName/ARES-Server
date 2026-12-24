@@ -179,9 +179,9 @@ public sealed partial class WorldArcs
     }
 
     // The fire control of a new ARC: none without a weapon or a shooting profile.
-    private ArcFireControl? FireControlOf(ArcClass arc, ArcFireLog log, ArcHealth health, int seed) =>
+    private ArcFireControl? FireControlOf(ArcClass arc, ArcFireLog log, int seed) =>
         _builds[arc] is { Weapon: { } weapon, Profile.Shooting: { } profile }
-            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, log, ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed)
+            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, log, _worldStart, seed)
             : null;
 
     // Each ARC's fire control moves on; a despawned ARC's forgets its pattern, and a forced pattern that stopped gives the
@@ -269,19 +269,16 @@ public sealed partial class WorldArcs
         _flying.Add(bullet);
     }
 
-    // The first part of the weapon intact enough to fire (all are while the ARC takes no damage); null when none is.
+    // The first unbroken part of the weapon (all are while the ARC takes no damage); null when too few are left for it to fire.
     private static int? IntactPart(ArcMotion motion, ArcFireControl control)
     {
-        foreach (int part in control.Weapon.PartIds)
+        IReadOnlyList<int> parts = control.Weapon.PartIds;
+        if (motion.Health is not { } health)
         {
-            if (motion.Health is not { } health || control.FullHealth is not { } full || !(full[part] > 0)
-                || health.Health[part] / full[part] >= control.Weapon.RequiredIntactness)
-            {
-                return part;
-            }
+            return parts[0];
         }
 
-        return null;
+        return ArcCapabilityRules.Works(parts, control.Weapon.RequiredIntactness, health.Health) ? parts.First(part => !health.IsBroken(part)) : null;
     }
 
     // A bullet in flight: the ARC and weapon that fired it, from where and when.

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
@@ -88,5 +89,5 @@ public sealed partial class WorldArcs
 
     // Whether enough of the parts of a ram are unbroken for it to work.
     private static bool Works(ArcRam ram, IReadOnlyList<double> health) =>
-        ram.PartIds.Count(part => health[part] > 0) >= Math.Max(Math.Floor(ram.PartIds.Count * ram.RequiredIntactness), 1);
+        ArcCapabilityRules.Works(ram.PartIds, ram.RequiredIntactness, health);
 }

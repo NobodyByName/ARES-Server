@@ -58,16 +58,14 @@ internal sealed class ArcFlameControl
     /// <param name="states">Its states.</param>
     /// <param name="profile">The ARC's flame profile.</param>
     /// <param name="log">The ARC's fire log, which it appends to.</param>
-    /// <param name="fullHealth">Each part's full health by part id, null for an ARC that takes no damage.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which the aim stamp counts from.</param>
     /// <param name="seed">Seed of its delays and patterns.</param>
-    public ArcFlameControl(ArcFlame flame, ArcFlamethrower states, ArcFlameProfile profile, ArcFireLog log, IReadOnlyList<double>? fullHealth, double worldStart, int seed)
+    public ArcFlameControl(ArcFlame flame, ArcFlamethrower states, ArcFlameProfile profile, ArcFireLog log, double worldStart, int seed)
     {
         Flame = flame;
         _states = states;
         Profile = profile;
         _log = log;
-        FullHealth = fullHealth;
         _worldStart = worldStart;
         _capability = checked((byte)flame.CapabilityId);
         Random = new Random(seed);
@@ -78,9 +76,6 @@ internal sealed class ArcFlameControl
 
     /// <summary>The ARC's flame profile.</summary>
     public ArcFlameProfile Profile { get; }
-
-    /// <summary>Each part's full health by part id, null for an ARC that takes no damage.</summary>
-    public IReadOnlyList<double>? FullHealth { get; }
 
     /// <summary>Its random numbers.</summary>
     public Random Random { get; }

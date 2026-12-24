@@ -444,6 +444,38 @@ public sealed class ArcFireControlTests
 
     private static string Name(CapabilityStatePath state) => s_stateNames.GetValueOrDefault(state) ?? state.ToString();
 
+    /// <summary>The ARCs with a gun, by name.</summary>
+    public static TheoryData<string> Shooters =>
+        [.. new[] { Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Skulker, Arcs.Turret, Arcs.Sentinel }.Select(static arc => arc.Name)];
+
+    // Guns have a lot of health: a hit that leaves one whole changes nothing.
+    [Theory]
+    [MemberData(nameof(Shooters))]
+    public void A_gun_that_was_hit_fires_until_it_breaks(string name)
+    {
+        ArcClass type = Arcs.All.First(arc => arc.Name == name);
+        WorldArcs arcs = new ArcYard { Moves = false }.Build();
+        WorldArc arc = arcs.Spawn(type, s_wasp, default)!;
+        ArcWeapon weapon = TestGameData.Arc(type).Weapon!;
+        ArcHealth health = arcs.Health(arc)!;
+        double[] full = [.. health.Health];
+        foreach (int part in weapon.PartIds)
+        {
+            arcs.Shoot(arc, health.Model.Parts[part].Bone, ArcDamageSamples.FerroI, 1000, s_wasp, 7);
+            Assert.InRange(health.Health[part], 1, full[part] - 1);
+        }
+
+        Assert.True(arcs.ForceFire(arc, Player));
+
+        WorldArc broken = arcs.Spawn(type, s_wasp, default)!;
+        foreach (int part in weapon.PartIds)
+        {
+            Assert.NotNull(arcs.Break(broken, health.Model.Parts[part].Bone));
+        }
+
+        Assert.False(arcs.ForceFire(broken, Player));
+    }
+
     private sealed record Entry(double Time, string Label, ProceduralActivationCall? Activation);
 
     // Compares pairs of times to a microsecond.

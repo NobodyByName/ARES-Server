@@ -58,14 +58,14 @@ public sealed partial class WorldArcs
     }
 
     // The flamethrower of a new ARC: none without one or without a flame profile.
-    private ArcFlamer? FlamerOf(ArcClass arc, ArcFireLog log, ArcHealth health, int seed)
+    private ArcFlamer? FlamerOf(ArcClass arc, ArcFireLog log, int seed)
     {
         if (_builds[arc] is not { Flame: { } flame, Profile.Flame: { } profile })
         {
             return null;
         }
 
-        ArcFlameControl control = new(flame, arc.Flamethrower!, profile, log, ArcDamageCalculator.FullHealth(health.Model), _worldStart, seed);
+        ArcFlameControl control = new(flame, arc.Flamethrower!, profile, log, _worldStart, seed);
         return new ArcFlamer(control, new ArcFlameJet(flame, profile, _collision, control.Random));
     }
 
@@ -151,17 +151,8 @@ public sealed partial class WorldArcs
     }
 
     // Whether enough of the flamethrower's parts are intact for it to work (all are while the ARC takes no damage).
-    private static bool FlamethrowerIntact(ArcMotion motion, ArcFlameControl control)
-    {
-        if (motion.Health is not { } health || control.FullHealth is not { } full)
-        {
-            return true;
-        }
-
-        IReadOnlyList<int> parts = control.Flame.PartIds;
-        int intact = parts.Count(part => !(full[part] > 0) || health.Health[part] > 0);
-        return intact >= control.Flame.RequiredIntactness * parts.Count;
-    }
+    private static bool FlamethrowerIntact(ArcMotion motion, ArcFlameControl control) =>
+        motion.Health is not { } health || ArcCapabilityRules.Works(control.Flame.PartIds, control.Flame.RequiredIntactness, health.Health);
 
     // The operator's pattern (see ForceFire).
     private bool ForceFlame(WorldArc arc, ArcMotion motion, ArcFlameControl control, ulong target)

@@ -182,7 +182,7 @@ internal sealed class ArcJumping
 
     // Whether enough of the parts of a jump are unbroken for it to work.
     private static bool Works(ArcJump jump, IReadOnlyList<double> health) =>
-        jump.PartIds.Count(part => health[part] > 0) >= Math.Max(Math.Floor(jump.PartIds.Count * jump.RequiredIntactness), 1);
+        ArcCapabilityRules.Works(jump.PartIds, jump.RequiredIntactness, health);
 
     private static bool Within(ArcJumpRange range, double distance, double age) => distance >= range.MinDistance && distance <= range.MaxDistance && age <= range.SensedSeconds;
 
