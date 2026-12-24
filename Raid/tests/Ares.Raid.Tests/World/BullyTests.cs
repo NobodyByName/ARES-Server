@@ -145,7 +145,7 @@ public sealed class BullyTests
         Assert.Empty(yard.Burns);
         double started = yard.Now;
         yard.Until(() => yard.Burns.Count > 0, 10);
-        Assert.InRange(yard.Distance(5000), 0, 510);
+        Assert.InRange(yard.Distance(5000), 420, 525);
         Assert.Equal((WalkerYard.Target, BurningEffects.BullyCharge.Definition.EffectClass), (yard.Burns[0].Target, yard.Burns[0].Effect));
 
         // Twenty metres past them, or a little less for a leg or a body it stops at; it is over before its ten seconds are.
@@ -153,6 +153,24 @@ public sealed class BullyTests
         Assert.InRange(yard.Now - started, 3, 10);
         Assert.InRange(yard.Pose.Location.X - WalkerYard.Place.X, 6500, 7800);
         Assert.Contains(yard.Bumps, bump => bump.Target == WalkerYard.Target && bump.Hit.Damage[0].Amount > 5 && bump.Push.Strength is ForceMagnitude.Heavy or ForceMagnitude.VeryHeavy);
+    }
+
+    [Fact]
+    public void Its_charge_does_not_burn_a_player_behind_a_wall()
+    {
+        Assert.SkipWhen(TestGameData.Arc(Arcs.Bully).Ram is null, "The game data was extracted before it had the Bully's charge");
+        const ulong Shielded = WalkerYard.Target + 1;
+        const ulong Exposed = WalkerYard.Target + 2;
+        Vector3D place = WalkerYard.Place;
+        WalkerYard yard = new(Arcs.Bully, shutIn: false, (new Vector3D(place.X + 3500, place.Y + 400, place.Z), new System.Numerics.Vector3(200, 10, 1000)));
+        yard.Run(1);
+        yard.Player(5000);
+        yard.Players.Add(yard.Players[0] with { Target = Shielded, Location = new Vector3D(place.X + 3500, place.Y + 450, WalkerYard.FloorHeight) });
+        yard.Players.Add(yard.Players[0] with { Target = Exposed, Location = new Vector3D(place.X + 3500, place.Y - 450, WalkerYard.FloorHeight) });
+        yard.Fight();
+        yard.Until(() => Ends(yard) == 1, 20);
+        Assert.Contains(yard.Burns, burn => burn.Target == Exposed);
+        Assert.DoesNotContain(yard.Burns, burn => burn.Target == Shielded);
     }
 
     [Fact]

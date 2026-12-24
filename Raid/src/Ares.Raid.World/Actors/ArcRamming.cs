@@ -5,7 +5,6 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
@@ -176,16 +175,14 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         return _hit.Count;
     }
 
-    // Sets everyone near it on fire, or keeps them burning.
+    // Sets everyone near it whom nothing shields on fire, or keeps them burning.
     private void BurnNear(WorldArc arc, ArcRamBurn burn, IArcSurroundings world)
     {
-        Double3 middle = ground.Middle;
-        foreach (ArcSensedPlayer player in world.Players)
+        Vector3D middle = ground.Middle.ToVector3D();
+        HashSet<ulong> near = [.. world.Blast?.Shocked(middle, burn.Radius, world.Players) ?? []];
+        foreach (ArcSensedPlayer player in world.Players.Where(player => near.Contains(player.Target)))
         {
-            if (player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno && (Double3.From(player.Location) - middle).Length() <= burn.Radius)
-            {
-                world.Land(new ArcBurnLanding(arc, player.Target, burn.Effect, middle.ToVector3D(), player.Location));
-            }
+            world.Land(new ArcBurnLanding(arc, player.Target, burn.Effect, middle, player.Location));
         }
     }
 
