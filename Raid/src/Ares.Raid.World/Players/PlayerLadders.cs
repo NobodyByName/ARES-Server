@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Players;
 /// The map ladders as one player sees them: the climbable actor of each ladder in the cells the client reports
 /// visible, and the player's climbs.
 /// </summary>
-internal sealed class PlayerLadders : IPlayerFamily
+internal sealed class PlayerLadders : IUsableFamily
 {
     private const int MaxLaddersInFlight = 8;
 
@@ -78,6 +78,15 @@ internal sealed class PlayerLadders : IPlayerFamily
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target));
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

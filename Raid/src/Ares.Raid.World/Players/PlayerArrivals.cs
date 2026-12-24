@@ -1,6 +1,5 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 
 namespace Ares.Raid.World.Players;
@@ -57,12 +56,6 @@ internal sealed class PlayerArrivals : IPlayerFamily
 
         return true;
     }
-
-    /// <inheritdoc />
-    public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now) => false;
-
-    /// <inheritdoc />
-    public bool Usable(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

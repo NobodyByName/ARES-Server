@@ -21,7 +21,7 @@ namespace Ares.Raid.World.Players;
 /// whose hidden items <see cref="LootReveal"/> reveals; other players see the search as the character's interaction. A
 /// container another player holds shows their search and cannot be searched. The loot sees every interaction request first: a looting-menu close ends there.
 /// </summary>
-internal sealed class PlayerLoot : IPlayerFamily
+internal sealed class PlayerLoot : ILootingFamily
 {
     // Loot containers are dormant: a channel opens to send a container's state and closes again, so a few channels
     // serve them all. New deliveries start only while most of them are free; the rest stay free for state changes.
@@ -90,9 +90,6 @@ internal sealed class PlayerLoot : IPlayerFamily
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
     public IReadOnlyList<string> Requests => _requests;
 
-    /// <summary>Whether this player searches a container now.</summary>
-    public bool Searching => _search is not null;
-
     /// <summary>Whether this player has a container open now.</summary>
     public bool ContainerOpen => _open is not null;
 
@@ -143,13 +140,8 @@ internal sealed class PlayerLoot : IPlayerFamily
         return true;
     }
 
-    /// <summary>
-    /// Sees every interaction request before the families take it and before its repeat is counted for the logs:
-    /// follows the requests on loot, and takes the client's looting-menu close while a container is open.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="request">The request.</param>
-    /// <returns>True when the request closed the looting menu: it ends here.</returns>
+    /// <inheritdoc />
+    /// <remarks>It also follows the requests on loot here, before their repeat is counted for the logs, so it has to see every one.</remarks>
     public bool ClosesMenu(IPlayerChannelsContext player, InteractionRequest request)
     {
         LootContainer? loot = Searchable(player, request.Target);
@@ -263,12 +255,6 @@ internal sealed class PlayerLoot : IPlayerFamily
         return true;
     }
 
-    /// <summary>Whether the client has a container's search interaction.</summary>
-    /// <param name="raid">The raid.</param>
-    /// <param name="interaction">The interaction.</param>
-    /// <returns>True while the client has the container.</returns>
-    public bool Has(RaidWorld raid, ulong interaction) => Delivered(raid, interaction) is not null;
-
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Searchable(player, target) is not null;
 
@@ -280,6 +266,18 @@ internal sealed class PlayerLoot : IPlayerFamily
             ? PromptReach.Of(container.Prompt, Math.Max(container.Class.PromptDistance, container.Class.OpenedPromptDistance))
             : null;
     }
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Loot.ByInteraction(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => Delivered(player.Raid, target) is not null;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => _search is not null;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

@@ -26,7 +26,7 @@ namespace Ares.Raid.World.Players;
 /// body, which keeps what was left inside, and stops the search: the items the player saw stay revealed on a reopen. One
 /// player at a time has a body open; each player searches it on their own. The other players hear the search.
 /// </summary>
-internal sealed class PlayerBodyLoot : IPlayerFamily
+internal sealed class PlayerBodyLoot : ILootingFamily
 {
     // The player's press on a body waiting for its opening (the body's owner), the bodies whose item container the client
     // has named or is being sent the name of, the open body (its owner and the container id the player sees), whether
@@ -56,10 +56,8 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
     /// <inheritdoc />
     public bool ChannelFailed(IPlayerChannelsContext player, int channel) => false;
 
-    /// <summary>Takes the client's looting-menu close while a body is open: it ends there.</summary>
-    /// <param name="request">The request.</param>
-    /// <returns>True when the request closed the looting menu.</returns>
-    public bool ClosesMenu(InteractionRequest request)
+    /// <inheritdoc />
+    public bool ClosesMenu(IPlayerChannelsContext player, InteractionRequest request)
     {
         if (_open is null || (request.Request & PendulumInput.LootingMenuClosedRequest) == 0)
         {
@@ -88,6 +86,19 @@ internal sealed class PlayerBodyLoot : IPlayerFamily
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => BodyOf(player, target) is not null;
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => Usable(player, target);
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => Usable(player, target);
+
+    /// <inheritdoc />
+    /// <remarks>A body opens at the press: the player does not go through a search of it first.</remarks>
+    public bool HoldsFrames(IPlayerChannelsContext player) => false;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

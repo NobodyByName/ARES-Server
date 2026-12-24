@@ -21,7 +21,7 @@ namespace Ares.Raid.World.Players;
 /// channel as calls on its capability service (<see cref="ArcCapabilityService"/>); its bullets and their impacts go to every
 /// client near enough, on its controller's bullet proxy.
 /// </summary>
-internal sealed partial class PlayerArcs : IPlayerFamily
+internal sealed partial class PlayerArcs : ILootingFamily
 {
     // Most unconfirmed frames kept per ARC; older ones are forgotten.
     private const int MaxFramesInFlight = 32;
@@ -117,6 +117,15 @@ internal sealed partial class PlayerArcs : IPlayerFamily
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Wreck(player, target) is not null;
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Arcs.ByWreckInteraction(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => Usable(player, target);
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

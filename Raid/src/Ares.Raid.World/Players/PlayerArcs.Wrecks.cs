@@ -17,13 +17,12 @@ internal sealed partial class PlayerArcs
 
     private PlayerWreckLoot _wrecks = new();
 
-    /// <summary>Whether the player lines up to a wreck to search it.</summary>
-    public bool SearchingWreck => _wrecks.Searching;
+    /// <inheritdoc />
+    /// <remarks>While the player lines up to a wreck to search it.</remarks>
+    public bool HoldsFrames(IPlayerChannelsContext player) => _wrecks.Searching;
 
-    /// <summary>Sees every interaction request first: the client closing its looting menu while a wreck is open ends there.</summary>
-    /// <param name="request">The request.</param>
-    /// <returns>True when the request closed the looting menu.</returns>
-    public bool ClosesMenu(InteractionRequest request) => _wrecks.ClosesMenu(request);
+    /// <inheritdoc />
+    public bool ClosesMenu(IPlayerChannelsContext player, InteractionRequest request) => _wrecks.ClosesMenu(request);
 
     /// <summary>Whether a request is a press while the player searches a wreck, which starts nothing.</summary>
     /// <param name="request">The request.</param>

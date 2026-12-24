@@ -18,7 +18,7 @@ namespace Ares.Raid.World.Players;
 /// or getting up otherwise; once it completes, the downed character dies, killed by this player, and its body can be
 /// looted. The revive interaction is for squadmates; squads cannot revive yet, so a press on it is refused.
 /// </summary>
-internal sealed class PlayerKnockouts : IPlayerFamily
+internal sealed class PlayerKnockouts : ITimedFamily
 {
     // The player's press on a downed character's knockout waiting for its start (the downed player and the input frame
     // of the press), and the knockout this player holds: the downed player, their knockout interaction, the newest input
@@ -34,9 +34,6 @@ internal sealed class PlayerKnockouts : IPlayerFamily
 
     /// <summary>Presses on downed characters' knockout or revive interactions refused (squadmate, taken, out of reach, revive).</summary>
     public int Refused { get; private set; }
-
-    /// <summary>Whether this player holds a knockout now.</summary>
-    public bool Holding => _hold is not null;
 
     /// <inheritdoc />
     public IPlayerFamily Copy() => (PlayerKnockouts)MemberwiseClone();
@@ -76,20 +73,27 @@ internal sealed class PlayerKnockouts : IPlayerFamily
         DownedOf(player, target) is { } downed && target == downed.Interactions.Knockout
         && (_hold?.Victim == downed.Victim.Id || (_hold is null && MayKnockOut(player, downed.Victim)));
 
-    /// <summary>
-    /// Whether this client was given a knockout interaction: the client's own character's or that of another player's
-    /// character it has, once that character went down.
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="interaction">The interaction.</param>
-    /// <returns>True when the client has it.</returns>
-    public static bool Has(IPlayerChannelsContext player, ulong interaction)
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => DownedOf(player, target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The client was given the knockout interaction of its own character or of another player's character it has, once that
+    /// character went down.
+    /// </remarks>
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target)
     {
         RaidWorld raid = player.Raid;
         foreach (RaidPlayer other in raid.Players)
         {
             if (other.Vitals.Status != PlayerStateStatus.Alive && raid.State.FindPlayer(other.Id) is { } actors
-                && (other.Id == player.Member.Id || player.Mapped(actors.Pawn)) && raid.State.DownedInteractionsOf(actors).Knockout == interaction)
+                && (other.Id == player.Member.Id || player.Mapped(actors.Pawn)) && raid.State.DownedInteractionsOf(actors).Knockout == target)
             {
                 return true;
             }

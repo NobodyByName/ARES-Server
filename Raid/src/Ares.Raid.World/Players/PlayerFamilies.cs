@@ -13,6 +13,8 @@ internal sealed class PlayerFamilies
             new PlayerExploitAreas(raid.Channels.ExploitAreas),
             new PlayerLadders(raid.Channels.Ladders),
             new PlayerZiplines(raid.Channels.Ziplines),
+
+            // Before the others that can be looted: it has to see every request, also one that closes their looting menu.
             new PlayerLoot(raid.Channels.Loot),
             new PlayerPickups(raid.Channels.Pickups),
             new PlayerArcs(raid.Channels.Arcs),
@@ -44,6 +46,15 @@ internal sealed class PlayerFamilies
 
     /// <summary>All of them, in the order they are serviced.</summary>
     public IReadOnlyList<IPlayerFamily> All => _all;
+
+    /// <summary>The families with interactions, in the order they take the requests on them: the doors last, which take whatever the others left.</summary>
+    public IEnumerable<IUsableFamily> Usable => _all.OfType<IUsableFamily>().OrderBy(static family => family is PlayerDoors);
+
+    /// <summary>The families whose use takes time.</summary>
+    public IEnumerable<ITimedFamily> Timed => _all.OfType<ITimedFamily>();
+
+    /// <summary>The families that open the looting menu.</summary>
+    public IEnumerable<ILootingFamily> Looting => _all.OfType<ILootingFamily>();
 
     /// <summary>A family by its type, for what only it has.</summary>
     /// <typeparam name="T">The family's type.</typeparam>

@@ -14,7 +14,7 @@ namespace Ares.Raid.World.Players;
 /// The extraction points as one player sees them: the state and buttons of each one whose level the client has, on its own
 /// channel, the player's calls, and the player's descend hold. A called or leaving one is loud to the raid's ARCs.
 /// </summary>
-internal sealed class PlayerExtractionPoints : IPlayerFamily
+internal sealed class PlayerExtractionPoints : ITimedFamily
 {
     private readonly ChannelRange _channels;
     private readonly ExtractionCatalog _catalog;
@@ -144,15 +144,18 @@ internal sealed class PlayerExtractionPoints : IPlayerFamily
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Callable(player, target) is not null || Descendable(player, target) is not null;
 
-    /// <summary>Whether an interaction is an extraction point button a downed character may use (<see cref="DownedInteractable"/>).</summary>
-    /// <param name="raid">The raid.</param>
-    /// <param name="button">The button's interaction.</param>
-    /// <returns>True for a call button or descend switch.</returns>
-    public static bool UsableWhileDowned(RaidWorld raid, ulong button)
-    {
-        ArgumentNullException.ThrowIfNull(raid);
-        return raid.Extraction.ByButton(button) is { } target && DownedInteractable.Allows(target.Point.ActorClass, target.Button.Component);
-    }
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Extraction.ByButton(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) =>
+        player.Raid.Extraction.ByButton(target) is { } found && DownedInteractable.Allows(found.Point.ActorClass, found.Button.Component);
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => Descending;
 
     /// <summary>
     /// A descend hold is a hold that movement input cancels, like a breach (the client stops it on its side and sends

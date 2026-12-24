@@ -13,7 +13,7 @@ namespace Ares.Raid.World.Players;
 /// The MultiProbe extraction points as one player sees them: each console and each capsule on its own channel, the
 /// player's calls, and the player getting into a pod, out of it and leaving with it.
 /// </summary>
-internal sealed class PlayerMultiProbes : IPlayerFamily
+internal sealed class PlayerMultiProbes : ITimedFamily
 {
     private readonly ChannelRange _consoleChannels;
     private readonly ChannelRange _capsuleChannels;
@@ -112,13 +112,12 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         return true;
     }
 
-    /// <summary>
-    /// Whether the character's own pawn frames wait: a frame would end the client's own climb into the pod, its pose in it or
-    /// its climb out. A player who may get out and whose client focuses that interaction gets one, since the client only
-    /// starts an interaction a frame said it may use. Guess 13 (docs/content-files/extraction-capsules.md).
-    /// </summary>
-    /// <param name="player">The player's channels.</param>
-    /// <returns>True while the frames wait.</returns>
+    /// <inheritdoc />
+    /// <remarks>
+    /// A frame would end the client's own climb into the pod, its pose in it or its climb out. A player who may get out and
+    /// whose client focuses that interaction gets one, since the client only starts an interaction a frame said it may use.
+    /// Guess 13 (docs/content-files/extraction-capsules.md).
+    /// </remarks>
     public bool HoldsFrames(IPlayerChannelsContext player) => _ride is { } ride && !(ride is { Stage: RideStage.Seated, MayLeave: true } && player.InputFocus == ride.AbortInteraction);
 
     /// <inheritdoc />
@@ -188,17 +187,17 @@ internal sealed class PlayerMultiProbes : IPlayerFamily
         };
     }
 
-    /// <summary>Whether an interaction is one of a MultiProbe point that a downed character may use (<see cref="DownedInteractable"/>).</summary>
-    /// <param name="raid">The raid.</param>
-    /// <param name="interaction">The interaction.</param>
-    /// <returns>True for the call and for getting into a pod.</returns>
-    public static bool UsableWhileDowned(RaidWorld raid, ulong interaction)
-    {
-        ArgumentNullException.ThrowIfNull(raid);
-        return raid.MultiProbes.Find(interaction, raid.MultiProbeStates) is { } target
-            && DownedInteractable.Allows(target.Role == MultiProbeRole.Summon ? MultiProbeClasses.PointClass : MultiProbeClasses.CapsuleClass,
-                MultiProbeCatalog.Component(target.Role, target.Pod));
-    }
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.MultiProbes.Find(target, player.Raid.MultiProbeStates) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) =>
+        player.Raid.MultiProbes.Find(target, player.Raid.MultiProbeStates) is { } found
+        && DownedInteractable.Allows(found.Role == MultiProbeRole.Summon ? MultiProbeClasses.PointClass : MultiProbeClasses.CapsuleClass,
+            MultiProbeCatalog.Component(found.Role, found.Pod));
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <summary>
     /// Getting into a closed pod is a hold that movement input cancels, like a breach (the client stops it on its side and

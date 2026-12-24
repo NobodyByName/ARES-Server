@@ -11,7 +11,7 @@ namespace Ares.Raid.World.Players;
 /// The map's rideable ziplines as one player sees them: the lines of the cells the client reports visible, each with its
 /// attach interaction idle, and the player's attach presses. The client rides a line it presses on its own.
 /// </summary>
-internal sealed class PlayerZiplines : IPlayerFamily
+internal sealed class PlayerZiplines : IUsableFamily
 {
     private const int MaxLinesInFlight = 8;
 
@@ -80,6 +80,15 @@ internal sealed class PlayerZiplines : IPlayerFamily
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Ziplines.ByInteraction(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

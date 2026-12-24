@@ -1,6 +1,5 @@
 using System.Globalization;
 using Ares.Raid.Transport;
-using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
@@ -117,14 +116,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
     public uint? InputFrame { get; private set; }
-
-    // The families in the order they take interaction requests: the doors come last and take whatever the others left.
-    private IPlayerFamily[] RequestOrder =>
-    [
-        _families.Of<PlayerLoot>(), _families.Of<PlayerBodyLoot>(), _families.Of<PlayerKnockouts>(), _families.Of<PlayerPickups>(), _families.Of<PlayerArcs>(), _families.Of<PlayerLadders>(),
-        _families.Of<PlayerZiplines>(), _families.Of<PlayerExtractionPoints>(), _families.Of<PlayerHatches>(), _families.Of<PlayerMultiProbes>(), _families.Of<PlayerHiddenBunker>(),
-        _families.Of<PlayerBunkerDownloads>(), _families.Of<PlayerPowerCircuits>(), _families.Of<PlayerDoors>(),
-    ];
 
     /// <inheritdoc />
     RaidWorld IPlayerChannelsContext.Raid => _raid;
@@ -531,9 +522,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     private void HandleRequest(InteractionRequest request, double now)
     {
-        // The loot sees every request first: a looting-menu close ends there, before its repeat is counted.
-        PlayerArcs arcs = _families.Of<PlayerArcs>();
-        if (_families.Of<PlayerLoot>().ClosesMenu(this, request) || _families.Of<PlayerBodyLoot>().ClosesMenu(request) || arcs.ClosesMenu(request))
+        // What can be looted sees every request first: a looting-menu close ends there, before its repeat is counted.
+        if (_families.Looting.Any(family => family.ClosesMenu(this, request)))
         {
             return;
         }
@@ -587,13 +577,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
         }
 
-        if (arcs.KeepsBusy(request))
+        if (_families.Of<PlayerArcs>().KeepsBusy(request))
         {
             return;
         }
 
         // The families take the request in turn until one ends it.
-        foreach (IPlayerFamily family in RequestOrder)
+        foreach (IUsableFamily family in _families.Usable)
         {
             if (family.TryHandle(this, request, repeated, now))
             {
@@ -602,13 +592,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
     }
 
-    // How far the player is from an interaction that is out of their reach (IPlayerFamily.ReachOf), else null. The place is the
+    // How far the player is from an interaction that is out of their reach (IUsableFamily.ReachOf), else null. The place is the
     // one the client itself reports for the input frame or for its newest, so neither lag nor running counts against the player.
     // A client that reports a false place, or none, gets past this, as past everything else that goes by where its character
     // stands.
     private double? OutOfReach(ulong target, uint frame)
     {
-        if (RequestOrder.Select(family => family.ReachOf(this, target)).FirstOrDefault(found => found is not null) is not { } reach
+        if (_families.Usable.Select(family => family.ReachOf(this, target)).FirstOrDefault(found => found is not null) is not { } reach
             || (_input.Position(frame) ?? InputPosition) is not { } pressed)
         {
             return null;
@@ -623,8 +613,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private bool LifeAllows(ulong target) => _member.Vitals.Status switch
     {
         PlayerStateStatus.Alive => true,
-        PlayerStateStatus.Dbno => PlayerDoors.UsableWhileDowned(_raid, target) || PlayerExtractionPoints.UsableWhileDowned(_raid, target)
-            || PlayerHatches.UsableWhileDowned(_raid, target) || PlayerMultiProbes.UsableWhileDowned(_raid, target),
+        PlayerStateStatus.Dbno => _families.Usable.Any(family => family.UsableWhileDowned(this, target)),
         _ => false,
     };
 
@@ -820,14 +809,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     private static string Slot(ItemContainerSlot slot) => $"{slot.Parent.Id}r{slot.Parent.Revision}/{slot.Index}";
 
-    // Whether an id names an interaction the server gave the client: a door, ladder, zipline, loot, elevator button or pickup.
-    private bool KnownInteraction(ulong target) =>
-        _raid.Doors.ByButton(target) is not null || _raid.Doors.ByBreach(target) is not null || _raid.Loot.ByInteraction(target) is not null
-        || _raid.Extraction.ByButton(target) is not null || _raid.Ladders.Ladders.Any(ladder => ladder.Interactions.Contains(target))
-        || _raid.Ziplines.ByInteraction(target) is not null || _raid.MultiProbes.Find(target, _raid.MultiProbeStates) is not null
-        || HiddenBunkerCatalog.Find(target, _raid.Bunker) is not null || (_raid.Downloads is not null && _raid.DownloadCatalog?.Find(target) is not null)
-        || (_raid.Circuits is not null && _raid.CircuitCatalog?.Find(target) is not null) || _raid.Pickups.ByTarget(target) is not null || _raid.Arcs.ByWreckInteraction(target) is not null;
-
     /// <inheritdoc />
     void IPlayerChannelsContext.InventoryChangedAt(uint frame) => _frames.InventoryChangedAt(frame);
 
@@ -866,9 +847,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.ShownInteractionEvent(LastInteractionEvent @event) => _frames.ShownInteractionEvent(@event);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.HasInteraction(ulong interaction) =>
-        _families.Of<PlayerLoot>().Has(_raid, interaction) || _families.Of<PlayerDoors>().Has(this, interaction) || _families.Of<PlayerBodyLoot>().Usable(this, interaction)
-        || PlayerKnockouts.Has(this, interaction) || _families.Of<PlayerArcs>().Usable(this, interaction);
+    bool IPlayerChannelsContext.HasInteraction(ulong interaction) => _families.Usable.Any(family => family.ShowsOthersUsing(this, interaction));
 
     /// <inheritdoc />
     void IPlayerChannelsContext.ExtendFrameHold(double until) => _frames.ExtendFrameHold(until);
@@ -879,18 +858,16 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && _families.All.Any(family => family.Usable(this, target))
+    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && _families.Usable.Any(family => family.Usable(this, target))
         && !(target == _outOfReach && InputFrame is { } newest && OutOfReach(target, newest) is not null);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.InteractionRunning => _families.Of<PlayerDoors>().Breaching || _families.Of<PlayerLoot>().Searching || _families.Of<PlayerExtractionPoints>().Descending
-        || _families.Of<PlayerHatches>().Leaving || _families.Of<PlayerMultiProbes>().HoldsFrames(this) || _families.Of<PlayerKnockouts>().Holding || _families.Of<PlayerArcs>().SearchingWreck
-        || _families.Of<PlayerHiddenBunker>().Holding || _families.Of<PlayerBunkerDownloads>().Holding || _families.Of<PlayerPowerCircuits>().Holding;
+    bool IPlayerChannelsContext.InteractionRunning => _families.Timed.Any(family => family.HoldsFrames(this));
 
     /// <inheritdoc />
     void IPlayerChannelsContext.LogUnhandled(InteractionRequest request)
     {
-        if (!KnownInteraction(request.Target))
+        if (!_families.Usable.Any(family => family.Knows(this, request.Target)))
         {
             _unknownRequests.Add($"0x{request.Target:x} {request.Request}@{request.Frame}");
         }

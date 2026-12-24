@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Players;
 /// The Hidden Bunker as one player sees it: its antennas, wherever they stand (their map marker needs them), its relay once
 /// the client has the relay's level, and the player's holds on the antennas. Its doors are doors like the others.
 /// </summary>
-internal sealed class PlayerHiddenBunker : IPlayerFamily
+internal sealed class PlayerHiddenBunker : ITimedFamily
 {
     private readonly ChannelRange _channels;
     private Dictionary<int, (AntennaChannel State, ReliableKey[] Keys, BunkerAntenna? Shown)> _antennas = [];
@@ -43,9 +43,6 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
 
     /// <summary>Antenna interactions this player stopped holding.</summary>
     public int Cancelled { get; private set; }
-
-    /// <summary>Whether this player holds an interaction of an antenna.</summary>
-    public bool Holding => _hold is not null;
 
     /// <inheritdoc />
     public IPlayerFamily Copy()
@@ -95,6 +92,18 @@ internal sealed class PlayerHiddenBunker : IPlayerFamily
         && !_failed.Contains(found.Antenna) && _antennas.GetValueOrDefault(found.Antenna).State == AntennaChannel.Open
         && player.Raid.Bunker!.Antennas[found.Antenna] is { Spot: var spot } antenna && antenna.Interaction(found.Role) == CurrentInteractionState.Idle
         && PlayerBunkerInteractions.InReach(player, spot.Place(spot.Interaction));
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
 
     /// <summary>
     /// Ends the player's hold once it succeeded, or when the player moves: like a breach, the client stops it on its side

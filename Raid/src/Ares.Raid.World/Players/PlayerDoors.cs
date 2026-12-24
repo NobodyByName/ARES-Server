@@ -17,7 +17,7 @@ namespace Ares.Raid.World.Players;
 /// player's presses and breaches as the character's interaction. The doors come last among the families taking
 /// interaction requests: they take every request the others left.
 /// </summary>
-internal sealed class PlayerDoors : IPlayerFamily
+internal sealed class PlayerDoors : ITimedFamily
 {
     private const int MaxDoorsInFlight = 8;
 
@@ -66,9 +66,6 @@ internal sealed class PlayerDoors : IPlayerFamily
 
     /// <summary>Request values received on unlock buttons, with their counts.</summary>
     public IReadOnlyDictionary<int, int> UnlockRequests => _unlockRequests;
-
-    /// <summary>Whether this player breaches a door now.</summary>
-    public bool Breaching => _breach is not null;
 
     /// <inheritdoc />
     public IPlayerFamily Copy()
@@ -160,26 +157,27 @@ internal sealed class PlayerDoors : IPlayerFamily
         return player.Raid.Doors.PlaceOf(target) is { } place ? PromptReach.Of(place, InteractionMovementParameters.StationaryPromptDistance) : null;
     }
 
-    /// <summary>Whether an interaction is a door button a downed character may use (<see cref="DownedInteractable"/>).</summary>
-    /// <param name="raid">The raid.</param>
-    /// <param name="button">The button's interaction.</param>
-    /// <returns>True for a door's open/close or unlock button.</returns>
-    public static bool UsableWhileDowned(RaidWorld raid, ulong button)
+    /// <inheritdoc />
+    /// <remarks>An unlock button is not among them: the presses on it that find no door to unlock are logged.</remarks>
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Doors.ByButton(target) is not null || player.Raid.Doors.ByBreach(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target)
     {
-        ArgumentNullException.ThrowIfNull(raid);
-        string? component = raid.Doors.ByButton(button) is { } door ? DoorClasses.InteractionComponents[door.Buttons.ToList().IndexOf(button)]
-            : raid.Doors.ByUnlock(button) is not null ? DoorClasses.UnlockInteractionComponent
-            : raid.Doors.ByBreach(button) is not null ? DoorClasses.BreachInteractionComponent
+        DoorCatalog doors = player.Raid.Doors;
+        string? component = doors.ByButton(target) is { } door ? DoorClasses.InteractionComponents[door.Buttons.ToList().IndexOf(target)]
+            : doors.ByUnlock(target) is not null ? DoorClasses.UnlockInteractionComponent
+            : doors.ByBreach(target) is not null ? DoorClasses.BreachInteractionComponent
             : null;
         return component is not null && DownedInteractable.Allows(DoorClasses.ActorClass, component);
     }
 
-    /// <summary>Whether the client has a door button (open/close, breach or unlock): its door is replicated on this connection.</summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="button">The button's interaction.</param>
-    /// <returns>True while the client has it.</returns>
-    public bool Has(IPlayerChannelsContext player, ulong button) =>
-        (player.Raid.Doors.ByButton(button) ?? player.Raid.Doors.ByBreach(button) ?? player.Raid.Doors.ByUnlock(button)) is { } door && Replicated(player, door);
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) =>
+        (player.Raid.Doors.ByButton(target) ?? player.Raid.Doors.ByBreach(target) ?? player.Raid.Doors.ByUnlock(target)) is { } door && Replicated(player, door);
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => _breach is not null;
 
     /// <summary>
     /// Watches the breaching player's movement axes after the start frame: the breach is a hold that movement input

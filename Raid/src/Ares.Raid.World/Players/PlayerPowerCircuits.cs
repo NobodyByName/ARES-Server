@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Players;
 /// The switches and relays of the map's power circuits as one player sees them while the client has their level, and the
 /// player's use of a switch, which takes the items it asks for.
 /// </summary>
-internal sealed class PlayerPowerCircuits : IPlayerFamily
+internal sealed class PlayerPowerCircuits : ITimedFamily
 {
     private readonly ChannelRange _channels;
     private Dictionary<int, (DeviceChannel State, ReliableKey[] Keys, PowerDevice Shown)> _devices = [];
@@ -39,9 +39,6 @@ internal sealed class PlayerPowerCircuits : IPlayerFamily
 
     /// <summary>Uses of a switch refused because the player lacked an item it asks for.</summary>
     public int MissingItems { get; private set; }
-
-    /// <summary>Whether this player uses a switch.</summary>
-    public bool Holding => _hold is not null;
 
     /// <inheritdoc />
     public IPlayerFamily Copy()
@@ -99,6 +96,18 @@ internal sealed class PlayerPowerCircuits : IPlayerFamily
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Circuits: { } circuits, CircuitCatalog: { } catalog }
         && catalog.Find(target) is { } device && !_failed.Contains(device) && _devices.GetValueOrDefault(device).State == DeviceChannel.Open
         && circuits.Get(device).Interaction == CurrentInteractionState.Idle && PlayerBunkerInteractions.InReach(player, circuits.Switch(device).InteractionLocation);
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid is { Circuits: not null, CircuitCatalog: { } catalog } && catalog.Find(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
 
     /// <summary>Ends the player's use of a switch once it succeeded, or when the player moves. An interaction without a hold runs to its end.</summary>
     /// <param name="player">The player's channels.</param>

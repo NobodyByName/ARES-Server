@@ -13,7 +13,7 @@ namespace Ares.Raid.World.Players;
 /// The raider hatches as one player sees them: each hatch's state and interactions on its own channel, the player's
 /// unlocks (which take the key) and the player leaving through an open one.
 /// </summary>
-internal sealed class PlayerHatches : IPlayerFamily
+internal sealed class PlayerHatches : ITimedFamily
 {
     private readonly ChannelRange _channels;
     private Dictionary<int, (HatchChannel State, ReliableKey[] Keys)> _hatches = [];
@@ -115,16 +115,19 @@ internal sealed class PlayerHatches : IPlayerFamily
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => Unlockable(player, target) is not null || Extractable(player, target) is not null;
 
-    /// <summary>Whether an interaction is a hatch interaction a downed character may use (<see cref="DownedInteractable"/>).</summary>
-    /// <param name="raid">The raid.</param>
-    /// <param name="interaction">The interaction.</param>
-    /// <returns>True for a hatch's unlock or extraction interaction.</returns>
-    public static bool UsableWhileDowned(RaidWorld raid, ulong interaction)
-    {
-        ArgumentNullException.ThrowIfNull(raid);
-        return raid.Hatches.ByInteraction(interaction) is { } hatch
-            && DownedInteractable.Allows(HatchClasses.ActorClass, interaction == hatch.Unlock ? HatchClasses.UnlockComponent : HatchClasses.ExtractionComponent);
-    }
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Hatches.ByInteraction(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) =>
+        player.Raid.Hatches.ByInteraction(target) is { } hatch
+        && DownedInteractable.Allows(HatchClasses.ActorClass, target == hatch.Unlock ? HatchClasses.UnlockComponent : HatchClasses.ExtractionComponent);
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => Leaving;
 
     /// <summary>
     /// The character died, was stunned or left the raid another way: it no longer leaves through the hatch. A downed

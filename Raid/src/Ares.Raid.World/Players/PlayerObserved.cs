@@ -63,12 +63,6 @@ internal sealed class PlayerObserved : IPlayerFamily
         return true;
     }
 
-    /// <inheritdoc />
-    public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now) => false;
-
-    /// <inheritdoc />
-    public bool Usable(IPlayerChannelsContext player, ulong target) => false;
-
     // Shows the client the other players of the raid once their characters move (a squadmate's player state as soon as
     // they join): opens each one's player state as a simulated actor, then its character at its latest movement, links them and gives the character its
     // appearance; then sends that character's movement as it changes, unreliably, each frame coded

@@ -13,7 +13,7 @@ namespace Ares.Raid.World.Players;
 /// The consoles of the Hidden Bunker as one player sees them while the client has their level, the player's holds on them,
 /// and which of them the player's squad cannot use again.
 /// </summary>
-internal sealed class PlayerBunkerDownloads : IPlayerFamily
+internal sealed class PlayerBunkerDownloads : ITimedFamily
 {
     private readonly ChannelRange _channels;
     private Dictionary<int, (ConsoleChannel State, ReliableKey[] Keys, BunkerConsole? Shown)> _consoles = [];
@@ -35,9 +35,6 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
 
     /// <summary>Consoles whose state this client has.</summary>
     public int Ready => _consoles.Values.Count(console => console.State == ConsoleChannel.Open);
-
-    /// <summary>Whether this player uses an interaction of a console.</summary>
-    public bool Holding => _hold is not null;
 
     /// <inheritdoc />
     public IPlayerFamily Copy()
@@ -85,6 +82,18 @@ internal sealed class PlayerBunkerDownloads : IPlayerFamily
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog }
         && catalog.Find(target) is { } found && !_failed.Contains(found.Console) && _consoles.GetValueOrDefault(found.Console).State == ConsoleChannel.Open
         && downloads.Usable(found.Console, found.Role, player.Member.Party[0]) && PlayerBunkerInteractions.InReach(player, downloads.Point(found.Console).InteractionLocation);
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid is { Downloads: not null, DownloadCatalog: { } catalog } && catalog.Find(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
 
     /// <summary>Ends the player's hold once it succeeded, or when the player moves. An interaction without a hold runs to its end.</summary>
     /// <param name="player">The player's channels.</param>

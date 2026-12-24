@@ -17,7 +17,7 @@ namespace Ares.Raid.World.Players;
 /// delivered on their own channels (dormant once the client is up to date, woken when they change), destroyed for the
 /// client once taken, and the player's pickup requests.
 /// </summary>
-internal sealed class PlayerPickups : IPlayerFamily
+internal sealed class PlayerPickups : IUsableFamily
 {
     // How late a client may see a falling pickup's place, and its press still counts.
     private const double SeenLateSeconds = 0.5;
@@ -155,6 +155,15 @@ internal sealed class PlayerPickups : IPlayerFamily
         double lag = pickup.Falling ? Double3.From(pickup.Velocity).Length() * SeenLateSeconds : 0;
         return PromptReach.Of(pickup.Location, InteractionMovementParameters.StandardPromptDistance + PlayerStartCapsule.Group.HalfHeight + lag);
     }
+
+    /// <inheritdoc />
+    public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid.Pickups.ByTarget(target) is not null;
+
+    /// <inheritdoc />
+    public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <inheritdoc />
+    public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
