@@ -122,6 +122,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string LandedExtractors(string mapName) => GameDataFiles.MapFile(mapName, "landed-extractors.json");
 
+    /// <summary>The map's panels that hold an Emperor Beacon (<see cref="Structs.Game.World.BeaconPanels"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string BeaconPanels(string mapName) => GameDataFiles.MapFile(mapName, "beacon-panels.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");

@@ -459,6 +459,56 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Ten_panels_in_two_groups_hold_an_Emperor_Beacon()
+    {
+        MapData[] maps = [.. Data.Maps.Where(map => map.BeaconPanels is not null)];
+        Assert.SkipWhen(maps.Length == 0, "The game data was extracted before it held the panels with Emperor Beacons, or without their map.");
+
+        MapData map = Assert.Single(maps);
+        BeaconPanels panels = map.BeaconPanels!;
+        Assert.EndsWith("/RoundConfiguration_Redirection.RoundConfiguration_Redirection", map.DataLayers.Single(layer => layer.Name == panels.DataLayer).Asset, StringComparison.Ordinal);
+        Assert.Equal((80.0, 100.0, 230.0), (panels.ShortestWaitSeconds, panels.LongestWaitSeconds, panels.OpenSeconds));
+        Assert.InRange(panels.OpeningSeconds, 0.5, 10);
+        Assert.Equal(("Loot.Activity.CalibratedTransmitter", 1), (panels.Container.LootType, panels.Container.SlotCount));
+        Assert.Equal([5, 5], panels.Panels.GroupBy(panel => panel.Group, StringComparer.Ordinal).Select(group => group.Count()));
+        Assert.Equal(10, panels.Panels.Select(panel => panel.Actor).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(panels.Panels, panel =>
+        {
+            Assert.InRange(panel.Scale, 0.9, 1.6);
+            Assert.InRange(Distance(panel.SearchLocation, panel.Location), 100, 300);
+            Assert.InRange(Distance(panel.Lid.Center, panel.Location), 0, 500);
+        });
+    }
+
+    [RealDataFact]
+    public void An_Emperor_Beacon_calls_a_drop_with_debris()
+    {
+        Assert.SkipWhen(Data.Items.EmperorBeacons.IsEmpty, "The game data was extracted before it held the Emperor Beacons.");
+
+        Assert.All(Data.Items.EmperorBeacons, beacon =>
+        {
+            Assert.Equal(("DA_Item_Transmitter", Data.Items.ByTechnicalName["DA_Item_Transmitter"].ItemClass), (beacon.TechnicalName, beacon.ItemClass));
+            Assert.Equal((2.5, true, 7.0, 4.0), (beacon.HoldDuration, beacon.ConsumedOnUse, beacon.DropSeconds, beacon.DebrisLeadSeconds));
+            Assert.Equal((true, 30.0, 300.0, true), (beacon.Placement.LevelOnly, beacon.Placement.MostSlope, beacon.Placement.GroundTrace, beacon.Placement.AlignWithAim));
+            Assert.Equal(new BeaconClearance(4000, 30200, 500, 250), beacon.Clearance);
+        });
+
+        BeaconDrop drop = Assert.Single(Data.Items.EmperorBeacons).Drop;
+        Assert.Equal((15.0, 10.0, 5.0, 12, "Loot.Activity.Redirection.TransmitterDrop"), (drop.LandingSeconds, drop.LockedSeconds, drop.Container.HoldSeconds, drop.Container.SlotCount, drop.Container.LootType));
+        Assert.Equal([(6, 2.0), (5, 3.0), (4, 4.0)], drop.Stacks.Select(stacks => (stacks.Target, stacks.Weight)));
+        Assert.Equal((100.0, 500.0), (drop.Landing.Damage.Amount, drop.Landing.Area.Radius));
+        Assert.NotNull(drop.Landing.Push);
+
+        BeaconDebrisFall debris = drop.Debris;
+        Assert.Equal((27, 2.0, 15.0, 200.0, 2800.0), (debris.Count, debris.LatestSeconds, debris.EarliestSeconds, debris.NearestDistance, debris.FarthestDistance));
+        Assert.Equal((4.0, 1.0), (debris.MediumWeight, debris.LargeWeight));
+        Assert.Equal((2, 2), (debris.Medium.Length, debris.Large.Length));
+        Assert.All(debris.Medium.Concat(debris.Large), piece => Assert.Equal((30.0, 500.0), (piece.Impact.Damage.Amount, piece.Impact.Area.Radius)));
+        Assert.All(debris.Medium, piece => Assert.Null(piece.Container));
+        Assert.All(debris.Large, piece => Assert.Equal("Loot.Activity.Harvester.SimpleLootContainer_01", piece.Container?.LootType));
+    }
+
+    [RealDataFact]
     public void The_hidden_bunker_has_consoles_to_download_data_from()
     {
         BunkerDownloads downloads = Assert.Single(Data.Maps, map => map.HiddenBunker is not null).HiddenBunker!.Downloads;

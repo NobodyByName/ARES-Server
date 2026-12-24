@@ -65,6 +65,7 @@ public sealed class MapData
         PowerGenerators = content.PowerGenerators;
         Harvesters = content.Harvesters;
         LandedExtractors = content.LandedExtractors;
+        BeaconPanels = content.BeaconPanels;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -262,6 +263,9 @@ public sealed class MapData
 
     /// <summary>The extractors ARCs bring down to the map, for each data layer with places for them; a round has one of these layers at most.</summary>
     public ImmutableArray<ExtractorLandings> LandedExtractors { get; }
+
+    /// <summary>The panels that hold an Emperor Beacon in rounds with the Redirection condition; null on a map without any.</summary>
+    public BeaconPanels? BeaconPanels { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

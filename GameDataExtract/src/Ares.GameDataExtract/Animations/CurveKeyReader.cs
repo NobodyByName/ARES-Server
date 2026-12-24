@@ -124,7 +124,7 @@ internal static class CurveKeyReader
     /// <summary>
     /// The latest key time of a curve asset whose stored members are all rich curves that store only their keys (an int32
     /// key count and the keys, any interpolation) and how they go on outside them, followed by at most
-    /// <paramref name="trailer"/> zero bytes. The keys of every curve must be in time order from zero or later.
+    /// <paramref name="trailer"/> zero bytes, or 0 when all its keys are before that. The keys of every curve must be in time order.
     /// </summary>
     /// <exception cref="InvalidDataException">The export is not laid out as described.</exception>
     public static float LatestKeyTime(CookedPackage package, ZenExport export, int trailer)
@@ -217,7 +217,7 @@ internal static class CurveKeyReader
         }
 
         at += sizeof(int);
-        float previous = 0;
+        float previous = float.NegativeInfinity;
         for (int key = 0; key < count; key++, at += AnimationFormats.RichCurveKeySize)
         {
             if (at + AnimationFormats.RichCurveKeySize > data.Length || data[at] > MaxInterpolation || data[at + 1] > MaxTangentMode || data[at + 2] > MaxTangentWeightMode)
@@ -228,7 +228,7 @@ internal static class CurveKeyReader
             float time = Key(data, at).Time;
             if (time < previous)
             {
-                throw new InvalidDataException($"{package.Name}: curve keys out of order");
+                throw new InvalidDataException($"{package.Name}: curve keys out of order, {time} s after {previous} s");
             }
 
             previous = time;

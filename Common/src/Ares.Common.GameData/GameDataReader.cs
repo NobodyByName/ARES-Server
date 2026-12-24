@@ -51,6 +51,7 @@ internal static class GameDataReader
         Shields = directory.ReadTable(GameTables.Shields, s_json.ShieldDefinition),
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
         JumpMines = directory.Contains(GameTables.JumpMines) ? directory.ReadTable(GameTables.JumpMines, s_json.JumpMineDefinition) : [],
+        EmperorBeacons = directory.Contains(GameTables.EmperorBeacons) ? directory.ReadTable(GameTables.EmperorBeacons, s_json.EmperorBeaconDefinition) : [],
         MeleeAttacks = directory.ReadTable(GameTables.MeleeAttacks, s_json.MeleeAttackDefinition),
         PickupBodies = directory.Contains(GameTables.PickupBodies) ? directory.ReadTable(GameTables.PickupBodies, s_json.PickupBody) : [],
 
@@ -187,6 +188,7 @@ internal static class GameDataReader
             LandedExtractors = directory.Contains(MapTables.LandedExtractors(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.LandedExtractors(map), s_json.ExtractorLandings)
                 : [],
+            BeaconPanels = directory.Contains(MapTables.BeaconPanels(map)) ? Single(directory, MapTables.BeaconPanels(map), s_json.BeaconPanels) : null,
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

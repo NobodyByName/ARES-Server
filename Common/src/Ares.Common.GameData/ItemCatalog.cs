@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.GameData;
 
@@ -40,6 +41,7 @@ public sealed class ItemCatalog
         HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
         JumpMines = content.JumpMines;
         JumpMinesByTechnicalName = GameDataIndex.Unique(JumpMines.Select(mine => (mine.TechnicalName, mine)), "mine", StringComparer.Ordinal);
+        EmperorBeacons = content.EmperorBeacons;
         MeleeAttacksByClass = content.MeleeAttacks.GroupBy(attack => attack.ItemClass, StringComparer.Ordinal)
             .ToDictionary(attacks => attacks.Key, attacks => attacks.ToImmutableArray(), StringComparer.Ordinal);
         PickupBodies = GameDataIndex.Unique(content.PickupBodies.Select(body => (body.Item, body)), "pickup body of item", StringComparer.Ordinal);
@@ -110,6 +112,9 @@ public sealed class ItemCatalog
 
     /// <summary>The mines that jump at who comes near, by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, JumpMineDefinition> JumpMinesByTechnicalName { get; }
+
+    /// <summary>The items that call a drop out of the sky, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<EmperorBeaconDefinition> EmperorBeacons { get; }
 
     /// <summary>The attacks of each melee item, in the item's order, and the bash of each gun that has one, by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, ImmutableArray<MeleeAttackDefinition>> MeleeAttacksByClass { get; }

@@ -67,6 +67,12 @@ public static class GameTables
     public const string JumpMines = "jump-mines.json";
 
     /// <summary>
+    /// Every item that calls a drop out of the sky (<see cref="Ares.Structs.Game.World.EmperorBeaconDefinition"/>), ordered by
+    /// technical name (ordinal).
+    /// </summary>
+    public const string EmperorBeacons = "emperor-beacons.json";
+
+    /// <summary>
     /// Every attack of every melee item and the bash of every gun (<see cref="MeleeAttackDefinition"/>), by the item's usable
     /// index, then in the item's order.
     /// </summary>

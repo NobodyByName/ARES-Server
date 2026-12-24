@@ -193,6 +193,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.HiddenBunker(Name), [bunker], json.HiddenBunker);
         }
 
+        if (rules.BeaconPanels is { } beaconPanels)
+        {
+            writer.WriteTable(MapTables.BeaconPanels(Name), [beaconPanels], json.BeaconPanels);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);

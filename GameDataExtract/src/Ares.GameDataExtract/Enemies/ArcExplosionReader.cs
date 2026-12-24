@@ -220,16 +220,24 @@ internal sealed class ArcExplosionReader
             throw new UnsupportedCapabilityException($"{targetClass.Path} is no sphere");
         }
 
-        ExportRef defaults = ArcBlueprints.ClassDefault(targetClass);
-        PropertyBag values = _blueprints.ScriptMembers(defaults);
+        return Area(targetClass, ArcBlueprints.ClassDefault(targetClass));
+    }
+
+    /// <summary>The sphere the target type <paramref name="target"/> reaches, an object with values of its own rather than a class.</summary>
+    /// <exception cref="UnsupportedCapabilityException">It spares targets in a way this reader does not read.</exception>
+    internal BlastArea AreaOf(ExportRef target) => Area(target, target);
+
+    private BlastArea Area(ExportRef named, ExportRef holder)
+    {
+        PropertyBag values = _blueprints.ScriptMembers(holder);
         if (values.Get("bCheckTeam", ArcExplosionDefaults.ChecksTeam) || values.Get("bAffectedByFacingDirection", false))
         {
-            throw new UnsupportedCapabilityException($"{targetClass.Path} spares targets by team or by the way they face");
+            throw new UnsupportedCapabilityException($"{named.Path} spares targets by team or by the way they face");
         }
 
-        return new BlastArea(targetClass.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(defaults, FalloffCurve),
+        return new BlastArea(named.Path, ArcDamageModelReader.Number(values, "Radius", ArcExplosionDefaults.Radius), Falloff(holder, FalloffCurve),
             values.Get("bAffectedByOcclusion", ArcExplosionDefaults.Occluded),
-            values.Get("bUseSphericOcclusionSource", ArcExplosionDefaults.SphericOcclusionSource) ? Source(targetClass, values) : null);
+            values.Get("bUseSphericOcclusionSource", ArcExplosionDefaults.SphericOcclusionSource) ? Source(named, values) : null);
     }
 
     // The ball a blast starts from as a wide source.

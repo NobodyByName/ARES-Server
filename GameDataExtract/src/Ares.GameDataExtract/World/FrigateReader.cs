@@ -87,8 +87,9 @@ internal sealed class FrigateReader(MapRuleSources sources, SceneResolver scenes
             : throw new InvalidDataException($"The ship of {level.Name} is at {place.Translation} with rotation {rotation}, not at the level's origin");
     }
 
-    // The parts of the descent follow each other, each as long as its curve.
-    private static double DescentSeconds(MapRuleSources sources, ExportRef descent)
+    /// <summary>The seconds the actor class <paramref name="descent"/> takes to bring something down: its parts follow each other, each as long as its curve.</summary>
+    /// <exception cref="InvalidDataException">The class has no parts, one without a curve, or takes no time.</exception>
+    internal static double DescentSeconds(MapRuleSources sources, ExportRef descent)
     {
         ExportRef defaults = sources.Export(descent.Package.Name, $".Default__{descent.Export.Name}");
         (PropertyBag bag, CookedPackage package) = sources.Nearest(defaults, FrigateMembers.Stages) ?? throw new InvalidDataException($"{descent.Path} has no {FrigateMembers.Stages}");
