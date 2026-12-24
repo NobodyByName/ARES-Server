@@ -21,6 +21,7 @@ public sealed partial class PlayerChannels
 {
     private const int TelemetryBitLimit = 256;
     private const ulong PathReference = 1;
+    private const string TooEarly = "Actor traffic before the player actors opened";
 
     private static readonly HashSet<string> s_startupCalls = new(StringComparer.Ordinal)
     {
@@ -44,20 +45,21 @@ public sealed partial class PlayerChannels
     {
         ArgumentNullException.ThrowIfNull(io);
         ArgumentNullException.ThrowIfNull(bunch);
-        ChannelLayout layout = _raid.Channels;
-        if (bunch.Channel == ChannelLayout.Squad || layout.Doors.Contains(bunch.Channel) || layout.Ladders.Contains(bunch.Channel) || layout.Ziplines.Contains(bunch.Channel)
-            || layout.Loot.Contains(bunch.Channel) || layout.ExtractionPoints.Contains(bunch.Channel) || layout.Hatches.Contains(bunch.Channel)
-            || layout.ProbeConsoles.Contains(bunch.Channel) || layout.ProbeCapsules.Contains(bunch.Channel)
-            || (layout.ObservedPlayer(bunch.Channel) is { } observed && observed < _raid.Players.Count) || layout.Pickups.Contains(bunch.Channel))
+        if (Array.FindIndex(_bindings, binding => binding.Channel == bunch.Channel) < 0)
         {
-            // The client owns no squad, door, ladder, zipline, container, elevator, hatch, MultiProbe point, other player or pickup; it only sends channel bookkeeping there.
+            // The client owns nothing but its controller, player state and character; it only sends channel bookkeeping for the
+            // rest, which it gets after them.
+            if (Phase < DeliveryPhase.ActorOpensPending)
+            {
+                throw new InvalidPacketException(TooEarly);
+            }
+
             return;
         }
 
-        if (Array.FindIndex(_bindings, binding => binding.Channel == bunch.Channel) < 0
-            || bunch.Opened || bunch.CloseReason is not null || bunch.PackageExports || bunch.MustBeMapped || bunch.ReplicationPaused)
+        if (bunch.Opened || bunch.CloseReason is not null || bunch.PackageExports || bunch.MustBeMapped || bunch.ReplicationPaused)
         {
-            throw new InvalidPacketException("Unsupported or unowned actor channel traffic");
+            throw new InvalidPacketException("Unsupported actor channel traffic");
         }
 
         List<(string Function, Dictionary<string, object?> Parameters)> replies = [];
@@ -65,7 +67,7 @@ public sealed partial class PlayerChannels
         {
             if (Phase < DeliveryPhase.ActorOpensPending)
             {
-                throw new InvalidPacketException("Actor traffic before the player actors opened");
+                throw new InvalidPacketException(TooEarly);
             }
 
             BitReader reader = new(item.Payload, item.PayloadBits);
