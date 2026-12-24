@@ -141,7 +141,7 @@ globalThis.AresContent = {
               "name": "Raids under a map condition",
               "id": "map-conditions",
               "status": "present",
-              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes, so the schedule is a guess that content/map-conditions.json can change."
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Ceasefire and Prospecting Probes are plain raids until ARES has them."
             },
             {
               "name": "Night Raid",
