@@ -1,0 +1,160 @@
+using System.Globalization;
+using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Players;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Net.Replication;
+
+namespace Ares.Raid.World;
+
+/// <content>What the shots of players do to the ARCs and players around them.</content>
+public sealed partial class RaidWorld
+{
+    /// <summary>
+    /// Lands a player's bullet on another player's character (<see cref="BulletHitTarget.Player"/>): the damage of the
+    /// shot over the distance from the shooter's character, on the zone and multiplier of the hit bone
+    /// (<see cref="PlayerHitZones.ShotHit"/>), through the victim's shield and the player damage rules
+    /// (<see cref="PlayerDamage"/>). Squadmates hurt each other like anyone else. A victim who left the raid, left it with an
+    /// elevator or vanished takes nothing, and neither does anyone from a shooter without a firearm or a gun that deals no
+    /// damage.
+    /// </summary>
+    /// <param name="hit">The accepted bullet hit on a player.</param>
+    /// <returns>What the hit did; null when it landed on no one or its gun deals no damage.</returns>
+    public PlayerDamageOutcome? ApplyPlayerBullet(BulletHit hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (Player(hit.Victim) is not { Left: false, Departed: false, Vanished: false } victim || Shooter(hit) is not { } who
+            || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
+        {
+            return null;
+        }
+
+        Vector3D origin = who.Location ?? hit.TraceStart;
+        double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
+        double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
+        PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
+        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
+        Ignite(victim, hit.Shooter, shot, shown);
+        return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
+            attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
+    }
+
+    /// <summary>What a client's hit on an object landed on.</summary>
+    /// <param name="shooter">The shooting player's id, who cannot hit themself.</param>
+    /// <param name="actor">The object's network id; 0 for none.</param>
+    /// <returns>The ARC, or the user id of the other player whose character it is; neither when it is anything else.</returns>
+    internal (WorldArc? Arc, long Victim) HitBody(long shooter, ulong actor)
+    {
+        WorldArc? arc = actor == 0 ? null : Arcs.All.FirstOrDefault(candidate => candidate.Guid == actor);
+        return (arc, arc is not null || actor == 0 ? 0 : Players.FirstOrDefault(other => other.Id != shooter && State.FindPlayer(other.Id)?.Pawn == actor)?.Id ?? 0);
+    }
+
+    // What the bullet hits' reactions know of the shooter: the character's id, where the character is and the component
+    // ARCs target.
+    private ArcShooter? Shooter(BulletHit hit)
+    {
+        if (Player(hit.Shooter) is not { } player)
+        {
+            return null;
+        }
+
+        WorldPlayer? world = State.FindPlayer(player.Id);
+        return new ArcShooter(world?.Pawn ?? 0, player.Motion?.Motion.Position, world?.AiTarget ?? 0, player.Vanished)
+        {
+            Weapons = player.Weapons,
+        };
+    }
+
+    // Sets a player on fire when the shot that hit them does.
+    private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
+    {
+        if (shot.Burn is not { } burn)
+        {
+            return;
+        }
+
+        string fire = string.Create(CultureInfo.InvariantCulture, $"player {shooter} ({shot.Firearm} fire)");
+        BurnSource source = new(fire, shown with { DamageTag = GameData.Data.Names.ThermalDamageTag })
+        {
+            Attacker = shooter,
+        };
+        _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
+    }
+
+    // The pellets of a player's energy shotgun hit ARCs and players: a bullet hit for each of them. The client says how
+    // far the pellets went, not their directions, so a hit lies on the shot's middle line. The parts of one body it names
+    // share the full damage of the shot.
+    private void Strike(RaidPlayer player, PelletStrike strike)
+    {
+        Dictionary<ulong, int> landed = [];
+        foreach (PelletTarget target in strike.Hits.Targets)
+        {
+            (WorldArc? arc, long victim) = HitBody(player.Id, target.Actor);
+            int before = landed.GetValueOrDefault(target.Actor);
+            if ((arc is null && victim == 0) || strike.Shot.Together(target.Pellets, before) is not { } shot)
+            {
+                continue;
+            }
+
+            landed[target.Actor] = before + target.Pellets;
+            string? bone = target.Part is not { } part ? null
+                : arc is not null ? Arcs.Health(arc)?.Model.Parts.ElementAtOrDefault(part)?.Bone
+                : GameData.PlayerHitZones.BoneName(part);
+            Double3 from = Double3.From(strike.Aim.From);
+            Double3 direction = Double3.From(strike.Aim.Direction);
+            Vector3D at = (from + (direction * (target.Distance * strike.Range))).ToVector3D();
+            HitResult hit = new()
+            {
+                BlockingHit = true,
+                Location = at,
+                ImpactPoint = at,
+                ImpactNormal = (direction * -1).ToVector3D(),
+                TraceStart = strike.Aim.From,
+                TraceEnd = (from + (direction * strike.Range)).ToVector3D(),
+                HitObject = ActorInstanceHandle.Of(target.Actor),
+                BoneName = new NetworkName(bone ?? "", 0),
+            };
+            BulletHits.Add(new BulletHit(player.Id, nameof(PelletHits), strike.Shot.FirstProjectile, arc is not null ? BulletHitTarget.Arc : BulletHitTarget.Player,
+                target.Actor, arc, hit, (float)((1 - target.Distance) * strike.Range), null, Clock(), victim)
+            {
+                Shot = shot,
+            });
+        }
+    }
+
+    // The ARCs around hear a player's shot, from as far as the gun carries. Nobody hears a vanished player.
+    private void HearShot(RaidPlayer player, FiredShot shot)
+    {
+        if (player is { Vanished: false, Motion.Motion.Position: var from } && State.FindPlayer(player.Id) is { } world)
+        {
+            Arcs.HearShot(world.AiTarget, from, shot.Reach, Clock());
+        }
+    }
+
+    // A player's launcher fires a round, which flies from where their client aims it.
+    private void Launch(RaidPlayer player, FiredShot shot, WeaponAim aim)
+    {
+        WorldPlayer? world = State.FindPlayer(player.Id);
+        Vector3D from = player.Motion?.Motion.Position ?? aim.From;
+        Rounds.Launch(new RoundShooter(player.Id, checked((uint)(world?.Pawn ?? 0)), world?.AiTarget ?? 0, from, player.Vanished), shot, aim, Clock());
+    }
+
+    // Lands a launcher's round on the player it hit, straight or with its explosion, through the player damage rules. The
+    // shooter's own explosion hurts them like anyone else, without counting as an attack.
+    private void ApplyRound(RoundPlayerHit hit)
+    {
+        if (PlayerOf(hit.Target) is not { } player)
+        {
+            return;
+        }
+
+        PlayerHitSource shown = new(hit.Shooter.Pawn, null, null, hit.Origin, hit.Impact, hit.Normal,
+            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag);
+        PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter.Id} ({hit.Shot.Firearm}{(hit.Exploded ? " explosion" : "")})"), shown,
+            attacker: hit.Shooter.Id == player.Id ? null : hit.Shooter.Id);
+    }
+}
