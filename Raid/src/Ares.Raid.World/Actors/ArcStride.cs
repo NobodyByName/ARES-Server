@@ -887,7 +887,7 @@ internal sealed class ArcStride
                 continue;
             }
 
-            if (Math.Abs(ground - at.Z) > DragStep && Standing() > 1)
+            if (!Still && Math.Abs(ground - at.Z) > DragStep && Standing() > 1)
             {
                 foot = foot with { Swings = true, At = held, From = held, To = held, Through = 0, Lift = 0, Kept = false };
                 continue;
