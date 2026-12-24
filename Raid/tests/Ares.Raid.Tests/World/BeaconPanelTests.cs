@@ -1,3 +1,4 @@
+using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -190,11 +191,11 @@ public sealed class BeaconPanelTests
     }
 
     // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player(bool condition = true)
+    internal static ScriptedPlayer Player(bool condition = true, MapCollision? collision = null)
     {
         RealGameData.Require();
         Assert.SkipWhen(s_raid.Value is null, "the game data has no map with Emperor Beacons");
-        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null)
+        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), collision: collision, gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null)
         {
             Member = { Vanished = true },
         };

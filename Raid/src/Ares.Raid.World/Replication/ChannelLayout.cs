@@ -74,8 +74,10 @@ public sealed class ChannelLayout
     // Channels the clouds of gas share; each holds one for about ten seconds, so a field of mines bursting together fits.
     private const int GasCloudChannels = 16;
 
-    // Channels the Emperor Beacons share: each stands for less than half a minute, and a raid gives out two at a time.
-    private const int BeaconChannels = 8;
+    // Channels for the Emperor Beacons, for their drops and for what lands those: one each for every beacon a raid takes. A drop
+    // keeps its channel for the rest of the raid, so no more can be set down after that many. A long raid's panels alone can give
+    // out about 30, and raiders bring their own.
+    private const int BeaconChannels = 32;
 
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
@@ -132,6 +134,8 @@ public sealed class ChannelLayout
         GasClouds = new ChannelRange(HarvesterWeakPoints.End, GasCloudChannels);
         BeaconPanels = new ChannelRange(GasClouds.End, beaconPanels);
         Beacons = new ChannelRange(BeaconPanels.End, BeaconChannels);
+        BeaconDrops = new ChannelRange(Beacons.End, BeaconChannels);
+        BeaconDescents = new ChannelRange(BeaconDrops.End, BeaconChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -235,6 +239,12 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the Emperor Beacons raiders set down share.</summary>
     public ChannelRange Beacons { get; }
+
+    /// <summary>The channels the drops of those beacons share.</summary>
+    public ChannelRange BeaconDrops { get; }
+
+    /// <summary>The channels the actors that land those drops share.</summary>
+    public ChannelRange BeaconDescents { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

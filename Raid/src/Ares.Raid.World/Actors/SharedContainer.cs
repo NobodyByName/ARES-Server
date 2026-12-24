@@ -41,7 +41,7 @@ internal sealed class SharedContainer(IReadOnlyList<ContainerItem?> items)
     public IReadOnlyList<ContainerItem?> Items { get; private set; } = items;
 
     /// <summary>Whether nothing is inside.</summary>
-    public bool Empty => Items.All(item => item is null);
+    public bool Empty { get; private set; } = Nothing(items);
 
     /// <summary>A raider starts to search it.</summary>
     /// <param name="player">User id of the raider.</param>
@@ -65,7 +65,7 @@ internal sealed class SharedContainer(IReadOnlyList<ContainerItem?> items)
 
     /// <summary>Keeps what a raider left inside.</summary>
     /// <param name="items">Its slots.</param>
-    public void Store(IReadOnlyList<ContainerItem?> items) => Items = items;
+    public void Store(IReadOnlyList<ContainerItem?> items) => (Items, Empty) = (items, Nothing(items));
 
     /// <summary>Sets the sound it makes while someone is at it.</summary>
     /// <param name="sound">The sound.</param>
@@ -89,5 +89,11 @@ internal sealed class SharedContainer(IReadOnlyList<ContainerItem?> items)
 
     /// <summary>Fills it again, as if nobody had ever been at it.</summary>
     /// <param name="items">Its slots.</param>
-    public void Refill(IReadOnlyList<ContainerItem?> items) => (State, Items) = (new SharedContainerState(Player: null), items);
+    public void Refill(IReadOnlyList<ContainerItem?> items)
+    {
+        State = new SharedContainerState(Player: null);
+        Store(items);
+    }
+
+    private static bool Nothing(IReadOnlyList<ContainerItem?> items) => items.All(item => item is null);
 }

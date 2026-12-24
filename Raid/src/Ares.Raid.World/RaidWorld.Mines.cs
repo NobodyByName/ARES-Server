@@ -29,16 +29,25 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the mines.</summary>
     public MineBunches MineBunches { get; }
 
-    // Where a raider who looks somewhere can put a mine or a beacon down; null while the client says no view, or in a raid without collision.
-    internal MinePlacing? PlacingFor(CameraView? view, double now) =>
-        view is { } looks && Collision is not null ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now), Beacons.Standing(WorldSeconds(now))) : null;
+    // Where a raider who looks somewhere can put a mine or a beacon down; null while the client says no view, or in a raid without
+    // collision. A beacon goes nowhere in a raid that opens none of its panels, or that has as many as clients can be shown.
+    internal MinePlacing? PlacingFor(CameraView? view, double now) => view is { } looks && Collision is not null
+        ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now),
+            BeaconPanels is not null && Beacons.All.Count < Channels.BeaconDrops.Count ? Beacons.Standing(WorldSeconds(now)) : null)
+        : null;
 
     // Sets up a mine a raider put down.
     internal void PutDown(RaidPlayer player, PlacedMine placed, double now)
     {
-        WorldPlayer? world = State.FindPlayer(player.Id);
-        Vector3D from = player.Motion?.Motion.Position ?? placed.Place.Location;
-        Mines.Place(new RoundShooter(player.Id, checked((uint)(world?.Pawn ?? 0)), world?.AiTarget ?? 0, from, player.Vanished), placed, WorldSeconds(now));
+        Mines.Place(PlacedBy(player.Id, placed.Place.Location), placed, WorldSeconds(now));
+    }
+
+    // The raider who put something down at a place, as they are now.
+    private RoundShooter PlacedBy(long id, Vector3D place)
+    {
+        WorldPlayer? world = State.FindPlayer(id);
+        RaidPlayer? player = Player(id);
+        return new RoundShooter(id, checked((uint)(world?.Pawn ?? 0)), world?.AiTarget ?? 0, player?.Motion?.Motion.Position ?? place, player?.Vanished ?? false);
     }
 
     // The mine a client names by its actor or by the interaction that disarms it.
@@ -79,7 +88,7 @@ public sealed partial class RaidWorld
     {
         if (mine.Mine.Burst.Blast is { Damage: { } damage } blast)
         {
-            Hurt(mine, blast, damage);
+            Hurt(mine.Owner, mine.Mine.TechnicalName, mine.Location, blast.Area, damage, blast.HurtsOwner);
         }
 
         if (mine.Mine.Burst.Blast is { Effects.Count: > 0 } shock)
@@ -89,7 +98,7 @@ public sealed partial class RaidWorld
 
         if (mine.Mine.Burst.Push is { } push)
         {
-            Shove(mine, push);
+            Shove(mine.Location, push, GameData.Mines.PushesThroughWalls);
         }
 
         if (GasClouds.Of(mine.Mine.Burst.Leaves) is { } cloud)
@@ -120,11 +129,11 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Pushes everyone around a mine away from it, its owner and their squad too. An ARC does not learn from it whose mine it was.
-    private void Shove(RaidMine mine, JumpMinePush push)
+    // Pushes everyone around a mine or a drop away from it, its owner and their squad too. An ARC does not learn from it whose it was.
+    private void Shove(Vector3D place, JumpMinePush push, bool throughWalls)
     {
         double radius = ForceMagnitudes.Radius(push.Reach);
-        if (Arcs.Around(mine.Location, radius, GameData.Mines.PushesThroughWalls) is not { } reach)
+        if (Arcs.Around(place, radius, throughWalls) is not { } reach)
         {
             return;
         }
@@ -138,28 +147,26 @@ public sealed partial class RaidWorld
         foreach (ReachedArc reached in reach.Arcs)
         {
             Double3 way = Double3.From(reached.Way);
-            Arcs.ApplyBulletHit(Arcs.All[reached.Index], (Double3.From(mine.Location) + way).ToVector3D(), reached.Way, strength.At(way.Length()));
+            Arcs.ApplyBulletHit(Arcs.All[reached.Index], (Double3.From(place) + way).ToVector3D(), reached.Way, strength.At(way.Length()));
         }
     }
 
-    // The player behind a target, for what a mine does besides damage; null for one the pod of an extraction capsule shelters.
+    // The player behind a target, for what a mine or a drop does besides damage; null for one the pod of an extraction capsule shelters.
     private RaidPlayer? Unsheltered(ulong target) => PlayerOf(target) is { Sheltered: false } player ? player : null;
 
-    // The damage of a mine's burst.
-    private void Hurt(RaidMine mine, JumpMineBlast blast, ArcAttackDamage damage)
+    // The damage of something a raider put down or called, such as a mine that bursts or a drop that lands.
+    private void Hurt(RoundShooter owner, string name, Vector3D place, BlastArea area, ArcAttackDamage damage, bool hurtsOwner)
     {
-        ArcExplosion explosion = new(0, mine.Mine.TechnicalName, [], 0, false, "", 0, 0, "", 0, "", [damage], blast.Area, []);
-        foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, mine.Location, mine.Owner, Clock())?.Players ?? [])
+        ArcExplosion explosion = new(0, name, [], 0, false, "", 0, 0, "", 0, "", [damage], area, []);
+        foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, place, owner, Clock())?.Players ?? [])
         {
-            if (PlayerOf(target) is not { } player || (player.Id == mine.Owner.Id && !blast.HurtsOwner))
+            if (PlayerOf(target) is not { } player || (player.Id == owner.Id && !hurtsOwner))
             {
                 continue;
             }
 
-            PlayerHitSource shown = new(mine.Owner.Pawn, null, null, mine.Location, mine.Location, new Vector3D(-toward.X, -toward.Y, -toward.Z),
-                GameData.Data.Names.ExplosiveDamageTag);
-            PlayerDamage.Apply(player, hit, string.Create(CultureInfo.InvariantCulture, $"player {mine.Owner.Id} ({mine.Mine.TechnicalName})"), shown,
-                attacker: mine.Owner.Id == player.Id ? null : mine.Owner.Id);
+            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
+            PlayerDamage.Apply(player, hit, string.Create(CultureInfo.InvariantCulture, $"player {owner.Id} ({name})"), shown, attacker: owner.Id == player.Id ? null : owner.Id);
         }
     }
 }

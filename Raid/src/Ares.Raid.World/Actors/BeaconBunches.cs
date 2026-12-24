@@ -20,13 +20,13 @@ internal sealed class BeaconBunches(ReplicationContext replication, EmperorBeaco
     private const ulong GuidStride = 8;
 
     /// <inheritdoc />
-    public IReadOnlyList<ChannelBunch> ExportBunches() => [exports.Bunch()];
+    public IReadOnlyList<ChannelBunch> ExportBunches() => exports.Bunches(exports.Beacons);
 
     /// <inheritdoc />
     public ChannelBunch OpenBunch(int actor, int channel, int sequence, BeaconView state)
     {
         RaidBeacon beacon = beacons.All[actor];
-        return new SpawnedWorldActor(channel, FirstGuid + (GuidStride * (ulong)actor), exports.Archetype(beacon.Beacon.ActorClass), [],
+        return new SpawnedWorldActor(channel, FirstGuid + (GuidStride * (ulong)actor), exports.Id(beacon.Beacon.ActorClass), [],
         [
             replication.Encode(ClassPaths.DeployableTransmitter, new Dictionary<string, object?>
             {

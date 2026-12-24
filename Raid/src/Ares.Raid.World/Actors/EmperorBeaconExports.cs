@@ -5,34 +5,59 @@ using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>The class defaults from which clients spawn the Emperor Beacons. They load them once somebody sets one down.</summary>
+/// <summary>
+/// The class defaults from which clients spawn the Emperor Beacons, their drops and the actors that land them, and the
+/// animation sets of the drops. Clients load them once somebody sets a beacon down.
+/// </summary>
 internal sealed class EmperorBeaconExports
 {
     // Static ids, after those of the beacons' panels.
     private const ulong FirstExportGuid = 0x3BF801;
 
-    private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ulong> _ids = new(StringComparer.Ordinal);
     private readonly ObjectExports _exports;
 
-    /// <summary>Names the classes.</summary>
+    /// <summary>Names the objects.</summary>
     /// <param name="beacons">The game's beacons.</param>
-    public EmperorBeaconExports(IEnumerable<EmperorBeaconDefinition> beacons)
+    public EmperorBeaconExports(IReadOnlyCollection<EmperorBeaconDefinition> beacons)
     {
+        Beacons = [.. beacons.Select(beacon => beacon.ActorClass).Distinct(StringComparer.Ordinal)];
+        Drops = [.. beacons.Select(beacon => beacon.Drop.ActorClass).Distinct(StringComparer.Ordinal)];
+        Descents = [.. beacons.Select(beacon => beacon.Drop.DescentClass).Distinct(StringComparer.Ordinal)];
+        Animations = [.. beacons.Select(beacon => beacon.Drop.Container.AnimationContainer).OfType<string>().Distinct(StringComparer.Ordinal)];
         NamedExports exports = new(FirstExportGuid);
-        foreach (string type in beacons.Select(beacon => beacon.ActorClass))
+        foreach (string type in Beacons.Concat(Drops).Concat(Descents))
         {
-            _archetypes[type] = exports.AddClassDefault(type);
+            _ids[type] = exports.AddClassDefault(type);
+        }
+
+        foreach (string animation in Animations)
+        {
+            _ids[animation] = exports.Add(animation);
         }
 
         _exports = exports.Build();
     }
 
-    /// <summary>The class default of a class.</summary>
-    /// <param name="type">Path of the class.</param>
-    /// <returns>Its static id.</returns>
-    public ulong Archetype(string type) => _archetypes[type];
+    /// <summary>Paths of the classes of the beacons.</summary>
+    public IReadOnlyList<string> Beacons { get; }
 
-    /// <summary>Names every one of them to a client.</summary>
-    /// <returns>The bunch.</returns>
-    public ChannelBunch Bunch() => Bunches.Exports(_exports, [.. _archetypes.Values]);
+    /// <summary>Paths of the classes of the drops.</summary>
+    public IReadOnlyList<string> Drops { get; }
+
+    /// <summary>Paths of the classes of the actors that land the drops.</summary>
+    public IReadOnlyList<string> Descents { get; }
+
+    /// <summary>Paths of the animation sets of the drops.</summary>
+    public IReadOnlyList<string> Animations { get; }
+
+    /// <summary>The class default of a class, or an animation set.</summary>
+    /// <param name="path">Path of the class or the set.</param>
+    /// <returns>Its static id.</returns>
+    public ulong Id(string path) => _ids[path];
+
+    /// <summary>Names some of them to a client.</summary>
+    /// <param name="paths">Their paths.</param>
+    /// <returns>The bunches.</returns>
+    public IReadOnlyList<ChannelBunch> Bunches(IEnumerable<string> paths) => [.. paths.Select(path => Replication.Bunches.Exports(_exports, [Id(path)]))];
 }

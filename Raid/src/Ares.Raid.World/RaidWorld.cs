@@ -125,6 +125,8 @@ public sealed partial class RaidWorld
         BeaconPanelCatalog = worlds.BeaconPanels;
         BeaconPanels = BeaconPanelStates.Of(map.BeaconPanels, ActiveDataLayers, GameData.EmperorBeacons.ShutsWhenEmptied, seed,
             (container, place, random) => FillHatch(container.LootType, BeaconPanelClasses.Panel.Class, container.SlotCount, lootValues.At(place), random));
+        BeaconDrops = new BeaconDrops(Beacons, seed, (beacon, random) =>
+            FillHatch(beacon.Beacon.Drop.Container.LootType, beacon.Beacon.Drop.ActorClass, beacon.Beacon.Drop.Container.SlotCount, lootValues.At(beacon.Place.Location), random));
         LockerCatalog = worlds.HarvesterLockers;
         Lockers = HarvesterLockerStates.Of(map.Harvesters, ActiveDataLayers, seed,
             (locker, place, random) => FillHatch(locker.LootType, HarvesterClasses.LockerClass, locker.SlotCount, lootValues.At(place), random));
@@ -189,7 +191,9 @@ public sealed partial class RaidWorld
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
         Gas = new WorldGasClouds(Dose);
-        BeaconBunches = new BeaconBunches(replication, new EmperorBeaconExports(GameData.Data.Items.EmperorBeacons), Beacons);
+        EmperorBeaconExports beaconExports = new(GameData.Data.Items.EmperorBeacons);
+        BeaconBunches = new BeaconBunches(replication, beaconExports, Beacons);
+        BeaconDropBunches = new BeaconDropBunches(replication, beaconExports, Beacons);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
@@ -261,6 +265,7 @@ public sealed partial class RaidWorld
         HarvesterCore?.Release(player);
         CoreLoot?.ReleaseAll(player);
         BeaconPanels?.ReleaseAll(player);
+        BeaconDrops.ReleaseAll(player, WorldSeconds(Clock()));
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
@@ -731,6 +736,7 @@ public sealed partial class RaidWorld
             HarvesterCore?.Advance(world);
             AdvanceExtractors(now, world);
             AdvanceBeaconPanels(now, world);
+            AdvanceBeaconDrops(now, world);
         }
 
         foreach (RaidPlayer player in Players)

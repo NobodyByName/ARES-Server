@@ -443,6 +443,21 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>
+    /// The Emperor Beacons raiders set down and their drops: those this client has, the drops this player breached, and the
+    /// breaches and searches they broke off; empty in a raid where nobody set one down.
+    /// </summary>
+    public string BeaconDrops
+    {
+        get
+        {
+            PlayerBeaconDrops own = _families.Of<PlayerBeaconDrops>();
+            return _raid.Beacons.All.Count > 0
+                ? $"beacons={_families.Of<PlayerBeacons>().Ready} drops={own.Ready} breached={own.Breached} cancelled={own.Cancelled}"
+                : "";
+        }
+    }
+
     /// <summary>Antennas of the Hidden Bunker whose state this client has.</summary>
     public int AntennasReady => _families.Of<PlayerHiddenBunker>().Ready;
 

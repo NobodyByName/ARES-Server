@@ -15,6 +15,12 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the beacons.</summary>
     internal BeaconBunches BeaconBunches { get; }
 
+    /// <summary>The drops the beacons call. Used on the game loop only.</summary>
+    public BeaconDrops BeaconDrops { get; }
+
+    /// <summary>What clients are sent about the drops.</summary>
+    internal BeaconDropBunches BeaconDropBunches { get; }
+
     /// <summary>The panels with an Emperor Beacon, or null in a raid that opens none.</summary>
     public BeaconPanelStates? BeaconPanels { get; }
 
@@ -44,6 +50,28 @@ public sealed partial class RaidWorld
                     player.Shove(new Push(BeaconPanelClasses.LidPush, AwayFrom(closing.Lid.Center, feet)));
                 }
             }
+        }
+    }
+
+    // Lands the drops that are due. One that lands hurts and pushes away whoever is below, and calls the ARCs around it.
+    private void AdvanceBeaconDrops(double now, double world)
+    {
+        BeaconDrops.Advance(world);
+        while (BeaconDrops.TryTakeLanding(out RaidBeacon? beacon))
+        {
+            Vector3D place = beacon.Place.Location;
+            BeaconImpact landing = beacon.Beacon.Drop.Landing;
+
+            // A little off the ground, so that the ground does not shield from it.
+            const double Clearance = 5;
+            Vector3D origin = place with { Z = place.Z + Clearance };
+            Hurt(PlacedBy(beacon.Owner, place), beacon.Beacon.TechnicalName, origin, landing.Area, landing.Damage, hurtsOwner: true);
+            if (landing.Push is { } push)
+            {
+                Shove(origin, push, throughWalls: !landing.Area.Occluded);
+            }
+
+            Arcs.CallTo($"drop {beacon.Index}", place, BeaconPanelClasses.CallRange, BeaconPanelClasses.MostCalled, GameData.EmperorBeacons.CallSeconds, now);
         }
     }
 

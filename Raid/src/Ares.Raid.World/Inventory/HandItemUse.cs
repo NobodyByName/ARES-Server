@@ -59,7 +59,7 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
 /// <param name="view">Where the raider looks from and to.</param>
 /// <param name="characters">Middles of the characters near them that stand up.</param>
 /// <param name="world">The raid world's clock, in seconds.</param>
-/// <param name="beacons">Where Emperor Beacons stand; null for none.</param>
+/// <param name="beacons">Where Emperor Beacons stand; null in a raid where none can be set down.</param>
 public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<IEnumerable<Vector3D>> characters, double world, IEnumerable<Vector3D>? beacons = null)
 {
     /// <summary>Begins to set an Emperor Beacon down at the place the raider aims at.</summary>
@@ -85,7 +85,7 @@ public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<
         return place.StillAllowed(collision, view.From, beacon.Placement, height, characters()) && Clear(beacon, place);
     }
 
-    private bool Clear(EmperorBeaconDefinition beacon, DeployPlacement place) => BeaconSite.Allows(collision, place.Location, beacon.Clearance, beacons ?? []);
+    private bool Clear(EmperorBeaconDefinition beacon, DeployPlacement place) => beacons is not null && BeaconSite.Allows(collision, place.Location, beacon.Clearance, beacons);
 
     /// <summary>Begins to put a mine down at the place the raider aims at.</summary>
     /// <param name="mine">The mine.</param>

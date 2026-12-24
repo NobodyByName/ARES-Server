@@ -62,6 +62,16 @@ internal sealed class SpawnedActorChannels<TState>(ChannelRange channels)
     /// <returns>True while it has.</returns>
     public bool Has(int actor) => !_failed.Contains(actor) && _links.TryGetValue(actor, out Link link) && link.Stage == ActorChannelStage.Open;
 
+    /// <summary>Whether an actor has a channel, in whatever stage.</summary>
+    /// <param name="actor">Actor index.</param>
+    /// <returns>True while it has.</returns>
+    public bool HasChannel(int actor) => _links.ContainsKey(actor);
+
+    /// <summary>Whether the client refused an actor that is still there.</summary>
+    /// <param name="actor">Actor index.</param>
+    /// <returns>True when it did.</returns>
+    public bool Refused(int actor) => _failed.Contains(actor);
+
     /// <summary>The same channels for a packet that may not be sent.</summary>
     /// <returns>The copy.</returns>
     public SpawnedActorChannels<TState> Copy()

@@ -33,6 +33,7 @@ internal sealed class PlayerFamilies
             new PlayerLandedExtractors(raid.Channels.Extractors),
             new PlayerBeaconPanels(raid.Channels.BeaconPanels),
             new PlayerBeacons(raid.Channels.Beacons),
+            new PlayerBeaconDrops(raid.Channels.BeaconDrops, raid.Channels.BeaconDescents),
             new PlayerObserved(),
             new PlayerBodyLoot(),
             new PlayerKnockouts(),

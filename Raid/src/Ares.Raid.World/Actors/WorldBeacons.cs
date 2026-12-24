@@ -18,6 +18,19 @@ public sealed record RaidBeacon(int Index, EmperorBeaconDefinition Beacon, long 
     /// <summary>Server world time the drop is down. The beacon is gone from then on.</summary>
     public double LandsAt => DropsAt + Beacon.Drop.LandingSeconds;
 
+    /// <summary>How the drop stands once it is down: upright, turned like the beacon.</summary>
+    public Rotator DropRotation => new(0, Place.Rotation.Yaw, 0);
+
+    /// <summary>Where raiders search the drop once it is down.</summary>
+    public Vector3D SearchLocation
+    {
+        get
+        {
+            Vector3D offset = DropRotation.Rotate(Beacon.Drop.Container.Location);
+            return new Vector3D(Place.Location.X + offset.X, Place.Location.Y + offset.Y, Place.Location.Z + offset.Z);
+        }
+    }
+
     /// <summary>What it does at a time before its drop is down.</summary>
     /// <param name="world">Server world time.</param>
     /// <returns>Its state.</returns>

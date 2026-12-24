@@ -201,6 +201,9 @@ public static class EmperorBeaconClasses
     /// <summary>The beacon's state enum (<see cref="EmperorBeaconState"/>) as replication needs it.</summary>
     public static EnumDefinition BeaconStateEnum { get; } = new(EnumPaths.EDeployableTransmitterState, 4, Enum.GetNames<EmperorBeaconState>());
 
+    /// <summary>The drop's state enum (<see cref="BeaconDropState"/>) as replication needs it.</summary>
+    public static EnumDefinition DropStateEnum { get; } = new(EnumPaths.ETransmitterDropState, 5, Enum.GetNames<BeaconDropState>());
+
     /// <summary><c>ADeployableTransmitter.SpawnOrchestratorAsset</c>: the asset that names the drop and the actor that lands it.</summary>
     public const string DropAsset = "SpawnOrchestratorAsset";
 
