@@ -42,6 +42,9 @@ internal readonly record struct ArcFireSituation(bool Armed, bool Dead, int Aler
 {
     /// <summary>Whether its gun can fire at its target from where it is (see <see cref="ArcGround.HoldsFire"/>); while it cannot, a burst waits.</summary>
     public bool Points { get; init; } = true;
+
+    /// <summary>Whether something else the ARC does is in its way (<see cref="ArcSituation.Held"/>): no pattern starts meanwhile, and one that runs goes on.</summary>
+    public bool Held { get; init; }
 }
 
 /// <summary>How an ARC aims and fires, which its fire control asks for at the moments it decides.</summary>
@@ -239,7 +242,11 @@ internal sealed class ArcFireControl
         {
             case ArcFirePhase.Idle:
                 HoldsPosition = HoldsPosition && Stays(now, situation, gunner);
-                TryStart(now, situation, gunner);
+                if (!situation.Held)
+                {
+                    TryStart(now, situation, gunner);
+                }
+
                 return null;
             case ArcFirePhase.Starting:
                 if (Interruption(now, situation, Profile.InterruptOnSightLossInWindUp) is { } early)
@@ -256,7 +263,7 @@ internal sealed class ArcFireControl
                 return Fire(now, situation, gunner);
             case ArcFirePhase.PatternEnded when _mode.States.Loops:
                 // The operator asked for one pattern.
-                if (!Forced && Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is null)
+                if (!Forced && !situation.Held && Interruption(now, situation, Profile.InterruptOnSightLossInBurst) is null)
                 {
                     (_startedAt, _reached) = (now, 0);
                     LoadPattern(now);

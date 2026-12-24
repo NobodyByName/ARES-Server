@@ -156,6 +156,22 @@ public sealed class BullyTests
     }
 
     [Fact]
+    public void It_lobs_nothing_while_it_charges()
+    {
+        WalkerYard yard = Charging();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(Arcs.Bully.Ram!.States.WindUp), 5);
+        int before = Launches(yard);
+        yard.Until(() => Ends(yard) == 1, 15);
+        Assert.Equal(before, Launches(yard));
+        return;
+
+        static int Launches(WalkerYard yard) => yard.States().Count(state => state == BullyLauncher.States.Windup);
+    }
+
+    [Fact]
     public void Its_charge_does_not_burn_a_player_behind_a_wall()
     {
         Assert.SkipWhen(TestGameData.Arc(Arcs.Bully).Ram is null, "The game data was extracted before it had the Bully's charge");

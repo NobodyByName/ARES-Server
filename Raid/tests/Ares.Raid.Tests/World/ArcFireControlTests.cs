@@ -481,6 +481,31 @@ public sealed class ArcFireControlTests
         }
     }
 
+    [Fact]
+    public void Nothing_starts_while_the_ARC_does_something_that_is_in_the_way()
+    {
+        ArcFireControl control = new(Rifle, Arcs.Wasp.TurretStates[Rifle.StateMachineClass], Profile, new ArcCapabilitySequence(), new ArcFireLog(), 0, 1);
+        FreeGunner gunner = new();
+        ArcFireSituation free = new(true, false, ArcAiState.Combat, Player, true, s_near, true);
+        double now = 0;
+        for (; now < Profile.FirstDelayMaxSeconds + 1; now += Step)
+        {
+            control.Update(now, free with { Held = true }, gunner);
+        }
+
+        // An operator's order waits as well.
+        control.ForcePending = true;
+        control.Update(now, free with { Held = true }, gunner);
+        Assert.Equal((ArcFirePhase.Idle, true), (control.Phase, control.ForcePending));
+
+        control.Update(now + Step, free, gunner);
+        Assert.Equal((ArcFirePhase.Starting, true), (control.Phase, control.Forced));
+
+        // One that runs goes on.
+        control.Update(now + (2 * Step), free with { Held = true }, gunner);
+        Assert.Equal(ArcFirePhase.WindingUp, control.Phase);
+    }
+
     /// <summary>The ARCs with a gun, by name.</summary>
     public static TheoryData<string> Shooters =>
         [.. new[] { Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Skulker, Arcs.Turret, Arcs.Sentinel, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully }.Select(static arc => arc.Name)];
