@@ -35,10 +35,11 @@ namespace Ares.Raid;
 /// <param name="Item">Technical name of the item <c>spawn-item</c> spawns.</param>
 /// <param name="Quantity">The amount of the stack <c>spawn-item</c> spawns.</param>
 /// <param name="Seconds">The time left <c>time-left</c> sets.</param>
+/// <param name="Lift">How far and how fast <c>arc-lift</c> carries the ARC.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, string? Spawner = null,
     int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null, double? Amount = null,
-    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null, double? Seconds = null);
+    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null, double? Seconds = null, ArcLiftOrder? Lift = null);
 
 /// <summary>What <c>arc-alert</c> holds an ARC at: an alertness, or released to its own.</summary>
 public enum ArcAlertWord
@@ -194,6 +195,11 @@ public sealed class RaidAdmin : IAdminService
                 return (new AdminRequest(AdminApi.ArcAlert, words.Length == 3 ? words[2] : null, ArcIndex: alerted, Alertness: word), []);
             case (AdminApi.ArcShoot, 1 or 2) when Count(words[0]) is { } shooting:
                 return (new AdminRequest(AdminApi.ArcShoot, words.Length == 2 ? words[1] : null, ArcIndex: shooting), []);
+            case (AdminApi.ArcLift, >= 2 and <= 4) when Count(words[0]) is { } lifted:
+                double?[] numbers = [.. words.Skip(1).Select(Number)];
+                return numbers.All(static number => number is not null) && ArcLiftOrder.Of(numbers[0]!.Value, numbers.ElementAtOrDefault(1), numbers.ElementAtOrDefault(2)) is { } lift
+                    ? (new AdminRequest(AdminApi.ArcLift, ArcIndex: lifted, Lift: lift), [])
+                    : (null, [ArcLiftOrder.Limits]);
             case (AdminApi.Extract, 1):
                 return (new AdminRequest(AdminApi.Extract, words[0]), []);
             case (AdminApi.Vanish, 1):
@@ -327,7 +333,7 @@ public sealed class RaidAdmin : IAdminService
         AdminResult.Failure(StatusCodes.Status404NotFound, AdminApi.PlayerNotFound, [$"No connected player {request.Player}."]);
 
     // Whether a command acts on the raid instead of a named player.
-    private static bool ForRaid(AdminRequest request) => request.Name is AdminApi.DespawnArcs or AdminApi.TimeLeft or AdminApi.SpawnArcAt or AdminApi.ArcBreak or AdminApi.ArcKill
+    private static bool ForRaid(AdminRequest request) => request.Name is AdminApi.DespawnArcs or AdminApi.TimeLeft or AdminApi.SpawnArcAt or AdminApi.ArcBreak or AdminApi.ArcKill or AdminApi.ArcLift
         || (request.Name is AdminApi.ArcAlert or AdminApi.ArcShoot && request.Player is null);
 
     // An ARC told to shoot without a target shoots the first player.
@@ -338,6 +344,7 @@ public sealed class RaidAdmin : IAdminService
         AdminApi.SpawnArcAt => SpawnArcAt(raid, request.Arc!, request.Spawner!),
         AdminApi.ArcAlert => AlertArc(raid, request, null),
         AdminApi.ArcShoot => ShootArc(first, request.ArcIndex!.Value),
+        AdminApi.ArcLift => LiftArc(raid, first, request.ArcIndex!.Value, request.Lift!),
         _ => DamageArc(raid, request),
     };
 
@@ -434,6 +441,24 @@ public sealed class RaidAdmin : IAdminService
 
         AdminRefusal refusal = raid.BreakArcPart(index, request.Part!, out int partId);
         return refusal == AdminRefusal.None ? AdminResult.Success([$"Broke part {partId} ({request.Part}) of ARC {index}."]) : Refused(refusal);
+    }
+
+    private static AdminResult LiftArc(RaidOperator raid, PlayerChannels first, int index, ArcLiftOrder order)
+    {
+        AdminRefusal refusal = raid.LiftArc(index, order, out ArcLiftFlight flight);
+        if (refusal != AdminRefusal.None)
+        {
+            return Refused(refusal);
+        }
+
+        string ahead = order.Ahead > 0 ? string.Create(CultureInfo.InvariantCulture, $", then {order.Ahead / 100:0.#} m ahead") : "";
+        Vector3D above = flight.Above;
+        return AdminResult.Success(
+        [
+            string.Create(CultureInfo.InvariantCulture,
+                $"ARC {index} stands still now. In {ArcLiftOrder.WaitSeconds:0} s it goes {order.Up / 100:0.#} m up at {order.Speed / 100:0.#} m/s{ahead}, stays {ArcLiftOrder.StaySeconds:0} s and comes back: {flight.Seconds:0} s in all."),
+            string.Create(CultureInfo.InvariantCulture, $"To get on: teleport {first.UserId} {above.X:0} {above.Y:0} {above.Z:0}"),
+        ]);
     }
 
     private static AdminResult AlertArc(RaidOperator raid, AdminRequest request, PlayerChannels? target)
@@ -534,6 +559,7 @@ public sealed class RaidAdmin : IAdminService
         AdminRefusal.SpawnerLacksArc => AdminResult.Failure(StatusCodes.Status409Conflict, "spawner_lacks_arc", ["That spawner's enemy table has no such ARC."]),
         AdminRefusal.NoSuchArc => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_arc", ["The raid has no ARC with that number, or it was despawned."]),
         AdminRefusal.ArcWrecked => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_wrecked", ["The ARC is a wreck."]),
+        AdminRefusal.ArcLifted => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_lifted", ["The ARC is on a lift already; wait until it is back."]),
         AdminRefusal.ArcUndamaged => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_part_unbreakable",
             ["The ARC is dead, takes no damage, has no such part, or the part is broken already."]),
         AdminRefusal.ArcCannotFire => AdminResult.Failure(StatusCodes.Status409Conflict, "arc_cannot_fire",

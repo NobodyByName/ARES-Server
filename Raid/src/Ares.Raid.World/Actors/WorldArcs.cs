@@ -370,6 +370,11 @@ public sealed partial class WorldArcs
     {
         WorldArc arc = _arcs[index];
         AdvancePieces(motion, now);
+        if (AdvanceLift(arc, motion, now))
+        {
+            return;
+        }
+
         ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
         if (motion.Ground is { } ground)
         {
@@ -441,6 +446,11 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(arc);
         ForgetStates();
         ArcMotion motion = _motions[arc.Index];
+        if (LiftOf(arc) is not null)
+        {
+            return false;
+        }
+
         if (motion.Ground is { } ground)
         {
             return !_arcs[arc.Index].Destroyed && ground.Hit(shotDirection, magnitude);
@@ -526,8 +536,9 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         ArcMotion motion = _motions[arc.Index];
-        return motion.Ground?.Pose ?? motion.Hit?.Pose ?? motion.Flight?.Pose
+        ArcPose pose = motion.Ground?.Pose ?? motion.Hit?.Pose ?? motion.Flight?.Pose
             ?? new ArcPose(arc.Location, default, arc.Rotation.Yaw * Math.PI / 180, arc.Rotation.Pitch * Math.PI / 180, false);
+        return LiftOf(arc) is { } lift ? pose with { Location = lift.Carried(pose.Location), Velocity = lift.Velocity } : pose;
     }
 
     /// <summary>Despawns every ARC and what they fired that is still in the air; those on their way down do not come.</summary>
@@ -678,6 +689,9 @@ public sealed partial class WorldArcs
 
         // What moves an ARC that does not fly, which stands in for Flight, Hit and Engaged.
         public ArcGround? Ground { get; init; }
+
+        // The operator's lift that carries it, up in the air or about to; null for any other.
+        public ArcLift? Lift { get; set; }
 
         public CollisionWorld? Collision { get; } = collision;
 

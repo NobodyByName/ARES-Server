@@ -60,6 +60,9 @@ public static class AdminApi
     /// <summary>Makes an ARC fire one full pattern at a player now, whatever its alertness.</summary>
     public const string ArcShoot = "arc-shoot";
 
+    /// <summary>Carries an ARC up, ahead and back, as a platform to stand on.</summary>
+    public const string ArcLift = "arc-lift";
+
     /// <summary>Extracts a player on the spot, as if an elevator had left with them inside.</summary>
     public const string Extract = "extract";
 
@@ -106,7 +109,7 @@ public static class AdminApi
     public const string Busy = "raid_busy";
 
     /// <summary>Command names.</summary>
-    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnItem, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, Extract, Vanish, Damage, Heal, Down, Kill,
+    public static IReadOnlyList<string> Commands { get; } = [Players, Teleport, TeleportToLoot, SpawnLoot, SpawnItem, SpawnArc, SpawnArcAt, DespawnArcs, ArcBreak, ArcKill, ArcAlert, ArcShoot, ArcLift, Extract, Vanish, Damage, Heal, Down, Kill,
         Revive, TimeLeft];
 
     /// <summary>Commands that act on one player, and where the player is among their arguments.</summary>
@@ -146,6 +149,7 @@ public static class AdminApi
         "arc-kill <arc>  Kill an ARC (its number from spawn-arc): it becomes a wreck",
         "arc-alert <arc> <idle|alert|combat|release> [player]  Hold an ARC at an alertness, targeting a player, or release it",
         "arc-shoot <arc> [player]  Make an ARC fire one full pattern at a player now (the raid's first player by default)",
+        "arc-lift <arc> <metres> [m/s] [metres-ahead]  Carry an ARC straight up (at 3 m/s by default), then ahead, and back down to where it was, as a platform to stand on",
         "extract <player>  Extract a player on the spot: they keep their whole loadout, as after an elevator",
         "vanish <player> [on|off]  Hide a player from ARCs and other players, or show them again (toggles without on/off)",
         $"damage <player> <amount> [type]  Deal damage to a player's body, through their shield (type {string.Join(", ", DamageTypes)}; Blunt by default)",

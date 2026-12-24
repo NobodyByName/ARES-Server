@@ -18,10 +18,10 @@ internal abstract class ArcGround
     /// <summary>What other ARCs push as they bump into it, or null for one they cannot push.</summary>
     public abstract IArcPushable? Body { get; }
 
-    /// <summary>The values of the blackboard variable that says where its legs are (<see cref="ArcClass.PartPosesSlot"/>), or null for an ARC without legs that the server moves.</summary>
+    /// <summary>Where its legs are, for their blackboard variable (<see cref="ArcClass.PartPosesSlot"/>), or null for an ARC without legs that the server moves.</summary>
     /// <param name="gone">The parts of its wreck that were searched empty.</param>
-    /// <returns>The values.</returns>
-    public virtual IReadOnlyList<PendulumValue>? PartPoses(IReadOnlyList<int> gone) => null;
+    /// <returns>The poses.</returns>
+    public virtual ArcPartPoses? PartPoses(IReadOnlyList<int> gone) => null;
 
     /// <summary>Where one of its parts is, when the server knows it apart from the body.</summary>
     /// <param name="partId">The part.</param>
@@ -134,7 +134,8 @@ internal abstract class ArcGround
     public virtual Vector3D AimPoint(Vector3D muzzle, Vector3D point, double within) => point;
 
     /// <summary>The values of its blackboard's transform variable.</summary>
+    /// <param name="pose">Where it is shown and how it moves: its own <see cref="Pose"/>, unless something else carries it.</param>
     /// <param name="index">Its number in the raid.</param>
     /// <returns>The values, or null for an ARC without that variable.</returns>
-    public virtual IReadOnlyList<PendulumValue>? Transform(int index) => null;
+    public virtual IReadOnlyList<PendulumValue>? Transform(ArcPose pose, int index) => null;
 }

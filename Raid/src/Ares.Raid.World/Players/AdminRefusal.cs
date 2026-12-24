@@ -45,6 +45,9 @@ public enum AdminRefusal
     /// <summary>The ARC is a wreck.</summary>
     ArcWrecked,
 
+    /// <summary>The ARC is on a lift already.</summary>
+    ArcLifted,
+
     /// <summary>The ARC cannot fire: it is dead or a wreck, has no weapon, or is firing already.</summary>
     ArcCannotFire,
 

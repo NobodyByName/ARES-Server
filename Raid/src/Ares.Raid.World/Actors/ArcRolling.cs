@@ -167,11 +167,8 @@ internal sealed class ArcRolling : ArcGround
     }
 
     /// <inheritdoc/>
-    public override IReadOnlyList<PendulumValue> Transform(int index)
-    {
-        ArcPose pose = Pose;
-        return new ArcGroundTransform(Rotation(ArcGroundTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, index % ArcGroundTransform.MaxSurfaceTrackMoverId).Values();
-    }
+    public override IReadOnlyList<PendulumValue> Transform(ArcPose pose, int index) =>
+        new ArcGroundTransform(Rotation(ArcGroundTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, index % ArcGroundTransform.MaxSurfaceTrackMoverId).Values();
 
     // The middle of a ball standing at a place on the ground.
     private Vector3D? Centre(Vector3D? place) => place is { } at ? at with { Z = at.Z + _profile.BodyRadius } : null;

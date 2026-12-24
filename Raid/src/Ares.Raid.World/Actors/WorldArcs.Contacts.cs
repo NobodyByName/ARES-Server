@@ -59,7 +59,7 @@ public sealed partial class WorldArcs
         for (int index = 0; index < _arcs.Count; index++)
         {
             ArcMotion motion = _motions[index];
-            if (_arcs[index].Destroyed || motion.Contact is not { } body)
+            if (_arcs[index].Destroyed || motion.Contact is not { } body || LiftOf(_arcs[index]) is not null)
             {
                 continue;
             }

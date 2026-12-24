@@ -219,18 +219,12 @@ internal sealed class ArcCrawling : ArcGround
     }
 
     /// <summary>The values of its blackboard's transform variable.</summary>
+    /// <param name="pose">Where it is shown and how it moves.</param>
     /// <param name="index">Its number in the raid.</param>
     /// <returns>The values; null for one that hovers, whose variable is a flying ARC's.</returns>
-    public override IReadOnlyList<PendulumValue>? Transform(int index)
-    {
-        if (_profile.Hovers)
-        {
-            return null;
-        }
-
-        ArcPose pose = Pose;
-        return new ArcSurfaceTransform(Rotation(ArcSurfaceTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Crawler.Pull.ToVector3D()).Values();
-    }
+    public override IReadOnlyList<PendulumValue>? Transform(ArcPose pose, int index) => _profile.Hovers
+        ? null
+        : new ArcSurfaceTransform(Rotation(ArcSurfaceTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Crawler.Pull.ToVector3D()).Values();
 
     private void Step(double clock, ArcPerception perception, bool holdsStill)
     {

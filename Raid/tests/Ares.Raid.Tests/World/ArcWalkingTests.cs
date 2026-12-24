@@ -223,7 +223,7 @@ public sealed class ArcWalkingTests
 
     // The parts of its legs as clients read them.
     private static ArcPartPose[] Shown(ArcWalking walker) =>
-        [.. ArcPartPoses.FromValue(PendulumCodec.Default.Value(ArcPartPoses.DescriptorId, walker.PartPoses([]))).Parts];
+        [.. ArcPartPoses.FromValue(PendulumCodec.Default.Value(ArcPartPoses.DescriptorId, walker.PartPoses([]).Values())).Parts];
 
     private static void Advance(ArcWalking walker, double from, double to, ArcPerception perception)
     {

@@ -320,8 +320,8 @@ internal sealed class ArcWalking : ArcGround
     }
 
     /// <inheritdoc/>
-    public override IReadOnlyList<PendulumValue> PartPoses(IReadOnlyList<int> gone) =>
-        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]).Values();
+    public override ArcPartPoses PartPoses(IReadOnlyList<int> gone) =>
+        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
 
     /// <inheritdoc/>
     public override Vector3D? PartLocation(int partId)

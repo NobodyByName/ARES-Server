@@ -122,14 +122,14 @@ public sealed partial class WorldArcs
         }
 
         Dictionary<int, IReadOnlyList<PendulumValue>> own = [];
-        if (ground.Transform(arc.Index) is { } transform)
+        if (ground.Transform(Pose(arc), arc.Index) is { } transform)
         {
             own[arc.Class.Blackboard.TransformSlot] = transform;
         }
 
         if (arc.Class.PartPosesSlot is { } legs && ground.PartPoses(gone) is { } poses)
         {
-            own[legs] = poses;
+            own[legs] = Lifted(arc, poses).Values();
         }
 
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)

@@ -32,6 +32,8 @@ public sealed class RaidAdminTests
     [InlineData("arc-alert", "2", "Release")]
     [InlineData("arc-shoot", "0")]
     [InlineData("arc-shoot", "3", "Alice")]
+    [InlineData("arc-lift", "0", "20")]
+    [InlineData("arc-lift", "0", "20", "2.5", "30")]
     [InlineData("extract", "Alice")]
     [InlineData("vanish", "Alice")]
     [InlineData("vanish", "42", "OFF")]
@@ -76,6 +78,12 @@ public sealed class RaidAdminTests
     [InlineData("arc-shoot")]
     [InlineData("arc-shoot", "wasp")]
     [InlineData("arc-shoot", "0", "Alice", "now")]
+    [InlineData("arc-lift", "0")]
+    [InlineData("arc-lift", "0", "0")]
+    [InlineData("arc-lift", "0", "20", "0")]
+    [InlineData("arc-lift", "0", "20", "100")]
+    [InlineData("arc-lift", "0", "20", "fast")]
+    [InlineData("arc-lift", "0", "20", "3", "-5")]
     [InlineData("extract")]
     [InlineData("extract", "42", "now")]
     [InlineData("vanish")]
@@ -186,6 +194,29 @@ public sealed class RaidAdminTests
         Assert.Equal((404, AdminApi.PlayerNotFound), (stranger.StatusCode, stranger.Reply.Error));
         Assert.Equal(200, killed.StatusCode);
         Assert.Equal((409, "arc_cannot_fire"), (wreck.StatusCode, wreck.Reply.Error));
+    }
+
+    [Fact]
+    public async Task Arc_lift_says_how_to_get_on_and_takes_one_lift_at_a_time()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        session.Input(30, 33, position: session.Member.Spawn.Location);
+        RaidAdmin admin = AdminCommands.For(session);
+
+        AdminResult none = await AdminCommands.Run(admin, "arc-lift", "0", "20");
+        _ = await AdminCommands.Run(admin, "spawn-arc", "wasp", "42");
+        AdminResult lift = await AdminCommands.Run(admin, "arc-lift", "0", "20", "4", "30");
+        AdminResult again = await AdminCommands.Run(admin, "arc-lift", "0", "20");
+        _ = await AdminCommands.Run(admin, "arc-kill", "0");
+        AdminResult wreck = await AdminCommands.Run(admin, "arc-lift", "0", "20");
+
+        Assert.Equal((404, "no_such_arc"), (none.StatusCode, none.Reply.Error));
+        Assert.Equal(200, lift.StatusCode);
+        Assert.StartsWith("ARC 0 stands still now. In 10 s it goes 20 m up at 4 m/s, then 30 m ahead, stays 10 s and comes back: ", lift.Reply.Lines[0], StringComparison.Ordinal);
+        Assert.StartsWith("To get on: teleport 42 ", lift.Reply.Lines[1], StringComparison.Ordinal);
+        Assert.Equal((409, "arc_lifted"), (again.StatusCode, again.Reply.Error));
+        Assert.Equal((409, "arc_wrecked"), (wreck.StatusCode, wreck.Reply.Error));
     }
 
     [Fact]

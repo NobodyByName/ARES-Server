@@ -87,6 +87,32 @@ public sealed class RaidOperator(RaidWorld raid)
         return raid.Arcs.ForceAlertness(arc, forced) ? AdminRefusal.None : AdminRefusal.ArcWrecked;
     }
 
+    /// <summary>
+    /// Lifts an ARC up, along the way it faces and back again (see <see cref="WorldArcs.Lift"/>), to try out what standing on
+    /// something that moves is like.
+    /// </summary>
+    /// <param name="index">The ARC's number.</param>
+    /// <param name="order">How far and how fast.</param>
+    /// <param name="flight">The flight.</param>
+    /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
+    public AdminRefusal LiftArc(int index, ArcLiftOrder order, out ArcLiftFlight flight)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        flight = default;
+        if (Arc(raid, index) is not { } arc)
+        {
+            return AdminRefusal.NoSuchArc;
+        }
+
+        if (raid.Arcs.Lift(arc, order, raid.Clock()) is not { } started)
+        {
+            return raid.Arcs.IsWreck(arc) ? AdminRefusal.ArcWrecked : AdminRefusal.ArcLifted;
+        }
+
+        flight = started;
+        return AdminRefusal.None;
+    }
+
     /// <summary>Sets the time left in the raid.</summary>
     /// <param name="seconds">Seconds left, as players see them.</param>
     /// <returns>Whether the raid can have that much time left; nothing changes when it cannot.</returns>
