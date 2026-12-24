@@ -90,6 +90,33 @@ public sealed class ChannelContentTests
     }
 
     [Theory]
+    [InlineData("/Game/Level_3", "/Game/Level", 4)]
+    [InlineData("/Game/Level_0", "/Game/Level", 1)]
+    [InlineData("/Game/Level_12_2147483646", "/Game/Level_12", 2147483647)]
+    [InlineData("/Game/Level_2147483647", "/Game/Level_2147483647", 0)]
+    [InlineData("/Game/Level_99999999999", "/Game/Level_99999999999", 0)]
+    [InlineData("/Game/Level_01", "/Game/Level_01", 0)]
+    [InlineData("/Game/Level3", "/Game/Level3", 0)]
+    [InlineData("/Game/Level_", "/Game/Level_", 0)]
+    [InlineData("/Game/Level_3b", "/Game/Level_3b", 0)]
+    [InlineData("3", "3", 0)]
+    [InlineData("0", "0", 0)]
+    public void A_name_splits_into_text_and_number_as_in_the_game(string fullName, string text, uint number)
+    {
+        NetworkName name = NetworkName.Split(fullName);
+        Assert.Equal(new NetworkName(text, number), name);
+        Assert.Equal(fullName, name.FullName);
+    }
+
+    [Fact]
+    public void A_report_keeps_numbered_level_names()
+    {
+        LevelVisibility copy = new("/Game/Maps/Cave_LevelInstance_3", "/Game/Maps/Cave_2", true, false, new VisibilityTransaction(7, true));
+        (string encoded, long bits) = Encode(copy.Write);
+        Assert.Equal(copy, LevelVisibility.Read(Reader(encoded, bits)));
+    }
+
+    [Theory]
     [MemberData(nameof(ChannelContentVectors.Malformed), MemberType = typeof(ChannelContentVectors))]
     public void Malformed_content_is_rejected(string kind, int argument, string encoded, long bits, string reason)
     {

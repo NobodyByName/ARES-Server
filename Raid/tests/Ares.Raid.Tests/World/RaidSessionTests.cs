@@ -471,13 +471,14 @@ public sealed class RaidSessionTests
     }
 
     [Fact]
-    public void Possession_of_another_pawn_or_a_foreign_level_is_rejected()
+    public void Possession_of_another_pawn_or_a_level_without_a_name_is_rejected()
     {
         ScriptedPlayer session = new();
         session.Flush("start");
         PlayerChannels before = (PlayerChannels)session.Channels.Copy();
         Assert.Throws<InvalidPacketException>(() => session.Call(FunctionNames.ServerAcknowledgePossession, new Dictionary<string, object?> { [PropertyNames.P] = session.Player.Controller }));
-        Assert.Throws<InvalidPacketException>(() => session.ReportVisible(("/Game/Elsewhere/Level", true, true)));
+        Assert.All(["Level", "/Game", "/Game//Level", "/Game/Level/", "/Game/Level\n", "/Game/../Level"], name =>
+            Assert.Throws<InvalidPacketException>(() => session.ReportVisible((name, true, true))));
         Assert.Equal(before.Phase, session.Channels.Phase);
         Assert.False(session.Player.PossessionAcknowledged);
     }

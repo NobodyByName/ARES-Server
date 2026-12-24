@@ -49,16 +49,16 @@ public sealed record LevelVisibility(string Package, string File, bool Visible, 
         writer.WriteBit(same);
         writer.WriteBit(Visible);
         writer.WriteBit(Trying);
-        new NetworkName(Package, 0).Write(writer);
+        NetworkName.Split(Package).Write(writer);
         if (!same)
         {
-            new NetworkName(File, 0).Write(writer);
+            NetworkName.Split(File).Write(writer);
         }
 
         Transaction.Write(writer);
     }
 
-    /// <summary>Reads a report. Numbered level names are not supported.</summary>
+    /// <summary>Reads a report.</summary>
     /// <param name="reader">Source.</param>
     /// <returns>The report.</returns>
     public static LevelVisibility Read(BitReader reader)
@@ -67,8 +67,8 @@ public sealed record LevelVisibility(string Package, string File, bool Visible, 
         bool same = reader.ReadBit();
         bool visible = reader.ReadBit();
         bool trying = reader.ReadBit();
-        string package = ReadName(reader);
-        string file = same ? package : ReadName(reader);
+        string package = NetworkName.Read(reader).FullName;
+        string file = same ? package : NetworkName.Read(reader).FullName;
         LevelVisibility result = new(package, file, visible, trying, VisibilityTransaction.Read(reader));
         result.Validate();
         return result;
@@ -80,12 +80,6 @@ public sealed record LevelVisibility(string Package, string File, bool Visible, 
         {
             throw new InvalidPacketException("Invalid level visibility");
         }
-    }
-
-    private static string ReadName(BitReader reader)
-    {
-        NetworkName name = NetworkName.Read(reader);
-        return name.Number == 0 ? name.Text : throw new InvalidPacketException("Numbered level names are not supported");
     }
 
     private static bool IsName(string name) => name.Length is > 0 and <= NameLimit && !name.Contains('\0', StringComparison.Ordinal);

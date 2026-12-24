@@ -234,15 +234,21 @@ public sealed class RoundFrigateTests
     public void Only_the_ships_level_may_come_from_another_file()
     {
         ScriptedPlayer session = Start(out _);
-        Assert.Throws<InvalidPacketException>(() => ReportShip(session, Folder + "Other"));
-        string map = session.Raid.GameData.Map.MapPackage;
-        Assert.Throws<InvalidPacketException>(() => Report(session, map, session.Raid.Frigate!.LevelFile));
-        ReportShip(session, session.Raid.Frigate!.LevelFile);
+        IPlayerChannelsContext context = session.Channels;
+        RoundFrigate frigate = session.Raid.Frigate!;
+        ReportShip(session, Folder + "Other");
+        Report(session, session.Raid.GameData.Map.MapPackage, frigate.LevelFile);
+        Assert.False(context.LevelVisible(frigate.LevelPackage));
+        Assert.Equal(2, session.Channels.TakeUnknownLevels().Count);
+        ReportShip(session, frigate.LevelFile);
+        Assert.True(context.LevelVisible(frigate.LevelPackage));
+        Assert.Empty(session.Channels.TakeUnknownLevels());
 
         // A raid without the ship has no such level.
         ScriptedPlayer regular = new();
         regular.Possess();
-        Assert.Throws<InvalidPacketException>(() => Report(regular, session.Raid.Frigate!.LevelPackage, session.Raid.Frigate!.LevelFile));
+        Report(regular, frigate.LevelPackage, frigate.LevelFile);
+        Assert.Equal($"player {regular.Member.Id}: {frigate.LevelPackage} from {frigate.LevelFile}", Assert.Single(regular.Channels.TakeUnknownLevels()));
     }
 
     // A raider who stands in a raid with the Frigate, with the time of the next service.

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Ares.Raid.Transport;
@@ -24,6 +25,9 @@ public sealed partial class PlayerChannels
     private const ulong PathReference = 1;
     private const string TooEarly = "Actor traffic before the player actors opened";
 
+    // Most levels a connection's reports are remembered of that the raid does not know.
+    private const int MostUnknownLevels = 32;
+
     private static readonly HashSet<string> s_startupCalls = new(StringComparer.Ordinal)
     {
         FunctionNames.ServerAcknowledgePossession,
@@ -40,6 +44,23 @@ public sealed partial class PlayerChannels
         FunctionNames.ServerSurrender,
         FunctionNames.ServerRequestSquadPlayersProfiles,
     };
+
+    private ImmutableArray<string> _unknownLevels = [];
+    private int _unknownLevelsTaken;
+
+    /// <summary>The levels the client reported that the raid does not know and that were not taken yet, each once.</summary>
+    /// <returns>A line for each: whose, and the level's package, with its file when that has another name.</returns>
+    public IReadOnlyList<string> TakeUnknownLevels()
+    {
+        if (_unknownLevelsTaken == _unknownLevels.Length)
+        {
+            return [];
+        }
+
+        ImmutableArray<string> taken = _unknownLevels[_unknownLevelsTaken..];
+        _unknownLevelsTaken = _unknownLevels.Length;
+        return [.. taken.Select(level => $"player {_member.Id}: {level}")];
+    }
 
     /// <inheritdoc />
     public void Receive(ChannelIo io, ChannelBunch bunch)
@@ -167,7 +188,8 @@ public sealed partial class PlayerChannels
         }
     }
 
-    [GeneratedRegex("^/Game/[A-Za-z_0-9/]+$")]
+    // A package name with a folder, without the characters the engine refuses in one.
+    [GeneratedRegex("""^(/[^/\\:*?"<>|' ,.&!~@#\p{C}]+){2,}\z""")]
     private static partial Regex PackagePattern();
 
     [GeneratedRegex("^[A-Za-z_0-9]{1,128}$")]
@@ -279,24 +301,27 @@ public sealed partial class PlayerChannels
         HashSet<string> visible = new(_visibleLevels, StringComparer.Ordinal);
         foreach (object? item in reports)
         {
-            if (item is not LevelVisibility report || !PackagePattern().IsMatch(report.Package)
-                || (report.File != report.Package && !IsShip(report)) || !_raid.LevelPackages.Contains(report.Package))
+            if (item is not LevelVisibility report || !PackagePattern().IsMatch(report.Package) || !PackagePattern().IsMatch(report.File))
             {
-                throw new InvalidPacketException("Visibility report outside the map");
+                throw new InvalidPacketException("Visibility report without a level's name");
             }
 
             if (report.Transaction.Client)
             {
-                // The client may show known map packages without server-synchronized streaming.
+                // The client may show every level without server-synchronized streaming, and waits for the answer.
                 replies.Add((FunctionNames.ClientAckUpdateLevelVisibility, new Dictionary<string, object?>
                 {
-                    [PropertyNames.PackageName] = report.Package,
+                    [PropertyNames.PackageName] = NetworkName.Split(report.Package),
                     [PropertyNames.TransactionId] = report.Transaction,
                     [PropertyNames.ClientAckCanMakeVisible] = true,
                 }));
             }
 
-            if (report.Visible)
+            if (!_raid.LevelPackages.Contains(report.Package) || (report.File != report.Package && !IsShip(report)))
+            {
+                NoteUnknownLevel(report);
+            }
+            else if (report.Visible)
             {
                 visible.Add(report.Package);
             }
@@ -312,6 +337,16 @@ public sealed partial class PlayerChannels
         }
 
         _visibleLevels = visible;
+    }
+
+    // A level the raid does not know has nothing the raid could show or hide, so the report changes nothing, as in the engine.
+    private void NoteUnknownLevel(LevelVisibility report)
+    {
+        string level = report.File == report.Package ? report.Package : $"{report.Package} from {report.File}";
+        if (_unknownLevels.Length < MostUnknownLevels && !_unknownLevels.Contains(level))
+        {
+            _unknownLevels = _unknownLevels.Add(level);
+        }
     }
 
     // Calls on the possessed pawn and its components: emote and crafting calls and the downed player's give-up are taken,

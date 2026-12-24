@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Structs.Core.Serialization;
 
 namespace Ares.Structs.Net.Replication;
@@ -12,6 +13,26 @@ public sealed record NetworkName(string Text, uint Number)
 {
     /// <summary>The empty name.</summary>
     public static NetworkName None { get; } = new("None", 0);
+
+    /// <summary>The name in one piece: <c>Name_1</c> for the text <c>Name</c> with the number 2.</summary>
+    public string FullName => Number == 0 ? Text : string.Create(CultureInfo.InvariantCulture, $"{Text}_{Number - 1}");
+
+    /// <summary>
+    /// Splits a name as the game does. A client doesn't take the unsplit text for the same name. Digits after the last
+    /// underscore are the number, unless they start with a zero they don't need or are too large for one.
+    /// </summary>
+    /// <param name="fullName">The name in one piece.</param>
+    /// <returns>The name with its number.</returns>
+    public static NetworkName Split(string fullName)
+    {
+        ArgumentNullException.ThrowIfNull(fullName);
+        int underscore = fullName.LastIndexOf('_');
+        ReadOnlySpan<char> digits = fullName.AsSpan(underscore + 1);
+        return underscore > 0 && digits is ['0'] or [>= '1' and <= '9', ..]
+            && int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out int number) && number < int.MaxValue
+            ? new NetworkName(fullName[..underscore], (uint)number + 1)
+            : new NetworkName(fullName, 0);
+    }
 
     /// <summary>Writes the name.</summary>
     /// <param name="writer">Destination.</param>

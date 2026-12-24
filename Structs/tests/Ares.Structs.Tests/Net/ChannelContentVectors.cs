@@ -93,7 +93,7 @@ internal static class ChannelContentVectors
     public static IReadOnlyList<(LevelVisibility Visibility, string Encoded, long Bits)> Visibilities { get; } =
     [
         (new LevelVisibility("None", "None", false, false, new VisibilityTransaction(0, false)), "090000", 21),
-        (new LevelVisibility("/Game/Maps/Dam_Sub_1", "None", true, false, new VisibilityTransaction(5, true)), "53010000f07214d656f6d2140637f74214d6f6355527f61503000000005001", 245),
+        (new LevelVisibility("/Game/Maps/Dam_Sub_1", "None", true, false, new VisibilityTransaction(5, true)), "33010000f07214d656f6d2140637f74214d6f635552706200000005001", 229),
         (new LevelVisibility("/Game/A", "/Game/A_File", false, true, new VisibilityTransaction(1073741824, false)), "84000000f07214d656f6120400000000a0010000e0e528acadec25e8cb288dad0c00000000404040400002", 342),
         (new LevelVisibility("/Game/B", "/Game/B", false, false, new VisibilityTransaction(0, false)), "81000000f07214d656f62204000000000000", 141),
     ];
