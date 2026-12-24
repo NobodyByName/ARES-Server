@@ -128,8 +128,7 @@ public sealed class RaidIntegrationTests
         {
             for (int tick = 0; tick < 60 && !Regex.IsMatch(Current(connections).Departure, departure); tick++)
             {
-                client.Receive(Tick(connections)?.Reply);
-                client.Acknowledge();
+                TickAnswered(connections, client);
             }
 
             Assert.Matches(departure, Current(connections).Departure);
@@ -153,15 +152,14 @@ public sealed class RaidIntegrationTests
         // The client answers until every ARC's frames build on ones it confirmed, then nothing more comes from it.
         for (int tick = 0; tick < 60; tick++)
         {
-            client.Receive(Tick(connections)?.Reply);
-            client.Acknowledge();
+            TickAnswered(connections, client);
         }
 
         ConnectionResult? last = null;
         double silentSince = _now[0];
         while (_now[0] < silentSince + 70 && last is null or { Event: ConnectionEvent.KeepaliveSent })
         {
-            last = Tick(connections);
+            last = Tick(connections) is [.., var result] ? result : null;
         }
 
         // The ARCs' frames do not end the connection early: a client that is back in time goes on.
@@ -224,11 +222,22 @@ public sealed class RaidIntegrationTests
         worlds.Leave(matchId, [42]);
     }
 
-    // The next server tick, with what it did for the only player; null when there was nothing to send.
-    private ConnectionResult? Tick(RaidConnections connections)
+    // The next server tick, with what it did for the only player, in order; nothing when there was nothing to send.
+    private IReadOnlyList<ConnectionResult> Tick(RaidConnections connections)
     {
         _now[0] = connections.NextTickAt is { } next && next > _now[0] ? next : _now[0] + RaidConnections.DefaultServiceInterval;
-        return connections.Poll().Select(entry => entry.Result).SingleOrDefault();
+        return [.. connections.Poll().Select(entry => entry.Result)];
+    }
+
+    // The next server tick, all of whose packets reach the client, and the client's answer.
+    private void TickAnswered(RaidConnections connections, Client client)
+    {
+        foreach (ConnectionResult sent in Tick(connections))
+        {
+            client.Receive(sent.Reply);
+        }
+
+        client.Acknowledge();
     }
 
     // A call of the client's bullet simulation: hits on pieces of the map the server has not named to it.

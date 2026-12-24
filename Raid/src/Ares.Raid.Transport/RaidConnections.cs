@@ -114,6 +114,12 @@ public sealed class RaidConnections
     public const double DefaultServiceInterval = 1.0 / 30;
 
     /// <summary>
+    /// Packets a poll sends to one connection at most. Official servers send a burst whole, up to 33 packets in a tick; the
+    /// smaller number is a guess, so that a burst cannot fill a slow line at once.
+    /// </summary>
+    public const int PacketsPerPoll = 8;
+
+    /// <summary>
     /// Seconds of refused packets after which a client counts as stuck on them (a guess). A refused packet is not
     /// acknowledged, so the client sends its reliable bunches again and again, and everything behind them on their channel
     /// waits for ever.
@@ -331,9 +337,9 @@ public sealed class RaidConnections
 
     /// <summary>
     /// Runs the server tick when it is due: the world's tick (<see cref="IRaidWorld.Tick"/>), then a service of every
-    /// connection (its world updates, retries and keepalives) and at most one packet to each. Between ticks it services
-    /// only the connections whose bunches are waiting (bursts such as the join, retries, answers to the client's own
-    /// requests), so they go out at once.
+    /// connection (its world updates, retries and keepalives) and sends what is due to it, up to
+    /// <see cref="PacketsPerPoll"/> packets. Between ticks it services only the connections whose bunches are waiting (the
+    /// rest of a burst, retries, answers to the client's own requests), so they go out at once.
     /// </summary>
     /// <returns>Datagrams to send.</returns>
     public IReadOnlyList<(IPEndPoint Peer, ConnectionResult Result)> Poll()
@@ -384,9 +390,17 @@ public sealed class RaidConnections
                     continue;
                 }
 
-                byte[] reply = Encode(state, _handshake.Connections[peer], selected, now);
+                // What does not fit into the first packet follows at once, such as updates in pieces.
+                int packets = 0;
+                do
+                {
+                    byte[] reply = Encode(state, _handshake.Connections[peer], selected, now);
+                    results.Add((peer, new ConnectionResult(reply, ConnectionEvent.KeepaliveSent)));
+                    selected = ++packets < PacketsPerPoll ? state.Io.Sender.Select(now, Budget(state)) : [];
+                }
+                while (selected.Count > 0);
+
                 Serviced(state, now);
-                results.Add((peer, new ConnectionResult(reply, ConnectionEvent.KeepaliveSent)));
             }
             catch (Exception error) when (error is ReliableOverflowException or AuthenticationRejectedException)
             {

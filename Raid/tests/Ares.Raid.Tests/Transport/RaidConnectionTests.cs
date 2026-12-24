@@ -191,6 +191,42 @@ public sealed class RaidConnectionTests
         Assert.Empty(connections.Poll());
     }
 
+    /// <summary>A burst goes out at once but for a bound, and the rest without waiting for the next tick or for the client.</summary>
+    [Fact]
+    public void A_burst_goes_out_in_several_packets_per_poll()
+    {
+        const int Channel = 3;
+        const int Packets = RaidConnections.PacketsPerPoll + 2;
+        (RaidConnections connections, Client client) = Start();
+        EnterRaid(client);
+        _now[0] = connections.NextTickAt ?? _now[0];
+        connections.Poll();
+
+        // Each update fills most of a packet.
+        ChannelBunch update = new(Channel, new byte[750], 6000) { Name = ChannelName.Actor };
+        _world.Updates = io =>
+        {
+            io.Sender.Queue(update with { Opened = true });
+            for (int count = 1; count < Packets; count++)
+            {
+                io.Sender.QueueUnreliable(update, UnreliableContent.ArcFrame);
+            }
+        };
+        _now[0] = connections.NextTickAt!.Value;
+        List<ConnectionPacket> burst = Sent();
+        Assert.Equal(RaidConnections.PacketsPerPoll, burst.Count);
+        burst.AddRange(Sent());
+        Assert.Equal(Packets, burst.Count);
+        Assert.Empty(connections.Poll());
+
+        Assert.All(burst, packet => Assert.Equal(Channel, Assert.Single(packet.Bunches).Channel));
+        int first = burst[0].Notification.Sequence;
+        Assert.Equal(Enumerable.Range(0, Packets).Select(index => (first + index) & PacketSequence.Mask), burst.Select(packet => packet.Notification.Sequence));
+        return;
+
+        List<ConnectionPacket> Sent() => [.. connections.Poll().Select(sent => Client.Packet(sent.Result.Reply!))];
+    }
+
     [Fact]
     public void The_world_ticks_once_per_server_tick()
     {
@@ -653,6 +689,9 @@ public sealed class RaidConnectionTests
 
         public Dictionary<SessionPrincipal, Exception> CommitFailures { get; } = [];
 
+        /// <summary>What the next service of a player queues for them.</summary>
+        public Action<ChannelIo>? Updates { get; set; }
+
         public int Ticks { get; private set; }
 
         public void Tick(double now) => Ticks++;
@@ -702,6 +741,9 @@ public sealed class RaidConnectionTests
 
         public void Service(ChannelIo io, double now)
         {
+            Action<ChannelIo>? updates = world.Updates;
+            world.Updates = null;
+            updates?.Invoke(io);
             if (!world.ServiceFailures.TryGetValue(Principal, out Exception? failure))
             {
                 return;
@@ -819,10 +861,15 @@ public sealed class RaidConnectionTests
 
         public ConnectionResult Replay() => connections.Handle(Wrap(Envelope(_lastPacket!)), peer);
 
-        public List<ControlMessage> Read(byte[] reply)
+        public static ConnectionPacket Packet(byte[] reply)
         {
             ConnectionEnvelope envelope = ConnectionEnvelope.Decode(reply, fromServer: true);
-            ConnectionPacket packet = ConnectionPacket.Read(new BitReader(envelope.Payload, envelope.PayloadBits), fromServer: true, RaidConnections.MaxPacketBytes);
+            return ConnectionPacket.Read(new BitReader(envelope.Payload, envelope.PayloadBits), fromServer: true, RaidConnections.MaxPacketBytes);
+        }
+
+        public List<ControlMessage> Read(byte[] reply)
+        {
+            ConnectionPacket packet = Packet(reply);
             _lastServer = packet.Notification.Sequence;
             List<ControlMessage> messages = [];
             foreach (ChannelBunch bunch in packet.Bunches)
