@@ -381,7 +381,7 @@ public sealed class PlayerCarryingTests
     [InlineData(false)]
     public void A_push_makes_a_raider_let_go_or_miss_the_object_they_line_up_for(bool carrying)
     {
-        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
         ScriptedPlayer session = Ready(out uint frame, out double at);
         int crate = carrying ? Hold(session, ref frame, ref at) : Place(session);
         if (!carrying)

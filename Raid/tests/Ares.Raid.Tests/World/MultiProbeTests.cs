@@ -151,7 +151,7 @@ public sealed class MultiProbeTests
     [Fact]
     public void A_push_stops_getting_into_a_pod_and_does_not_reach_a_player_in_one()
     {
-        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
         Raiders raid = new(players: 1);
         ScriptedPlayer player = raid.Players[0];
         MultiProbeCapsule capsule = raid.Call(player, 0);

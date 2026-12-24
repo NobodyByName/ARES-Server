@@ -207,7 +207,7 @@ public sealed class DeathMovementTests
     [InlineData(14)]
     public void A_push_as_a_revived_character_has_stood_up_leaves_nothing_of_the_downed_node(int after)
     {
-        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
         (CharacterSimulation simulation, uint frame) = Lying();
         while (simulation.State.Downed is not { Exited: true })
         {

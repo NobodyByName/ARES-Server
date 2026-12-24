@@ -156,7 +156,7 @@ public sealed class ShredderTests
     [Fact]
     public void Only_the_first_wave_of_a_blast_that_reaches_a_player_pushes_them()
     {
-        Assert.SkipWhen(s_blast.Push is null, "This game data does not say how it pushes.");
+        Assert.NotNull(s_blast.Push);
         Yard yard = new();
         yard.Run(0.1);
         yard.Player(new Vector3D(s_place.X + 100, s_place.Y, FloorHeight));

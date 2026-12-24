@@ -183,7 +183,7 @@ internal sealed class ScriptedPlayer
 
     private bool Shove()
     {
-        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
         Member.Shove(new Push(ForceMagnitude.Medium, new Vector3D(0, 1, 0)));
         return true;
     }

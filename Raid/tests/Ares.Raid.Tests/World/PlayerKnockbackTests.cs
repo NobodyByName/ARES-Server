@@ -17,7 +17,7 @@ public sealed class PlayerKnockbackTests
 {
     private static readonly Push s_push = new(ForceMagnitude.Medium, new Vector3D(0, 1, 0));
 
-    public PlayerKnockbackTests() => Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+    public PlayerKnockbackTests() => Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
 
     [Fact]
     public void A_push_reaches_its_player_in_one_frame_and_the_character_ends_up_where_both_play_it_to()

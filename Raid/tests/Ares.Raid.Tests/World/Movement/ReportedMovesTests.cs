@@ -183,7 +183,7 @@ public sealed class ReportedMovesTests
     [InlineData(300, 1)]
     public void Catching_up_with_a_push_is_no_jump(double aside, int counted)
     {
-        Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+        Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
         const uint Pushed = Start + 70;
         const uint Seen = Pushed + 12;
         Push push = new(ForceMagnitude.VeryHeavy, new Vector3D(-1, 0, 0));

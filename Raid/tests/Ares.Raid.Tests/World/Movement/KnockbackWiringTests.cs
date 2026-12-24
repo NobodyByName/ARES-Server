@@ -19,7 +19,7 @@ public sealed class KnockbackWiringTests
     private static readonly Push s_push = new(ForceMagnitude.Medium, new Vector3D(1, 0, 0));
     private static readonly CollisionWorld s_floor = ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(6000, 6000, 10)));
 
-    public KnockbackWiringTests() => Assert.SkipWhen(TestGameData.Data.Movement.KnockbackLevels.IsEmpty, "This game data holds no knockbacks.");
+    public KnockbackWiringTests() => Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
 
     [Fact]
     public void A_push_moves_the_character_along_it_and_ignores_all_input_until_its_animation_is_over()
