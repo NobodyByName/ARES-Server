@@ -6,6 +6,7 @@ using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Physics;
 
 namespace Ares.Raid.World;
 
@@ -139,21 +140,22 @@ public sealed partial class RaidWorld
 
     /// <summary>
     /// Lands the body or a leg of a walking ARC on a player it runs into (<see cref="WorldArcs.BumpLanded"/>), through
-    /// <see cref="PlayerDamage"/>, unless one did a moment ago. A player who left the raid, left it with an elevator or
-    /// vanished meanwhile takes nothing.
+    /// <see cref="PlayerDamage"/>, unless one did a moment ago. A touch that neither hurts nor pushes is none. A player who
+    /// left the raid, left it with an elevator or vanished meanwhile takes nothing.
     /// </summary>
     /// <param name="hit">The hit.</param>
     /// <returns>What it did; null when it landed on no one or did not hurt.</returns>
     public PlayerDamageOutcome? ApplyArcBump(ArcBumpLanding hit)
     {
         ArgumentNullException.ThrowIfNull(hit);
-        if (PlayerOf(hit.Target) is not { } player || !player.Bump(Clock(), hit.ImmuneSeconds))
+        bool hurts = hit.Hit.Damage.Any(part => part.Amount > 0);
+        if ((!hurts && hit.Push.Strength == ForceMagnitude.None) || PlayerOf(hit.Target) is not { } player || !player.Bump(Clock(), hit.ImmuneSeconds))
         {
             return null;
         }
 
         player.Shove(hit.Push);
-        if (hit.Hit.Damage.All(part => part.Amount <= 0))
+        if (!hurts)
         {
             return null;
         }

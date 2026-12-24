@@ -151,9 +151,13 @@ public sealed class ArcBodyHitsTests
         session.Service(at + 1);
         Assert.NotNull(session.Raid.ApplyArcBump(hit));
 
-        // One too slow to hurt still counts.
+        // One too slow to hurt or push does not count, one that only pushes does.
         session.Service(at + 2);
-        Assert.Null(session.Raid.ApplyArcBump(hit with { Hit = new PlayerHit([new PlayerDamagePart(ArcDamageType.Blunt, 0)], Zone: null) }));
+        ArcBumpLanding slow = hit with { Hit = new PlayerHit([new PlayerDamagePart(ArcDamageType.Blunt, 0)], Zone: null) };
+        Assert.Null(session.Raid.ApplyArcBump(slow));
+        Assert.NotNull(session.Raid.ApplyArcBump(hit));
+        session.Service(at + 3);
+        Assert.Null(session.Raid.ApplyArcBump(slow with { Push = new Push(ForceMagnitude.Small, new Vector3D(1, 0, 0)) }));
         Assert.Null(session.Raid.ApplyArcBump(hit));
     }
 
