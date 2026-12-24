@@ -11,7 +11,7 @@ namespace Ares.Raid.World.Actors;
 /// The devices of the map's power circuits as clients get them, by device index (<see cref="PowerCircuitDevices"/>). The map
 /// places them: a switch, its interaction and a relay are named by their map paths, and their channels open with their state.
 /// </summary>
-public sealed class PowerCircuitCatalog
+public sealed class PowerCircuitCatalog : IPlacedDevices<PowerDevice>
 {
     private readonly ReplicationContext _replication;
     private readonly PowerCircuitDevices _devices;
@@ -73,7 +73,7 @@ public sealed class PowerCircuitCatalog
     /// <summary>Exports a device with its level, and a switch's interaction.</summary>
     /// <param name="device">Device index.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch ExportBunch(int device) => Bunches.Exports(_placed, [device < _devices.Switches ? _interactions[device] : _actors[device]]);
+    public IReadOnlyList<ChannelBunch> ExportBunches(int device) => [Bunches.Exports(_placed, [device < _devices.Switches ? _interactions[device] : _actors[device]])];
 
     /// <summary>Opens a device's channel with its state.</summary>
     /// <param name="device">Device index.</param>

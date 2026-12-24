@@ -64,13 +64,7 @@ public sealed class PowerCircuitStates
             return null;
         }
 
-        Dictionary<(string Cell, string Actor), int> indexes = placements.Select((door, index) => (door, index)).ToDictionary(entry => (entry.door.Cell, entry.door.Actor), entry => entry.index);
-        (int Door, bool Opens)[][] powered =
-        [
-            .. circuits.Select(circuit => circuit.Doors.Select(door => indexes.TryGetValue((door.Cell, door.Actor), out int index)
-                ? (index, door.OpensWithPower)
-                : throw new WorldPreparationException($"The relay {circuit.Relay.Actor} powers {door.Actor}, which is not a door of the map")).ToArray()),
-        ];
+        (int Door, bool Opens)[][] powered = [.. circuits.Select(circuit => PoweredDoors.Of(circuit.Relay.Actor, circuit.Doors, placements))];
         return new PowerCircuitStates(new PowerCircuitDevices(circuits), present, powered, doors, pay);
     }
 

@@ -1,0 +1,125 @@
+using Ares.Raid.Transport;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.World.Replication;
+
+/// <summary>How clients get a kind of devices the map places, each with a state all players share.</summary>
+/// <typeparam name="TState">The state.</typeparam>
+internal interface IPlacedDevices<in TState>
+    where TState : struct, IEquatable<TState>
+{
+    /// <summary>Exports what the channel of a device names.</summary>
+    /// <param name="device">Device index.</param>
+    /// <returns>The bunches.</returns>
+    IReadOnlyList<ChannelBunch> ExportBunches(int device);
+
+    /// <summary>Opens a device's channel with its state.</summary>
+    /// <param name="device">Device index.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <param name="sequence">Reliable sequence number.</param>
+    /// <param name="state">The state.</param>
+    /// <returns>The bunch.</returns>
+    ChannelBunch OpenBunch(int device, int channel, int sequence, TState state);
+
+    /// <summary>Updates an open device channel with what changed.</summary>
+    /// <param name="device">Device index.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <param name="previous">The state the client has.</param>
+    /// <param name="state">The state now, another one.</param>
+    /// <returns>The bunch.</returns>
+    ChannelBunch UpdateBunch(int device, int channel, TState previous, TState state);
+}
+
+/// <summary>The channels of such devices on one connection: each is open while the client has the device's level.</summary>
+/// <typeparam name="TState">The state of a device.</typeparam>
+/// <param name="channels">The channels, one for each device.</param>
+internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
+    where TState : struct, IEquatable<TState>
+{
+    private readonly Dictionary<int, (Stage Stage, ReliableKey[] Keys, TState Shown)> _devices = [];
+    private readonly HashSet<int> _failed = [];
+
+    private enum Stage
+    {
+        Closed,
+        Exporting,
+        Open,
+        Closing,
+    }
+
+    /// <summary>Devices whose state this client has.</summary>
+    public int Ready => _devices.Values.Count(device => device.Stage == Stage.Open);
+
+    /// <summary>Whether the client has a device and can use it.</summary>
+    /// <param name="device">Device index.</param>
+    /// <returns>True while it has.</returns>
+    public bool Has(int device) => !_failed.Contains(device) && _devices.GetValueOrDefault(device).Stage == Stage.Open;
+
+    /// <summary>The same channels for a packet that may not be sent.</summary>
+    /// <returns>The copy.</returns>
+    public PlacedDeviceChannels<TState> Copy()
+    {
+        PlacedDeviceChannels<TState> copy = new(channels);
+        foreach ((int device, (Stage, ReliableKey[], TState) entry) in _devices)
+        {
+            copy._devices[device] = entry;
+        }
+
+        copy._failed.UnionWith(_failed);
+        return copy;
+    }
+
+    /// <summary>The client could not open a channel: if it is a device's, the client does without the device.</summary>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>Whether it is a device's.</returns>
+    public bool Failed(int channel)
+    {
+        if (channels.IndexOf(channel) is not { } device)
+        {
+            return false;
+        }
+
+        _failed.Add(device);
+        return true;
+    }
+
+    /// <summary>Gives the client a device while it has the device's level.</summary>
+    /// <param name="sender">The connection's sender.</param>
+    /// <param name="devices">How clients get the devices.</param>
+    /// <param name="device">Device index.</param>
+    /// <param name="value">Its state now.</param>
+    /// <param name="present">Whether the raid has it and the client its level.</param>
+    public void Service(ReliableSender sender, IPlacedDevices<TState> devices, int device, TState value, bool present)
+    {
+        (Stage stage, ReliableKey[] keys, TState shown) = _devices.GetValueOrDefault(device, (Stage.Closed, [], default));
+        if (_failed.Contains(device) || Array.Exists(keys, sender.Pending))
+        {
+            return;
+        }
+
+        int channel = channels.Channel(device);
+        switch (stage)
+        {
+            case Stage.Closed when present:
+                (stage, keys) = (Stage.Exporting, [.. devices.ExportBunches(device).Select(sender.Queue)]);
+                break;
+            case Stage.Exporting when !present:
+            case Stage.Closing:
+                (stage, keys) = (Stage.Closed, []);
+                break;
+            case Stage.Exporting:
+                (stage, keys, shown) = (Stage.Open, [sender.Queue(devices.OpenBunch(device, channel, sender.NextSequence(channel), value))], value);
+                break;
+            case Stage.Open when !present:
+                (stage, keys) = (Stage.Closing, [sender.Queue(Bunches.Close(channel, Bunches.LevelUnloaded))]);
+                break;
+            case Stage.Open when !value.Equals(shown):
+                (keys, shown) = ([sender.Queue(devices.UpdateBunch(device, channel, shown, value))], value);
+                break;
+            default:
+                return;
+        }
+
+        _devices[device] = (stage, keys, shown);
+    }
+}

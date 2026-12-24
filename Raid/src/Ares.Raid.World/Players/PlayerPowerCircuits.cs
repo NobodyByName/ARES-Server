@@ -14,25 +14,15 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 internal sealed class PlayerPowerCircuits : ITimedFamily
 {
-    private readonly ChannelRange _channels;
-    private Dictionary<int, (DeviceChannel State, ReliableKey[] Keys, PowerDevice Shown)> _devices = [];
-    private HashSet<int> _failed = [];
+    private PlacedDeviceChannels<PowerDevice> _devices;
     private (int Device, uint Frame)? _hold;
 
     /// <summary>Creates the devices of a connection that has none of them yet.</summary>
     /// <param name="channels">The channels of the devices; none in a raid without power circuits.</param>
-    public PlayerPowerCircuits(ChannelRange channels) => _channels = channels;
-
-    private enum DeviceChannel
-    {
-        Closed,
-        Exporting,
-        Open,
-        Closing,
-    }
+    public PlayerPowerCircuits(ChannelRange channels) => _devices = new PlacedDeviceChannels<PowerDevice>(channels);
 
     /// <summary>Switches and relays whose state this client has.</summary>
-    public int Ready => _devices.Values.Count(device => device.State == DeviceChannel.Open);
+    public int Ready => _devices.Ready;
 
     /// <summary>Switches this player turned on.</summary>
     public int Engaged { get; private set; }
@@ -44,22 +34,12 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     public IPlayerFamily Copy()
     {
         PlayerPowerCircuits copy = (PlayerPowerCircuits)MemberwiseClone();
-        copy._devices = new Dictionary<int, (DeviceChannel, ReliableKey[], PowerDevice)>(_devices);
-        copy._failed = [.. _failed];
+        copy._devices = _devices.Copy();
         return copy;
     }
 
     /// <inheritdoc />
-    public bool ChannelFailed(IPlayerChannelsContext player, int channel)
-    {
-        if (_channels.IndexOf(channel) is not { } device)
-        {
-            return false;
-        }
-
-        _failed.Add(device);
-        return true;
-    }
+    public bool ChannelFailed(IPlayerChannelsContext player, int channel) => _devices.Failed(channel);
 
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
@@ -94,7 +74,7 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Circuits: { } circuits, CircuitCatalog: { } catalog }
-        && catalog.Find(target) is { } device && !_failed.Contains(device) && _devices.GetValueOrDefault(device).State == DeviceChannel.Open
+        && catalog.Find(target) is { } device && _devices.Has(device)
         && circuits.Get(device).Interaction == CurrentInteractionState.Idle && PlayerBunkerInteractions.InReach(player, circuits.Switch(device).InteractionLocation);
 
     /// <inheritdoc />
@@ -169,7 +149,7 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
 
         for (int device = 0; device < circuits.Count; device++)
         {
-            ServiceDevice(sender, catalog, device, circuits.Get(device), circuits.Present(device) && player.LevelVisible(catalog.Cell(device)));
+            _devices.Service(sender, catalog, device, circuits.Get(device), circuits.Present(device) && player.LevelVisible(catalog.Cell(device)));
         }
     }
 
@@ -184,40 +164,5 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
 
         Engaged++;
         player.InventoryChangedAt(hold.Frame);
-    }
-
-    // Gives the client a device while it has the device's level.
-    private void ServiceDevice(ReliableSender sender, PowerCircuitCatalog catalog, int device, PowerDevice value, bool present)
-    {
-        (DeviceChannel state, ReliableKey[] keys, PowerDevice shown) = _devices.GetValueOrDefault(device, (DeviceChannel.Closed, [], default));
-        if (_failed.Contains(device) || Array.Exists(keys, sender.Pending))
-        {
-            return;
-        }
-
-        int channel = _channels.Channel(device);
-        switch (state)
-        {
-            case DeviceChannel.Closed when present:
-                (state, keys) = (DeviceChannel.Exporting, [sender.Queue(catalog.ExportBunch(device))]);
-                break;
-            case DeviceChannel.Exporting when !present:
-            case DeviceChannel.Closing:
-                (state, keys) = (DeviceChannel.Closed, []);
-                break;
-            case DeviceChannel.Exporting:
-                (state, keys, shown) = (DeviceChannel.Open, [sender.Queue(catalog.OpenBunch(device, channel, sender.NextSequence(channel), value))], value);
-                break;
-            case DeviceChannel.Open when !present:
-                (state, keys) = (DeviceChannel.Closing, [sender.Queue(Bunches.Close(channel, Bunches.LevelUnloaded))]);
-                break;
-            case DeviceChannel.Open when value != shown:
-                (keys, shown) = ([sender.Queue(catalog.UpdateBunch(device, channel, shown, value))], value);
-                break;
-            default:
-                return;
-        }
-
-        _devices[device] = (state, keys, shown);
     }
 }
