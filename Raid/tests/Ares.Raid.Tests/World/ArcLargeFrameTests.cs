@@ -111,7 +111,7 @@ public sealed class ArcLargeFrameTests
         }
 
         Assert.All(arcs, arc => Assert.True(KnowsDamage(arc)));
-        Assert.InRange(_player.Io.Sender.TakeTimings().UnreliableSplits.Count, 0, arcs.Count);
+        Assert.Equal(0, _player.Io.Sender.TakeTimings().UnreliableSplits.Count);
     }
 
     // ARCs next to the player whose channels the client has.
