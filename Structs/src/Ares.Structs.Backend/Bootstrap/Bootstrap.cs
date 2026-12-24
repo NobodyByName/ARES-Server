@@ -60,6 +60,12 @@ public static class ClientFeatureFlagNames
     /// that way, which the raid server must do the same way.
     /// </summary>
     public const string VariableWind = "turbulence_variable_wind_intensity";
+
+    /// <summary>
+    /// The hatches of a landed extractor opening in turn. With it off, the client shows every hatch open whenever one is, though
+    /// the raid server lets raiders breach only one.
+    /// </summary>
+    public const string ExtractorHatchTurns = "extractor_cycle_exposure";
 }
 
 /// <summary>Request of <c>POST /v1/shared/build/v2/latest</c>.</summary>
