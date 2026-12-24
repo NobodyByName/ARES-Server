@@ -116,9 +116,9 @@ public sealed partial class WorldArcs : IArcSurroundings
     private ArcCaller? CallerOf(ArcClass arc, ArcFireLog log, int seed) =>
         arc.Signals is { } signals && _builds[arc].Profile.Reinforcement is { } profile ? new ArcCaller(signals, profile, log, seed) : null;
 
-    // The call of a new ARC for others to its side; none for one without it.
+    // The calls of a new ARC for others to its side; none for one without them.
     private ArcBackup? BackupOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
-        arc.Backup is { } backup && _builds[arc].Profile.Backup is { } profile ? new ArcBackup(backup.Ability, backup.PartId, profile, sequence, log) : null;
+        arc.Backup is { } backup && _builds[arc].Profile.Backup is { } profile ? new ArcBackup(backup.Calls, backup.PartId, profile, sequence, log) : null;
 
     // Moves on the abilities of every ARC, one kind after the other. Those of a sleeping ARC only while they are not idle.
     private void UpdateAbilities(double now, ArcAbilityKind[] kinds)

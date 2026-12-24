@@ -61,7 +61,11 @@ public sealed record ArcCallProfile(int CallsPerArc, double MaxTargetDistance, d
 /// <param name="Height">Height above the ground at which flying ones arrive, in centimetres.</param>
 /// <param name="Awareness">Awareness of the caller's target they arrive with.</param>
 /// <param name="Groups">The groups a call can bring, one drawn by weight.</param>
-public sealed record ArcArrivalProfile(double MinDelaySeconds, double MaxDelaySeconds, double Spacing, double Height, double Awareness, IReadOnlyList<ArcCalledGroup> Groups);
+public sealed record ArcArrivalProfile(double MinDelaySeconds, double MaxDelaySeconds, double Spacing, double Height, double Awareness, IReadOnlyList<ArcCalledGroup> Groups)
+{
+    /// <summary>How far from the ARC that calls them, toward its target, they arrive, in centimetres; 0 for around the ARC.</summary>
+    public double TowardTarget { get; init; }
+}
 
 /// <summary>A group of ARCs a call can bring.</summary>
 /// <param name="Weight">How often it is drawn, against the other groups' weights.</param>

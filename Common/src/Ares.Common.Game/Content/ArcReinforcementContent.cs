@@ -54,7 +54,8 @@ internal sealed record ArcArrivalDocument(
     [property: JsonPropertyName("spacing")] double Spacing,
     [property: JsonPropertyName("height")] double Height,
     [property: JsonPropertyName("awareness")] double Awareness,
-    [property: JsonPropertyName("groups")] IReadOnlyList<ArcCalledGroupDocument> Groups);
+    [property: JsonPropertyName("groups")] IReadOnlyList<ArcCalledGroupDocument>? Groups = null,
+    [property: JsonPropertyName("towardTarget")] double TowardTarget = 0);
 
 /// <summary>A group a call can bring (see <see cref="ArcCalledGroup"/>): how many of each ARC, by the ARC's name.</summary>
 internal sealed record ArcCalledGroupDocument(
@@ -70,13 +71,23 @@ internal sealed record ArcLeaveDocument(
 
 /// <summary>When an ARC calls which others to its side while it fights (see <see cref="ArcBackupProfile"/>).</summary>
 internal sealed record ArcBackupDocument(
-    [property: JsonPropertyName("firstSeconds")] double FirstSeconds,
-    [property: JsonPropertyName("enoughDestroyed")] int EnoughDestroyed,
-    [property: JsonPropertyName("againSeconds")] double AgainSeconds,
     [property: JsonPropertyName("windUpSeconds")] double WindUpSeconds,
     [property: JsonPropertyName("windDownSeconds")] double WindDownSeconds,
     [property: JsonPropertyName("roamRadius")] double RoamRadius,
-    [property: JsonPropertyName("arrival")] ArcArrivalDocument Arrival);
+    [property: JsonPropertyName("mostThreat")] int MostThreat,
+    [property: JsonPropertyName("arrival")] ArcArrivalDocument Arrival,
+    [property: JsonPropertyName("calls")] IReadOnlyDictionary<string, ArcBackupCallDocument?> Calls,
+    [property: JsonPropertyName("farDistance")] double? FarDistance = null);
+
+/// <summary>One of those calls (see <see cref="ArcBackupCall"/>).</summary>
+internal sealed record ArcBackupCallDocument(
+    [property: JsonPropertyName("firstSeconds")] double FirstSeconds,
+    [property: JsonPropertyName("againSeconds")] double AgainSeconds,
+    [property: JsonPropertyName("groups")] IReadOnlyList<ArcCalledGroupDocument> Groups,
+    [property: JsonPropertyName("farGroups")] IReadOnlyList<ArcCalledGroupDocument>? FarGroups = null,
+    [property: JsonPropertyName("sameAgainSeconds")] double SameAgainSeconds = 0,
+    [property: JsonPropertyName("pauseSeconds")] double PauseSeconds = 0,
+    [property: JsonPropertyName("mostOwnThreat")] int? MostOwnThreat = null);
 
 /// <summary>Turns the <c>reinforcement</c> and the <c>backup</c> of an ARC's file into its profiles.</summary>
 internal static class ArcReinforcementContent
@@ -132,7 +143,7 @@ internal static class ArcReinforcementContent
                     NeedsSight = alert.NeedsSight,
                 },
                 row.Call is { } call ? Call(name, call, invalid) : null,
-                row.Arrival is { } arrival ? Arrival(name, arrival, invalid) : null,
+                row.Arrival is { } arrival ? Arrival(name, arrival, arrival.Groups is { Count: > 0 } groups ? groups : null, invalid) : null,
                 new ArcLeaveProfile(leaveSpeed, row.Leave.Height, row.Leave.MaxSeconds) { GroupThreat = row.Leave.GroupThreat })
             : throw invalid($"{name} leave: hoverSpeed must name a speed ({ArcContent.SpeedNameList}), height and maxSeconds must be positive, groupThreat zero or more");
     }
@@ -144,18 +155,38 @@ internal static class ArcReinforcementContent
     /// <returns>The profile.</returns>
     public static ArcBackupProfile Backup(ArcClass arc, ArcBackupDocument row, Func<string, AresContentException> invalid)
     {
-        if (arc.Backup is null || row.Arrival is null)
+        string name = arc.Name;
+        if (arc.Backup is not { } backup)
         {
-            throw invalid(arc.Backup is null ? $"{arc.Name} has backup, but nothing to call with" : $"{arc.Name} backup: needs arrival");
+            throw invalid($"{name} has backup, but nothing to call with");
         }
 
-        ArcArrivalProfile arrival = Arrival(arc.Name, row.Arrival, invalid);
-        return ZeroOrMore(row.FirstSeconds) && ZeroOrMore(row.AgainSeconds) && Positive(row.WindUpSeconds) && Positive(row.WindDownSeconds) && Positive(row.RoamRadius)
-            && row.EnoughDestroyed >= 1 && arrival.Groups.All(group => row.EnoughDestroyed <= group.Arcs.Count)
-                ? new ArcBackupProfile(row.FirstSeconds, row.EnoughDestroyed, row.AgainSeconds, row.WindUpSeconds, row.WindDownSeconds, row.RoamRadius, arrival)
-                : throw invalid($"{arc.Name} backup: firstSeconds and againSeconds must be zero or more, wind-up, wind-down and roamRadius positive, and enoughDestroyed from 1 to the size "
-                    + "of its smallest group");
+        if (row.Arrival is null || row.Arrival.Groups is not null || row.Calls is null || row.Calls.Values.Any(call => call is null))
+        {
+            throw invalid($"{name} backup: needs calls, none of them null, and an arrival without groups, which each call has instead");
+        }
+
+        if (row.Calls.Count == 0 || row.Calls.Keys.Any(call => backup.Calls.All(known => known.Name != call)))
+        {
+            throw invalid($"{name} backup: calls must name at least one of {string.Join(", ", backup.Calls.Select(known => known.Name))}, and nothing else");
+        }
+
+        if (!Positive(row.WindUpSeconds) || !Positive(row.WindDownSeconds) || !Positive(row.RoamRadius) || row.MostThreat < 0
+            || row.FarDistance is null != row.Calls.Values.All(call => call?.FarGroups is null) || (row.FarDistance is { } far && !Positive(far)))
+        {
+            throw invalid($"{name} backup: wind-up, wind-down and roamRadius must be positive, mostThreat zero or more, and farDistance positive, with farGroups in a call only");
+        }
+
+        return new ArcBackupProfile(row.WindUpSeconds, row.WindDownSeconds, row.RoamRadius, row.MostThreat, row.FarDistance ?? double.PositiveInfinity,
+            Arrival(name, row.Arrival, [], invalid), [.. row.Calls.Select(call => BackupCall($"{name} backup {call.Key}", call.Key, call.Value!, invalid))]);
     }
+
+    private static ArcBackupCall BackupCall(string where, string name, ArcBackupCallDocument row, Func<string, AresContentException> invalid) =>
+        ZeroOrMore(row.FirstSeconds) && ZeroOrMore(row.AgainSeconds) && ZeroOrMore(row.SameAgainSeconds) && ZeroOrMore(row.PauseSeconds)
+            && row is { MostOwnThreat: null or >= 0, Groups.Count: > 0, FarGroups: null or { Count: > 0 } }
+                ? new ArcBackupCall(name, row.FirstSeconds, row.PauseSeconds, row.AgainSeconds, row.SameAgainSeconds, row.MostOwnThreat ?? int.MaxValue,
+                    Groups(where, row.Groups, invalid), Groups(where, row.FarGroups ?? [], invalid))
+                : throw invalid($"{where}: its seconds and mostOwnThreat must be zero or more, and groups and farGroups name at least one group");
 
     private static ArcCallProfile Call(string name, ArcCallDocument call, Func<string, AresContentException> invalid)
     {
@@ -168,28 +199,34 @@ internal static class ArcReinforcementContent
         return new ArcCallProfile(call.CallsPerArc, call.MaxTargetDistance, call.SensedSeconds, call.NeedsOpenSky, call.HoldSeconds, call.WindUpSeconds, call.WindDownSeconds);
     }
 
-    private static ArcArrivalProfile Arrival(string name, ArcArrivalDocument arrival, Func<string, AresContentException> invalid)
+    private static ArcArrivalProfile Arrival(string name, ArcArrivalDocument arrival, IReadOnlyList<ArcCalledGroupDocument>? groups, Func<string, AresContentException> invalid)
     {
-        if (!Ordered(arrival.DelaySeconds) || !Positive(arrival.Spacing) || !ZeroOrMore(arrival.Height) || !IsAwareness(arrival.Awareness) || arrival.Groups.Count == 0)
+        if (!Ordered(arrival.DelaySeconds) || !Positive(arrival.Spacing) || !ZeroOrMore(arrival.Height) || !IsAwareness(arrival.Awareness) || !ZeroOrMore(arrival.TowardTarget)
+            || groups is null)
         {
-            throw invalid($"{name} arrival: delaySeconds must be zero or more with max at least min, spacing positive, height zero or more, awareness from 0 to "
+            throw invalid($"{name} arrival: delaySeconds must be zero or more with max at least min, spacing positive, height and towardTarget zero or more, awareness from 0 to "
                 + $"{ArcAiState.FullAwareness}, and groups at least one");
         }
 
-        return new ArcArrivalProfile(arrival.DelaySeconds.Min, arrival.DelaySeconds.Max, arrival.Spacing, arrival.Height, arrival.Awareness,
-            [.. arrival.Groups.Select(group => Group(name, group, invalid))]);
+        return new ArcArrivalProfile(arrival.DelaySeconds.Min, arrival.DelaySeconds.Max, arrival.Spacing, arrival.Height, arrival.Awareness, Groups($"{name} arrival", groups, invalid))
+        {
+            TowardTarget = arrival.TowardTarget,
+        };
     }
+
+    private static ArcCalledGroup[] Groups(string name, IReadOnlyList<ArcCalledGroupDocument> rows, Func<string, AresContentException> invalid) =>
+        [.. rows.Select(row => Group(name, row, invalid))];
 
     private static ArcCalledGroup Group(string name, ArcCalledGroupDocument row, Func<string, AresContentException> invalid)
     {
         if (row.Arcs.Keys.FirstOrDefault(arc => Arcs.Find(arc) is null) is { } unknown)
         {
-            throw invalid($"{name} arrival: a group names {unknown}, which is no ARC the server spawns");
+            throw invalid($"{name}: a group names {unknown}, which is no ARC the server spawns");
         }
 
         return Positive(row.Weight) && row.Arcs.Count > 0 && row.Arcs.Values.All(count => count is > 0 and <= MaxGroupSize) && row.Arcs.Values.Sum() <= MaxGroupSize
             ? new ArcCalledGroup(row.Weight, [.. row.Arcs.SelectMany(arc => Enumerable.Repeat(Arcs.Find(arc.Key)!, arc.Value))])
-            : throw invalid($"{name} arrival: a group needs a positive weight and 1 to {MaxGroupSize} ARCs");
+            : throw invalid($"{name}: a group needs a positive weight and 1 to {MaxGroupSize} ARCs");
     }
 
     private static bool Positive(double value) => value > 0 && double.IsFinite(value);

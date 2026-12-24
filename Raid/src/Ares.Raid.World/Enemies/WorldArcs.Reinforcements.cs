@@ -183,41 +183,56 @@ public sealed partial class WorldArcs
 
     void IArcSurroundings.CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, double now, bool toItsSide)
     {
-        Vector3D callerPlace = Pose(caller).Location;
         Random random = new(unchecked((_motions[caller.Index].Seed * 397) ^ _arcs.Count));
         ArcCalledGroup group = Drawn(arrival.Groups, random);
-        Vector3D ground = callerPlace with { Z = Below(callerPlace) ?? targetPlace.Z };
+        Vector3D ground = CallPlace(caller, arrival.TowardTarget, targetPlace);
         Bring(Describe(caller), group.Arcs, arrival, Around(caller.Class, ground with { Z = ground.Z + arrival.Height }, 0, roamRadius), target, targetPlace, ground, random, now,
             toItsSide ? caller.Index : null);
     }
 
-    // Each ARC of a group gets its place on the ground around a point, and its delay, during which its trail falls there.
+    // Each ARC of a group gets its place on the ground around a point, and its delay, during which its trail falls there. One that
+    // is to land away from its caller where there is no room for it does not come.
     // They share a spawner, so they share their alerts.
     private void Bring(string sender, IReadOnlyList<ArcClass> arcs, ArcArrivalProfile arrival, ArcSpawner spawner, ulong target, Vector3D targetPlace, Vector3D ground,
         Random random, double now, int? leader = null)
     {
         double turn = random.NextDouble() * 2 * Math.PI;
+        Vector3D? callerGround = leader is { } calling && arrival.TowardTarget > 0 ? CallPlace(_arcs[calling], 0, targetPlace) : null;
+        List<Vector3D> taken = [];
         for (int index = 0; index < arcs.Count; index++)
         {
-            int ring = (index + PlacesPerRing - 1) / PlacesPerRing;
-            double bearing = turn + (index * 2 * Math.PI / PlacesPerRing);
-            double away = ring * arrival.Spacing;
-            Vector3D point = new(ground.X + (Math.Cos(bearing) * away), ground.Y + (Math.Sin(bearing) * away), ground.Z + arrival.Height);
             double delay = arrival.MinDelaySeconds + (random.NextDouble() * (arrival.MaxDelaySeconds - arrival.MinDelaySeconds));
             if (MovementOf(arcs[index]) is not { } movement)
             {
                 continue;
             }
 
-            WorldArrival coming = Announce(arcs[index], LandingPlace(movement, point, arrival.Height, Collision), now, delay);
-            _called.Add(new CalledArc(coming, spawner, movement, target, targetPlace, arrival.Awareness, sender, leader));
-            if (leader is { } caller)
+            Vector3D point = PlaceOf(index);
+            Vector3D? place = callerGround is { } fallback
+                ? ClearPlace(arcs[index], movement, arrival, PlaceOf, index, fallback, taken)
+                : LandingPlace(movement, point with { Z = point.Z + arrival.Height }, arrival.Height, Collision);
+            if (place is not { } there)
             {
-                _motions[caller].Backup!.Coming++;
+                LogCall(sender, now, $"found no room for a {arcs[index].Name}");
+                continue;
             }
+
+            WorldArrival coming = Announce(arcs[index], there, now, delay);
+            ArcCompanion? companion = leader is { } caller ? _motions[caller].Backup?.Expect(arcs[index]) : null;
+            _called.Add(new CalledArc(coming, spawner, movement, target, targetPlace, arrival.Awareness, sender, leader, companion));
         }
 
         LogCall(sender, now, string.Create(CultureInfo.InvariantCulture, $"called {string.Join(", ", arcs.Select(arc => arc.Name))} on 0x{target:x} at ({ground.X:0}, {ground.Y:0}, {ground.Z:0})"));
+        return;
+
+        // The places around the point: the first on it, the others in rings.
+        Vector3D PlaceOf(int number)
+        {
+            int ring = (number + PlacesPerRing - 1) / PlacesPerRing;
+            double bearing = turn + (number * 2 * Math.PI / PlacesPerRing);
+            double away = ring * arrival.Spacing;
+            return new Vector3D(ground.X + (Math.Cos(bearing) * away), ground.Y + (Math.Sin(bearing) * away), ground.Z);
+        }
     }
 
     private static ArcCalledGroup Drawn(IReadOnlyList<ArcCalledGroup> groups, Random random)
@@ -247,16 +262,15 @@ public sealed partial class WorldArcs
             }
 
             _called.RemoveAt(index--);
-            ArcBackup? backup = called.Leader is { } leader ? _motions[leader].Backup : null;
-            backup?.Coming -= 1;
             if (_arcs.Count >= MaxArcs || (called.Leader is { } caller && Gone(caller)))
             {
+                called.Companion?.Lost = true;
                 continue;
             }
 
             WorldArc arc = Launch(called.Arrival.Class, called.Spawner, null, new ArcRouteStart(called.Arrival.Location, 0), called.Movement, Collision, new Random(_arcs.Count));
             _motions[arc.Index].Leader = called.Leader;
-            backup?.Arrived.Add(arc.Index);
+            called.Companion?.Index = arc.Index;
             Vector3D place = Players?.Invoke().FirstOrDefault(sensed => sensed.Target == called.Target) is { Target: not 0 } player ? player.Location : called.TargetPlace;
             _motions[arc.Index].Senses?.Receive(new ArcGroupAlert(called.Target, place, called.Awareness, now), Pose(arc), now);
             LogCall(called.Caller, now, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} arrived"));
@@ -320,5 +334,5 @@ public sealed partial class WorldArcs
 
     // An ARC a call or a wave brings: its arrival, how it moves, and whom it is alert to.
     private sealed record CalledArc(WorldArrival Arrival, ArcSpawner Spawner, IArcMovement Movement, ulong Target, Vector3D TargetPlace, double Awareness, string Caller,
-        int? Leader);
+        int? Leader, ArcCompanion? Companion);
 }

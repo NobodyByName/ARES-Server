@@ -62,7 +62,7 @@ public static class BombardierArc
         SearchedPart = ("Scavengeable Part", HeadPartId),
         OtherSearchedParts = [17, 18, 23, 24, 29, 30, 35, 36, 41, 42, 47, 48],
         Shockwaves = [new ArcAbility(PushBackCapabilityId, LeaperArc.ShockwaveStates)],
-        Backup = (new ArcAbility(CallCapabilityId, s_callStates), HeadPartId),
+        Backup = ([("spotters", new ArcAbility(CallCapabilityId, s_callStates))], HeadPartId),
     };
 }
 

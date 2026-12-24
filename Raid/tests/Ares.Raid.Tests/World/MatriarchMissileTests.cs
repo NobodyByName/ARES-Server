@@ -221,10 +221,10 @@ public sealed class MatriarchMissileTests
 
     private static WalkerYard Yard(params (Vector3D At, Vector3 Half)[] walls) => Yard(static build => build with { Profile = build.Profile with { Stomp = null } }, walls);
 
-    // GiantStompTests has its stomp.
+    // GiantStompTests has its stomp, MatriarchCallTests its calls.
     private static WalkerYard Yard(Func<ArcBuild, ArcBuild> change, params (Vector3D At, Vector3 Half)[] walls)
     {
-        WalkerYard yard = new(Arcs.Matriarch, shutIn: false, change, walls);
+        WalkerYard yard = new(Arcs.Matriarch, shutIn: false, build => WalkerYard.CallsNoOne(change(build)), walls);
         Assert.SkipUnless(TestGameData.Data.ArcWeapons.ByClass.TryGetValue(Arcs.Matriarch.Class.Class, out ArcWeaponSet? set) && set.Weapons.Any(static weapon => weapon.Missile?.Homing is not null),
             "The game data was extracted before it had the Matriarch's missiles");
         yard.Run(1);

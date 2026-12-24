@@ -49,8 +49,11 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>Its scanner and its signals to other ARCs, or null for an ARC without them.</summary>
     public ArcSignals? Signals { get; init; }
 
-    /// <summary>The capability it calls others to its side with while it fights, and the part that needs; null for an ARC without one.</summary>
-    public (ArcAbility Ability, int PartId)? Backup { get; init; }
+    /// <summary>
+    /// The capabilities it calls others to its side with while it fights, by the name of the call and in the order it prefers them,
+    /// and the part they need; null for an ARC without one.
+    /// </summary>
+    public (IReadOnlyList<(string Name, ArcAbility Ability)> Calls, int PartId)? Backup { get; init; }
 
     /// <summary>The part its wreck's piece names, or null for the frame.</summary>
     public int? WreckPartId { get; init; }

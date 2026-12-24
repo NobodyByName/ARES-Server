@@ -17,6 +17,28 @@ public static class MatriarchArc
     /// <summary>The capability id of its stomp.</summary>
     public const byte StompCapabilityId = 0;
 
+    /// <summary>Capability id of the call that brings its strongest ARCs.</summary>
+    public const byte IntimidatingCallCapabilityId = 7;
+
+    /// <summary>Capability id of the call that brings ARCs for a close fight.</summary>
+    public const byte CloseRangeCallCapabilityId = 8;
+
+    /// <summary>Capability id of the call that brings fast ARCs. The one before it is of a call the Matriarch never chooses.</summary>
+    public const byte MobilityCallCapabilityId = 10;
+
+    // The state machine of each of its calls.
+    private static readonly AbilityStates s_callStates = new(
+        WindUp: new CapabilityStatePath([10, 32]),
+        Ready: new CapabilityStatePath([10, 26]),
+        Active: new CapabilityStatePath([10, 2]),
+        Success: new CapabilityStatePath([10, 36]),
+        Failure: new CapabilityStatePath([10, 4]),
+        Ending: new CapabilityStatePath([10, 15]),
+        EndingFailed: new CapabilityStatePath([10, 9]),
+        WindDown: new CapabilityStatePath([10, 8]),
+        WindDownFailed: new CapabilityStatePath([10, 1]),
+        Idle: new CapabilityStatePath([10, 20]));
+
     /// <summary>The Matriarch.</summary>
     public static ArcClass Class { get; } = new(
         "matriarch",
@@ -35,6 +57,12 @@ public static class MatriarchArc
         Stomp = new ArcAbility(StompCapabilityId, LeaperArc.ShockwaveStates),
         // As the Queen, which is a guess.
         OneAttackAtATime = true,
+        Backup = (
+        [
+            ("mobility", new ArcAbility(MobilityCallCapabilityId, s_callStates)),
+            ("closeRange", new ArcAbility(CloseRangeCallCapabilityId, s_callStates)),
+            ("intimidating", new ArcAbility(IntimidatingCallCapabilityId, s_callStates)),
+        ], FramePartId),
         // Of each leg the upper and the lower half and the armor on both.
         OtherSearchedParts = [30, 33, 38, 40, 41, 44, 49, 51, 52, 55, 60, 62, 63, 66, 71, 73, 74, 77, 82, 84, 85, 88, 93, 95],
     };

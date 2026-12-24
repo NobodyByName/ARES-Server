@@ -42,7 +42,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion,
                 Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch],
             With(arc => arc.Flight is null ? arc.Movement : null));
-        Assert.Equal([Arcs.Bombardier], With(arc => arc.Backup));
+        Assert.Equal([Arcs.Bombardier, Arcs.Matriarch], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
@@ -217,18 +217,36 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("\"enoughDestroyed\": 2", "\"enoughDestroyed\": 3")]
-    [InlineData("\"enoughDestroyed\": 2", "\"enoughDestroyed\": 0")]
-    [InlineData("\"windUpSeconds\": 2,", "\"windUpSeconds\": 0,")]
-    [InlineData("\"arrival\": {", "\"arrivals\": {")]
-    public void A_call_for_backup_out_of_range_or_misspelled_is_refused(string shipped, string replacement)
+    [InlineData("bombardier", "\"mostThreat\": 1", "\"mostThreat\": -1")]
+    [InlineData("bombardier", "\"windUpSeconds\": 2,", "\"windUpSeconds\": 0,")]
+    [InlineData("bombardier", "\"arrival\": {", "\"arrivals\": {")]
+    [InlineData("bombardier", "\"spotters\": {", "\"wasps\": {")]
+    [InlineData("bombardier", "\"awareness\": 206\n", "\"awareness\": 206, \"groups\": []\n")]
+    [InlineData("matriarch", "\"farDistance\": 15000,", "")]
+    [InlineData("matriarch", "\"towardTarget\": 5000", "\"towardTarget\": -5000")]
+    [InlineData("matriarch", "\"closeRange\": {", "\"longRange\": {")]
+    [InlineData("matriarch", "\"firstSeconds\": 10,", "\"firstSeconds\": -10,")]
+    [InlineData("matriarch", "\"bastion\": 1, \"tick\": 6", "\"bastion\": 1, \"tock\": 6")]
+    public void Calls_for_backup_out_of_range_or_misspelled_are_refused(string arc, string shipped, string replacement)
     {
         ShippedContent.CopyTo(_directory);
-        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bombardier));
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Find(arc)!));
         string text = File.ReadAllText(path);
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
         Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+    }
+
+    [Fact]
+    public void A_call_for_backup_that_is_null_is_refused()
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Matriarch));
+        string text = File.ReadAllText(path);
+        int calls = text.IndexOf("\"calls\": {", StringComparison.Ordinal);
+        int next = text.IndexOf("  \"awareness\": {", calls, StringComparison.Ordinal);
+        File.WriteAllText(path, $"{text[..calls]}\"calls\": {{ \"mobility\": null }} }},\n{text[next..]}");
+        Assert.Contains("matriarch backup", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -33,6 +33,7 @@ internal sealed class WalkerYard
 
     private readonly List<CapabilityStatePath> _states = [];
     private readonly List<byte> _numbers = [];
+    private readonly List<byte> _started = [];
     private long _logged;
     private int _frame;
 
@@ -54,6 +55,17 @@ internal sealed class WalkerYard
     /// <param name="change">What is different about it, or null for nothing.</param>
     /// <param name="walls">Walls on the floor, which stop bodies, sight and bullets.</param>
     public WalkerYard(ArcClass type, bool shutIn, Func<ArcBuild, ArcBuild>? change, params (Vector3D At, Vector3 Half)[] walls)
+        : this(type, shutIn, change, null, walls)
+    {
+    }
+
+    /// <summary>An ARC at <see cref="Place"/> among others that find their ways over ground of their own.</summary>
+    /// <param name="type">The ARC, one that walks.</param>
+    /// <param name="shutIn">Whether it has a route and finds no way to it; otherwise it stands where it is.</param>
+    /// <param name="change">What is different about it, or null for nothing.</param>
+    /// <param name="ways">What finds the ways by body size, or null to go straight.</param>
+    /// <param name="walls">Walls on the floor, which stop bodies, sight and bullets.</param>
+    public WalkerYard(ArcClass type, bool shutIn, Func<ArcBuild, ArcBuild>? change, IReadOnlyDictionary<string, IGroundPaths>? ways, params (Vector3D At, Vector3 Half)[] walls)
     {
         RaidGameData game = TestGameData.Raid;
         if (!game.Data.ArcWalkers.ByClass.ContainsKey(type.Class.Class) || !game.Data.ArcJumps.ByClass.ContainsKey(Structs.Game.Enemies.Arcs.Leaper.Class.Class))
@@ -65,7 +77,7 @@ internal sealed class WalkerYard
         Arcs = new ArcYard
         {
             Collision = floor,
-            Ways = shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : null,
+            Ways = shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : ways,
             Players = () => Players,
             BulletLanded = Bullets.Add,
             BlastLanded = Blasts.Add,
@@ -83,6 +95,11 @@ internal sealed class WalkerYard
     /// <param name="build">The ARC.</param>
     /// <returns>It without its charge.</returns>
     public static ArcBuild NeverCharges(ArcBuild build) => build with { Profile = build.Profile with { Ram = null } };
+
+    /// <summary>An ARC that calls no others to its side, for its attacks.</summary>
+    /// <param name="build">The ARC.</param>
+    /// <returns>It without its calls.</returns>
+    public static ArcBuild CallsNoOne(ArcBuild build) => build with { Profile = build.Profile with { Backup = null } };
 
     public WorldArcs Arcs { get; }
 
@@ -124,6 +141,9 @@ internal sealed class WalkerYard
     // The number of every state change and event of its capabilities, in the order its clients get them.
     public IReadOnlyList<byte> Numbers() => _numbers;
 
+    // The id of every capability it started, in order.
+    public IReadOnlyList<byte> Started() => _started;
+
     public void Run(double seconds) => Until(() => false, seconds, required: false);
 
     public void Until(Func<bool> done, double seconds, bool required = true)
@@ -135,6 +155,7 @@ internal sealed class WalkerYard
             ArcFireLog log = Arcs.FireLog(Arc);
             _states.AddRange(log.Since(_logged).OfType<ArcCapabilityStatesMessage>().SelectMany(message => message.States.Select(state => state.State)));
             _numbers.AddRange(log.Since(_logged).SelectMany(Numbers));
+            _started.AddRange(log.Since(_logged).OfType<ArcCapabilityEventMessage>().Where(message => message.Event.Type == CapabilityEventType.Start).Select(message => message.Event.CapabilityId));
             _logged = log.End;
             if (done())
             {

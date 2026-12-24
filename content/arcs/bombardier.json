@@ -58,20 +58,24 @@
     { "capability": 2, "maxDistance": 1750, "sensedSeconds": 1.5 }
   ],
   "backup": {
-    "firstSeconds": 0,
-    "enoughDestroyed": 2,
-    "againSeconds": 45,
     "windUpSeconds": 2,
     "windDownSeconds": 5,
     "roamRadius": 2500,
+    "mostThreat": 1,
     "arrival": {
       "delaySeconds": { "min": 4, "max": 6 },
       "spacing": 800,
       "height": 300,
-      "awareness": 206,
-      "groups": [
-        { "weight": 1, "arcs": { "spotter": 2 } }
-      ]
+      "awareness": 206
+    },
+    "calls": {
+      "spotters": {
+        "firstSeconds": 0,
+        "againSeconds": 45,
+        "groups": [
+          { "weight": 1, "arcs": { "spotter": 2 } }
+        ]
+      }
     }
   },
   "bodyHits": {
