@@ -50,10 +50,8 @@ internal sealed class BunchSplitter(int maxPacketBytes, long maxBits)
         ];
     }
 
-    /// <summary>The bunch with its encoded size.</summary>
-    /// <param name="bunch">The bunch.</param>
-    /// <returns>Both, or null when it does not fit into a packet.</returns>
-    public SizedBunch? Sized(ChannelBunch bunch)
+    // The bunch with its encoded size, or null when it does not fit into a packet.
+    private SizedBunch? Sized(ChannelBunch bunch)
     {
         bunch.Validate();
 
