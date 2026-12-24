@@ -12,7 +12,7 @@ public sealed class ArcGrenadeTests
     private const double Step = 1.0 / 30;
 
     /// <summary>A mortar whose shells burst into eight grenades.</summary>
-    internal static ArcMortar Mortar { get; } = ArcMortarAimTests.Mortar with
+    internal static ArcMortar Mortar => ArcMortarAimTests.Mortar with
     {
         Scatter = new ArcScatter(0.2, 7, 1000, 8, 500, 4, 20, 10,
             new ArcGrenade(ArcMortarTests.Weapon(ArcMortarAimTests.Mortar).Ability.ProjectileClass, 2.5, 3, 0.75, new Vector3D(0, 0, 1000), 0.2, 1, 0, 0)),

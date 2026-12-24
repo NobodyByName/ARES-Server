@@ -30,7 +30,8 @@ public sealed class ShredderTests
 
     private static readonly Vector3D s_place = new(100000, 100000, FloorHeight + Height);
     private static readonly AbilityStates s_states = ShredderArc.Class.Shrapnel!.States;
-    private static readonly ArcShrapnel s_blast = TestGameData.Raid.Data.ArcShrapnel.ByClass[ShredderArc.Class.Class.Class].Blasts[0];
+
+    private static ArcShrapnel Blast => TestGameData.Raid.Data.ArcShrapnel.ByClass[ShredderArc.Class.Class.Class].Blasts[0];
 
     [Fact]
     public void Idle_it_hovers_upright_from_place_to_place()
@@ -156,7 +157,7 @@ public sealed class ShredderTests
     [Fact]
     public void Only_the_first_wave_of_a_blast_that_reaches_a_player_pushes_them()
     {
-        Assert.NotNull(s_blast.Push);
+        Assert.NotNull(Blast.Push);
         Yard yard = new();
         yard.Run(0.1);
         yard.Player(new Vector3D(s_place.X + 100, s_place.Y, FloorHeight));
@@ -169,7 +170,7 @@ public sealed class ShredderTests
     public void Its_shockwave_hurts_less_who_is_half_covered()
     {
         CollisionWorld wall = new(Walls());
-        ArcExplosion wave = new(0, "Shrapnel", [21], 1, false, "", 0, 0, "", 0, "", [s_blast.ShockwaveDamage], s_blast.Shockwave, []);
+        ArcExplosion wave = new(0, "Shrapnel", [21], 1, false, "", 0, 0, "", 0, "", [Blast.ShockwaveDamage], Blast.Shockwave, []);
         ArcBlast blast = new(wall, PlayerStartCapsule.Group);
         ArcSensedPlayer player = Sensed(new Vector3D(s_place.X + 150, s_place.Y, FloorHeight));
         double open = Assert.Single(new ArcBlast(null, PlayerStartCapsule.Group).Resolve(wave, s_place, [player], []).Players).Share;

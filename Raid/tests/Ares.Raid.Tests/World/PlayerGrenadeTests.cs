@@ -17,7 +17,7 @@ public sealed class PlayerGrenadeTests
 {
     private const double Step = 1.0 / 30;
 
-    private static ArcWeapon Launcher { get; } = ArcMortarTests.Weapon(ArcGrenadeTests.Mortar);
+    private static ArcWeapon Launcher => ArcMortarTests.Weapon(ArcGrenadeTests.Mortar);
 
     [Theory]
     [InlineData(true)]

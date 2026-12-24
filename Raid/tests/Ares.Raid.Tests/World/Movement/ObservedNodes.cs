@@ -16,7 +16,14 @@ internal static class ObservedNodes
     /// the active one that ends at a node. A ram's node may hold one more, into its reaction.
     /// </summary>
     /// <param name="states">The character's states.</param>
-    public static void AllHaveValues(IEnumerable<CharacterState> states) => Assert.All(states, state =>
+    public static void AllHaveValues(IEnumerable<CharacterState> states)
+    {
+        // Skips the test without game data: skipped inside of the loop, it would count as failed.
+        _ = TestGameData.Data;
+        Assert.All(states, HasValues);
+    }
+
+    private static void HasValues(CharacterState state)
     {
         Dictionary<int, PendulumSlot> frame = Seen(state);
         IEnumerable<ulong> blending = frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId)
@@ -33,7 +40,7 @@ internal static class ObservedNodes
         int inside = frame.Values.Count(slot => slot.DescriptorId == PawnRamState.DescriptorId
             && frame[(int)Field(slot, PawnRamState.ClipSlotField)].DescriptorId == PawnTransitionState.DescriptorId);
         Assert.Equal(inside, transitions);
-    });
+    }
 
     /// <summary>A character at rest with a node layout.</summary>
     /// <param name="layout">The layout.</param>
