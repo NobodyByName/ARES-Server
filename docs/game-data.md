@@ -82,7 +82,8 @@ and about 770 MB of disk; the Dam alone takes about 20 seconds and 150 MB of dis
 tables at the top of the output folder (items, firearms with what each tier, built-in upgrade and projectile does and how
 they spread and kick, the spread every item shares, weapon mods, menu item tables, item values, loot container types and classes with the
 interactions a search counts as, loot tables, movement tables, the experience item and categories, the character
-skills, the raid maps; JSON, one file per table), each raid map's files under `maps/<map>/` (`TheDam_02_P`, `BuriedCity_01_P`, `Spaceport_01_P`,
+skills, the raid maps; JSON, one file per table), the shapes of what lands during a raid (`arrivals.collision`: extractors and
+extraction capsules), each raid map's files under `maps/<map>/` (`TheDam_02_P`, `BuriedCity_01_P`, `Spaceport_01_P`,
 `TheBlueGate_01_P`, `RivenTides_01_P`, `FrozenTrail_01_P` for Pendola Pass and `MountainCompound_P` for Stella Montis: the
 collision `<map>.collision`, 30 to 115 MB, the navigation of flying ARCs `<map>.airnav` and of rolling ones
 `<map>.groundnav`, the places where bushes and tree canopies block AI sight `<map>.blockers`, and JSON world tables, 3 to
@@ -112,5 +113,6 @@ server, for example `scp -r gamedata user@server:/srv/ares/`, and set `game-data
 item count and maps. When Host starts a raid, the Host log shows the Raid's same event and
 `"map_collision": "loaded"` with its placement and height-field counts. Map collision stays optional:
 `"map_collision": "unavailable"` comes with a `warning` that says why (the collision file is missing or
-damaged), and raids then run without collision. A collision file in the format of another ARES version is no such case:
+damaged), and raids then run without collision. `"arrival_collision": "unavailable"` says the same of
+`arrivals.collision`: bullets and ARCs then go through extractors and capsules. A collision file in the format of another ARES version is no such case:
 the Raid exits with code 2 and `ARES-Raid: cannot start:` followed by the file and what to do, and the match fails.

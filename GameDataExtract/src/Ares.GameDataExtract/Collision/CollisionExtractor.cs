@@ -26,7 +26,7 @@ namespace Ares.GameDataExtract.Collision;
 /// sphere and capsule components a body of their own shape. Components that cannot be decoded are counted in the
 /// summary instead of failing the extraction.
 /// </summary>
-internal sealed class CollisionExtractor
+internal sealed partial class CollisionExtractor
 {
     private static readonly PackageObjectIndex s_bodySetup = PackageObjectIndex.FromScriptPath(CollisionObjectClasses.BodySetup);
 

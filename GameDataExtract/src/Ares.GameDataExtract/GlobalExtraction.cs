@@ -2,7 +2,9 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.GameDataExtract.Characters;
+using Ares.GameDataExtract.Collision;
 using Ares.GameDataExtract.Cosmetics;
 using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Items;
@@ -10,6 +12,7 @@ using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Movement;
 using Ares.GameDataExtract.Output;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Profiles;
 using Ares.GameDataExtract.Registry;
 using Ares.GameDataExtract.Scripts;
 using Ares.GameDataExtract.World;
@@ -35,6 +38,9 @@ internal sealed record GlobalExtraction
 
     public required LootDefinitionData Loot { get; init; }
 
+    /// <summary>The shapes of what comes down during raids.</summary>
+    private MapCollision? Arrivals { get; init; }
+
     private GameAssetTables? Assets { get; init; }
 
     public required TimeSpan ReadTime { get; init; }
@@ -42,6 +48,7 @@ internal sealed record GlobalExtraction
     /// <summary>Reads the tables.</summary>
     /// <param name="archive">The game's archives.</param>
     /// <param name="registry">The asset registry.</param>
+    /// <param name="profiles">The collision profiles.</param>
     /// <param name="layouts">The script layouts cooked blocks are read by.</param>
     /// <param name="gameplayTags">The network gameplay tag list.</param>
     /// <param name="maps">What the maps bring: their container classes and extraction animations.</param>
@@ -49,8 +56,8 @@ internal sealed record GlobalExtraction
     /// <param name="gameAssetTables">Whether to read the tables that need the game's whole item catalogue and its gameplay assets.</param>
     /// <returns>The tables.</returns>
     /// <exception cref="InvalidDataException">An asset is missing or does not decode.</exception>
-    public static GlobalExtraction Read(GameArchive archive, AssetRegistry registry, ScriptLayouts layouts, IReadOnlyList<string> gameplayTags,
-        IReadOnlyList<MapContribution> maps, IReadOnlyDictionary<string, string> scenarios, bool gameAssetTables)
+    public static GlobalExtraction Read(GameArchive archive, AssetRegistry registry, CollisionProfiles profiles, ScriptLayouts layouts,
+        IReadOnlyList<string> gameplayTags, IReadOnlyList<MapContribution> maps, IReadOnlyDictionary<string, string> scenarios, bool gameAssetTables)
     {
         long start = Stopwatch.GetTimestamp();
         PackageCache packages = PackageCache.FromArchive(archive);
@@ -60,6 +67,7 @@ internal sealed record GlobalExtraction
             GameplayTags = gameplayTags,
             Movement = MovementExtractor.Extract(packages),
             Loot = loot,
+            Arrivals = gameAssetTables ? CollisionExtractor.ExtractArrivals(packages, profiles, layouts) : null,
             Assets = gameAssetTables ? ReadAssets(packages, registry, layouts, loot, maps, scenarios) : null,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };
@@ -77,6 +85,11 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.StaticValueLootTables, Loot.ValueTables, json.StaticValueLootTable);
         writer.WriteTable(GameTables.SkillLootTables, Loot.SkillTables, json.SkillLootTable);
         writer.WriteTable(GameTables.BreachItemLists, Loot.BreachItemLists, json.BreachItemList);
+        if (Arrivals is not null)
+        {
+            writer.WriteFile(GameDataFiles.ArrivalCollision, stream => MapCollisionFile.Write(stream, Arrivals));
+        }
+
         if (Assets is not null)
         {
             WriteAssets(writer, Assets);

@@ -217,6 +217,24 @@ public static class ExtractorClasses
     /// <summary>The extractor's Blueprint, with its class default.</summary>
     public static ArchetypeClass Extractor { get; } = new($"{ExtractorPackage}.BP_Extractor_C", $"{ExtractorPackage}.Default__BP_Extractor_C");
 
+    /// <summary>Script path of the class of its body, a skeletal mesh.</summary>
+    public const string MeshComponentClass = "/Script/Angelscript.SkeletalMeshStyleComponent";
+
+    /// <summary>Index of the scene part in <see cref="MeshComponentClass"/>, fitted to the attach parent and the place the extractor's stores.</summary>
+    public const int MeshComponentScenePart = 219;
+
+    /// <summary>Collision profile of its body.</summary>
+    public const string MeshProfile = "BlockAllDynamic";
+
+    /// <summary>Bone whose body closes the middle of the extractor to players once it has landed.</summary>
+    public const string PlayerBlockerBone = "CenterPlayerBlocker";
+
+    /// <summary>Collision profile of the body of <see cref="PlayerBlockerBone"/>.</summary>
+    public const string PlayerBlockerProfile = "PlayerBlocker";
+
+    /// <summary>What the names of the bones that move after the landing start with: the rockets, and the two halves of the hatches over them.</summary>
+    public static IReadOnlyList<string> MovingBones { get; } = ["Rocket_", "Platform_"];
+
     /// <summary>The Blueprint of the actor that lands it, with its class default.</summary>
     public static ArchetypeClass Descent { get; } = new($"{DescentPackage}.BP_Probe_02_A_SpawnOrchestrator_C", $"{DescentPackage}.Default__BP_Probe_02_A_SpawnOrchestrator_C");
 

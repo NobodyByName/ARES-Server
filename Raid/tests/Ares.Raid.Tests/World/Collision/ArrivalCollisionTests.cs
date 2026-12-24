@@ -1,8 +1,10 @@
 using System.Numerics;
 using Ares.Common.Maps;
+using Ares.Common.Testing;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.World;
 using static Ares.Raid.Tests.World.Collision.SyntheticMaps;
 using Quaternion = System.Numerics.Quaternion;
 
@@ -68,6 +70,21 @@ public sealed class ArrivalCollisionTests
             Assert.Empty(world.TakeGone());
             Assert.False(Blocked(world, new Vector3D(s_place.X + 100, s_place.Y, s_place.Z + 20)));
         });
+    }
+
+    /// <summary>The shapes of the game data stand on the ground: the feet of an extractor and the base of a capsule reach the place they land at.</summary>
+    [Theory]
+    [InlineData(ExtractorClasses.ExtractorPackage)]
+    [InlineData(MultiProbeClasses.CapsulePackage)]
+    public void The_real_ones_stand_on_the_ground(string package)
+    {
+        RealGameData.Require();
+        MapCollision? shapes = MapCollisionLoader.LoadArrivals(RealGameData.Directory!, out string? problem);
+        Assert.Null(problem);
+        BodyPlacement[] parts = [.. shapes!.Placements.Where(part => shapes.Cells[part.CellIndex].PackageName == package)];
+        Assert.InRange(parts.Min(part => part.Translation.Z + part.Bounds.Minimum.Z), -30, 30);
+        Assert.InRange(parts.Max(part => part.Translation.Z + part.Bounds.Maximum.Z), 200, 1000);
+        Assert.Contains(parts, part => part.Flags.Blocks(GameCollisionChannels.PlayerPawn) && part.Flags.Blocks(GameCollisionChannels.PlayerTraceProjectile));
     }
 
     /// <summary>Whether a small body at a place is in something.</summary>

@@ -187,7 +187,7 @@ internal sealed class ExtractCommand
                 return ReadError;
             }
 
-            GlobalExtraction global = GlobalExtraction.Read(archive, registry, layouts, gameplayTags, maps, scenarios, gameAssetTables);
+            GlobalExtraction global = GlobalExtraction.Read(archive, registry, profiles, layouts, gameplayTags, maps, scenarios, gameAssetTables);
             global.Write(writer);
             global.Describe(output);
             string manifest = writer.WriteManifest(GameBuild.GameDataBuildId, AresVersion.Current);
