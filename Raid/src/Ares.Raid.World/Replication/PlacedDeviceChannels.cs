@@ -28,6 +28,11 @@ internal interface IPlacedDevices<in TState>
     /// <param name="state">The state now, another one.</param>
     /// <returns>The bunch.</returns>
     ChannelBunch UpdateBunch(int device, int channel, TState previous, TState state);
+
+    /// <summary>Whether a device is gone for the rest of the raid: clients lose it instead of its last change.</summary>
+    /// <param name="state">The state.</param>
+    /// <returns>True when it is.</returns>
+    bool Destroyed(TState state) => false;
 }
 
 /// <summary>The channels of such devices on one connection: each is open while the client has the device's level.</summary>
@@ -45,6 +50,9 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
         Exporting,
         Open,
         Closing,
+
+        // The client lost the device. Its level brings it back when the client loads that again.
+        Destroyed,
     }
 
     /// <summary>Devices whose state this client has.</summary>
@@ -106,7 +114,7 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
             case Stage.Closed when present:
                 (stage, keys) = (Stage.Exporting, [.. devices.ExportBunches(device).Select(sender.Queue)]);
                 break;
-            case Stage.Exporting when !present:
+            case Stage.Exporting or Stage.Destroyed when !present:
             case Stage.Closing:
                 (stage, keys) = (Stage.Closed, []);
                 break;
@@ -115,6 +123,9 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
                 break;
             case Stage.Open when !present:
                 (stage, keys) = (Stage.Closing, [sender.Queue(Bunches.Close(channel, Bunches.LevelUnloaded))]);
+                break;
+            case Stage.Open when devices.Destroyed(value):
+                (stage, keys) = (Stage.Destroyed, [sender.Queue(Bunches.Close(channel, Bunches.Destroyed))]);
                 break;
             case Stage.Open when !value.Equals(shown):
                 (keys, shown) = ([sender.Queue(devices.UpdateBunch(device, channel, shown, value))], value);
