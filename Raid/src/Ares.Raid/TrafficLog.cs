@@ -183,13 +183,16 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
 
     // Reliable delivery over the interval, in milliseconds: queued to acknowledged (average, worst and the worst one's
     // channel), queued to first sent, most sends of one bunch, what still waits, and the bunches too large for one packet:
-    // reliable ones were split, unreliable ones (oversized) not sent, nor were those with too many others waiting; "not_sent"
-    // counts both by what they carried.
+    // reliable and unreliable ones were split. Unreliable ones that are larger than the engine allows (oversized) were not
+    // sent, nor were those with too many others waiting; "not_sent" counts both by what they carried.
     private static JsonObject DeliveryTraffic(DeliveryTimings delivery) => new()
     {
         ["split"] = delivery.Splits.Count,
         ["largest_split_bits"] = delivery.Splits.LargestBits,
         ["largest_split_channel"] = delivery.Splits.LargestChannel,
+        ["split_unreliable"] = delivery.UnreliableSplits.Count,
+        ["largest_split_unreliable_bits"] = delivery.UnreliableSplits.LargestBits,
+        ["largest_split_unreliable_channel"] = delivery.UnreliableSplits.LargestChannel,
         ["oversized"] = delivery.Oversized.Count,
         ["largest_oversized_bits"] = delivery.Oversized.LargestBits,
         ["largest_oversized_channel"] = delivery.Oversized.LargestChannel,

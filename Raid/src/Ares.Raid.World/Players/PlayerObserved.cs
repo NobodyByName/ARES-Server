@@ -353,8 +353,9 @@ internal sealed class PlayerObserved : IPlayerFamily
     {
         RaidWorld raid = player.Raid;
         observed = Confirmed(sender, observed);
-        // A reset clears the receiver's history. Wait for its outcome before sending another frame.
-        if (observed.State is null && observed.InFlight.Length != 0)
+        // A reset clears the receiver's history. Wait for its outcome before sending another frame, and for that of a frame
+        // larger than a packet.
+        if ((observed.State is null && observed.InFlight.Length != 0) || observed.InFlight.Any(sent => sender.PendingInPieces(sent.Key)))
         {
             return observed;
         }

@@ -138,21 +138,21 @@ public sealed class ReliableChannelTests
 
     /// <summary>The player stays connected: the bunch counts as one that got lost on its way.</summary>
     [Fact]
-    public void An_unreliable_bunch_larger_than_a_packet_is_skipped_and_counted()
+    public void An_unreliable_bunch_larger_than_the_engine_allows_is_skipped_and_counted()
     {
         ReliableSender sender = new(10);
         ReliableKey open = sender.Queue(Queued(3, "A", opened: true));
         sender.Sent(10, [open], 0);
         sender.Acknowledge(Ack(0, 10, 1));
 
-        ReliableKey large = sender.QueueUnreliable(new ChannelBunch(3, new byte[2000], 16000) { Name = ChannelName.Actor }, UnreliableContent.ArcFrame);
+        ReliableKey large = sender.QueueUnreliable(new ChannelBunch(3, new byte[65537], 524289) { Name = ChannelName.Actor }, UnreliableContent.ArcFrame);
         ReliableKey small = sender.QueueUnreliable(Queued(3, "B"), UnreliableContent.BulletEffect);
 
         Assert.Equal((null, false), (sender.Arrived(large), sender.Pending(large)));
         Assert.Equal([small], sender.Select(0, 100_000));
-        Assert.Equal(new OversizedBunches(1, 16000, 3), sender.Copy().TakeTimings().Oversized);
+        Assert.Equal(new OversizedBunches(1, 524289, 3), sender.Copy().TakeTimings().Oversized);
         DeliveryTimings timings = sender.TakeTimings();
-        Assert.Equal((new OversizedBunches(1, 16000, 3), default, 0), (timings.Oversized, timings.Splits, timings.CrowdedOut));
+        Assert.Equal((new OversizedBunches(1, 524289, 3), default, 0), (timings.Oversized, timings.Splits, timings.CrowdedOut));
         Assert.Equal(KeyValuePair.Create(UnreliableContent.ArcFrame, 1), Assert.Single(timings.Dropped!));
         Assert.Equal((default, null), (sender.TakeTimings().Oversized, sender.TakeTimings().Dropped));
     }

@@ -44,6 +44,7 @@ internal sealed class ScriptedPlayer
     private readonly Dictionary<uint, (sbyte Forward, MovementButtons Buttons)> _movementInputs = [];
     private readonly Dictionary<uint, InventoryCommand> _inventoryInputs = [];
     private readonly Dictionary<(int Channel, int Sequence), ChannelBunch> _pieces = [];
+    private readonly Dictionary<int, (int Packet, List<ChannelBunch> Pieces)> _unreliablePieces = [];
     private readonly Dictionary<uint, ulong> _weaponInputs = [];
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
 
@@ -120,6 +121,12 @@ internal sealed class ScriptedPlayer
     // Whether the client reports the next packet as not received.
     public bool LoseNextPacket { get; set; }
 
+    // More payload bits than most unreliable bunches have.
+    private const int LargeBits = 4000;
+
+    // How many of the next packets with a large unreliable bunch, or a large piece of one, never reach the client.
+    public int LoseLargePackets { get; set; }
+
     /// <summary>Which way every input looks, in radians; the input's default when null.</summary>
     public double? Yaw { get; init; }
 
@@ -133,7 +140,14 @@ internal sealed class ScriptedPlayer
         Trace.Add($"# {label}");
         while (Io.Sender.Select(Now, 8000) is { Count: > 0 } keys)
         {
-            foreach (ChannelBunch bunch in Io.Sender.Bunches(keys))
+            bool lost = LoseLargePackets > 0 && Io.Sender.Bunches(keys).Any(bunch => bunch is { Sequence: null, PayloadBits: > LargeBits });
+            if (lost)
+            {
+                (LoseLargePackets, LoseNextPacket) = (LoseLargePackets - 1, true);
+            }
+
+            // What is reliable comes again; the tests see it at its first send.
+            foreach (ChannelBunch bunch in Io.Sender.Bunches(keys).Where(bunch => !lost || bunch.Sequence is not null))
             {
                 Receive(bunch);
                 if (bunch is { Channel: 6, Opened: true })
@@ -165,6 +179,12 @@ internal sealed class ScriptedPlayer
             return;
         }
 
+        if (bunch.Sequence is null)
+        {
+            ReceiveUnreliable(bunch);
+            return;
+        }
+
         _pieces[(bunch.Channel, bunch.Sequence!.Value)] = bunch;
         List<ChannelBunch> pieces = [bunch];
         while (pieces[0].Piece is { First: false })
@@ -192,17 +212,41 @@ internal sealed class ScriptedPlayer
             _pieces.Remove((part.Channel, part.Sequence!.Value));
         }
 
-        Sent.Add(pieces[^1] with
-        {
-            Payload = [.. pieces.SelectMany(part => part.Payload)],
-            PayloadBits = pieces.Sum(part => part.PayloadBits),
-            Opened = pieces[0].Opened,
-            Piece = null,
-        });
+        Sent.Add(Whole(pieces));
         return;
 
         ChannelBunch? Next(ChannelBunch part, int step) => _pieces.GetValueOrDefault((part.Channel, (part.Sequence!.Value + step) & (ChannelBunch.SequenceCount - 1)));
     }
+
+    // The pieces of an unreliable split bunch count only when all of them arrive, in the same packet or the next one.
+    private void ReceiveUnreliable(ChannelBunch bunch)
+    {
+        BunchPiece piece = bunch.Piece!.Value;
+        bool begun = _unreliablePieces.Remove(bunch.Channel, out (int Packet, List<ChannelBunch> Pieces) earlier)
+            && PacketSequence.Delta(_packet, earlier.Packet) is 0 or 1;
+        if (LoseNextPacket || (!piece.First && !begun))
+        {
+            return;
+        }
+
+        List<ChannelBunch> pieces = piece.First ? [bunch] : [.. earlier.Pieces, bunch];
+        if (piece.Last)
+        {
+            Sent.Add(Whole(pieces));
+        }
+        else
+        {
+            _unreliablePieces[bunch.Channel] = (_packet, pieces);
+        }
+    }
+
+    private static ChannelBunch Whole(List<ChannelBunch> pieces) => pieces[^1] with
+    {
+        Payload = [.. pieces.SelectMany(part => part.Payload)],
+        PayloadBits = pieces.Sum(part => part.PayloadBits),
+        Opened = pieces[0].Opened,
+        Piece = null,
+    };
 
     // When the channels were serviced so far.
     public List<double> ServiceTimes { get; } = [];

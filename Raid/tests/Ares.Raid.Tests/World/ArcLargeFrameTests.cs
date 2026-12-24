@@ -1,0 +1,227 @@
+using Ares.Common.GameData;
+using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>
+/// A blast that damages every part of a large ARC can make a frame larger than a packet, since each damaged part has an entry
+/// in the ARC's state. The client still gets it, and gets it once.
+/// </summary>
+public sealed class ArcLargeFrameTests
+{
+    private const double Tick = 1.0 / 30;
+
+    // More does not fit into one packet, which also has its own header.
+    private const int PacketBits = (RaidConnections.MaxPacketBytes * 8) - 512;
+
+    private static readonly Dictionary<int, PendulumSlot> s_nothing = [];
+
+    // Damages every part of what it reaches a little.
+    private static readonly ArcExplosion s_blast = ArcSelfDestructTests.Blast with
+    {
+        Damage = [new ArcAttackDamage(ArcDamageType.Explosive, 1)],
+        Area = ArcSelfDestructTests.Blast.Area with { Radius = 20_000 },
+    };
+
+    private readonly ScriptedPlayer _player = new();
+    private readonly Dictionary<int, Client> _clients = [];
+    private double _at = 100;
+    private uint _input;
+
+    /// <summary>The large ARCs, and how many of the packets after the blast are lost.</summary>
+    public static TheoryData<string, int> Blasts => new()
+    {
+        { nameof(Arcs.Leaper), 0 },
+        { nameof(Arcs.Leaper), 1 },
+        { nameof(Arcs.Leaper), 3 },
+        { nameof(Arcs.Rocketeer), 0 },
+        { nameof(Arcs.Rocketeer), 1 },
+    };
+
+    [Theory]
+    [MemberData(nameof(Blasts))]
+    public void A_blast_on_all_parts_reaches_the_client_within_a_few_ticks(string kind, int lost)
+    {
+        // The damage of a Rocketeer's 37 parts just fits into a packet, that of a Leaper's 64 does not.
+        bool large = kind == nameof(Arcs.Leaper);
+        WorldArc arc = Assert.Single(Spawn(large ? Arcs.Leaper : Arcs.Rocketeer, 1));
+        ArcHealth health = _player.Raid.Arcs.Health(arc)!;
+        Assert.Empty(health.Table.Entries);
+
+        Strike();
+        Assert.Equal(health.Model.Parts.Count, health.Table.Entries.Count);
+        _player.LoseLargePackets = lost;
+        int ticks = 0;
+        do
+        {
+            Step();
+            ticks++;
+        }
+        while (ticks < 20 && !KnowsDamage(arc));
+
+        // At this distance a frame goes every tick or every other one.
+        Assert.InRange(ticks, lost + 1, (2 * lost) + 2);
+        Assert.Equal(0, _player.LoseLargePackets);
+        Assert.Equal(large ? lost + 1 : 0, _player.Io.Sender.TakeTimings().UnreliableSplits.Count);
+        Assert.Equal(large, _clients[arc.Index].Largest > PacketBits);
+
+        // What changes later builds on it, in small frames.
+        _clients[arc.Index].Largest = 0;
+        Assert.True(_player.Raid.Arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Alert, 0)));
+        for (int step = 0; step < 40; step++)
+        {
+            Step();
+        }
+
+        Assert.InRange(_clients[arc.Index].Largest, 1, PacketBits / 2);
+        Assert.True(KnowsDamage(arc));
+        Assert.Equal(_player.Raid.Arcs.State(arc)[arc.Class.Blackboard.AiStateSlot].Value, _clients[arc.Index].Value(arc.Class.Blackboard.AiStateSlot));
+        Assert.Null(_player.Io.Sender.TakeTimings().Dropped);
+    }
+
+    /// <summary>Until the client answers, no ARC's large frame is sent again: each goes once per answer.</summary>
+    [Fact]
+    public void Ten_arcs_hit_at_once_each_send_their_large_frame_once()
+    {
+        List<WorldArc> arcs = Spawn(Arcs.Leaper, 10);
+        _player.Io.Sender.TakeTimings();
+        Strike();
+        _player.HoldAcknowledgements = true;
+        for (int step = 0; step < 6; step++)
+        {
+            Step();
+        }
+
+        OversizedBunches splits = _player.Io.Sender.TakeTimings().UnreliableSplits;
+        Assert.Equal(arcs.Count, splits.Count);
+        Assert.All(arcs, arc => Assert.Equal(1, _clients[arc.Index].LargeFrames));
+
+        // The client answers: it has all of them, and what follows is small again.
+        _player.HoldAcknowledgements = false;
+        for (int step = 0; step < 40; step++)
+        {
+            Step();
+        }
+
+        Assert.All(arcs, arc => Assert.True(KnowsDamage(arc)));
+        Assert.InRange(_player.Io.Sender.TakeTimings().UnreliableSplits.Count, 0, arcs.Count);
+    }
+
+    // ARCs next to the player whose channels the client has.
+    private List<WorldArc> Spawn(ArcClass arcClass, int count)
+    {
+        _player.Possess();
+        (_input, _at) = _player.Settle(30, _at);
+        WorldArcs arcs = _player.Raid.Arcs;
+        Vector3D place = _player.Member.Spawn.Location;
+        List<WorldArc> spawned = [];
+        for (int index = 0; index < count; index++)
+        {
+            WorldArc arc = arcs.Spawn(arcClass, place with { X = place.X + 1500 + (index * 1000), Z = place.Z + 300 }, default)!;
+            Assert.True(arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Idle, 0)));
+            _clients[arc.Index] = new Client(arc);
+            spawned.Add(arc);
+        }
+
+        for (int step = 0; step < 300 && _clients.Values.Any(client => client.Frames == 0); step++)
+        {
+            Step();
+        }
+
+        // The rest of each ARC follows on its channel; standing still, it then sends nothing more.
+        Assert.All(_clients.Values, client => Assert.NotEqual(0, client.Frames));
+        for (int step = 0; step < 30; step++)
+        {
+            Step();
+        }
+
+        return spawned;
+    }
+
+    private bool KnowsDamage(WorldArc arc)
+    {
+        int slot = arc.Class.Blackboard.DamageSlot;
+        return _clients[arc.Index].Value(slot).AsSpan().SequenceEqual(_player.Raid.Arcs.State(arc)[slot].Value);
+    }
+
+    private void Strike() => _player.Raid.Arcs.Strike(s_blast, _player.Member.Spawn.Location, _at);
+
+    private void Step()
+    {
+        _at += Tick;
+        _player.Input(_input, _input + 1);
+        _input++;
+        _player.Sent.Clear();
+        _player.Worlds.Tick(_at);
+        _player.Service(_at);
+        foreach (Client client in _clients.Values)
+        {
+            client.Receive(_player.Sent, _player.Raid.Arcs);
+        }
+    }
+
+    // What the client has of one ARC: it reads each frame against the one it is coded against.
+    private sealed class Client(WorldArc arc)
+    {
+        private readonly Dictionary<uint, IReadOnlyDictionary<int, PendulumSlot>> _states = [];
+        private int _channel = -1;
+        private uint _latest;
+
+        public int Frames => _states.Count;
+
+        public long Largest { get; set; }
+
+        public int LargeFrames { get; private set; }
+
+        // The value it has in a slot now.
+        public byte[] Value(int slot) => _states[_latest][slot].Value;
+
+        public void Receive(IEnumerable<ChannelBunch> bunches, WorldArcs arcs)
+        {
+            foreach (ChannelBunch bunch in bunches)
+            {
+                if (Opens(bunch))
+                {
+                    (_channel, _latest) = (bunch.Channel, ArcFrames.First);
+                    _states[_latest] = arcs.DeathState(arc);
+                }
+                else if (bunch.Channel == _channel && bunch is { Sequence: null } && Frame(bunch) is { } reader)
+                {
+                    BlackboardUpdateHeader header = BlackboardUpdate.ReadHeader(reader);
+                    _states[header.Latest] = PendulumCodec.Others.ReadFrame(reader, header.Reset ? s_nothing : _states[header.Baseline]);
+                    _latest = header.Latest;
+                    Largest = Math.Max(Largest, bunch.PayloadBits);
+                    LargeFrames += bunch.PayloadBits > PacketBits ? 1 : 0;
+                }
+            }
+        }
+
+        private bool Opens(ChannelBunch bunch)
+        {
+            if (!bunch.Opened || bunch.CloseReason is not null || !bunch.MustBeMapped)
+            {
+                return false;
+            }
+
+            BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+            MustMapGuids.Read(reader);
+            return NetGuid.Read(reader) == arc.Guid;
+        }
+
+        // The state in a bunch of the ARC's channel; null when it carries something else.
+        private BitReader? Frame(ChannelBunch bunch)
+        {
+            ActorContentBlock block = ActorContentBlock.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
+            ActorFieldPayload payload = ActorFieldPayload.Read(new BitReader(block.Payload, block.PayloadBits), arc.Class.Blackboard.FieldCount);
+            BitReader reader = new(payload.Payload, payload.PayloadBits);
+            return payload.Index == arc.Class.Blackboard.Field && reader.ReadBit() ? reader : null;
+        }
+    }
+}

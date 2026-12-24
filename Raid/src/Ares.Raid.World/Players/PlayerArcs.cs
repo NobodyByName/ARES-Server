@@ -350,8 +350,9 @@ internal sealed partial class PlayerArcs : IPlayerFamily
         {
             link = Confirmed(sender, link);
             ArcPose pose = World.Pose(arc);
-            // A reset clears the client's frames: its outcome comes first.
-            if ((link.State is null && link.InFlight.Length != 0)
+            // A reset clears the client's frames: its outcome comes first. So does that of a frame larger than a packet (a blast
+            // that damaged many parts): the ones after it would carry the same damage again.
+            if ((link.State is null && link.InFlight.Length != 0) || link.InFlight.Any(pending => sender.PendingInPieces(pending.Key))
                 || now - link.SentAt < ArcFrames.Interval(ArcRoutes.Distance(pose.Location, player.RelevancePosition)))
             {
                 return link;
