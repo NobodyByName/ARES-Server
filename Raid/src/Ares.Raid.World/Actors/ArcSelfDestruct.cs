@@ -43,13 +43,17 @@ public enum ArcSelfDestructPhase
 /// Everything clients are told goes to its <see cref="ArcFireLog"/>, state changes before events. State changes and events
 /// share one sequence, assigned in the order the state machine makes them.
 /// </summary>
-public sealed class ArcSelfDestruct
+public sealed class ArcSelfDestruct : IArcAbility
 {
+    /// <summary>Name of the log line of each leap of an ARC, once it is over.</summary>
+    public const string LeapEventName = "raid_arc_leap";
+
     // An update this little before a delay is over counts, so that a delay of whole updates never takes one more.
     private const double TimeTolerance = 0.005;
 
     private readonly ArcFireLog _log;
     private readonly TurretStates _states;
+    private readonly ArcSelfDestructProfile _profile;
     private readonly byte _capability;
     private readonly CapabilityStatePath[] _afterActivation;
     private double _lastUpdate = double.NegativeInfinity;
@@ -66,7 +70,7 @@ public sealed class ArcSelfDestruct
     {
         Explosion = explosion ?? throw new ArgumentNullException(nameof(explosion));
         _states = states ?? throw new ArgumentNullException(nameof(states));
-        Profile = profile ?? throw new ArgumentNullException(nameof(profile));
+        _profile = profile ?? throw new ArgumentNullException(nameof(profile));
         _log = log ?? throw new ArgumentNullException(nameof(log));
         _capability = checked((byte)explosion.CapabilityId);
         _afterActivation = [states.Wait, states.PatternEnd];
@@ -78,8 +82,11 @@ public sealed class ArcSelfDestruct
     /// <summary>The ARC's sequence, which its other abilities share.</summary>
     internal ArcCapabilitySequence Sequence { get; init; } = new();
 
-    /// <summary>When the ARC starts it.</summary>
-    public ArcSelfDestructProfile Profile { get; }
+    /// <summary>What moves an ARC that rolls; only one that does leaps.</summary>
+    internal ArcRolling? Rolling { get; init; }
+
+    /// <summary>The leap the ARC is on or wants to take for it, or null.</summary>
+    internal ArcLeap? CurrentLeap { get; private set; }
 
     /// <summary>Where it is in its run.</summary>
     public ArcSelfDestructPhase Phase { get; private set; }
@@ -92,6 +99,37 @@ public sealed class ArcSelfDestruct
 
     /// <summary>Whether the self-destruct has started and neither exploded nor been interrupted.</summary>
     public bool Started => Phase is ArcSelfDestructPhase.Starting or ArcSelfDestructPhase.WindingUp or ArcSelfDestructPhase.Ready or ArcSelfDestructPhase.Activated;
+
+    ArcAbilityKind IArcAbility.Kind => ArcAbilityKind.SelfDestruct;
+
+    bool IArcAbility.Idle => Phase == ArcSelfDestructPhase.Idle;
+
+    bool IArcAbility.HoldsOthers => HoldsStill;
+
+    // Self-destructs that ran out go off together, once every ARC's was moved on.
+    void IArcAbility.Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
+    {
+        bool waited = Phase == ArcSelfDestructPhase.Idle;
+        if (Update(now, situation))
+        {
+            world.ExplodeLast(arc, Explosion);
+        }
+
+        bool leaping = Phase == ArcSelfDestructPhase.Leaping;
+        if (waited && leaping && _profile.Leap is not null && Rolling is not null)
+        {
+            CurrentLeap = new ArcLeap(Rolling.Ball, _profile.Leap);
+        }
+
+        // A ball takes off as soon as it can, and its leap is logged once it is over.
+        if (CurrentLeap?.Update(now, situation.TargetLocation ?? situation.Location, leaping, situation.Dead) is not { } went)
+        {
+            return;
+        }
+
+        CurrentLeap = null;
+        world.Log(LeapEventName, arc, went, now);
+    }
 
     /// <summary>Moves the state machine on to a time; a time not after the previous update changes nothing.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
@@ -139,7 +177,7 @@ public sealed class ArcSelfDestruct
                 Enter(now, ArcSelfDestructPhase.WindingUp, _states.Windup);
                 return false;
             case ArcSelfDestructPhase.WindingUp:
-                if (Passed(now, Explosion.WindUpSeconds + Profile.WindUpExtraSeconds))
+                if (Passed(now, Explosion.WindUpSeconds + _profile.WindUpExtraSeconds))
                 {
                     Enter(now, ArcSelfDestructPhase.Ready, _states.Ready);
                 }
@@ -185,7 +223,7 @@ public sealed class ArcSelfDestruct
         }
 
         Target = situation.Target;
-        if (Profile.Leap is null)
+        if (_profile.Leap is null)
         {
             Start(now, situation);
             return;
@@ -201,7 +239,7 @@ public sealed class ArcSelfDestruct
         {
             Idle();
         }
-        else if (Passed(now, Profile.Leap?.StartSeconds ?? 0))
+        else if (Passed(now, _profile.Leap?.StartSeconds ?? 0))
         {
             Start(now, situation);
         }
@@ -214,7 +252,7 @@ public sealed class ArcSelfDestruct
         Events(now, Event(CapabilityEventType.Start, Target));
     }
 
-    private bool GoesOn(double now, ArcSituation situation) => Works(situation) && (Profile.CarryOnWithoutTarget || InReach(now, situation));
+    private bool GoesOn(double now, ArcSituation situation) => Works(situation) && (_profile.CarryOnWithoutTarget || InReach(now, situation));
 
     // Whether enough parts of the explosion are unbroken, and nothing else the ARC does is in its way.
     private bool Works(ArcSituation situation) => !situation.Held && ArcExplosionRules.Works(Explosion, situation.Health);
@@ -222,7 +260,7 @@ public sealed class ArcSelfDestruct
     // Whether it has a target it sensed lately within its trigger distance: the one it started on once it runs.
     private bool InReach(double now, ArcSituation situation) =>
         situation.Target != 0 && (Phase == ArcSelfDestructPhase.Idle || situation.Target == Target)
-        && now - situation.SensedAt <= Profile.SensedSeconds && situation.Distance <= Profile.TriggerDistance;
+        && now - situation.SensedAt <= _profile.SensedSeconds && situation.Distance <= _profile.TriggerDistance;
 
     // Cut short: the reset event and the interrupted state, then the wind-down.
     private void Interrupt(double now)

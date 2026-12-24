@@ -11,6 +11,12 @@ internal enum ArcAbilityKind
 
     /// <summary>Fragments thrown all around (<see cref="ArcShrapnelBlast"/>).</summary>
     Shrapnel,
+
+    /// <summary>Blowing itself up (<see cref="ArcSelfDestruct"/>).</summary>
+    SelfDestruct,
+
+    /// <summary>Shockwaves around itself and jumps (<see cref="ArcShockwavesAndJumps"/>).</summary>
+    ShockwavesAndJumps,
 }
 
 /// <summary>
@@ -27,6 +33,9 @@ internal interface IArcAbility
 
     /// <summary>Whether the ARC keeps its place for it.</summary>
     bool HoldsStill { get; }
+
+    /// <summary>Whether the ARC's other abilities find themselves held meanwhile (<see cref="ArcSituation.Held"/>).</summary>
+    bool HoldsOthers { get; }
 
     /// <summary>Moves it on to a time; it starts by itself when it is time for it.</summary>
     /// <param name="now">Raid clock, in seconds.</param>

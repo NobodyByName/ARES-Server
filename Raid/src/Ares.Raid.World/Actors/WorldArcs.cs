@@ -271,8 +271,12 @@ public sealed partial class WorldArcs
         ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);
         flight?.Avoidance = contact?.Avoidance;
         ArcMovementProfile? profile = movement as ArcMovementProfile;
-        ArcRamming? ram = RammingOf(arc.Class, ground, sequence, log);
-        IArcAbility?[] abilities = [ram, ShrapnelOf(arc.Class, sequence, log, ~seed)];
+        ArcSelfDestruct? selfDestruct = SelfDestructOf(arc.Class, ground, sequence, log);
+        IArcAbility?[] abilities =
+        [
+            RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
+            ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed),
+        ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
             Movement = movement,
@@ -282,11 +286,8 @@ public sealed partial class WorldArcs
             Fire = FireControlOf(arc.Class, sequence, log, ~seed),
             Flame = FlamerOf(arc.Class, log, ~seed),
             Abilities = [.. abilities.OfType<IArcAbility>()],
-            SelfDestruct = SelfDestructOf(arc.Class, sequence, log),
-            Ram = ram,
+            SelfDestruct = selfDestruct,
             Pounce = PounceOf(arc.Class, ground, movement, log),
-            Shockwaves = ShockwavesOf(arc.Class, sequence, log),
-            Jump = JumpingOf(arc.Class, ground, collision, sequence, log, ~seed),
             Caller = CallerOf(arc.Class, log, ~seed),
             Backup = BackupOf(arc.Class, sequence, log),
             Scanner = ScannerOf(arc.Class, profile),
@@ -346,8 +347,6 @@ public sealed partial class WorldArcs
         Burn(now);
         BurnOn(now);
         UpdateAbilities(now);
-        SelfDestruct(now);
-        Attack(now);
         Pounce(now);
         EndArrivals(now);
         CallReinforcements(now);
@@ -716,26 +715,16 @@ public sealed partial class WorldArcs
         // Its flamethrower; none for an ARC without one.
         public ArcFlamer? Flame { get; init; }
 
-        // Its self-destruct, the leap it is on or wants to take for it, and whether it blew itself up; none for an ARC that
-        // does not.
-        public ArcSelfDestruct? SelfDestruct { get; init; }
+        // Its abilities.
+        public IArcAbility[] Abilities { get; init; } = [];
 
-        public ArcLeap? Leap { get; set; }
+        // The self-destruct among them, and whether it blew itself up; none for an ARC that does not.
+        public ArcSelfDestruct? SelfDestruct { get; init; }
 
         public bool Exploded { get; set; }
 
-        // Its abilities, and the charge among them, which its self-destruct waits for; none for an ARC that does not charge.
-        public IArcAbility[] Abilities { get; init; } = [];
-
-        public ArcRamming? Ram { get; init; }
-
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }
-
-        // Its shockwaves around itself, and its jumps; none for an ARC without any.
-        public ArcShockwave[] Shockwaves { get; init; } = [];
-
-        public ArcJumping? Jump { get; init; }
 
         // The animations clients are told to play; none for an ARC without any.
         public ArcAnimator? Animator { get; init; }

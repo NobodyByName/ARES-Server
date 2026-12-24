@@ -13,6 +13,9 @@ public sealed partial class WorldArcs : IArcSurroundings
 
     private readonly List<ArcSensedPlayer> _seen = [];
 
+    // The ARCs that blow themselves up once the abilities of the kind that is moved on are through.
+    private readonly List<(WorldArc Arc, ArcExplosion Explosion)> _exploding = [];
+
     // The players as the abilities of the kind that is moved on found them.
     private IReadOnlyList<ArcSensedPlayer>? _abilityPlayers;
 
@@ -35,12 +38,34 @@ public sealed partial class WorldArcs : IArcSurroundings
             ? new ArcShrapnelBlast(shrapnel, ability, profile, sequence, log, seed)
             : null;
 
+    // The self-destruct of a new ARC; none for one that does not blow itself up.
+    private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        _builds[arc] is { SelfDestruct: { } explosion, Profile.SelfDestruct: { } profile }
+            ? new ArcSelfDestruct(explosion, arc.TurretStates[explosion.StateMachineClass], profile, log) { Sequence = sequence, Rolling = ground as ArcRolling }
+            : null;
+
+    // The shockwaves of a new ARC it has a capability and game data for, and its jumps if it walks; none for one with neither.
+    private ArcShockwavesAndJumps? ShockwavesAndJumpsOf(ArcClass arc, ArcGround? ground, CollisionWorld? collision, ArcCapabilitySequence sequence, ArcFireLog log, int seed)
+    {
+        ArcShockwave[] waves =
+        [
+            .. from ability in arc.Shockwaves
+               join wave in _builds[arc].Explosions on ability.CapabilityId equals wave.CapabilityId
+               select new ArcShockwave(wave, ability, _builds[arc].Profile.Shockwaves.FirstOrDefault(profile => profile.CapabilityId == wave.CapabilityId), sequence, log),
+        ];
+        ArcJumping? jumping = ground is ArcWalking walking && arc.Jumps.Count > 0 && _builds[arc] is { Jumps: { Count: > 0 } jumps, Profile.Jump: { } profile }
+            ? new ArcJumping(jumps, arc.Jumps, profile, walking, collision, sequence, log, seed)
+            : null;
+        return waves.Length == 0 && jumping is null ? null : new ArcShockwavesAndJumps(waves, jumping);
+    }
+
     // Moves on the abilities of every ARC, one kind after the other. A sleeping ARC only finishes what runs.
     private void UpdateAbilities(double now)
     {
         foreach (ArcAbilityKind kind in s_abilityKinds)
         {
             _abilityPlayers = null;
+            _exploding.Clear();
             for (int index = 0; index < _arcs.Count; index++)
             {
                 ArcMotion motion = _motions[index];
@@ -49,13 +74,32 @@ public sealed partial class WorldArcs : IArcSurroundings
                     WorldArc arc = _arcs[index];
                     if (ability.Kind == kind && !arc.Destroyed && !(motion.Dormant && ability.Idle))
                     {
-                        ability.Update(now, arc, SituationOf(arc) with { Held = motion.SelfDestruct is { HoldsStill: true } }, this);
+                        ability.Update(now, arc, SituationOf(arc) with { Held = AnotherHolds(motion, ability) }, this);
                     }
                 }
+            }
+
+            foreach ((WorldArc arc, ArcExplosion explosion) in _exploding)
+            {
+                Explode(arc, explosion, now);
             }
         }
 
         _abilityPlayers = null;
+    }
+
+    // Whether another ability of an ARC is in the way of one.
+    private static bool AnotherHolds(ArcMotion motion, IArcAbility ability)
+    {
+        foreach (IArcAbility other in motion.Abilities)
+        {
+            if (other != ability && other.HoldsOthers)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Whether an ability keeps an ARC where it is.
@@ -95,6 +139,10 @@ public sealed partial class WorldArcs : IArcSurroundings
 
     void IArcSurroundings.Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type) =>
         Hurt(arc, explosion, origin, hits, now, type);
+
+    void IArcSurroundings.Explode(WorldArc arc, ArcExplosion explosion, double now) => Explode(arc, explosion, now);
+
+    void IArcSurroundings.ExplodeLast(WorldArc arc, ArcExplosion explosion) => _exploding.Add((arc, explosion));
 
     void IArcSurroundings.Land(ArcRamLanding landing) => RamLanded?.Invoke(landing);
 

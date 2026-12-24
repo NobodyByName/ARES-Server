@@ -56,7 +56,7 @@ public sealed class LeaperTests
         // It stands on its legs again, and waits before it jumps once more.
         yard.Run(2);
         Assert.InRange(yard.Height, 60, 200);
-        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == WorldArcs.JumpEventName && entry.Entry.Contains("reaching 1 players", StringComparison.Ordinal));
+        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == ArcShockwavesAndJumps.JumpEventName && entry.Entry.Contains("reaching 1 players", StringComparison.Ordinal));
         Assert.Equal(1, yard.States().Count(state => state == s_jump.Active));
     }
 
@@ -100,7 +100,7 @@ public sealed class LeaperTests
         Assert.InRange(ArcRoutes.Distance(default, yard.Pose.Velocity), 0, 60);
         yard.Until(() => yard.Blasts.Count > 0, 4);
         Assert.InRange(yard.Now - wound, 2.4, 2.7);
-        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == WorldArcs.ShockwaveEventName);
+        Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == ArcShockwavesAndJumps.ShockwaveEventName);
         Assert.False(yard.Arcs.IsWreck(yard.Arc));
 
         // It does not jump right after.

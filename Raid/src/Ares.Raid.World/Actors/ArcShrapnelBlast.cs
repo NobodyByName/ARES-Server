@@ -65,6 +65,9 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     public bool HoldsStill => _run.Busy;
 
     /// <inheritdoc/>
+    public bool HoldsOthers => false;
+
+    /// <inheritdoc/>
     public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
     {
         if (situation.Dead || !ArcExplosionRules.Works(_shockwave, situation.Health))

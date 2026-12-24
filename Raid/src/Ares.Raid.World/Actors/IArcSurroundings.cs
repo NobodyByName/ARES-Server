@@ -25,6 +25,11 @@ internal interface IArcSurroundings
     /// <returns>Its pose.</returns>
     ArcPose Pose(WorldArc arc);
 
+    /// <summary>Whether an ARC is dead by now.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True for a wreck.</returns>
+    bool IsWreck(WorldArc arc);
+
     /// <summary>The players an ARC sees now. A target it lost sight of may be anywhere by now.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The players.</returns>
@@ -53,6 +58,20 @@ internal interface IArcSurroundings
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="type">The type of its damage.</param>
     void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type);
+
+    /// <summary>An ARC blows itself up: it hurts everyone it reaches and breaks. One that is dead already does not.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="explosion">Its explosion.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void Explode(WorldArc arc, ArcExplosion explosion, double now);
+
+    /// <summary>
+    /// An ARC blows itself up once the abilities of this kind were moved on for every ARC, so that those that run out in the
+    /// same tick do not depend on which comes first.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="explosion">Its explosion.</param>
+    void ExplodeLast(WorldArc arc, ArcExplosion explosion);
 
     /// <summary>An ARC's charge hits a player.</summary>
     /// <param name="landing">The hit.</param>

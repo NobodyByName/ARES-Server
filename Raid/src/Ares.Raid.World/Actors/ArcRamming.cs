@@ -77,7 +77,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     public bool HoldsStill => _run.Prepares;
 
     /// <summary>Whether it prepares, charges or still has the speed of its charge.</summary>
-    public bool PreparesOrRushes => _run.Prepares || _rushes;
+    public bool HoldsOthers => _run.Prepares || _rushes;
 
     private bool Charging => ground.Charge is not null;
 

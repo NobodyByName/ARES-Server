@@ -63,11 +63,8 @@ internal sealed class ArcJumping
                 : null;
     }
 
-    /// <summary>Whether it jumps or is about to.</summary>
+    /// <summary>Whether it jumps or is about to: the ARC keeps its place for it.</summary>
     public bool Busy => _current is { Run.Busy: true };
-
-    /// <summary>Whether it keeps its place for a jump.</summary>
-    public bool HoldsStill => Busy;
 
     /// <summary>Whether it neither jumps nor waits for its next jump.</summary>
     public bool Idle => _current is null or { Run.Idle: true };

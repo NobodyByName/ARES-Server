@@ -102,7 +102,7 @@ public sealed class PopTests
         Assert.InRange(highest, 45, 65);
         Assert.InRange(nearest, 45, 75);
         Assert.InRange(yard.Now - leapt!.Value, 0.95, 1.1);
-        string told = Assert.Single(yard.Arcs.DamageEvents, entry => entry.Name == WorldArcs.LeapEventName).Entry;
+        string told = Assert.Single(yard.Arcs.DamageEvents, entry => entry.Name == ArcSelfDestruct.LeapEventName).Entry;
         Assert.Contains("leapt at its target", told, StringComparison.Ordinal);
         Assert.Contains("ran into a player", told, StringComparison.Ordinal);
         Assert.Equal([states.Windup, states.Ready, states.Shot, states.Wait, states.PatternEnd], yard.States().Select(state => state.State));
@@ -407,7 +407,7 @@ public sealed class PopTests
                 highest = Math.Max(highest, below?.Distance ?? 0);
             }
 
-            string told = Assert.Single(arcs.DamageEvents, entry => entry.Name == WorldArcs.LeapEventName).Entry;
+            string told = Assert.Single(arcs.DamageEvents, entry => entry.Name == ArcSelfDestruct.LeapEventName).Entry;
             TestContext.Current.TestOutputHelper?.WriteLine($"{degrees}: {highest:0} cm, {told}");
             Assert.Contains("ran into a player", told, StringComparison.Ordinal);
             Assert.InRange(highest, 40, 85);

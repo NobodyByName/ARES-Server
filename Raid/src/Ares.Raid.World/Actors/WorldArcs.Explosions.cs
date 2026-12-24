@@ -14,63 +14,6 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 public sealed partial class WorldArcs
 {
-    /// <summary>Name of the log line of each leap of an ARC, once it is over.</summary>
-    public const string LeapEventName = "raid_arc_leap";
-
-    private readonly List<WorldArc> _exploding = [];
-
-    // The self-destruct of a new ARC: none for one that does not blow itself up.
-    private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) => _builds[arc] is { SelfDestruct: { } explosion, Profile.SelfDestruct: { } profile }
-        ? new ArcSelfDestruct(explosion, arc.TurretStates[explosion.StateMachineClass], profile, log) { Sequence = sequence }
-        : null;
-
-    // Moves on the self-destruct of every ARC that has one, then sets off those that ran out.
-    private void SelfDestruct(double now)
-    {
-        _exploding.Clear();
-        for (int index = 0; index < _arcs.Count; index++)
-        {
-            ArcMotion motion = _motions[index];
-            WorldArc arc = _arcs[index];
-            if (arc.Destroyed || motion is not { SelfDestruct: { } selfDestruct, Health: not null } || (motion.Dormant && selfDestruct.Phase == ArcSelfDestructPhase.Idle))
-            {
-                continue;
-            }
-
-            ArcSituation situation = SituationOf(arc) with { Held = motion.Ram is { PreparesOrRushes: true } };
-            bool waited = selfDestruct.Phase == ArcSelfDestructPhase.Idle;
-            if (selfDestruct.Update(now, situation))
-            {
-                _exploding.Add(arc);
-            }
-
-            FollowLeap(arc, motion, selfDestruct, situation, waited, now);
-        }
-
-        foreach (WorldArc arc in _exploding)
-        {
-            Explode(arc, _motions[arc.Index], _motions[arc.Index].SelfDestruct?.Explosion, now);
-        }
-    }
-
-    // The leap a self-destruct starts with: a ball takes off for it as soon as it can, and it is logged once it is over.
-    private void FollowLeap(WorldArc arc, ArcMotion motion, ArcSelfDestruct selfDestruct, ArcSituation situation, bool waited, double now)
-    {
-        bool leaping = selfDestruct.Phase == ArcSelfDestructPhase.Leaping;
-        if (waited && leaping && selfDestruct.Profile.Leap is { } leap && motion.Ground is ArcRolling rolling)
-        {
-            motion.Leap = new ArcLeap(rolling.Ball, leap);
-        }
-
-        if (motion.Leap?.Update(now, situation.TargetLocation ?? situation.Location, leaping, situation.Dead) is not { } went)
-        {
-            return;
-        }
-
-        motion.Leap = null;
-        DamageEvents.Add(new ArcDamageLogEntry(LeapEventName, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {went} (clock {now:0.00})")));
-    }
-
     // A ball in the air stops at whom it runs into.
     private void BumpInto(ArcLeap leap)
     {
@@ -85,9 +28,10 @@ public sealed partial class WorldArcs
 
     // An ARC's explosion: it reaches players and ARCs, then the ARC breaks. One that another's explosion broke a moment
     // before does not go off.
-    private void Explode(WorldArc arc, ArcMotion motion, ArcExplosion? explosion, double now)
+    private void Explode(WorldArc arc, ArcExplosion explosion, double now)
     {
-        if (explosion is null || motion is not { Health: { Life: not ArcLife.Dead } health })
+        ArcMotion motion = _motions[arc.Index];
+        if (motion is not { Health: { Life: not ArcLife.Dead } health })
         {
             return;
         }
