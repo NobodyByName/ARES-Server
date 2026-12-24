@@ -64,7 +64,8 @@ public sealed class ArcRamSets
             && values.All(value => double.IsFinite(value) && value >= 0)
             && ram.MaxSeconds > 0
             && Enum.IsDefined(ram.Force)
-            && ram.Damage.Count > 0 && ram.Damage.All(damage => Enum.IsDefined(damage.Type) && double.IsFinite(damage.Amount) && damage.Amount >= 0);
+            && (ram.Damage.Count > 0 || !ram.Hits) && ram.Burn is null or { Radius: > 0 and < double.PositiveInfinity, Effect.Length: > 0 }
+            && ram.Damage.All(damage => Enum.IsDefined(damage.Type) && double.IsFinite(damage.Amount) && damage.Amount >= 0);
         if (!valid)
         {
             throw Invalid($"{where} needs an intactness share from 0 to 1, finite timings, distances and speeds, a longest charge, a known force and damage of known types");

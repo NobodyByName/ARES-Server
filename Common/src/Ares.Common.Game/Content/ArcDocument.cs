@@ -15,7 +15,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Crawling">How it crawls or hovers over the ground, for an ARC that does; one that crawls can wait under ceilings.</param>
 /// <param name="Walking">How it walks on its legs, for an ARC that does.</param>
 /// <param name="Pounce">How it jumps at its target and holds on to it, for a crawling ARC.</param>
-/// <param name="Ram">When and how fast it charges at its target, for a rolling ARC that does.</param>
+/// <param name="Ram">When and how fast it charges at its target, for a rolling or walking ARC that does.</param>
 /// <param name="SelfDestruct">When it blows itself up, for an ARC that does.</param>
 /// <param name="Flame">When and how it uses its flamethrower, for an ARC that has one instead of a gun.</param>
 /// <param name="Reinforcement">How it scans, alerts and calls others in, for a flying ARC without a weapon.</param>
@@ -70,7 +70,9 @@ internal sealed record ArcDocument(
         { Reinforcement: not null, Movement: null } => "has reinforcement, which needs movement",
         { Reinforcement: not null } and ({ Shooting: not null } or { Flame: not null } or { SelfDestruct: not null }) => "has reinforcement, which goes with no weapon",
         { SelfDestruct.Leap: not null, Rolling: null } => "has a selfDestruct with a leap, which needs rolling",
-        { Ram: not null, Rolling: null } => "has ram, which needs rolling",
+        { Ram: not null, Rolling: null, Walking: null } => "has ram, which needs rolling or walking",
+        { Ram.Gait: null, Rolling: not null } => "has ram without a gait",
+        { Ram.Gait: not null, Rolling: null } or { Ram.AwayDistance: > 0, Rolling: null } => "has ram with a gait or awayDistance, which need rolling",
         { Standing: not null, Shooting: null } => "has standing, which needs shooting",
         _ => null,
     };

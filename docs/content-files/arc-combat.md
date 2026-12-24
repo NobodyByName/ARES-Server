@@ -157,12 +157,17 @@ faster it is. How long it winds up, how long it charges and the damage come from
 away from its target in between, or when its target is too close to charge at. Its `minDistance` and `maxDistance` are the
 game's own; its other values are guesses.
 
+`ram` in `arcs/bully.json` is for a Bully, which runs at its target and about 20 metres past it. It hits nobody by charging,
+but everyone within five metres of it burns, and its body and legs [hurt](#walking-into-players) whom it runs over. When it
+charges is a guess.
+
 | Field | Meaning |
 | --- | --- |
 | `minDistance`, `maxDistance` | It charges at a target it sees in this range, with nothing in the way. |
-| `gait` | `speed`, and the most `acceleration` and `braking` (cm/s²) of the charge. It brakes for walls and ledges. |
+| `gait` | `speed`, and the most `acceleration` and `braking` (cm/s²) of the charge. It brakes for walls and ledges. Only for a rolling ARC: a walking one charges at its `chaseSpeed`. |
 | `repeats` | Optional, `true`: it charges again each time it has wound down, not just once per fight. |
-| `awayDistance` | Optional: how far from its target it goes after a charge, and when its target is nearer than `minDistance`, on about the same height. With no way that far it goes as far as it can; with none beyond `minDistance` it goes after its target. Left out: it goes after its target. |
+| `restSeconds` | Optional: how long after it has wound down it charges again at the earliest. |
+| `awayDistance` | Optional, only for a rolling ARC: how far from its target it goes after a charge, and when its target is nearer than `minDistance`, on about the same height. With no way that far it goes as far as it can; with none beyond `minDistance` it goes after its target. Left out: it goes after its target. |
 
 Raid logs each charge as a `raid_arc_ram` event, with how many players it hit.
 

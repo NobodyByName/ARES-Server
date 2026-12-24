@@ -16,7 +16,7 @@ namespace Ares.Raid.World.Actors;
 /// its body (<see cref="ArcHead"/>) looks at what it noticed all the while, and lets it walk on while it fires. A leg that breaks
 /// falls off and it limps on; dead, it falls down.
 /// </summary>
-internal sealed class ArcWalking : ArcGround
+internal sealed class ArcWalking : ArcGround, IArcCharger
 {
     /// <summary>Seconds a step of its body takes.</summary>
     public const double StepSeconds = 1.0 / 30;
@@ -60,6 +60,10 @@ internal sealed class ArcWalking : ArcGround
 
     // A piece that falls off it, other than a part of a leg, falls as something this long, in centimetres. An estimate.
     private const double PieceLength = 20;
+
+    // The way to a place is straight when it ends this near to it (centimetres) and is at most this many times longer than the straight line.
+    private const double StraightTolerance = 150;
+    private const double StraightShare = 1.02;
 
     // When it finds no way, it looks again after this many seconds.
     private const double RetrySeconds = 5;
@@ -140,6 +144,16 @@ internal sealed class ArcWalking : ArcGround
 
     /// <summary>The lower parts of its legs in the order its feet are sent in (<see cref="ArcFeetSlots"/>), or null for an ARC whose legs are sent part by part.</summary>
     public IReadOnlyList<int>? LowerLegs { get; init; }
+
+    /// <inheritdoc/>
+    public ArcCharge? Charge { get; set; }
+
+    Double3 IArcCharger.Middle => Stride.Location;
+
+    Double3 IArcCharger.Velocity => Stride.Velocity;
+
+    /// <inheritdoc/>
+    public double ChaseSpeed => _profile.ChaseSpeed;
 
     /// <summary>Its body.</summary>
     public ArcStride Stride { get; }
@@ -262,6 +276,15 @@ internal sealed class ArcWalking : ArcGround
         }
 
         _clock = clock;
+    }
+
+    /// <inheritdoc/>
+    public bool Straight(Vector3D place)
+    {
+        Double3 to = Double3.From(place);
+        Double3[] way = [Stride.Start, .. Find(Stride.Start, to, StraightTolerance).Select(Double3.From)];
+        double length = way.Skip(1).Zip(way, (next, last) => Level(next - last)).Sum();
+        return way.Length > 1 && Level(to - way[^1]) <= StraightTolerance && length <= (Level(to - way[0]) + StraightTolerance) * StraightShare;
     }
 
     /// <inheritdoc/>
@@ -496,6 +519,14 @@ internal sealed class ArcWalking : ArcGround
         Vector3D? known = perception.TargetLocation ?? perception.LastKnownLocation;
         Double3? target = known is { } place ? Double3.From(place) : null;
         _chases = perception.Alertness == ArcAiState.Combat;
+        if (Charge is { } charge)
+        {
+            // Straight there, whatever its way was.
+            _ = Stand(null);
+            Double3 end = Double3.From(charge.Destination);
+            return new ArcStrideOrder(end, charge.Gait.Speed, Level(end - Stride.Ground), null);
+        }
+
         if (holdsStill)
         {
             return Stand(target);

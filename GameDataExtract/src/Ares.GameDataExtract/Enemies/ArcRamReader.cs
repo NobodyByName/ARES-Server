@@ -25,6 +25,7 @@ internal sealed class ArcRamReader
 {
     private const string RamAbility = "UMoveToAbilityAsRam";
     private const string Effects = "Effects";
+    private const string Near = "ProximityTargetEffects";
     private const string Force = "ForceStrength";
 
     private readonly ItemSources _sources;
@@ -94,12 +95,15 @@ internal sealed class ArcRamReader
 
         ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
         PropertyBag ability = _blueprints.ScriptMembers(defaults);
-        if (ability.Contains("ScorchEffect") || Number("ProximityEffectsRadius", -1) > 0)
+        if (ability.Contains("ScorchEffect"))
         {
-            throw new UnsupportedCapabilityException($"{abilityClass.Path} leaves something on the ground or hurts those it passes");
+            throw new UnsupportedCapabilityException($"{abilityClass.Path} leaves something on the ground");
         }
 
-        (string effect, IReadOnlyList<ArcAttackDamage> damage, bool bySpeed) = Damage(abilityClass, defaults);
+        // One that hits nothing has effects nobody gets.
+        bool hits = ability.Get("bApplyKnockbacks", ArcRamDefaults.Hits);
+        double burns = Number("ProximityEffectsRadius", -1);
+        (string effect, IReadOnlyList<ArcAttackDamage> damage, bool bySpeed) = burns > 0 && !hits ? ("", [], false) : Damage(abilityClass, defaults);
         return new ArcRam(
             capability.Id,
             capability.Name,
@@ -114,17 +118,27 @@ internal sealed class ArcRamReader
             Number("MaxTime", ArcRamDefaults.MaxSeconds),
             Number("TargetTrackingVelocity", ArcRamDefaults.TrackingSpeed),
             Number("MaxTurnDegrees", ArcRamDefaults.MaxTurnDegrees),
-            ability.Get("bApplyKnockbacks", ArcRamDefaults.Hits),
+            hits,
             Number("ApplicationRadius", ArcRamDefaults.Reach),
             Number("LookAheadTime", ArcRamDefaults.LookAheadSeconds),
             BlastPushReader.Strength(ability, Force, ArcRamDefaults.Force),
             Number("MininumSpeedToDoRamming", ArcRamDefaults.MinSpeed),
             effect,
             damage,
-            bySpeed);
+            bySpeed)
+        {
+            Burn = burns > 0 ? new ArcRamBurn(burns, Burning(abilityClass, defaults)) : null,
+        };
 
         double Number(string member, double otherwise) => ArcDamageModelReader.Number(ability, member, otherwise);
     }
+
+    // The one effect everyone near it gets.
+    private string Burning(ExportRef abilityClass, ExportRef defaults) =>
+        _blueprints.ScriptHolder(defaults, Near) is ({ } holder, { } package) && holder.Get<object[]>(Near, []) is [ObjectReference reference]
+            && _sources.Packages.Reference(package, reference.Value) is { } effect
+            ? effect.Path
+            : throw new UnsupportedCapabilityException($"{abilityClass.Path} does not have one effect for those near it");
 
     // The one of the ability's effects that deals damage. The others are script effects, which only mark whom it hit.
     private (string Effect, IReadOnlyList<ArcAttackDamage> Damage, bool BySpeed) Damage(ExportRef abilityClass, ExportRef defaults)

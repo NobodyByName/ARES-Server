@@ -49,7 +49,7 @@ public sealed class ArcContentTests : IDisposable
 
         // The Queen hurts players with her feet instead.
         Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen]), With(arc => arc.BodyHits));
-        Assert.Equal([Arcs.Comet, Arcs.Surveyor], With(arc => arc.Ram));
+        Assert.Equal([Arcs.Comet, Arcs.Surveyor, Arcs.Bully], With(arc => arc.Ram));
         Assert.Equal([Arcs.Pop, Arcs.Comet], With(arc => arc.SelfDestruct));
         return;
 

@@ -10,6 +10,9 @@ public static partial class GameNames
         public const string FireflyFlame =
             "/Game/Pioneer/Enemies/EliteDrone/Flamethrower/Capabilities/GE_EliteDrone_Flamethrower_Burning.GE_EliteDrone_Flamethrower_Burning_C";
 
+        /// <summary>The burn of everyone near a charging Bully.</summary>
+        public const string BullyCharge = "/Game/Pioneer/Enemies/Tarragon/Capabilities/Stampede/GE_Tarragon_Stampede_Burning.GE_Tarragon_Stampede_Burning_C";
+
         /// <summary>The common burn: fire on the ground.</summary>
         public const string Fire = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_Burning.GE_Burning_C";
 

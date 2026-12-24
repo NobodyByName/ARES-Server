@@ -30,7 +30,7 @@ public enum ArcRollerMode
     KeepAway,
 }
 
-/// <summary>A charge of a rolling ARC.</summary>
+/// <summary>A charge of an ARC.</summary>
 /// <param name="Destination">Where it charges to, in world centimetres.</param>
 /// <param name="Gait">How fast it charges.</param>
 public sealed record ArcCharge(Vector3D Destination, ArcRollingGait Gait);

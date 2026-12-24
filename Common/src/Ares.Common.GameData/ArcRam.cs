@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Physics;
 
@@ -30,8 +31,8 @@ public sealed record ArcRamSet(string ArcClass, IReadOnlyList<ArcRam> Rams);
 /// <param name="LookAheadSeconds">That ball reaches ahead by as far as it moves in this time (<c>LookAheadTime</c>).</param>
 /// <param name="Force">The force class with which it pushes what it hits (<c>ForceStrength</c>).</param>
 /// <param name="MinSpeed">It hits only while it is faster than this (<c>MininumSpeedToDoRamming</c>).</param>
-/// <param name="DamageEffect">Class path of the gameplay effect that deals its damage (of <c>Effects</c>).</param>
-/// <param name="Damage">The damage of each type it deals to whom it hits.</param>
+/// <param name="DamageEffect">Class path of the gameplay effect that deals its damage (of <c>Effects</c>); empty for a ram that hits nothing.</param>
+/// <param name="Damage">The damage of each type it deals to whom it hits; none for a ram that hits nothing.</param>
 /// <param name="DamageBySpeed">Whether that is what it deals at the speed it charges with, and a share of it when it is slower.</param>
 public sealed record ArcRam(
     int CapabilityId,
@@ -54,7 +55,17 @@ public sealed record ArcRam(
     double MinSpeed,
     string DamageEffect,
     IReadOnlyList<ArcAttackDamage> Damage,
-    bool DamageBySpeed);
+    bool DamageBySpeed)
+{
+    /// <summary>The fire around it while it charges; null for one without.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcRamBurn? Burn { get; init; }
+}
+
+/// <summary>The fire around an ARC that charges.</summary>
+/// <param name="Radius">Everyone this near to its middle burns, in centimetres (<c>ProximityEffectsRadius</c>).</param>
+/// <param name="Effect">Class path of the gameplay effect that burns them (of <c>ProximityTargetEffects</c>).</param>
+public sealed record ArcRamBurn(double Radius, string Effect);
 
 /// <summary>The class defaults of the ram ability script, which an ARC's ram takes where its cooked objects set none.</summary>
 public static class ArcRamDefaults

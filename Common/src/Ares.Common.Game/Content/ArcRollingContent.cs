@@ -107,8 +107,9 @@ internal sealed record ArcLeapDocument(
 internal sealed record ArcRamDocument(
     [property: JsonPropertyName("minDistance")] double MinDistance,
     [property: JsonPropertyName("maxDistance")] double MaxDistance,
-    [property: JsonPropertyName("gait")] ArcRollingGaitDocument Gait,
+    [property: JsonPropertyName("gait")] ArcRollingGaitDocument? Gait = null,
     [property: JsonPropertyName("repeats")] bool Repeats = false,
+    [property: JsonPropertyName("restSeconds")] double RestSeconds = 0,
     [property: JsonPropertyName("awayDistance")] double AwayDistance = 0);
 
 /// <summary>Turns the <c>rolling</c>, <c>ram</c> and <c>selfDestruct</c> of an ARC's file into profiles.</summary>
@@ -208,13 +209,15 @@ internal static class ArcRollingContent
     /// <summary>Checks when and how fast an ARC charges.</summary>
     /// <param name="name">The ARC's name.</param>
     /// <param name="row">Its ram block.</param>
+    /// <param name="walking">How it walks, for a walking ARC: it charges as fast as it goes after its target.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The profile.</returns>
-    public static ArcRamProfile Ram(string name, ArcRamDocument row, Func<string, AresContentException> invalid) =>
-        row.MinDistance >= 0 && row.MaxDistance > row.MinDistance && double.IsFinite(row.MaxDistance) && row.AwayDistance >= 0 && row.AwayDistance <= row.MaxDistance
-            && new[] { row.Gait.Speed, row.Gait.Acceleration, row.Gait.Braking }.All(value => value > 0 && double.IsFinite(value))
-            ? new ArcRamProfile(row.MinDistance, row.MaxDistance, Gait(row.Gait)) { Repeats = row.Repeats, AwayDistance = row.AwayDistance }
-            : throw invalid($"{name} ram: minDistance must be zero or more, maxDistance above it, awayDistance from zero to maxDistance, and the gait's speed, acceleration and braking positive");
+    public static ArcRamProfile Ram(string name, ArcRamDocument row, ArcWalkingDocument? walking, Func<string, AresContentException> invalid) =>
+        (row.Gait ?? (walking is null ? null : new ArcRollingGaitDocument(walking.ChaseSpeed, walking.Acceleration, walking.Acceleration))) is { } gait
+            && row.RestSeconds >= 0 && double.IsFinite(row.RestSeconds) && row.MinDistance >= 0 && row.MaxDistance > row.MinDistance && double.IsFinite(row.MaxDistance) && row.AwayDistance >= 0 && row.AwayDistance <= row.MaxDistance
+            && new[] { gait.Speed, gait.Acceleration, gait.Braking }.All(value => value > 0 && double.IsFinite(value))
+            ? new ArcRamProfile(row.MinDistance, row.MaxDistance, Gait(gait)) { Repeats = row.Repeats, RestSeconds = row.RestSeconds, AwayDistance = row.AwayDistance }
+            : throw invalid($"{name} ram: minDistance and restSeconds must be zero or more, maxDistance above it, awayDistance from zero to maxDistance, and the gait's speed, acceleration and braking positive");
 
     private static ArcRollingGait Gait(ArcRollingGaitDocument row) => new(row.Speed, row.Acceleration, row.Braking);
 }

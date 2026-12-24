@@ -5,6 +5,7 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
@@ -12,10 +13,10 @@ namespace Ares.Raid.World.Actors;
 /// <summary>
 /// One ARC's ram. Once each time it goes into combat, or again and again (<see cref="ArcRamProfile.Repeats"/>), it charges at
 /// its target, as soon as it sees it in range with the way clear: it stops, faces the target and winds up, which is its
-/// warning, and rolls straight at where the target is then and past it. The charge ends when it hits a player, when its time
+/// warning, and goes straight at where the target is then and past it. The charge ends when it hits a player, when its time
 /// is up, or when it is stopped, turned away or past its end; then it winds down, going after its target as before or keeping
 /// away from it (<see cref="ArcRamProfile.AwayDistance"/>). One that keeps away also backs off from a target too near to
-/// charge at, and charges once it is there.
+/// charge at, and charges once it is there. Some burn everyone near them while they charge (<see cref="ArcRam.Burn"/>).
 /// </summary>
 /// <param name="ram">The ram (game data).</param>
 /// <param name="ability">Its capability.</param>
@@ -23,7 +24,7 @@ namespace Ares.Raid.World.Actors;
 /// <param name="ground">What moves the ARC.</param>
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
-internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile profile, ArcRolling ground, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
+internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile profile, IArcCharger ground, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
 {
     /// <summary>Name of the log line of each charge of an ARC, once it is over.</summary>
     public const string EventName = "raid_arc_ram";
@@ -43,6 +44,9 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     private const double CorneredSeconds = 5;
 
     private readonly ArcAbilityRun _run = new(ability, ram.WindUpSeconds, ram.WindDownSeconds, sequence, log, ram.ReadySeconds);
+
+    // Set when it rolls: only then can it keep away from its target.
+    private readonly ArcRolling? _rolling = ground as ArcRolling;
     private bool _fighting;
 
     // It went into combat and has not charged since.
@@ -64,6 +68,9 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     private bool _over;
     private bool _rushes;
 
+    // When it may charge again.
+    private double _restedAt = double.NegativeInfinity;
+
     // Whom it runs into now.
     private readonly List<(ulong Target, Vector3D Middle)> _hit = [];
 
@@ -81,17 +88,24 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
 
     private bool Charging => ground.Charge is not null;
 
+    private double Speed => ground.Velocity.Length();
+
     // The share of its damage it deals at its speed now.
-    private double Share => ram.DamageBySpeed ? Math.Min(ground.Ball.Speed / profile.Gait.Speed, 1) : 1;
+    private double Share => ram.DamageBySpeed ? Math.Min(Speed / profile.Gait.Speed, 1) : 1;
 
     // Whether it is fast enough to hit someone.
-    private bool Hits => Charging && ram.Hits && ground.Ball.Speed > ram.MinSpeed;
+    private bool Hits => Charging && ram.Hits && Speed > ram.MinSpeed;
 
     /// <inheritdoc/>
     public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
     {
         bool charged = Charging;
         Advance(now, situation);
+        if (Charging && ram.Burn is { } burn)
+        {
+            BurnNear(arc, burn, world);
+        }
+
         int hit = Hits ? RunInto(arc, world) : 0;
         if (charged && !Charging)
         {
@@ -110,10 +124,10 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
 
         bool fights = situation.InCombat;
         (_eager, _fighting) = (fights && (_eager || !_fighting), fights);
-        _rushes = Charging || (_rushes && ground.Ball.Speed > ground.ChaseSpeed);
-        bool wants = _run.Idle && !situation.Held && Works(situation) && (_eager || (fights && profile.Repeats));
+        _rushes = Charging || (_rushes && Speed > ground.ChaseSpeed);
+        bool wants = _run.Idle && now >= _restedAt && !situation.Held && Works(situation) && (_eager || (fights && profile.Repeats));
         _backsOff = wants && BacksOff(now, situation);
-        ground.KeepsAway = profile.AwayDistance > 0 && (_run.WindsDown || _backsOff) ? new ArcRoom(profile.AwayDistance, profile.MinDistance + SpareRoom) : null;
+        _rolling?.KeepsAway = profile.AwayDistance > 0 && (_run.WindsDown || _backsOff) ? new ArcRoom(profile.AwayDistance, profile.MinDistance + SpareRoom) : null;
         if (_run.Idle)
         {
             if (!wants || _backsOff || situation.TargetLocation is not { } target || !Ready(now, situation, target))
@@ -126,6 +140,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return;
         }
 
+        _restedAt = now + profile.RestSeconds;
         if (Charging)
         {
             Follow(now, situation);
@@ -161,6 +176,19 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         return _hit.Count;
     }
 
+    // Sets everyone near it on fire, or keeps them burning.
+    private void BurnNear(WorldArc arc, ArcRamBurn burn, IArcSurroundings world)
+    {
+        Double3 middle = ground.Middle;
+        foreach (ArcSensedPlayer player in world.Players)
+        {
+            if (player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno && (Double3.From(player.Location) - middle).Length() <= burn.Radius)
+            {
+                world.Land(new ArcBurnLanding(arc, player.Target, burn.Effect, middle.ToVector3D(), player.Location));
+            }
+        }
+    }
+
     // Which way a charge pushes whom it runs into: halfway between the way it goes and straight away from it.
     private static Vector3D PushedAlong(ArcPose pose, Vector3D middle)
     {
@@ -179,20 +207,20 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     // there. It does not for a target too far above or below it to charge at from anywhere.
     private bool BacksOff(double now, ArcSituation situation)
     {
-        if (_backsOff && ground.Cornered)
+        if (_backsOff && _rolling is { Cornered: true })
         {
             _backsOffAgainAt = now + CorneredSeconds;
         }
 
-        if (profile.AwayDistance <= 0 || situation.TargetLocation is not { } target || now < _backsOffAgainAt || !ground.Level(target))
+        if (_rolling is null || profile.AwayDistance <= 0 || situation.TargetLocation is not { } target || now < _backsOffAgainAt || !_rolling.Level(target))
         {
             return false;
         }
 
-        return DistanceTo(target) < profile.MinDistance ? _backsOff || situation.TargetVisible : _backsOff && ground.Withdraws;
+        return DistanceTo(target) < profile.MinDistance ? _backsOff || situation.TargetVisible : _backsOff && _rolling.Withdraws;
     }
 
-    private double DistanceTo(Vector3D target) => ((Double3.From(target) - ground.Ball.Center) with { Z = 0 }).Length();
+    private double DistanceTo(Vector3D target) => ((Double3.From(target) - ground.Middle) with { Z = 0 }).Length();
 
     // Whether enough of its parts are unbroken for it to work.
     private bool Works(ArcSituation situation) => ArcCapabilityRules.Works(ram.PartIds, ram.RequiredIntactness, situation.Health);
@@ -218,7 +246,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     // The charge starts, at where its target is now; without a target it does not work.
     private void SetOff(double now, ArcSituation situation)
     {
-        Double3 to = WayToTarget(ground.Ball.Center, situation);
+        Double3 to = WayToTarget(ground.Middle, situation);
         _run.Works = to != default;
         _over = !_run.Works;
         if (_over)
@@ -226,7 +254,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return;
         }
 
-        (_startedAt, _updatedAt, _from, _way, _fastest) = (now, now, ground.Ball.Center, to.Normalized(), 0);
+        (_startedAt, _updatedAt, _from, _way, _fastest) = (now, now, ground.Middle, to.Normalized(), 0);
         _length = to.Length() + ram.Overshoot;
         ground.Charge = new ArcCharge((_from + (_way * _length)).ToVector3D(), profile.Gait);
         _rushes = true;
@@ -249,10 +277,10 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
         }
 
         _updatedAt = now;
-        double speed = ground.Ball.Speed;
+        double speed = Speed;
         _fastest = Math.Max(_fastest, speed);
         double passed = now - _startedAt;
-        if (passed >= ram.MaxSeconds || (passed >= LeastSeconds && (speed < _fastest * StalledShare || (ground.Ball.Center - _from).Length() > _length + PastEnd || Turned())))
+        if (passed >= ram.MaxSeconds || (passed >= LeastSeconds && (speed < _fastest * StalledShare || (ground.Middle - _from).Length() > _length + PastEnd || Turned())))
         {
             End();
         }
@@ -265,7 +293,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     // Whether it goes another way than it set out.
     private bool Turned()
     {
-        Double3 way = ArcHoverMath.SafeNormal2D(Double3.From(ground.Ball.Velocity));
+        Double3 way = ArcHoverMath.SafeNormal2D(ground.Velocity);
         return way != default && Math.Acos(Math.Clamp(Double3.Dot(way, _way), -1, 1)) * 180 / Math.PI > ram.MaxTurnDegrees;
     }
 }

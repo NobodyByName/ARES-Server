@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Actors;
 /// One rolling ARC: what drives its ball (<see cref="ArcRollerPilot"/>) by what it perceives. Idle it roams; alert it
 /// searches where it last knew its target; in combat it goes after the target. Dead, its ball rolls out.
 /// </summary>
-internal sealed class ArcRolling : ArcGround
+internal sealed class ArcRolling : ArcGround, IArcCharger
 {
     // How near to a place a straight way has to get, in centimetres; twice as far up or down.
     private const double StraightTolerance = 150;
@@ -40,7 +40,7 @@ internal sealed class ArcRolling : ArcGround
     /// <summary>Its ball.</summary>
     public ArcRoller Ball => _pilot.Body;
 
-    /// <summary>The charge it is on, which goes before anything else it would do; null for none.</summary>
+    /// <inheritdoc/>
     public ArcCharge? Charge { get; set; }
 
     /// <summary>The room it wants between itself and its target in combat; null to go after it.</summary>
@@ -52,7 +52,11 @@ internal sealed class ArcRolling : ArcGround
     /// <summary>Whether it last found no way to a place away from its target.</summary>
     public bool Cornered => _pilot.Cornered;
 
-    /// <summary>How fast it goes after its target, in centimetres a second.</summary>
+    Double3 IArcCharger.Middle => Ball.Center;
+
+    Double3 IArcCharger.Velocity => Double3.From(Ball.Velocity);
+
+    /// <inheritdoc/>
     public double ChaseSpeed => _profile.Chase.Speed;
 
     /// <inheritdoc/>
@@ -128,9 +132,7 @@ internal sealed class ArcRolling : ArcGround
     /// <summary>How long it keeps a side of its ball open in a pause, in seconds; 0 for one that stays closed.</summary>
     public double OpenSeconds => _profile.Roam.OpenSeconds;
 
-    /// <summary>Whether nothing is in its way straight to a place on the ground.</summary>
-    /// <param name="place">The place, in world centimetres.</param>
-    /// <returns>True when it could roll straight there, or near enough to it.</returns>
+    /// <inheritdoc/>
     public bool Straight(Vector3D place)
     {
         Double3 way = Double3.From(place) - Ball.Center;

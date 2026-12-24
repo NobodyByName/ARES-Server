@@ -58,6 +58,12 @@
     "maxDistance": 3000,
     "sensedSeconds": 0.5
   },
+  "ram": {
+    "minDistance": 1000,
+    "maxDistance": 8000,
+    "repeats": true,
+    "restSeconds": 12
+  },
   "bodyHits": {
     "touchDistance": 5
   },

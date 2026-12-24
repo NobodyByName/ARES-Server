@@ -23,7 +23,7 @@ public sealed class ArcBodyHitsTests
     {
         ArcClass type = Arcs.Find(name)!;
         ArcBodyHit hits = HitsOf(type);
-        WalkerYard yard = new(type, shutIn: false);
+        WalkerYard yard = new(type, shutIn: false, WalkerYard.NeverCharges);
         yard.Run(1);
 
         // Far enough for it to walk past the others: a row of them right in its way, and one well beside it.

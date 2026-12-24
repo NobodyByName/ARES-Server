@@ -25,7 +25,7 @@ internal static class ArcProfileContent
             Pounce = document.Pounce is { } pounce ? ArcCrawlingContent.Pounce(arc.Name, pounce, invalid) : null,
             Shooting = document.Shooting is { } shooting ? ArcShootingContent.Profile(arc.Name, shooting, invalid) : null,
             Flame = document.Flame is { } flame ? ArcFlameContent.Profile(arc.Name, flame, invalid) : null,
-            Ram = document.Ram is { } ram ? ArcRollingContent.Ram(arc.Name, ram, invalid) : null,
+            Ram = document.Ram is { } ram ? ArcRollingContent.Ram(arc.Name, ram, document.Walking, invalid) : null,
             SelfDestruct = document.SelfDestruct is { } selfDestruct ? ArcRollingContent.SelfDestruct(arc.Name, selfDestruct, invalid) : null,
             Reinforcement = document.Reinforcement is { } reinforcement ? ArcReinforcementContent.Profile(arc, reinforcement, invalid) : null,
             Backup = document.Backup is { } backup ? ArcReinforcementContent.Backup(arc, backup, invalid) : null,

@@ -60,6 +60,24 @@ public sealed partial class RaidWorld
     }
 
     /// <summary>
+    /// Sets a player near a charging ARC on fire (<see cref="WorldArcs.BurnLanded"/>), or keeps them burning. A player who
+    /// left the raid, left it with an elevator or vanished meanwhile does not burn.
+    /// </summary>
+    /// <param name="hit">The ARC and who is near it.</param>
+    public void ApplyArcBurn(ArcBurnLanding hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Target) is not { } player || BurningEffects.All.FirstOrDefault(burn => burn.Definition.EffectClass == hit.Effect) is not { } effect)
+        {
+            return;
+        }
+
+        Vector3D back = (Double3.From(hit.Origin) - Double3.From(hit.Impact)).Normalized().ToVector3D();
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Impact, back, GameData.Data.Names.ThermalDamageTag);
+        player.Burning.Apply(effect, new BurnSource(string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} charge"), shown), WorldSeconds(Clock()));
+    }
+
+    /// <summary>
     /// Sets a player who stands in the fire a dead ARC left on fire (<see cref="WorldArcs.GroundFireLanded"/>), or keeps them
     /// burning. A player who left the raid, left it with an elevator or vanished meanwhile does not burn.
     /// </summary>

@@ -2,7 +2,9 @@ using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Physics;
 
 namespace Ares.Raid.Tests.World;
 
@@ -121,13 +123,95 @@ public sealed class BullyTests
     [Fact]
     public void Its_shotgun_does_not_reach_a_player_behind_a_wall()
     {
-        WalkerYard yard = new(Arcs.Bully, shutIn: false, (WalkerYard.Place with { X = WalkerYard.Place.X + 1000 }, new System.Numerics.Vector3(50, 2000, 1000)));
+        WalkerYard yard = new(Arcs.Bully, shutIn: false, WalkerYard.NeverCharges, (WalkerYard.Place with { X = WalkerYard.Place.X + 1000 }, new System.Numerics.Vector3(50, 2000, 1000)));
         yard.Run(1);
         yard.Player(1500);
         yard.Fight();
         yard.Run(8);
         Assert.Empty(yard.Bullets);
     }
+
+    [Fact]
+    public void It_charges_through_a_player_and_burns_and_hits_them_on_the_way()
+    {
+        WalkerYard yard = Charging();
+        yard.Run(1);
+        yard.Player(5000);
+        yard.Fight();
+        yard.Until(() => Charges(yard) == 1, 5);
+
+        // It stood still to wind up, and nobody near it burned yet.
+        Assert.InRange(yard.Distance(0), 0, 700);
+        Assert.Empty(yard.Burns);
+        double started = yard.Now;
+        yard.Until(() => yard.Burns.Count > 0, 10);
+        Assert.InRange(yard.Distance(5000), 0, 510);
+        Assert.Equal((WalkerYard.Target, BurningEffects.BullyCharge.Definition.EffectClass), (yard.Burns[0].Target, yard.Burns[0].Effect));
+
+        // Twenty metres past them, or a little less for a leg or a body it stops at; it is over before its ten seconds are.
+        yard.Until(() => Ends(yard) == 1, 12);
+        Assert.InRange(yard.Now - started, 3, 10);
+        Assert.InRange(yard.Pose.Location.X - WalkerYard.Place.X, 6500, 7800);
+        Assert.Contains(yard.Bumps, bump => bump.Target == WalkerYard.Target && bump.Hit.Damage[0].Amount > 5 && bump.Push.Strength is ForceMagnitude.Heavy or ForceMagnitude.VeryHeavy);
+    }
+
+    [Fact]
+    public void It_shoots_until_it_may_charge_again()
+    {
+        WalkerYard yard = Charging();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Ends(yard) == 1, 20);
+        double over = yard.Now;
+        yard.Until(() => Charges(yard) == 2, 40);
+        double rest = TestGameData.Arc(Arcs.Bully).Profile.Ram!.RestSeconds;
+        Assert.True(yard.Now - over >= rest, $"it charged again after {yard.Now - over} s");
+        Assert.NotEqual(0, Shells(yard) + Shots(yard));
+    }
+
+    [Theory]
+    [InlineData(700)]
+    [InlineData(9500)]
+    public void It_does_not_charge_at_someone_too_near_or_too_far_away(double ahead)
+    {
+        WalkerYard yard = Charging();
+        yard.Run(1);
+        yard.Player(ahead);
+        yard.Fight();
+        yard.Run(0.5);
+        Assert.DoesNotContain(Arcs.Bully.Ram!.States.WindUp, yard.States());
+    }
+
+    [Fact]
+    public void Someone_near_its_charge_burns_and_no_one_else()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        (_, double at) = session.Settle(30, 100);
+        Vector3D place = new(0, 0, 300);
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Comet, place, default)!;
+        ArcBurnLanding near = new(arc, session.Player.AiTarget, BurningEffects.BullyCharge.Definition.EffectClass, place, default);
+
+        session.Raid.ApplyArcBurn(near with { Target = 0xdead });
+        session.Raid.ApplyArcBurn(near with { Effect = "/Game/GE_None.GE_None_C" });
+        Assert.False(session.Member.Burning.IsBurning);
+        session.Raid.ApplyArcBurn(near);
+        Assert.Equal(BurningEffects.BullyCharge, Assert.Single(session.Member.Burning.Burns).Effect);
+        double before = session.Member.Vitals.Health + session.Member.Vitals.Shield.Health;
+        session.Service(at + 1);
+        Assert.True(session.Member.Vitals.Health + session.Member.Vitals.Shield.Health < before);
+    }
+
+    private static WalkerYard Charging()
+    {
+        Assert.SkipWhen(TestGameData.Arc(Arcs.Bully).Ram is null, "The game data was extracted before it had the Bully's charge");
+        return new WalkerYard(Arcs.Bully, shutIn: false);
+    }
+
+    private static int Charges(WalkerYard yard) => yard.States().Count(state => state == Arcs.Bully.Ram!.States.Active);
+
+    private static int Ends(WalkerYard yard) => yard.States().Count(state => state == Arcs.Bully.Ram!.States.WindDown);
 
     private static WalkerYard Shooting(double ahead)
     {
@@ -148,5 +232,6 @@ public sealed class BullyTests
         return TestGameData.Arc(Arcs.Bully);
     }
 
-    private static WalkerYard Yard() => new(Arcs.Bully, shutIn: false);
+    // One that only shoots, unless it is about its charge.
+    private static WalkerYard Yard() => new(Arcs.Bully, shutIn: false, WalkerYard.NeverCharges);
 }
