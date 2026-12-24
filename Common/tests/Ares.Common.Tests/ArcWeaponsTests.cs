@@ -121,6 +121,10 @@ public sealed class ArcWeaponsTests
     [InlineData("lob angles")]
     [InlineData("lob lead")]
     [InlineData("crowd")]
+    [InlineData("homing sockets")]
+    [InlineData("homing part")]
+    [InlineData("homing tilt")]
+    [InlineData("homing speed")]
     [InlineData("damage")]
     public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
     {
@@ -145,6 +149,10 @@ public sealed class ArcWeaponsTests
             "lob angles" => With(weapon with { Mortar = Mortar with { Lob = Lob with { IndoorAngles = [90] } } }),
             "lob lead" => With(weapon with { Mortar = Mortar with { Lob = Lob with { LeadSpeed = 0 } } }),
             "crowd" => With(weapon with { Crowded = new ArcCrowdMode(1, 1, 1, weapon.Pattern) }),
+            "homing sockets" => With(weapon with { Missile = Missile(Homing with { Muzzles = [] }) }),
+            "homing part" => With(weapon with { Missile = Missile(Homing with { Muzzles = [Muzzle(11, 20)] }) }),
+            "homing tilt" => With(weapon with { Missile = Missile(Homing with { TiltDegrees = 90 }) }),
+            "homing speed" => With(weapon with { Missile = Missile(Homing with { LockSpeed = double.NaN }) }),
             "mortar traces" => With(weapon with { Mortar = Mortar with { Traces = -1 } }),
             _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };
@@ -196,6 +204,30 @@ public sealed class ArcWeaponsTests
         Assert.All(Arcs.Skulker.Pieces.Where(piece => piece.Body is null), piece => Assert.Matches("^(Hatch|BodyArmor|LegLower|LegArmor|Thruster)_", skulker.Parts[piece.PartId].Bone));
     }
 
+    [Fact]
+    public void Missiles_that_find_their_target_are_taken()
+    {
+        _ = Build(With(s_set.Weapons[0] with { Missile = Missile(Homing) }));
+    }
+
+    [RealDataFact]
+    public void The_extracted_matriarch_fires_homing_missiles()
+    {
+        ArcWeapon? weapon = RealGameData.Data.ArcWeapons.ByClass.GetValueOrDefault(Arcs.Matriarch.Class.Class) is { Weapons: [{ } first, ..] } ? first : null;
+        Assert.SkipWhen(weapon is null, "The game data was extracted before it had the Matriarch's missiles");
+        Assert.Equal((MatriarchMissiles.CapabilityId, MatriarchMissiles.StateMachineClass), (weapon.CapabilityId, weapon.StateMachineClass));
+        Assert.Equal((2.0, 5.0, 3, 0.75), (weapon.WindUpSeconds, weapon.WindDownSeconds, weapon.Pattern.NumberOfActivations, weapon.Pattern.TimeBetweenActivations));
+        Assert.Equal((4, 3.0, 5.0, 6, 0.75), (weapon.Crowded!.Targets, weapon.Crowded.WindUpSeconds, weapon.Crowded.WindDownSeconds, weapon.Crowded.Pattern.NumberOfActivations,
+            weapon.Crowded.Pattern.TimeBetweenActivations));
+        Assert.Equal((12000.0, 2.0, 150.0), (weapon.Ability.MuzzleSpeed, weapon.Ability.GravityScale, weapon.Ability.SpawnLocationOutOffset));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 50), weapon.Damage);
+        Assert.Equal((350.0, true), (weapon.Missile!.Area.Radius, weapon.Missile.Area.Occluded));
+        ArcHoming homing = weapon.Missile.Homing!;
+        Assert.Equal(["Head_Dispenser_1", "Head_Dispenser_2", "Head_Dispenser_3", "Head_Dispenser_4", "Weapon_Launcher_Socket"], homing.Muzzles.Select(muzzle => muzzle.Socket));
+        Assert.Equal((25.0, 5.0, true, 15000.0, 500.0), (homing.TiltDegrees, homing.SpreadDegrees, homing.NeedsOpenSky, homing.Acceleration, homing.ReachedDistance));
+        Assert.Equal((0.2, 10000.0, 8000.0, 1.0), (homing.LockSeconds, homing.LockSpeed, homing.LockAcceleration, homing.FinalSeconds));
+    }
+
     [RealDataFact]
     public void The_extracted_queen_lobs_grenades_from_the_launcher_on_its_head()
     {
@@ -215,6 +247,10 @@ public sealed class ArcWeaponsTests
         Assert.Equal([30, 55, 80], mortar.Lob!.IndoorAngles);
         Assert.Equal((50.0, 1500.0, 1500.0), (mortar.Lob.FlightBias, mortar.Lob.DispersionPerShot, mortar.Lob.MinDistance));
     }
+
+    private static ArcHoming Homing { get; } = new([Muzzle(9, -20)], 25, 5, true, 15000, 500, 0.2, 10000, 8000, 1200, 1200, 1);
+
+    private static ArcMissile Missile(ArcHoming homing) => new(new BlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 350, [], true)) { Homing = homing };
 
     private static ArcWeaponSet With(ArcWeapon weapon) => s_set with { Weapons = [weapon] };
 

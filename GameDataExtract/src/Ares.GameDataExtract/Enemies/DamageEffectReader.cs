@@ -137,14 +137,7 @@ internal sealed class DamageEffectReader
                 continue;
             }
 
-            if (Array.TrueForAll(modifiers, modifier => Operation(modifier) == GameplayModifierOperation.MultiplyAdditive))
-            {
-                damage.Add(Scale(effect, own()));
-            }
-            else
-            {
-                damage.AddRange(Read(effect));
-            }
+            damage.AddRange(Dealt(effect, own));
         }
 
         return damage.Count > 0 ? ([.. effects.Select(effect => effect.Path)], [.. damage]) : throw new UnsupportedCapabilityException($"{owner} has no {member} that deal damage");
@@ -195,6 +188,18 @@ internal sealed class DamageEffectReader
 
         return own with { Amount = amount };
     }
+
+    /// <summary>
+    /// The damage the effect class <paramref name="effectClass"/> deals: what it makes of the damage of the attacking part when it
+    /// only multiplies that (<see cref="Scale"/>), else what it sets itself (<see cref="Read"/>).
+    /// </summary>
+    /// <param name="effectClass">The effect.</param>
+    /// <param name="own">The damage the attacking part has itself.</param>
+    /// <returns>The damage of each type.</returns>
+    /// <exception cref="UnsupportedCapabilityException">A modifier does something else.</exception>
+    /// <exception cref="InvalidDataException">The class derives from another effect, or its executions cannot be read.</exception>
+    public IReadOnlyList<ArcAttackDamage> Dealt(ExportRef effectClass, Func<ArcAttackDamage> own) =>
+        Array.TrueForAll(Modifiers(effectClass), modifier => Operation(modifier) == GameplayModifierOperation.MultiplyAdditive) ? [Scale(effectClass, own())] : Read(effectClass);
 
     /// <summary>
     /// The damage the effect class <paramref name="effectClass"/> gives something that has none yet, such as a grenade whose

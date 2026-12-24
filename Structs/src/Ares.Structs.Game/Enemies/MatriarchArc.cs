@@ -25,7 +25,7 @@ public static class MatriarchArc
         QueenArc.Blackboard,
         ArcAttributeSets.ThreePartSets,
         30000,
-        new Dictionary<string, TurretStates>(StringComparer.Ordinal))
+        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [MatriarchMissiles.StateMachineClass] = MatriarchMissiles.States })
     {
         GroundAgent = GroundAgents.Giant,
         PartPosesSlot = QueenArc.PartPosesSlot,
@@ -36,4 +36,37 @@ public static class MatriarchArc
         // Of each leg the upper and the lower half and the armor on both.
         OtherSearchedParts = [30, 33, 38, 40, 41, 44, 49, 51, 52, 55, 60, 62, 63, 66, 71, 73, 74, 77, 82, 84, 85, 88, 93, 95],
     };
+}
+
+/// <summary>The homing missiles the Matriarch fires from its head: their capability and their state machine.</summary>
+public static class MatriarchMissiles
+{
+    /// <summary>
+    /// The missiles' capability id. The Matriarch lists a shockwave of the map before it, as the Queen does, but has no part for
+    /// that one, so it takes no id.
+    /// </summary>
+    public const byte CapabilityId = 5;
+
+    /// <summary>Class path of their state machine.</summary>
+    public const string StateMachineClass =
+        "/Game/Pioneer/Enemies/MintType/Spearmint/Capabilities/HomingMissile/CSM_Spearmint_HomingMissiles.CSM_Spearmint_HomingMissiles_C";
+
+    /// <summary>
+    /// The states of their state machine, which has the same salvo twice: for few targets, and for many. After each missile it
+    /// goes back from the state of one that worked to fire the next.
+    /// </summary>
+    public static TurretStates States { get; } = Salvo(73, windup: 57, ready: 62, active: 60, success: 65, ending: 19, windDown: 69, end: 64, windDownFailed: 67) with
+    {
+        Crowded = Salvo(54, windup: 45, ready: 58, active: 56, success: 21, ending: 2, windDown: 44, end: 63, windDownFailed: 43),
+    };
+
+    private static TurretStates Salvo(byte salvo, byte windup, byte ready, byte active, byte success, byte ending, byte windDown, byte end, byte windDownFailed) => new(
+        Windup: new CapabilityStatePath([salvo, windup]),
+        Ready: new CapabilityStatePath([salvo, ready]),
+        Shot: new CapabilityStatePath([salvo, active]),
+        Wait: new CapabilityStatePath([salvo, success]),
+        PatternEnd: new CapabilityStatePath([salvo, ending]),
+        Cooldown: new CapabilityStatePath([salvo, windDown]),
+        Idle: new CapabilityStatePath([salvo, end]),
+        Interrupted: new CapabilityStatePath([salvo, windDownFailed]));
 }

@@ -107,7 +107,12 @@ public sealed record ArcRangeMode(double Within, double WindUpSeconds, double Wi
 
 /// <summary>What a weapon's missile does besides flying like its bullet would (see <see cref="ArcProjectileAbility"/>).</summary>
 /// <param name="Area">Where its explosion reaches, and how the weapon's damage weakens there.</param>
-public sealed record ArcMissile(BlastArea Area);
+public sealed record ArcMissile(BlastArea Area)
+{
+    /// <summary>How it finds its target by itself; null for one that flies straight on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcHoming? Homing { get; init; }
+}
 
 /// <summary>
 /// How a capability's state machine spaces the activations of one firing (<c>FCapabilityActivationPatternData</c>). Times

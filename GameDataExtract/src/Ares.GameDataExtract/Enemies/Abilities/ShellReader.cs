@@ -39,14 +39,18 @@ internal sealed class ShellReader(ItemSources sources)
 
     /// <summary>What the damage of the part that fired a shell and the damage the shell has itself add up to.</summary>
     /// <param name="shell">The shell.</param>
-    /// <param name="effect">The effect it applies, which multiplies the damage of the part.</param>
+    /// <param name="effect">The effect it applies, which multiplies the damage of the part or sets one of its own.</param>
     /// <param name="part">The damage of the part.</param>
     /// <param name="carried">The damage the shell has itself, or null.</param>
     /// <returns>The damage.</returns>
     /// <exception cref="UnsupportedCapabilityException">It is none, or of two types.</exception>
     public ArcAttackDamage Damage(ExportRef shell, ExportRef effect, ArcAttackDamage part, ArcAttackDamage? carried)
     {
-        ArcAttackDamage fired = _effects.Scale(effect, part);
+        if (_effects.Dealt(effect, () => part) is not [var fired])
+        {
+            throw new UnsupportedCapabilityException($"{effect.Path} deals damage of several types");
+        }
+
         ArcAttackDamage damage = carried is null ? fired
             : fired.Amount is 0 ? carried
             : fired.Type == carried.Type ? fired with { Amount = fired.Amount + carried.Amount }

@@ -70,6 +70,11 @@ public sealed class ArcWeapons
             throw Invalid($"{where} needs a missile blast with a radius and falloff keys in order");
         }
 
+        if (weapon.Missile?.Homing is { } homing && !Valid(homing, weapon.PartIds))
+        {
+            throw Invalid($"{where} needs homing missiles with sockets on its parts, angles below 90 degrees, a push, a speed and no negative time or distance");
+        }
+
         if (weapon.Mortar is { } mortar && !Valid(mortar))
         {
             throw Invalid($"{where} needs a shell blast with a radius and falloff keys in order, angles with the steepest below 90 degrees, a shell radius, no negative count of traces, and grenades, if any, with times, angles and speeds in order");
@@ -101,6 +106,12 @@ public sealed class ArcWeapons
     private static bool Valid(ArcActivationPattern pattern) =>
         Positive(pattern.TimeBetweenActivations) && Positive(pattern.DesiredPatternDuration) && NonNegative(pattern.TimeBetweenActivationsRandomness)
         && pattern.NumberOfActivations >= 0 && Enum.IsDefined(pattern.Kind) && Enum.IsDefined(pattern.BurstType);
+
+    private static bool Valid(ArcHoming homing, IReadOnlyList<int> parts) =>
+        homing.Muzzles.Count > 0 && homing.Muzzles.All(muzzle => parts.Contains(muzzle.PartId) && Finite(muzzle.Transform.Translation) && Finite(muzzle.Transform.Scale3D))
+        && homing is { TiltDegrees: >= 0 and < 90, SpreadDegrees: >= 0 and < 90 } && Positive(homing.Acceleration) && NonNegative(homing.ReachedDistance)
+        && NonNegative(homing.LockSeconds) && Positive(homing.LockSpeed) && Positive(homing.LockAcceleration) && NonNegative(homing.LockHeight)
+        && NonNegative(homing.LockHeightOverTarget) && NonNegative(homing.FinalSeconds);
 
     private static bool Valid(ArcMortar mortar) =>
         ArcExplosionSets.Valid(mortar.Area) && Positive(mortar.ShellRadius) && mortar is { Traces: >= 0, Angles.Count: > 0, MaxDegrees: > 0 and < 90 }
