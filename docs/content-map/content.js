@@ -176,7 +176,7 @@ globalThis.AresContent = {
             {
               "name": "Matriarch",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Matriarch is there, walks and stomps, not yet seen in a live run, but fires nothing yet."
+              "note": "Its ARCs, with the loot of a regular raid. The Matriarch is there, walks, stomps and fires homing missiles, not yet seen in a live run; her other weapons are missing."
             },
             {
               "name": "ARC Frigate",
@@ -264,7 +264,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run; the Queen has no lasers yet. The Matriarch only stomps and tramples and fires nothing yet. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run; the Queen has no lasers yet. The Matriarch fires homing missiles, stomps and tramples, not yet seen in a live run; her other weapons are missing. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -1536,7 +1536,7 @@ globalThis.AresContent = {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks, notices players, tramples, stomps, loses legs, falls apart and is searched like the Queen, with her own body and stance. How she limps, how fast she notices players, how often she stomps and what her parts hold are estimates. She fires nothing yet: her homing missiles, gas, flashbangs, smoke, shield and the ARCs she calls in are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
+              "note": "Built, but not yet seen in a live run: walks, notices players, tramples, stomps, loses legs, falls apart and is searched like the Queen, with her own body and stance. How she limps, how fast she notices players, how often she stomps and what her parts hold are estimates. She fires salvos of three homing missiles, six at four or more players, which climb, dive at her target and can be shot; how fast they leave and from where on her head are estimates. Her gas, flashbangs, smoke, shield and the ARCs she calls in are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             }
           ]
         },
