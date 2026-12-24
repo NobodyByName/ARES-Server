@@ -46,7 +46,7 @@ public sealed class HarvesterCoreStatesTests
     {
         Raid raid = new();
         raid.Run(Core.Venting.IdleSeconds + Core.Venting.WarningSeconds - 1);
-        Assert.NotNull(raid.Doors.StartHold(0, true, raid.Now));
+        Assert.NotNull(raid.Doors.StartHold(0, 42, true, raid.Now));
         raid.Run(2);
         Assert.Equal((false, DoorOpenState.Opening), (raid.Doors.Holding(0), raid.Doors.Get(0).State.Open));
         Assert.Equal(DoorOpenState.Closed, raid.Doors.Get(1).State.Open);

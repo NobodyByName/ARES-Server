@@ -79,6 +79,36 @@ public sealed class HarvesterTests
     }
 
     [Fact]
+    public void Who_held_a_door_before_does_not_stop_the_next_player_with_a_late_step()
+    {
+        ScriptedRaiders raid = new(Player());
+        ScriptedPlayer player = raid.First;
+        ScriptedPlayer other = raid.Join(43);
+        other.Member.Vanished = true;
+        DoorStates doors = player.Raid.DoorStates;
+        (int door, ulong button) = AtDoor(raid, player);
+        AtDoor(raid, other);
+        HeldDoor held = doors.Held(door)!;
+        double seconds = held.Exterior.EndsAt(0);
+        raid.Press(player, button);
+        raid.Run(seconds - 0.2);
+        Assert.True(doors.HeldBy(door, player.Member.Id));
+
+        // Nothing arrives from the first one while the door opens, closes again and somebody else holds it.
+        raid.RunWithoutInput(player, player.Raid.GameData.Map.Doors[door].OpeningSeconds!.Value + held.OpenSeconds + 10);
+        Assert.Equal((DoorOpenState.Closed, 0), (doors.Get(door).State.Open, player.Channels.DoorsHeldOpen));
+        raid.Press(other, button);
+        raid.RunWithoutInput(player, 1);
+        Assert.True(doors.HeldBy(door, other.Member.Id));
+
+        raid.Move(player);
+        Assert.True(doors.HeldBy(door, other.Member.Id));
+        raid.Run(seconds);
+        Assert.Equal(DoorOpenState.Opening, doors.Get(door).State.Open);
+        Assert.Equal((1, 1), (player.Channels.DoorsHeldOpen, other.Channels.DoorsHeldOpen));
+    }
+
+    [Fact]
     public void A_locker_is_breached_once_and_searched_by_one_player_after_the_other()
     {
         ScriptedRaiders raid = new(Player());

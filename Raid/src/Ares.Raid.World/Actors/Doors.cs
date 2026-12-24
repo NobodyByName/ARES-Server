@@ -295,8 +295,8 @@ public sealed class DoorStates
     private readonly Dictionary<int, (DoorState State, int Revision, double? Until)> _states = [];
     private readonly Dictionary<int, double> _breaches = [];
 
-    // When the hold of a door that is held open ends.
-    private readonly Dictionary<int, double> _holds = [];
+    // Who holds the button of a door that is held open, and when their hold ends.
+    private readonly Dictionary<int, (long Player, double EndsAt)> _holds = [];
 
     // The doors of a Harvester whose core vents.
     private readonly HashSet<int> _vented = [];
@@ -426,6 +426,12 @@ public sealed class DoorStates
     /// <returns>True from the press until the door opens.</returns>
     public bool Holding(int index) => _holds.ContainsKey(index);
 
+    /// <summary>Whether it is this player who holds a door's button to open it.</summary>
+    /// <param name="index">Door index.</param>
+    /// <param name="player">User id of the player.</param>
+    /// <returns>True from their press until the door opens.</returns>
+    public bool HeldBy(int index, long player) => _holds.TryGetValue(index, out (long Player, double EndsAt) hold) && hold.Player == player;
+
     /// <summary>
     /// Whether a door's unlock button works: the door is locked, has unlock items and its room's area does not fire. A door
     /// of the Hidden Bunker also needs power, and nobody unlocks its entrance once that opens by itself: a key would be taken
@@ -520,10 +526,11 @@ public sealed class DoorStates
 
     /// <summary>A player starts to hold a button of a door that is held open; ignored unless the door is closed and nobody else holds it.</summary>
     /// <param name="index">Door index.</param>
+    /// <param name="player">User id of the player.</param>
     /// <param name="outside">Whether it is the button outside.</param>
     /// <param name="now">Current time in seconds.</param>
     /// <returns>The hold that started, or null.</returns>
-    public DoorHold? StartHold(int index, bool outside, double now)
+    public DoorHold? StartHold(int index, long player, bool outside, double now)
     {
         if (Held(index) is not { } held || !Usable(index) || Holding(index) || _states[index].State.Open != DoorOpenState.Closed)
         {
@@ -531,7 +538,7 @@ public sealed class DoorStates
         }
 
         DoorHold hold = outside ? held.Exterior : held.Interior;
-        _holds[index] = hold.EndsAt(now);
+        _holds[index] = (player, hold.EndsAt(now));
         Revise(index);
         return hold;
     }
@@ -747,7 +754,7 @@ public sealed class DoorStates
             }
         }
 
-        foreach ((int index, double end) in _holds.ToArray())
+        foreach ((int index, (_, double end)) in _holds.ToArray())
         {
             if (now >= end)
             {

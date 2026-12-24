@@ -125,7 +125,7 @@ internal sealed class PlayerDoors : ITimedFamily
             player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, started, 0), started);
         }
         else if (!repeated && _hold is null && raid.Carryables.Hands(player.Member.Id).Object is null && UsableDoor(player, request.Target) is { } shut
-            && raid.DoorStates.StartHold(shut.Index, shut.Buttons[0] == request.Target, now) is { } held)
+            && raid.DoorStates.StartHold(shut.Index, player.Member.Id, shut.Buttons[0] == request.Target, now) is { } held)
         {
             _hold = (shut.Index, true, request.Frame);
             player.Member.Weapons.InteractionBlocksReload(request.Frame);
@@ -206,7 +206,7 @@ internal sealed class PlayerDoors : ITimedFamily
             return;
         }
 
-        if (!Running(player.Raid.DoorStates))
+        if (!Running(player))
         {
             _hold = null;
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
@@ -239,8 +239,10 @@ internal sealed class PlayerDoors : ITimedFamily
         PlayerBreaches.GiveItems(player, player.Raid.GameData.Data.Names.DoorBreachItems, now);
     }
 
-    // Whether the breach or hold of this player is still under way.
-    private bool Running(DoorStates doors) => _hold is { } hold && (hold.Opens ? doors.Holding(hold.Door) : doors.Breaching(hold.Door));
+    // Whether the breach or hold of this player is still under way. Somebody else may hold the same door by now, once it has
+    // closed again.
+    private bool Running(IPlayerChannelsContext player) =>
+        _hold is { } hold && (hold.Opens ? player.Raid.DoorStates.HeldBy(hold.Door, player.Member.Id) : player.Raid.DoorStates.Breaching(hold.Door));
 
     /// <inheritdoc />
     public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
@@ -257,7 +259,7 @@ internal sealed class PlayerDoors : ITimedFamily
         }
 
         DoorStates doors = player.Raid.DoorStates;
-        bool unfinished = Running(doors);
+        bool unfinished = Running(player);
         if (unfinished && hold.Opens)
         {
             doors.CancelHold(hold.Door);
@@ -283,7 +285,7 @@ internal sealed class PlayerDoors : ITimedFamily
         // channel with usable buttons, sends state changes, and closes the channel when the cell unloads.
         RaidWorld raid = player.Raid;
         // A breach is loud: ARCs in earshot hear it from the breaching player.
-        if (_hold is { Opens: false } && Running(raid.DoorStates))
+        if (_hold is { Opens: false } && Running(player))
         {
             raid.Arcs.HearWorldNoise(ArcWorldNoise.DoorBreach, player.RelevancePosition, now);
         }

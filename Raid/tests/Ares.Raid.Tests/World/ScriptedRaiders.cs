@@ -137,13 +137,22 @@ internal class ScriptedRaiders
 
     public void Run(double seconds) => RunTo(World + seconds);
 
-    public void RunTo(double world)
+    /// <summary>Time goes on while nothing arrives from one player.</summary>
+    public void RunWithoutInput(ScriptedPlayer silent, double seconds) => RunTo(World + seconds, silent);
+
+    public void RunTo(double world, ScriptedPlayer? silent = null)
     {
         while (World < world)
         {
             _now += Tick;
             foreach (ScriptedPlayer player in _players)
             {
+                if (player == silent)
+                {
+                    player.Service(_now);
+                    continue;
+                }
+
                 uint frame = _frames[player];
                 player.Input(frame, frame + 3, position: _places[player]);
                 _frames[player] = frame + 3;
