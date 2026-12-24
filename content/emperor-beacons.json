@@ -1,0 +1,6 @@
+{
+  "panels": {
+    "callSeconds": 60,
+    "shutWhenEmptied": true
+  }
+}

@@ -41,7 +41,11 @@ internal readonly record struct SearchedContainer(
     ulong Animation,
     bool Opened,
     string LootType,
-    ImmutableArray<string> Interactions);
+    ImmutableArray<string> Interactions)
+{
+    /// <summary>Whether players can only take items out of it.</summary>
+    public bool TakeOnly { get; init; }
+}
 
 /// <summary>Containers that belong to something else than the map's loot, which players search like loot containers.</summary>
 /// <typeparam name="TTarget">What names one of them.</typeparam>
@@ -67,6 +71,12 @@ internal interface ISearchedContainers<in TTarget>
     /// <param name="world">Server world time.</param>
     /// <returns>False when they can't, for example because someone else has it.</returns>
     bool TryHold(IPlayerChannelsContext player, TTarget target, double holdStartsAt, double world);
+
+    /// <summary>Whether the player still has the container they took. One that shuts by itself is theirs no more.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="target">The container.</param>
+    /// <returns>False once their search has to end.</returns>
+    bool StillHeld(IPlayerChannelsContext player, TTarget target) => true;
 
     /// <summary>The player opened the container, which they still hold.</summary>
     /// <param name="player">The player.</param>
@@ -217,13 +227,18 @@ internal sealed class ContainerSearch<TTarget>
 
         if (_search is { } search)
         {
-            if (player.MovedSince(search.Frame) || !player.Member.Inventory.CanOpen(containers.Items(player, search.Target)))
+            bool held = containers.StillHeld(player, search.Target);
+            if (!held || player.MovedSince(search.Frame) || !player.Member.Inventory.CanOpen(containers.Items(player, search.Target)))
             {
                 _search = null;
                 containers.Release(player, search.Target, player.Raid.WorldSeconds(now));
                 containers.Show(player, sender, search.Target);
                 Cancelled++;
                 player.ShownInteractionEvent(LastInteractionEvent.Failed);
+                if (!held && player.InteractorExported)
+                {
+                    sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorCall(player.Player, FunctionNames.ClientEndInteractionUnsuccessfullyImplementation).Write));
+                }
             }
             else if (now >= search.OpensAt && player.InteractorExported)
             {
@@ -237,7 +252,7 @@ internal sealed class ContainerSearch<TTarget>
         else if (Opened is { } open)
         {
             SearchedContainer container = containers.Describe(player, open.Target);
-            if (_closeRequested || (player.InputPosition is { } feet && (Double3.From(feet) - Double3.From(container.Location)).Length() > CloseDistance))
+            if (_closeRequested || !containers.StillHeld(player, open.Target) || (player.InputPosition is { } feet && (Double3.From(feet) - Double3.From(container.Location)).Length() > CloseDistance))
             {
                 Close(player, containers, open.Target, player.Raid.WorldSeconds(now));
                 containers.Show(player, sender, open.Target);
@@ -295,7 +310,7 @@ internal sealed class ContainerSearch<TTarget>
         IReadOnlyList<ContainerItem?> items = containers.Items(player, target);
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(container.Key, items, now,
             raid.GameData.LootRules.RevealDelaySeconds(null, [container.LootType]) ?? LootInteractionDefaults.MinOpenDelaySeconds, player.Member.LootReveal.DurationMultiplier);
-        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval);
+        int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval, takeOnly: container.TakeOnly);
         raid.Experience.Interacted(player.Member, container.Interaction, container.Interactions, !container.Opened);
         containers.Open(player, target, raid.WorldSeconds(now));
         containers.SetSound(player, target, _reveal.Sound(now));

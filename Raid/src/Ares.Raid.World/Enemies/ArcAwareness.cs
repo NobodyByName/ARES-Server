@@ -76,7 +76,7 @@ public sealed class ArcAwareness
     private bool _investigate;
     private ArcSensing? _alertCause;
 
-    // When it last heard a loud thing the world does.
+    // When it last heard a loud thing the world does, or until when it is on its way to where something called it.
     private double _worldHeardAt = double.NegativeInfinity;
 
     // The alertness and target it last reported: idle, without a target, as it starts.
@@ -305,10 +305,27 @@ public sealed class ArcAwareness
             return;
         }
 
-        _worldHeardAt = now;
+        GoTo(source, new ArcSensing(ArcSense.WorldNoise, 0, distance, OffHeading(pose, source), null) { World = noise }, now, now);
+    }
+
+    /// <summary>
+    /// Something calls it to a place, however far: it turns alert with nobody to target and takes the place to go to and search
+    /// around, as for a loud thing the world does.
+    /// </summary>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <param name="seconds">How long it stays on its way before that starts to wear off.</param>
+    /// <param name="pose">Where the ARC is and where it faces.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void Follow(Vector3D place, double seconds, ArcPose pose, double now) =>
+        GoTo(place, new ArcSensing(ArcSense.Called, 0, DistanceBetween(pose.Location, place), OffHeading(pose, place), null), now + seconds, now);
+
+    // Turns it alert with nobody to target and a place to go to. That wears off from a time on.
+    private void GoTo(Vector3D place, ArcSensing cause, double lastsUntil, double now)
+    {
+        _worldHeardAt = Math.Max(_worldHeardAt, lastsUntil);
         _emptySince = null;
-        (_stimulus, _stimulatedAt, _investigate) = (source, now, true);
-        Alarm(new ArcSensing(ArcSense.WorldNoise, 0, distance, OffHeading(pose, source), null) { World = noise });
+        (_stimulus, _stimulatedAt, _investigate) = (place, now, true);
+        Alarm(cause);
         Report(now);
     }
 

@@ -31,9 +31,12 @@ public sealed record SpawnedWorldActor(int Channel, ulong Guid, ulong Archetype,
     /// <summary>Its rotation, in degrees.</summary>
     public Rotator Rotation { get; init; }
 
+    /// <summary>Its size along each axis, or null for that of its class.</summary>
+    public Vector3D? Scale { get; init; }
+
     /// <summary>The channel's opening bunch.</summary>
     /// <param name="sequence">Reliable sequence number.</param>
     /// <returns>The bunch.</returns>
     public ChannelBunch Open(int sequence) =>
-        new ActorInitialization(new ActorSpawn(Guid, Archetype, 0, Location, Rotation), null, Content).ToBunch(Channel, sequence, RequiredGuids);
+        new ActorInitialization(new ActorSpawn(Guid, Archetype, 0, Location, Rotation) { Scale = Scale }, null, Content).ToBunch(Channel, sequence, RequiredGuids);
 }

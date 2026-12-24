@@ -122,6 +122,9 @@ public sealed partial class RaidWorld
         ExtractorCatalog = worlds.LandedExtractors;
         Extractors = LandedExtractorStates.Of(map.LandedExtractors, ActiveDataLayers, GameData.LandedExtractors.ShutdownSeconds, seed,
             (hatch, place, random) => FillHatch(hatch.LootType, ExtractorClasses.Extractor.Class, hatch.SlotCount, lootValues.At(place), random));
+        BeaconPanelCatalog = worlds.BeaconPanels;
+        BeaconPanels = BeaconPanelStates.Of(map.BeaconPanels, ActiveDataLayers, GameData.EmperorBeacons.ShutsWhenEmptied, seed,
+            (container, place, random) => FillHatch(container.LootType, BeaconPanelClasses.Panel.Class, container.SlotCount, lootValues.At(place), random));
         LockerCatalog = worlds.HarvesterLockers;
         Lockers = HarvesterLockerStates.Of(map.Harvesters, ActiveDataLayers, seed,
             (locker, place, random) => FillHatch(locker.LootType, HarvesterClasses.LockerClass, locker.SlotCount, lootValues.At(place), random));
@@ -190,7 +193,7 @@ public sealed partial class RaidWorld
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
-            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0);
+            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -256,6 +259,7 @@ public sealed partial class RaidWorld
         Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
         HarvesterCore?.Release(player);
         CoreLoot?.ReleaseAll(player);
+        BeaconPanels?.ReleaseAll(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
@@ -725,6 +729,7 @@ public sealed partial class RaidWorld
             Lockers?.Advance(world);
             HarvesterCore?.Advance(world);
             AdvanceExtractors(now, world);
+            AdvanceBeaconPanels(now, world);
         }
 
         foreach (RaidPlayer player in Players)

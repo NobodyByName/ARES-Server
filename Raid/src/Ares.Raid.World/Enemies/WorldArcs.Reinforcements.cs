@@ -137,6 +137,28 @@ public sealed partial class WorldArcs
         LogCall(sender, alert.SensedAt, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around it to 0x{alert.Target:x}"));
     }
 
+    /// <summary>Something calls the ARCs nearest to it that have nobody to fight to its place (<see cref="ArcAwareness.Follow"/>).</summary>
+    /// <param name="sender">What it is, for the log.</param>
+    /// <param name="place">Where it is, in world centimetres.</param>
+    /// <param name="range">How far from it ARCs follow the call, in centimetres.</param>
+    /// <param name="most">Most ARCs that do.</param>
+    /// <param name="seconds">How long they stay on their way.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void CallTo(string sender, Vector3D place, double range, int most, double seconds, double now)
+    {
+        ForgetStates();
+        (WorldArc Arc, double Distance)[] called =
+        [
+            .. _arcs.Where(arc => !Gone(arc.Index) && _motions[arc.Index].Senses is { Target: 0 })
+                .Select(arc => (Arc: arc, Distance: ArcRoutes.Distance(Pose(arc).Location, place)))
+                .Where(arc => arc.Distance <= range)
+                .OrderBy(arc => arc.Distance)
+                .Take(most),
+        ];
+        Array.ForEach(called, arc => _motions[arc.Arc.Index].Senses!.Follow(place, seconds, Pose(arc.Arc), now));
+        LogCall(sender, now, string.Create(CultureInfo.InvariantCulture, $"called {called.Length} ARCs around it to ({place.X:0}, {place.Y:0}, {place.Z:0})"));
+    }
+
     int IArcSurroundings.Alert(WorldArc sender, ulong target, Vector3D place, ArcAlertSignalProfile profile, double now) =>
         Alert(sender, place, profile.Range, new ArcGroupAlert(target, place, profile.Awareness, now));
 

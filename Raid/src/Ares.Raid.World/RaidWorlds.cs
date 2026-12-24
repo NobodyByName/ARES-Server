@@ -77,7 +77,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent, KnownEnums.WorldItemTrigger,
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
-                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum],
+                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -93,6 +93,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         HarvesterLockers = HarvesterLockerCatalog.Of(Replication, paths, gameData.Map);
         HarvesterCore = HarvesterCoreCatalogs.Of(Replication, paths, gameData.Map);
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
+        BeaconPanels = BeaconPanelCatalog.Of(Replication, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
@@ -150,6 +151,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the extractors ARCs bring down, or null on a map none lands on.</summary>
     internal LandedExtractorCatalog? LandedExtractors { get; }
+
+    /// <summary>How clients get the panels with an Emperor Beacon, or null on a map without any.</summary>
+    internal BeaconPanelCatalog? BeaconPanels { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

@@ -62,4 +62,22 @@ public sealed partial class ArcAwarenessTests
         Assert.Equal(ArcSense.Decay, changes[^1].Cause.Sense);
         Assert.Null(wasp.Perception.Stimulus);
     }
+
+    [Fact]
+    public void What_calls_it_from_afar_keeps_it_on_its_way_for_as_long_as_the_call_says()
+    {
+        const double Called = 40;
+        List<ArcAlertnessChange> changes = [];
+        ArcAwareness wasp = new(Profile) { Changed = changes.Add };
+        Vector3D place = new(0, 25000, 0);
+        wasp.Follow(place, Called, s_wasp, 0);
+        Assert.True(Assert.Single(changes) is { To: ArcAiState.Alert, ToTarget: 0, Cause: { Sense: ArcSense.Called, Name: "called" } });
+        Assert.Equal((place, true), (wasp.Perception.Stimulus!.Value, wasp.Perception.Investigate));
+
+        double fades = Called + Profile.Alertness.HoldSeconds + (Profile.Alertness.AlertAwareness / Profile.Alertness.DecayPerSecond);
+        Watch(wasp, _ => Still(new Vector3D(-20000, 0, 0)), fades - 0.2);
+        Assert.Equal((ArcAiState.Alert, place), (wasp.Alertness, wasp.Perception.Stimulus!.Value));
+        Watch(wasp, _ => Still(new Vector3D(-20000, 0, 0)), 3, start: fades - 0.2);
+        Assert.Equal((ArcAiState.Idle, null), (wasp.Alertness, wasp.Perception.Stimulus));
+    }
 }

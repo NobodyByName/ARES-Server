@@ -45,6 +45,9 @@ public enum ArcSense
     /// <summary>A loud thing the world does (<see cref="ArcSensing.World"/>), with no player behind it.</summary>
     WorldNoise,
 
+    /// <summary>Something called it to its place, with no player behind it.</summary>
+    Called,
+
     /// <summary>The player's bullet hit it.</summary>
     Hit,
 
@@ -90,6 +93,7 @@ public readonly record struct ArcSensing(ArcSense Sense, ulong Player, double? D
             ArcWorldNoise.ElevatorDeparture => "world-elevator-departure",
             _ => "world-door-breach",
         },
+        ArcSense.Called => "called",
         ArcSense.Hit => "hit",
         ArcSense.Forced => "forced",
         _ => "decay",

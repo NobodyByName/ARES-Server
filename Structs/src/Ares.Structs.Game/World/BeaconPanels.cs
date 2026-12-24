@@ -1,5 +1,8 @@
 using System.Collections.Immutable;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.World;
 
@@ -89,4 +92,22 @@ public static class BeaconPanelClasses
 
     /// <summary><c>ACollectorPanelHandler.OpenDuration</c> when nothing sets it.</summary>
     public const double DefaultOpenDuration = 230;
+
+    /// <summary>Class whose replication layout a panel uses: its Blueprint adds no replicated member.</summary>
+    public const string PanelClass = ClassPaths.CollectorTransmitterPanel;
+
+    /// <summary>The state enum (<see cref="BeaconPanelState"/>) as replication needs it.</summary>
+    public static EnumDefinition StateEnum { get; } = new(EnumPaths.ECollectorTransmitterPanelState, 4, Enum.GetNames<BeaconPanelState>());
+
+    /// <summary><c>ACollectorTransmitterPanel.OpenedTimestamp</c> of a panel that is shut.</summary>
+    public const double NotOpenedTimestamp = -1;
+
+    /// <summary>How far away an ARC may be that an opening panel calls, in centimetres (<c>EAIAlertNearbyMagnitude</c> 1).</summary>
+    public const double CallRange = 30000;
+
+    /// <summary>Most ARCs an opening panel calls (<c>UAIAgentOrderComponent_NearbyAgents.MaxNumOfAgentsToAlert</c>).</summary>
+    public const int MostCalled = 5;
+
+    /// <summary>How hard the closing lid pushes whoever is in its way (<c>ACollectorTransmitterPanel.ClosingKnockbackMaxForce</c>).</summary>
+    public const ForceMagnitude LidPush = ForceMagnitude.Heavy;
 }

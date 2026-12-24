@@ -4,6 +4,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
 
@@ -422,6 +423,22 @@ public sealed partial class PlayerChannels
             return _raid.Extractors is { } extractors
                 ? $"landed={extractors.Count} ready={own.Ready} breached={own.Breached} cancelled={own.Cancelled}"
                     + $" refusedDescents={own.RefusedDescents} states={string.Join(',', Enumerable.Range(0, extractors.Count).Select(index => extractors.Get(index).State))}"
+                : "";
+        }
+    }
+
+    /// <summary>
+    /// The panels with an Emperor Beacon: those this client has, those this player looked into, the searches they broke off, and
+    /// the panels that are not shut; empty in a raid that opens none.
+    /// </summary>
+    public string BeaconPanels
+    {
+        get
+        {
+            PlayerBeaconPanels own = _families.Of<PlayerBeaconPanels>();
+            return _raid.BeaconPanels is { } panels
+                ? $"ready={own.Ready} opened={own.Opened} cancelled={own.Cancelled}"
+                    + $" open={string.Join(',', Enumerable.Range(0, panels.Count).Where(panel => panels.Get(panel).State != BeaconPanelState.Closed))}"
                 : "";
         }
     }

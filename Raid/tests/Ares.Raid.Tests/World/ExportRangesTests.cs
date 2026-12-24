@@ -26,6 +26,7 @@ public sealed class ExportRangesTests
         Assert.Contains(nameof(HarvesterBoxCatalog), ranges.Select(range => range.Family));
         Assert.Contains(nameof(MineBunches), ranges.Select(range => range.Family));
         Assert.Contains(nameof(GasCloudBunches), ranges.Select(range => range.Family));
+        Assert.Contains(nameof(BeaconPanelCatalog), ranges.Select(range => range.Family));
         AssertApart(ranges, LeastRoom);
     }
 
