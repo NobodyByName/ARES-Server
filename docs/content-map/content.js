@@ -204,7 +204,7 @@ globalThis.AresContent = {
             {
               "name": "Close Scrutiny",
               "status": "present",
-              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet, bullets and ARCs go through an extractor, and the Vaporizers are missing."
+              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet, an extractor stops bullets, sight and flying ARCs but walking ones go through it, and the Vaporizers are missing."
             },
             {
               "name": "Redirection",
@@ -1468,7 +1468,7 @@ globalThis.AresContent = {
               "name": "Bastion",
               "technical": "DA_EnemyType_Chonk",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into."
+              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, and hardly hurts who it walks into."
             },
             {
               "name": "Bombardier",
