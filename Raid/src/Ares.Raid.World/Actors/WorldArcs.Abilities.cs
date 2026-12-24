@@ -4,6 +4,7 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Actors;
 
@@ -27,6 +28,9 @@ public sealed partial class WorldArcs : IArcSurroundings
     /// <summary>Called for each player an ARC's charge hits.</summary>
     public Action<ArcRamLanding>? RamLanded { get; init; }
 
+    /// <summary>Called in every tick for each player a walking ARC's body or leg touches.</summary>
+    public Action<ArcBumpLanding>? BumpLanded { get; init; }
+
     /// <summary>The players ARCs can hold on to; without, they hold on to no one.</summary>
     public IArcGrabs? Grabs { get; init; }
 
@@ -43,6 +47,10 @@ public sealed partial class WorldArcs : IArcSurroundings
         ArgumentNullException.ThrowIfNull(arc);
         return _motions[arc.Index].Pounce?.Held ?? 0;
     }
+
+    // The body and legs of a new ARC that hurt whom they run into; none for one that does not walk or whose do not.
+    private ArcBodyHits? BodyHitsOf(ArcClass arc, ArcGround? ground) =>
+        ground is ArcWalking walking && _builds[arc] is { Walker.BodyHit: { } hits, Profile.BodyHits: { } profile } ? new ArcBodyHits(hits, profile, walking, PlayerStartCapsule.Group) : null;
 
     // The ram of a new ARC; none for one that does not charge.
     private ArcRamming? RammingOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
@@ -196,6 +204,8 @@ public sealed partial class WorldArcs : IArcSurroundings
     void IArcSurroundings.LogPattern(WorldArc arc, ArcPatternSummary pattern) => ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, pattern));
 
     void IArcSurroundings.Land(ArcRamLanding landing) => RamLanded?.Invoke(landing);
+
+    void IArcSurroundings.Land(ArcBumpLanding landing) => BumpLanded?.Invoke(landing);
 
     void IArcSurroundings.Log(string name, WorldArc arc, string what, double now) =>
         DamageEvents.Add(new ArcDamageLogEntry(name, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));

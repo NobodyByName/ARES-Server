@@ -1444,7 +1444,7 @@ globalThis.AresContent = {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates."
+              "note": "Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates."
             },
             {
               "name": "Shredder",
@@ -1462,19 +1462,19 @@ globalThis.AresContent = {
               "name": "Bully",
               "technical": "DA_EnemyType_Tarragon_01",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. It doesn't charge, burn players near it or blow itself up yet."
+              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, hurts those it runs into, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. It doesn't charge, burn players near it or blow itself up yet."
             },
             {
               "name": "Bastion",
               "technical": "DA_EnemyType_Chonk",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into."
+              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into."
             },
             {
               "name": "Bombardier",
               "technical": "DA_EnemyType_ChonkPlatform_Mortar",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can't be shot down."
+              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can't be shot down."
             },
             {
               "name": "Queen",

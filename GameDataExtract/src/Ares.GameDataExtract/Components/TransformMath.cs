@@ -1,3 +1,4 @@
+using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.GameDataExtract.Components;
@@ -77,6 +78,10 @@ internal static class TransformMath
         double angle = degrees % 360.0;
         return angle > 180 ? angle - 360 : angle <= -180 ? angle + 360 : angle;
     }
+
+    /// <summary>The transform a stored <c>FTransform</c> holds; what it leaves out is as in the identity.</summary>
+    public static Transform Read(PropertyBag transform) =>
+        new(transform.Get("Rotation", Quaternion.Identity), transform.Get("Translation", default(Vector3D)), transform.Get("Scale3D", Vector3D.One));
 
     /// <summary>The transform of a relative location, rotation and scale.</summary>
     public static Transform FromParts(Vector3D location, Rotator rotation, Vector3D scale) => new(ToQuaternion(rotation), location, scale);

@@ -305,7 +305,7 @@ internal sealed class DynamicLootSpawnerReader
     {
         byte shape = volume.Get<byte>("Type", 0);
         Vector3D half = volume.Get("HalfBounds", s_defaultHalfBounds);
-        Transform own = volume.Contains("Transform") ? ReadTransform(volume.Get<PropertyBag>("Transform")) : new Transform(Quaternion.Identity, default, Vector3D.One);
+        Transform own = volume.Contains("Transform") ? TransformMath.Read(volume.Get<PropertyBag>("Transform")) : new Transform(Quaternion.Identity, default, Vector3D.One);
         Rotator rotation = DecimalRounding.Round(TransformMath.ToRotator(own.Rotation), RotationDigits);
         if (own.Scale3D != Vector3D.One || rotation is not { Pitch: 0, Roll: 0 })
         {
@@ -320,13 +320,10 @@ internal sealed class DynamicLootSpawnerReader
     }
 
     private static DynamicLootPoint ReadPoint(PropertyBag point, Transform world) =>
-        Point(TransformMath.Compose(ReadTransform(point.Get<PropertyBag>("Transform")), world), NotNegative(point.Get("Weight", DefaultWeight)));
+        Point(TransformMath.Compose(TransformMath.Read(point.Get<PropertyBag>("Transform")), world), NotNegative(point.Get("Weight", DefaultWeight)));
 
     private static DynamicLootPoint Point(Transform place, double weight) =>
         new(DecimalRounding.Round(place.Translation, LocationDigits), DecimalRounding.Round(TransformMath.ToRotator(place.Rotation), RotationDigits), weight);
-
-    private static Transform ReadTransform(PropertyBag transform) =>
-        new(transform.Get("Rotation", Quaternion.Identity), transform.Get("Translation", default(Vector3D)), transform.Get("Scale3D", Vector3D.One));
 
     private static int? Count(PropertyBag values) => values.Contains("RandomActorCount") ? values.Get<int>("RandomActorCount") : null;
 

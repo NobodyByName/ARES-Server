@@ -1,6 +1,7 @@
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Physics;
 
 namespace Ares.Common.Tests;
 
@@ -91,6 +92,26 @@ public sealed class WalkerBodyTests
     }
 
     [RealDataFact]
+    public void Walkers_hurt_whom_their_bodies_run_into_by_how_fast_they_are()
+    {
+        if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(BullyArc.Class.Class.Class, out ArcWalker? walker) || walker.BodyHit is not { } bully)
+        {
+            Assert.Skip("The game data was extracted before it had what the bodies of walking ARCs do");
+            return;
+        }
+
+        Assert.Equal((new ArcAttackDamage(ArcDamageType.Blunt, 17), 0.5), (bully.Damage with { Amount = Math.Round(bully.Damage.Amount, 3) }, bully.Share(1000)));
+        Assert.Equal([ForceMagnitude.None, ForceMagnitude.Heavy, ForceMagnitude.VeryHeavy], new[] { 500.0, 700, 1700 }.Select(bully.PushAt));
+
+        // The body and both parts of every leg, with what sits on them.
+        Assert.Equal([BullyArc.FramePartId, 32, 33, 39, 40, 46, 47, 53, 54], bully.Shapes.Select(shape => shape.BodyPartId).Distinct().Order());
+        ArcBodyHit leaper = RealGameData.Data.ArcWalkers.ByClass[Arcs.Leaper.Class.Class].BodyHit!;
+        Assert.Equal((0.0, 1.0), (leaper.Share(150), leaper.Share(650)));
+        Assert.All([Arcs.Leaper, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully],
+            arc => Assert.Equal(0.7, RealGameData.Data.ArcWalkers.ByClass[arc.Class.Class].BodyHit!.ImmuneSeconds, 0.001));
+    }
+
+    [RealDataFact]
     public void The_Bully_stands_on_four_legs_and_carries_a_grenade_launcher_on_its_head()
     {
         if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(BullyArc.Class.Class.Class, out ArcWalker? bully))
@@ -114,6 +135,8 @@ public sealed class WalkerBodyTests
         Assert.Equal(["Part.Decorator.ID.Head"], model.Parts[BullyArc.Class.SearchedPart!.Value.PartId].Tags.Where(tag => tag.StartsWith("Part.Decorator.ID.", StringComparison.Ordinal)));
         Assert.Equal(Searched("Part.Decorator.ID.Frame", "Frame").Concat(Searched("Part.Decorator.ID.Leg", "Legs")),
             BullyArc.Class.OtherSearchedParts.Select(part => (part, BullyArc.Class.OtherSearchedKinds[part])));
+
+        return;
 
         IEnumerable<(int, string)> Searched(string tag, string kind) => model.Parts.Where(part => part.Tags.Contains(tag)).Select(part => (part.PartId, kind));
     }

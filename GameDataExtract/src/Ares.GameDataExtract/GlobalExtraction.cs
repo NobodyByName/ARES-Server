@@ -180,7 +180,7 @@ internal sealed record GlobalExtraction
             Table(GameTables.ArcRams, () => new ArcRamReader(sources).Read(arcs, damageByArc)),
             Table(GameTables.ArcJumps, () => new ArcJumpReader(sources).Read(arcs, damageByArc)),
             Table(GameTables.ArcShrapnel, () => new ArcShrapnelReader(sources).Read(arcs, damageByArc)),
-            Table(GameTables.ArcWalkers, () => new ArcWalkerReader(sources).Read(arcs)),
+            Table(GameTables.ArcWalkers, () => new ArcWalkerReader(sources).Read(arcs, damageByArc)),
             Table(GameTables.EnemyTables, () => EnemyTableReader.Read(sources)),
             Table(GameTables.ArcSpawnCosts, () => ArcSpawnCostReader.Read(new ArcBlueprints(sources), arcs)),
             CosmeticReader.Read(sources),

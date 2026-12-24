@@ -57,6 +57,12 @@ public sealed class ArcWalkers
             throw new GameDataException($"The feet of the ARC walker {walker.ArcClass} hurt no one, or less the faster they are");
         }
 
+        if (walker.BodyHit is { } hit && (hit.Shares.Count == 0 || hit.Shapes.Count == 0 || !(hit.Damage.Amount >= 0) || !(hit.ImmuneSeconds > 0) || !Enum.IsDefined(hit.Push) || !Enum.IsDefined(hit.HardPush)
+            || hit.Shapes.Any(shape => shape.PartId < 0 || shape.PartId >= model.Parts.Count || !known.Contains(shape.BodyPartId) || shape.Points.Count == 0)))
+        {
+            throw new GameDataException($"What the ARC walker {walker.ArcClass} does to players it runs into has no time or shapes, damage below zero, or a shape on no body");
+        }
+
         if (walker.Bodies.All(body => body.Foot is null))
         {
             throw new GameDataException($"The ARC walker {walker.ArcClass} has no feet");

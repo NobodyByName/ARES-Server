@@ -58,6 +58,9 @@
     "maxDistance": 3000,
     "sensedSeconds": 0.5
   },
+  "bodyHits": {
+    "touchDistance": 5
+  },
   "awareness": {
     "sightRange": 1022,
     "combatSightRange": 1916,

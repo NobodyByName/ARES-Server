@@ -8,6 +8,7 @@
 - [Charging](#charging): when a Comet or a Surveyor rams its target
 - [Shrapnel](#shrapnel): when a Shredder throws its fragments
 - [Shotgun](#shotgun): when a Bully fires the shotgun it has next to its launcher
+- [Walking into players](#walking-into-players): what the bodies and legs of walking ARCs do to players in their way
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Trampling](#trampling): how the feet of a Queen hurt
@@ -196,6 +197,21 @@ The size of a player and who sees the pellets are those of its [`shooting`](#sho
 | `sensedSeconds` | Only at a target it sensed at most this long ago. |
 
 Raid logs each shot as a `raid_arc_shotgun` event.
+
+## Walking into players
+
+With `bodyHits` in `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json` and `arcs/bully.json`, the body and the
+legs of an ARC that walks hurt and push players they run into. The faster the part that hits moves, the more it does: a leg
+that stands does nothing. Only a Bully hurts much (17 at full speed): a Leaper and a Bastion hardly do, and a Bombardier only
+pushes. After that no walking ARC's body hits the player
+again for a moment. Damage, speeds, that moment and the shapes of the parts come from the game data. That a jumping Leaper
+hits nobody on its way is a guess.
+
+**To make them harmless to walk under:** leave `bodyHits` out.
+
+| Field | Meaning |
+| --- | --- |
+| `touchDistance` | How near a player counts as touched, in centimetres. A guess. |
 
 ## Jumping at players
 

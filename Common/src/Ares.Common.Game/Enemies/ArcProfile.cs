@@ -33,6 +33,9 @@ public sealed record ArcProfile
     /// <summary>When it calls which others to its side while it fights, or null for an ARC that does not.</summary>
     public ArcBackupProfile? Backup { get; init; }
 
+    /// <summary>That its body and legs hurt players they run into, or null for an ARC whose do not.</summary>
+    public ArcBodyHitProfile? BodyHits { get; init; }
+
     /// <summary>When it fires the shotgun it has next to its gun, or null for an ARC without one.</summary>
     public ArcShotgunProfile? Shotgun { get; init; }
 

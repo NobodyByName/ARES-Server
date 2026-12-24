@@ -5,6 +5,7 @@ using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Enemies;
@@ -44,6 +45,7 @@ internal sealed class ArcWalkerReader
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
     private readonly ArcTrampleReader _trample;
+    private readonly ArcBodyHitReader _bodyHits;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public ArcWalkerReader(ItemSources sources)
@@ -51,31 +53,30 @@ internal sealed class ArcWalkerReader
         _sources = sources;
         _blueprints = new ArcBlueprints(sources);
         _trample = new ArcTrampleReader(sources);
+        _bodyHits = new ArcBodyHitReader(sources);
     }
 
-    /// <summary>The walkers among <paramref name="arcs"/>, ordered by class path (ordinal).</summary>
-    /// <exception cref="InvalidDataException">A walker's data does not decode or is of a kind that is not known.</exception>
-    public ImmutableArray<ArcWalker> Read(IEnumerable<ArchetypeClass> arcs) =>
+    /// <summary>The walkers among <paramref name="arcs"/>, ordered by class path (ordinal), with parts from the damage models <paramref name="models"/> (by class path).</summary>
+    /// <exception cref="InvalidDataException">A walker has no damage model, or its data does not decode or is of a kind that is not known.</exception>
+    public ImmutableArray<ArcWalker> Read(IEnumerable<ArchetypeClass> arcs, IReadOnlyDictionary<string, ArcDamageModel> models) =>
     [
         .. from arc in arcs.Select(arc => arc.Class).Order(StringComparer.Ordinal)
            let classExport = _blueprints.Export(arc)
            let controlled = _blueprints.Template(classExport, GaitControlClass) is not null
            where controlled || _blueprints.Template(classExport, GaitsClass) is not null
-           select Walker(arc, classExport, controlled),
+           select Walker(classExport, models.GetValueOrDefault(arc) ?? throw new InvalidDataException($"{arc} has no damage model"), controlled),
     ];
 
-    private ArcWalker Walker(string arc, ExportRef classExport, bool controlled)
+    private ArcWalker Walker(ExportRef classExport, ArcDamageModel model, bool controlled)
     {
+        string arc = model.ArcClass;
         (ExportRef tagConfig, ExportRef mesh) = _blueprints.StyleAssets(_blueprints.StyleClass(classExport)) ?? throw new InvalidDataException($"{arc} walks but has no skeletal mesh");
         IReadOnlyList<SkeletonBone> skeleton = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
         ILookup<string, string> tags = StyleTagConfigReader.Read(tagConfig.Package, tagConfig.Export).PartTags.SelectMany(part => part.Value, (part, tag) => (part.Key, tag))
             .ToLookup(entry => entry.Key, entry => entry.tag, StringComparer.Ordinal);
         CookedPackage asset = PhysicsAsset(mesh);
-        HashSet<string> simulated =
-        [
-            .. Exports(asset, BodyClass).Select(export => PropertyReader.ReadPrefix(asset, CookedPackage.StartOf(export), PhysicsAssetStructs.SkeletalBodySetup, out _))
-            .Where(body => controlled || body.Get<byte>("PhysicsType", 0) != Kinematic).Select(body => body.Get<string>("BoneName")),
-        ];
+        PropertyBag[] setups = [.. Exports(asset, BodyClass).Select(export => PropertyReader.ReadPrefix(asset, CookedPackage.StartOf(export), PhysicsAssetStructs.SkeletalBodySetup, out _))];
+        HashSet<string> simulated = [.. setups.Where(body => controlled || body.Get<byte>("PhysicsType", 0) != Kinematic).Select(body => body.Get<string>("BoneName"))];
         Dictionary<string, PropertyBag> joints = [];
         foreach (ZenExport export in Exports(asset, JointClass))
         {
@@ -119,6 +120,7 @@ internal sealed class ArcWalkerReader
                    select new ArcWalkerPart(bone, body, Relative(skeleton, bone, bodies[0].PartId).Translation),
             ],
             Trample = _trample.Read(classExport),
+            BodyHit = _bodyHits.Read(classExport, model, [.. setups.SelectMany(body => Shapes(skeleton, simulated, body))]),
         };
     }
 
@@ -132,6 +134,26 @@ internal sealed class ArcWalkerReader
         }
 
         return count;
+    }
+
+    // The shapes of a physics body, which move with the nearest moving body when it is not one itself; none for one that hangs from none.
+    private static IEnumerable<ArcBodyShape> Shapes(IReadOnlyList<SkeletonBone> skeleton, HashSet<string> simulated, PropertyBag setup)
+    {
+        string name = setup.Get<string>("BoneName");
+        int bone = Enumerable.Range(0, skeleton.Count).First(index => skeleton[index].Name == name);
+        if (simulated.Contains(name))
+        {
+            return ArcBodyHitReader.Shapes(setup).Select(points => new ArcBodyShape(bone, bone, points));
+        }
+
+        if (Above(skeleton, simulated, bone) is not { } body)
+        {
+            return [];
+        }
+
+        Transform place = Relative(skeleton, bone, body);
+        return ArcBodyHitReader.Shapes(setup).Select(points => new ArcBodyShape(bone, body,
+            [.. points.Select(point => TransformMath.Compose(new Transform(Quaternion.Identity, point, new Vector3D(1, 1, 1)), place).Translation)]));
     }
 
     private static ArcWalkerBody Body(CookedPackage asset, IReadOnlyList<SkeletonBone> skeleton, HashSet<string> footBones, int bone, PropertyBag? joint, HashSet<string> simulated)

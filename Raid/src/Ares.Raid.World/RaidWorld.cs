@@ -156,6 +156,7 @@ public sealed partial class RaidWorld
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
             RamLanded = hit => ApplyArcRam(hit),
+            BumpLanded = hit => ApplyArcBump(hit),
             Grabs = new ArcGrabs(this),
             WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),

@@ -125,6 +125,18 @@ internal sealed class GameplayEffectReader
             removes);
     }
 
+    /// <summary>The effect classes that <paramref name="effectClass"/> (a Blueprint class export) applies to its target along with itself.</summary>
+    /// <exception cref="InvalidDataException">One of them cannot be resolved.</exception>
+    public IReadOnlyList<ExportRef> Applies(ExportRef effectClass) =>
+    [
+        .. from component in Components(ArcBlueprints.ClassDefault(effectClass))
+           where _sources.Packages.ScriptPath(component.Export.Class) == GameplayEffectSchemas.AdditionalEffectsComponentClass
+           from applied in PropertyReader.ReadPrefix(component.Package, CookedPackage.StartOf(component.Export), GameplayEffectSchemas.AdditionalEffectsComponent, out _)
+               .Get<object[]>("OnApplicationGameplayEffects", [])
+           select _sources.Packages.Reference(component.Package, ((PropertyBag)applied).Get<ObjectReference>("EffectClass").Value)
+               ?? throw new InvalidDataException($"{component.Path} applies an effect that cannot be resolved"),
+    ];
+
     /// <summary>The components of the class default object <paramref name="defaults"/> in its own package, in export order.</summary>
     private static IEnumerable<ExportRef> Components(ExportRef defaults)
     {

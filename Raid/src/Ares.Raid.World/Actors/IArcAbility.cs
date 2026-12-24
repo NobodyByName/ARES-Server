@@ -16,6 +16,9 @@ internal enum ArcAbilityKind
     /// <summary>A flamethrower (<see cref="ArcFlamer"/>), a weapon.</summary>
     Flamethrower,
 
+    /// <summary>Its body and legs, which hurt players they run into (<see cref="ArcBodyHits"/>).</summary>
+    BodyHits,
+
     /// <summary>A charge at its target (<see cref="ArcRamming"/>).</summary>
     Ram,
 

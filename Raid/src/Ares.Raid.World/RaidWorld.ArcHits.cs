@@ -118,4 +118,30 @@ public sealed partial class RaidWorld
         PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Impact, back, GameData.Data.Names.BluntDamageTag);
         return PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} charge"), shown);
     }
+
+    /// <summary>
+    /// Lands the body or a leg of a walking ARC on a player it runs into (<see cref="WorldArcs.BumpLanded"/>), through
+    /// <see cref="PlayerDamage"/>, unless one did a moment ago. A player who left the raid, left it with an elevator or
+    /// vanished meanwhile takes nothing.
+    /// </summary>
+    /// <param name="hit">The hit.</param>
+    /// <returns>What it did; null when it landed on no one or did not hurt.</returns>
+    public PlayerDamageOutcome? ApplyArcBump(ArcBumpLanding hit)
+    {
+        ArgumentNullException.ThrowIfNull(hit);
+        if (PlayerOf(hit.Target) is not { } player || !player.Bump(Clock(), hit.ImmuneSeconds))
+        {
+            return null;
+        }
+
+        player.Shove(hit.Push);
+        if (hit.Hit.Damage.All(part => part.Amount <= 0))
+        {
+            return null;
+        }
+
+        Vector3D back = (Double3.From(hit.Origin) - Double3.From(hit.Impact)).Normalized().ToVector3D();
+        PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Origin, hit.Impact, back, GameData.Data.Names.BluntDamageTag);
+        return PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} body"), shown);
+    }
 }

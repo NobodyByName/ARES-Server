@@ -46,6 +46,9 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
+
+        // The Queen hurts players with her feet instead.
+        Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen]), With(arc => arc.BodyHits));
         Assert.Equal([Arcs.Comet, Arcs.Surveyor], With(arc => arc.Ram));
         Assert.Equal([Arcs.Pop, Arcs.Comet], With(arc => arc.SelfDestruct));
         return;

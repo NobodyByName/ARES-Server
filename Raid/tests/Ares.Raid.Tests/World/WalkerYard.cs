@@ -57,6 +57,7 @@ internal sealed class WalkerYard
             Players = () => Players,
             BulletLanded = Bullets.Add,
             BlastLanded = Blasts.Add,
+            BumpLanded = Bumps.Add,
         }.Build();
         Arc = shutIn
             ? Arcs.Spawn(type, new ArcSpawner("1", "Spawner", "", Place, 0, "", [], ["Away"], 0, 0),
@@ -75,6 +76,8 @@ internal sealed class WalkerYard
     public List<ArcBlastLanding> Blasts { get; } = [];
 
     public List<ArcBulletHit> Bullets { get; } = [];
+
+    public List<ArcBumpLanding> Bumps { get; } = [];
 
     public double Now => _frame * Step;
 

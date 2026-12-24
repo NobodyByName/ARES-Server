@@ -49,6 +49,9 @@
     "maxTilt": 40,
     "stuck": { "distance": 100, "seconds": 7, "jumps": 3, "freeSeconds": 60 }
   },
+  "bodyHits": {
+    "touchDistance": 5
+  },
   "awareness": {
     "sightRange": 1415,
     "combatSightRange": 2021,

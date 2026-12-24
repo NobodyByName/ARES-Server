@@ -56,6 +56,8 @@ internal sealed class ArcYard
     /// <summary>Called for each player an ARC rams.</summary>
     public Action<ArcRamLanding>? RamLanded { get; init; }
 
+    public Action<ArcBumpLanding>? BumpLanded { get; init; }
+
     /// <summary>Called for each damage an ARC takes.</summary>
     public Action<ArcDamageTaken>? Damaged { get; init; }
 
@@ -77,6 +79,7 @@ internal sealed class ArcYard
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = BlastLanded,
             RamLanded = RamLanded,
+            BumpLanded = BumpLanded,
             Grabs = Grabs,
             WreckLoot = WreckLoot,
             Damaged = Damaged,

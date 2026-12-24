@@ -120,6 +120,24 @@ public sealed class RaidPlayer
     /// <param name="push">The push.</param>
     public void Shove(Push push) => _push = _push.Or(push);
 
+    // Raid clock from which on the body of a walking ARC can hit the character again.
+    private double _bumpedUntil = double.NegativeInfinity;
+
+    /// <summary>The body of a walking ARC runs into the character.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="seconds">How long none can do so again.</param>
+    /// <returns>False when one did a moment ago, so this one does nothing.</returns>
+    internal bool Bump(double now, double seconds)
+    {
+        if (now < _bumpedUntil)
+        {
+            return false;
+        }
+
+        _bumpedUntil = now + seconds;
+        return true;
+    }
+
     /// <summary>Takes the push the character got since the last time.</summary>
     /// <returns>The push, or <see cref="Push.None"/>.</returns>
     internal Push TakePush()

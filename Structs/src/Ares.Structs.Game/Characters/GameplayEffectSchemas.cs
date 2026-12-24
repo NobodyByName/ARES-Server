@@ -185,6 +185,20 @@ public static class GameplayEffectSchemas
         new PropertyField("RemoveGameplayEffectQueries", PropertyType.ArrayOf(PropertyType.StructOf(EffectQuery))),
     ]);
 
+    /// <summary>Script path of <c>UAdditionalEffectsGameplayEffectComponent</c>: the effects the effect applies along with itself.</summary>
+    public const string AdditionalEffectsComponentClass = "/Script/GameplayAbilities.AdditionalEffectsGameplayEffectComponent";
+
+    /// <summary><c>UAdditionalEffectsGameplayEffectComponent</c> up to the effects applied when the effect itself is. It is not in <see cref="ByPath"/>, since what follows is not known.</summary>
+    public static StructSchema AdditionalEffectsComponent { get; } = new("AdditionalEffectsGameplayEffectComponent",
+    [
+        new PropertyField("bOnApplicationCopyDataFromOriginalSpec", PropertyType.Bool),
+        new PropertyField("OnApplicationGameplayEffects", PropertyType.ArrayOf(PropertyType.StructOf(new StructSchema("ConditionalGameplayEffect",
+        [
+            new PropertyField("EffectClass", PropertyType.Object),
+            new PropertyField("RequiredSourceTags", PropertyType.StructOf(EngineStructs.GameplayTagContainer)),
+        ])))),
+    ]);
+
     /// <summary>
     /// The native effect classes script effect classes derive from, by name with prefix. None is known to add a member of its
     /// own to <see cref="GameplayEffect"/>.
