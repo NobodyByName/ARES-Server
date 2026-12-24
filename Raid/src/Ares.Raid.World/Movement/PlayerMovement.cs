@@ -365,7 +365,24 @@ public sealed partial class PlayerMovement
     public void GiveStamina(uint frame, float amount)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
-        _staminaGiven[frame] = _staminaGiven.GetValueOrDefault(frame) + amount;
+        ChangeStamina(frame, amount);
+    }
+
+    /// <summary>
+    /// Something other than its movement takes stamina from the character on a frame. A tick that has run already runs again
+    /// on the next revision.
+    /// </summary>
+    /// <param name="frame">Input frame.</param>
+    /// <param name="amount">The stamina; the character loses no more than it has.</param>
+    public void TakeStamina(uint frame, float amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        ChangeStamina(frame, -amount);
+    }
+
+    private void ChangeStamina(uint frame, float change)
+    {
+        _staminaGiven[frame] = _staminaGiven.GetValueOrDefault(frame) + change;
         RunAgainFrom(frame);
     }
 
@@ -462,9 +479,9 @@ public sealed partial class PlayerMovement
             return;
         }
 
-        // What a hit did on a frame left out happens on the next one instead.
+        // What a hit or gas did on a frame left out happens on the next one instead.
         float given = _staminaGiven.Where(entry => entry.Key > Frame && entry.Key <= frame).Sum(entry => entry.Value);
-        if (given > 0)
+        if (given != 0)
         {
             _staminaGiven[frame + 1] = _staminaGiven.GetValueOrDefault(frame + 1) + given;
         }

@@ -185,6 +185,7 @@ public sealed partial class RaidWorld
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
+        Gas = new WorldGasClouds(Dose);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
@@ -617,6 +618,7 @@ public sealed partial class RaidWorld
         Arcs.Advance(now);
         Rounds.Advance(now);
         Mines.Advance(world);
+        Gas.Advance(world);
         AdvancePlayers(now);
         Flares.Advance(now);
         Pickups.Advance(world);

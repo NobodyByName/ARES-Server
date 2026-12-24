@@ -233,6 +233,9 @@ public sealed partial class PlayerChannels
     /// <summary>Channels of burning ground open now (or on the way).</summary>
     public int FirePatchChannelsInUse => _families.Of<PlayerFirePatches>().ChannelsInUse;
 
+    /// <summary>Channels of clouds of gas open now (or on the way).</summary>
+    public int GasCloudChannelsInUse => _families.Of<PlayerGasClouds>().ChannelsInUse;
+
     /// <summary>Requests received on pickup interactions, oldest first, as pickup:request@input frame.</summary>
     public IReadOnlyList<string> PickupRequests => _families.Of<PlayerPickups>().Requests;
 

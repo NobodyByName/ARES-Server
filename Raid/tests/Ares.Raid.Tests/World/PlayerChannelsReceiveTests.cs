@@ -68,7 +68,7 @@ public sealed class PlayerChannelsReceiveTests
         return
         [
             ChannelLayout.GameState, ChannelLayout.Squad, layout.Doors.First, layout.Loot.First, layout.Pickups.First, layout.Arcs.First, layout.Flares.First, layout.Missiles.First,
-            layout.Arrivals.First, layout.FirePatches.First, layout.ObservedState(0),
+            layout.Arrivals.First, layout.FirePatches.First, layout.GasClouds.First, layout.ObservedState(0),
         ];
     }
 }

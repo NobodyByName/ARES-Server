@@ -194,8 +194,8 @@ public sealed partial class CharacterSimulation
             : null;
         bool itemAllowsSprint = held is not { } heldState
             || HeldItemMovement.AllowsSprint(heldState, State.SprintStartedAt, sprintHeld && State.HeldItem is not { SprintHeld: true });
-        // An exhausted character does not sprint, whatever its sprint button does.
-        bool sprinting = sprint is not null && !State.Exhausted && (leavingSprint
+        // An exhausted character does not sprint, whatever its sprint button does, and neither does one that something keeps from it.
+        bool sprinting = sprint is not null && !State.Exhausted && loaded is not { SprintBlocked: true } && (leavingSprint
             || (sprintHeld && strength > 0 && !crouching && !input.WalkRequested && itemAllowsSprint));
         // A super-heavy load walks, whatever the sprint button and the held item ask for, unless a skill lets it sprint slower;
         // crouching is not affected. The character still counts as sprinting where that makes it faster than a walk.

@@ -209,10 +209,10 @@ the rest:
 | `pushesThroughWalls` | Whether a Pulse Mine also pushes players and ARCs behind a wall. |
 | `arcStunSeconds` | How long a Jolt Mine stuns an ARC, in seconds. |
 | `arcStunThrust` | Share of their force the thrusters of a stunned flying ARC keep, from 0 to 1. With little of it the ARC sinks to the ground. |
+| `gasThroughWalls` | Whether a Gas Mine's cloud also takes stamina from players behind a wall. |
 
 What is missing so far:
 
-- Players can't put down the Gas Mine.
 - Players don't see on an ARC that it is stunned, only that it sinks or stands still and stops shooting.
 - Only bullets damage a mine. Explosions, another mine's included, and melee attacks do nothing to it.
 
@@ -224,6 +224,8 @@ These are ARES's guesses:
   a stun of its own, and a Bully's self-destruct, its fire and the heat of its charge go on. Here everything a stunned ARC does
   is cut short, a charge, a call for others or the wind-up of a self-destruct too. Only one in the air comes down first, and an
   explosion already set off goes off. It doesn't go for the mine's owner.
+- A Gas Mine's cloud works on its owner and their squad too, but not on downed players or ARCs. It works from the moment it
+  spreads, and staying in it doesn't make it worse.
 - A mine stays when the player who put it down dies, extracts or leaves the raid.
 - ARCs a mine hurts go for its owner where they stood when they put it down.
 - A wall between a mine and an ARC keeps the mine from noticing it, whatever the ARC's size.

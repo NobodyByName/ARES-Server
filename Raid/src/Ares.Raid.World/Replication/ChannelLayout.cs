@@ -71,6 +71,9 @@ public sealed class ChannelLayout
     // Channels the mines raiders put down share; a mine holds one while the client has it, and the nearest get them.
     private const int MineChannels = 48;
 
+    // Channels the clouds of gas share; each holds one for about ten seconds, so a field of mines bursting together fits.
+    private const int GasCloudChannels = 16;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -122,6 +125,7 @@ public sealed class ChannelLayout
         HarvesterCore = new ChannelRange(Lockers.End, harvesterBoxes > 0 ? 1 : 0);
         HarvesterBoxes = new ChannelRange(HarvesterCore.End, harvesterBoxes);
         HarvesterWeakPoints = new ChannelRange(HarvesterBoxes.End, harvesterWeakPoints);
+        GasClouds = new ChannelRange(HarvesterWeakPoints.End, GasCloudChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -192,6 +196,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the mines raiders put down share.</summary>
     public ChannelRange Mines { get; }
+
+    /// <summary>The channels the clouds of gas share.</summary>
+    public ChannelRange GasClouds { get; }
 
     /// <summary>The channels the burning ground of dead ARCs shares.</summary>
     public ChannelRange FirePatches { get; }

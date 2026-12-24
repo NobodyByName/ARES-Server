@@ -113,7 +113,7 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
 /// <param name="AimMoving">Whether the held item makes the character walk or aim (lower walking recharge).</param>
 /// <param name="Hanging">Whether the character holds still on a ladder or hangs on a rope.</param>
 /// <param name="RechargeBlocked">Whether a tag below <c>Attribute.Stamina.BlockRecharge</c> is present for another reason than the drain (for example the slide's).</param>
-/// <param name="Given">Stamina the character is given at once, before the tick's costs.</param>
+/// <param name="Given">Stamina the character is given at once, before the tick's costs; negative when something takes it.</param>
 /// <param name="FlowCostMultiplier">What the flow meter multiplies the costs of the moves and of a drain that starts by; a slide's stays the same.</param>
 public readonly record struct StaminaInput(
     CharacterStance Stance,
@@ -198,7 +198,7 @@ public static class StaminaSimulation
         StaminaDrain? drain = input.Drain is not { } source ? null
             : state.Drain is { } active && active.Source == source ? active with { Ticks = active.Ticks + 1 }
             : new StaminaDrain(source, 0) { CostMultiplier = input.FlowCostMultiplier };
-        float stamina = Math.Min(state.Stamina + input.Given, profile.Maximum);
+        float stamina = Math.Clamp(state.Stamina + input.Given, 0, profile.Maximum);
         if (!profile.CostsBlocked && state.Fumes is null)
         {
             stamina = Math.Max(0, stamina - (float)input.Costs.For(profile, input.FlowCostMultiplier));

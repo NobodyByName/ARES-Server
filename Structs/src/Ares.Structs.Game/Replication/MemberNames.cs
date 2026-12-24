@@ -293,6 +293,7 @@ public static class PropertyNames
     public const string EffectCauser = "EffectCauser";
     public const string EffectContext = "EffectContext";
     public const string EffectDataAsset = "EffectDataAsset";
+    public const string EffectLocation = "EffectLocation";
     public const string ElapsedTime = "ElapsedTime";
     public const string ElectricDamage = "ElectricDamage";
     public const string ElectricResistance = "ElectricResistance";
@@ -408,6 +409,7 @@ public static class PropertyNames
     public const string GameplayTag = "GameplayTag";
     public const string GameplayTagCountContainer = "GameplayTagCountContainer";
     public const string GameplayTags = "GameplayTags";
+    public const string GasEffectGrenadeData = "GasEffectGrenadeData";
     public const string GraceTime = "GraceTime";
     public const string GrantedAbilityHandles = "GrantedAbilityHandles";
     public const string GrantedAbilitySpecs = "GrantedAbilitySpecs";
@@ -1176,6 +1178,7 @@ public static class PropertyNames
     public const string HasAnimRootMotion = "bHasAnimRootMotion";
     public const string HasBase = "bHasBase";
     public const string HasBeenOpened = "bHasBeenOpened";
+    public const string HasClientStoppedGrenade = "bHasClientStoppedGrenade";
     public const string HasEntryLandingTransform = "bHasEntryLandingTransform";
     public const string HasFinishedEntryServer = "bHasFinishedEntry_Server";
     public const string HasNonSnapshottedAttributes = "bHasNonSnapshottedAttributes";
@@ -1183,6 +1186,7 @@ public static class PropertyNames
     public const string HasOverrideSourcesWithIgnoreZAccumulate = "bHasOverrideSourcesWithIgnoreZAccumulate";
     public const string HasSpawnedActor = "bHasSpawnedActor";
     public const string HasStartedCountingDown = "bHasStartedCountingDown";
+    public const string HasTriggeredEffect = "bHasTriggeredEffect";
     public const string Hidden = "bHidden";
     public const string HighPriorityLoading = "bHighPriorityLoading";
     public const string HoldWhenFinished = "bHoldWhenFinished";

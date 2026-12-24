@@ -47,6 +47,20 @@ public sealed class CarriedMovementTests
     }
 
     [Fact]
+    public void A_character_with_gas_in_it_runs_but_does_not_sprint()
+    {
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
+        InputHistory history = new();
+        movement.SetLoad(Start + 1, CarriedMovement.None with { Gassed = true });
+        List<CharacterState> states = Move(movement, history, 60, MovementButtons.Sprint);
+        Assert.Equal(GroundMovementParameters.Unarmed.MaximumSpeed, states.Max(Speed), 2);
+        Assert.DoesNotContain(states, state => state.Locomotion == LocoMode.Sprinting);
+
+        movement.SetLoad(movement.Frame + 1, CarriedMovement.None);
+        Assert.Equal(LocoMode.Sprinting, Move(movement, history, 60, MovementButtons.Sprint)[^1].Locomotion);
+    }
+
+    [Fact]
     public void A_load_given_for_a_past_frame_runs_its_ticks_again_and_a_copy_keeps_its_own()
     {
         PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);

@@ -367,19 +367,26 @@ public sealed class PlayerMinesTests
         session.Member.Sheltered = true;
         foreach (JumpMineDefinition kind in TestGameData.Data.Items.JumpMines)
         {
-            RaidMine mine = Place(session, at, Self, 200, other => other == kind);
-            Assert.True(session.Raid.Mines.Hit(mine.Index, 1000, Self, session.Raid.WorldSeconds(at)));
-            for (int step = 0; step < 40 && !session.Raid.Mines.All[mine.Index].Gone; step++)
-            {
-                Run(session, ref frame, ref at, 1);
-            }
-
-            Assert.True(session.Raid.Mines.All[mine.Index].Gone);
-            Run(session, ref frame, ref at, 5);
+            SetOff(session, kind, ref frame, ref at);
             Assert.True(session.Member.Vitals.IsFullHealth);
             Assert.Null(session.Channels.SimulatedCharacter!.Value.Knockback);
             Assert.False(session.Member.Electrification.IsStunned(session.Raid.WorldSeconds(at)));
+            Assert.Null(session.Member.Gas.SinceAt(session.Raid.WorldSeconds(at)));
         }
+    }
+
+    // Shoots a mine of a kind beside the player and lets it burst.
+    private static void SetOff(ScriptedPlayer session, JumpMineDefinition kind, ref uint frame, ref double at)
+    {
+        RaidMine mine = Place(session, at, Self, 200, other => other == kind);
+        Assert.True(session.Raid.Mines.Hit(mine.Index, 1000, Self, session.Raid.WorldSeconds(at)));
+        for (int step = 0; step < 40 && !session.Raid.Mines.All[mine.Index].Gone; step++)
+        {
+            Run(session, ref frame, ref at, 1);
+        }
+
+        Assert.True(session.Raid.Mines.All[mine.Index].Gone);
+        Run(session, ref frame, ref at, 5);
     }
 
     [Fact]

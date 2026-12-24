@@ -42,6 +42,7 @@ internal sealed class PlayerFamilies
             new PlayerShots(),
             new PlayerArrivals(raid.Channels.Arrivals),
             new PlayerFirePatches(raid.Channels.FirePatches),
+            new PlayerGasClouds(raid.Channels.GasClouds),
             new PlayerLandings(),
             new PlayerLightning(),
             new PlayerFrigate(),

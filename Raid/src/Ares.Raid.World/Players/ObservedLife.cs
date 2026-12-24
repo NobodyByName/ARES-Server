@@ -84,7 +84,7 @@ internal readonly record struct ObservedLife(
         PlayerVitals vitals = member.Vitals;
         GrabbedPhase grabbed = member.Grabs.PhaseAt(now);
         Condition cause = new(vitals.Status, vitals.Crawling, member.Electrification.PhaseAt(now), grabbed, member.Burning.IsBurning,
-            member.Cold?.FreezingSince is not null,
+            member.Cold?.FreezingSince is not null, member.Gas.SinceAt(now) is not null,
             PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held }, HandsOf(raid, member));
         HealthAttributes health = HealthAttributes.Of(vitals);
         WeightAttributes? weight = WeightOf(member);
@@ -153,7 +153,7 @@ internal readonly record struct ObservedLife(
     }
 
     // The tags a condition's effects grant: the downed or dead character's or the electric shock's, then the heavy load's, the
-    // fire's, those of an ARC's hold and the cold's.
+    // fire's, those of an ARC's hold, the cold's and the gas's.
     private static string[] TagsOf(RaidWorld raid, Condition cause)
     {
         string[] tags = [.. TagsOf(raid, cause.Status, cause.Crawling, cause.Shock).Union(LoadTags(cause.Load.Load), StringComparer.Ordinal)];
@@ -169,6 +169,7 @@ internal readonly record struct ObservedLife(
             _ => tags,
         };
         tags = cause.Freezing ? [.. tags, GameNames.FreezingTags.Freezing] : tags;
+        tags = cause.Gassed ? [.. tags.Union(GassedEffects.StaminaDrain.GrantedTags, StringComparer.Ordinal)] : tags;
         return [.. tags.Union(CarryingTags(cause.Hands), StringComparer.Ordinal)];
     }
 
@@ -214,9 +215,9 @@ internal readonly record struct ObservedLife(
         [.. tags.Select(raid.GameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
 
     // What the effects on a character come from: its life state, whether it crawls, its electric shock, an ARC's hold on it, fire,
-    // freezing, its load, with the slow of that load or hold, and what it has in its hands.
+    // freezing, gas, its load, with the slow of that load or hold, and what it has in its hands.
     private readonly record struct Condition(PlayerStateStatus Status, bool Crawling, ElectrifiedPhase Shock, GrabbedPhase Grabbed, bool Burning, bool Freezing,
-        CarriedMovement Load, ObservedHands Hands);
+        bool Gassed, CarriedMovement Load, ObservedHands Hands);
 
     // Whether a raider has an object in their hands, whether they are putting it down and whether they vault with it.
     private readonly record struct ObservedHands(bool Full, bool Dropping, bool Vaults);

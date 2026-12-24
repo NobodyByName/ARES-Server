@@ -4,5 +4,6 @@
   "jumpSlowing": 1,
   "pushesThroughWalls": false,
   "arcStunSeconds": 7,
-  "arcStunThrust": 0.3
+  "arcStunThrust": 0.3,
+  "gasThroughWalls": true
 }

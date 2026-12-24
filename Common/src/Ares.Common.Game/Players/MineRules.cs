@@ -6,7 +6,8 @@ namespace Ares.Common.Game.Players;
 /// <param name="JumpSlowing">Share of its speed a mine that jumped loses each second, besides what gravity does.</param>
 /// <param name="PushesThroughWalls">Whether a mine that pushes also pushes those behind a wall.</param>
 /// <param name="ArcStun">What a mine that stuns does to ARCs.</param>
-public sealed record MineRules(int Most, double CullDistance, double JumpSlowing, bool PushesThroughWalls, ArcStunRules ArcStun);
+/// <param name="GasThroughWalls">Whether a cloud of gas also has its effect on those behind a wall.</param>
+public sealed record MineRules(int Most, double CullDistance, double JumpSlowing, bool PushesThroughWalls, ArcStunRules ArcStun, bool GasThroughWalls);
 
 /// <summary>What an electric shock does to an ARC.</summary>
 /// <param name="Seconds">How long the ARC is stunned, in seconds.</param>

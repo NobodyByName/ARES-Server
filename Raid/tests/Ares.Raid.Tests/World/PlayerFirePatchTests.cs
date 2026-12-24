@@ -126,7 +126,10 @@ public sealed class PlayerFirePatchTests
     }
 
     // What the actor opens with, after its ids and its place.
-    private static Dictionary<string, object?> Opened(ChannelBunch bunch, WorldArc arc)
+    private static Dictionary<string, object?> Opened(ChannelBunch bunch, WorldArc arc) =>
+        Opened(bunch, ArcFirePatches.ActorClass, new Dictionary<ulong, string> { [arc.Guid] = Arcs.ActorClass });
+
+    internal static Dictionary<string, object?> Opened(ChannelBunch bunch, string actorClass, IReadOnlyDictionary<ulong, string> objects)
     {
         BitReader reader = new(bunch.Payload, bunch.PayloadBits);
         if (bunch.MustBeMapped)
@@ -155,8 +158,8 @@ public sealed class PlayerFirePatchTests
         Assert.Null(PlayerMissileTests.Vector(reader));
         ActorContentBlock block = ActorContentBlock.Read(reader);
         Assert.Equal(0, reader.Remaining);
-        return new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole, HatchClasses.CollisionEnum], new Dictionary<ulong, string> { [arc.Guid] = Arcs.ActorClass }))
-            .Decode(new PropertyLayout(GameReplication.Catalog, ArcFirePatches.ActorClass), block, swapActorRoles: false);
+        return new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole, HatchClasses.CollisionEnum], objects))
+            .Decode(new PropertyLayout(GameReplication.Catalog, actorClass), block, swapActorRoles: false);
     }
 
     private static (string Function, Dictionary<string, object?> Parameters) Call(RpcCodec calls, ChannelBunch bunch)

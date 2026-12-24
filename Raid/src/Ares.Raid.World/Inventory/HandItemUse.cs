@@ -3,6 +3,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Inventory;
 
@@ -31,8 +32,8 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         {
             Healing = item,
         },
-        // Raid does not carry out a burst that only leaves something behind, so those mines stay in the stack.
-        { Mine: { Burst: { Blast: not null } or { Push: not null } } mine } => new HandItemUse(mine.HoldDuration, mine.ConsumedOnUse, mine.WalkOnPrimaryUse, mine.BlockSprintDuringPrimaryUse)
+        // A mine that only leaves something Raid does not know stays in the stack.
+        { Mine: { Burst: var burst } mine } when burst is { Blast: not null } or { Push: not null } || GasClouds.Of(burst.Leaves) is not null => new HandItemUse(mine.HoldDuration, mine.ConsumedOnUse, mine.WalkOnPrimaryUse, mine.BlockSprintDuringPrimaryUse)
         {
             Mine = mine,
         },

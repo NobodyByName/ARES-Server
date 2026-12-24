@@ -10,7 +10,8 @@ internal sealed record MineDocument(
     [property: JsonPropertyName("jumpSlowing")] double JumpSlowing,
     [property: JsonPropertyName("pushesThroughWalls")] bool PushesThroughWalls,
     [property: JsonPropertyName("arcStunSeconds")] double ArcStunSeconds,
-    [property: JsonPropertyName("arcStunThrust")] double ArcStunThrust);
+    [property: JsonPropertyName("arcStunThrust")] double ArcStunThrust,
+    [property: JsonPropertyName("gasThroughWalls")] bool GasThroughWalls);
 
 /// <summary>Turns <c>mines.json</c> into the rules of the mines raiders put down, refusing values out of range.</summary>
 internal static class MineContent
@@ -42,7 +43,8 @@ internal static class MineContent
         }
 
         return document.ArcStunThrust is >= 0 and <= 1
-            ? new MineRules(document.Most, document.CullDistance, document.JumpSlowing, document.PushesThroughWalls, new ArcStunRules(document.ArcStunSeconds, document.ArcStunThrust))
+            ? new MineRules(document.Most, document.CullDistance, document.JumpSlowing, document.PushesThroughWalls,
+                new ArcStunRules(document.ArcStunSeconds, document.ArcStunThrust), document.GasThroughWalls)
             : throw invalid("arcStunThrust must be a share from 0 to 1");
     }
 }

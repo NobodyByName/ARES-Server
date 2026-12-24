@@ -44,6 +44,7 @@ public sealed class RaidPlayer
         HurtLately = new DamageCooldown(Vitals, SecondsHurtLately);
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
+        Gas = new PlayerGas(Vitals);
         Grabs = new PlayerGrabs(Vitals);
         StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
@@ -169,6 +170,9 @@ public sealed class RaidPlayer
         internal set => Volatile.Write(ref field, value);
     } = double.NegativeInfinity;
 
+    /// <summary>The gas the character breathed.</summary>
+    public PlayerGas Gas { get; }
+
     /// <summary>The healing items' effects running on the character.</summary>
     public PlayerHealing Healing { get; }
 
@@ -279,6 +283,7 @@ public sealed class RaidPlayer
 
         Electrification.Close();
         Burning.Close();
+        Gas.Close();
         Grabs.Close();
         Cold?.Close();
         Volatile.Write(ref _left, true);
@@ -313,6 +318,7 @@ public sealed class RaidPlayer
         Freeze(RaidOutcomes.Extracted);
         Electrification.Close();
         Burning.Close();
+        Gas.Close();
         Grabs.Close();
         Cold?.Close();
         Volatile.Write(ref _departed, true);
@@ -322,11 +328,13 @@ public sealed class RaidPlayer
     internal int Client { get; private set; }
 
     // Called before the player's channels start. A client that connects again starts its character anew, with the first gun in
-    // hand, so what the last client had in hand (a thrown Snap Hook, a reload) ended with it, and so did a push it never took.
+    // hand, so what the last client had in hand (a thrown Snap Hook, a reload) ended with it, and so did a push it never took
+    // and the stamina gas cost meanwhile.
     internal void NewClient()
     {
         Client++;
         _push = Push.None;
+        Gas.StartAnew();
         if (!Connected)
         {
             return;

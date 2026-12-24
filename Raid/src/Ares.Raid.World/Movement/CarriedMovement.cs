@@ -24,6 +24,9 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
     /// <summary>The object in the character's hands.</summary>
     public CarriedObject Object { get; init; }
 
+    /// <summary>Whether gas the character breathed keeps it from sprinting.</summary>
+    public bool Gassed { get; init; }
+
     /// <summary>A load below the carrying limit: it changes nothing.</summary>
     public static CarriedMovement None { get; } = new(CarriedLoad.Normal, 1);
 
@@ -54,5 +57,6 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
         RollBlocked = Object != CarriedObject.None,
         RamBlocked = Object != CarriedObject.None,
         JumpsBlocked = Object == CarriedObject.Held,
+        SprintBlocked = Gassed,
     };
 }

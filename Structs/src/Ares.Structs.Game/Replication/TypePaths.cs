@@ -62,6 +62,7 @@ public static class ClassPaths
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
+    public const string GasEffectGrenadeWorldItem = "/Script/Angelscript.GasEffectGrenadeWorldItem";
     public const string GrenadeWorldItem = "/Script/Angelscript.GrenadeWorldItem";
     public const string HarvesterCore = "/Script/Angelscript.HarvesterCore";
     public const string HarvesterLocker = "/Script/Angelscript.HarvesterLocker";
@@ -284,6 +285,7 @@ public static class StructPaths
     public const string ExtractionPointReplicationInfo = "/Script/Angelscript.ExtractionPointReplicationInfo";
     public const string GameModeAnnouncement = "/Script/Angelscript.GameModeAnnouncement";
     public const string GameModeInfo = "/Script/Angelscript.GameModeInfo";
+    public const string GasEffectGrenadeReplicationData = "/Script/Angelscript.GasEffectGrenadeReplicationData";
     public const string InteractionMinigameRunStart = "/Script/Angelscript.InteractionMinigameRunStart";
     public const string ItemContainerComponentSoundData = "/Script/Angelscript.ItemContainerComponentSoundData";
     public const string ItemLootedEventEord = "/Script/Angelscript.ItemLootedEventEORD";

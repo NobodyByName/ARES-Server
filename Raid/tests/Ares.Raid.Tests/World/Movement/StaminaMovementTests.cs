@@ -497,6 +497,23 @@ public sealed class StaminaMovementTests
     }
 
     [Fact]
+    public void Taken_stamina_leaves_no_less_than_none_and_adds_up_with_what_is_given()
+    {
+        PlayerMovement movement = Character(s_noRecharge, 50);
+        InputHistory history = new();
+        PlayerMovementTests.Send(history, 0, Start + 4, _ => (Ahead, MovementButtons.None, 0));
+        movement.TakeStamina(Start + 1, 12);
+        movement.GiveStamina(Start + 1, 2);
+        movement.TakeStamina(Start + 2, 60);
+        movement.Advance(history, armed: false);
+        Assert.Equal(40f, movement.Latest.Stamina.Stamina);
+        movement.Advance(history, armed: false);
+        Assert.Equal(0f, movement.Latest.Stamina.Stamina);
+        movement.Advance(history, armed: false);
+        Assert.True(movement.Latest.Exhausted);
+    }
+
+    [Fact]
     public void Late_input_that_ends_a_sprint_takes_back_the_exhaustion_guessed_without_it()
     {
         uint ranOut = Run(Tired(), Start + 60, _ => new ScriptedFrame(default, Ahead, Buttons: MovementButtons.Sprint)).Values.First(state => state.Exhausted).Frame;

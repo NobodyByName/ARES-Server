@@ -39,14 +39,16 @@ public sealed class MinePlacingTests
 
     /// <summary>The raid can carry out only a burst that hurts, stuns or pushes, so no other mine leaves the stack for nothing.</summary>
     [Fact]
-    public void Only_a_mine_whose_burst_hurts_stuns_or_pushes_can_be_put_down()
+    public void Every_kind_of_mine_can_be_put_down_but_not_one_that_leaves_something_unknown()
     {
         Assert.SkipWhen(TestGameData.Data.Items.JumpMines.IsEmpty, "The game data has no mines.");
         Assert.All(TestGameData.Data.Items.JumpMines, mine =>
         {
             ItemTraits traits = TestGameData.Items.Traits.Of(TestGameData.Data.Items.ByTechnicalName[mine.TechnicalName].UsableIndex);
-            Assert.Equal(mine.Burst is { Blast: not null } or { Push: not null }, HandItemUse.Of(traits) is not null);
+            Assert.Equal(mine, HandItemUse.Of(traits)?.Mine);
         });
+        JumpMineDefinition leaving = TestGameData.Data.Items.JumpMines[0] with { Burst = new JumpMineBurst(null, null, "/Game/Unknown.Unknown_C") };
+        Assert.Null(HandItemUse.Of(TestGameData.Items.Traits.Of(TestGameData.Data.Items.ByTechnicalName[leaving.TechnicalName].UsableIndex) with { Mine = leaving }));
         Assert.Contains(TestGameData.Data.Items.JumpMines, mine => mine.Burst.Blast?.Damage is not null);
     }
 

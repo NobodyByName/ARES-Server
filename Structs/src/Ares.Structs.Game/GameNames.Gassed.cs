@@ -1,0 +1,26 @@
+namespace Ares.Structs.Game;
+
+/// <summary>The game names of a raider in a cloud of gas.</summary>
+public static partial class GameNames
+{
+    /// <summary>What a raider in a cloud of gas has, by class path.</summary>
+    public static class GassedEffects
+    {
+        /// <summary>The gameplay effect of the gas that takes stamina.</summary>
+        public const string StaminaDrain = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_StaminaDotGrenade.GE_StaminaDotGrenade_C";
+    }
+
+    /// <summary>Gameplay tags of a raider in a cloud of gas, by tag name.</summary>
+    public static class GassedTags
+    {
+        /// <summary>The tags the gas that takes stamina grants, in the order the effect stores them.</summary>
+        public static IReadOnlyList<string> StaminaDrainGranted { get; } = ["Status.StaminaDrain", "Ability.Block.Sprint", "Status.Gassed"];
+    }
+
+    /// <summary>The clouds of gas, by class path.</summary>
+    public static class GasClouds
+    {
+        /// <summary>The cloud a Gas Mine leaves.</summary>
+        public const string GasMine = "/Game/Pioneer/Items/Deployables/JumpMine_StaminaDoT/BP_WItem_Spread_JumpMine_StaminaDoT.BP_WItem_Spread_JumpMine_StaminaDoT_C";
+    }
+}

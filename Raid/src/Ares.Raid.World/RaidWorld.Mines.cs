@@ -91,6 +91,11 @@ public sealed partial class RaidWorld
         {
             Shove(mine, push);
         }
+
+        if (GasClouds.Of(mine.Mine.Burst.Leaves) is { } cloud)
+        {
+            Gas.Spread(cloud, mine.Location, mine.Since);
+        }
     }
 
     // Stuns the raiders and ARCs around a mine that applies such effects. An ARC does not learn from it whose mine it was.

@@ -46,7 +46,12 @@ public sealed partial class PlayerChannels
             _loadChange = null;
         }
 
-        CarriedMovement load = LoadOf(_raid, _member) with { Grabbed = _grabbedShown == GrabbedPhase.Held, Object = CarriedObjectShown };
+        CarriedMovement load = LoadOf(_raid, _member) with
+        {
+            Grabbed = _grabbedShown == GrabbedPhase.Held,
+            Object = CarriedObjectShown,
+            Gassed = _gassedShown is not null,
+        };
         if (load == _loadShown)
         {
             return;
@@ -65,6 +70,14 @@ public sealed partial class PlayerChannels
             // The client gives itself the effects of the object once it has it in hand.
             _loadShown = _loadShown with { Object = load.Object };
             _loadChange = _carrying.Sent;
+            return;
+        }
+
+        if (load.Gassed != _loadShown.Gassed)
+        {
+            // The gas's own effect went out before.
+            _loadShown = _loadShown with { Gassed = load.Gassed };
+            _loadChange = _gassedChange;
             return;
         }
 

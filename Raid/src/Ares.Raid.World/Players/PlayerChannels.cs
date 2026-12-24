@@ -218,10 +218,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_departure.Departed)
         {
-            // The departure ended the character's shock, holds, burns, freezing and lightning, which its client still has to be shown.
+            // The departure ended the character's shock, holds, burns, gas, freezing and lightning, which its client still has to be shown.
             ServiceElectrified(io.Sender, now);
             ServiceGrabbed(io.Sender, now);
             ServiceBurning(io.Sender);
+            ServiceGassed(io.Sender, now);
             ServiceFreezing(io.Sender);
             ServiceLightningEffect(io.Sender, now);
             _departure.Service(this, _families, io.Sender, now);
@@ -245,6 +246,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceElectrified(io.Sender, now);
         ServiceGrabbed(io.Sender, now);
         ServiceCarrying(io.Sender);
+        ServiceGassed(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
         ServiceShieldSlowdown(io.Sender, now);
         ServiceStamina(io.Sender, now);
@@ -376,7 +378,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // before it blocks equipping, and a reload stops while that frame blocks reloading. A stun blocks both, and firing;
             // an ARC that holds on blocks reloading and firing.
             FeedVitals();
-            FeedStamina();
+            FeedStamina(now);
             FeedPush();
             _frames.Movement?.Revise(_input);
             if (latest > InputHistory.MostSkippedFrames)
@@ -780,7 +782,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         string[] statuses =
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
-            .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. JoltMineEffectClasses,
+            .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. JoltMineEffectClasses, .. GassedEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))
