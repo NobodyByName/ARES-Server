@@ -48,6 +48,12 @@ public sealed record ArcShootingProfile(
     double BulletEffectRange,
     double ImpactEffectRange)
 {
+    /// <summary>Nearest target it starts a pattern on, in centimetres.</summary>
+    public double MinDistance { get; init; }
+
+    /// <summary>Whether it stops where it can fire at its target and stays there as long as it can, instead of going nearer between its patterns.</summary>
+    public bool HoldsPosition { get; init; }
+
     /// <summary>How its grenades bounce, for an ARC whose shells burst into some; null for any other.</summary>
     public ArcGrenadeProfile? Grenades { get; init; }
 }

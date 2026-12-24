@@ -195,7 +195,7 @@ internal sealed class ArcWalking : ArcGround
 
     /// <inheritdoc/>
     public override Vector3D? LooksAt => _head is null || Dead ? null
-        : _noticed ?? (_head.Place(Stride.Location, Stride.Turn).Location + (_head.Gaze * LookDistance)).ToVector3D();
+        : Aim ?? _noticed ?? (_head.Place(Stride.Location, Stride.Turn).Location + (_head.Gaze * LookDistance)).ToVector3D();
 
     /// <inheritdoc/>
     public override bool FiresOnTheMove => _head is not null;
@@ -407,7 +407,7 @@ internal sealed class ArcWalking : ArcGround
         }
 
         _noticed = perception.Alertness == ArcAiState.Idle ? null : perception.TargetLocation ?? perception.LastKnownLocation ?? perception.Stimulus;
-        Double3 way = _noticed is { } place ? Double3.From(place) - Stride.Location : default;
+        Double3 way = (Aim ?? _noticed) is { } place ? Double3.From(place) - Stride.Location : default;
         _head.Turn(Level(way) > 1 ? Math.Atan2(way.Y, way.X) * 180 / Math.PI : ArcHoverMath.ToRotator(Stride.Turn).Yaw, StepSeconds);
     }
 

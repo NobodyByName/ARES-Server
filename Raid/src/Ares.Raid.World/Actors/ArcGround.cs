@@ -52,6 +52,9 @@ internal abstract class ArcGround
     /// <summary>The pose its guns and the parts around them have: its body's, unless they turn on it.</summary>
     public virtual ArcPose GunPose => Pose;
 
+    /// <summary>Where its gun is to point for its next shot, which its head turns to before anything else; null while it is not about to fire one.</summary>
+    public Vector3D? Aim { get; set; }
+
     /// <summary>The place its head looks at, when that turns on its body (<see cref="ArcClass.HeadPartId"/>); null for any other.</summary>
     public virtual Vector3D? LooksAt => null;
 

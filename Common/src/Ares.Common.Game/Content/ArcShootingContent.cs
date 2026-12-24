@@ -19,7 +19,9 @@ internal sealed record ArcShootingStartDocument(
     [property: JsonPropertyName("reengageSeconds")] double ReengageSeconds,
     [property: JsonPropertyName("sightRequired")] bool SightRequired,
     [property: JsonPropertyName("maxDistance")] double MaxDistance,
-    [property: JsonPropertyName("maxTiltDegrees")] double MaxTiltDegrees);
+    [property: JsonPropertyName("maxTiltDegrees")] double MaxTiltDegrees,
+    [property: JsonPropertyName("minDistance")] double MinDistance = 0,
+    [property: JsonPropertyName("holdsPosition")] bool HoldsPosition = false);
 
 /// <summary>A range of values.</summary>
 internal sealed record ArcShootingRangeDocument(
@@ -67,7 +69,7 @@ internal static class ArcShootingContent
     private const double MaxGrenadeRadius = 100;
 
     /// <summary>
-    /// Checks an ARC's shooting: a first delay range whose minimum is at most its maximum, angles up to 180 degrees, and
+    /// Checks an ARC's shooting: a first delay range and distances whose minimum is at most their maximum, angles up to 180 degrees, and
     /// every other number finite and zero or more.
     /// </summary>
     /// <param name="name">The ARC's name.</param>
@@ -83,11 +85,11 @@ internal static class ArcShootingContent
         ArcShootingAimDocument aim = row.Aim ?? throw invalid($"{name} needs aim");
         ArcShootingTargetDocument target = row.Target ?? throw invalid($"{name} needs target");
         ArcShootingAudienceDocument audience = row.Audience ?? throw invalid($"{name} needs audience");
-        if (!ZeroOrMore(first.Min, first.Max, start.ReengageSeconds, start.MaxDistance, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds, interrupt.SightLossGraceSeconds, aim.Height,
-                aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
-            || first.Min > first.Max)
+        if (!ZeroOrMore(first.Min, first.Max, start.ReengageSeconds, start.MinDistance, start.MaxDistance, timing.WindUpExtraSeconds, timing.WindDownExtraSeconds,
+                interrupt.SightLossGraceSeconds, aim.Height, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
+            || first.Min > first.Max || start.MinDistance > start.MaxDistance)
         {
-            throw invalid($"{name}: start.firstDelaySeconds needs a min of at most its max, and every shooting number must be finite and zero or more");
+            throw invalid($"{name}: start.firstDelaySeconds needs a min of at most its max, start.minDistance at most start.maxDistance, and every shooting number must be finite and zero or more");
         }
 
         if (start.MaxTiltDegrees is not (>= 0 and <= MaxAngle) || aim.SpreadDegrees is not (>= 0 and <= MaxAngle))
@@ -99,6 +101,8 @@ internal static class ArcShootingContent
             timing.WindDownExtraSeconds, interrupt.OnSightLossInWindUp, interrupt.OnSightLossInBurst, interrupt.SightLossGraceSeconds, aim.Height, aim.SpreadDegrees,
             aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
         {
+            MinDistance = start.MinDistance,
+            HoldsPosition = start.HoldsPosition,
             Grenades = row.Grenades is { } grenades ? Bouncing(name, grenades, invalid) : null,
         };
     }

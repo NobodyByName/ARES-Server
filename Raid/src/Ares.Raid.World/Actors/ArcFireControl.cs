@@ -105,7 +105,7 @@ public readonly record struct ArcPatternSummary(ulong Target, double Distance, b
 /// does a weapon that <see cref="TurretStates.StopsWhenCut"/>, whose clients also get the state it was in once more. Its
 /// death stops it at once. Everything clients are told
 /// goes to its <see cref="ArcFireLog"/> in send order: per update, the activation, then the state changes as one call,
-/// then the events as one call, then the bullet. State changes and events share one sequence, assigned in the order the
+/// then the events as one call, then the bullet. State changes and events share the ARC's one sequence, assigned in the order the
 /// state machine makes them.
 /// </summary>
 internal sealed class ArcFireControl
@@ -114,6 +114,7 @@ internal sealed class ArcFireControl
     private const double NoWaySeconds = 0.5;
 
     private readonly ArcFireLog _log;
+    private readonly ArcCapabilitySequence _sequence;
     private readonly double _worldStart;
     private readonly byte _capability;
 
@@ -121,7 +122,6 @@ internal sealed class ArcFireControl
     private readonly Mode[] _modes;
     private Mode _mode;
     private double _lastUpdate = double.NegativeInfinity;
-    private byte _sequence;
     private double _phaseAt;
     private double? _combatSince;
     private double _nextStartAt;
@@ -142,10 +142,11 @@ internal sealed class ArcFireControl
     /// <param name="weapon">The weapon (game data).</param>
     /// <param name="states">The states of the weapon's state machine.</param>
     /// <param name="profile">The ARC's shooting profile.</param>
+    /// <param name="sequence">The ARC's sequence, which its other abilities number from too.</param>
     /// <param name="log">The ARC's fire log, which it appends to.</param>
     /// <param name="worldStart">Raid clock at the start of the raid's world time, which the aim stamp counts from.</param>
     /// <param name="seed">Seed of its delays, patterns and spread.</param>
-    public ArcFireControl(ArcWeapon weapon, TurretStates states, ArcShootingProfile profile, ArcFireLog log, double worldStart, int seed)
+    public ArcFireControl(ArcWeapon weapon, TurretStates states, ArcShootingProfile profile, ArcCapabilitySequence sequence, ArcFireLog log, double worldStart, int seed)
     {
         IReadOnlyList<ArcRangeMode> nearer = weapon.Nearer ?? [];
         if (nearer.Count != states.Nearer.Count)
@@ -161,6 +162,7 @@ internal sealed class ArcFireControl
         _mode = _modes[^1];
         Weapon = weapon;
         Profile = profile;
+        _sequence = sequence;
         _log = log;
         _worldStart = worldStart;
         _capability = checked((byte)weapon.CapabilityId);
@@ -190,6 +192,15 @@ internal sealed class ArcFireControl
 
     /// <summary>Whether the operator asked for a pattern that has not started yet.</summary>
     public bool ForcePending { get; set; }
+
+    /// <summary>
+    /// Whether it keeps its place to fire at its target again (<see cref="ArcShootingProfile.HoldsPosition"/>): from its first
+    /// pattern on, until it cannot from there.
+    /// </summary>
+    public bool HoldsPosition { get; private set; }
+
+    /// <summary>Whether it is on its way to its next shot, and its gun is to point where that goes.</summary>
+    public bool Aims => Phase is ArcFirePhase.Starting or ArcFirePhase.WindingUp or ArcFirePhase.Firing;
 
     /// <summary>Where its start event put the target (the aim height above its feet).</summary>
     private Vector3D StartLocation { get; set; }
@@ -227,6 +238,7 @@ internal sealed class ArcFireControl
         switch (Phase)
         {
             case ArcFirePhase.Idle:
+                HoldsPosition = HoldsPosition && Stays(now, situation, gunner);
                 TryStart(now, situation, gunner);
                 return null;
             case ArcFirePhase.Starting:
@@ -276,6 +288,7 @@ internal sealed class ArcFireControl
         Target = 0;
         Forced = false;
         ForcePending = false;
+        HoldsPosition = false;
     }
 
     // Entering combat sets the first start a random delay later; leaving it forgets that.
@@ -307,7 +320,8 @@ internal sealed class ArcFireControl
         }
 
         double distance = gunner.DistanceTo(feet);
-        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || !situation.Points || distance > Profile.MaxDistance))
+        if (!forced && (now < _nextStartAt || (Profile.SightRequired && !situation.TargetVisible) || !situation.Steady || !situation.Points
+            || distance > Profile.MaxDistance || distance < Profile.MinDistance))
         {
             return;
         }
@@ -315,17 +329,27 @@ internal sealed class ArcFireControl
         if (!gunner.Reaches(situation.Target))
         {
             _nextStartAt = Math.Max(_nextStartAt, now + NoWaySeconds);
+            HoldsPosition = false;
             return;
         }
 
         (Target, Forced, Locked, Phase, _phaseAt, _startedAt) = (situation.Target, forced, false, ArcFirePhase.Starting, now, now);
         (_delays, _activation, _shot, _reached, _waitDue, _sightLostAt) = (null, null, 0, 0, false, null);
         _distance = distance;
+        HoldsPosition = Profile.HoldsPosition;
         _mode = Array.Find(_modes, mode => distance <= mode.Within)!;
         StartLocation = feet with { Z = feet.Z + Profile.AimHeight };
         Restamp(now);
         Events(now, Event(CapabilityEventType.Start, Target, StartLocation));
     }
+
+    // Whether it could go on firing from where it is: one too near is no reason to move, a gun that something keeps off its target is.
+    private bool Stays(double now, ArcFireSituation situation, IArcGunner gunner) =>
+        situation is { Armed: true, Alertness: ArcAiState.Combat, Target: not 0, TargetFeet: { } feet } && gunner.DistanceTo(feet) <= Profile.MaxDistance
+        && !(_sightLostAt is { } lost && now - lost >= Profile.SightLossGraceSeconds) && !StaysOff(now);
+
+    // Whether its gun could not fire at its target for longer than the grace time.
+    private bool StaysOff(double now) => _offAt is { } off && now - off >= Profile.SightLossGraceSeconds;
 
     // Wound up: the aim locks on the target with lead and it turns ready, drawing its pattern (a single shot comes at once).
     private ArcPatternSummary? WindUp(double now, ArcFireSituation situation, IArcGunner gunner)
@@ -444,7 +468,7 @@ internal sealed class ArcFireControl
             return "target";
         }
 
-        if (_offAt is { } off && now - off >= Profile.SightLossGraceSeconds)
+        if (StaysOff(now))
         {
             return "aim";
         }
@@ -455,6 +479,8 @@ internal sealed class ArcFireControl
     // Cut short: the reset event and the interrupted state, then the wind-down. Some weapons stop at once.
     private ArcPatternSummary Interrupt(double now, string interruption)
     {
+        // What keeps its gun off its target here would only cut the next pattern short too.
+        HoldsPosition = HoldsPosition && !StaysOff(now);
         if (_mode.States.Loops)
         {
             ArcPatternSummary cut = Summary(now, interruption);
@@ -543,9 +569,9 @@ internal sealed class ArcFireControl
 
     private void Restamp(double now) => Stamp = (int)Math.Clamp(Math.Round(Profile.AimStampPerSecond * (now - _worldStart)), 0, int.MaxValue);
 
-    private CapabilityStateChange State(CapabilityStatePath state) => new(_capability, state, _sequence++);
+    private CapabilityStateChange State(CapabilityStatePath state) => new(_capability, state, _sequence.Next());
 
-    private CapabilityEvent Event(CapabilityEventType type, ulong target, Vector3D location) => new(type, target, location, _capability, _sequence++);
+    private CapabilityEvent Event(CapabilityEventType type, ulong target, Vector3D location) => new(type, target, location, _capability, _sequence.Next());
 
     private void States(double now, params CapabilityStateChange[] states)
     {

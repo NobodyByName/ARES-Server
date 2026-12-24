@@ -444,6 +444,43 @@ public sealed class ArcFireControlTests
 
     private static string Name(CapabilityStatePath state) => s_stateNames.GetValueOrDefault(state) ?? state.ToString();
 
+    // One that stops to fire stays where it can, but not where something keeps its gun off its target for longer than the grace time.
+    [Fact]
+    public void One_that_holds_its_place_leaves_it_when_its_gun_stays_blocked()
+    {
+        ArcFireControl control = new(Rifle, Arcs.Wasp.TurretStates[Rifle.StateMachineClass], Profile with { HoldsPosition = true }, new ArcCapabilitySequence(), new ArcFireLog(), 0, 1);
+        FreeGunner gunner = new();
+        ArcFireSituation free = new(true, false, ArcAiState.Combat, Player, true, s_near, true);
+        double now = 0;
+        Update(free, () => control.HoldsPosition);
+        Update(free, () => control.Phase == ArcFirePhase.Idle);
+        Assert.True(control.HoldsPosition);
+
+        // Blocked for a moment, it stays.
+        double blocked = now;
+        Update(free with { Points = false }, () => now - blocked > Profile.SightLossGraceSeconds / 2);
+        Assert.True(control.HoldsPosition);
+        Update(free with { Points = false }, () => !control.HoldsPosition);
+        Assert.InRange(now - blocked, Profile.SightLossGraceSeconds, Profile.SightLossGraceSeconds + (3 * Step));
+
+        // So does one whose gun is only blocked while it fires.
+        Update(free, () => control.Phase == ArcFirePhase.WindingUp);
+        Assert.True(control.HoldsPosition);
+        Update(free with { Points = false }, () => control.Phase is ArcFirePhase.WindingDown or ArcFirePhase.Idle);
+        Assert.False(control.HoldsPosition);
+        return;
+
+        void Update(ArcFireSituation situation, Func<bool> done)
+        {
+            for (int step = 0; step == 0 || !done(); step++)
+            {
+                Assert.True(step < 1000, "it happens in time");
+                now += Step;
+                control.Update(now, situation, gunner);
+            }
+        }
+    }
+
     /// <summary>The ARCs with a gun, by name.</summary>
     public static TheoryData<string> Shooters =>
         [.. new[] { Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Skulker, Arcs.Turret, Arcs.Sentinel, Arcs.Bastion }.Select(static arc => arc.Name)];
@@ -487,6 +524,20 @@ public sealed class ArcFireControlTests
     }
 
     // The raid clock, advanced a frame at a time.
+    // Has a free way to its target wherever it is, and fires into the air.
+    private sealed class FreeGunner : IArcGunner
+    {
+        public Vector3D? AimAt(ulong target) => s_near;
+
+        public Vector3D AimAhead(ulong target) => s_near;
+
+        public (ArcShotMessage? Shot, bool ReachesTarget) Fire(double now, Vector3D aimPoint, ulong target) => (null, false);
+
+        public double DistanceTo(Vector3D location) => ArcRoutes.Distance(s_wasp, location);
+
+        public bool Reaches(ulong target) => true;
+    }
+
     private sealed class Clock(WorldArcs arcs)
     {
         private int _frame;

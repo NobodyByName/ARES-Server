@@ -33,7 +33,8 @@ speed and range) comes from the game data. To change how much damage players tak
 | `start.reengageSeconds` | Wait between bursts. |
 | `start.sightRequired` | `true`: only starts a burst while it sees its target. |
 | `start.maxTiltDegrees` | Doesn't start a burst while tilted more than this. |
-| `start.maxDistance` | Doesn't start a burst on a target farther than this. |
+| `start.minDistance`, `start.maxDistance` | Only starts a burst on a target in this range. The nearest is 0 when left out. |
+| `start.holdsPosition` | `true`: stops where it can fire at its target and stays there until it no longer can, instead of going nearer between its bursts. `false` when left out. |
 | `timing.windUpExtraSeconds` | Added to the weapon's wind-up. |
 | `timing.windDownExtraSeconds` | Added to the weapon's wind-down. |
 | `aim.height` | Height above the target's feet it aims at. |

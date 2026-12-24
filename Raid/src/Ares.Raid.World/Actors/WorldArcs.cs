@@ -277,7 +277,7 @@ public sealed partial class WorldArcs
             Ground = ground,
             Contact = contact,
             FireLog = log,
-            Fire = FireControlOf(arc.Class, log, ~seed),
+            Fire = FireControlOf(arc.Class, sequence, log, ~seed),
             Flame = FlamerOf(arc.Class, log, ~seed),
             SelfDestruct = SelfDestructOf(arc.Class, sequence, log),
             Ram = RammingOf(arc.Class, ground, sequence, log),

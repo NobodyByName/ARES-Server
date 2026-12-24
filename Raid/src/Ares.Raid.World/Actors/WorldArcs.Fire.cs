@@ -200,9 +200,9 @@ public sealed partial class WorldArcs
     }
 
     // The fire control of a new ARC: none without a weapon or a shooting profile.
-    private ArcFireControl? FireControlOf(ArcClass arc, ArcFireLog log, int seed) =>
+    private ArcFireControl? FireControlOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log, int seed) =>
         _builds[arc] is { Weapon: { } weapon, Profile.Shooting: { } profile }
-            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, log, _worldStart, seed)
+            ? new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, sequence, log, _worldStart, seed)
             : null;
 
     // Each ARC's fire control moves on; a despawned ARC's forgets its pattern, and a forced pattern that stopped gives the
@@ -234,6 +234,12 @@ public sealed partial class WorldArcs
             if (control.Update(now, gunner.Situation(), gunner) is { } summary)
             {
                 ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, summary));
+            }
+
+            if (motion.Ground is { } ground && control.Weapon.Mortar is not null)
+            {
+                // Its shell leaves ahead of a target that moves, not toward it.
+                ground.Aim = control.Aims ? gunner.Wanted(control.Target) : null;
             }
 
             if (control is not { Phase: ArcFirePhase.Idle, ForcePending: false, Hold: { } hold })
@@ -330,7 +336,7 @@ public sealed partial class WorldArcs
             bool steady = (motion.Hit is not { } hit || hit.Tilt <= control.Profile.MaxTiltDegrees)
                 && (feet is not { } at || motion.Ground?.PointsAt(at with { Z = at.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != false);
             bool points = dead || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
-                || motion.Ground?.HoldsFire(Muzzle(), aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true;
+                || motion.Ground?.HoldsFire(Muzzle(), motion.Ground.Aim ?? aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true;
             return new ArcFireSituation(!dead && IntactPart(motion, control) is not null, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady) { Points = points };
         }
 
@@ -340,7 +346,7 @@ public sealed partial class WorldArcs
         public bool Reaches(ulong target) => control.Weapon.Mortar is null || Shot(control.Weapon.Mortar, target) is not null;
 
         // The target with lead, as far as the ARC knows; for a mortar, along the way its shell leaves.
-        private Vector3D? Wanted(ulong target)
+        public Vector3D? Wanted(ulong target)
         {
             ArcProjectileAbility ability = control.Weapon.Ability;
             if (control.Weapon.Mortar is { } mortar)
