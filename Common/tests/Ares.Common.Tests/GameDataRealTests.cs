@@ -118,13 +118,9 @@ public sealed class GameDataRealTests
         JumpMineDefinition jolt = items.JumpMinesByTechnicalName["DA_Item_JoltMine"];
 
         Assert.Equal(4, items.JumpMines.Length);
-        Assert.All(items.JumpMines, mine =>
-        {
-            Assert.Equal(items.ByTechnicalName[mine.TechnicalName].ItemClass, mine.ItemClass);
-            Assert.True(mine is { HoldDuration: 1, ConsumedOnUse: true }, mine.TechnicalName);
-            Assert.Equal(new JumpMineTrigger(3, 500, 160, 0.15, 800, 0.8, 5, true),
-                mine.Trigger with { JumpDelay = Math.Round(mine.Trigger.JumpDelay, 3), Fuse = Math.Round(mine.Trigger.Fuse, 3) });
-        });
+        Assert.All(items.JumpMines, mine => Assert.Equal((items.ByTechnicalName[mine.TechnicalName].ItemClass, 1.0, true), (mine.ItemClass, mine.HoldDuration, mine.ConsumedOnUse)));
+        Assert.All(items.JumpMines, mine => Assert.Equal(new JumpMineTrigger(3, 500, 160, 0.15, 800, 0.8, 5, true),
+            mine.Trigger with { JumpDelay = Math.Round(mine.Trigger.JumpDelay, 3), Fuse = Math.Round(mine.Trigger.Fuse, 3) }));
         Assert.Equal((400, 500, 400, 400), (explosive.Placement.Range, impulse.Placement.Range, gas.Placement.Range, jolt.Placement.Range));
         Assert.Equal((true, false, false, true), (explosive.WalkOnPrimaryUse, impulse.WalkOnPrimaryUse, gas.WalkOnPrimaryUse, jolt.WalkOnPrimaryUse));
         Assert.True(explosive.Burst is { Blast: { Area.Radius: 750, Damage.Amount: > 0, HurtsOwner: true }, Push: null, Leaves: null });

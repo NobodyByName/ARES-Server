@@ -1,10 +1,13 @@
+using System.Numerics;
 using Ares.Common.Game.Skills;
+using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -23,6 +26,11 @@ public sealed class PlayerMinesTests
     // Steps of 50 ms after which a hold has disarmed a mine, and one before that.
     private const int Disarmed = 50;
     private const int Holding = 20;
+
+    // The primary control: up, held and just pressed.
+    private const ulong Up = 1UL << WeaponProtocol.AllowPrimaryBit;
+    private const ulong Down = Up | (1UL << WeaponProtocol.FireDownBit);
+    private const ulong Pressed = Down | (1UL << WeaponProtocol.FirePressedBit);
 
     [Fact]
     public void A_client_gets_a_mine_near_it_with_the_interaction_that_disarms_it()
@@ -127,6 +135,107 @@ public sealed class PlayerMinesTests
         Assert.Equal((1, 1), (Count(session, bunches.TargetFoundBunch(0)), Count(session, bunches.EndBunch(burst, 0))));
         Assert.Single(session.Sent, bunch => bunch.CloseReason == Bunches.Destroyed && session.Raid.Channels.Mines.Contains(bunch.Channel));
         Assert.False(session.Member.Vitals.IsFullHealth);
+    }
+
+    [Fact]
+    public void A_mine_a_raider_puts_down_with_their_controls_bursts_on_the_foe_who_runs_past_it()
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.JumpMines.IsEmpty, "The game data has no mines.");
+        JumpMineDefinition mine = TestGameData.Data.Items.JumpMines.First(mine => mine is { HoldDuration: > 0, ConsumedOnUse: true, Burst.Blast.Damage: not null });
+        Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
+        ScriptedPlayer session = new(
+            loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, TestGameData.Data.Items.ByTechnicalName[mine.TechnicalName].AssetId, 2),
+            collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(9000, 9000, 10))))
+        { Camera = (160, Math.PI / 4) };
+        session.Possess();
+        ScriptedPlayer foe = new(session, Other);
+        foe.Possess();
+        (uint frame, double at) = session.Settle(30, 100, spawn);
+        // Behind the one with the mine and beside their way.
+        Vector3D start = spawn with { X = spawn.X - 1800, Y = spawn.Y + 250 };
+        (uint foeFrame, _) = foe.Settle(30, 100, start);
+        at += SpawnInEffect.Seconds;
+
+        RaidInventory inventory = session.Member.Inventory;
+        session.Equip(frame + 1, session.Player.HeldItems[inventory.Containers[inventory.Belt].Items[0]!.Id], 1);
+        Both(60, _ => Up, runs: false);
+        Both(60, step => step == 0 ? Pressed : Down, runs: false);
+        RaidMine placed = Assert.Single(session.Raid.Mines.All);
+        Assert.Equal((MinePhase.Standing, Self), (placed.Phase, placed.Owner.Id));
+        Assert.InRange(placed.Location.X, spawn.X + 100, spawn.X + 220);
+        Assert.Equal(1, inventory.Containers[inventory.Belt].Items[0]!.Amount);
+
+        // Both clients have it, and nobody who stands sets it off.
+        Both(120, _ => Up, runs: false);
+        MineBunches bunches = session.Raid.MineBunches;
+        Assert.Equal((1, 1), (Count(session, bunches.InteractionBunch(placed, 0)), Count(foe, bunches.InteractionBunch(placed, 0))));
+        Assert.Equal(MinePhase.Standing, session.Raid.Mines.All[0].Phase);
+        Assert.True(foe.Member.Vitals.IsFullHealth);
+
+        Both(200, _ => Up, runs: true);
+        Assert.Equal(MinePhase.Burst, session.Raid.Mines.All[0].Phase);
+        Assert.Equal(1, Count(foe, bunches.TargetFoundBunch(0)));
+        Assert.False(foe.Member.Vitals.IsFullHealth);
+        return;
+
+        // One frame of both clients at a time, until the mine burst.
+        void Both(int steps, Func<int, ulong> controls, bool runs)
+        {
+            for (int step = 0; step < steps && session.Raid.Mines.All is not [{ Gone: true }]; step++)
+            {
+                session.Input(frame, ++frame, position: spawn, weaponFlags: controls(step));
+                foe.Input(foeFrame, ++foeFrame, position: foe.Channels.SimulatedCharacter?.Position ?? start, forward: runs ? (sbyte)126 : (sbyte)0,
+                    buttons: runs ? MovementButtons.Sprint : MovementButtons.None);
+                session.Service(at);
+                foe.Service(at);
+                at += PawnBlackboard.TickSeconds;
+            }
+        }
+    }
+
+    [Fact]
+    public void A_burst_hurts_an_arc_beside_the_mine()
+    {
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        Vector3D spawn = session.Member.Spawn.Location;
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Turret, spawn with { X = spawn.X + 2300 }, default)!;
+        ArcHealth health = session.Raid.Arcs.Health(arc)!;
+        double full = health.Health.Sum();
+        RaidMine mine = Place(session, at, Self, 2000);
+        Run(session, ref frame, ref at, 8);
+        Assert.Equal(full, health.Health.Sum());
+
+        Assert.True(session.Raid.Mines.Hit(mine.Index, 1000, Self, session.Raid.WorldSeconds(at)));
+        Run(session, ref frame, ref at, 25);
+        Assert.Equal(MinePhase.Burst, session.Raid.Mines.All[mine.Index].Phase);
+        Assert.True(health.Health.Sum() < full);
+        Assert.True(session.Member.Vitals.IsFullHealth);
+    }
+
+    [Fact]
+    public void A_mine_near_the_client_takes_the_channel_of_the_farthest_when_all_are_taken()
+    {
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        int channels = Enumerable.Range(0, ushort.MaxValue).Count(session.Raid.Channels.Mines.Contains);
+        RaidMine[] first = [.. Enumerable.Range(0, channels).Select(index => Place(session, at, Other, 2000 + (index * 10)))];
+        Run(session, ref frame, ref at, 40);
+        MineBunches bunches = session.Raid.MineBunches;
+        Assert.All(first, mine => Assert.Equal(1, Count(session, bunches.InteractionBunch(mine, 0))));
+
+        // One beyond all of them waits.
+        RaidMine beyond = Place(session, at, Other, 5000);
+        Run(session, ref frame, ref at, 40);
+        Assert.Equal(0, Count(session, bunches.InteractionBunch(beyond, 0)));
+        Assert.DoesNotContain(session.Sent, Closed);
+
+        RaidMine near = Place(session, at, Other, 1000);
+        Run(session, ref frame, ref at, 40);
+        Assert.Equal((1, 0), (Count(session, bunches.InteractionBunch(near, 0)), Count(session, bunches.InteractionBunch(beyond, 0))));
+        int farthest = session.Sent.Last(bunch => Alike(bunch, bunches.InteractionBunch(first[^1], 0))).Channel;
+        Assert.Equal(farthest, Assert.Single(session.Sent, Closed).Channel);
+        return;
+
+        bool Closed(ChannelBunch bunch) => bunch.CloseReason == Bunches.Relevancy && session.Raid.Channels.Mines.Contains(bunch.Channel);
     }
 
     [Fact]

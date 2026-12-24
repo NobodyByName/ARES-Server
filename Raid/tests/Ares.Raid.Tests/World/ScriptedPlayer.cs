@@ -135,6 +135,12 @@ internal sealed class ScriptedPlayer
     /// <summary>Which way every input looks, in radians; the input's default when null.</summary>
     public double? Yaw { get; init; }
 
+    /// <summary>
+    /// How high above the feet the camera of every input is, in centimetres, and how far it looks down, in radians; the input's
+    /// defaults when null.
+    /// </summary>
+    public (double Height, double Down)? Camera { get; init; }
+
     public bool HoldAcknowledgements { get; set; }
 
     /// <summary>
@@ -451,7 +457,7 @@ internal sealed class ScriptedPlayer
             Now = Math.Max(now, _firstInput.Value.At + ((latest - (double)_firstInput.Value.Frame - InputPace.SlackFrames) * PawnBlackboard.TickSeconds));
         }
 
-        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw));
+        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera));
         (_focus, _position) = (focus, position);
         Channels.Commit();
         Now = now;
@@ -476,7 +482,7 @@ internal sealed class ScriptedPlayer
     // (the new frames optionally report a position and focus a button, and the latest frame optionally presses one).
     private static byte[] InputPayload(uint baseline, uint latest, ulong? press, (ulong Baseline, ulong Latest) focus, (Vector3D? Baseline, Vector3D? Latest) reported, Dictionary<uint, InventoryCommand> inventory,
         Dictionary<uint, ulong>? weapons = null, Dictionary<uint, (sbyte Forward, MovementButtons Buttons)>? movement = null, int request = PendulumInput.PressRequest,
-        SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null)
+        SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null, (double Height, double Down)? camera = null)
     {
         BitWriter writer = new();
         writer.WriteBit(true);
@@ -531,15 +537,18 @@ internal sealed class ScriptedPlayer
                             new PendulumIntegerValue(PendulumInput.MovementFlagsField, (ulong)move.Buttons),
                         ]);
                         break;
-                    case PendulumInput.ControlRotationSlot when yaw is { } heading:
+                    case PendulumInput.ControlRotationSlot when yaw is not null || camera is not null:
                         PendulumQuaternionField rotation = (PendulumQuaternionField)PendulumRegistry.Descriptors[descriptor].Fields[PendulumInput.ControlRotationField];
-                        value = PendulumCodec.Default.Value(descriptor, [new PendulumQuaternionValue(PendulumInput.ControlRotationField, PendulumRotations.FromYaw(heading, rotation))]);
+                        value = PendulumCodec.Default.Value(descriptor, [new PendulumQuaternionValue(PendulumInput.ControlRotationField, camera is { } looks
+                            ? PendulumRotations.FromRotation(yaw ?? 0, -looks.Down, 0, rotation)
+                            : PendulumRotations.FromYaw(yaw ?? 0, rotation))]);
                         break;
                     case PendulumInput.PositionSlot when (frame == baseline ? reported.Baseline : reported.Latest) is { } at:
                         value = PendulumCodec.Default.Value(descriptor, [
                             Quantized(descriptor, PendulumInput.PositionXField, at.X),
                             Quantized(descriptor, PendulumInput.PositionYField, at.Y),
                             Quantized(descriptor, PendulumInput.PositionZField, at.Z),
+                            .. camera is { } eyes ? Eyes(descriptor, eyes.Height) : [],
                         ]);
                         break;
                 }
@@ -600,11 +609,19 @@ internal sealed class ScriptedPlayer
         return result;
     }
 
-    private static PendulumIntegerValue Quantized(int descriptor, int field, double world)
+    private static PendulumIntegerValue Quantized(int descriptor, int field, double world, double range = PawnBlackboard.PositionRange)
     {
         PendulumScalarField scalar = (PendulumScalarField)PendulumRegistry.Descriptors[descriptor].Fields[field];
-        return new PendulumIntegerValue(field, (ulong)Math.Round((world + PawnBlackboard.PositionRange) * (scalar.Maximum - 1) / (2 * PawnBlackboard.PositionRange)));
+        return new PendulumIntegerValue(field, (ulong)Math.Round((world + range) * (scalar.Maximum - 1) / (2 * range)));
     }
+
+    // A camera straight above the feet.
+    private static PendulumIntegerValue[] Eyes(int descriptor, double height) =>
+    [
+        Quantized(descriptor, PendulumInput.CameraPositionXField, 0, PendulumInput.CameraPositionRange),
+        Quantized(descriptor, PendulumInput.CameraPositionXField + 1, 0, PendulumInput.CameraPositionRange),
+        Quantized(descriptor, PendulumInput.CameraPositionXField + 2, height, PendulumInput.CameraPositionRange),
+    ];
 
     // Join, possession, the map and the usable door's cell visible, and the first input frames, up to the given one.
     // Joins up to the first input, which arrives some seconds after the client got its character.

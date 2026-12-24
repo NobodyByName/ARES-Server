@@ -23,6 +23,9 @@ public sealed class WorldMinesTests
     private readonly List<RaidMine> _bursts = [];
     private bool _wall;
 
+    // How often the mines asked who is near.
+    private int _looks;
+
     [Fact]
     public void An_armed_mine_that_notices_somebody_jumps_a_moment_later_and_bursts_as_its_fuse_ends()
     {
@@ -173,8 +176,56 @@ public sealed class WorldMinesTests
         Assert.Empty(_bursts);
     }
 
-    private WorldMines Raid(CollisionWorld? collision = null, int most = 10, double slowing = 1) => new(collision, new MineRules(most, 10000, slowing), () => _near,
+    [Fact]
+    public void A_disarmed_mine_gives_way_first_and_one_that_was_set_off_never()
+    {
+        WorldMines mines = Raid(most: 3);
+        Place(mines);
+        Place(mines);
+        Place(mines);
+        Assert.True(mines.Hit(0, 100, Stranger, 0));
+        Assert.True(mines.Disarm(2, Owner, 0));
+
+        Place(mines);
+        Assert.Equal([0, 1, 3], mines.Live);
+        Place(mines);
+        Assert.Equal([0, 3, 4], mines.Live);
+
+        // With all of them set off there is one more until they burst.
+        Assert.True(mines.Hit(3, 100, Stranger, 0));
+        Assert.True(mines.Hit(4, 100, Stranger, 0));
+        Place(mines);
+        Assert.Equal([0, 3, 4, 5], mines.Live);
+        mines.Advance(2);
+        Assert.Equal(3, _bursts.Count);
+        Assert.Equal([5], mines.Live);
+    }
+
+    [Fact]
+    public void Nobody_is_looked_for_while_no_mine_watches_or_flies()
+    {
+        WorldMines mines = Raid();
+        Place(mines);
+        Place(mines);
+        Assert.True(mines.Disarm(1, Owner, 0));
+        mines.Advance(2.9);
+        Assert.Equal(0, _looks);
+        mines.Advance(3);
+        Assert.Equal(1, _looks);
+
+        Assert.True(mines.Disarm(0, Owner, 3));
+        mines.Advance(4);
+        Assert.Equal(1, _looks);
+    }
+
+    private WorldMines Raid(CollisionWorld? collision = null, int most = 10, double slowing = 1) => new(collision, new MineRules(most, 10000, slowing), Near,
         (owner, other) => owner == other || (owner is Owner or Mate && other is Owner or Mate), (_, _) => !_wall, _bursts.Add);
+
+    private List<MineVisitor> Near()
+    {
+        _looks++;
+        return _near;
+    }
 
     // Sets off the only mine at once and says how high it bursts, which is before its fuse ends.
     private double Flight(WorldMines mines)
