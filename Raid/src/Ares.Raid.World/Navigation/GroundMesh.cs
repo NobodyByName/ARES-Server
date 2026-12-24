@@ -26,6 +26,9 @@ public sealed class GroundMesh
     // How many of the agent's steps two edges may be apart in height where a passage joins them.
     private const double JoinedSteps = 2;
 
+    // A region is roomy when it is as large as a square this many times the agent's radius wide.
+    private const double RoomyRadii = 10;
+
     private readonly GroundNavigationMesh _mesh;
 
     // The squares, row by row from the lowest corner: where each one's polygons start in the list.
@@ -42,6 +45,9 @@ public sealed class GroundMesh
 
     // A polygon of each polygon's region, the same one for the whole region.
     private readonly int[] _regions;
+
+    // The regions large enough to walk around on.
+    private readonly HashSet<int> _roomy;
 
     /// <summary>Indexes a mesh.</summary>
     /// <param name="mesh">The mesh.</param>
@@ -60,6 +66,8 @@ public sealed class GroundMesh
 
         (_openingStarts, _openings) = Group(openings, mesh.Polygons.Length, opening => opening.From, opening => opening.Crossing);
         _regions = Regions();
+        double roomy = Math.Pow(RoomyRadii * mesh.Agent.Radius, 2);
+        _roomy = [.. Enumerable.Range(0, _regions.Length).GroupBy(polygon => _regions[polygon], Area).Where(region => region.Sum() >= roomy).Select(region => region.Key)];
     }
 
     /// <summary>The radius of the agents the mesh is for, which is how far its border is from walls and ledges, in centimetres.</summary>
@@ -124,6 +132,9 @@ public sealed class GroundMesh
     /// <summary>Which region a polygon is in: two polygons can be reached from each other only within one region.</summary>
     internal int RegionOf(int polygon) => _regions[polygon];
 
+    /// <summary>Whether a region is large enough for the agent to walk around on, unlike the top of a rock.</summary>
+    internal bool IsRoomy(int region) => _roomy.Contains(region);
+
     /// <summary>The numbers of the crossings out of a polygon: first those over its edges, then its passages and links.</summary>
     /// <param name="polygon">The polygon.</param>
     /// <param name="index">Which of them, from zero.</param>
@@ -154,6 +165,19 @@ public sealed class GroundMesh
     }
 
     private static int NextCorner(GroundPolygon polygon, int corner) => corner + 1 < polygon.FirstCorner + polygon.CornerCount ? corner + 1 : polygon.FirstCorner;
+
+    // The area of a polygon seen from above, in square centimetres.
+    private double Area(int number)
+    {
+        GroundPolygon polygon = _mesh.Polygons[number];
+        double twice = 0;
+        for (int corner = polygon.FirstCorner + 1; corner + 1 < polygon.FirstCorner + polygon.CornerCount; corner++)
+        {
+            twice += Turn(Corner(polygon.FirstCorner), Corner(corner), Corner(corner + 1));
+        }
+
+        return Math.Abs(twice) / 2;
+    }
 
     // Twice the area of the triangle, positive when the third point is to the left of the line from the first to the second.
     private static double Turn(Double3 from, Double3 to, Double3 point) => ((to.X - from.X) * (point.Y - from.Y)) - ((to.Y - from.Y) * (point.X - from.X));

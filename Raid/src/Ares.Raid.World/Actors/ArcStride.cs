@@ -98,6 +98,9 @@ internal sealed class ArcStride
     private const double JumpBraking = 3;
     private const double FallSpeed = 1000;
     private const double LandingSpeed = 300;
+
+    // How far below the top of a jump it looks for the ground it lands on, in centimetres.
+    private const double LandingReach = 6000;
     private const double Hanging = 0.85;
     private const double MostFlightSeconds = 20;
 
@@ -182,6 +185,36 @@ internal sealed class ArcStride
     /// <summary>Where its ways start: the place nearest its middle on the ground its size can walk on, or the ground below it elsewhere.</summary>
     public Double3 Start => _spot is { } spot ? Double3.From(spot.Place) : Ground;
 
+    /// <summary>Whether it is off the ground its size can walk on, such as after a jump, or on a piece of it too small to walk around on.</summary>
+    public bool Astray => _paths is not null && !(Own() is { } spot && _paths.IsRoomy(spot.Piece));
+
+    /// <summary>Where it can stand near a place: on the piece of ground it is on or another it can walk around on, or else on any.</summary>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <param name="reach">How far from it, seen from above, in centimetres.</param>
+    /// <returns>The place itself when it is on that ground, the nearest on it, or null when there is none.</returns>
+    public Double3? Standable(Double3 place, double reach)
+    {
+        if (_paths is null)
+        {
+            return place;
+        }
+
+        GroundSpot? near = _paths.Spot(place.ToVector3D(), reach, null);
+        if (near is { } any && !_paths.IsRoomy(any.Piece) && Own() is { } own)
+        {
+            // Rather not onto a small piece, though it can jump free from there.
+            near = _paths.Spot(place.ToVector3D(), reach, own.Piece) ?? near;
+        }
+
+        if (near is not { } spot)
+        {
+            return null;
+        }
+
+        Double3 stand = Double3.From(spot.Place);
+        return ((stand - place) with { Z = 0 }).Length() > EdgeRoom ? stand : place;
+    }
+
     /// <summary>Where it faces, level.</summary>
     public Double3 Ahead => Forward(_yaw);
 
@@ -252,6 +285,23 @@ internal sealed class ArcStride
         Still = false;
     }
 
+    /// <summary>Whether a jump into the air comes down on ground with room for it to walk on, with nothing in the way.</summary>
+    /// <param name="plan">The jump.</param>
+    /// <returns>Whether it does; always true where it knows no ways.</returns>
+    public bool Frees(ArcJumpPlan plan)
+    {
+        if (_paths is null || _collision is null)
+        {
+            return true;
+        }
+
+        // It loses the rest of its speed over the ground on its way down.
+        Double3 over = plan.Top + ((plan.Velocity with { Z = 0 }) * (1 / JumpBraking));
+        return _collision.Raycast(over.ToVector3D(), -System.Numerics.Vector3.UnitZ, LandingReach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is { Distance: > 0 } ground
+            && _paths.Spot(ground.Point, EdgeRoom, null) is { } spot && _paths.IsRoomy(spot.Piece)
+            && (plan with { Landing = Double3.From(ground.Point) }).Fits(_collision, Location, _height);
+    }
+
     /// <summary>Throws it into the air (<see cref="Fly"/>).</summary>
     /// <param name="plan">The jump.</param>
     public void Jump(ArcJumpPlan plan)
@@ -309,6 +359,9 @@ internal sealed class ArcStride
 
         Pose();
     }
+
+    // The ground its size can walk on where it is, if any.
+    private GroundSpot? Own() => _spot ?? _paths?.Spot(Ground.ToVector3D(), EdgeRoom, null);
 
     // It stands where it came down, its body as low as it came; it rises on its legs again as it goes on.
     private void Land(double floor)

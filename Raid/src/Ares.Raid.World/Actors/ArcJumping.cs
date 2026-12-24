@@ -192,22 +192,39 @@ internal sealed class ArcJumping
         Double3 from = _walking.Stride.Location;
         if (!jump.Frees)
         {
-            return ArcJumpPlan.Onto(jump, from, Double3.From(situation.TargetLocation), Double3.From(situation.TargetVelocity)) is { } onto && onto.Fits(_collision, from, _walking.Height)
+            return Onto(jump, from, Double3.From(situation.TargetLocation), Double3.From(situation.TargetVelocity)) is { } onto && onto.Fits(_collision, from, _walking.Height)
                 ? onto
                 : null;
         }
 
+        // To get free it takes the first way that brings it to ground it can walk on, or else the first it can take at all.
+        ArcJumpPlan? any = null;
         for (int tries = 0; tries < FreeTries; tries++)
         {
             double off = FreeAngle * Math.Sqrt(_random.NextDouble()) * Math.PI / 180;
             double turn = 2 * Math.PI * _random.NextDouble();
             Double3 way = new(Math.Sin(off) * Math.Cos(turn), Math.Sin(off) * Math.Sin(turn), Math.Cos(off));
-            if (ArcJumpPlan.Over(jump, from, from + (way * FreeDistance)) is { } plan)
+            ArcJumpPlan? plan = ArcJumpPlan.Over(jump, from, from + (way * FreeDistance));
+            if (plan is { } found && _walking.Stride.Frees(found))
             {
                 return plan;
             }
+
+            any ??= plan;
         }
 
-        return null;
+        return any;
+    }
+
+    // The jump onto its target. Where that stands on no ground the ARC could walk on from, it lands as near as there is some,
+    // when what the landing does still reaches that far.
+    private ArcJumpPlan? Onto(ArcJump jump, Double3 from, Double3 target, Double3 velocity)
+    {
+        if (ArcJumpPlan.Onto(jump, from, target, velocity) is not { } plan || _walking.Stride.Standable(plan.Landing, jump.Area.Radius) is not { } landing)
+        {
+            return null;
+        }
+
+        return landing == plan.Landing ? plan : ArcJumpPlan.Onto(jump, from, target + (landing - plan.Landing), velocity);
     }
 }

@@ -71,6 +71,45 @@ public sealed class ArcWalkingTests
         Assert.False(walker.Wants);
     }
 
+    // From off its ground it comes back; a target far from that ground it goes to the edge for, and it is only stuck where it finds no way back.
+    [Theory]
+    [InlineData(-250, 1500, 1300, 1700, false)]
+    [InlineData(2000, 4900, 3950, 4100, false)]
+    [InlineData(-1500, 1500, -1550, -1450, true)]
+    public void It_goes_as_near_as_its_ground_allows_from_wherever_it_is(double from, double to, double least, double most, bool stuck)
+    {
+        GroundNavigation ground = new(new GroundMesh(SyntheticGround.Build([SyntheticGround.Rectangle(0, -2000, 4000, 2000)])));
+        ArcWalking walker = new(Profile with { StopDistance = 100 }, WalkerShape.Walker, new Vector3D(from, 0, 145), 0, null, ground, null, 1);
+        Vector3D target = new(to, 0, 0);
+
+        Advance(walker, 0, 15, new ArcPerception(ArcAiState.Combat, 7, target, true, target, 0, null, false));
+
+        Assert.InRange(walker.Pose.Location.X, least, most);
+        Assert.Equal(stuck, walker.Wants);
+    }
+
+    // It can stand on the top of a rock but not walk around there: it is stuck when that keeps it from its target, and it jumps there
+    // from a floor only when there is no ground near that it can walk on from.
+    [Fact]
+    public void A_piece_of_ground_too_small_for_it_keeps_it_from_its_target_and_is_the_last_place_to_jump_to()
+    {
+        GroundNavigation ground = new(new GroundMesh(SyntheticGround.Build([SyntheticGround.Rectangle(0, -2000, 4000, 2000), SyntheticGround.Rectangle(4600, -200, 5000, 200)])));
+        ArcWalking stuck = new(Profile with { StopDistance = 100 }, WalkerShape.Walker, new Vector3D(4800, 0, 145), 0, null, ground, null, 1);
+        Vector3D target = new(1000, 0, 0);
+        Advance(stuck, 0, 8, new ArcPerception(ArcAiState.Combat, 7, target, true, target, 0, null, false));
+        Assert.InRange(stuck.Pose.Location.X, 4500, 4700);
+        Assert.True(stuck.Wants);
+
+        ArcStride free = new ArcWalking(Profile, WalkerShape.Walker, new Vector3D(3000, 0, 145), 0, null, ground, null, 1).Stride;
+        Assert.Equal(new Double3(3500, 100, 0), free.Standable(new Double3(3500, 100, 0), 450));
+        Assert.Equal(new Double3(4000, 0, 0), free.Standable(new Double3(4300, 0, 0), 450));
+        Assert.Equal(new Double3(4000, 0, 0), free.Standable(new Double3(4620, 0, 0), 650));
+
+        // With nothing else near, it takes the small piece: it can jump free from there.
+        Assert.Equal(new Double3(4800, 0, 0), free.Standable(new Double3(4800, 0, 0), 450));
+        Assert.Null(free.Standable(new Double3(5600, 0, 0), 450));
+    }
+
     [Fact]
     public void Round_a_closed_route_it_goes_on_and_on()
     {

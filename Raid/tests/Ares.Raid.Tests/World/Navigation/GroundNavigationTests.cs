@@ -100,6 +100,21 @@ public sealed class GroundNavigationTests
     }
 
     [Fact]
+    public void A_large_arc_comes_back_onto_its_ground_and_as_near_to_a_place_off_it_as_it_can()
+    {
+        // A floor, and the top of a rock beside it that no way leads to.
+        GroundNavigation navigation = new(new GroundMesh(SyntheticGround.Build([SyntheticGround.Rectangle(0, 0, 2000, 2000), SyntheticGround.Rectangle(2300, 0, 2500, 200, 100)])));
+
+        Assert.Empty(navigation.Find(new Vector3D(100, 1900, 0), new Vector3D(100, 3000, 0)));
+        Assert.Equal([new Vector3D(100, 2000, 0)], navigation.Approach(new Vector3D(100, 1900, 0), new Vector3D(100, 3000, 0), 1500));
+        Assert.Empty(navigation.Approach(new Vector3D(100, 1900, 0), new Vector3D(100, 3600, 0), 1500));
+
+        // Between the two it is nearer to the rock, but that does not lead to where it goes.
+        Assert.Equal([new Vector3D(2000, 100, 0), new Vector3D(500, 100, 0)], navigation.Approach(new Vector3D(2200, 100, 0), new Vector3D(500, 100, 0), 1500));
+        Assert.Empty(navigation.Approach(new Vector3D(-400, 100, 0), new Vector3D(500, 100, 0), 1500));
+    }
+
+    [Fact]
     public void A_search_gives_up_after_its_expansions()
     {
         GroundMesh mesh = new(Squares(20, 20, (_, _) => false));

@@ -20,6 +20,16 @@ public interface IGroundPaths
     /// </returns>
     IReadOnlyList<Vector3D> Find(Vector3D from, Vector3D to);
 
+    /// <summary>
+    /// Finds a way for a large ARC, whose ground ends far from walls: it may itself be off that ground, such as after a jump,
+    /// and most places players are at are.
+    /// </summary>
+    /// <param name="from">Where the ARC is, in world centimetres.</param>
+    /// <param name="to">Where it wants to go, in world centimetres.</param>
+    /// <param name="reach">How far from there the way may end, in centimetres.</param>
+    /// <returns>The corners, as <see cref="Find"/> gives them; the first is where it comes back onto the ground when it is off it.</returns>
+    IReadOnlyList<Vector3D> Approach(Vector3D from, Vector3D to, double reach) => Find(from, to);
+
     /// <summary>The place on the ground nearest a point.</summary>
     /// <param name="point">The point, in world centimetres.</param>
     /// <param name="maxDistance">How far to look, in centimetres.</param>
@@ -32,6 +42,11 @@ public interface IGroundPaths
     /// <param name="piece">The piece (<see cref="GroundSpot.Piece"/>), or null for any.</param>
     /// <returns>The place, or null when there is no such ground that near.</returns>
     GroundSpot? Spot(Vector3D point, double maxDistance, int? piece);
+
+    /// <summary>Whether a piece of the ground is large enough for the ARC to walk around on, unlike the top of a rock.</summary>
+    /// <param name="piece">The piece (<see cref="GroundSpot.Piece"/>).</param>
+    /// <returns>Whether it is.</returns>
+    bool IsRoomy(int piece) => true;
 
     /// <summary>
     /// Where to start among places to walk between: ground can be cut off from the rest of the map, such as the top of a rock,

@@ -44,6 +44,10 @@ internal sealed class ArcWalking : ArcGround
     private const double RouteGap = 10000;
     private const double MostDetour = 2;
 
+    // How far from what it goes after its way may end, and how far from a stop on its route, in centimetres.
+    private const double ChaseReach = 5000;
+    private const double StopReach = 300;
+
     // How far from its route the ground it walks on may be, in centimetres.
     private const double RouteReach = 2500;
 
@@ -70,6 +74,9 @@ internal sealed class ArcWalking : ArcGround
     // The goal its way leads to, and when it may look for another way.
     private Double3? _goal;
     private double _planAt;
+
+    // Whether it found no way there because it is off the ground it can walk on.
+    private bool _astray;
 
     // Whether that is its target in combat.
     private bool _chases;
@@ -445,20 +452,23 @@ internal sealed class ArcWalking : ArcGround
         if (clock >= _planAt && (_goal is not { } last || Level(place - last) > MovedDistance || !_way.Exists || Strayed() || Stride.Blocked))
         {
             (_goal, _along) = (place, null);
-            _way.Begin(Stride.Ground, Find(Stride.Start, place));
+            _way.Begin(Stride.Ground, Find(Stride.Start, place, ChaseReach));
+            _astray = !_way.Exists && Stride.Astray;
             _planAt = clock + (_way.Exists ? _profile.ReplanSeconds : RetrySeconds);
         }
 
         if (!_way.Exists)
         {
-            Wants = false;
+            // Off its ground it is stuck; on it, there is only no way there.
+            Wants = _astray;
             return ArcStrideOrder.Stand(place);
         }
 
         // Its way may end before the place, which is too near a wall for its size. It stops less far before that end then.
         double before = Math.Max(0, stop - Level(place - _way.End));
         double left = Level(_way.End - Stride.Ground) - before;
-        Wants = left > Arrived;
+        // Where it can get no nearer on a small piece of ground, it is stuck there.
+        Wants = left > Arrived || (Level(place - _way.End) > stop + Arrived && Stride.Astray);
         return (left > Reached ? Follow(speed, before) : null) ?? ArcStrideOrder.Stand(place);
     }
 
@@ -515,7 +525,7 @@ internal sealed class ArcWalking : ArcGround
         for (double tried = _stretch; tried <= most; tried += _stretch)
         {
             from = NextStop(route, from);
-            if (Near(route.PointAt(from)) is not { } place || Level(place - start) < LookAhead || Find(start, place) is not { Count: > 0 } corners
+            if (Near(route.PointAt(from)) is not { } place || Level(place - start) < LookAhead || Find(start, place, StopReach) is not { Count: > 0 } corners
                 || Length(start, corners) > tried * detour)
             {
                 continue;
@@ -582,5 +592,5 @@ internal sealed class ArcWalking : ArcGround
 
     private Double3? Near(Vector3D place) => _paths is null ? Double3.From(place) : _paths.Nearest(place, RouteReach) is { } near ? Double3.From(near) : null;
 
-    private IReadOnlyList<Vector3D> Find(Double3 from, Double3 to) => _paths is null ? [to.ToVector3D()] : _paths.Find(from.ToVector3D(), to.ToVector3D());
+    private IReadOnlyList<Vector3D> Find(Double3 from, Double3 to, double reach) => _paths is null ? [to.ToVector3D()] : _paths.Approach(from.ToVector3D(), to.ToVector3D(), reach);
 }

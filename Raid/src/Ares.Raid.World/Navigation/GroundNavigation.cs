@@ -22,6 +22,10 @@ public sealed class GroundNavigation : IGroundPaths
     /// <summary>How far from the ground the ends of a way may be, unless told otherwise, in centimetres.</summary>
     private const double DefaultEndReach = 300;
 
+    // Something farther than this from the ground is off it, in centimetres, and it comes back onto it from this many times its radius away.
+    private const double OffGround = 30;
+    private const double ReturnRadii = 2;
+
     // Corners nearer to each other than this are one, in centimetres.
     private const double SamePlace = 1;
 
@@ -60,15 +64,46 @@ public sealed class GroundNavigation : IGroundPaths
     public IReadOnlyList<Vector3D> Find(Vector3D from, Vector3D to)
     {
         Expansions = 0;
-        if (_mesh.Locate(Double3.From(from), _endReach) is not { } start
-            || _mesh.Locate(Double3.From(to), _endReach, _mesh.RegionOf(start.Polygon)) is not { } goal
-            || !Search(start, goal))
+        Double3 here = Double3.From(from);
+        return _mesh.Locate(here, _endReach) is { } start && _mesh.Locate(Double3.From(to), _endReach, _mesh.RegionOf(start.Polygon)) is { } goal
+            ? Way(start, goal, Distance(here, start.Position) > _mesh.AgentRadius)
+            : [];
+    }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<Vector3D> Approach(Vector3D from, Vector3D to, double reach)
+    {
+        Expansions = 0;
+        (Double3 here, Double3 there) = (Double3.From(from), Double3.From(to));
+        double back = Math.Max(_endReach, ReturnRadii * _mesh.AgentRadius);
+        if (_mesh.Locate(here, back) is not { } start)
+        {
+            return [];
+        }
+
+        bool off = Distance(here, start.Position) > OffGround;
+        GroundPlace? goal = _mesh.Locate(there, reach, _mesh.RegionOf(start.Polygon));
+
+        // Off the ground, it need not come back onto the nearest piece, such as the top of a rock, when that does not lead there.
+        if (off && _mesh.Locate(there, reach) is { } nearest && _mesh.RegionOf(nearest.Polygon) != _mesh.RegionOf(start.Polygon)
+            && _mesh.Locate(here, back, _mesh.RegionOf(nearest.Polygon), level: true) is { } other)
+        {
+            (start, goal) = (other, nearest);
+        }
+
+        return goal is { } end ? Way(start, end, off) : [];
+    }
+
+    // The corners from one place to another, with the first place when the ARC has to come there first.
+    private IReadOnlyList<Vector3D> Way(GroundPlace start, GroundPlace goal, bool comesBack)
+    {
+        if (!Search(start, goal))
         {
             return [];
         }
 
         _corners.Clear();
-        if (Distance(Double3.From(from), start.Position) > _mesh.AgentRadius)
+        if (comesBack)
         {
             _corners.Add(start.Position.ToVector3D());
         }
@@ -97,6 +132,9 @@ public sealed class GroundNavigation : IGroundPaths
     /// <inheritdoc/>
     public GroundSpot? Spot(Vector3D point, double maxDistance, int? piece) =>
         _mesh.Locate(Double3.From(point), maxDistance, piece, level: true) is { } place ? new GroundSpot(place.Position.ToVector3D(), _mesh.RegionOf(place.Polygon)) : null;
+
+    /// <inheritdoc/>
+    public bool IsRoomy(int piece) => _mesh.IsRoomy(piece);
 
     /// <inheritdoc/>
     public Vector3D? Start(Vector3D near, IReadOnlyList<Vector3D> places, double maxDistance)
