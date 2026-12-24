@@ -10,12 +10,16 @@ namespace Ares.Raid.World.Actors;
 /// <summary>The abilities of the raid's ARCs (<see cref="IArcAbility"/>), and what they reach of the raid.</summary>
 public sealed partial class WorldArcs : IArcSurroundings
 {
-    private static readonly ArcAbilityKind[] s_abilityKinds = Enum.GetValues<ArcAbilityKind>();
+    private static readonly ArcAbilityKind[] s_weapons = [ArcAbilityKind.Flamethrower];
+    private static readonly ArcAbilityKind[] s_otherAbilities = [.. Enum.GetValues<ArcAbilityKind>().Except(s_weapons)];
 
     private readonly List<ArcSensedPlayer> _seen = [];
 
     // The ARCs that blow themselves up once the abilities of the kind that is moved on are through.
     private readonly List<(WorldArc Arc, ArcExplosion Explosion)> _exploding = [];
+
+    // The players flames touch, who burn then as well.
+    private readonly List<ArcFlameHit> _burning = [];
 
     // The players as the abilities of the kind that is moved on found them.
     private IReadOnlyList<ArcSensedPlayer>? _abilityPlayers;
@@ -87,12 +91,13 @@ public sealed partial class WorldArcs : IArcSurroundings
         arc.Backup is { } backup && _builds[arc].Profile.Backup is { } profile ? new ArcBackup(backup.Ability, backup.PartId, profile, sequence, log) : null;
 
     // Moves on the abilities of every ARC, one kind after the other. Those of a sleeping ARC only while they are not idle.
-    private void UpdateAbilities(double now)
+    private void UpdateAbilities(double now, ArcAbilityKind[] kinds)
     {
-        foreach (ArcAbilityKind kind in s_abilityKinds)
+        foreach (ArcAbilityKind kind in kinds)
         {
             _abilityPlayers = null;
             _exploding.Clear();
+            _burning.Clear();
             for (int index = 0; index < _arcs.Count; index++)
             {
                 ArcMotion motion = _motions[index];
@@ -118,6 +123,11 @@ public sealed partial class WorldArcs : IArcSurroundings
             foreach ((WorldArc arc, ArcExplosion explosion) in _exploding)
             {
                 Explode(arc, explosion, now);
+            }
+
+            foreach (ArcFlameHit hit in _burning)
+            {
+                FlameLanded?.Invoke(hit);
             }
         }
 
@@ -179,6 +189,22 @@ public sealed partial class WorldArcs : IArcSurroundings
     void IArcSurroundings.Explode(WorldArc arc, ArcExplosion explosion, double now) => Explode(arc, explosion, now);
 
     void IArcSurroundings.ExplodeLast(WorldArc arc, ArcExplosion explosion) => _exploding.Add((arc, explosion));
+
+    bool IArcSurroundings.HeldIdle(WorldArc arc) => _motions[arc.Index].Forced is { Alertness: ArcAiState.Idle };
+
+    void IArcSurroundings.GiveBack(WorldArc arc, ArcForcedAlertness hold, ArcForcedAlertness? previous)
+    {
+        if (_motions[arc.Index].Forced == hold && !IsWreck(arc))
+        {
+            ForceAlertness(arc, previous);
+        }
+    }
+
+    double IArcSurroundings.Tilt(WorldArc arc) => _motions[arc.Index].Hit?.Tilt ?? 0;
+
+    void IArcSurroundings.BurnLast(ArcFlameHit hit) => _burning.Add(hit);
+
+    void IArcSurroundings.LogPattern(WorldArc arc, ArcPatternSummary pattern) => ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, pattern));
 
     void IArcSurroundings.Land(ArcRamLanding landing) => RamLanded?.Invoke(landing);
 

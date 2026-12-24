@@ -2,10 +2,14 @@ namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// The kinds of abilities, in the order they are moved on within a tick: one kind for every ARC, then the next. What one does
-/// may destroy an ARC that is due later in the same tick, so the order is part of how they behave.
+/// may destroy an ARC that is due later in the same tick, so the order is part of how they behave. ARCs on fire take their
+/// damage after the weapons, before all others.
 /// </summary>
 internal enum ArcAbilityKind
 {
+    /// <summary>A flamethrower (<see cref="ArcFlamer"/>), a weapon.</summary>
+    Flamethrower,
+
     /// <summary>A charge at its target (<see cref="ArcRamming"/>).</summary>
     Ram,
 

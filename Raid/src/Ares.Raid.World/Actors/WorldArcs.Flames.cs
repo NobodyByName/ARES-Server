@@ -17,15 +17,11 @@ namespace Ares.Raid.World.Actors;
 public sealed record ArcFlameHit(WorldArc Arc, ulong Target, ArcFlame Flame, ArcFlameProfile Profile, Vector3D Muzzle, Vector3D Impact, Vector3D Normal);
 
 /// <summary>
-/// The flamethrowers of ARCs (<see cref="ArcFlameControl"/>): each fires patterns of flames at its target while its ARC is
-/// in combat, right after the guns. Its fire flies on every advance (<see cref="ArcFlameJet"/>) and lands on whoever it
-/// touches (<see cref="FlameLanded"/>), the target or not.
+/// The flamethrowers of ARCs (<see cref="ArcFlamer"/>) as the raid and its clients see them: whom their fire touches is
+/// reported (<see cref="FlameLanded"/>).
 /// </summary>
 public sealed partial class WorldArcs
 {
-    // Fastest an ARC on the ground still rolls when it starts its flamethrower, in cm/s.
-    private const double RollingStartSpeed = 80;
-
     private readonly Dictionary<ArcClass, ulong> _flameAbilities = [];
     private readonly Dictionary<ArcClass, SourcedGameplayCue?> _flameCues = [];
 
@@ -58,7 +54,7 @@ public sealed partial class WorldArcs
     }
 
     // The flamethrower of a new ARC: none without one or without a flame profile.
-    private ArcFlamer? FlamerOf(ArcClass arc, ArcFireLog log, int seed)
+    private ArcFlamer? FlamerOf(ArcClass arc, ArcGround? ground, ArcFireLog log, int seed)
     {
         if (_builds[arc] is not { Flame: { } flame, Profile.Flame: { } profile })
         {
@@ -66,98 +62,14 @@ public sealed partial class WorldArcs
         }
 
         ArcFlameControl control = new(flame, arc.Flamethrower!, profile, log, _worldStart, seed);
-        return new ArcFlamer(control, new ArcFlameJet(flame, profile, _collision, control.Random));
+        return new ArcFlamer(control, new ArcFlameJet(flame, profile, _collision, control.Random), ground);
     }
-
-    // Each ARC's flamethrower moves on, then its fire flies and lands. A despawned ARC's forgets both, and a forced pattern
-    // that stopped gives the ARC its earlier hold back.
-    private void Burn(double now)
-    {
-        IReadOnlyList<ArcSensedPlayer>? players = null;
-        List<ArcFlameHit> landed = [];
-        for (int index = 0; index < _arcs.Count; index++)
-        {
-            ArcMotion motion = _motions[index];
-            if (motion.Flame is not var (control, jet))
-            {
-                continue;
-            }
-
-            WorldArc arc = _arcs[index];
-            if (arc.Destroyed)
-            {
-                control.Abandon();
-                continue;
-            }
-
-            players ??= Players?.Invoke() ?? [];
-            ArcFireSituation situation = FlameSituation(arc, motion, control, players);
-            Vector3D muzzle = ArcGunnery.Muzzle(Pose(arc), control.Flame.Muzzles[0].Transform);
-            double distance = situation.TargetFeet is { } feet ? ArcRoutes.Distance(Pose(arc).Location, feet) : double.PositiveInfinity;
-            if (control.Update(now, situation, distance) is { } summary)
-            {
-                ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, summary));
-            }
-
-            if (control.Phase == ArcFirePhase.Idle)
-            {
-                jet.Lower();
-            }
-            else if (situation.TargetFeet is { } target)
-            {
-                jet.Aim(muzzle, target with { Z = target.Z + control.Profile.AimHeight }, now);
-            }
-
-            foreach (ArcFlameTouch touch in jet.Advance(now, control.FlameId, control.FlameStartedAt, muzzle, players))
-            {
-                control.Reached();
-                landed.Add(new ArcFlameHit(arc, touch.Target, control.Flame, control.Profile, muzzle, touch.Entry.Point, touch.Entry.Normal));
-            }
-
-            if (control is not { Phase: ArcFirePhase.Idle, ForcePending: false, Hold: { } hold })
-            {
-                continue;
-            }
-
-            control.Hold = null;
-            if (motion.Forced == hold.Hold && !IsWreck(arc))
-            {
-                ForceAlertness(arc, hold.Previous);
-            }
-        }
-
-        foreach (ArcFlameHit hit in landed)
-        {
-            FlameLanded?.Invoke(hit);
-        }
-    }
-
-    // As for a gun (see Gunner.Situation): a forced pattern knows where its target really is.
-    private ArcFireSituation FlameSituation(WorldArc arc, ArcMotion motion, ArcFlameControl control, IReadOnlyList<ArcSensedPlayer> players)
-    {
-        bool dead = IsWreck(arc);
-        ArcPerception perception = motion.Forced is { Alertness: ArcAiState.Idle } ? ArcPerception.None : Perception(arc);
-        Vector3D? feet = perception.TargetVisible ? perception.TargetLocation : perception.LastKnownLocation;
-        ulong target = perception.Target;
-        if ((control.Forced || control.ForcePending) && target != 0 && players.FirstOrDefault(sensed => sensed.Target == target) is { Target: not 0 } player)
-        {
-            (feet, target) = player.Perceivable ? (player.Location, target) : (feet, 0UL);
-        }
-
-        bool steady = motion.Ground is { } ground
-            ? ArcRoutes.Distance(ground.Pose.Velocity, default) <= RollingStartSpeed
-            : motion.Hit is not { } hit || hit.Tilt <= control.Profile.MaxTiltDegrees;
-        return new ArcFireSituation(!dead && FlamethrowerIntact(motion, control), dead, perception.Alertness, target, perception.TargetVisible, feet, steady);
-    }
-
-    // Whether enough of the flamethrower's parts are intact for it to work (all are while the ARC takes no damage).
-    private static bool FlamethrowerIntact(ArcMotion motion, ArcFlameControl control) =>
-        motion.Health is not { } health || ArcCapabilityRules.Works(control.Flame.PartIds, control.Flame.RequiredIntactness, health.Health);
 
     // The operator's pattern (see ForceFire).
-    private bool ForceFlame(WorldArc arc, ArcMotion motion, ArcFlameControl control, ulong target)
+    private bool ForceFlame(WorldArc arc, ArcMotion motion, ArcFlamer flamer, ulong target)
     {
-        if (control is not { Phase: ArcFirePhase.Idle, ForcePending: false } || !FlamethrowerIntact(motion, control))
+        ArcFlameControl control = flamer.Control;
+        if (control is not { Phase: ArcFirePhase.Idle, ForcePending: false } || motion.Health is not { } health || !flamer.Works(health.Health))
         {
             return false;
         }
@@ -186,7 +98,4 @@ public sealed partial class WorldArcs
         return new ArcTurretAim([.. control.Flame.PartIds.Select(part => new ArcGunAim(part, ArcTurretAim.Tracking, default,
             (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), control.Stamp, target, arc.Class.TurretAimKind))]);
     }
-
-    // An ARC's flamethrower: what runs it and its fire in the air.
-    private sealed record ArcFlamer(ArcFlameControl Control, ArcFlameJet Jet);
 }

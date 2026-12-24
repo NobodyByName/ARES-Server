@@ -54,6 +54,22 @@ internal interface IArcSurroundings
     /// <returns>The perception.</returns>
     ArcPerception Perception(WorldArc arc);
 
+    /// <summary>Whether the operator holds an ARC idle, so that its weapons leave everyone alone.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True for one held idle.</returns>
+    bool HeldIdle(WorldArc arc);
+
+    /// <summary>Ends the hold an operator's fire pattern put on an ARC, unless the operator changed it meanwhile.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="hold">The pattern's hold.</param>
+    /// <param name="previous">The one before, which the ARC gets back; null for none.</param>
+    void GiveBack(WorldArc arc, ArcForcedAlertness hold, ArcForcedAlertness? previous);
+
+    /// <summary>How far a hit tilts an ARC off its level.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The angle, in degrees; 0 for one no hit throws about.</returns>
+    double Tilt(WorldArc arc);
+
     /// <summary>Whether nothing is above a place.</summary>
     /// <param name="place">The place, in world centimetres.</param>
     /// <returns>True under open sky.</returns>
@@ -111,6 +127,10 @@ internal interface IArcSurroundings
     /// <param name="explosion">Its explosion.</param>
     void ExplodeLast(WorldArc arc, ArcExplosion explosion);
 
+    /// <summary>An ARC's flame touches a player, which burns them once the flamethrowers of every ARC were moved on.</summary>
+    /// <param name="hit">The hit.</param>
+    void BurnLast(ArcFlameHit hit);
+
     /// <summary>An ARC's charge hits a player.</summary>
     /// <param name="landing">The hit.</param>
     void Land(ArcRamLanding landing);
@@ -138,6 +158,11 @@ internal interface IArcSurroundings
     /// <param name="arc">The ARC.</param>
     /// <param name="now">Raid clock, in seconds.</param>
     void TakeOut(WorldArc arc, double now);
+
+    /// <summary>Logs a fire pattern of an ARC, once its firing ended.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="pattern">How it went.</param>
+    void LogPattern(WorldArc arc, ArcPatternSummary pattern);
 
     /// <summary>Logs what an ARC did.</summary>
     /// <param name="name">The name of the log line.</param>
