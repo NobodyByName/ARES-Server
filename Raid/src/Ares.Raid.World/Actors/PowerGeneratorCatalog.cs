@@ -45,22 +45,9 @@ public sealed class PowerGeneratorCatalog : IPlacedDevices<PowerGeneratorState>
         }
 
         _placed = paths.Exports();
-        List<StaticObjectExport> records = [];
-        Dictionary<string, ulong> meshes = generators.Select(generator => generator.Box.Mesh).Distinct(StringComparer.Ordinal).ToDictionary(path => path, Export, StringComparer.Ordinal);
-        _meshes = [.. generators.Select(generator => meshes[generator.Box.Mesh])];
-        _meshExports = new ObjectExports(records);
-        return;
-
-        // An asset exported by name: its package, then the object in it. The client loads it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
-        }
+        NamedExports meshes = new(FirstExportGuid);
+        _meshes = [.. generators.Select(generator => meshes.Add(generator.Box.Mesh))];
+        _meshExports = meshes.Build();
     }
 
     /// <summary>The generators of a map.</summary>

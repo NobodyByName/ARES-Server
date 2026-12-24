@@ -77,39 +77,22 @@ public sealed class MultiProbeCatalog
             ulong actor = paths.MapObject(paths.Level(placement.Cell), placement.Actor);
             return new MultiProbeConsole(index, actor, paths.MapObject(actor, MultiProbeClasses.SummonComponent), placement);
         })];
-        List<StaticObjectExport> records = [];
+        NamedExports exports = new(FirstExportGuid);
         if (_model is { } model)
         {
-            _archetype = Export(MultiProbeClasses.Capsule.Archetype);
-            _summonAnimation = model.Summon.AnimationContainer is { } summon ? Export(ObjectPath(summon)) : 0;
+            _archetype = exports.Add(MultiProbeClasses.Capsule.Archetype);
+            _summonAnimation = model.Summon.AnimationContainer is { } summon ? exports.AddAsset(summon) : 0;
             foreach (MultiProbeInteraction interaction in (MultiProbeInteraction[])[model.Enter, model.Abort, model.Reenter])
             {
                 foreach (string container in new[] { interaction.AnimationContainer, interaction.DownedAnimationContainer }.OfType<string>())
                 {
-                    if (!_animations.ContainsKey(container))
-                    {
-                        _animations[container] = Export(ObjectPath(container));
-                    }
+                    _animations[container] = exports.AddAsset(container);
                 }
             }
         }
 
         _placed = paths.Exports();
-        _exports = new ObjectExports(records);
-        return;
-
-        static string ObjectPath(string package) => $"{package}.{package[(package.LastIndexOf('/') + 1)..]}";
-
-        // An object path exported by name: its package, then the object in it. The client loads it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
-        }
+        _exports = exports.Build();
     }
 
     /// <summary>All consoles.</summary>

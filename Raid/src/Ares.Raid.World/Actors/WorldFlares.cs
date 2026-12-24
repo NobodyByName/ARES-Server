@@ -94,22 +94,10 @@ public sealed class WorldFlares
         _flight = flight ?? throw new ArgumentNullException(nameof(flight));
         _collision = collision;
         _random = new Random(seed ^ DriftSeedSalt);
-        List<StaticObjectExport> records = [];
-        LauncherArchetype = Export(DownedFlares.Launcher.Archetype);
-        FlareArchetype = Export(DownedFlares.Flare.Archetype);
-        _exports = new ObjectExports(records);
-        return;
-
-        // An object path exported by name: its package, then the object in it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
-        }
+        NamedExports exports = new(FirstExportGuid);
+        LauncherArchetype = exports.Add(DownedFlares.Launcher.Archetype);
+        FlareArchetype = exports.Add(DownedFlares.Flare.Archetype);
+        _exports = exports.Build();
     }
 
     /// <summary>Static id of the launcher class default.</summary>

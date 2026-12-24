@@ -54,27 +54,15 @@ public sealed class LandedExtractorCatalog
     private LandedExtractorCatalog(ReplicationContext replication, IEnumerable<string> animations)
     {
         _replication = replication;
-        List<StaticObjectExport> records = [];
-        _extractor = Export(ExtractorClasses.Extractor.Archetype);
-        _descent = Export(ExtractorClasses.Descent.Archetype);
-        foreach (string animation in animations.Distinct(StringComparer.Ordinal))
+        NamedExports exports = new(FirstExportGuid);
+        _extractor = exports.Add(ExtractorClasses.Extractor.Archetype);
+        _descent = exports.Add(ExtractorClasses.Descent.Archetype);
+        foreach (string animation in animations)
         {
-            _animations[animation] = Export(animation);
+            _animations[animation] = exports.Add(animation);
         }
 
-        _exports = new ObjectExports(records);
-        return;
-
-        // An object path exported by name: its package, then the object in it. The client loads it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
-        }
+        _exports = exports.Build();
     }
 
     /// <summary>The extractors of a map.</summary>

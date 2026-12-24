@@ -75,8 +75,8 @@ public sealed class LootCatalog
     private readonly LootContentRolls _rolls;
     private readonly LootRules _lootRules;
     private readonly double _cullDistance;
+    private readonly NamedExports _classes = new(FirstClassGuid);
     private readonly ObjectExports _classExports;
-    private readonly Dictionary<string, ulong> _exported;
     private readonly List<LootContainer> _containers = [];
     private ulong _nextGuid = FirstGuid;
     private readonly Dictionary<ulong, LootContainer> _interactions = [];
@@ -132,8 +132,6 @@ public sealed class LootCatalog
         Random random = new(seed);
         _contents = new Random(seed ^ ContentSeedSalt);
         _areas = new LootValueAreas(rules.Areas);
-        List<StaticObjectExport> classes = [];
-        Dictionary<string, ulong> paths = new(StringComparer.Ordinal);
         List<LootContainer> containers = _containers;
         List<(LootSocket Socket, List<LootContainerClass> Classes)> servable = [];
         (int inactive, int untyped, int unsupported) = (0, 0, 0);
@@ -187,20 +185,14 @@ public sealed class LootCatalog
         ulong[] worldItems = new ulong[worldItemList.WordCount];
         foreach (LootContainerClass type in LootSocketClasses.ServedClasses(loot))
         {
-            _ = Export(type.Container.Archetype);
-            if (type.SearchAnimation is { } animation)
-            {
-                _ = Export(animation);
-            }
-
+            _ = Export(type);
             int bit = worldItemList.IndexOf(type.Container.Class) ?? throw new InvalidOperationException($"{type.Container.Class} is not a world item class");
             worldItems[bit / WorldItemClasses.WordBits] |= 1UL << (bit % WorldItemClasses.WordBits);
         }
 
         WorldItemClassBits = worldItems;
 
-        _classExports = new ObjectExports(classes);
-        _exported = paths;
+        _classExports = _classes.Build();
         Seed = seed;
         FreeStandingAreas names = new(rules.Areas);
         FreeStanding = [.. containers.Where(container => container.Source != LootContainerSource.Socket).Select(container => names.Describe(container.Class.Container.Class, container.Location))];
@@ -209,8 +201,7 @@ public sealed class LootCatalog
 
         void Add(LootContainerSource source, Vector3D location, Rotator rotation, LootSocket? socket, LootContainerClass type, string id, string? lootType = null)
         {
-            ulong archetype = Export(type.Container.Archetype);
-            ulong animation = type.SearchAnimation is { } path ? Export(path) : 0;
+            (ulong archetype, ulong animation) = Export(type);
             Place(source, location, rotation, socket, type, archetype, animation, id, lootType);
         }
 
@@ -292,22 +283,6 @@ public sealed class LootCatalog
 
             return new LootPlacedCounts(entries.Count, spawned, layer, unservable, untagged, rolls);
         }
-
-        // An object path exported by name: its package, then the object in it.
-        ulong Export(string path)
-        {
-            if (paths.TryGetValue(path, out ulong exported))
-            {
-                return exported;
-            }
-
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstClassGuid + (2 * (ulong)classes.Count);
-            classes.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            exported = FirstClassGuid + (2 * (ulong)classes.Count);
-            classes.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return paths[path] = exported;
-        }
     }
 
     /// <summary>All containers, including those spawned during the raid.</summary>
@@ -350,9 +325,14 @@ public sealed class LootCatalog
             return null;
         }
 
-        ulong animation = type.SearchAnimation is { } path ? _exported[path] : 0;
-        return Place(LootContainerSource.Operator, location, rotation, null, type, _exported[type.Container.Archetype], animation, null);
+        (ulong archetype, ulong animation) = Export(type);
+        return Place(LootContainerSource.Operator, location, rotation, null, type, archetype, animation, null);
     }
+
+    // The ids of a class's default and of the animation set of its search (0 without one). The constructor names those of
+    // every class it can spawn, so later ones are among the exports.
+    private (ulong Archetype, ulong Animation) Export(LootContainerClass type) =>
+        (_classes.Add(type.Container.Archetype), type.SearchAnimation is { } animation ? _classes.Add(animation) : 0);
 
     /// <summary>The container a search interaction belongs to.</summary>
     /// <param name="interaction">Interaction id.</param>

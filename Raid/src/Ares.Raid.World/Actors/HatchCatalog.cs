@@ -57,12 +57,12 @@ public sealed class HatchCatalog
         ArgumentNullException.ThrowIfNull(keys);
         _hatch = map.ExtractionHatch;
         Keys = map.Hatches.IsEmpty ? [] : keys.Of(_hatch.UnlockItems, "A raider hatch");
-        List<StaticObjectExport> records = [];
-        _archetype = Export(HatchClasses.Blueprint.Archetype);
-        ExitAnimation = _hatch.Extract.AnimationContainer is { } container ? Export($"{container}.{container[(container.LastIndexOf('/') + 1)..]}") : 0;
-        _dataAssets = map.Hatches.Where(placement => placement.Cell is null).Select(placement => placement.DataAsset).Distinct().ToDictionary(asset => asset, Export);
+        NamedExports exports = new(FirstExportGuid);
+        _archetype = exports.Add(HatchClasses.Blueprint.Archetype);
+        ExitAnimation = _hatch.Extract.AnimationContainer is { } container ? exports.AddAsset(container) : 0;
+        _dataAssets = map.Hatches.Where(placement => placement.Cell is null).Select(placement => placement.DataAsset).Distinct().ToDictionary(asset => asset, exports.Add);
         Hatches = [.. map.Hatches.Select((placement, index) => placement.Cell is { } cell ? Placed(index, placement, paths.Level(cell)) : Spawned(index, placement))];
-        _exports = new ObjectExports(records);
+        _exports = exports.Build();
         _placed = paths.Exports();
         return;
 
@@ -77,17 +77,6 @@ public sealed class HatchCatalog
             ulong actor = paths.MapObject(level, placement.Actor);
             return new Hatch(index, actor, paths.MapObject(actor, HatchClasses.UnlockComponent), paths.MapObject(actor, HatchClasses.MeshComponent),
                 paths.MapObject(actor, HatchClasses.ExtractionComponent), placement);
-        }
-
-        // An object path exported by name: its package, then the object in it. The client loads it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
         }
     }
 

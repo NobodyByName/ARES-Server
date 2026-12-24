@@ -129,26 +129,14 @@ public sealed class WorldPickups
         }
 
         _firstGuid = Math.Max(FirstGuid, firstFreeGuid);
-        List<StaticObjectExport> records = [];
-        Archetype = Export(Pickups.Class.Archetype);
+        NamedExports exports = new(FirstExportGuid);
+        Archetype = exports.Add(Pickups.Class.Archetype);
         foreach ((ushort index, ItemDefinition item) in items.Carried)
         {
-            _dataAssets[index] = Export(item.DataAsset);
+            _dataAssets[index] = exports.Add(item.DataAsset);
         }
 
-        _exports = new ObjectExports(records);
-        return;
-
-        // An object path exported by name: its package, then the object in it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
-        }
+        _exports = exports.Build();
     }
 
     /// <summary>Static id of the pickup class default, the archetype of every pickup.</summary>

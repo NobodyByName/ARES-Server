@@ -41,18 +41,13 @@ public sealed class CarryableBunches
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         _state = state ?? throw new ArgumentNullException(nameof(state));
         _carryables = carryables ?? throw new ArgumentNullException(nameof(carryables));
-        List<StaticObjectExport> records = [];
+        NamedExports exports = new(FirstExportGuid);
         foreach (string path in carryables.Definitions.Keys.Order(StringComparer.Ordinal))
         {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong archetype = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(archetype, package, $"Default__{path[(dot + 1)..]}", 0, false));
-            _archetypes[path] = archetype;
+            _archetypes[path] = exports.AddClassDefault(path);
         }
 
-        _exports = new ObjectExports(records);
+        _exports = exports.Build();
     }
 
     /// <summary>The actor of an object.</summary>

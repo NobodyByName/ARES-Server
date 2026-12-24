@@ -35,26 +35,10 @@ public sealed class HiddenBunkerCatalog
         _bunker = bunker;
         Relay = paths.MapObject(paths.Level(bunker.Relay.Cell), bunker.Relay.Actor);
         _placed = paths.Exports();
-        List<StaticObjectExport> records = [];
-        _archetypes = Enum.GetValues<BunkerDirection>().ToDictionary(direction => direction, direction => Export(HiddenBunkerClasses.Antenna(direction).Archetype));
-        _animations =
-        [
-            .. new[] { bunker.Request.AnimationContainer, bunker.Activation.AnimationContainer }.OfType<string>().Distinct(StringComparer.Ordinal)
-                .Select(container => Export($"{container}.{container[(container.LastIndexOf('/') + 1)..]}")),
-        ];
-        _exports = new ObjectExports(records);
-        return;
-
-        // An object path exported by name: its package, then the object in it. The client loads it.
-        ulong Export(string path)
-        {
-            int dot = path.LastIndexOf('.');
-            ulong package = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong exported = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(exported, package, path[(dot + 1)..], 0, false));
-            return exported;
-        }
+        NamedExports exports = new(FirstExportGuid);
+        _archetypes = Enum.GetValues<BunkerDirection>().ToDictionary(direction => direction, direction => exports.Add(HiddenBunkerClasses.Antenna(direction).Archetype));
+        _animations = [.. new[] { bunker.Request.AnimationContainer, bunker.Activation.AnimationContainer }.OfType<string>().Distinct(StringComparer.Ordinal).Select(exports.AddAsset)];
+        _exports = exports.Build();
     }
 
     /// <summary>Id of the relay.</summary>
