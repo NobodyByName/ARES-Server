@@ -289,7 +289,7 @@ for a foot on its way that is a guess.
 
 | Field in `trample` | Meaning |
 | --- | --- |
-| `originHeight` | How far above the ground under the foot the blow starts, in centimetres. |
+| `originHeight` | How far above the ground under the foot the blow starts, in centimetres; 50 as in the original game. |
 
 Without `trample` her feet hurt no one, but then she needs some other attack, or Host and Raid refuse the file.
 

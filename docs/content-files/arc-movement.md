@@ -402,8 +402,9 @@ and its two speeds, a walk and a run once it noticed someone, come from the game
 are guesses.
 
 The Queen's size and legs come from the game. Her walking speed, her steps at that speed, where her feet stand and how fast she
-turns are measured on the original game's while she was calm. The speed of her steps in a fight follows from the game's own
-settings. How far she wanders, how high she lifts her feet in a fight, how fast her head turns, slopes and how she limps are guesses.
+turns and turns her head are measured on the original game's while she was calm. Her speed in a fight (`chaseSpeed`), how fast she
+gets there (`acceleration`) and the speed of her steps then follow from the game's own settings. How near she comes (`stopDistance`),
+how far she wanders, how high she lifts her feet in a fight, slopes and how she limps are guesses.
 
 The Matriarch has the Queen's legs and walks like her. Where her feet stand and how high her body is are measured on the original
 game's; the rest is the Queen's.
