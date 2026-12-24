@@ -124,7 +124,8 @@ internal sealed class PlayerDoors : ITimedFamily
             double started = pressed + InteractionMovementParameters.DoorButtonAlignmentSeconds;
             player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, pressed, pressed, started, 0), started);
         }
-        else if (!repeated && _hold is null && UsableDoor(player, request.Target) is { } shut && raid.DoorStates.StartHold(shut.Index, shut.Buttons[0] == request.Target, now) is { } held)
+        else if (!repeated && _hold is null && raid.Carryables.Hands(player.Member.Id).Object is null && UsableDoor(player, request.Target) is { } shut
+            && raid.DoorStates.StartHold(shut.Index, shut.Buttons[0] == request.Target, now) is { } held)
         {
             _hold = (shut.Index, true, request.Frame);
             player.Member.Weapons.InteractionBlocksReload(request.Frame);
