@@ -38,7 +38,7 @@ internal readonly record struct ArcFooting(Double3 Place)
 /// need it. The body's height and tilt follow the ground its feet stand on, and how its legs are turned follows from
 /// where its feet are (<see cref="ArcLeg"/>). It gives the same walk for the same orders.
 /// </summary>
-internal sealed class ArcStride
+internal sealed partial class ArcStride
 {
     // Speeds the body turns up to its fastest turn within, in degrees per second squared, and how hard it turns toward a
     // way: this many degrees per second for each degree it is off.
@@ -524,7 +524,7 @@ internal sealed class ArcStride
             return;
         }
 
-        Drive(seconds, order);
+        Drive(seconds, Array.Exists(_feet, foot => foot.Stomps) ? ArcStrideOrder.Stand() : order);
         double speed = _level.Length();
         ArcStrideStep step = StepAt(speed);
         Tread(seconds, step);
@@ -656,16 +656,24 @@ internal sealed class ArcStride
 
         _stride = (_stride + (seconds / step.Seconds)) % 1;
         double swing = 1 - step.Standing;
+        // While one stomps, the others stand once they have done the step they were on.
+        bool stomps = Array.Exists(_feet, foot => foot.Stomps);
         for (int leg = 0; leg < _feet.Length; leg++)
         {
             ref Foot foot = ref _feet[leg];
+            if (foot.Stomps)
+            {
+                MoveStomp(seconds, ref foot);
+                continue;
+            }
+
             if (!foot.Swings)
             {
                 foot = foot with { Stood = foot.Stood + seconds, Kept = foot.Kept && !moves };
                 double turn = ((_stride - _stances[leg].Phase + 1) % 1) / swing;
                 bool due = turn <= 0.5 && foot.Stood >= LeastStand * step.Seconds && (moves || !Near(leg));
                 double miss = foot.Lost ? 0 : Misses(leg);
-                if (!due && !(miss > Strain && !foot.Kept && Standing() > (miss > 2 * Strain ? 1 : 2)))
+                if (stomps || (!due && !(miss > Strain && !foot.Kept && Standing() > (miss > 2 * Strain ? 1 : 2))))
                 {
                     continue;
                 }
@@ -673,7 +681,7 @@ internal sealed class ArcStride
                 foot = foot with { Swings = true, From = foot.At, To = foot.At, Through = 0, Lift = step.Lift, Kept = !moves };
             }
 
-            foot = foot with { Through = foot.Through + (seconds / (swing * step.Seconds)), Kept = foot.Kept && !moves };
+            foot = foot with { Through = foot.Through + (seconds / Math.Max(swing * step.Seconds, foot.Takes)), Kept = foot.Kept && !moves };
             if (foot.Through >= 1)
             {
                 foot = new Foot(foot.Footing with { Place = foot.To }) { Lost = foot.Lost, Kept = foot.Kept };
@@ -851,13 +859,13 @@ internal sealed class ArcStride
         Double3 middle = default;
         foreach (ref readonly Foot foot in _feet.AsSpan())
         {
-            middle += (foot.To - (ArcHoverMath.Up * (foot.Lost ? sag : 0))) * (1.0 / _feet.Length);
+            middle += (foot.Bears - (ArcHoverMath.Up * (foot.Lost ? sag : 0))) * (1.0 / _feet.Length);
         }
 
         (double xx, double xy, double yy, double xz, double yz) = (0, 0, 0, 0, 0);
         foreach (ref readonly Foot foot in _feet.AsSpan())
         {
-            Double3 way = foot.To - (ArcHoverMath.Up * (foot.Lost ? sag : 0)) - middle;
+            Double3 way = foot.Bears - (ArcHoverMath.Up * (foot.Lost ? sag : 0)) - middle;
             (double x, double y) = (Double3.Dot(way, forward), Double3.Dot(way, right));
             (xx, xy, yy, xz, yz) = (xx + (x * x), xy + (x * y), yy + (y * y), xz + (x * way.Z), yz + (y * way.Z));
         }
@@ -876,7 +884,7 @@ internal sealed class ArcStride
         for (int leg = 0; leg < _feet.Length; leg++)
         {
             ref Foot foot = ref _feet[leg];
-            if (foot.Swings || foot.Lost || Misses(leg) <= DragRoom)
+            if (foot.Swings || foot.Lost || foot.Stomps || Misses(leg) <= DragRoom)
             {
                 continue;
             }
@@ -967,30 +975,5 @@ internal sealed class ArcStride
         }
 
         return climbs[^1].Share;
-    }
-
-    // One foot: what it stands on or lands on next, where it is, where its latest step leads from and to, how much of that it did,
-    // how high it goes, and how long it has stood since.
-    private readonly record struct Foot(ArcFooting Footing)
-    {
-        public Double3 At { get; init; } = Footing.Place;
-
-        public bool Swings { get; init; }
-
-        public Double3 From { get; init; } = Footing.Place;
-
-        public Double3 To { get; init; } = Footing.Place;
-
-        public double Through { get; init; }
-
-        public double Stood { get; init; }
-
-        // It stepped while the ARC stood, so it is as near to where it belongs as it gets, such as before a wall.
-        public bool Kept { get; init; }
-
-        public double Lift { get; init; }
-
-        // Whether its leg is gone.
-        public bool Lost { get; init; }
     }
 }

@@ -18,6 +18,9 @@ public static class QueenArc
     /// <summary>The core, which is searched once the Queen is dead.</summary>
     public const int CorePartId = 2;
 
+    /// <summary>The capability id of its stomp.</summary>
+    public const byte StompCapabilityId = 1;
+
     /// <summary>
     /// The capability id of the shockwave it lets out at who is close. It has the same one a second time, which belongs to
     /// certain places of the map.
@@ -71,6 +74,8 @@ public static class QueenArc
         HeadPartId = HeadPartId,
         SearchedPart = ("Core", CorePartId),
         Shockwaves = [new ArcAbility(ShockwaveCapabilityId, LeaperArc.ShockwaveStates)],
+        // Its state machine numbers its states like that of a shockwave.
+        Stomp = new ArcAbility(StompCapabilityId, LeaperArc.ShockwaveStates),
         OneAttackAtATime = true,
         // Of each leg the upper and the lower half and the armor on both.
         OtherSearchedParts = [21, 24, 29, 31, 32, 35, 40, 42, 43, 46, 51, 53, 54, 57, 62, 64, 65, 68, 73, 75, 76, 79, 84, 86],

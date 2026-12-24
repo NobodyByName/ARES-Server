@@ -34,10 +34,10 @@ public sealed record ArcBuild
     public ArcWeapon? UnknownWeapon { get; private init; }
 
     /// <summary>
-    /// Whether its profile tells how it shoots or when it lets out a shockwave, but the game data has no such weapon or shockwave:
-    /// it was extracted by an older version, and the ARC does not use that attack.
+    /// Whether its profile tells how it shoots or when it stomps or lets out a shockwave, but the game data has no such weapon, stomp
+    /// or shockwave: it was extracted by an older version, and the ARC does not use that attack.
     /// </summary>
-    public bool LacksAttacks => (Profile.Shooting is not null && Weapon is null && UnknownWeapon is null)
+    public bool LacksAttacks => (Profile.Shooting is not null && Weapon is null && UnknownWeapon is null) || (Profile.Stomp is not null && Stomp is null)
         || Profile.Shockwaves.Any(tuned => Explosions.All(wave => wave.CapabilityId != tuned.CapabilityId));
 
     /// <summary>The shotgun it has next to its weapon, or null for an ARC without one.</summary>
@@ -54,6 +54,9 @@ public sealed record ArcBuild
 
     /// <summary>The shrapnel blast it throws, or null for an ARC that throws none.</summary>
     public ArcShrapnel? Shrapnel { get; private init; }
+
+    /// <summary>What a foot does it stomps with, or null for an ARC that does not stomp.</summary>
+    public ArcExplosion? Stomp { get; private init; }
 
     /// <summary>All its explosions, its shockwaves among them.</summary>
     public IReadOnlyList<ArcExplosion> Explosions { get; private init; } = [];
@@ -93,6 +96,7 @@ public sealed record ArcBuild
             Shrapnel = arc.Shrapnel is { } burst
                 ? data.ArcShrapnel.ByClass.GetValueOrDefault(path)?.Blasts.FirstOrDefault(blast => blast.Weapon.CapabilityId == burst.CapabilityId)
                 : null,
+            Stomp = arc.Stomp is { } foot ? explosions.FirstOrDefault(explosion => explosion.CapabilityId == foot.CapabilityId && explosion.Stomp is not null) : null,
             Explosions = explosions,
             Jumps = data.ArcJumps.ByClass.GetValueOrDefault(path)?.Jumps ?? [],
             Walker = data.ArcWalkers.ByClass.GetValueOrDefault(path),

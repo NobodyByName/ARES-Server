@@ -12,7 +12,8 @@ namespace Ares.Raid.World.Enemies.Abilities;
 
 /// <summary>
 /// The feet of a giant, which hurt and push whoever is near one that comes down, and a player one meets on its way. A foot
-/// on its way spares a player it hit for a while, and so do the ones that come down.
+/// on its way spares a player it hit for a while, and so do the ones that come down. A foot that stomps hurts in its own way
+/// (<see cref="ArcStomping"/>), and on its way back from there it hurts no one.
 /// </summary>
 /// <param name="trample">What they do (game data).</param>
 /// <param name="profile">Where it comes from.</param>
@@ -57,7 +58,7 @@ internal sealed class ArcTrampling(ArcTrample trample, ArcTrampleProfile profile
         for (int leg = 0; leg < _feet.Length; leg++)
         {
             Double3 foot = stride.FootAt(leg);
-            if (situation.Dead || seconds <= 0 || !(stride.Stands(leg) || stride.Swings(leg)))
+            if (situation.Dead || seconds <= 0 || stride.Stomps(leg) || stride.Returns(leg) || !(stride.Stands(leg) || stride.Swings(leg)))
             {
                 _feet[leg] = null;
                 continue;

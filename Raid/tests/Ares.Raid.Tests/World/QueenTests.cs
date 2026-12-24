@@ -198,7 +198,7 @@ public sealed class QueenTests
     [Fact]
     public void Its_shockwave_does_not_pass_a_high_wall()
     {
-        WalkerYard yard = new(Arcs.Queen, shutIn: false, change: null, (WalkerYard.Place with { Y = WalkerYard.Place.Y + 2700 }, new Vector3(6000, 50, 4000)));
+        WalkerYard yard = new(Arcs.Queen, shutIn: false, NeverStomps, (WalkerYard.Place with { Y = WalkerYard.Place.Y + 2700 }, new Vector3(6000, 50, 4000)));
         SkipWithout(yard);
         yard.Player(1100);
 
@@ -301,13 +301,16 @@ public sealed class QueenTests
 
     private static WalkerYard Raining(params (Vector3D At, Vector3 Half)[] walls)
     {
-        WalkerYard yard = new(Arcs.Queen, shutIn: false, walls);
+        WalkerYard yard = new(Arcs.Queen, shutIn: false, NeverStomps, walls);
         SkipWithout(yard);
         yard.Run(1);
         return yard;
     }
 
     private static WalkerYard Waving() => Raining();
+
+    // GiantStompTests has its stomp, which would come first at a player near its front feet.
+    private static ArcBuild NeverStomps(ArcBuild build) => build with { Profile = build.Profile with { Stomp = null } };
 
     private static void SkipWithout(WalkerYard yard)
     {

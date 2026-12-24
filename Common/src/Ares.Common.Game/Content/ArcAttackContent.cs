@@ -33,10 +33,16 @@ internal sealed record ArcStuckDocument(
     [property: JsonPropertyName("jumps")] int Jumps,
     [property: JsonPropertyName("freeSeconds")] double FreeSeconds);
 
+/// <summary>The <c>stomp</c> of an ARC's file (see <see cref="ArcStompProfile"/>).</summary>
+internal sealed record ArcStompDocument(
+    [property: JsonPropertyName("maxDistance")] double MaxDistance,
+    [property: JsonPropertyName("sensedSeconds")] double SensedSeconds,
+    [property: JsonPropertyName("againSeconds")] double AgainSeconds);
+
 /// <summary>The <c>trample</c> of an ARC's file (see <see cref="ArcTrampleProfile"/>).</summary>
 internal sealed record ArcTrampleDocument([property: JsonPropertyName("originHeight")] double OriginHeight);
 
-/// <summary>Turns the <c>shockwaves</c>, the <c>jump</c> and the <c>trample</c> of an ARC's file into its profiles.</summary>
+/// <summary>Turns the <c>shockwaves</c>, the <c>jump</c>, the <c>stomp</c> and the <c>trample</c> of an ARC's file into its profiles.</summary>
 internal static class ArcAttackContent
 {
     /// <summary>Checks when an ARC lets out its shockwaves.</summary>
@@ -72,6 +78,16 @@ internal static class ArcAttackContent
                 new ArcStuckProfile(stuck.Distance, stuck.Seconds, stuck.Jumps, stuck.FreeSeconds))
             : throw invalid($"{name} jump: distances must rise, times be zero or more, gapDetour at least 1, maxTilt above 0 up to 90, and stuck needs a distance, seconds, freeSeconds and jumps");
     }
+
+    /// <summary>Checks when an ARC stomps.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its stomp block.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcStompProfile Stomp(string name, ArcStompDocument row, Func<string, AresContentException> invalid) =>
+        Positive(row.MaxDistance) && ZeroOrMore(row.SensedSeconds) && ZeroOrMore(row.AgainSeconds)
+            ? new ArcStompProfile(row.MaxDistance, row.SensedSeconds, row.AgainSeconds)
+            : throw invalid($"{name} stomp: needs a positive maxDistance, and sensedSeconds and againSeconds of zero or more");
 
     /// <summary>Checks how the feet of an ARC hurt.</summary>
     /// <param name="name">The ARC's name.</param>

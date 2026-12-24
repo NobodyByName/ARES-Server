@@ -26,6 +26,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Trample">How its feet hurt players near them, for a giant that walks.</param>
 /// <param name="Shotgun">When it fires the shotgun it has next to its gun, for an ARC with one.</param>
 /// <param name="BodyHits">That its body hurts players it runs into, for a walking ARC whose does.</param>
+/// <param name="Stomp">When it stomps, for a giant that walks.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -46,7 +47,8 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("backup")] ArcBackupDocument? Backup = null,
     [property: JsonPropertyName("trample")] ArcTrampleDocument? Trample = null,
     [property: JsonPropertyName("shotgun")] ArcShotgunDocument? Shotgun = null,
-    [property: JsonPropertyName("bodyHits")] ArcBodyHitDocument? BodyHits = null)
+    [property: JsonPropertyName("bodyHits")] ArcBodyHitDocument? BodyHits = null,
+    [property: JsonPropertyName("stomp")] ArcStompDocument? Stomp = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]
@@ -58,9 +60,10 @@ internal sealed record ArcDocument(
         { Crawling.Skirmish: null, Shooting: not null } => "has crawling with shooting, which needs a skirmish",
         { Crawling.Skirmish: not null, Shooting: null } => "has a skirmish, which needs shooting",
         { Crawling: not null, Shooting: not null } and ({ Pounce: not null } or { Shrapnel: not null }) => "has shooting and another weapon, but an ARC uses one",
-        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null, Shockwaves: null, Jump: null, Trample: null } =>
-            "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump or trample",
+        { Shooting: null, Flame: null, SelfDestruct: null, Reinforcement: null, Pounce: null, Ram: null, Shrapnel: null, Shockwaves: null, Jump: null, Stomp: null, Trample: null } =>
+            "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp or trample",
         { Jump: not null, Walking: null } => "has jump, which needs walking",
+        { Stomp: not null, Walking: null } => "has stomp, which needs walking",
         { Trample: not null, Walking: null } => "has trample, which needs walking",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { BodyHits: not null, Walking: null } => "has bodyHits, which need walking",

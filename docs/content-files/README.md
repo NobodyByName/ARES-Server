@@ -63,6 +63,7 @@ change your server.
 | How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |
 | When a Leaper jumps or lets out a shockwave | `arcs/leaper.json`, `jump` and `shockwaves` | [ARC combat](arc-combat.md#shockwaves-and-long-jumps) |
+| When a Queen or a Matriarch stomps | `arcs/queen.json`, `arcs/matriarch.json`, `stomp` | [ARC combat](arc-combat.md#stomping) |
 | How the feet of a Queen or a Matriarch hurt | `arcs/queen.json`, `arcs/matriarch.json`, `trample` | [ARC combat](arc-combat.md#trampling) |
 | What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
 | How ARC parts resist damage | `arc-damage.json` | [ARC combat](arc-combat.md#damage-to-arcs) |

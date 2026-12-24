@@ -11,6 +11,7 @@
 - [Walking into players](#walking-into-players): what the bodies and legs of walking ARCs do to players in their way
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
+- [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
 - [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, and how a Spotter alerts
 - [Damage to ARCs](#damage-to-arcs)
@@ -20,8 +21,8 @@ Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. W
 Skulkers, Bastions, Bombardiers, Bullies and Queens shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
-[calls others in](#calling-others-in), a Spotter alerts them, and a Matriarch [tramples](#trampling) whoever is near her
-feet. A Queen does that too, and [lets out a shockwave](#shockwaves-and-long-jumps). The other weapons of these two are not in
+[calls others in](#calling-others-in), a Spotter alerts them, and a Matriarch [stomps](#stomping) at players and
+[tramples](#trampling) whoever is near her feet. A Queen does both too, and [lets out a shockwave](#shockwaves-and-long-jumps). The other weapons of these two are not in
 yet.
 
 ## Shooting
@@ -292,6 +293,25 @@ by itself:
 
 Raid logs each shockwave as a `raid_arc_shockwave` event and each landing as a `raid_arc_jump` event.
 
+## Stomping
+
+A Queen or a Matriarch stops, raises the front foot nearest its target high up and brings it down on them. The foot follows
+the target until shortly before that. Everyone around it is hurt, less the farther away they are, and whoever is right under it is
+thrown away. She then stands two seconds before she takes the foot back. She only stomps at a place her leg reaches, a few meters
+around where the foot stands, and not through a wall or a roof. She needs both front feet for it: with either shot off she
+never stomps again. Damage, reach and times come from
+the game data. How long she takes to put the foot back, and that it hurts no one on that way, are guesses.
+
+| Field in `stomp` | Meaning |
+| --- | --- |
+| `maxDistance` | How far her target may be from the foot, in centimetres. Her leg must reach there too, so more than this changes nothing. |
+| `sensedSeconds` | Only for a target she sensed at most this long ago. |
+| `againSeconds` | She waits this long after a stomp before the next. A guess. |
+
+A Queen uses one attack at a time. Where she could stomp and let out a shockwave she stomps first, which is a guess.
+
+Raid logs each stomp as a `raid_arc_stomp` event.
+
 ## Trampling
 
 A foot of the Queen or the Matriarch that comes down hurts and pushes everyone near it, less the farther away they are. A foot on its way hits a
@@ -303,7 +323,7 @@ for a foot on its way that is a guess.
 | --- | --- |
 | `originHeight` | How far above the ground under the foot the blow starts, in centimetres; 50 as in the original game. |
 
-Without `trample` her feet hurt no one, but then she needs some other attack, or Host and Raid refuse the file.
+Without `trample` her feet hurt no one, except when she stomps.
 
 ## Calling others in
 

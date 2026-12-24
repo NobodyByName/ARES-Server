@@ -28,6 +28,9 @@ internal enum ArcAbilityKind
     /// <summary>Blowing itself up (<see cref="ArcSelfDestruct"/>).</summary>
     SelfDestruct,
 
+    /// <summary>A stomp with one foot (<see cref="ArcStomping"/>), before the shockwaves: the foot reaches only a few places, so it goes first where it does.</summary>
+    Stomp,
+
     /// <summary>Shockwaves around itself and jumps (<see cref="ArcShockwavesAndJumps"/>).</summary>
     ShockwavesAndJumps,
 

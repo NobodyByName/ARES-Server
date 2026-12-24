@@ -33,6 +33,12 @@ public readonly record struct ArcJumpRange(double MinDistance, double MaxDistanc
 /// <param name="FreeSeconds">Once it was not stuck for this long after a jump, it counts from none again, in seconds.</param>
 public sealed record ArcStuckProfile(double Distance, double Seconds, int Jumps, double FreeSeconds);
 
+/// <summary>When a giant stomps at a target; how it stomps comes from the game data (<see cref="Ares.Common.GameData.ArcStomp"/>).</summary>
+/// <param name="MaxDistance">Farthest its target is from the nearest foot it stomps with, as seen from above, in centimetres. Its leg must reach there as well.</param>
+/// <param name="SensedSeconds">It starts only for a target sensed at most this many seconds ago.</param>
+/// <param name="AgainSeconds">It starts at the earliest this many seconds after its foot last came down.</param>
+public sealed record ArcStompProfile(double MaxDistance, double SensedSeconds, double AgainSeconds);
+
 /// <summary>How the feet of a giant hurt players near them, beyond the game data (<see cref="Ares.Common.GameData.ArcTrample"/>).</summary>
 /// <param name="OriginHeight">How far above the ground under a foot it comes from, in centimetres.</param>
 public sealed record ArcTrampleProfile(double OriginHeight);
