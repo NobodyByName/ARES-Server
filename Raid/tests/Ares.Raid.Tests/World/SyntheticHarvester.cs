@@ -42,6 +42,10 @@ internal static class SyntheticHarvester
         Vector3D place = dam.PlayerStarts.First(start => start.ClassName == PlayerStartClassNames.Group).RootLocation;
         string animation = data.Movement.InteractNodeContainers.First(container => container.Path.EndsWith(PryAnimation, StringComparison.Ordinal)).Path;
         HarvesterLocker[] lockers = [.. HatchHeights.Select((height, index) => Locker($"Locker_{index}", new Vector3D(place.X + (500 * index), place.Y + 1000, place.Z), height, animation))];
+        HarvesterCore core = HarvesterCoreStatesTests.Core with
+        {
+            Containers = [.. HarvesterCoreClasses.Containers.Select(names => new HarvesterCoreContainer(names.Interaction, names.Container, place, default, 0.2, "Loot.Activity.Harvester.Core.02", 4))],
+        };
         MapData map = new SyntheticGameData().WithMap(content => content with
         {
             World = dam.World,
@@ -60,7 +64,7 @@ internal static class SyntheticHarvester
             PlacedLoot = [],
             Ladders = [],
             Doors = [.. content.Doors, Door(place)],
-            Harvesters = [new Harvester(null, Cell, [.. lockers])],
+            Harvesters = [new Harvester(null, Cell, [.. lockers], core)],
         }).Build().Maps[0];
         return new RaidGameData(data, map, ShippedContent.Value);
     }

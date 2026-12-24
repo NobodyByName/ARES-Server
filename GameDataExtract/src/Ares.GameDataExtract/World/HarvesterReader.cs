@@ -21,10 +21,11 @@ namespace Ares.GameDataExtract.World;
 /// <param name="scenes">Resolves the lockers' world transforms.</param>
 internal sealed class HarvesterReader(MapRuleSources sources, SceneResolver scenes)
 {
+    private readonly HarvesterCoreReader _cores = new(sources, scenes);
     private readonly List<Harvester> _harvesters = [];
 
     /// <summary>Reads the Harvester placed in <paramref name="package"/>, the level of <paramref name="cell"/>, if it has one.</summary>
-    /// <exception cref="InvalidDataException">A locker does not decode as expected.</exception>
+    /// <exception cref="InvalidDataException">A locker or the core does not decode as expected.</exception>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         ImmutableArray<HarvesterLocker> lockers =
@@ -34,7 +35,7 @@ internal sealed class HarvesterReader(MapRuleSources sources, SceneResolver scen
         ];
         if (!lockers.IsEmpty)
         {
-            _harvesters.Add(new Harvester(MapCells.DataLayer(cell), cell.PackageName, lockers));
+            _harvesters.Add(new Harvester(MapCells.DataLayer(cell), cell.PackageName, lockers, _cores.Read(package)));
         }
     }
 

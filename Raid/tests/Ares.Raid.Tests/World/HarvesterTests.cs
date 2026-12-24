@@ -206,11 +206,11 @@ public sealed class HarvesterTests
     }
 
     // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player(bool condition = true)
+    internal static ScriptedPlayer Player(bool condition = true)
     {
         RealGameData.Require();
         Assert.SkipWhen(s_raid.Value is null, "the game data has no map with a Harvester");
-        ScriptedPlayer player = new(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
+        ScriptedPlayer player = new(loadout: WeaponTests.WithWeapons(), gameData: s_raid.Value, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
         player.Member.Vanished = true;
         return player;
     }
@@ -247,7 +247,8 @@ public sealed class HarvesterTests
         raid.Run(PlayerChannels.BreachEndingSeconds);
     }
 
-    private static void Stop(ScriptedRaiders raid, ScriptedPlayer player, string what)
+    // What ends a player's use of something: a disconnect, a step, or what happens to the character.
+    internal static void Stop(ScriptedRaiders raid, ScriptedPlayer player, string what)
     {
         switch (what)
         {

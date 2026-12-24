@@ -19,6 +19,7 @@ public sealed partial class PlayerChannels
     [
         .. _member.Cold is null ? Array.Empty<string>() : [FreezingEffect.Definition.EffectClass],
         .. _raid.Lightning is null ? Array.Empty<string>() : [LightningEffect.Definition.EffectClass],
+        .. _raid.CoreFire is null ? Array.Empty<string>() : [BurningEffects.HarvesterVenting.Definition.EffectClass],
     ];
 
     // Shows the client that the character started or stopped freezing since the last call.

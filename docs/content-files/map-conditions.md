@@ -107,7 +107,23 @@ seconds to open it; from inside, the raider takes 0.6 seconds longer to line up 
 after it is open. Inside are 15 lockers. A player breaches one in five seconds, and a breach that was cut short goes on from there.
 After that anyone can search it, one player at a time.
 
-The game files hold the doors and the lockers, but not what is in a locker. That is ARES's guess: the pool `Harvester locker` in
-`loot-contents.json`, with two or three stacks of ARC materials.
+The core in the middle has three boxes for the [power cells](players.md#carried-objects) of the raid. A player holds the button of a
+box for 1.5 seconds, which opens its hatch for five seconds, and puts in the cell they carry, which uses it up. Once all three boxes
+have a cell, the shutters in front of the core's twelve weak points open. Bullets destroy a weak point after 100 damage. When all of
+them are gone, the core opens within three seconds, and its three containers can be searched, each by one player at a time.
 
-The power cells, the core with its loot and the Queen are missing.
+Until then the core vents: 45 seconds of rest, five of warning and seven of heat, again and again. The shutters are closed during the
+warning and the heat, and the Harvester's doors stand open while it vents. Whoever is at the core during the heat burns for 1.5 damage
+every tenth of a second, until they leave or it ends.
+
+The game files hold the doors, the lockers, the core, its times and its weak points, but not the server's rules or the loot. These are
+ARES's guesses:
+
+- The loot: the pools `Harvester locker`, `Harvester core, best container` and `Harvester core` in `loot-contents.json`.
+- The first 45 seconds start with the raid.
+- A box's hatch waits for a player who is putting a cell in.
+- A player who goes down, is stunned or is pushed at a box keeps the cell.
+- Only bullets hurt weak points, over the same distances as ARCs. The rounds of launchers and melee attacks do not.
+- A power cell put into a box gives 200 experience, set in `experience.json`.
+
+The core's shockwave and the Queen are missing.

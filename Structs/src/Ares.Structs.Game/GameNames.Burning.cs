@@ -21,6 +21,9 @@ public static partial class GameNames
 
         /// <summary>The burn of a room closed to a raider who glitched into it.</summary>
         public const string ExploitArea = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_ExploitingPlayerKiller.GE_ExploitingPlayerKiller_C";
+
+        /// <summary>The burn of a raider at the core of a Harvester that vents.</summary>
+        public const string HarvesterVenting = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_HarvesterVenting.GE_HarvesterVenting_C";
     }
 
     /// <summary>Gameplay tags of a burning raider, by tag name.</summary>

@@ -10,7 +10,8 @@ namespace Ares.Structs.Game.World;
 /// <param name="DataLayer">Name of the data layer that streams it, or null when the map always has it.</param>
 /// <param name="Cell">Level that places it.</param>
 /// <param name="Lockers">The lockers inside, ordered by actor name (ordinal).</param>
-public sealed record Harvester(string? DataLayer, string Cell, ImmutableArray<HarvesterLocker> Lockers);
+/// <param name="Core">Its core, which opens once raiders powered it and shot its weak points.</param>
+public sealed record Harvester(string? DataLayer, string Cell, ImmutableArray<HarvesterLocker> Lockers, HarvesterCore Core);
 
 /// <summary>A locker of a Harvester (<c>AHarvesterLocker</c>): a raider breaches its hatch, then anyone can search it.</summary>
 /// <param name="Actor">Its actor's name.</param>

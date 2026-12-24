@@ -63,7 +63,10 @@ public static class ClassPaths
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
     public const string GrenadeWorldItem = "/Script/Angelscript.GrenadeWorldItem";
+    public const string HarvesterCore = "/Script/Angelscript.HarvesterCore";
     public const string HarvesterLocker = "/Script/Angelscript.HarvesterLocker";
+    public const string HarvesterPowerCell = "/Script/Angelscript.HarvesterPowerCell";
+    public const string HarvesterWeakPoint = "/Script/Angelscript.HarvesterWeakPoint";
     public const string HealthComponent = "/Script/Angelscript.HealthComponent";
     public const string HealthComponentInterface = "/Script/Angelscript.HealthComponentInterface";
     public const string IEmoteComponentInterface = "/Script/Angelscript.IEmoteComponentInterface";
@@ -430,6 +433,7 @@ public static class EnumPaths
     public const string EFieldCraftingState = "/Script/Angelscript.EFieldCraftingState";
     public const string EForceMagnitude = "/Script/Angelscript.EForceMagnitude";
     public const string EGamePhase = "/Script/Angelscript.EGamePhase";
+    public const string EHarvesterCoreState = "/Script/Angelscript.EHarvesterCoreState";
     public const string EHoverDescriptionCategory = "/Script/Angelscript.EHoverDescriptionCategory";
     public const string EInteractionAccess = "/Script/Angelscript.EInteractionAccess";
     public const string EInteractionPromptSpatialType = "/Script/Angelscript.EInteractionPromptSpatialType";
@@ -450,6 +454,7 @@ public static class EnumPaths
     public const string EPlayerRelationEord = "/Script/Angelscript.EPlayerRelationEORD";
     public const string EPlayerStateStatus = "/Script/Angelscript.EPlayerStateStatus";
     public const string EPointOfInterestEnemyThreatLevel = "/Script/Angelscript.EPointOfInterestEnemyThreatLevel";
+    public const string EPowerCellState = "/Script/Angelscript.EPowerCellState";
     public const string EPowerSwitchBaseEnabledState = "/Script/Angelscript.EPowerSwitchBaseEnabledState";
     public const string EPowerSwitchBaseSwitchState = "/Script/Angelscript.EPowerSwitchBaseSwitchState";
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";

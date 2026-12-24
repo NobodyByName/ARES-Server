@@ -873,6 +873,94 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "name": "Harvester core, best container",
+      "tags": [
+        "Loot.Activity.Harvester.Core.01"
+      ],
+      "stacks": {
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Salvage_MagneticAccelerator",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Salvage_ExodusPrototype",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Recipe_Recipe_Equlizer",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        },
+        {
+          "item": "DA_Item_Recipe_Recipe_Jupiter",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "Harvester core",
+      "tags": [
+        "Loot.Activity.Harvester.Core.02"
+      ],
+      "stacks": {
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Salvage_AdvancedARCPowercell",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ArcCircuitBoard",
+          "amount": {
+            "min": 2,
+            "max": 3
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_Intact_Baron_Ingot",
+          "amount": {
+            "min": 1,
+            "max": 3
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_ExodusPrototype",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        }
+      ]
     }
   ],
   "profiles": [

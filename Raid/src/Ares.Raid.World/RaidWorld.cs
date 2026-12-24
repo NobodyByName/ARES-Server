@@ -123,6 +123,10 @@ public sealed partial class RaidWorld
         LockerCatalog = worlds.HarvesterLockers;
         Lockers = HarvesterLockerStates.Of(map.Harvesters, ActiveDataLayers, seed,
             (locker, place, random) => FillHatch(locker.LootType, HarvesterClasses.LockerClass, locker.SlotCount, lootValues.At(place), random));
+        CoreCatalogs = worlds.HarvesterCore;
+        HarvesterCore = StartCore(map);
+        CoreFire = HarvesterCore is { } core ? new HarvesterCoreFire(RaidHarvester(map)!.Core.Heat, core, GameData.Data.Names.ThermalDamageTag) : null;
+        CoreLoot = FillCore(map, seed, lootValues);
         Collision = worlds.Collision is { } trees
             ? new CollisionWorld(trees, ActiveDataLayers, [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? []])
             {
@@ -170,7 +174,7 @@ public sealed partial class RaidWorld
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
         Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
         MeleeHits = new MeleeHits(this);
-        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit)) { OtherHit = HitMine };
+        BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit)) { OtherHit = HitDevice };
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
@@ -182,7 +186,8 @@ public sealed partial class RaidWorld
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
-            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0);
+            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
+            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -246,6 +251,8 @@ public sealed partial class RaidWorld
         Circuits?.Release(player);
         Generators?.Release(player);
         Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
+        HarvesterCore?.Release(player);
+        CoreLoot?.ReleaseAll(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
@@ -712,6 +719,7 @@ public sealed partial class RaidWorld
             Circuits?.Advance(world);
             Generators?.Advance(world);
             Lockers?.Advance(world);
+            HarvesterCore?.Advance(world);
             AdvanceExtractors(now, world);
         }
 
@@ -725,6 +733,7 @@ public sealed partial class RaidWorld
                 case { Left: false, Departed: false }:
                     player.Vitals.Advance(world);
                     ExploitAreaFire.Advance(player, world);
+                    CoreFire?.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
                     player.Regeneration?.Advance(world);
                     Hazards.Advance(player, WorldSeconds(player.SpawnedAt ?? now), world);

@@ -52,6 +52,9 @@ public static partial class GameNames
         /// <summary>Retrieving data at a console of the Hidden Bunker.</summary>
         public const string RetrieveBunkerData = "DA_InteractQuest_HiddenBunker_DownloadInformation";
 
+        /// <summary>Powering the core of a Harvester.</summary>
+        public const string PowerHarvesterCore = "DA_InteractQuest_Harvester_Core";
+
         /// <summary>Searching a dead raider.</summary>
         public const string LootRaider = "DA_InteractQuest_LootRaider";
     }

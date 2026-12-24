@@ -26,7 +26,10 @@ public static class BurningEffects
     /// <summary>The burn of a closed room, which lasts until it is removed.</summary>
     public static BurningEffect ExploitArea { get; } = Burn(GameNames.BurningEffects.ExploitArea, null, 3);
 
-    /// <summary>Every burning effect.</summary>
+    /// <summary>The burn of a Harvester's core that vents, which lasts until it is removed. Only raids with a Harvester have it.</summary>
+    public static BurningEffect HarvesterVenting { get; } = Burn(GameNames.BurningEffects.HarvesterVenting, null, 1.5);
+
+    /// <summary>The burning effects every raid can have.</summary>
     public static IReadOnlyList<BurningEffect> All { get; } = [FireflyFlame, Fire, BullyCharge, IncendiaryRounds, ExploitArea];
 
     private static BurningEffect Burn(string effectClass, double? seconds, double damage) => new(

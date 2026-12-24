@@ -390,6 +390,24 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The core of the Harvester: what it does and how often it vented; the boxes and weak points this client has; the boxes with a
+    /// cell and the weak points destroyed; the hatches this player opened, the cells they put in, uses of a box refused for want of a
+    /// cell, and their searches of the core that were broken off. Empty in a raid without any.
+    /// </summary>
+    public string HarvesterCore
+    {
+        get
+        {
+            PlayerHarvesterBoxes boxes = _families.Of<PlayerHarvesterBoxes>();
+            PlayerHarvesterCore own = _families.Of<PlayerHarvesterCore>();
+            return _raid.HarvesterCore is { } core
+                ? $"ready={own.Ready} state={core.State} ventings={core.Ventings} boxes={boxes.Ready} weakPoints={own.WeakPoints} loaded={core.Loaded} destroyed={core.Destroyed}"
+                    + $" opened={boxes.Opened} cells={boxes.Loaded} emptyHands={boxes.EmptyHands} cancelled={own.Cancelled}"
+                : "";
+        }
+    }
+
+    /// <summary>
     /// The extractors ARCs brought down: those there are and those this client has, the hatches this player breached or broke
     /// off, the descents this client refused, and what each extractor is doing; empty in a raid without any.
     /// </summary>

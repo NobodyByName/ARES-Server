@@ -43,6 +43,13 @@ public sealed partial class RaidWorld
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
+    // Lands a bullet that hit neither an ARC nor a player on the mine or the weak point it hit, if it did.
+    private void HitDevice(BulletHit hit)
+    {
+        HitMine(hit);
+        HurtWeakPoint(hit);
+    }
+
     /// <summary>What a client's hit on an object landed on.</summary>
     /// <param name="shooter">The shooting player's id, who cannot hit themself.</param>
     /// <param name="actor">The object's network id; 0 for none.</param>
@@ -85,7 +92,7 @@ public sealed partial class RaidWorld
         _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
     }
 
-    // The pellets of a player's energy shotgun hit ARCs and players: a bullet hit for each of them. The client says how
+    // The pellets of a player's energy shotgun hit ARCs, players and weak points: a bullet hit for each of them. The client says how
     // far the pellets went, not their directions, so a hit lies on the shot's middle line. The parts of one body it names
     // share the full damage of the shot.
     private void Strike(RaidPlayer player, PelletStrike strike)
@@ -95,7 +102,11 @@ public sealed partial class RaidWorld
         {
             (WorldArc? arc, long victim) = HitBody(player.Id, target.Actor);
             int before = landed.GetValueOrDefault(target.Actor);
-            if ((arc is null && victim == 0) || strike.Shot.Together(target.Pellets, before) is not { } shot)
+            BulletHitTarget? body = arc is not null ? BulletHitTarget.Arc
+                : victim != 0 ? BulletHitTarget.Player
+                : IsWeakPoint(target.Actor) ? BulletHitTarget.World
+                : null;
+            if (body is not { } struck || strike.Shot.Together(target.Pellets, before) is not { } shot)
             {
                 continue;
             }
@@ -118,8 +129,8 @@ public sealed partial class RaidWorld
                 HitObject = ActorInstanceHandle.Of(target.Actor),
                 BoneName = new NetworkName(bone ?? "", 0),
             };
-            BulletHits.Add(new BulletHit(player.Id, nameof(PelletHits), strike.Shot.FirstProjectile, arc is not null ? BulletHitTarget.Arc : BulletHitTarget.Player,
-                target.Actor, arc, hit, (float)((1 - target.Distance) * strike.Range), null, Clock(), victim)
+            BulletHits.Add(new BulletHit(player.Id, nameof(PelletHits), strike.Shot.FirstProjectile, struck, target.Actor, arc,
+                hit, (float)((1 - target.Distance) * strike.Range), null, Clock(), victim)
             {
                 Shot = shot,
             });

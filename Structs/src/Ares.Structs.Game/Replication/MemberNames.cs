@@ -205,6 +205,7 @@ public static class PropertyNames
     public const string ControlPitch = "ControlPitch";
     public const string ControlYaw = "ControlYaw";
     public const string Controller = "Controller";
+    public const string CoreState = "CoreState";
     public const string CostAmount = "CostAmount";
     public const string CostAssetId = "CostAssetId";
     public const string CountingMethod = "CountingMethod";
@@ -421,6 +422,7 @@ public static class PropertyNames
     public const string HealthDelta = "HealthDelta";
     public const string HealthLossPerMetre = "HealthLossPerMetre";
     public const string HealthPerPlate = "HealthPerPlate";
+    public const string HeatBaseline = "HeatBaseline";
     public const string HighestAllowedLocoMode = "HighestAllowedLocoMode";
     public const string Hit = "Hit";
     public const string HitComponent = "HitComponent";
@@ -1093,6 +1095,7 @@ public static class PropertyNames
     public const string VectorPayload = "VectorPayload";
     public const string Velocity = "Velocity";
     public const string VelocityQuantizationLevel = "VelocityQuantizationLevel";
+    public const string VentingHeatAmount = "VentingHeatAmount";
     public const string VictimNewStatus = "VictimNewStatus";
     public const string VictimPlayerId = "VictimPlayerID";
     public const string VictimPreviousStatus = "VictimPreviousStatus";
@@ -1127,6 +1130,7 @@ public static class PropertyNames
     public const string AbsoluteRotation = "bAbsoluteRotation";
     public const string AbsoluteScale = "bAbsoluteScale";
     public const string ActivateOnce = "bActivateOnce";
+    public const string Active = "bActive";
     public const string ActiveActiveCamouflage = "bActiveActiveCamouflage";
     public const string AffectsHud = "bAffectsHUD";
     public const string AffectsMovement = "bAffectsMovement";
@@ -1222,7 +1226,9 @@ public static class PropertyNames
     public const string IsWrapped = "bIsWrapped";
     public const string Last = "bLast";
     public const string LimitAttachedTime = "bLimitAttachedTime";
+    public const string Loaded = "bLoaded";
     public const string LockOutgoing = "bLockOutgoing";
+    public const string Locked = "bLocked";
     public const string Looping = "bLooping";
     public const string MainHit = "bMainHit";
     public const string MyRepSimulatePhysics = "bMyRepSimulatePhysics";

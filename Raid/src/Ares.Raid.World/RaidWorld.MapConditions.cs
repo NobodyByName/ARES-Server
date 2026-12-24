@@ -38,12 +38,6 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the consoles of the Hidden Bunker, or null on a map without them.</summary>
     public BunkerDownloadCatalog? DownloadCatalog { get; }
 
-    /// <summary>The lockers in the raid's Harvester, or null in a raid without one.</summary>
-    public HarvesterLockerStates? Lockers { get; }
-
-    /// <summary>How clients get the lockers, or null on a map without a Harvester.</summary>
-    public HarvesterLockerCatalog? LockerCatalog { get; }
-
     /// <summary>The extractors ARCs bring down, or null in a raid without any.</summary>
     public LandedExtractorStates? Extractors { get; }
 

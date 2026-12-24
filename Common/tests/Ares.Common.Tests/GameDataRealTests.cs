@@ -406,6 +406,34 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_core_of_a_Harvester_has_three_boxes_twelve_weak_points_and_three_containers()
+    {
+        Harvester[] harvesters = [.. Data.Maps.SelectMany(map => map.Harvesters)];
+        Assert.NotEmpty(harvesters);
+        Assert.All(harvesters, harvester =>
+        {
+            HarvesterCore core = harvester.Core;
+            Assert.Equal((HarvesterCoreClasses.DefaultVenting, 3.0), (core.Venting, core.OpeningSeconds));
+            Assert.Equal((3, 3), (core.Heat.Boxes.Length, core.Heat.Capsules.Length));
+            Assert.All(core.Heat.Boxes, box => Assert.InRange(Distance(box.Center, core.Heat.Source), 1, 1000));
+            Assert.All(core.Heat.Capsules, capsule => Assert.InRange(Distance(capsule.Center, core.Heat.Source), 1, 1000));
+            Assert.Equal(3, core.Sectors.Length);
+            Assert.All(core.Sectors, sector =>
+            {
+                Assert.Equal((StandardInteractionType.Hold, 1.5, 5.0), (sector.Box.Button.Type, sector.Box.Button.HoldSeconds, sector.Box.OpenSeconds));
+                Assert.Contains(Data.Carryables, carryable => sector.Box.Drop.Accepts.Any(carryable.Has));
+                Assert.Equal(4, sector.WeakPoints.Length);
+                Assert.All(sector.WeakPoints, point => Assert.Equal(100, point.Health));
+            });
+            Assert.Equal(["Loot.Activity.Harvester.Core.01", "Loot.Activity.Harvester.Core.02", "Loot.Activity.Harvester.Core.02"], core.Containers.Select(container => container.LootType));
+            Assert.All(core.Containers, container => Assert.InRange(container.SlotCount, 1, 64));
+
+            // All of it is in one room.
+            Assert.All(core.Sectors, sector => Assert.InRange(Distance(sector.Box.ButtonLocation, core.Containers[0].Location), 1, 5000));
+        });
+    }
+
+    [RealDataFact]
     public void Extractors_land_on_four_maps()
     {
         MapData[] maps = [.. Data.Maps.Where(map => !map.LandedExtractors.IsEmpty)];

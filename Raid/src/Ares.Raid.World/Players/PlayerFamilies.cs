@@ -28,6 +28,8 @@ internal sealed class PlayerFamilies
             new PlayerPowerCircuits(raid.Channels.PowerDevices),
             new PlayerPowerGenerators(raid.Channels.Generators),
             new PlayerHarvesterLockers(raid.Channels.Lockers),
+            new PlayerHarvesterBoxes(raid.Channels.HarvesterBoxes),
+            new PlayerHarvesterCore(raid.Channels.HarvesterCore, raid.Channels.HarvesterWeakPoints),
             new PlayerLandedExtractors(raid.Channels.Extractors),
             new PlayerObserved(),
             new PlayerBodyLoot(),

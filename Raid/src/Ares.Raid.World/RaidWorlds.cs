@@ -76,7 +76,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 HatchClasses.CollisionEnum, MultiProbeClasses.CapsuleStateEnum, MultiProbeClasses.DoorAnimationEnum, MultiProbeClasses.DirectionEnum,
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent, KnownEnums.WorldItemTrigger,
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
-                PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum],
+                PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
+                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -90,6 +91,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         PowerCircuits = PowerCircuitCatalog.Of(Replication, paths, gameData.Map, keys);
         PowerGenerators = PowerGeneratorCatalog.Of(Replication, paths, gameData.Map);
         HarvesterLockers = HarvesterLockerCatalog.Of(Replication, paths, gameData.Map);
+        HarvesterCore = HarvesterCoreCatalogs.Of(Replication, paths, gameData.Map);
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
@@ -142,6 +144,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the lockers in the map's Harvesters, or null on a map without any.</summary>
     internal HarvesterLockerCatalog? HarvesterLockers { get; }
+
+    /// <summary>How clients get the core of the map's Harvester, its boxes and its weak points, or null on a map without one.</summary>
+    internal HarvesterCoreCatalogs? HarvesterCore { get; }
 
     /// <summary>How clients get the extractors ARCs bring down, or null on a map none lands on.</summary>
     internal LandedExtractorCatalog? LandedExtractors { get; }

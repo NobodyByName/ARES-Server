@@ -88,9 +88,11 @@ public sealed class ChannelLayout
     /// <param name="extractors">Number of channels of the extractors ARCs bring down.</param>
     /// <param name="generators">Number of generators.</param>
     /// <param name="lockers">Number of lockers in the map's Harvesters.</param>
+    /// <param name="harvesterBoxes">Number of boxes for power cells in the raid's Harvester; it has a core when it has any.</param>
+    /// <param name="harvesterWeakPoints">Number of weak points of its core.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
-        int lockers = 0)
+        int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -117,6 +119,9 @@ public sealed class ChannelLayout
         Generators = new ChannelRange(Extractors.End, generators);
         Mines = new ChannelRange(Generators.End, MineChannels);
         Lockers = new ChannelRange(Mines.End, lockers);
+        HarvesterCore = new ChannelRange(Lockers.End, harvesterBoxes > 0 ? 1 : 0);
+        HarvesterBoxes = new ChannelRange(HarvesterCore.End, harvesterBoxes);
+        HarvesterWeakPoints = new ChannelRange(HarvesterBoxes.End, harvesterWeakPoints);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -202,6 +207,15 @@ public sealed class ChannelLayout
 
     /// <summary>The lockers in the map's Harvesters, one channel each.</summary>
     public ChannelRange Lockers { get; }
+
+    /// <summary>The channel of the core of the raid's Harvester; none in a raid without one.</summary>
+    public ChannelRange HarvesterCore { get; }
+
+    /// <summary>The boxes for power cells in the raid's Harvester, one channel each.</summary>
+    public ChannelRange HarvesterBoxes { get; }
+
+    /// <summary>The weak points of its core, one channel each.</summary>
+    public ChannelRange HarvesterWeakPoints { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
