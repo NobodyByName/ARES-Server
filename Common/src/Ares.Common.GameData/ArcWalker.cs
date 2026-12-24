@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Common.GameData;
@@ -11,6 +12,10 @@ public sealed record ArcWalker(string ArcClass, IReadOnlyList<ArcWalkerBody> Bod
     /// <summary>The parts searched on its wreck that sit on a moving body without being one, such as armor; none in game data extracted before there were any.</summary>
     [AllowNull]
     public IReadOnlyList<ArcWalkerPart> Carried { get; init => field = value ?? []; } = [];
+
+    /// <summary>What its feet do to those near them; null for one whose feet do nothing, and in game data extracted before there was any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcTrample? Trample { get; init; }
 }
 
 /// <summary>A part that sits on a moving body of a walking ARC.</summary>

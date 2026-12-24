@@ -1,6 +1,8 @@
 using System.Collections;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -17,6 +19,19 @@ namespace Ares.Raid.Tests.World;
 
 public sealed class ArcTests
 {
+    [Fact]
+    public void A_spawned_queen_does_not_stand_on_the_player()
+    {
+        ScriptedPlayer session = new();
+        Ready(session, session.Member.Spawn.Location);
+
+        Assert.Equal(AdminRefusal.None, session.Channels.SpawnArc(Arcs.Queen, out WorldArc? spawned));
+
+        ArcWalkingProfile walk = (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Queen].Movement!;
+        Double3 away = Double3.From(Assert.IsType<WorldArc>(spawned).Location) - Double3.From(session.Channels.CharacterPosition!.Value);
+        Assert.InRange((away with { Z = 0 }).Length(), walk.FeetRadius + walk.BodyRadius - 2, walk.FeetRadius + walk.BodyRadius + 2);
+    }
+
     [Fact]
     public void A_spawned_wasp_hovers_in_front_of_the_character_and_reaches_its_client_in_the_game_s_spawn_shape()
     {

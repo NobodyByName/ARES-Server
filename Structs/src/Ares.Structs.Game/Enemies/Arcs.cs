@@ -79,9 +79,21 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>Slot of its legs (<see cref="ArcPartPoses"/>), or null for an ARC without legs that the server moves.</summary>
     public int? PartPosesSlot { get; init; }
 
+    /// <summary>
+    /// Where it tells clients about its feet, for a giant walking ARC whose legs they work out themselves; null for any other. Its
+    /// <see cref="PartPosesSlot"/> then only holds its head, in the body's own space.
+    /// </summary>
+    public ArcFeetSlots? Feet { get; init; }
+
     /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
     public string? GroundAgent { get; init; }
 }
+
+/// <summary>Where a giant walking ARC's blackboard holds its feet.</summary>
+/// <param name="FeetSlot">Slot of its feet (<see cref="ArcFeet"/>).</param>
+/// <param name="StepCycleSlot">Slot of its steps (<see cref="ArcStepCycle"/>).</param>
+/// <param name="LowerLegs">The part of each leg that ends at the foot, in the order of <see cref="ArcFeet.Feet"/>.</param>
+public sealed record ArcFeetSlots(int FeetSlot, int StepCycleSlot, IReadOnlyList<int> LowerLegs);
 
 /// <summary>
 /// ARC enemies: Constructable pawns (<c>AConstructableBase</c>). A spawned ARC is the actor, then its attribute sets
@@ -144,9 +156,12 @@ public static class Arcs
     /// <summary>The Bombardier, a heavy body on six legs with a mortar on its turning head.</summary>
     public static ArcClass Bombardier => BombardierArc.Class;
 
+    /// <summary>The Queen, a giant on six legs with a laser on its turning head.</summary>
+    public static ArcClass Queen => QueenArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier];
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

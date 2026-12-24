@@ -21,6 +21,9 @@ internal sealed class ArcLeg
     // Below this length (centimetres) a direction means nothing.
     private const double Tiny = 1e-6;
 
+    // A knee that turns no farther than this about its other axes, in degrees, only bends: that much play is left out.
+    private const double KneePlay = 15;
+
     private readonly Double3 _hip;
     private readonly Double3 _knee;
 
@@ -48,13 +51,13 @@ internal sealed class ArcLeg
     /// <exception cref="GameDataException">The parts are not joined that way.</exception>
     public ArcLeg(ArcWalkerBody upper, ArcWalkerBody lower)
     {
-        if (upper.Joint is not { } hip || lower is not { Joint: { Swing1: 0, Swing2: 0, Twist: > 0 } knee, Foot: { } foot } || knee.ParentPartId != upper.PartId)
+        if (upper.Joint is not { } hip || lower is not { Joint: { } knee, Foot: { } foot } || knee.ParentPartId != upper.PartId || Hinge(knee) is not { } hinge)
         {
             throw new GameDataException($"{lower.Bone} is not the lower part of a leg that bends at the knee");
         }
 
         (UpperPartId, LowerPartId) = (upper.PartId, lower.PartId);
-        (_hip, _knee, _axis) = (Double3.From(hip.Parent.Location), Double3.From(knee.Parent.Location), Double3.From(knee.Parent.Primary).Normalized());
+        (_hip, _knee, _axis) = (Double3.From(hip.Parent.Location), Double3.From(knee.Parent.Location), hinge.Axis);
         _lowerRest = ArcHoverMath.Normalize(lower.Rotation);
         _shin = ArcHoverMath.Rotate(_lowerRest, Double3.From(foot));
 
@@ -66,8 +69,8 @@ internal sealed class ArcLeg
 
         // How far the knee is bent at rest already, from its frames on both parts.
         Quaternion bend = ArcHoverMath.Multiply(ArcHoverMath.Multiply(ArcHoverMath.Inverse(Frame(knee.Parent)), _lowerRest), Frame(knee.Child));
-        double rest = Math.IEEERemainder(2 * Math.Atan2(bend.X, bend.W), 2 * Math.PI);
-        double limit = knee.Twist * Math.PI / 180;
+        double rest = Math.IEEERemainder(2 * Math.Atan2(hinge.Pick(bend), bend.W), 2 * Math.PI);
+        double limit = hinge.Limit * Math.PI / 180;
         (_leastBend, _mostBend) = (-limit - rest, limit - rest);
 
         (_leastReach, MostReach) = Reaches();
@@ -151,6 +154,22 @@ internal sealed class ArcLeg
         double first = Math.IEEERemainder(_peak + off, 2 * Math.PI);
         double second = Math.IEEERemainder(_peak - off, 2 * Math.PI);
         return Math.Clamp(Math.Abs(first) <= Math.Abs(second) ? first : second, _leastBend, _mostBend);
+    }
+
+    // The axis of a joint's upper end that it bends about, in the upper part's space, how far it does to either side, and what a
+    // turn between its ends has about it; null for a joint that turns about more than one.
+    private static (Double3 Axis, double Limit, Func<Quaternion, double> Pick)? Hinge(ArcWalkerJoint joint)
+    {
+        (Double3 first, Double3 second) = (Double3.From(joint.Parent.Primary).Normalized(), Double3.From(joint.Parent.Secondary).Normalized());
+        double most = Math.Max(joint.Twist, Math.Max(joint.Swing1, joint.Swing2));
+        if (most <= 0 || joint.Twist + joint.Swing1 + joint.Swing2 - most > KneePlay)
+        {
+            return null;
+        }
+
+        return joint.Twist == most ? (first, most, static turn => turn.X)
+            : joint.Swing2 == most ? (second, most, static turn => turn.Y)
+            : (Double3.Cross(first, second), most, static turn => turn.Z);
     }
 
     // The part of a vector square to a direction.

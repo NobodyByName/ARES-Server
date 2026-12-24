@@ -32,14 +32,14 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
-        // Bastion and the Bombardier walk and shoot.
+        // Bastion and the Bombardier walk and shoot. The Queen only walks so far.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier], With(arc => arc.Shooting));
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion,
-                Arcs.Bombardier],
+                Arcs.Bombardier, Arcs.Queen],
             With(arc => arc.Flight is null ? arc.Movement : null));
         Assert.Equal([Arcs.Bombardier], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
@@ -273,14 +273,16 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves or jump")]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump or trample")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]
-    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves or jump")]
+    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump or trample")]
     [InlineData("pop", null, "tick", "pounce", "has pounce, which needs crawling")]
     [InlineData("pop", null, "shredder", "shrapnel", "has shrapnel, which needs crawling")]
     [InlineData("tick", null, "shredder", "shrapnel", "both pounce and shrapnel")]
     [InlineData("tick", null, "leaper", "jump", "has jump, which needs walking")]
+    [InlineData("tick", null, "queen", "trample", "has trample, which needs walking")]
+    [InlineData("queen", "trample", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump or trample")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("shredder", null, "skulker", "shooting", "needs a skirmish")]
     [InlineData("skulker", "shooting", "tick", "pounce", "a skirmish, which needs shooting")]

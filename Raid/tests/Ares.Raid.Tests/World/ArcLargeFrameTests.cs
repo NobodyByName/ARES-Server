@@ -47,6 +47,9 @@ public sealed class ArcLargeFrameTests
         { nameof(Arcs.Bombardier), 0 },
         { nameof(Arcs.Bombardier), 1 },
         { nameof(Arcs.Bombardier), 3 },
+        { nameof(Arcs.Queen), 0 },
+        { nameof(Arcs.Queen), 1 },
+        { nameof(Arcs.Queen), 3 },
         { nameof(Arcs.Rocketeer), 0 },
         { nameof(Arcs.Rocketeer), 1 },
     };
@@ -55,8 +58,8 @@ public sealed class ArcLargeFrameTests
     [MemberData(nameof(Blasts))]
     public void A_blast_on_all_parts_reaches_the_client_within_a_few_ticks(string kind, int lost)
     {
-        // The damage of a Rocketeer's 37 parts or a Bastion's 52 just fits into a packet, that of a Bombardier's 53 or a Leaper's 64 does not.
-        bool large = kind is nameof(Arcs.Leaper) or nameof(Arcs.Bombardier);
+        // The damage of a Rocketeer's 37 parts or a Bastion's 52 just fits into a packet, that of a Bombardier's 53, a Leaper's 64 or a Queen's 87 does not.
+        bool large = kind is nameof(Arcs.Leaper) or nameof(Arcs.Bombardier) or nameof(Arcs.Queen);
         WorldArc arc = Assert.Single(Spawn(Arcs.All.Single(arc => arc.Name.Equals(kind, StringComparison.OrdinalIgnoreCase)), 1));
         ArcHealth health = _player.Raid.Arcs.Health(arc)!;
         Assert.Empty(health.Table.Entries);
@@ -72,8 +75,9 @@ public sealed class ArcLargeFrameTests
         }
         while (ticks < 20 && !KnowsDamage(arc));
 
-        // At this distance a frame goes every tick or every other one.
-        Assert.InRange(ticks, lost + 1, (2 * lost) + 2);
+        // At this distance a frame goes every tick or every other one, and that of a giant, which walks about meanwhile, every third at least.
+        int apart = arc.Class.Feet is null ? 2 : 3;
+        Assert.InRange(ticks, lost + 1, (apart * lost) + 2);
         Assert.Equal(0, _player.LoseLargePackets);
         Assert.Equal(large ? lost + 1 : 0, _player.Io.Sender.TakeTimings().UnreliableSplits.Count);
         Assert.Equal(large, _clients[arc.Index].Largest > PacketBits);

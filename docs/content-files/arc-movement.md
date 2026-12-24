@@ -6,7 +6,7 @@
 - [Movement](#movement): how they fly
 - [Rolling](#rolling): how Pops, Fireballs, Comets and Surveyors roll
 - [Crawling](#crawling): how Ticks walk and climb, and how Shredders and Skulkers hover over the ground
-- [Walking](#walking): how Leapers, Bastions and Bombardiers walk on their legs
+- [Walking](#walking): how Leapers, Bastions, Bombardiers and Queens walk on their legs
 - [Standing](#standing): how Turrets and Sentinels look around
 
 ## Spawners
@@ -387,15 +387,21 @@ for a place to shoot from again.
 
 ## Walking
 
-`walking` in `arcs/leaper.json`, `arcs/bastion.json` and `arcs/bombardier.json`: how an ARC walks on its legs. Each foot
-stands on the ground, then steps to where the body will need it, and the body follows the ground under its feet. It roams along its spawner's `routes`, without the parts of them
-that it can't reach, and turns back where a long part is missing. The slower it turns, the more it slows down before a corner.
+`walking` in `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json` and `arcs/queen.json`: how an ARC walks on its
+legs. Each foot stands on the ground, then steps to where the body will need it, and the body follows the ground under its
+feet. It roams along its spawner's `routes`, without the parts of them that it can't reach, and turns back where a long part is
+missing. A Queen's spawners have no routes: she wanders from place to place around hers. The slower an ARC turns, the more it
+slows down before a corner.
 
 How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts its
 feet, slopes over 30 degrees and how it limps are guesses. The size of the Bastion's
 legs comes from the game. Its speed, its steps, how fast its head turns and how near it comes are measured on the original game's;
 how it walks up slopes and how it limps are guesses. The Bombardier's speed, steps, slopes up to 30 degrees and how fast its
 head turns are measured on the original game's while it roamed. That it is no faster in a fight, and how it limps, are guesses.
+
+The Queen's size and legs come from the game. Her walking speed, her steps at that speed, where her feet stand and how fast she
+turns are measured on the original game's while she was calm. The speed of her steps in a fight follows from the game's own
+settings. How far she wanders, how high she lifts her feet in a fight, how fast her head turns, slopes and how she limps are guesses.
 
 **The useful ones for difficulty** are `chaseSpeed` and `limps`.
 
@@ -407,6 +413,11 @@ head turns are measured on the original game's while it roamed. That it is no fa
 | `stopDistance` | How near to its target it stops. |
 | `replanSeconds` | How often it looks for a new way to a moving target. |
 | `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is above the ground it stands on. |
+| `belly` | How far its body reaches below its middle: it keeps that much room above the ground, and lies that high once it is dead. 60 if left out. |
+| `ankleHeight` | How high above the ground its legs end, for an ARC with feet of their own below them. 0 if left out. |
+| `wandering` | How it roams without a route. Leave it out for an ARC that stands then. |
+| `wandering.radius`, `wandering.least` | How far from where it came to it goes, and how long each walk is at least, in a straight line. |
+| `wandering.restSeconds` | How long it stands at each place. |
 | `stance` | Where each foot stands under it (`forward`, `right`), and when in its stride it steps (`phase`, 0 to 1). `bone` names the leg. |
 | `strides` | How it steps at some speeds, slowest first. Between two of them it steps in between. |
 | `strides[].seconds` | How long a stride takes, in which each foot steps once. |

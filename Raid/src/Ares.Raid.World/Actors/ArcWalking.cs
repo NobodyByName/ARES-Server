@@ -11,7 +11,7 @@ namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// One ARC that walks on its legs: where its body (<see cref="ArcStride"/>) goes by what it perceives. Idle it walks along
-/// its spawner's route, to and fro or round and round, and stands where it has none. Alert it turns to what it noticed, or
+/// its spawner's route, to and fro or round and round; without one it wanders about (<see cref="ArcWanderer"/>) or stands. Alert it turns to what it noticed, or
 /// goes there when that is near enough; in combat it goes after its target and faces it once it is near. A head that turns on
 /// its body (<see cref="ArcHead"/>) looks at what it noticed all the while, and lets it walk on while it fires. A leg that breaks
 /// falls off and it limps on; dead, it falls down.
@@ -92,6 +92,13 @@ internal sealed class ArcWalking : ArcGround
     private readonly int _body;
     private readonly IReadOnlyList<ArcWalkerPart> _carried;
 
+    // Where it wanders without a route, or null, and whether its way leads to such a place.
+    private readonly ArcWanderer? _wanderer;
+    private bool _wanders;
+
+    // Where each part that sits on a leg is in the space of the part of the leg it sits on, by its number.
+    private readonly Dictionary<int, Double3> _legParts;
+
     // What its head turns to, or null while that is nothing.
     private Vector3D? _noticed;
 
@@ -121,9 +128,18 @@ internal sealed class ArcWalking : ArcGround
             // Where most of its route can be reached.
             ground = Double3.From(start);
         }
+        else if (_route is null && profile.Wandering is { } wandering)
+        {
+            _wanderer = new ArcWanderer(wandering, paths, ground, seed);
+            ground = _wanderer.Home;
+        }
 
+        _legParts = _carried.Where(part => part.BodyPartId != _body && part.BodyPartId != _head?.PartId).ToDictionary(part => part.PartId, OnLeg);
         Stride.Place(ground, yaw * 180 / Math.PI);
     }
+
+    /// <summary>The lower parts of its legs in the order its feet are sent in (<see cref="ArcFeetSlots"/>), or null for an ARC whose legs are sent part by part.</summary>
+    public IReadOnlyList<int>? LowerLegs { get; init; }
 
     /// <summary>Its body.</summary>
     public ArcStride Stride { get; }
@@ -320,41 +336,74 @@ internal sealed class ArcWalking : ArcGround
     }
 
     /// <inheritdoc/>
-    public override ArcPartPoses PartPoses(IReadOnlyList<int> gone) =>
-        new ArcPartPoses([.. Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
+    public override (ArcFeet Feet, ArcStepCycle Cycle)? Steps => LowerLegs is { } legs
+        ? (new ArcFeet([.. legs.Select(part => Foot(Enumerable.Range(0, Stride.Legs.Count).First(leg => Stride.Legs[leg].LowerPartId == part)))]), new ArcStepCycle(Stride.Cycle.Phase, Stride.Cycle.Seconds))
+        : null;
 
     /// <inheritdoc/>
-    public override Vector3D? PartLocation(int partId)
-    {
-        if (_fallen.TryGetValue(partId, out ArcFallingLimb? fallen))
-        {
-            return fallen.Location.ToVector3D();
-        }
+    public override ArcPartPoses PartPoses(IReadOnlyList<int> gone) =>
+        new ArcPartPoses([.. (LowerLegs is null ? Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg) : []).Concat(Head()).Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
 
-        for (int leg = 0; leg < Stride.Legs.Count; leg++)
-        {
-            (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
-            if (partId == shape.UpperPartId || partId == shape.LowerPartId)
-            {
-                return (partId == shape.UpperPartId ? pose.Hip : pose.Knee).ToVector3D();
-            }
-        }
+    /// <inheritdoc/>
+    public override Vector3D? PartLocation(int partId) =>
+        Carrier(partId) is { } own ? own.Place.ToVector3D()
+        : partId == _head?.PartId ? _head.Place(Stride.Location, Stride.Turn).Location.ToVector3D()
+        : _carried.FirstOrDefault(part => part.PartId == partId) is { } carried ? Place(carried)?.ToVector3D()
+        : null;
 
-        return partId == _head?.PartId ? _head.Place(Stride.Location, Stride.Turn).Location.ToVector3D()
-            : _carried.FirstOrDefault(part => part.PartId == partId) is { } carried ? Place(carried)?.ToVector3D()
-            : null;
-    }
-
-    // Where a part is that sits on its head or its body; null for one on a leg, which has no place of its own.
+    // Where a part is that sits on its head, its body or a leg; null for one on anything else.
     private Double3? Place(ArcWalkerPart part)
     {
+        if (_legParts.TryGetValue(part.PartId, out Double3 onLeg))
+        {
+            return Carrier(part.BodyPartId) is { } carrier ? carrier.Place + ArcHoverMath.Rotate(carrier.Turn, onLeg) : null;
+        }
+
         if (part.BodyPartId != _head?.PartId)
         {
-            return part.BodyPartId == _body ? Stride.Location + ArcHoverMath.Rotate(Stride.Turn, Double3.From(part.Location)) : null;
+            return Stride.Location + ArcHoverMath.Rotate(Stride.Turn, Double3.From(part.Location));
         }
 
         (Double3 place, Quaternion turned) = _head.Carried(Stride.Location, Stride.Turn);
         return place + ArcHoverMath.Rotate(turned, Double3.From(part.Location));
+    }
+
+    // Where a part of a leg or a part that fell is, and how it is turned; null for any other part.
+    private (Double3 Place, Quaternion Turn)? Carrier(int partId)
+    {
+        if (_fallen.TryGetValue(partId, out ArcFallingLimb? fallen))
+        {
+            return (fallen.Location, fallen.Turn);
+        }
+
+        for (int leg = 0; leg < Stride.Legs.Count; leg++)
+        {
+            if (Within(Stride.Legs[leg], Stride.Poses[leg], partId) is { } carrier)
+            {
+                return carrier;
+            }
+        }
+
+        return null;
+    }
+
+    private static (Double3 Place, Quaternion Turn)? Within(ArcLeg shape, ArcLegPose pose, int partId) =>
+        partId == shape.UpperPartId ? (pose.Hip, pose.Upper)
+        : partId == shape.LowerPartId ? (pose.Knee, pose.Lower)
+        : null;
+
+    // Where a part sits on the part of a leg that carries it, in that part's space: they keep the place they have in the reference pose.
+    private Double3 OnLeg(ArcWalkerPart part)
+    {
+        foreach (ArcLeg shape in Stride.Legs)
+        {
+            if (Within(shape, shape.Reach(default, Quaternion.Identity, shape.Rest), part.BodyPartId) is { } carrier)
+            {
+                return ArcHoverMath.RotateInverse(carrier.Turn, Double3.From(part.Location) - carrier.Place);
+            }
+        }
+
+        throw new GameDataException($"The part {part.PartId} sits on {part.BodyPartId}, which is no part of a leg");
     }
 
     // Whether its gun points where a shot has to go, with its head turned as it is and as far as the gun tilts.
@@ -380,8 +429,30 @@ internal sealed class ArcWalking : ArcGround
             yield break;
         }
 
+        if (LowerLegs is not null)
+        {
+            (Double3 place, Quaternion turn) = _head.OnBody(Stride.Turn);
+            yield return new ArcPartPose(_head.PartId, Wire(turn, ArcPartPoses.RotationField), place.ToVector3D(), ArcPartPose.InBody);
+            yield break;
+        }
+
         (Double3 head, Quaternion turned) = _head.Place(Stride.Location, Stride.Turn);
         yield return new ArcPartPose(_head.PartId, Wire(turned, ArcPartPoses.RotationField), head.ToVector3D());
+    }
+
+    // What clients work out a leg from: its foot flat on the ground and pointing away from the hip, and the side the knee is on.
+    private ArcFoot Foot(int leg)
+    {
+        (ArcLeg shape, ArcLegPose pose, ArcFooting footing) = (Stride.Legs[leg], Stride.Poses[leg], Stride.Footing(leg));
+        Double3 way = pose.Foot - pose.Hip;
+        Double3 line = ArcHoverMath.SafeNormal(way);
+        Double3 knee = pose.Knee - pose.Hip;
+        Double3 bend = pose.Hip + (way * 0.5) + (ArcHoverMath.SafeNormal(knee - (line * Double3.Dot(knee, line))) * ArcFeet.BendDistance);
+        return new ArcFoot(Wire(ArcHoverMath.FromZx(footing.Normal, way with { Z = 0 }), ArcFeet.RotationField), pose.Foot.ToVector3D(),
+            ArcHoverMath.RotateInverse(Stride.Turn, bend - Stride.Location).ToVector3D(), footing.Place.ToVector3D(), Stride.Stands(leg), footing.Surface)
+        {
+            Destroyed = _fallen.ContainsKey(shape.LowerPartId),
+        };
     }
 
     private IEnumerable<ArcPartPose> Leg(int leg)
@@ -445,7 +516,7 @@ internal sealed class ArcWalking : ArcGround
     private ArcStrideOrder Stand(Double3? face)
     {
         _way.Clear();
-        (_goal, _along, Wants) = (null, null, false);
+        (_goal, _along, _wanders, Wants) = (null, null, false, false);
         return ArcStrideOrder.Stand(face);
     }
 
@@ -459,7 +530,7 @@ internal sealed class ArcWalking : ArcGround
 
         if (clock >= _planAt && (_goal is not { } last || Level(place - last) > MovedDistance || !_way.Exists || Strayed() || Stride.Blocked))
         {
-            (_goal, _along) = (place, null);
+            (_goal, _along, _wanders) = (place, null, false);
             _way.Begin(Stride.Ground, Find(Stride.Start, place, ChaseReach));
             _astray = !_way.Exists && Stride.Astray;
             _planAt = clock + (_way.Exists ? _profile.ReplanSeconds : RetrySeconds);
@@ -485,7 +556,7 @@ internal sealed class ArcWalking : ArcGround
     {
         if (_route is null)
         {
-            return Stand(null);
+            return _wanderer is null ? Stand(null) : Wander(clock, _wanderer);
         }
 
         bool blocked = Stride.Blocked && clock >= _planAt;
@@ -504,6 +575,40 @@ internal sealed class ArcWalking : ArcGround
         // Somewhere it cannot get to its route from, such as a roof it jumped onto, it is as stuck as in a hollow.
         Wants = true;
         return Follow(_profile.IdleSpeed, 0) ?? ArcStrideOrder.Stand();
+    }
+
+    // From one place around to the next, with a rest at each. Where something holds it up it looks for another.
+    private ArcStrideOrder Wander(double clock, ArcWanderer wanderer)
+    {
+        if (_wanders && !Strayed() && !(Stride.Blocked && clock >= _planAt) && Level(_way.End - Stride.Ground) > Arrived)
+        {
+            return Follow(_profile.IdleSpeed, 0) ?? Stand(null);
+        }
+
+        if (_wanders)
+        {
+            _ = Stand(null);
+            _planAt = Math.Max(_planAt, clock + _profile.Wandering!.RestSeconds);
+        }
+
+        if (clock < _planAt)
+        {
+            return Stand(null);
+        }
+
+        _way.Clear();
+        if (wanderer.Next(Stride.Start) is { Count: > 0 } corners)
+        {
+            _way.Begin(Stride.Ground, corners);
+            (_goal, _along, _wanders, Wants) = (null, null, true, true);
+            _planAt = clock + _profile.ReplanSeconds;
+            return Follow(_profile.IdleSpeed, 0) ?? Stand(null);
+        }
+
+        // Off its ground it is stuck; on it, there is only nowhere to go this time.
+        ArcStrideOrder stands = Stand(null);
+        (_planAt, Wants) = (clock + RetrySeconds, Stride.Astray);
+        return stands;
     }
 
     // Adds the next stretch of its route to its way. It leaves out what it cannot reach, such as a part of the route it is

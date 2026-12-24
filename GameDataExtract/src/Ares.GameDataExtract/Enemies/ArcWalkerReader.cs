@@ -10,13 +10,16 @@ using Ares.Structs.Game.World;
 namespace Ares.GameDataExtract.Enemies;
 
 /// <summary>
-/// Reads the bodies of the ARCs that walk on legs, which are the classes with the component that chooses a gait. Its bodies
+/// Reads the bodies of the ARCs that walk on legs, which are the classes with a component that chooses or controls a gait. Its bodies
 /// are the ones of its mesh's physics asset that are not kinematic, with the joints between them; its feet are the bones the
-/// tag config marks as feet, and what they carry the other bones it marks as searched. Any other class gets no walker.
+/// tag config marks as feet, and what they carry the other bones it marks as searched. Physics moves nothing of an ARC whose
+/// gait is controlled: its bodies are the ones that hang from joints, down to the lower part of each leg, which ends at the
+/// ankle. Any other class gets no walker.
 /// </summary>
 internal sealed class ArcWalkerReader
 {
     private const string GaitsClass = "/Script/Angelscript.MLTickableMultiPolicyComponentAS";
+    private const string GaitControlClass = "/Script/Angelscript.ProceduralGaitControlService";
     private const string PhysicsAssetClass = "/Script/Engine.PhysicsAsset";
     private const string BodyClass = "/Script/Engine.SkeletalBodySetup";
     private const string JointClass = "/Script/Engine.PhysicsConstraintTemplate";
@@ -31,18 +34,23 @@ internal sealed class ArcWalkerReader
     private const double DefaultLimit = 45;
     private const double FreeLimit = 180;
 
+    // How many joints the lower part of a leg hangs from. The next one is the ankle.
+    private const int LowerLegJoints = 2;
+
     // The first two axes of a joint's end that stores none.
     private static readonly Vector3D s_primary = new(1, 0, 0);
     private static readonly Vector3D s_secondary = new(0, 1, 0);
 
     private readonly ItemSources _sources;
     private readonly ArcBlueprints _blueprints;
+    private readonly ArcTrampleReader _trample;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public ArcWalkerReader(ItemSources sources)
     {
         _sources = sources;
         _blueprints = new ArcBlueprints(sources);
+        _trample = new ArcTrampleReader(sources);
     }
 
     /// <summary>The walkers among <paramref name="arcs"/>, ordered by class path (ordinal).</summary>
@@ -51,11 +59,12 @@ internal sealed class ArcWalkerReader
     [
         .. from arc in arcs.Select(arc => arc.Class).Order(StringComparer.Ordinal)
            let classExport = _blueprints.Export(arc)
-           where _blueprints.Template(classExport, GaitsClass) is not null
-           select Walker(arc, classExport),
+           let controlled = _blueprints.Template(classExport, GaitControlClass) is not null
+           where controlled || _blueprints.Template(classExport, GaitsClass) is not null
+           select Walker(arc, classExport, controlled),
     ];
 
-    private ArcWalker Walker(string arc, ExportRef classExport)
+    private ArcWalker Walker(string arc, ExportRef classExport, bool controlled)
     {
         (ExportRef tagConfig, ExportRef mesh) = _blueprints.StyleAssets(_blueprints.StyleClass(classExport)) ?? throw new InvalidDataException($"{arc} walks but has no skeletal mesh");
         IReadOnlyList<SkeletonBone> skeleton = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
@@ -65,7 +74,7 @@ internal sealed class ArcWalkerReader
         HashSet<string> simulated =
         [
             .. Exports(asset, BodyClass).Select(export => PropertyReader.ReadPrefix(asset, CookedPackage.StartOf(export), PhysicsAssetStructs.SkeletalBodySetup, out _))
-            .Where(body => body.Get<byte>("PhysicsType", 0) != Kinematic).Select(body => body.Get<string>("BoneName")),
+            .Where(body => controlled || body.Get<byte>("PhysicsType", 0) != Kinematic).Select(body => body.Get<string>("BoneName")),
         ];
         Dictionary<string, PropertyBag> joints = [];
         foreach (ZenExport export in Exports(asset, JointClass))
@@ -78,13 +87,20 @@ internal sealed class ArcWalkerReader
             }
         }
 
+        HashSet<string> feet = [.. tags.Where(tag => tag.Contains(FootTag)).Select(tag => tag.Key)];
+        if (controlled)
+        {
+            feet = [.. joints.Keys.Where(bone => Joints(joints, bone) == LowerLegJoints + 1)];
+            simulated = [skeleton[0].Name, .. joints.Keys.Where(bone => Joints(joints, bone) <= LowerLegJoints)];
+        }
+
         // Bones come after their parents, so bodies do too.
         List<ArcWalkerBody> bodies = [];
         for (int bone = 0; bone < skeleton.Count; bone++)
         {
             if (simulated.Contains(skeleton[bone].Name))
             {
-                bodies.Add(Body(asset, skeleton, tags, bone, joints.GetValueOrDefault(skeleton[bone].Name), simulated));
+                bodies.Add(Body(asset, skeleton, feet, bone, joints.GetValueOrDefault(skeleton[bone].Name), simulated));
             }
         }
 
@@ -102,13 +118,26 @@ internal sealed class ArcWalkerReader
                    let body = Above(skeleton, simulated, bone) ?? throw new InvalidDataException($"{asset.Name}: {skeleton[bone].Name} sits on no body")
                    select new ArcWalkerPart(bone, body, Relative(skeleton, bone, bodies[0].PartId).Translation),
             ],
+            Trample = _trample.Read(classExport),
         };
     }
 
-    private static ArcWalkerBody Body(CookedPackage asset, IReadOnlyList<SkeletonBone> skeleton, ILookup<string, string> tags, int bone, PropertyBag? joint, HashSet<string> simulated)
+    // How many joints a bone hangs from, one below the other.
+    private static int Joints(Dictionary<string, PropertyBag> joints, string bone)
+    {
+        int count = 0;
+        for (string? above = bone; above is not null && joints.TryGetValue(above, out PropertyBag? joint) && count <= joints.Count; count++)
+        {
+            above = joint.Get<string>("ConstraintBone2");
+        }
+
+        return count;
+    }
+
+    private static ArcWalkerBody Body(CookedPackage asset, IReadOnlyList<SkeletonBone> skeleton, HashSet<string> footBones, int bone, PropertyBag? joint, HashSet<string> simulated)
     {
         string name = skeleton[bone].Name;
-        int[] feet = [.. Enumerable.Range(0, skeleton.Count).Where(index => skeleton[index].Parent == bone && tags[skeleton[index].Name].Contains(FootTag))];
+        int[] feet = [.. Enumerable.Range(0, skeleton.Count).Where(index => skeleton[index].Parent == bone && footBones.Contains(skeleton[index].Name))];
         if (feet.Length > 1)
         {
             throw new InvalidDataException($"{asset.Name}: the body {name} has {feet.Length} feet");

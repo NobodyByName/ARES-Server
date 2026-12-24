@@ -77,6 +77,10 @@ public sealed partial class WorldArcs : IArcSurroundings
         return waves.Length == 0 && jumping is null ? null : new ArcShockwavesAndJumps(waves, jumping);
     }
 
+    // The feet of a new ARC that hurt; none for one whose feet do not.
+    private ArcTrampling? TramplingOf(ArcClass arc, ArcGround? ground) =>
+        ground is ArcWalking walking && _builds[arc] is { Walker.Trample: { } trample, Profile.Trample: { } profile } ? new ArcTrampling(trample, profile, walking.Stride) : null;
+
     // The pounce of a new ARC; none for one that does not crawl.
     private ArcPounce? PounceOf(ArcClass arc, ArcGround? ground, IArcMovement? movement, ArcFireLog log) =>
         ground is ArcCrawling crawling && movement is ArcCrawlingProfile { Gravity: var gravity } && arc.Crawler is { } abilities && _builds[arc].Profile.Pounce is { } profile

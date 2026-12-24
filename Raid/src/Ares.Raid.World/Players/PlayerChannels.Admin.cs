@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
@@ -36,6 +37,7 @@ public sealed partial class PlayerChannels
     private static double SpawnedArcHeight => 2 * PlayerStartCapsule.Group.HalfHeight;
 
     // A large ARC goes this many of its body radii away, and half as many up, so that it touches neither the player nor the ground.
+    // One on legs goes away as far as its feet reach at least, and a body radius more.
     private const double SpawnedArcBodies = 3;
 
     // Seconds a teleport waits for the client's reports to come from its destination; then frames resume anyway.
@@ -213,8 +215,10 @@ public sealed partial class PlayerChannels
 
         Vector3D feet = CharacterPosition ?? _member.Spawn.Location;
         double yaw = CharacterYaw ?? (_member.Spawn.Yaw * Math.PI / 180);
-        double body = _raid.GameData.ArcPopulation.MovementOf(type)?.BodyRadius ?? 0;
-        double distance = Math.Max(SpawnedArcDistance, SpawnedArcBodies * body);
+        IArcMovement? movement = _raid.GameData.ArcPopulation.MovementOf(type);
+        double body = movement?.BodyRadius ?? 0;
+        double legs = movement is ArcWalkingProfile walking ? walking.FeetRadius + body : 0;
+        double distance = Math.Max(Math.Max(SpawnedArcDistance, SpawnedArcBodies * body), legs);
         Vector3D location = new(Math.Round(feet.X + (distance * Math.Cos(yaw))), Math.Round(feet.Y + (distance * Math.Sin(yaw))),
             Math.Round(feet.Z + Math.Max(SpawnedArcHeight, SpawnedArcBodies / 2 * body)));
         double facing = (((yaw * 180 / Math.PI) + 180) % 360 + 360) % 360;

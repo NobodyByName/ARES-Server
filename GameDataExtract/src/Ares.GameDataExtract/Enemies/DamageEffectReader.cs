@@ -19,6 +19,11 @@ internal sealed class DamageEffectReader
     // The script effect that runs the damage calculation; it stores no more than the effect it derives from.
     private const string DefaultDamageEffect = "/Script/Angelscript.PioneerDefaultDamageEffect";
 
+    // The effect the ARCs' own effects may derive from: it has this many members of its own, whose names are not known, before those
+    // of the effect it derives from in turn.
+    private const string ArcEffect = "/Script/EmbarkConstructable.ConstructableGameplayEffect";
+    private const int ArcEffectMembers = 5;
+
     // The magnitude calculation that gives the share of its wanted speed an ARC has, 1 at most.
     private const string SpeedCalculation = "/Script/Angelscript.PioneerVelocityDamageModMagnitudeCalculation";
 
@@ -59,6 +64,14 @@ internal sealed class DamageEffectReader
     private static readonly StructSchema s_effect = new(GameplayEffectSchemas.GameplayEffect.Name,
         [.. GameplayEffectSchemas.GameplayEffect.Members, new PropertyField(Executions, PropertyType.ArrayOf(PropertyType.StructOf(s_execution)))]);
 
+    /// <summary>The effect classes a damage effect may derive from. A stored value of an unknown member is refused.</summary>
+    private static readonly Dictionary<string, StructSchema> s_bases = new(StringComparer.Ordinal)
+    {
+        [GameplayEffectSchemas.GameplayEffectClass] = s_effect,
+        [DefaultDamageEffect] = s_effect,
+        [ArcEffect] = new StructSchema(ArcEffect, new PropertyField?[ArcEffectMembers], s_effect),
+    };
+
     /// <summary>The damage type each attacker attribute deals.</summary>
     private static readonly Dictionary<string, ArcDamageType> s_types = new(StringComparer.Ordinal)
     {
@@ -78,7 +91,7 @@ internal sealed class DamageEffectReader
     {
         _sources = sources;
         _attributes = new GameplayEffectReader(sources);
-        _classes = new ClassSchemas(sources.Packages, path => path is GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect ? s_effect : null);
+        _classes = new ClassSchemas(sources.Packages, s_bases.GetValueOrDefault);
     }
 
     /// <summary>The damage of each type the effect class <paramref name="effectClass"/> (a Blueprint class export) deals, in stored order.</summary>
@@ -196,9 +209,9 @@ internal sealed class DamageEffectReader
     private PropertyBag[] Modifiers(ExportRef effectClass)
     {
         if (effectClass.Export.Super.Kind != PackageObjectKind.ScriptImport
-            || _sources.Packages.ScriptPath(effectClass.Export.Super) is not (GameplayEffectSchemas.GameplayEffectClass or DefaultDamageEffect))
+            || _sources.Packages.ScriptPath(effectClass.Export.Super) is not { } super || !s_bases.ContainsKey(super))
         {
-            throw new InvalidDataException($"{effectClass.Path} does not derive from {GameplayEffectSchemas.GameplayEffectClass} or {DefaultDamageEffect} itself");
+            throw new InvalidDataException($"{effectClass.Path} does not derive from {string.Join(" or ", s_bases.Keys)} itself");
         }
 
         ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);

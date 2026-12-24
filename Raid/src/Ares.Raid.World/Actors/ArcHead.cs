@@ -7,8 +7,9 @@ namespace Ares.Raid.World.Actors;
 
 /// <summary>
 /// The head of a walking ARC that turns on its body. It hangs from a pivot that stays level while the body tilts, and turns
-/// to the sides on it as far as it likes; the guns it carries aim up and down by themselves. Dead, it is as fixed to the
-/// body as any other part.
+/// to the sides on it as far as it likes; the guns it carries aim up and down by themselves. A neck between the body and the
+/// pivot keeps its shape. A head that sits right on the body tilts with it. Dead, the head is as fixed to the body as any
+/// other part.
 /// </summary>
 internal sealed class ArcHead
 {
@@ -16,12 +17,15 @@ internal sealed class ArcHead
     private const double StillAngle = 0.5;
 
     private readonly double _turnRate;
-    private readonly ArcWalkerBody _pivot;
     private readonly ArcWalkerBody _head;
 
-    // Where the pivot is on the body and the head on the pivot, in the space of the one it is on, and how each is turned at rest.
+    // Where the pivot is on the body and the head on the pivot, in the space of the one it is on, and how the pivot is turned against the body at rest.
     private readonly Double3 _pivotPlace;
     private readonly Double3 _headPlace;
+    private readonly Quaternion _pivotRest;
+
+    // Whether it sits right on the body, which is its pivot then.
+    private readonly bool _tilts;
 
     // How far it is turned, in degrees, and whether that is where it is to be.
     private double _yaw;
@@ -40,13 +44,19 @@ internal sealed class ArcHead
         (_turnRate, _yaw) = (profile.TurnRate, yaw);
         ArcWalkerBody? head = walker.Bodies.FirstOrDefault(body => body.Bone == profile.Bone);
         ArcWalkerBody? pivot = walker.Bodies.FirstOrDefault(body => body.PartId == head?.Joint?.ParentPartId);
-        if (head?.Joint is not { } neck || pivot?.Joint is not { } hold || hold.ParentPartId != walker.Bodies[0].PartId)
+        _tilts = pivot is not null && pivot == walker.Bodies[0];
+        if (head?.Joint is not { } joint || (pivot?.Joint is null && !_tilts))
         {
             throw new GameDataException($"{walker.ArcClass} has no head {profile.Bone} on a pivot of its body");
         }
 
-        (_head, _pivot) = (head, pivot);
-        (_pivotPlace, _headPlace) = (Double3.From(hold.Parent.Location), Double3.From(neck.Parent.Location));
+        (_head, _headPlace, _pivotRest) = (head, Double3.From(joint.Parent.Location), Quaternion.Identity);
+        for (ArcWalkerBody part = pivot!; part.Joint is { } hold; part = walker.Bodies.First(body => body.PartId == hold.ParentPartId))
+        {
+            // From the space of the part to that of the one it is on.
+            _pivotPlace = Double3.From(hold.Parent.Location) + ArcHoverMath.Rotate(part.Rotation, _pivotPlace);
+            _pivotRest = ArcHoverMath.Multiply(part.Rotation, _pivotRest);
+        }
     }
 
     /// <summary>The head's part.</summary>
@@ -87,6 +97,15 @@ internal sealed class ArcHead
         return (pivot + ArcHoverMath.Rotate(PivotTurn(body), _headPlace), HeadTurn(body));
     }
 
+    /// <summary>Where the head is and how it is turned in the body's own space.</summary>
+    /// <param name="body">How the body is turned.</param>
+    /// <returns>The place and the turn.</returns>
+    public (Double3 Location, Quaternion Turn) OnBody(Quaternion body)
+    {
+        (Double3 place, Quaternion turn) = Place(default, body);
+        return (ArcHoverMath.RotateInverse(body, place), ArcHoverMath.Multiply(ArcHoverMath.Inverse(body), turn));
+    }
+
     /// <summary>Where the whole ARC would be with its head as it is now, had the head not turned on it: the pose that what the head carries has.</summary>
     /// <param name="location">The body's place, in world centimetres.</param>
     /// <param name="body">How the body is turned.</param>
@@ -94,8 +113,8 @@ internal sealed class ArcHead
     public (Double3 Location, Quaternion Turn) Carried(Double3 location, Quaternion body)
     {
         (Double3 head, Quaternion turn) = Place(location, body);
-        Quaternion whole = ArcHoverMath.Multiply(turn, ArcHoverMath.Inverse(ArcHoverMath.Multiply(_pivot.Rotation, _head.Rotation)));
-        return (head - ArcHoverMath.Rotate(whole, _pivotPlace + ArcHoverMath.Rotate(_pivot.Rotation, _headPlace)), whole);
+        Quaternion whole = ArcHoverMath.Multiply(turn, ArcHoverMath.Inverse(ArcHoverMath.Multiply(_pivotRest, _head.Rotation)));
+        return (head - ArcHoverMath.Rotate(whole, _pivotPlace + ArcHoverMath.Rotate(_pivotRest, _headPlace)), whole);
     }
 
     private static Quaternion Level(double yaw) => ArcHoverMath.FromRotator(new Rotator(0, yaw, 0));
@@ -103,9 +122,14 @@ internal sealed class ArcHead
     // The pivot faces where the body does.
     private Quaternion PivotTurn(Quaternion body) => _fixed is { } held
         ? ArcHoverMath.Multiply(body, held.Pivot)
-        : ArcHoverMath.Multiply(Level(ArcHoverMath.ToRotator(body).Yaw), _pivot.Rotation);
+        : _tilts ? body : ArcHoverMath.Multiply(Level(ArcHoverMath.ToRotator(body).Yaw), _pivotRest);
 
     private Quaternion HeadTurn(Quaternion body) => _fixed is { } held
         ? ArcHoverMath.Multiply(body, held.Head)
-        : ArcHoverMath.Multiply(Level(_yaw), ArcHoverMath.Multiply(_pivot.Rotation, _head.Rotation));
+        : ArcHoverMath.Multiply(Turned(body), ArcHoverMath.Multiply(_pivotRest, _head.Rotation));
+
+    // Turned to where it looks: level, or as far as the body tilts.
+    private Quaternion Turned(Quaternion body) => _tilts
+        ? ArcHoverMath.Multiply(body, Level(_yaw - ArcHoverMath.ToRotator(body).Yaw))
+        : Level(_yaw);
 }

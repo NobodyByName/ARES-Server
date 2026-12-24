@@ -23,8 +23,20 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     double StopDistance, double ReplanSeconds, IReadOnlyList<ArcFootStance> Stance, IReadOnlyList<ArcStrideStep> Strides, IReadOnlyList<ArcClimb> Climbs,
     IReadOnlyList<ArcLimp> Limps) : IArcMovement
 {
+    /// <summary>How far its body reaches below its middle, in centimetres: it keeps that much room above the ground, and lies that high once it is dead.</summary>
+    public double Belly { get; init; } = 60;
+
+    /// <summary>How high its legs end above the ground a foot stands on, in centimetres; 0 where the foot is the end of the leg.</summary>
+    public double AnkleHeight { get; init; }
+
+    /// <summary>How it wanders about when it has no route to walk, or null for an ARC that stands then.</summary>
+    public ArcWandering? Wandering { get; init; }
+
     /// <summary>The head that turns on its body, or null for an ARC that looks where its body faces.</summary>
     public ArcTurningHead? Head { get; init; }
+
+    /// <summary>How far from under its middle its farthest foot stands, in centimetres.</summary>
+    public double FeetRadius => Stance.Max(foot => Math.Sqrt((foot.Forward * foot.Forward) + (foot.Right * foot.Right)));
 
     /// <summary>How it meets other ARCs: its sphere pushes them away, and nothing moves it.</summary>
     public ArcContactProfile Contact { get; } = ArcContactProfile.For(BodyRadius);
@@ -35,7 +47,13 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     double IArcMovement.PassRadius => Height / 2;
 }
 
-/// <summary>A head that turns to the sides on a walking ARC's body and stays level as the body tilts.</summary>
+/// <summary>How a walking ARC wanders about without a route: from one place near where it came to to another, with a rest at each.</summary>
+/// <param name="Radius">How far from where it came to those places are at most, in centimetres.</param>
+/// <param name="Least">How far from each other they are at least, in centimetres.</param>
+/// <param name="RestSeconds">How long it stands at each.</param>
+public sealed record ArcWandering(double Radius, double Least, double RestSeconds);
+
+/// <summary>A head that turns to the sides on a walking ARC's body.</summary>
 /// <param name="Bone">Its bone.</param>
 /// <param name="TurnRate">Fastest turn, in degrees per second.</param>
 /// <param name="GunTilt">How far the gun it carries tilts up and down, in degrees.</param>

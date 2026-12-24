@@ -18,18 +18,27 @@ public sealed class WalkerFightTests
     private const double Step = 1.0 / 30;
     private const ulong Player = 0x5151;
 
-    // How far from it the player stands, in centimetres, and how high eyes are above the ground.
+    // How far from it the player stands, in centimetres, beyond the feet of a giant, and how high eyes are above the ground.
     private const double Near = 1200;
     private const double Far = 2000;
+    private const double GiantRoom = 1500;
     private const double Eyes = 150;
+
+    // How far the ground may be from that on which a walker finds its way, and from that of a giant, in centimetres.
+    private const double GroundReach = 150;
+    private const double GiantGroundReach = 1000;
 
     // Each of them and the lower part of one of its legs.
     private static readonly (ArcClass Type, string LowerLeg)[] s_walkers = [(Arcs.Leaper, "LowerLeg_L_01"), (Arcs.Bastion, "LowerLeg_01_L_01"),
-        (Arcs.Bombardier, "LowerLeg_01_L_01")];
+        (Arcs.Bombardier, "LowerLeg_01_L_01"), (Arcs.Queen, "LowerLeg_01_L_01")];
 
-    // The ground is within this distance below the middle of one that stands and of a wreck, in centimetres.
-    private const double StandingReach = 250;
-    private const double WreckReach = 120;
+    // Those that only hurt who is at their feet yet.
+    private static readonly ArcClass[] s_harmless = [Arcs.Queen];
+
+    // The ground is this much further below the middle of one that stands than its height at most, in centimetres. A giant's
+    // feet stand on the rocks around a hollow.
+    private const double StandingRoom = 100;
+    private const double GiantStandingRoom = GiantGroundReach;
 
     [Theory]
     [MemberData(nameof(ArcMapTests.Maps), MemberType = typeof(ArcMapTests))]
@@ -83,6 +92,7 @@ public sealed class WalkerFightTests
     private static string? Fight(ScriptedPlayer session, RaidGameData game, ArcClass type, string leg, ArcSpawner spawner, int seed)
     {
         CollisionWorld world = session.Raid.Collision!;
+        ArcWalkingProfile walking = (ArcWalkingProfile)game.ArcBuilds[type].Profile.Movement!;
         List<ArcSensedPlayer> players = [];
         bool hurt = false;
         WorldArcs arcs = new ArcYard
@@ -101,7 +111,7 @@ public sealed class WalkerFightTests
 
         double now = 0;
         Until(() => false, 2);
-        if (InSight(world, new GroundNavigation(game.GroundMeshes[type.GroundAgent!]), arcs.Pose(arc)) is not { } place)
+        if (InSight(world, new GroundNavigation(game.GroundMeshes[type.GroundAgent!]), arcs.Pose(arc), walking.Height, type.Feet is null ? (0, GroundReach) : (GiantRoom, GiantGroundReach)) is not { } place)
         {
             return null;
         }
@@ -112,7 +122,7 @@ public sealed class WalkerFightTests
             return $"it did not notice the player at {place}, from {arcs.Pose(arc).Location}";
         }
 
-        if (!Until(() => hurt, 60))
+        if (!s_harmless.Contains(type) && !Until(() => hurt, 60))
         {
             return $"it did not hurt the player at {place}, from {arcs.Pose(arc).Location}";
         }
@@ -124,7 +134,7 @@ public sealed class WalkerFightTests
         }
 
         Until(() => false, 8);
-        if (arcs.IsWreck(arc) || !OnGround(world, arcs.Pose(arc).Location, StandingReach))
+        if (arcs.IsWreck(arc) || !OnGround(world, arcs.Pose(arc).Location, walking.Height + (type.Feet is null ? StandingRoom : GiantStandingRoom)))
         {
             return $"without a leg it is {(arcs.IsWreck(arc) ? "dead" : "off the ground")} at {arcs.Pose(arc).Location}";
         }
@@ -134,7 +144,7 @@ public sealed class WalkerFightTests
             return "its wreck does not come to rest";
         }
 
-        return OnGround(world, arcs.Pose(arc).Location, WreckReach) ? "" : $"its wreck is off the ground at {arcs.Pose(arc).Location}";
+        return OnGround(world, arcs.Pose(arc).Location, 2 * walking.Belly) ? "" : $"its wreck is off the ground at {arcs.Pose(arc).Location}";
 
         bool Until(Func<bool> done, double seconds)
         {
@@ -153,16 +163,17 @@ public sealed class WalkerFightTests
     }
 
     // The nearest place on its ground that it sees, ahead of it or else to a side.
-    private static Vector3D? InSight(CollisionWorld world, GroundNavigation paths, ArcPose pose)
+    private static Vector3D? InSight(CollisionWorld world, GroundNavigation paths, ArcPose pose, double height, (double Feet, double Ground) room)
     {
+        Vector3D below = pose.Location with { Z = pose.Location.Z - height };
         Double3 from = Double3.From(pose.Location);
         foreach (double turn in (double[])[0, 30, -30, 60, -60, 90, -90])
         {
             (double sine, double cosine) = Math.SinCos(pose.Yaw + (turn * Math.PI / 180));
-            for (double far = Near; far <= Far; far += 200)
+            for (double far = Near + room.Feet; far <= Far + room.Feet; far += 200)
             {
-                if (paths.Nearest((from + new Double3(cosine * far, sine * far, 0)).ToVector3D(), 500) is not { } place || paths.Find(pose.Location, place).Count == 0
-                    || world.Raycast(place with { Z = place.Z + Eyes }, -System.Numerics.Vector3.UnitZ, 2 * Eyes, GameCollisionChannels.PlayerPawn, CollisionComplexity.Simple)
+                if (paths.Nearest((from + new Double3(cosine * far, sine * far, 0)).ToVector3D(), 500) is not { } place || paths.Find(below, place).Count == 0
+                    || world.Raycast(place with { Z = place.Z + room.Ground }, -System.Numerics.Vector3.UnitZ, 2 * room.Ground, GameCollisionChannels.PlayerPawn, CollisionComplexity.Simple)
                         is not { Distance: > 0 } ground)
                 {
                     continue;

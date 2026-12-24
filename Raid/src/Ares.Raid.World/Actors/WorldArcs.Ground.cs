@@ -41,7 +41,7 @@ public sealed partial class WorldArcs
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, PathsOf(arc.Class), seed),
             ArcWalkingProfile walking when _builds[arc.Class].Walker is { } walker =>
-                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed),
+                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed) { LowerLegs = arc.Class.Feet?.LowerLegs },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
@@ -130,6 +130,11 @@ public sealed partial class WorldArcs
         if (arc.Class.PartPosesSlot is { } legs && ground.PartPoses(gone) is { } poses)
         {
             own[legs] = Lifted(arc, poses).Values();
+        }
+
+        if (arc.Class.Feet is { } slots && ground.Steps is { } steps)
+        {
+            (own[slots.FeetSlot], own[slots.StepCycleSlot]) = (steps.Feet.Values(), steps.Cycle.Values());
         }
 
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)

@@ -32,7 +32,10 @@ internal sealed record ArcStuckDocument(
     [property: JsonPropertyName("jumps")] int Jumps,
     [property: JsonPropertyName("freeSeconds")] double FreeSeconds);
 
-/// <summary>Turns the <c>shockwaves</c> and the <c>jump</c> of an ARC's file into its profiles.</summary>
+/// <summary>The <c>trample</c> of an ARC's file (see <see cref="ArcTrampleProfile"/>).</summary>
+internal sealed record ArcTrampleDocument([property: JsonPropertyName("originHeight")] double OriginHeight);
+
+/// <summary>Turns the <c>shockwaves</c>, the <c>jump</c> and the <c>trample</c> of an ARC's file into its profiles.</summary>
 internal static class ArcAttackContent
 {
     /// <summary>Checks when an ARC lets out its shockwaves.</summary>
@@ -68,6 +71,14 @@ internal static class ArcAttackContent
                 new ArcStuckProfile(stuck.Distance, stuck.Seconds, stuck.Jumps, stuck.FreeSeconds))
             : throw invalid($"{name} jump: distances must rise, times be zero or more, gapDetour at least 1, maxTilt above 0 up to 90, and stuck needs a distance, seconds, freeSeconds and jumps");
     }
+
+    /// <summary>Checks how the feet of an ARC hurt.</summary>
+    /// <param name="name">The ARC's name.</param>
+    /// <param name="row">Its trample block.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The profile.</returns>
+    public static ArcTrampleProfile Trample(string name, ArcTrampleDocument row, Func<string, AresContentException> invalid) =>
+        ZeroOrMore(row.OriginHeight) ? new ArcTrampleProfile(row.OriginHeight) : throw invalid($"{name} trample: originHeight must be zero or more");
 
     private static bool Fits(ArcJumpRangeDocument range) =>
         ZeroOrMore(range.MinDistance) && double.IsFinite(range.MaxDistance) && range.MaxDistance > range.MinDistance && ZeroOrMore(range.SensedSeconds);

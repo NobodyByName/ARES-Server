@@ -76,7 +76,7 @@ public sealed partial class WorldArcs
     internal const ulong FirstAttributeSetOffset = 4;
 
     /// <summary>Ids of each ARC: its actor and everything in it, two ids apart.</summary>
-    private const ulong GuidStride = 64;
+    private const ulong GuidStride = 128;
 
     /// <summary>Most ARCs a raid spawns.</summary>
     public const int MaxArcs = 4096;
@@ -279,7 +279,7 @@ public sealed partial class WorldArcs
         IArcAbility?[] abilities =
         [
             gun, flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
-            ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, backup, caller,
+            ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {

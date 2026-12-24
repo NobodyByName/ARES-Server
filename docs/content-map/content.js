@@ -164,7 +164,7 @@ globalThis.AresContent = {
             {
               "name": "Harvester",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. What is in a locker is inferred. The power cells, the core with its loot and the Queen are missing."
+              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. What is in a locker is inferred. The power cells and the core with its loot are missing. The Queen is there and walks, not yet seen in a live run, but fires nothing yet."
             },
             {
               "name": "Matriarch",
@@ -1478,7 +1478,8 @@ globalThis.AresContent = {
             {
               "name": "Queen",
               "technical": "DA_EnemyType_Peppermint",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her laser, grenades, stomp and shockwave are missing, and she doesn't shake off players who stand on her."
             },
             {
               "name": "Matriarch",

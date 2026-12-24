@@ -4,6 +4,7 @@ using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 
@@ -81,6 +82,25 @@ public sealed class MapConditionTests
         }
 
         Assert.Empty(problems);
+    }
+
+    [RealDataTheory]
+    [InlineData(Structs.Game.GameNames.Maps.Dam)]
+    [InlineData(Structs.Game.GameNames.Maps.Spaceport)]
+    [InlineData(Structs.Game.GameNames.Maps.BlueGate)]
+    public void A_Harvester_raid_has_one_Queen_and_a_regular_raid_none(string name)
+    {
+        RaidGameData data = Load(name);
+        HashSet<string> hers = [.. data.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Queen.EnemyType)).Select(spawner => spawner.Id)];
+        for (int seed = 0; seed < 50; seed++)
+        {
+            Assert.Equal(1, Queens(data.Data.MapConditions["Harvester"], seed));
+            Assert.Equal(0, Queens(data.Map.Rounds[0], seed));
+        }
+
+        return;
+
+        int Queens(RoundConfiguration round, int seed) => ArcSpawnSelection.Pick(data.Map.ArcSpawnNodes, round.ContentQuery, new Random(seed)).Count(pick => hers.Contains(pick.Spawner));
     }
 
     /// <summary>

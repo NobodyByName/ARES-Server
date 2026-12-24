@@ -10,6 +10,9 @@ public readonly record struct GroundSpot(Vector3D Place, int Piece);
 /// <summary>Finds ways over a map's ground for an ARC that rolls or walks.</summary>
 public interface IGroundPaths
 {
+    /// <summary>The highest step these ways lead over, in centimetres.</summary>
+    double StepHeight => 0;
+
     /// <summary>Finds a way between two places.</summary>
     /// <param name="from">Where the ARC is, in world centimetres.</param>
     /// <param name="to">Where it wants to go, in world centimetres.</param>

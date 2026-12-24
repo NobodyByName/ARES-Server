@@ -16,7 +16,8 @@ namespace Ares.Raid.World.Navigation;
 /// </remarks>
 public sealed class GroundMesh
 {
-    // How much of a height counts, and the most there may be, in centimetres, where places are compared as seen from above.
+    // How much of a height counts, and the most there may be, in centimetres, where places are compared as seen from above. Where the
+    // agents climb higher steps than that, it is as much as a passage joins.
     private const double LevelShare = 0.1;
     private const double LevelReach = 150;
 
@@ -26,10 +27,12 @@ public sealed class GroundMesh
     // How many of the agent's steps two edges may be apart in height where a passage joins them.
     private const double JoinedSteps = 2;
 
-    // A region is roomy when it is as large as a square this many times the agent's radius wide.
+    // A region is roomy when it is as large as a square this many times the agent's radius wide, or this wide in centimetres.
     private const double RoomyRadii = 10;
+    private const double RoomyWidth = 5000;
 
     private readonly GroundNavigationMesh _mesh;
+    private readonly double _levelReach;
 
     // The squares, row by row from the lowest corner: where each one's polygons start in the list.
     private readonly double _lowX;
@@ -66,12 +69,16 @@ public sealed class GroundMesh
 
         (_openingStarts, _openings) = Group(openings, mesh.Polygons.Length, opening => opening.From, opening => opening.Crossing);
         _regions = Regions();
-        double roomy = Math.Pow(RoomyRadii * mesh.Agent.Radius, 2);
+        _levelReach = StepHeight > LevelReach ? JoinedSteps * StepHeight : LevelReach;
+        double roomy = Math.Pow(Math.Min(RoomyRadii * mesh.Agent.Radius, RoomyWidth), 2);
         _roomy = [.. Enumerable.Range(0, _regions.Length).GroupBy(polygon => _regions[polygon], Area).Where(region => region.Sum() >= roomy).Select(region => region.Key)];
     }
 
     /// <summary>The radius of the agents the mesh is for, which is how far its border is from walls and ledges, in centimetres.</summary>
     public double AgentRadius => _mesh.Agent.Radius;
+
+    /// <summary>The highest step the agents climb, in centimetres.</summary>
+    public double StepHeight => _mesh.Agent.StepHeight;
 
     /// <summary>The number of regions: parts of the mesh that no way joins.</summary>
     public int RegionCount => _regions.Where((region, polygon) => region == polygon && IsOpen(polygon)).Count();
@@ -280,7 +287,7 @@ public sealed class GroundMesh
             Double3 way = place - point;
             if (level)
             {
-                if (Math.Abs(way.Z) > LevelReach)
+                if (Math.Abs(way.Z) > _levelReach)
                 {
                     continue;
                 }

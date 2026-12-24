@@ -36,7 +36,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-1-4"></a>Bully | Not implemented |  |
 | <a id="content-root-2-1-5"></a>Bastion | Present | Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into. |
 | <a id="content-root-2-1-6"></a>Bombardier | Present | Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can't be shot down. |
-| <a id="content-root-2-1-7"></a>Queen | Not implemented |  |
+| <a id="content-root-2-1-7"></a>Queen | Present | Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her laser, grenades, stomp and shockwave are missing, and she doesn't shake off players who stand on her. |
 | <a id="content-root-2-1-8"></a>Matriarch | Not implemented |  |
 
 <a id="content-root-2-2"></a>

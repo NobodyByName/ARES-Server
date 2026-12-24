@@ -32,6 +32,7 @@ internal static class ArcProfileContent
             Shrapnel = document.Shrapnel is { } shrapnel ? ArcShrapnelContent.Profile(arc.Name, shrapnel, invalid) : null,
             Shockwaves = document.Shockwaves is { } shockwaves ? ArcAttackContent.Shockwaves(arc.Name, shockwaves, invalid) : [],
             Jump = document.Jump is { } jump ? ArcAttackContent.Jump(arc.Name, jump, invalid) : null,
+            Trample = document.Trample is { } trample ? ArcAttackContent.Trample(arc.Name, trample, invalid) : null,
             Awareness = ArcAwarenessContent.Profile(arc.Name, document.Awareness, invalid),
             Damage = ArcDamageContent.Profile(arc.Name, document.Damage, invalid),
         };

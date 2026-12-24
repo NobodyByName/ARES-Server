@@ -28,6 +28,9 @@ internal enum ArcAbilityKind
     /// <summary>A jump at its target, which it holds on to (<see cref="ArcPounce"/>).</summary>
     Pounce,
 
+    /// <summary>Its feet, which hurt those near them (<see cref="ArcTrampling"/>).</summary>
+    Trample,
+
     /// <summary>Alerting other ARCs and calling more in (<see cref="ArcBackup"/>, <see cref="ArcCaller"/>).</summary>
     Call,
 }

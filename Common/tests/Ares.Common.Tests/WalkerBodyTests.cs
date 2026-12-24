@@ -69,4 +69,24 @@ public sealed class WalkerBodyTests
         Assert.Equal(model.Parts.Where(part => part.Tags.Contains("Part.Decorator.Group.Scavenge")).Select(part => part.PartId),
             [BombardierArc.HeadPartId, .. BombardierArc.Class.OtherSearchedParts]);
     }
+
+    [RealDataFact]
+    public void The_Queen_stands_on_six_legs_whose_feet_hurt_and_whose_parts_are_searched()
+    {
+        if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(QueenArc.Class.Class.Class, out ArcWalker? queen) || queen.Trample is null)
+        {
+            Assert.Skip("The game data was extracted before it had the Queen");
+        }
+
+        ArcTrample trample = queen.Trample;
+        Assert.Equal(14, queen.Bodies.Count);
+        Assert.Equal(QueenArc.Class.Feet!.LowerLegs.Order(), queen.Bodies.Where(body => body.Foot is not null).Select(body => body.PartId).Order());
+        Assert.Equal((25, 250), (trample.Damage.Amount, trample.Area.Radius));
+        Assert.True(trample.Swing.MinimumSpeed < trample.Swing.FullSpeed);
+
+        // Her core, and both parts of every leg with their armor.
+        ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[QueenArc.Class.Class.Class];
+        Assert.Equal(model.Parts.Where(part => part.Tags.Contains("Part.Decorator.Group.Scavenge")).Select(part => part.PartId),
+            [QueenArc.CorePartId, .. QueenArc.Class.OtherSearchedParts]);
+    }
 }

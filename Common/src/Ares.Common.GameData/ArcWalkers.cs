@@ -51,6 +51,12 @@ public sealed class ArcWalkers
             throw new GameDataException($"The part {stray.PartId} of the ARC walker {walker.ArcClass} is not a part of it, or sits on no body");
         }
 
+        if (walker.Trample is { } trample && !(trample.Damage.Amount >= 0 && trample.Area.Radius > 0 && trample.Swing is { Radius: > 0, LeastDamage: >= 0 } swing
+            && swing.FullSpeed > swing.MinimumSpeed && swing.MostDamage >= swing.LeastDamage && swing.Hardest >= swing.Weakest))
+        {
+            throw new GameDataException($"The feet of the ARC walker {walker.ArcClass} hurt no one, or less the faster they are");
+        }
+
         if (walker.Bodies.All(body => body.Foot is null))
         {
             throw new GameDataException($"The ARC walker {walker.ArcClass} has no feet");

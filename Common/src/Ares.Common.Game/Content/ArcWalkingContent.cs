@@ -19,7 +19,16 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("strides")] IReadOnlyList<ArcStrideStepDocument> Strides,
     [property: JsonPropertyName("climbs")] IReadOnlyList<ArcClimbDocument> Climbs,
     [property: JsonPropertyName("limps")] IReadOnlyList<ArcLimpDocument> Limps,
-    [property: JsonPropertyName("head")] ArcTurningHeadDocument? Head = null);
+    [property: JsonPropertyName("head")] ArcTurningHeadDocument? Head = null,
+    [property: JsonPropertyName("belly")] double Belly = 60,
+    [property: JsonPropertyName("ankleHeight")] double AnkleHeight = 0,
+    [property: JsonPropertyName("wandering")] ArcWanderingDocument? Wandering = null);
+
+/// <summary>How a walking ARC wanders about without a route (see <see cref="ArcWandering"/>).</summary>
+internal sealed record ArcWanderingDocument(
+    [property: JsonPropertyName("radius")] double Radius,
+    [property: JsonPropertyName("least")] double Least,
+    [property: JsonPropertyName("restSeconds")] double RestSeconds);
 
 /// <summary>The head of a walking ARC that turns on its body (see <see cref="ArcTurningHead"/>).</summary>
 internal sealed record ArcTurningHeadDocument(
@@ -94,12 +103,25 @@ internal static class ArcWalkingContent
             throw invalid($"{name} walking.head: needs a bone and a positive turnRate");
         }
 
+        if (row is not { Belly: > 0, AnkleHeight: >= 0 } || row.Belly >= row.Height || row.AnkleHeight >= row.Height)
+        {
+            throw invalid($"{name} walking: belly must be positive, ankleHeight zero or more, and both below height");
+        }
+
+        if (row.Wandering is { } about && !(about is { Least: > 0, RestSeconds: >= 0 and < double.PositiveInfinity } && about.Radius > about.Least && double.IsFinite(about.Radius)))
+        {
+            throw invalid($"{name} walking.wandering: needs a radius above a positive least, and a restSeconds of zero or more");
+        }
+
         return new ArcWalkingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.StopDistance, row.ReplanSeconds,
             [.. stance.Select(foot => new ArcFootStance(foot.Bone, foot.Forward, foot.Right, foot.Phase))],
             [.. strides.Select(step => new ArcStrideStep(step.Speed, step.Seconds, step.Standing, step.Lift, step.Bob, step.Sway))],
             [.. climbs.Select(climb => new ArcClimb(climb.Slope, climb.Share))],
             [.. limps.Select(limp => new ArcLimp(limp.Speed, limp.Height, limp.Sag))])
         {
+            Belly = row.Belly,
+            AnkleHeight = row.AnkleHeight,
+            Wandering = row.Wandering is { } wandering ? new ArcWandering(wandering.Radius, wandering.Least, wandering.RestSeconds) : null,
             Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) : null,
         };
     }

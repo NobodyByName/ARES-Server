@@ -31,3 +31,7 @@ public readonly record struct ArcJumpRange(double MinDistance, double MaxDistanc
 /// <param name="Jumps">How many jumps it tries.</param>
 /// <param name="FreeSeconds">Once it was not stuck for this long after a jump, it counts from none again, in seconds.</param>
 public sealed record ArcStuckProfile(double Distance, double Seconds, int Jumps, double FreeSeconds);
+
+/// <summary>How the feet of a giant hurt players near them, beyond the game data (<see cref="Ares.Common.GameData.ArcTrample"/>).</summary>
+/// <param name="OriginHeight">How far above the ground under a foot it comes from, in centimetres.</param>
+public sealed record ArcTrampleProfile(double OriginHeight);

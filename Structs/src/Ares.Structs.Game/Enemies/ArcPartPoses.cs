@@ -5,9 +5,9 @@ namespace Ares.Structs.Game.Enemies;
 
 /// <summary>Where one moving part of a walking ARC is.</summary>
 /// <param name="PartId">The part (see <see cref="PartIdFlag"/>).</param>
-/// <param name="Rotation">Its world rotation (see <see cref="ArcPartPoses.RotationField"/>).</param>
-/// <param name="Location">Its world location, in centimetres.</param>
-/// <param name="State"><see cref="OnBody"/>, <see cref="Gone"/>, or another number up to <see cref="MaxState"/> whose meaning isn't known.</param>
+/// <param name="Rotation">Its world rotation (see <see cref="ArcPartPoses.RotationField"/>), unless its state is <see cref="InBody"/>.</param>
+/// <param name="Location">Its world location, in centimetres, unless its state is <see cref="InBody"/>.</param>
+/// <param name="State"><see cref="OnBody"/>, <see cref="InBody"/>, <see cref="Gone"/>, or another number up to <see cref="MaxState"/> whose meaning isn't known.</param>
 public sealed record ArcPartPose(int PartId, PendulumQuaternion Rotation, Vector3D Location, byte State = ArcPartPose.OnBody)
 {
     /// <summary>The flag every part number carries on the wire.</summary>
@@ -15,6 +15,9 @@ public sealed record ArcPartPose(int PartId, PendulumQuaternion Rotation, Vector
 
     /// <summary><see cref="State"/> of a part that is there, on the living ARC and in its wreck.</summary>
     public const byte OnBody = 3;
+
+    /// <summary><see cref="State"/> of a part that is there and whose place and turn are in its ARC's own space, not in the world.</summary>
+    public const byte InBody = 2;
 
     /// <summary><see cref="State"/> of a wreck's part that was searched empty.</summary>
     public const byte Gone = 0;

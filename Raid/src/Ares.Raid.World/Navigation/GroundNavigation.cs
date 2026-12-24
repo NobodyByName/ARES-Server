@@ -56,6 +56,9 @@ public sealed class GroundNavigation : IGroundPaths
     public int Expansions { get; private set; }
 
     /// <inheritdoc/>
+    public double StepHeight => _mesh.StepHeight;
+
+    /// <inheritdoc/>
     /// <remarks>
     /// The way ends at the place nearest to <paramref name="to"/> that can be reached: beside a rock its top cannot be
     /// reached from, or before a door it cannot pass, when that is within reach. It begins with the nearest place on the

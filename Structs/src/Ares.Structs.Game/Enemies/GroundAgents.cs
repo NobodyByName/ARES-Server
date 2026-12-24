@@ -20,4 +20,7 @@ public static class GroundAgents
 
     /// <summary>Eight metres wide: the Bastion and the Bombardier.</summary>
     public const string Large = "L";
+
+    /// <summary>Thirty metres wide and eleven high: the Queen.</summary>
+    public const string Giant = "Harvester";
 }
