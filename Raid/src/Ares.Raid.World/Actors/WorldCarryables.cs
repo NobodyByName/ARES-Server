@@ -200,24 +200,6 @@ public sealed class WorldCarryables
         return _objects[held.Index];
     }
 
-    /// <summary>The raid moves the object a raider holds out of their hands to a place, where it stays.</summary>
-    /// <param name="player">User id of the raider.</param>
-    /// <param name="tag">Name of a tag the object has (see <see cref="HeldBy"/>).</param>
-    /// <param name="location">The place.</param>
-    /// <returns>Whether the raider held such an object.</returns>
-    public bool Relocate(long player, string tag, Vector3D location)
-    {
-        if (HeldBy(player, tag) is not { } held)
-        {
-            return false;
-        }
-
-        Empty(player);
-        _objects[held.Index] = held with { Carrier = null, Location = location, Rotation = new Rotator(0, held.Rotation.Yaw, 0), Revision = held.Revision + 1 };
-        _events.Add($"move {Describe(_objects[held.Index])} from {player}");
-        return true;
-    }
-
     /// <summary>Moves the objects to where they are at a time: with their carriers, out of hands that let go, and through the air.</summary>
     /// <param name="worldSeconds">Raid world time.</param>
     public void Advance(double worldSeconds)

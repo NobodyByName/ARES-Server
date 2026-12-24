@@ -186,20 +186,6 @@ public sealed class WorldCarryablesTests
         Assert.False(carryables.PickUp(crate, Second));
     }
 
-    [Fact]
-    public void The_raid_moves_a_held_object_to_a_place_where_it_stays()
-    {
-        WorldCarryables carryables = Raid(World(Ground()));
-        int crate = Place(carryables, default);
-        Vector3D place = new(500, 500, 300);
-        Assert.False(carryables.Relocate(First, CellTag, place));
-        Assert.True(carryables.PickUp(crate, First));
-        Assert.True(carryables.Relocate(First, CellTag, place));
-        carryables.Advance(20);
-        Assert.Equal((place, false, null), (carryables.All[crate].Location, carryables.All[crate].Falling, carryables.All[crate].Carrier));
-        Assert.True(carryables.PickUp(crate, First));
-    }
-
     /// <summary>The second slab is a hatch that is told to be gone while it still stands: what lay on it falls and comes to rest on it again.</summary>
     [Fact]
     public void Only_objects_that_lay_on_what_is_gone_fall()
