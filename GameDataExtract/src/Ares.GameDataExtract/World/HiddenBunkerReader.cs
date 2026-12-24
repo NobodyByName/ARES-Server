@@ -169,7 +169,7 @@ internal sealed class HiddenBunkerReader(MapRuleSources sources, ComponentReader
     private sealed record AntennaValues(BunkerInteraction Request, double RequestSeconds, BunkerInteraction Activation, BunkerWaves Waves);
 }
 
-/// <summary>Reads which ARCs a device of the Hidden Bunker brings.</summary>
+/// <summary>Reads which ARCs a device brings.</summary>
 internal static class BunkerEnemyTable
 {
     /// <summary>
@@ -177,11 +177,12 @@ internal static class BunkerEnemyTable
     /// <paramref name="component"/> names.
     /// </summary>
     /// <exception cref="InvalidDataException">The component names no Blueprint class, or that class no table.</exception>
-    public static string Name(MapRuleSources sources, ExportRef component, string sequence)
-    {
-        ExportRef type = sources.Asset(component, sequence);
-        return sources.Asset(sources.Export(type.Package.Name, $".Default__{type.Export.Name}"), HiddenBunkerClasses.WaveTable).Export.Name;
-    }
+    public static string Name(MapRuleSources sources, ExportRef component, string sequence) => Of(sources, sources.Asset(component, sequence));
+
+    /// <summary>Name of the enemy group table of Blueprint class <paramref name="type"/>, which spawns ARCs.</summary>
+    /// <exception cref="InvalidDataException">The class names no table.</exception>
+    public static string Of(MapRuleSources sources, ExportRef type) =>
+        sources.Asset(sources.Export(type.Package.Name, $".Default__{type.Export.Name}"), HiddenBunkerClasses.WaveTable).Export.Name;
 }
 
 /// <summary>Reads an interaction template of a device of the Hidden Bunker over the standard interaction's class defaults.</summary>

@@ -170,6 +170,11 @@ internal static class GameDataReader
             PowerCircuits = directory.Contains(MapTables.PowerCircuits(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.PowerCircuits(map), s_json.PowerCircuit)
                 : [],
+
+            // Without its places, a condition that is about extractors would bring none.
+            LandedExtractors = directory.Contains(MapTables.LandedExtractors(map)) || directory.Contains(GameTables.MapConditions)
+                ? directory.ReadTable(MapTables.LandedExtractors(map), s_json.ExtractorLandings)
+                : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

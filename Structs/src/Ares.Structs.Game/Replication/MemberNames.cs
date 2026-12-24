@@ -502,6 +502,7 @@ public static class PropertyNames
     public const string KnownReplicatedItemsInner = "KnownReplicatedItems_Inner";
     public const string LodIndex = "LODIndex";
     public const string LadderHeight = "LadderHeight";
+    public const string LandingStartTimestamp = "LandingStartTimestamp";
     public const string LargeObjectiveKeys = "LargeObjectiveKeys";
     public const string LargeObjectiveKeysInner = "LargeObjectiveKeys_Inner";
     public const string LargeObjectiveSecuredProgresses = "LargeObjectiveSecuredProgresses";
@@ -531,6 +532,7 @@ public static class PropertyNames
     public const string LevelTransform = "LevelTransform";
     public const string LevelVisibilities = "LevelVisibilities";
     public const string LevelVisibility = "LevelVisibility";
+    public const string LiftoffStartTimestamp = "LiftoffStartTimestamp";
     public const string LightningCenter = "LightningCenter";
     public const string LightningRequestsReplicated = "LightningRequestsReplicated";
     public const string LightningRequestsReplicatedInner = "LightningRequestsReplicated_Inner";
@@ -653,6 +655,7 @@ public static class PropertyNames
     public const string OngoingHealOverTimeTargetValue = "OngoingHealOverTimeTargetValue";
     public const string OnlineTweakablesContainer = "OnlineTweakablesContainer";
     public const string OpenTime = "OpenTime";
+    public const string OperatingState = "OperatingState";
     public const string OptionTag = "OptionTag";
     public const string OptionalMagnitude = "OptionalMagnitude";
     public const string OptionalObject = "OptionalObject";
@@ -861,6 +864,12 @@ public static class PropertyNames
     public const string RevivingSpeedMultiplier = "RevivingSpeedMultiplier";
     public const string Rewards = "Rewards";
     public const string RewardsInner = "Rewards_Inner";
+    public const string RocketHatchIsExposed = "RocketHatchIsExposed";
+    public const string RocketHatchIsExposedInner = "RocketHatchIsExposed_Inner";
+    public const string RocketIsDisabledReplication = "RocketIsDisabledReplication";
+    public const string RocketIsDisabledReplicationInner = "RocketIsDisabledReplication_Inner";
+    public const string RocketLaunchTimes = "RocketLaunchTimes";
+    public const string RocketLaunchTimesInner = "RocketLaunchTimes_Inner";
     public const string Role = "Role";
     public const string Roll = "Roll";
     public const string RoomId = "RoomId";
@@ -887,12 +896,14 @@ public static class PropertyNames
     public const string SelectedLighting = "SelectedLighting";
     public const string SendBufferBits = "SendBufferBits";
     public const string SenderPlayerState = "SenderPlayerState";
+    public const string ServerApproximateEndTimestamp = "ServerApproximateEndTimestamp";
     public const string ServerBase = "ServerBase";
     public const string ServerBoneName = "ServerBoneName";
     public const string ServerDebugStrings = "ServerDebugStrings";
     public const string ServerFrame = "ServerFrame";
     public const string ServerFrigateEntryTime = "ServerFrigateEntryTime";
     public const string ServerFrigateSpawnDuration = "ServerFrigateSpawnDuration";
+    public const string ServerLandedTimestamp = "ServerLandedTimestamp";
     public const string ServerLightingStrikeTimestampsOffsetsInFrames = "ServerLightingStrikeTimestampsOffsetsInFrames";
     public const string ServerLightingStrikeTimestampsOffsetsInFramesInner = "ServerLightingStrikeTimestampsOffsetsInFrames_Inner";
     public const string ServerLoc = "ServerLoc";

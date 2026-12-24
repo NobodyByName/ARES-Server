@@ -86,16 +86,18 @@ public sealed class MapSelectionTests : IDisposable
     }
 
     [RealDataTheory]
-    [InlineData(false, true)]
-    [InlineData(false, false)]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    public void Only_data_without_map_conditions_may_lack_the_indoor_boxes_or_the_power_circuits(bool circuits, bool conditions)
+    [InlineData("indoor-volumes.json", true)]
+    [InlineData("indoor-volumes.json", false)]
+    [InlineData("power-circuits.json", true)]
+    [InlineData("power-circuits.json", false)]
+    [InlineData("landed-extractors.json", true)]
+    [InlineData("landed-extractors.json", false)]
+    public void Only_data_without_map_conditions_may_lack_the_tables_of_their_rules(string name, bool conditions)
     {
-        string table = circuits ? MapTables.PowerCircuits(GameNames.Maps.Dam) : MapTables.IndoorVolumes(GameNames.Maps.Dam);
+        string table = GameDataFiles.MapFile(GameNames.Maps.Dam, name);
         string[] left = conditions ? [table] : [table, GameTables.MapConditions];
         string manifest = Path.Combine(_directory, GameDataFiles.ManifestFileName);
-        LinkRealDataExcept([manifest, .. left.Select(name => Path.Combine(_directory, name))]);
+        LinkRealDataExcept([manifest, .. left.Select(missing => Path.Combine(_directory, missing))]);
         JsonNode listed = JsonNode.Parse(File.ReadAllText(Path.Combine(RealGameData.Directory!, GameDataFiles.ManifestFileName)))!;
         JsonArray files = listed["files"]!.AsArray();
         foreach (JsonNode file in files.Where(file => left.Contains(file!["name"]!.GetValue<string>())).ToArray()!)
@@ -114,7 +116,9 @@ public sealed class MapSelectionTests : IDisposable
         else
         {
             MapData map = GameDataSet.Load(_directory, dam).Map(GameNames.Maps.Dam);
-            Assert.True(circuits ? map.PowerCircuits.IsEmpty : map.IndoorVolumes.IsEmpty);
+            Assert.True(table == MapTables.PowerCircuits(map.WorldName) ? map.PowerCircuits.IsEmpty
+                : table == MapTables.IndoorVolumes(map.WorldName) ? map.IndoorVolumes.IsEmpty
+                : map.LandedExtractors.IsEmpty);
         }
     }
 

@@ -302,6 +302,31 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Extractors_land_on_four_maps()
+    {
+        MapData[] maps = [.. Data.Maps.Where(map => !map.LandedExtractors.IsEmpty)];
+        Assert.Equal(4, maps.Length);
+
+        // The same places twice: for the condition, and for a round that brings the first one later.
+        Assert.All(maps, map => Assert.Equal([90, 550], map.LandedExtractors.Select(landings => landings.FirstSeconds).Order()));
+        Assert.All(maps.SelectMany(map => map.LandedExtractors), landing =>
+        {
+            Assert.Equal((10.0, 240.0), (landing.ApproachSeconds, landing.IntervalSeconds));
+            Assert.InRange(landing.Spots.Length, 7, 8);
+            ExtractorDesign extractor = landing.Extractor;
+            Assert.InRange(extractor.LandingSeconds, 38, 38.5);
+            Assert.Equal((false, 18.0, 10.0, 15, 420.0), (extractor.StartsOpen, extractor.OpenSeconds, extractor.ClosedSeconds, extractor.Openings, extractor.WorkingSeconds));
+            Assert.Equal([0.75, 0.85, 0.97, 0.98, 0.99, 1], extractor.LaunchFractions.Select(fraction => Math.Round(fraction, 4)));
+            Assert.Equal(3, extractor.EnemyTables.Length);
+            Assert.All(extractor.EnemyTables, table => Assert.Contains(table, Data.EnemyTables.Keys));
+            Assert.Equal(ExtractorClasses.Hatches.Select(parts => (parts.Interaction, parts.Container)), extractor.Hatches.Select(hatch => (hatch.Interaction, hatch.Container)));
+            Assert.All(extractor.Hatches, hatch => Assert.Equal((8.0, true, true, "Loot.Activity.Extractor"), (hatch.HoldSeconds, hatch.KeepsProgress, hatch.EquipsRaiderTool, hatch.LootType)));
+            Assert.All(extractor.Hatches, hatch => Assert.InRange(hatch.Location.Z, 450, 550));
+            Assert.Equal(3, extractor.Hatches.Select(hatch => hatch.Location).Distinct().Count());
+        });
+    }
+
+    [RealDataFact]
     public void The_hidden_bunker_has_consoles_to_download_data_from()
     {
         BunkerDownloads downloads = Assert.Single(Data.Maps, map => map.HiddenBunker is not null).HiddenBunker!.Downloads;

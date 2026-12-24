@@ -104,6 +104,13 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string PowerCircuits(string mapName) => GameDataFiles.MapFile(mapName, "power-circuits.json");
 
+    /// <summary>
+    /// The extractors ARCs bring down to the map (<see cref="ExtractorLandings"/>), one row for each data layer with places for
+    /// them, ordered by its name (ordinal); no rows on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string LandedExtractors(string mapName) => GameDataFiles.MapFile(mapName, "landed-extractors.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");
