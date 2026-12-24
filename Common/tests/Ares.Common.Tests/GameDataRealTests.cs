@@ -395,6 +395,7 @@ public sealed class GameDataRealTests
                 Assert.Equal("Loot.Activity.Harvester.SimpleLootContainer_01", locker.LootType);
                 Assert.InRange(locker.SlotCount, 1, 64);
                 Assert.InRange(Distance(locker.BreachLocation, locker.SearchLocation), 0, 200);
+                Assert.InRange(Distance(locker.BreachLocation, locker.AlignmentLocation), 0, 200);
             });
 
             DoorPlacement[] doors = [.. map.Doors.Where(door => door.Held is not null)];

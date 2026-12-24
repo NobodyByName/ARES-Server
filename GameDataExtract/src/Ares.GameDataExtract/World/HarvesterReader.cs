@@ -47,7 +47,8 @@ internal sealed class HarvesterReader(MapRuleSources sources, SceneResolver scen
         ExportRef search = PoweredActors.Component(package, actor, HarvesterClasses.SearchInteraction);
         PropertyBag settings = sources.Members(search, B.AlignmentTime, ScriptTypeSchemas.RelativeLocation);
         PropertyBag container = sources.Members(PoweredActors.Component(package, actor, HarvesterClasses.Container), ItemContainerComponentMembers.LootType, ItemContainerComponentMembers.ItemLimit);
-        return new HarvesterLocker(actor.Name, PlacedRoot.Read(scenes, breach, tilted: true).Location, BunkerInteractionReader.Read(sources, breach),
+        (Vector3D alignment, Rotator turned) = PlacedRoot.Read(scenes, PoweredActors.Component(package, actor, HarvesterClasses.BreachAlignment), tilted: true);
+        return new HarvesterLocker(actor.Name, PlacedRoot.Read(scenes, breach, tilted: true).Location, BunkerInteractionReader.Read(sources, breach), alignment, turned.Yaw,
             sources.Members(breach, ExtractorClasses.PersistHoldProgress).Get(ExtractorClasses.PersistHoldProgress, false),
             PlacedRoot.Read(scenes, search, tilted: true).Location, settings.Get<Vector3D>(ScriptTypeSchemas.RelativeLocation),
             settings.Contains(B.AlignmentTime) ? LootNumbers.Single(settings.Get<float>(B.AlignmentTime)) : InteractionMovementParameters.DefaultAlignmentSeconds,

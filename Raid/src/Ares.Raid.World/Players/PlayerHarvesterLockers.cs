@@ -223,7 +223,8 @@ internal sealed class PlayerHarvesterLockers : ILootingFamily, ISearchedContaine
     {
         RaidWorld raid = player.Raid;
         HarvesterLockerStates lockers = raid.Lockers!;
-        BunkerInteraction interaction = lockers.Design(locker).Breach;
+        HarvesterLocker design = lockers.Design(locker);
+        BunkerInteraction interaction = design.Breach;
         double draw = (request.Request & PendulumInput.EquipToolRequestFlag) != 0 ? PlayerLoot.ToolDrawSeconds(raid.GameData.Items, player.Member.Weapons) : 0;
         double requested = raid.WorldSeconds(now) + draw;
         double hold = SkilledCharacter.BreachSeconds(player.Member.Skills, interaction.HoldSeconds);
@@ -235,8 +236,8 @@ internal sealed class PlayerHarvesterLockers : ILootingFamily, ISearchedContaine
         _breach = (locker, request.Frame);
         player.Member.Weapons.InteractionBlocksReload(request.Frame);
         player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, requested, requested, interaction.HoldStartsAt(requested), 0, Immobilizes: true), null,
-            InteractNodeSource.Of(raid.GameData.Data, interaction.AnimationContainer, null, 0, interaction.AlignmentSeconds, Math.Max(0, hold - lockers.Get(locker).KeptSeconds),
-                restages: false));
+            InteractNodeSource.Of(raid.GameData.Data, interaction.AnimationContainer, design.AlignmentLocation, design.AlignmentYaw * Math.PI / 180, interaction.AlignmentSeconds,
+                Math.Max(0, hold - lockers.Get(locker).KeptSeconds), restages: false));
     }
 
     // The player lets go of the locker they breach, unless they were through already; null when they breach none.

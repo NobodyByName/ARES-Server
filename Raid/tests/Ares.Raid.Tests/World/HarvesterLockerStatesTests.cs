@@ -15,7 +15,7 @@ public sealed class HarvesterLockerStatesTests
     private const double Hold = 5;
 
     private static readonly HarvesterLocker s_locker =
-        new("Locker", default, new BunkerInteraction(StandardInteractionType.Hold, Hold, 0.2, null), KeepsProgress: true, new Vector3D(0, 0, 50), default, 0.2, "Loot.Locker", 4);
+        new("Locker", default, new BunkerInteraction(StandardInteractionType.Hold, Hold, 0.2, null), default, 0, KeepsProgress: true, new Vector3D(0, 0, 50), default, 0.2, "Loot.Locker", 4);
 
     private static readonly ImmutableArray<Harvester> s_harvesters = [new(Layer, "/Game/Map/Cell", [s_locker, s_locker with { Actor = "Locker2", KeepsProgress = false }])];
 

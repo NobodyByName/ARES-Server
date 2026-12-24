@@ -16,6 +16,8 @@ public sealed record Harvester(string? DataLayer, string Cell, ImmutableArray<Ha
 /// <param name="Actor">Its actor's name.</param>
 /// <param name="BreachLocation">Where the interaction of its hatch is; a player has to be near.</param>
 /// <param name="Breach">The interaction that breaches the hatch.</param>
+/// <param name="AlignmentLocation">What the character turns to for the breach; its height decides how they pry the hatch open.</param>
+/// <param name="AlignmentYaw">Yaw of that place, in degrees.</param>
 /// <param name="KeepsProgress">Whether a breach goes on where the last one stopped.</param>
 /// <param name="SearchLocation">Where the interaction is that searches it; a player has to be near.</param>
 /// <param name="SearchOffset">Where that is relative to the locker.</param>
@@ -26,6 +28,8 @@ public sealed record HarvesterLocker(
     string Actor,
     Vector3D BreachLocation,
     BunkerInteraction Breach,
+    Vector3D AlignmentLocation,
+    double AlignmentYaw,
     bool KeepsProgress,
     Vector3D SearchLocation,
     Vector3D SearchOffset,
@@ -69,6 +73,9 @@ public static class HarvesterClasses
 
     /// <summary>The interaction that breaches a locker's hatch.</summary>
     public const string BreachInteraction = "BreachInteractionComponent";
+
+    /// <summary>The component a character lines up with for the breach (its <c>AnimationAlignmentTransformComponent</c>).</summary>
+    public const string BreachAlignment = "BreachAlignment";
 
     /// <summary>The interaction that searches a locker.</summary>
     public const string SearchInteraction = "LootInteractionComponent";
