@@ -94,6 +94,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         HarvesterCore = HarvesterCoreCatalogs.Of(Replication, paths, gameData.Map);
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
         BeaconPanels = BeaconPanelCatalog.Of(Replication, gameData.Map);
+        TowerBoxes = LaunchTowerBoxCatalog.Of(Replication, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
     }
@@ -154,6 +155,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the panels with an Emperor Beacon, or null on a map without any.</summary>
     internal BeaconPanelCatalog? BeaconPanels { get; }
+
+    /// <summary>How clients get the boxes on the launch towers, or null on a map without any.</summary>
+    internal LaunchTowerBoxCatalog? TowerBoxes { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

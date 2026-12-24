@@ -444,6 +444,22 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The boxes on the launch towers: those this client has, those this player turned on and looked into, the holds and searches
+    /// they broke off, and what each box is doing; empty in a raid without any.
+    /// </summary>
+    public string TowerBoxes
+    {
+        get
+        {
+            PlayerLaunchTowerBoxes own = _families.Of<PlayerLaunchTowerBoxes>();
+            return _raid.TowerBoxes is { } boxes
+                ? $"ready={own.Ready} started={own.Started} opened={own.Opened} cancelled={own.Cancelled}"
+                    + $" states={string.Join(',', Enumerable.Range(0, boxes.Count).Select(box => boxes.Get(box).Loot))}"
+                : "";
+        }
+    }
+
+    /// <summary>
     /// The Emperor Beacons raiders set down and their drops: those this client has, the drops this player breached, and the
     /// breaches and searches they broke off; empty in a raid where nobody set one down.
     /// </summary>

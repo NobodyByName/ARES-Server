@@ -125,6 +125,9 @@ public sealed partial class RaidWorld
         BeaconPanelCatalog = worlds.BeaconPanels;
         BeaconPanels = BeaconPanelStates.Of(map.BeaconPanels, ActiveDataLayers, GameData.EmperorBeacons.ShutsWhenEmptied, seed,
             (container, place, random) => FillHatch(container.LootType, BeaconPanelClasses.Panel.Class, container.SlotCount, lootValues.At(place), random));
+        TowerBoxCatalog = worlds.TowerBoxes;
+        TowerBoxes = LaunchTowerBoxStates.Of(map.LaunchTowerBoxes, Generators is not null, seed,
+            (container, place, random) => FillHatch(container.LootType, LaunchTowerBoxClasses.Box.Class, container.SlotCount, lootValues.At(place), random));
         BeaconDrops = new BeaconDrops(Beacons, seed, (beacon, random) =>
             FillHatch(beacon.Beacon.Drop.Container.LootType, beacon.Beacon.Drop.ActorClass, beacon.Beacon.Drop.Container.SlotCount, lootValues.At(beacon.Place.Location), random));
         LockerCatalog = worlds.HarvesterLockers;
@@ -198,7 +201,7 @@ public sealed partial class RaidWorld
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
-            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0);
+            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -268,6 +271,7 @@ public sealed partial class RaidWorld
         HarvesterCore?.Release(player);
         CoreLoot?.ReleaseAll(player);
         BeaconPanels?.ReleaseAll(player);
+        TowerBoxes?.ReleaseAll(player, WorldSeconds(Clock()));
         BeaconDrops.ReleaseAll(player, WorldSeconds(Clock()));
         Debris.ReleaseAll(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
@@ -740,6 +744,7 @@ public sealed partial class RaidWorld
             HarvesterCore?.Advance(world);
             AdvanceExtractors(now, world);
             AdvanceBeaconPanels(now, world);
+            AdvanceTowerBoxes(now, world);
             AdvanceDebris(world);
             AdvanceBeaconDrops(now, world);
         }

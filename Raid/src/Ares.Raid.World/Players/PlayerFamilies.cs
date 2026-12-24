@@ -32,6 +32,7 @@ internal sealed class PlayerFamilies
             new PlayerHarvesterCore(raid.Channels.HarvesterCore, raid.Channels.HarvesterWeakPoints),
             new PlayerLandedExtractors(raid.Channels.Extractors),
             new PlayerBeaconPanels(raid.Channels.BeaconPanels),
+            new PlayerLaunchTowerBoxes(raid.Channels.TowerBoxes),
             new PlayerBeacons(raid.Channels.Beacons),
             new PlayerBeaconDrops(raid.Channels.BeaconDrops, raid.Channels.BeaconDescents),
             new PlayerDebris(raid.Channels.BeaconDebris),

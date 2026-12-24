@@ -103,9 +103,10 @@ public sealed class ChannelLayout
     /// <param name="harvesterBoxes">Number of boxes for power cells in the raid's Harvester; it has a core when it has any.</param>
     /// <param name="harvesterWeakPoints">Number of weak points of its core.</param>
     /// <param name="beaconPanels">Number of panels with an Emperor Beacon.</param>
+    /// <param name="towerBoxes">Number of boxes on launch towers.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
-        int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0)
+        int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -141,6 +142,7 @@ public sealed class ChannelLayout
         BeaconDrops = new ChannelRange(Beacons.End, BeaconChannels);
         BeaconDescents = new ChannelRange(BeaconDrops.End, BeaconChannels);
         BeaconDebris = new ChannelRange(BeaconDescents.End, DebrisChannels);
+        TowerBoxes = new ChannelRange(BeaconDebris.End, towerBoxes);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -253,6 +255,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the debris of those drops shares, one for every piece there can be at once.</summary>
     public ChannelRange BeaconDebris { get; }
+
+    /// <summary>The boxes on the launch towers, one channel each; none in a raid without any.</summary>
+    public ChannelRange TowerBoxes { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

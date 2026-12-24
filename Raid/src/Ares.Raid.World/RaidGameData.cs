@@ -14,6 +14,7 @@ using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
 
@@ -140,6 +141,13 @@ public sealed class RaidGameData
     /// <returns>The searches, by body size.</returns>
     public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
         GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
+
+    /// <summary>Whether raids under a map condition have launch towers to power but no boxes on their roofs, because the game data is older than those.</summary>
+    /// <param name="condition">The map condition, or null for regular raids.</param>
+    /// <returns>True when the boxes are missing.</returns>
+    public bool LacksTowerBoxes(RoundConfiguration? condition) => condition is not null && Map.LaunchTowerBoxes is null
+        && Map.DataLayers.Where(layer => condition.DataLayers.Any(brought => layer.Asset.StartsWith(brought.Package + '.', StringComparison.Ordinal)))
+            .Any(layer => Map.PowerGenerators.Any(generator => generator.DataLayer == layer.Name));
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)

@@ -25,6 +25,19 @@ public sealed class LaunchTowerTests
     }
 
     [Fact]
+    public void Game_data_older_than_the_boxes_on_the_roofs_only_lacks_them()
+    {
+        ScriptedPlayer player = Player();
+        RaidGameData data = player.Raid.GameData;
+        bool lacking = data.Map.LaunchTowerBoxes is null;
+        Assert.Equal((lacking, lacking), (player.Raid.TowerBoxes is null, data.LacksTowerBoxes(RealGameData.Data.MapConditions[Condition])));
+
+        // Nor does anything ask for them in the other raids of the map.
+        Assert.False(data.LacksTowerBoxes(null));
+        Assert.All(RealGameData.Data.MapConditions.Where(entry => entry.Key != Condition), other => Assert.False(data.LacksTowerBoxes(other.Value)));
+    }
+
+    [Fact]
     public void The_raid_has_fuel_cells_for_every_generator()
     {
         ScriptedPlayer player = Player();

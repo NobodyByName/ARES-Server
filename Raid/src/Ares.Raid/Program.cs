@@ -196,6 +196,15 @@ if (raidData.Data.Movement.KnockbackLevels.IsEmpty)
     log.Write(new JsonObject { ["warning"] = "nothing pushes players: the game data holds no knockback levels", ["file"] = GameTables.KnockbackLevels });
 }
 
+if (raidData.LacksTowerBoxes(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the launch towers have no box on their roofs: the game data does not hold them; extract the game data again",
+        ["file"] = MapTables.LaunchTowerBoxes(raidData.Map.WorldName),
+    });
+}
+
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);
