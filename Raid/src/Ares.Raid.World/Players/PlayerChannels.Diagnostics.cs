@@ -391,8 +391,9 @@ public sealed partial class PlayerChannels
         (_bullets.ArcHits, _bullets.PlayerHits, _bullets.WorldHits, _bullets.UnresolvedHits, _bullets.Undecoded);
 
     /// <summary>
-    /// Client calls received and not handled yet, by name; once there are <see cref="MaxIgnoredCallNames"/> names, calls by
-    /// any further name are counted together under <c>other</c>.
+    /// Client calls received and not handled yet, by name; what comes on the channel of one of the server's own actors counts as
+    /// <c>channel:</c> and its number. Once there are <see cref="MaxIgnoredCallNames"/> names, calls by any further name are
+    /// counted together under <c>other</c>.
     /// </summary>
     public IReadOnlyDictionary<string, int> IgnoredCalls => _ignoredCalls;
 }

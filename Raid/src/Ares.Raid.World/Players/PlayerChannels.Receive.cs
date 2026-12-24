@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Movement;
@@ -52,6 +53,12 @@ public sealed partial class PlayerChannels
             if (Phase < DeliveryPhase.ActorOpensPending)
             {
                 throw new InvalidPacketException(TooEarly);
+            }
+
+            // Bookkeeping has no content. Content would be for something the server does not handle yet.
+            if (bunch.PayloadBits > 0)
+            {
+                Count(string.Create(CultureInfo.InvariantCulture, $"channel:{bunch.Channel}"));
             }
 
             return;
