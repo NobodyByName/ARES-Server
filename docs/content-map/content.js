@@ -1462,7 +1462,7 @@ globalThis.AresContent = {
               "name": "Bully",
               "technical": "DA_EnemyType_Tarragon_01",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. At a run its feet can be off the ground up to 3.5 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up, and it can't throw anyone off."
+              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up, and it can't throw anyone off."
             },
             {
               "name": "Bastion",
