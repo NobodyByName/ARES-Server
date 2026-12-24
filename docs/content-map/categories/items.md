@@ -85,7 +85,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-3-2"></a>Door Blocker | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-3"></a>Surge Coil | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-4"></a>Fireworks Box | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
-| <a id="content-root-4-3-5"></a>Emperor Beacon | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
+| <a id="content-root-4-3-5"></a>Emperor Beacon | Present | Raiders set it down under open sky in a Redirection raid. Its drop lands 22 seconds later, hurts and pushes who is below, and can be breached and searched. What is inside is a guess, and that it can't be set down in other raids is a choice of ARES. The debris before the landing is missing. Not yet shown in a live run. |
 | <a id="content-root-4-3-6"></a>White Flag | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-7"></a>Zipline | Present | Can be carried, but not placed yet, so raids have none to find. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 
