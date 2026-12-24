@@ -144,23 +144,27 @@ public sealed class HiddenBunkerTests
         Assert.NotNull(world.Downloads.Consoles[0].Hold);
     }
 
-    [Fact]
-    public void A_button_held_while_walking_up_to_an_antenna_holds_it()
+    [Theory]
+    [InlineData(ScriptedRaiders.ClientReach)]
+    [InlineData(ScriptedRaiders.ServerReach)]
+    public void A_button_held_while_walking_up_to_an_antenna_holds_it(double upTo)
     {
         Raiders raid = new();
         ScriptedPlayer player = raid.First;
         BunkerAntennaSpot spot = player.Raid.Bunker!.Antennas[0].Spot;
-        raid.HoldWhileWalkingUp(player, HiddenBunkerCatalog.Interaction(0, BunkerAntennaRole.Request), spot.Place(spot.Interaction));
+        raid.HoldWhileWalkingUp(player, HiddenBunkerCatalog.Interaction(0, BunkerAntennaRole.Request), spot.Place(spot.Interaction), upTo);
         Assert.Equal(player.Member.Id, player.Raid.Bunker.Antennas[0].Hold?.Player);
     }
 
-    [Fact]
-    public void A_button_held_while_walking_up_to_a_console_holds_it()
+    [Theory]
+    [InlineData(ScriptedRaiders.ClientReach)]
+    [InlineData(ScriptedRaiders.ServerReach)]
+    public void A_button_held_while_walking_up_to_a_console_holds_it(double upTo)
     {
         Raiders raid = new();
         ScriptedPlayer player = raid.First;
         Vector3D console = AtConsole(raid, player).Points[0].InteractionLocation;
-        raid.HoldWhileWalkingUp(player, player.Raid.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start), console);
+        raid.HoldWhileWalkingUp(player, player.Raid.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start), console, upTo);
         Assert.Equal(player.Member.Id, player.Raid.Downloads!.Consoles[0].Hold?.Player);
     }
 

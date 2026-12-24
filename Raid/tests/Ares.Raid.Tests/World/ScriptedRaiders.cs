@@ -14,8 +14,12 @@ internal class ScriptedRaiders
     // What a client takes to get what is always there, tick by tick.
     private const double DeliverySeconds = 2;
 
-    // The game's own client starts an interaction that keeps its character in place from up to this far of its prompt.
-    private const double ClientReach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
+    /// <summary>The game's own client starts an interaction that keeps its character in place from up to this far (cm) of its prompt.</summary>
+    public const double ClientReach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
+
+    /// <summary>Farther (cm) than that, but a press still counts: the server's prompt may not be exactly where the client has it.</summary>
+    public const double ServerReach = 350;
+
     private const double OutOfReach = 500;
 
     private readonly Dictionary<ScriptedPlayer, uint> _frames = [];
@@ -50,10 +54,10 @@ internal class ScriptedRaiders
         _frames[player] = frame + 6;
     }
 
-    /// <summary>The player presses a button from out of reach of its prompt and holds it while they walk up to it.</summary>
-    public void HoldWhileWalkingUp(ScriptedPlayer player, ulong target, Vector3D prompt)
+    /// <summary>The player presses a button from out of reach of its prompt and holds it while they walk up to this far (cm) of it.</summary>
+    public void HoldWhileWalkingUp(ScriptedPlayer player, ulong target, Vector3D prompt, double upTo)
     {
-        foreach (double distance in (double[])[OutOfReach, OutOfReach, ClientReach, ClientReach])
+        foreach (double distance in (double[])[OutOfReach, OutOfReach, upTo, upTo])
         {
             uint frame = _frames[player];
             _places[player] = prompt with { X = prompt.X + distance };

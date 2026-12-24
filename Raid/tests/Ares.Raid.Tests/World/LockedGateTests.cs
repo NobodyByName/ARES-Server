@@ -137,14 +137,16 @@ public sealed class LockedGateTests
         Assert.Equal((0, 1), (player.Raid.Circuits.Engaged, player.Member.Inventory.Carrying(key.AssetIndexes)));
     }
 
-    [Fact]
-    public void A_button_held_while_walking_up_to_a_console_holds_it()
+    [Theory]
+    [InlineData(ScriptedRaiders.ClientReach)]
+    [InlineData(ScriptedRaiders.ServerReach)]
+    public void A_button_held_while_walking_up_to_a_console_holds_it(double upTo)
     {
         ScriptedRaiders raid = new(Player(codes: true));
         ScriptedPlayer player = raid.First;
         PowerCircuitStates circuits = player.Raid.Circuits!;
         ulong console = AtConsole(raid, player, 0);
-        raid.HoldWhileWalkingUp(player, console, circuits.Switch(0).InteractionLocation);
+        raid.HoldWhileWalkingUp(player, console, circuits.Switch(0).InteractionLocation, upTo);
         Assert.Equal(player.Member.Id, circuits.Get(0).Hold?.Player);
     }
 
