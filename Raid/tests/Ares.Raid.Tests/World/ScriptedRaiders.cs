@@ -24,6 +24,9 @@ internal class ScriptedRaiders
 
     private readonly Dictionary<ScriptedPlayer, uint> _frames = [];
     private readonly Dictionary<ScriptedPlayer, Vector3D> _places = [];
+
+    // The last frame before each player who keeps a button down pressed it.
+    private readonly Dictionary<ScriptedPlayer, uint> _pressedSince = [];
     private readonly List<ScriptedPlayer> _players = [];
     private double _now = 100;
 
@@ -68,6 +71,30 @@ internal class ScriptedRaiders
         }
 
         Assert.Contains($"0x{target:x} ", Assert.Single(player.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
+    }
+
+    /// <summary>The player keeps a button down until <see cref="LetGo"/>: their client repeats the press in every input frame.</summary>
+    public void KeepPressing(ScriptedPlayer player, ulong target, int ticks, bool walking = false)
+    {
+        // An input says what changed since its baseline, which has to be a frame without the press.
+        _ = _pressedSince.TryAdd(player, _frames[player]);
+        for (int tick = 0; tick < ticks; tick++)
+        {
+            uint frame = _frames[player];
+            player.Input(_pressedSince[player], frame + 1, target, focus: target, position: _places[player], forward: walking ? 127 : null);
+            _frames[player] = frame + 1;
+            _now += Tick;
+            player.Service(_now);
+        }
+    }
+
+    /// <summary>The player lets go of the button they kept down.</summary>
+    public void LetGo(ScriptedPlayer player)
+    {
+        uint frame = _frames[player] + 1;
+        player.Input(_pressedSince[player], frame, position: _places[player]);
+        _frames[player] = frame;
+        _ = _pressedSince.Remove(player);
     }
 
     /// <summary>The player closes the loot screen they have open.</summary>
