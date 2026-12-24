@@ -166,6 +166,43 @@ public sealed class MultiProbeTests
         Assert.Equal((0, false), (raid.Capsule(capsule.Number).Engaged, player.Member.Sheltered));
     }
 
+    [Theory]
+    [InlineData("stunned", false, 0)]
+    [InlineData("downed", true, 0)]
+    [InlineData("dead", false, 1)]
+    public void A_raider_who_goes_down_still_gets_into_the_pod_but_not_one_who_is_stunned_or_dies(string what, bool goesOn, int clientTold)
+    {
+        Raiders raid = new(players: 1);
+        ScriptedPlayer player = raid.Players[0];
+        MultiProbeCapsule capsule = raid.Call(player, 0);
+        raid.Press(player, Interaction(capsule, MultiProbeRole.Enter, 2));
+        raid.Run(1);
+        Assert.Equal(MultiProbePodPhase.Holding, raid.Capsule(capsule.Number).Pods[2].Phase);
+
+        player.Sent.Clear();
+        player.Suffer(what);
+        raid.Run(Tick);
+
+        Assert.Equal(goesOn ? player.Principal.UserId : null, raid.Capsule(capsule.Number).Pods[2].Player);
+        Assert.Equal(clientTold, player.InteractionsEnded);
+    }
+
+    [Fact]
+    public void A_stunned_raider_stays_in_the_pod_they_are_in()
+    {
+        Raiders raid = new(players: 1);
+        ScriptedPlayer player = raid.Players[0];
+        MultiProbeCapsule capsule = raid.Call(player, 0);
+        raid.Press(player, Interaction(capsule, MultiProbeRole.Enter, 2));
+        raid.Run(Raiders.Model.Enter.EndsAt(0) + 0.5);
+        Assert.Equal("calls=1 entries=1 cancelled=0 boardings=1 exits=0", player.Channels.ProbeUse);
+
+        player.Suffer("stunned");
+        raid.Run(Tick);
+
+        Assert.Equal((1, true), (raid.Capsule(capsule.Number).Engaged, player.Member.Sheltered));
+    }
+
     [Fact]
     public void A_pod_the_player_no_longer_knows_of_is_free_again_once_they_are_dropped()
     {

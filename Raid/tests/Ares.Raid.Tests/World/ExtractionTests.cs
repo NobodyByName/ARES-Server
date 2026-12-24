@@ -506,6 +506,35 @@ public sealed class ExtractionTests
         }
     }
 
+    [Theory]
+    [InlineData("stunned", false, 0)]
+    [InlineData("downed", true, 0)]
+    [InlineData("dead", false, 1)]
+    public void A_descend_hold_goes_on_when_its_raider_goes_down_and_ends_when_they_are_stunned_or_die(string what, bool goesOn, int clientTold)
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        (uint frame, double at) = session.Settle(30, 100);
+        at = Math.Max(at, 123);
+        session.Service(at);
+        ExtractionPoint point = session.Raid.Extraction.Points[0];
+        ulong descend = point.Buttons[IndexOf(ExtractionButtonRole.Descend)];
+        Assert.NotNull(session.Raid.ExtractionStates.Call(point.Index, s_summon, 43, session.Raid.WorldSeconds(at)));
+        session.Service(at += TestGameData.CallSeconds + TestGameData.Raid.Settings.ExtractionReadySeconds + 0.1);
+        ExtractionPointPlacement placement = TestGameData.Dam.ExtractionPoints[point.Index];
+        Vector3D inside = Add(placement.Location, placement.Rotation.Rotate(TestGameData.Elevator.ZoneLocation));
+        session.Input(frame, frame + 3, descend, focus: descend, position: inside);
+        session.Service(at += 0.1);
+        Assert.NotNull(session.Raid.ExtractionStates.Get(point.Index).Descent);
+
+        session.Sent.Clear();
+        session.Suffer(what);
+        session.Service(at + 0.1);
+
+        Assert.Equal(goesOn, session.Raid.ExtractionStates.Get(point.Index).Descent is not null);
+        Assert.Equal(clientTold, session.InteractionsEnded);
+    }
+
     [Fact]
     public void A_descend_hold_runs_on_the_client_then_the_server_ends_it_and_records_who_is_inside()
     {

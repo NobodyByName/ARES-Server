@@ -136,6 +136,26 @@ internal sealed class ScriptedPlayer
 
     public bool HoldAcknowledgements { get; set; }
 
+    /// <summary>Something happens to the character that ends what it is using, at the raid's present time.</summary>
+    /// <param name="what">stunned, downed or dead.</param>
+    public void Suffer(string what) => Assert.True(what switch
+    {
+        "stunned" => Member.Electrification.Electrify(Raid.WorldSeconds(Now)),
+        "downed" => Member.Vitals.Down(),
+        "dead" => Member.Vitals.Kill(PlayerDeathCause.Surrendered),
+        _ => throw new ArgumentOutOfRangeException(nameof(what), what, null),
+    });
+
+    /// <summary>How often the client was told that its interaction ended unsuccessfully.</summary>
+    public int InteractionsEnded
+    {
+        get
+        {
+            ChannelBunch ended = Bunches.Actor(ChannelLayout.Pawn, Raid.State.InteractorCall(Player, FunctionNames.ClientEndInteractionUnsuccessfullyImplementation).Write);
+            return Sent.Count(bunch => bunch.Channel == ended.Channel && bunch.PayloadBits == ended.PayloadBits && bunch.Payload.AsSpan().SequenceEqual(ended.Payload));
+        }
+    }
+
     public void AcknowledgeSent(bool received = true) =>
         Channels.Acknowledge(Io, new NotificationHeader(1, (_packet - 1) & PacketSequence.Mask, [received ? uint.MaxValue : 0]));
 

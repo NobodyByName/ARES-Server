@@ -257,6 +257,30 @@ public sealed class HatchTests
         Assert.Equal(sent + 1, session.Channels.BlackboardFrames);
     }
 
+    [Theory]
+    [InlineData("stunned", false, 0)]
+    [InlineData("downed", true, 0)]
+    [InlineData("dead", false, 1)]
+    public void A_raider_who_goes_down_still_climbs_into_the_hatch_but_not_one_who_is_stunned_or_dies(string what, bool goesOn, int clientTold)
+    {
+        (ScriptedPlayer session, uint frame, double at) = AtHatches(withKey: true);
+        Hatch hatch = session.Raid.Hatches.Hatches[0];
+        Vector3D position = session.Member.Spawn.Location;
+        session.Input(frame, frame + 3, hatch.Unlock, focus: hatch.Unlock, position: position);
+        session.Service(at);
+        session.Service(at += TestGameData.Dam.ExtractionHatch.Unlock.EndsAt(0) + 0.1);
+        session.Input(frame + 3, frame + 6, hatch.Extraction, focus: hatch.Extraction, position: position);
+        session.Service(at += 0.1);
+        Assert.Equal(CurrentInteractionState.Ongoing, session.Raid.HatchStates.Get(0).Extract);
+
+        session.Sent.Clear();
+        session.Suffer(what);
+        session.Service(at + 0.1);
+
+        Assert.Equal(goesOn ? CurrentInteractionState.Ongoing : CurrentInteractionState.Idle, session.Raid.HatchStates.Get(0).Extract);
+        Assert.Equal(clientTold, session.InteractionsEnded);
+    }
+
     // A possessed player whose client has every hatch, with or without a hatch key in the backpack.
     internal static (ScriptedPlayer Session, uint Frame, double At) AtHatches(bool withKey, MapCollision? collision = null)
     {
