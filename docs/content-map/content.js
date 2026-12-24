@@ -171,7 +171,7 @@ globalThis.AresContent = {
             {
               "name": "Harvester",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. Its core vents, takes power cells, and opens for looting once its weak points are shot. What is in the lockers and the core is inferred, and so is the experience for a power cell; searching gives none, because the game files name none for it. The core's shockwave is missing. The Queen is there and walks, not yet seen in a live run, but fires nothing yet."
+              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. Its core vents, takes power cells, and opens for looting once its weak points are shot. What is in the lockers and the core is inferred, and so is the experience for a power cell; searching gives none, because the game files name none for it. The core's shockwave is missing. The Queen is there, walks, lobs grenades and lets out shockwaves, not yet seen in a live run; her stomp and lasers are missing."
             },
             {
               "name": "Matriarch",
@@ -264,7 +264,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier and Bully are built but not yet seen in a live run. The Queen and the Matriarch only hurt whoever is near their feet and fire nothing yet. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run; the Queen has no stomp and no lasers yet. The Matriarch only hurts whoever is near her feet and fires nothing yet. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -1530,13 +1530,13 @@ globalThis.AresContent = {
               "name": "Queen",
               "technical": "DA_EnemyType_Peppermint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her laser, grenades, stomp and shockwave are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
+              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. She lobs a rain of grenades, three or, at four or more players, six, and lets out a shockwave at players near her, which drains shields, stuns and throws them back. How she limps, how fast she notices players, when she uses which attack and what her parts hold are estimates. Her stomp and lasers are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             },
             {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks, notices players, tramples, loses legs, falls apart and is searched like the Queen, with her own body and stance. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her missiles, grenades, smoke, shield and the ARCs she calls in are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
+              "note": "Built, but not yet seen in a live run: walks, notices players, tramples, loses legs, falls apart and is searched like the Queen, with her own body and stance. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her stomp, homing missiles, gas, flashbangs, smoke, shield and the ARCs she calls in are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             }
           ]
         },
