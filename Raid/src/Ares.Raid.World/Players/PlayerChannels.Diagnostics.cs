@@ -375,6 +375,21 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The lockers in the Harvester: those this client has, those that are breached, the ones this player breached, and their
+    /// breaches and searches that were broken off; empty in a raid without any.
+    /// </summary>
+    public string Lockers
+    {
+        get
+        {
+            PlayerHarvesterLockers own = _families.Of<PlayerHarvesterLockers>();
+            return _raid.Lockers is { } lockers
+                ? $"ready={own.Ready} open={Enumerable.Range(0, lockers.Count).Count(index => lockers.Get(index).Breached)} breached={own.Breached} cancelled={own.Cancelled}"
+                : "";
+        }
+    }
+
+    /// <summary>
     /// The extractors ARCs brought down: those there are and those this client has, the hatches this player breached or broke
     /// off, the descents this client refused, and what each extractor is doing; empty in a raid without any.
     /// </summary>

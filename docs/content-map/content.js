@@ -164,7 +164,7 @@ globalThis.AresContent = {
             {
               "name": "Harvester",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Queen, and the Harvester with its power cells and doors, are missing."
+              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. What is in a locker is inferred. The power cells, the core with its loot and the Queen are missing."
             },
             {
               "name": "Matriarch",

@@ -99,3 +99,15 @@ The game files hold the generators, the fuel cells and the doors, but not the se
 - A player who goes down, is stunned or is pushed while they put in the fuel cell doesn't use it up.
 
 The box on the roof of each tower, which calls ARCs, is missing.
+
+## Harvester
+
+A Harvester stands on the Dam, the Blue Gate or the Spaceport. A player holds the button of one of its three doors for three
+seconds to open it; from inside, the raider takes 0.6 seconds longer to line up with it. The door closes by itself five seconds
+after it is open. Inside are 15 lockers. A player breaches one in five seconds, and a breach that was cut short goes on from there.
+After that anyone can search it, one player at a time.
+
+The game files hold the doors and the lockers, but not what is in a locker. That is ARES's guess: the pool `Harvester locker` in
+`loot-contents.json`, with two or three stacks of ARC materials.
+
+The power cells, the core with its loot and the Queen are missing.

@@ -125,7 +125,10 @@ public sealed partial class RaidWorld
         LootValueAreas lootValues = new(lootRules.Areas);
         ExtractorCatalog = worlds.LandedExtractors;
         Extractors = LandedExtractorStates.Of(map.LandedExtractors, ActiveDataLayers, GameData.LandedExtractors.ShutdownSeconds, seed,
-            (hatch, place, random) => FillHatch(hatch, lootValues.At(place), random));
+            (hatch, place, random) => FillHatch(hatch.LootType, ExtractorClasses.Extractor.Class, hatch.SlotCount, lootValues.At(place), random));
+        LockerCatalog = worlds.HarvesterLockers;
+        Lockers = HarvesterLockerStates.Of(map.Harvesters, ActiveDataLayers, seed,
+            (locker, place, random) => FillHatch(locker.LootType, HarvesterClasses.LockerClass, locker.SlotCount, lootValues.At(place), random));
         BreachItems = new BreachItems(GameData.Data, GameData.BreachItems, seed);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
@@ -172,7 +175,7 @@ public sealed partial class RaidWorld
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
-            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0);
+            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -235,6 +238,7 @@ public sealed partial class RaidWorld
         Downloads?.Release(player);
         Circuits?.Release(player);
         Generators?.Release(player);
+        Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
@@ -700,6 +704,7 @@ public sealed partial class RaidWorld
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);
             Generators?.Advance(world);
+            Lockers?.Advance(world);
             AdvanceExtractors(now, world);
         }
 

@@ -38,6 +38,12 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the consoles of the Hidden Bunker, or null on a map without them.</summary>
     public BunkerDownloadCatalog? DownloadCatalog { get; }
 
+    /// <summary>The lockers in the raid's Harvester, or null in a raid without one.</summary>
+    public HarvesterLockerStates? Lockers { get; }
+
+    /// <summary>How clients get the lockers, or null on a map without a Harvester.</summary>
+    public HarvesterLockerCatalog? LockerCatalog { get; }
+
     /// <summary>The extractors ARCs bring down, or null in a raid without any.</summary>
     public LandedExtractorStates? Extractors { get; }
 
@@ -137,13 +143,13 @@ public sealed partial class RaidWorld
         }
     }
 
-    // What is behind a hatch of an extractor: what the operator set for its tag, else what its pool gives.
-    private IReadOnlyList<ContainerItem?> FillHatch(ExtractorHatch hatch, PointOfInterestLootValue value, Random random)
+    // What is behind a hatch players breach, of an extractor or a locker: what the operator set for its tag, else what its pool gives.
+    private IReadOnlyList<ContainerItem?> FillHatch(string lootType, string className, int slotCount, PointOfInterestLootValue value, Random random)
     {
-        LootContents contents = GameData.LootRules.LootOf(null, hatch.LootType) is { Loot: { } list } rule
-            ? GameData.LootRolls.Roll(rule.Name, list, hatch.SlotCount, random)
-            : GameData.LootRolls.Roll(hatch.LootType, ExtractorClasses.Extractor.Class, hatch.SlotCount, value, random);
-        return LootSlots.Of(contents.Stacks, hatch.SlotCount, GameData.Items);
+        LootContents contents = GameData.LootRules.LootOf(null, lootType) is { Loot: { } list } rule
+            ? GameData.LootRolls.Roll(rule.Name, list, slotCount, random)
+            : GameData.LootRolls.Roll(lootType, className, slotCount, value, random);
+        return LootSlots.Of(contents.Stacks, slotCount, GameData.Items);
     }
 
     // Sends the ARCs something of a map condition brings, alert to the player who used it.

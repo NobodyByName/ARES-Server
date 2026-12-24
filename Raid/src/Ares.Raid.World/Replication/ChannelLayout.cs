@@ -87,8 +87,10 @@ public sealed class ChannelLayout
     /// <param name="powerDevices">Number of switches and relays of the map's power circuits.</param>
     /// <param name="extractors">Number of channels of the extractors ARCs bring down.</param>
     /// <param name="generators">Number of generators.</param>
+    /// <param name="lockers">Number of lockers in the map's Harvesters.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
-        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0)
+        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
+        int lockers = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -114,6 +116,7 @@ public sealed class ChannelLayout
         Extractors = new ChannelRange(Carryables.End, extractors);
         Generators = new ChannelRange(Extractors.End, generators);
         Mines = new ChannelRange(Generators.End, MineChannels);
+        Lockers = new ChannelRange(Mines.End, lockers);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -196,6 +199,9 @@ public sealed class ChannelLayout
 
     /// <summary>The map's generators, one channel each.</summary>
     public ChannelRange Generators { get; }
+
+    /// <summary>The lockers in the map's Harvesters, one channel each.</summary>
+    public ChannelRange Lockers { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
