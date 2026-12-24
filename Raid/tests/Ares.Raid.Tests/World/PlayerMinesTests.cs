@@ -122,6 +122,82 @@ public sealed class PlayerMinesTests
         Assert.Equal(moved ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded, session.Member.Motion!.Interaction?.Event);
     }
 
+    [Theory]
+    [InlineData("stunned")]
+    [InlineData("pushed")]
+    [InlineData("disconnects")]
+    public void Who_is_stopped_while_disarming_leaves_the_mine_to_the_others(string what)
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
+        ScriptedPlayer player = raid.First;
+        RaidMine mine = PlaceAt(player, raid.World, Self);
+        raid.Run(2);
+        raid.Press(player, MineBunches.DisarmInteraction(mine.Index));
+        raid.Run(0.5);
+        Assert.Equal(LastInteractionEvent.Started, player.Member.Motion!.Interaction?.Event);
+        if (what == "disconnects")
+        {
+            raid.Disconnect(player);
+        }
+        else
+        {
+            player.Suffer(what);
+            raid.Run(0.3);
+            Assert.Equal(LastInteractionEvent.Failed, player.Member.Motion!.Interaction?.Event);
+        }
+
+        raid.Run(JumpMineTrigger.DisarmDuration + 0.5);
+        Assert.Equal(MinePhase.Standing, player.Raid.Mines.All[mine.Index].Phase);
+        raid.Press(foe, MineBunches.DisarmInteraction(mine.Index));
+        raid.Run(JumpMineTrigger.DisarmDuration + 0.5);
+        Assert.Equal(MinePhase.Disarmed, foe.Raid.Mines.All[mine.Index].Phase);
+    }
+
+    [Fact]
+    public void Of_two_who_disarm_a_mine_the_first_one_done_has_it_and_the_other_fails()
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
+        RaidMine mine = PlaceAt(raid.First, raid.World, Self);
+        raid.Run(2);
+        raid.Press(foe, MineBunches.DisarmInteraction(mine.Index));
+        raid.Run(0.5);
+        raid.Press(raid.First, MineBunches.DisarmInteraction(mine.Index));
+        raid.Run(JumpMineTrigger.DisarmDuration - 0.2);
+        Assert.Equal(MinePhase.Disarmed, foe.Raid.Mines.All[mine.Index].Phase);
+        Assert.Equal((LastInteractionEvent.Succeeded, LastInteractionEvent.Failed),
+            (foe.Member.Motion!.Interaction?.Event, raid.First.Member.Motion!.Interaction?.Event));
+    }
+
+    [Fact]
+    public void A_mine_that_goes_off_ends_its_disarming()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        ScriptedPlayer player = raid.First;
+        RaidMine mine = PlaceAt(player, raid.World, Self, 150);
+        raid.Run(2);
+        raid.Press(player, MineBunches.DisarmInteraction(mine.Index));
+        raid.Run(0.5);
+        Assert.True(player.Raid.Mines.Hit(mine.Index, 1000, Other, raid.World));
+        raid.Run(0.2);
+        Assert.Equal(LastInteractionEvent.Failed, player.Member.Motion!.Interaction?.Event);
+
+        raid.Run(JumpMineTrigger.DisarmDuration);
+        Assert.Equal(MinePhase.Burst, player.Raid.Mines.All[mine.Index].Phase);
+    }
+
+    [Fact]
+    public void A_press_out_of_reach_of_a_mine_disarms_nothing()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        ScriptedPlayer player = raid.First;
+        RaidMine mine = PlaceAt(player, raid.World, Self, 500);
+        raid.Run(2);
+        raid.Press(player, MineBunches.DisarmInteraction(mine.Index));
+        raid.Run(JumpMineTrigger.DisarmDuration + 0.5);
+        Assert.StartsWith("OutOfReach", Assert.Single(player.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
+        Assert.Equal(MinePhase.Standing, player.Raid.Mines.All[mine.Index].Phase);
+    }
+
     [Fact]
     public void A_mine_somebody_disarmed_before_shows_that_from_the_start()
     {
@@ -208,7 +284,7 @@ public sealed class PlayerMinesTests
             for (int step = 0; step < steps && session.Raid.Mines.All is not [{ Gone: true }]; step++)
             {
                 session.Input(frame, ++frame, position: spawn, weaponFlags: controls(step));
-                foe.Input(foeFrame, ++foeFrame, position: foe.Channels.SimulatedCharacter?.Position ?? start, forward: runs ? (sbyte)126 : (sbyte)0,
+                foe.Input(foeFrame, ++foeFrame, position: runs ? foe.NextPosition : start, forward: runs ? (sbyte)126 : (sbyte)0,
                     buttons: runs ? MovementButtons.Sprint : MovementButtons.None);
                 session.Service(at);
                 foe.Service(at);
@@ -289,13 +365,29 @@ public sealed class PlayerMinesTests
     }
 
     // A mine with a burst that hurts, beside the raider or this far from them, put down by one of the raiders.
-    private static RaidMine Place(ScriptedPlayer session, double at, long owner, double ahead = 0)
+    private static RaidMine Place(ScriptedPlayer session, double at, long owner, double ahead = 0) => PlaceAt(session, session.Raid.WorldSeconds(at), owner, ahead);
+
+    private static RaidMine PlaceAt(ScriptedPlayer session, double world, long owner, double ahead = 0)
     {
         JumpMineDefinition definition = TestGameData.Data.Items.JumpMines.First(mine => mine.Burst.Blast?.Damage is not null);
         Vector3D spawn = session.Member.Spawn.Location;
         Vector3D place = spawn with { X = spawn.X + ahead };
         uint pawn = checked((uint)(session.Raid.State.FindPlayer(owner)?.Pawn ?? 0));
-        return session.Raid.Mines.Place(new RoundShooter(owner, pawn, 0, place, false), new PlacedMine(definition, new DeployPlacement(place, default), 0), session.Raid.WorldSeconds(at));
+        return session.Raid.Mines.Place(new RoundShooter(owner, pawn, 0, place, false), new PlacedMine(definition, new DeployPlacement(place, default), 0), world);
+    }
+
+    // Two raiders of different squads in one place, both of whom may disarm a mine of the first.
+    private static ScriptedRaiders Pair(out ScriptedPlayer foe)
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.JumpMines.IsEmpty, "The game data has no mines.");
+        ScriptedRaiders raid = new(new ScriptedPlayer(loadout: InventoryTests.StandardLoadout()));
+        foe = raid.Join(Other, InventoryTests.StandardLoadout() with
+        {
+            UserId = Other,
+            Skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.MineDisarm))],
+        });
+        raid.StandAt(foe, raid.First.Member.Spawn.Location);
+        return raid;
     }
 
     // A possessed player past the spawn-in effect, who may be in one squad with the other raider.

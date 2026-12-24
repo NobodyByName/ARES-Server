@@ -141,6 +141,20 @@ internal sealed class ScriptedPlayer
     /// </summary>
     public (double Height, double Down)? Camera { get; init; }
 
+    /// <summary>
+    /// Where a client whose character moves as the raid has it is when it sends its next input, one frame after the last: that
+    /// tick is not simulated yet. A client that reported where the raid has it now would hold its character back.
+    /// </summary>
+    public Vector3D NextPosition
+    {
+        get
+        {
+            CharacterState state = Channels.SimulatedCharacter!.Value;
+            return new Vector3D(state.Position.X + (state.Velocity.X * PawnBlackboard.TickSeconds), state.Position.Y + (state.Velocity.Y * PawnBlackboard.TickSeconds),
+                state.Position.Z + (state.Velocity.Z * PawnBlackboard.TickSeconds));
+        }
+    }
+
     public bool HoldAcknowledgements { get; set; }
 
     /// <summary>
