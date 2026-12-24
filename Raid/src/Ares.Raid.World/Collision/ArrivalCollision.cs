@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 using Ares.Common.Maps;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Quaternion = System.Numerics.Quaternion;
 

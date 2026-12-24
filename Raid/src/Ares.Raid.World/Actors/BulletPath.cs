@@ -1,5 +1,7 @@
 using System.Numerics;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Actors;

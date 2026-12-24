@@ -1,5 +1,5 @@
 using Ares.Common.GameData;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Abilities;
 
 namespace Ares.Raid.Tests.World;
 

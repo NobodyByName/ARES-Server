@@ -4,6 +4,8 @@ using Ares.Common.Maps;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;

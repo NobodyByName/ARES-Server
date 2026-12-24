@@ -1,7 +1,8 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.Testing;
-using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;

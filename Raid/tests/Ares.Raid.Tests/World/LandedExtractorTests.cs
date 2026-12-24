@@ -2,6 +2,7 @@ using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;

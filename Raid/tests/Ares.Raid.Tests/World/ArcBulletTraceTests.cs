@@ -1,8 +1,8 @@
 using System.Numerics;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
-using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using static Ares.Raid.Tests.World.Collision.SyntheticMaps;

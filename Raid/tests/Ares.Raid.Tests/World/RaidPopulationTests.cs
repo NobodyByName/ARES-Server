@@ -1,7 +1,7 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.Tests.World;

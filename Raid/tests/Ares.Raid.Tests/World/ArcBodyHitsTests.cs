@@ -1,7 +1,9 @@
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
-using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;

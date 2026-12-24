@@ -2,6 +2,8 @@ using System.Numerics;
 using Ares.Common.GameData;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Net.Replication;

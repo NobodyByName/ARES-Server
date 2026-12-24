@@ -1,5 +1,6 @@
 using Ares.Raid.Transport;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Replication;
 
 namespace Ares.Raid.World.Players;

@@ -1,5 +1,5 @@
-using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.Tests.World;

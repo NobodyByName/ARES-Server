@@ -3,6 +3,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Logging;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.World;

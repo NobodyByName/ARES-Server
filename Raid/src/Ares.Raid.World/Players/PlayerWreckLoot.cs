@@ -1,5 +1,6 @@
 using Ares.Raid.Transport;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;

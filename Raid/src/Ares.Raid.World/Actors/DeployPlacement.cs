@@ -1,5 +1,6 @@
 using System.Numerics;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Inventory;

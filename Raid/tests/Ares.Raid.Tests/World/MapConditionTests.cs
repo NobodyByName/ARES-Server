@@ -3,6 +3,8 @@ using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Loot;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;

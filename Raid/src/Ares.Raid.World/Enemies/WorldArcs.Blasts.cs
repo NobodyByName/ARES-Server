@@ -1,0 +1,129 @@
+using System.Globalization;
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Abilities;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.World.Enemies;
+
+/// <summary>An ARC's explosion that hits a player.</summary>
+/// <param name="Arc">The ARC.</param>
+/// <param name="Origin">Where it went off, in world centimetres.</param>
+/// <param name="Player">The player, and what they take.</param>
+public sealed record ArcBlastLanding(WorldArc Arc, Vector3D Origin, ArcBlastPlayerHit Player);
+
+/// <summary>
+/// The explosions that reach the raid's ARCs: those of an ARC that blows itself up, of an ARC's missile and of a player's
+/// launcher.
+/// </summary>
+public sealed partial class WorldArcs
+{
+    /// <summary>Works out whom an explosion reaches; without, explosions reach no one.</summary>
+    public ArcBlast? Blast { get; init; }
+
+    /// <summary>Called for each player an ARC's explosion hits.</summary>
+    public Action<ArcBlastLanding>? BlastLanded { get; init; }
+
+    /// <summary>The balls the ARCs that can be hit take up, wrecks left out.</summary>
+    public IEnumerable<ArcBlastBody> Bodies => _arcs
+        .Where(arc => !arc.Destroyed && !IsWreck(arc) && _motions[arc.Index] is { Health: not null, Movement: not null })
+        .Select(arc => new ArcBlastBody(arc.Index, Pose(arc).Location, _motions[arc.Index].Movement!.BodyRadius) { Velocity = Pose(arc).Velocity });
+
+    /// <summary>The round of a player's launcher explodes: the ARCs it reaches take its damage and go into combat on the shooter.</summary>
+    /// <param name="explosion">The explosion.</param>
+    /// <param name="origin">Where it goes off, in world centimetres.</param>
+    /// <param name="shooter">The player who fired it.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Whom it reaches; the players among them are the caller's to hurt. Null when explosions reach no one.</returns>
+    public ArcBlastHits? Explode(ArcExplosion explosion, Vector3D origin, RoundShooter shooter, double now)
+    {
+        ArgumentNullException.ThrowIfNull(explosion);
+        ArgumentNullException.ThrowIfNull(shooter);
+        ArcBlastHits? hits = Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies);
+        foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])
+        {
+            if (Reached(hit, explosion, shooter.Pawn, string.Create(CultureInfo.InvariantCulture, $"blasted by 0x{shooter.Pawn:x} ({explosion.Name})"),
+                    ArcDeathCause.Blasted, now) && !shooter.Vanished)
+            {
+                Provoke(_arcs[hit.Index], shooter.Target, shooter.Location, now);
+            }
+        }
+
+        return hits;
+    }
+
+    /// <summary>Lightning strikes: the ARCs it reaches take its damage, and blame nobody.</summary>
+    /// <param name="impact">What the strike does, as an explosion.</param>
+    /// <param name="origin">Where it strikes, in world centimetres.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Whom it reaches; the players among them are the caller's to hurt. Null when explosions reach no one.</returns>
+    public ArcBlastHits? Strike(ArcExplosion impact, Vector3D origin, double now)
+    {
+        ArgumentNullException.ThrowIfNull(impact);
+        ArcBlastHits? hits = Blast?.Resolve(impact, origin, Players?.Invoke() ?? [], Bodies);
+        foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])
+        {
+            _ = Reached(hit, impact, 0, "struck by lightning", ArcDeathCause.Lightning, now);
+        }
+
+        return hits;
+    }
+
+    /// <summary>The players a shock reaches (see <see cref="ArcBlast.Shocked"/>).</summary>
+    /// <param name="origin">Where it goes off, in world centimetres.</param>
+    /// <param name="radius">How far it reaches, in centimetres.</param>
+    /// <returns>Their target components; empty when explosions reach no one.</returns>
+    public IReadOnlyList<ulong> Shocked(Vector3D origin, double radius) => [.. Blast?.Shocked(origin, radius, Players?.Invoke() ?? []) ?? []];
+
+    // Deals the damage of an explosion that is no ARC's own to an ARC it reaches; false when the ARC takes none anymore.
+    private bool Reached(ArcBlastArcHit hit, ArcExplosion explosion, uint instigator, string what, ArcDeathCause cause, double now)
+    {
+        if (_motions[hit.Index].Health is not { Life: not ArcLife.Dead } health)
+        {
+            return false;
+        }
+
+        bool whole = _motions[hit.Index].Movement!.BodyRadius <= explosion.Area.Radius;
+        Hurt(_arcs[hit.Index], explosion, ArcExplosionRules.Reached(_damage, health.Model, health.Health, hit.Share, whole), instigator, what, cause, now);
+        return true;
+    }
+
+    // The players and the other ARCs an ARC's explosion reaches.
+    private ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin, bool itself = false) =>
+        Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies.Where(other => itself || other.Index != arc.Index));
+
+    // Reports the players an ARC's explosion hits and deals its damage to the ARCs it hits.
+    private void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type = ArcDamageType.Explosive)
+    {
+        foreach (ArcBlastPlayerHit player in hits?.Players ?? [])
+        {
+            BlastLanded?.Invoke(new ArcBlastLanding(arc, origin, player));
+        }
+
+        foreach (ArcBlastArcHit hit in hits?.Arcs ?? [])
+        {
+            if (_motions[hit.Index].Health is { Life: not ArcLife.Dead } reached)
+            {
+                Hurt(_arcs[hit.Index], explosion, ArcExplosionRules.Spread(reached.Health, hit.Share), OwnInstigator(arc), $"in the explosion of {Describe(arc)}",
+                    ArcDeathCause.Exploded, now, type);
+            }
+        }
+    }
+
+    // Deals an explosion's damage to one ARC, by the share each of its parts takes.
+    private void Hurt(WorldArc arc, ArcExplosion explosion, IReadOnlyList<double> shares, uint instigator, string what, ArcDeathCause cause, double now,
+        ArcDamageType type = ArcDamageType.Explosive)
+    {
+        ArcMotion motion = _motions[arc.Index];
+        if (motion.Health is not { } health)
+        {
+            return;
+        }
+
+        ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage, health.Model, health.Health, explosion.Damage, shares);
+        Apply(arc, motion, health, outcome, Pose(arc).Location, instigator, now, string.Create(CultureInfo.InvariantCulture, $"{what}: taken {outcome.TakenDamage:0.0}"),
+            cause, type);
+    }
+}

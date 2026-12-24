@@ -3,6 +3,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Backend.Progression;

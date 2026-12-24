@@ -1,8 +1,9 @@
 using System.Globalization;
 using Ares.Common.Testing;
 using Ares.Raid.World;
-using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;

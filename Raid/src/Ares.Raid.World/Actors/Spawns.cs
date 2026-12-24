@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;

@@ -1,5 +1,5 @@
 using System.Globalization;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 using static Ares.Raid.Tests.World.ArcPopulationRaid;

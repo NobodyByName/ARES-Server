@@ -1,6 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Raid.Transport;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;

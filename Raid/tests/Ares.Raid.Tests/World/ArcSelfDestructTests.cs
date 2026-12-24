@@ -1,6 +1,6 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;

@@ -1,5 +1,5 @@
 using Ares.Common.Game.Enemies;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 

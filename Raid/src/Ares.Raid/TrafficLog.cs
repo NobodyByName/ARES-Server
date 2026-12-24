@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 

@@ -1,0 +1,77 @@
+namespace Ares.Raid.World.Enemies.Abilities;
+
+/// <summary>
+/// The kinds of abilities, in the order they are moved on within a tick: one kind for every ARC, then the next. What one does
+/// may destroy an ARC that is due later in the same tick, so the order is part of how they behave. ARCs on fire take their
+/// damage after the weapons, before all others.
+/// </summary>
+internal enum ArcAbilityKind
+{
+    /// <summary>A gun, mortar or launcher (<see cref="ArcGun"/>), a weapon.</summary>
+    Gun,
+
+    /// <summary>A shotgun next to its gun (<see cref="ArcShotgun"/>), a weapon.</summary>
+    Shotgun,
+
+    /// <summary>A flamethrower (<see cref="ArcFlamer"/>), a weapon.</summary>
+    Flamethrower,
+
+    /// <summary>Its body and legs, which hurt players they run into (<see cref="ArcBodyHits"/>).</summary>
+    BodyHits,
+
+    /// <summary>A charge at its target (<see cref="ArcRamming"/>).</summary>
+    Ram,
+
+    /// <summary>Fragments thrown all around (<see cref="ArcShrapnelBlast"/>).</summary>
+    Shrapnel,
+
+    /// <summary>Blowing itself up (<see cref="ArcSelfDestruct"/>).</summary>
+    SelfDestruct,
+
+    /// <summary>Shockwaves around itself and jumps (<see cref="ArcShockwavesAndJumps"/>).</summary>
+    ShockwavesAndJumps,
+
+    /// <summary>A jump at its target, which it holds on to (<see cref="ArcPounce"/>).</summary>
+    Pounce,
+
+    /// <summary>Its feet, which hurt those near them (<see cref="ArcTrampling"/>).</summary>
+    Trample,
+
+    /// <summary>Alerting other ARCs and calling more in (<see cref="ArcBackup"/>, <see cref="ArcCaller"/>).</summary>
+    Call,
+}
+
+/// <summary>
+/// Something an ARC does by itself, such as a charge. The raid moves it on in every tick and asks it what the ARC has to know;
+/// what it does to others goes through the <see cref="IArcSurroundings"/>.
+/// </summary>
+internal interface IArcAbility
+{
+    /// <summary>Which kind it is, which says when in a tick it is its turn.</summary>
+    ArcAbilityKind Kind { get; }
+
+    /// <summary>Whether it neither runs nor winds down. While its ARC sleeps, only one that is not idle is moved on, until it is.</summary>
+    bool Idle { get; }
+
+    /// <summary>Whether the ARC keeps its place for it.</summary>
+    bool HoldsStill { get; }
+
+    /// <summary>Whether the ARC's other abilities find themselves held meanwhile (<see cref="ArcSituation.Held"/>).</summary>
+    bool HoldsOthers { get; }
+
+    /// <summary>Moves it on to a time; it starts by itself when it is time for it.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="situation">What it knows of the ARC and its target now.</param>
+    /// <param name="world">What it does to others goes there.</param>
+    void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world);
+
+    /// <summary>Its ARC is gone from the raid, which is said again in every tick: it stops, telling no client, and lets go of whom it holds on to.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="world">What it does to others goes there.</param>
+    void Abandon(double now, WorldArc arc, IArcSurroundings world)
+    {
+        // Most abilities hold on to no one, and are not moved on any more.
+    }
+}

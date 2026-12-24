@@ -1,4 +1,4 @@
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 

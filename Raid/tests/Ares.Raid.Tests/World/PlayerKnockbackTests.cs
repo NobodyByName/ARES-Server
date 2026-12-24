@@ -1,7 +1,8 @@
 using System.Numerics;
 using Ares.Common.Game.Players;
 using Ares.Raid.Tests.World.Movement;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;

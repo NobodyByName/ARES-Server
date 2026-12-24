@@ -1,0 +1,194 @@
+using System.Numerics;
+using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+
+namespace Ares.Raid.World.Enemies.Abilities;
+
+/// <summary>What the ability of an ARC (<see cref="IArcAbility"/>) finds around the ARC and does to it.</summary>
+internal interface IArcSurroundings
+{
+    /// <summary>
+    /// The raid's players, the same for every ARC whose ability of one kind asks within a tick: one that another ARC just
+    /// killed is still among them.
+    /// </summary>
+    IReadOnlyList<ArcSensedPlayer> Players { get; }
+
+    /// <summary>The map's collision, or null.</summary>
+    CollisionWorld? Collision { get; }
+
+    /// <summary>Works out whom an explosion or a charge reaches; null when they reach no one.</summary>
+    ArcBlast? Blast { get; }
+
+    /// <summary>The players ARCs can hold on to; null when they hold on to no one.</summary>
+    IArcGrabs? Grabs { get; }
+
+    /// <summary>Where an ARC is now.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>Its pose.</returns>
+    ArcPose Pose(WorldArc arc);
+
+    /// <summary>Whether an ARC is dead by now.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True for a wreck.</returns>
+    bool IsWreck(WorldArc arc);
+
+    /// <summary>Whether an ARC is dead or gone from the raid by now.</summary>
+    /// <param name="index">The ARC's index in <see cref="WorldArcs.All"/>.</param>
+    /// <returns>True for one that fights no more.</returns>
+    bool Gone(int index);
+
+    /// <summary>Whether an ARC accompanied another, which called it to its side, and that one is gone.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True for one left alone.</returns>
+    bool Abandoned(WorldArc arc);
+
+    /// <summary>Whether an ARC sleeps, since no player is near.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True while it does.</returns>
+    bool Asleep(WorldArc arc);
+
+    /// <summary>What an ARC knows of its target, in combat or not; the situation only names a target it fights.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The perception.</returns>
+    ArcPerception Perception(WorldArc arc);
+
+    /// <summary>Whether the operator holds an ARC idle, so that its weapons leave everyone alone.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>True for one held idle.</returns>
+    bool HeldIdle(WorldArc arc);
+
+    /// <summary>Ends the hold an operator's fire pattern put on an ARC, unless the operator changed it meanwhile.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="hold">The pattern's hold.</param>
+    /// <param name="previous">The one before, which the ARC gets back; null for none.</param>
+    void GiveBack(WorldArc arc, ArcForcedAlertness hold, ArcForcedAlertness? previous);
+
+    /// <summary>How far a hit tilts an ARC off its level.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The angle, in degrees; 0 for one no hit throws about.</returns>
+    double Tilt(WorldArc arc);
+
+    /// <summary>Whether nothing is above a place.</summary>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <returns>True under open sky.</returns>
+    bool UnderOpenSky(Vector3D place);
+
+    /// <summary>
+    /// How dangerous the other living ARCs of an ARC's group, those from its spawner and the one that called it, are together
+    /// (<see cref="ArcThreat"/>).
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="enough">Counted no further than past this.</param>
+    /// <returns>The danger; 0 for one without a group.</returns>
+    int GroupThreat(WorldArc arc, int enough);
+
+    /// <summary>The players an ARC sees now. A target it lost sight of may be anywhere by now.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The players.</returns>
+    IReadOnlyList<ArcSensedPlayer> SeenBy(WorldArc arc);
+
+    /// <summary>A bullet or fragment of an ARC flies off.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="weapon">What fired it.</param>
+    /// <param name="muzzle">Where it starts, in world centimetres.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="flight">How it flies.</param>
+    void Launch(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcBulletFlight flight);
+
+    /// <summary>A missile or shell of an ARC flies off, which clients see as an actor.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="weapon">What fired it.</param>
+    /// <param name="muzzle">Where it starts, in world centimetres.</param>
+    /// <param name="velocity">Its velocity, in centimetres per second.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="flight">How it flies.</param>
+    /// <param name="target">Where it is fired at, for a shell that bursts near there.</param>
+    /// <returns>The missile.</returns>
+    WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight, Vector3D target = default);
+
+    /// <summary>The players and the other ARCs an ARC's explosion reaches.</summary>
+    /// <param name="arc">The ARC, which it does not reach.</param>
+    /// <param name="explosion">The explosion.</param>
+    /// <param name="origin">Where it goes off, in world centimetres.</param>
+    /// <returns>Whom it reaches; null when explosions reach no one.</returns>
+    ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin);
+
+    /// <summary>An ARC's explosion hurts those it reached.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="explosion">The explosion.</param>
+    /// <param name="origin">Where it went off, in world centimetres.</param>
+    /// <param name="hits">Whom it reached (<see cref="Reach"/>).</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="type">The type of its damage.</param>
+    void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type);
+
+    /// <summary>An ARC blows itself up: it hurts everyone it reaches and breaks. One that is dead already does not.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="explosion">Its explosion.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void Explode(WorldArc arc, ArcExplosion explosion, double now);
+
+    /// <summary>
+    /// An ARC blows itself up once the abilities of this kind were moved on for every ARC, so that those that run out in the
+    /// same tick do not depend on which comes first.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="explosion">Its explosion.</param>
+    void ExplodeLast(WorldArc arc, ArcExplosion explosion);
+
+    /// <summary>An ARC's flame touches a player, which burns them once the flamethrowers of every ARC were moved on.</summary>
+    /// <param name="hit">The hit.</param>
+    void BurnLast(ArcFlameHit hit);
+
+    /// <summary>An ARC's charge hits a player.</summary>
+    /// <param name="landing">The hit.</param>
+    void Land(ArcRamLanding landing);
+
+    /// <summary>A walking ARC's body or leg runs into a player.</summary>
+    /// <param name="landing">The hit.</param>
+    void Land(ArcBumpLanding landing);
+
+    /// <summary>A player is so near a charging ARC that they burn.</summary>
+    /// <param name="landing">The ARC and the player.</param>
+    void Land(ArcBurnLanding landing);
+
+    /// <summary>An ARC alerts the others around its target to it.</summary>
+    /// <param name="sender">The ARC.</param>
+    /// <param name="target">The target component.</param>
+    /// <param name="place">Where the target is, in world centimetres.</param>
+    /// <param name="profile">How far the alert reaches, and what it does.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>How many ARCs it reached.</returns>
+    int Alert(WorldArc sender, ulong target, Vector3D place, ArcAlertSignalProfile profile, double now);
+
+    /// <summary>An ARC calls others in: a group is drawn, which arrives around the point below the ARC.</summary>
+    /// <param name="caller">The ARC.</param>
+    /// <param name="arrival">Which groups come, and how.</param>
+    /// <param name="roamRadius">How far from there they roam once they calmed down, in centimetres.</param>
+    /// <param name="target">The component of the target they come for.</param>
+    /// <param name="targetPlace">Where the target is, in world centimetres.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="toItsSide">Whether they stay with the ARC, which counts them (<see cref="ArcBackup"/>).</param>
+    void CallIn(WorldArc caller, ArcArrivalProfile arrival, double roamRadius, ulong target, Vector3D targetPlace, double now, bool toItsSide);
+
+    /// <summary>An ARC that left is out of the raid.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void TakeOut(WorldArc arc, double now);
+
+    /// <summary>Logs a fire pattern of an ARC, once its firing ended.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="pattern">How it went.</param>
+    void LogPattern(WorldArc arc, ArcPatternSummary pattern);
+
+    /// <summary>Logs what an ARC did.</summary>
+    /// <param name="name">The name of the log line.</param>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="what">What it did, as it follows the ARC's name.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void Log(string name, WorldArc arc, string what, double now);
+}

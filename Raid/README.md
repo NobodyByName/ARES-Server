@@ -23,7 +23,8 @@ collects each player's result when they leave. The process stops once its raid i
 | `Inventory` | Carried items and held weapons |
 | `Healing` | What healing items do, and heals and repairs over time |
 | `Loot` | What lies in containers and in the open |
-| `Actors` | The ARCs (`WorldArcs`, `WorldArc` and the `Arc…` types), and the map's objects: doors, hatches, elevators, items on the ground, flares |
+| `Enemies` | The ARCs: the raid's ARCs, what they are and what they know (`WorldArcs`, `WorldArc`, `ArcPopulation`). `Movement` in it has what moves one, `Abilities` what one does with its weapons and abilities |
+| `Actors` | The map's objects: doors, hatches, elevators, items on the ground, flares |
 | `Collision`, `Navigation`, `Sight` | What is solid, where ARCs can go, what can be seen |
 | `Replication` | Helpers every actor sent to a client uses: channel numbers, opening an actor |
 

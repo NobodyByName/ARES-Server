@@ -1,7 +1,8 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
-using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
