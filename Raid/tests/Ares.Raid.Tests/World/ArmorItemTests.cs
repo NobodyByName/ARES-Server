@@ -55,7 +55,7 @@ public sealed class ArmorItemTests
     }
 
     [Fact]
-    public void Damage_to_the_shield_resends_the_items_armor_value_and_keeps_its_durability()
+    public void Damage_to_the_shield_resends_the_items_armor_value_and_its_worn_durability()
     {
         ScriptedPlayer session = new(loadout: ShieldTests.WithShield());
         session.Possess();
@@ -69,7 +69,7 @@ public sealed class ArmorItemTests
         ContainerItem? shield = session.Member.Inventory.Shield;
         Assert.NotNull(shield);
         Assert.True(outcome!.CurrentShieldHealth < session.Member.Vitals.Shield.MaxHealth);
-        Assert.Equal(0.5, shield.Durability);
+        Assert.Equal(0.5 - (TestGameData.Items.Shields[shield.AssetIndex].DurabilityLossFromArmorDamage * 10 / 40), shield.Durability, precision: 9);
         Assert.Equal(new ArmorItemProperties(shield.Durability, outcome.CurrentShieldHealth), Values(Assert.Single(Bunches(session, armor))));
 
         // The health component's shield goes out as before.

@@ -117,9 +117,9 @@ public sealed partial class PlayerVitals
         ArgumentNullException.ThrowIfNull(hit);
         double now = Now();
         Advance(now);
-        // Item durability is not modelled yet: shields keep their durability, whatever damage they take.
         PlayerShield shield = _inventory.ShieldType is { } type
-            ? new PlayerShield(_inventory.ShieldHealth, type.MaxArmorHealth, type.DamageMitigationPerPlate, PlayerShield.CoverageOf(type.ArmorZones), 0)
+            ? new PlayerShield(_inventory.ShieldHealth, type.MaxArmorHealth, type.DamageMitigationPerPlate, PlayerShield.CoverageOf(type.ArmorZones),
+                type.DurabilityLossFromArmorDamage)
             : PlayerShield.None;
         if (Status == PlayerStateStatus.Dead)
         {

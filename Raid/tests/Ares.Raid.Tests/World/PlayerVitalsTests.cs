@@ -167,7 +167,7 @@ public sealed class PlayerVitalsTests
     }
 
     [Fact]
-    public void Wasp_bullets_drain_a_light_shield_as_the_game_does_then_take_full_damage_and_the_shield_keeps_its_charge()
+    public void Wasp_bullets_drain_and_wear_a_light_shield_as_the_game_does_then_take_full_damage_and_the_shield_keeps_its_charge()
     {
         ScriptedPlayer session = new(loadout: ShieldTests.WithShield());
         session.Possess();
@@ -184,7 +184,7 @@ public sealed class PlayerVitalsTests
         Assert.Equal(98.5, first.CurrentHealth, precision: 6);
         Assert.Equal(37.5, vitals.Shield.Health);
         Assert.Equal(37.5, inventory.Shield!.ArmorValue);
-        Assert.Equal(0.5, inventory.Shield.Durability, precision: 6);
+        Assert.Equal(0.4875, inventory.Shield.Durability, precision: 6);
         Assert.False(vitals.ShieldIsFull);
         session.Service(at);
         Assert.Equal(37.5, ShieldTests.ShieldProperties(session, ShieldTests.ShieldDeliveries(session)[^1].Content)[ArmorHealthKey]);
@@ -196,11 +196,12 @@ public sealed class PlayerVitalsTests
 
         Assert.Equal(76, vitals.Health, precision: 5);
         Assert.Equal(0, vitals.Shield.Health);
-        Assert.Equal(0.5, inventory.Shield.Durability, precision: 6);
+        Assert.Equal(0.3, inventory.Shield.Durability, precision: 6);
         Assert.True(raised[^1].ShieldBroke);
         PlayerDamageOutcome unshielded = vitals.ApplyDamage(bullet);
         Assert.Equal(2.5, unshielded.HealthDealt, precision: 9);
-        Assert.Equal(0.5, inventory.Shield.Durability, precision: 6);
+        Assert.Equal(0.3, inventory.Shield.Durability, precision: 6);
+        Assert.Equal(30, inventory.CarriedHome(RaidOutcomes.Extracted).Single(item => item.Place == CarriedPlaces.Shield).Item.Durability, precision: 6);
         Assert.Equal(17, raised.Count);
 
         // The charge stays with the item when it moves.
