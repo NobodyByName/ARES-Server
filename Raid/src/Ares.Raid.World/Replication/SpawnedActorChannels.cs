@@ -100,6 +100,19 @@ internal sealed class SpawnedActorChannels<TState>(ChannelRange channels)
         return true;
     }
 
+    /// <summary>Closes the channels of the actors that are gone, for a family that no longer goes through those.</summary>
+    /// <param name="sender">The connection's sender.</param>
+    /// <param name="actors">How clients get the actors.</param>
+    /// <param name="there">Indexes of the actors that are there.</param>
+    public void CloseOthers(ReliableSender sender, ISpawnedActors<TState> actors, IReadOnlyList<int> there)
+    {
+        int[] gone = [.. _links.Keys.Where(actor => !there.Contains(actor))];
+        foreach (int actor in gone)
+        {
+            Service(sender, actors, actor, null);
+        }
+    }
+
     /// <summary>Moves an actor's channel on by one step.</summary>
     /// <param name="sender">The connection's sender.</param>
     /// <param name="actors">How clients get the actors.</param>
@@ -184,28 +197,16 @@ internal sealed class SpawnedActorChannels<TState>(ChannelRange channels)
 
     private int? FreeChannel()
     {
+        HashSet<int> taken = [.. _links.Values.Select(link => link.Channel)];
         for (int channel = channels.First; channel < channels.End; channel++)
         {
-            if (!Taken(channel))
+            if (!taken.Contains(channel))
             {
                 return channel;
             }
         }
 
         return null;
-    }
-
-    private bool Taken(int channel)
-    {
-        foreach (Link link in _links.Values)
-        {
-            if (link.Channel == channel)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // An actor on this connection: the bunch its stage waits for, and what the client has of it.

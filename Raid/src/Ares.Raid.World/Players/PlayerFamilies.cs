@@ -34,6 +34,7 @@ internal sealed class PlayerFamilies
             new PlayerBeaconPanels(raid.Channels.BeaconPanels),
             new PlayerBeacons(raid.Channels.Beacons),
             new PlayerBeaconDrops(raid.Channels.BeaconDrops, raid.Channels.BeaconDescents),
+            new PlayerDebris(raid.Channels.BeaconDebris),
             new PlayerObserved(),
             new PlayerBodyLoot(),
             new PlayerKnockouts(),

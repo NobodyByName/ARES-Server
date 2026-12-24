@@ -21,6 +21,12 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the drops.</summary>
     internal BeaconDropBunches BeaconDropBunches { get; }
 
+    /// <summary>The debris that comes down before those drops. Used on the game loop only.</summary>
+    public FallingDebris Debris { get; }
+
+    /// <summary>What clients are sent about the debris.</summary>
+    internal DebrisBunches DebrisBunches { get; }
+
     /// <summary>The panels with an Emperor Beacon, or null in a raid that opens none.</summary>
     public BeaconPanelStates? BeaconPanels { get; }
 
@@ -59,19 +65,31 @@ public sealed partial class RaidWorld
         BeaconDrops.Advance(world);
         while (BeaconDrops.TryTakeLanding(out RaidBeacon? beacon))
         {
-            Vector3D place = beacon.Place.Location;
-            BeaconImpact landing = beacon.Beacon.Drop.Landing;
+            Impact(beacon, beacon.Place.Location, beacon.Beacon.Drop.Landing);
+            Arcs.CallTo($"drop {beacon.Index}", beacon.Place.Location, BeaconPanelClasses.CallRange, BeaconPanelClasses.MostCalled, GameData.EmperorBeacons.CallSeconds, now);
+        }
+    }
 
-            // A little off the ground, so that the ground does not shield from it.
-            const double Clearance = 5;
-            Vector3D origin = place with { Z = place.Z + Clearance };
-            Hurt(PlacedBy(beacon.Owner, place), beacon.Beacon.TechnicalName, origin, landing.Area, landing.Damage, hurtsOwner: true);
-            if (landing.Push is { } push)
-            {
-                Shove(origin, push, throughWalls: !landing.Area.Occluded);
-            }
+    // Lands the debris that is due, which hurts and pushes away whoever is near.
+    private void AdvanceDebris(double world)
+    {
+        Debris.Advance(world);
+        while (Debris.TryTakeLanding(out DebrisPiece? piece))
+        {
+            Impact(piece.Beacon, piece.Location, piece.Debris.Impact);
+        }
+    }
 
-            Arcs.CallTo($"drop {beacon.Index}", place, BeaconPanelClasses.CallRange, BeaconPanelClasses.MostCalled, GameData.EmperorBeacons.CallSeconds, now);
+    // What a beacon called hits a place.
+    private void Impact(RaidBeacon beacon, Vector3D place, BeaconImpact impact)
+    {
+        // A little off the ground, so that the ground does not shield from it.
+        const double Clearance = 5;
+        Vector3D origin = place with { Z = place.Z + Clearance };
+        Hurt(PlacedBy(beacon.Owner, place), beacon.Beacon.TechnicalName, origin, impact.Area, impact.Damage, hurtsOwner: true);
+        if (impact.Push is { } push)
+        {
+            Shove(origin, push, throughWalls: !impact.Area.Occluded);
         }
     }
 

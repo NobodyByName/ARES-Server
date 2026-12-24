@@ -199,6 +199,9 @@ public sealed partial class RaidWorld
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0);
+        Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
+            debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
+        DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -266,6 +269,7 @@ public sealed partial class RaidWorld
         CoreLoot?.ReleaseAll(player);
         BeaconPanels?.ReleaseAll(player);
         BeaconDrops.ReleaseAll(player, WorldSeconds(Clock()));
+        Debris.ReleaseAll(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
@@ -736,6 +740,7 @@ public sealed partial class RaidWorld
             HarvesterCore?.Advance(world);
             AdvanceExtractors(now, world);
             AdvanceBeaconPanels(now, world);
+            AdvanceDebris(world);
             AdvanceBeaconDrops(now, world);
         }
 

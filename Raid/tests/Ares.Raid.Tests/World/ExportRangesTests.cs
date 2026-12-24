@@ -38,6 +38,7 @@ public sealed class ExportRangesTests
         (string Family, ulong First)[] ranges = Ranges(id => !NetGuid.IsStatic(id) && id >= FirstGrowing);
         Assert.Contains(nameof(MineBunches), ranges.Select(range => range.Family));
         Assert.Contains(nameof(GasCloudBunches), ranges.Select(range => range.Family));
+        Assert.Contains(nameof(DebrisBunches), ranges.Select(range => range.Family));
         AssertApart(ranges, GrowingRoom);
     }
 

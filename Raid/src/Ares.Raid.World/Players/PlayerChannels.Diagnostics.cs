@@ -458,6 +458,19 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>
+    /// The debris of those drops: the pieces so far, those this client has, the ones this player looked into, and the searches
+    /// they broke off; empty in a raid where none fell.
+    /// </summary>
+    public string BeaconDebris
+    {
+        get
+        {
+            PlayerDebris own = _families.Of<PlayerDebris>();
+            return _raid.Debris.Count > 0 ? $"pieces={_raid.Debris.Count} ready={own.Ready} opened={own.Opened} cancelled={own.Cancelled}" : "";
+        }
+    }
+
     /// <summary>Antennas of the Hidden Bunker whose state this client has.</summary>
     public int AntennasReady => _families.Of<PlayerHiddenBunker>().Ready;
 

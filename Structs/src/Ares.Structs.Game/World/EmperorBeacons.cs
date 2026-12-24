@@ -267,6 +267,15 @@ public static class EmperorBeaconClasses
     /// <summary><c>ATransmitterDrop.DebrisRandomAngleFraction</c> when no Blueprint sets it.</summary>
     public const double DefaultDebrisAngle = 1;
 
+    /// <summary><c>ATransmitterDebris.MinimumSpeed</c>: how fast debris falls at least, in centimetres a second. No Blueprint sets another.</summary>
+    public const double DebrisSpeed = 4000;
+
+    /// <summary><c>ATransmitterDebris.NonLootableLifetime</c>: how long a piece that holds nothing lies there, in seconds. No Blueprint sets another.</summary>
+    public const double DebrisSeconds = 5;
+
+    /// <summary>The share of <see cref="DebrisSeconds"/> a piece may be gone earlier or later.</summary>
+    public const double DebrisSecondsSpread = 0.2;
+
     /// <summary>The component of a drop or a piece of debris that says what its impact does.</summary>
     public const string DamageComponent = "Damage";
 

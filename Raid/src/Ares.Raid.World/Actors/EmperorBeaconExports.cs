@@ -6,8 +6,8 @@ using Ares.Structs.Net.Session;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// The class defaults from which clients spawn the Emperor Beacons, their drops and the actors that land them, and the
-/// animation sets of the drops. Clients load them once somebody sets a beacon down.
+/// The class defaults from which clients spawn the Emperor Beacons, their drops, the actors that land them and the debris, and
+/// the animation sets of the drops. Clients load them once somebody sets a beacon down.
 /// </summary>
 internal sealed class EmperorBeaconExports
 {
@@ -36,6 +36,12 @@ internal sealed class EmperorBeaconExports
             _ids[animation] = exports.Add(animation);
         }
 
+        Debris = [.. beacons.SelectMany(beacon => beacon.Drop.Debris.Medium.Concat(beacon.Drop.Debris.Large)).Select(debris => debris.ActorClass).Distinct(StringComparer.Ordinal)];
+        foreach (string type in Debris)
+        {
+            _ids[type] = exports.AddClassDefault(type);
+        }
+
         _exports = exports.Build();
     }
 
@@ -50,6 +56,9 @@ internal sealed class EmperorBeaconExports
 
     /// <summary>Paths of the animation sets of the drops.</summary>
     public IReadOnlyList<string> Animations { get; }
+
+    /// <summary>Paths of the classes of the debris that comes down before the drops.</summary>
+    public IReadOnlyList<string> Debris { get; }
 
     /// <summary>The class default of a class, or an animation set.</summary>
     /// <param name="path">Path of the class or the set.</param>

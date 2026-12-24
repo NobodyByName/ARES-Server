@@ -2,5 +2,8 @@
   "panels": {
     "callSeconds": 60,
     "shutWhenEmptied": true
+  },
+  "debris": {
+    "fallHeight": 20000
   }
 }

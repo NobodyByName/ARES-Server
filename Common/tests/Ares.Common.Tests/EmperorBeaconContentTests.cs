@@ -21,7 +21,7 @@ public sealed class EmperorBeaconContentTests : IDisposable
     public void The_shipped_rules_call_ARCs_and_shut_an_empty_panel()
     {
         Assert.Contains(AresContent.EmperorBeaconsFile, AresContent.FileNames);
-        Assert.Equal(new EmperorBeaconRules(CallSeconds: 60, ShutsWhenEmptied: true), ShippedContent.Value.EmperorBeacons);
+        Assert.Equal(new EmperorBeaconRules(CallSeconds: 60, ShutsWhenEmptied: true, DebrisHeight: 20000), ShippedContent.Value.EmperorBeacons);
     }
 
     [Fact]
@@ -30,6 +30,7 @@ public sealed class EmperorBeaconContentTests : IDisposable
     [Theory]
     [InlineData("\"callSeconds\": 60", "\"callSeconds\": -1", "panels.callSeconds")]
     [InlineData("\"callSeconds\": 60", "\"callSeconds\": 60, \"extra\": 1", "")]
+    [InlineData("\"fallHeight\": 20000", "\"fallHeight\": 0", "debris.fallHeight")]
     public void Values_out_of_range_are_refused(string find, string replacement, string message)
     {
         AresContentException error = Assert.Throws<AresContentException>(() => With(find, replacement));

@@ -79,6 +79,10 @@ public sealed class ChannelLayout
     // out about 30, and raiders bring their own.
     private const int BeaconChannels = 32;
 
+    // Channels for the debris of the drops, which is also the most there can be of it at once: that of four drops coming down
+    // together, 27 pieces each, and some that lies around from earlier ones.
+    private const int DebrisChannels = 128;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -136,6 +140,7 @@ public sealed class ChannelLayout
         Beacons = new ChannelRange(BeaconPanels.End, BeaconChannels);
         BeaconDrops = new ChannelRange(Beacons.End, BeaconChannels);
         BeaconDescents = new ChannelRange(BeaconDrops.End, BeaconChannels);
+        BeaconDebris = new ChannelRange(BeaconDescents.End, DebrisChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -245,6 +250,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the actors that land those drops share.</summary>
     public ChannelRange BeaconDescents { get; }
+
+    /// <summary>The channels the debris of those drops shares, one for every piece there can be at once.</summary>
+    public ChannelRange BeaconDebris { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
