@@ -97,6 +97,17 @@ public static partial class MapTables
     public static string DynamicLootGroups(string mapName) => GameDataFiles.MapFile(mapName, "dynamic-loot-groups.json");
 
     /// <summary>
+    /// The map's spawners of objects raiders carry (<see cref="GameTables.Carryables"/>), in the form of
+    /// <see cref="DynamicLootSpawners"/>.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string CarryableSpawners(string mapName) => GameDataFiles.MapFile(mapName, "carryable-spawners.json");
+
+    /// <summary>The groups that pick which of those spawners run, in the form of <see cref="DynamicLootGroups"/>.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string CarryableGroups(string mapName) => GameDataFiles.MapFile(mapName, "carryable-groups.json");
+
+    /// <summary>
     /// The groups that pick which of the map's points of interest get another loot value for a raid
     /// (<see cref="DynamicLootValueGroup"/>), ordered by activity container; a directory without the table has none.
     /// </summary>

@@ -103,6 +103,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.PlayerDowned, [assets.PlayerDowned], json.PlayerDownedDefinition);
         writer.WriteTable(GameTables.ExperienceAssets, [assets.Experience], json.ExperienceAssets);
         writer.WriteTable(GameTables.CharacterSkills, assets.Skills, json.CharacterSkillDefinition);
+        writer.WriteTable(GameTables.Carryables, assets.Carryables, json.CarryableDefinition);
         writer.WriteTable(GameTables.RaidMaps, assets.RaidMaps, json.RaidMap);
         writer.WriteTable(GameTables.MapConditions, assets.MapConditions, json.RoundConfiguration);
         writer.WriteTable(GameTables.ZiplineDefaults, [assets.ZiplineDefaults], json.ZiplineLineDefaults);
@@ -121,7 +122,7 @@ internal sealed record GlobalExtraction
         {
             ItemTables items = Assets.Items;
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {Assets.Cosmetics.Length:N0} cosmetic items, {Assets.Emotes.Emotes.Count:N0} emotes, {Assets.Skills.Length:N0} character skills, {Assets.MapConditions.Length:N0} map conditions"));
+                $"Item tables: {items.UsableItems.Length:N0} usable items, {items.ItemValues.Length:N0} item values, {items.WorldItemList.Length:N0} world item classes, {items.Firearms.Length:N0} firearms, {items.WeaponMods.Length:N0} weapon mods, {items.Shields.Length:N0} shields, {items.HealingItems.Length:N0} healing items, {items.Augments.Length:N0} augments, {items.LoadoutFrames.Length:N0} loadout frames, {Assets.Cosmetics.Length:N0} cosmetic items, {Assets.Emotes.Emotes.Count:N0} emotes, {Assets.Skills.Length:N0} character skills, {Assets.Carryables.Length:N0} classes of carried objects, {Assets.MapConditions.Length:N0} map conditions"));
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"ARC tables: {Assets.ArcDamage.Length:N0} damage models, {Assets.ArcWeapons.Sets.Length:N0} weapon sets, {Assets.EnemyTables.Length:N0} enemy tables, {Assets.ArcSpawnCosts.Length:N0} spawn costs"));
             foreach (SkippedArcCapability skipped in Assets.ArcWeapons.Skipped.Concat(Assets.ArcExplosions.Skipped).Concat(Assets.ArcFlames.Skipped)
@@ -175,6 +176,7 @@ internal sealed record GlobalExtraction
             PlayerDownedReader.Read(sources, PlayerClasses.Pawn.Class, items.ItemsDestroyedWithOwner),
             ExperienceReader.Read(registry),
             new CharacterSkillReader(sources).Read(),
+            Table(GameTables.Carryables, () => new CarryableReader(sources).Read()),
             RaidMapReader.Read(sources, [.. maps.Select(map => map.World)], scenarios),
             [.. RoundConfigurationAssets.MapConditions.Select(conditions.Read)],
             ZiplineDefaultsReader.Read(rules),
@@ -260,6 +262,7 @@ internal sealed record GlobalExtraction
         PlayerDownedDefinition PlayerDowned,
         ExperienceAssets Experience,
         ImmutableArray<CharacterSkillDefinition> Skills,
+        ImmutableArray<CarryableDefinition> Carryables,
         ImmutableArray<RaidMap> RaidMaps,
         ImmutableArray<RoundConfiguration> MapConditions,
         ZiplineLineDefaults ZiplineDefaults,

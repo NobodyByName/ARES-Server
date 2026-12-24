@@ -13,19 +13,23 @@ namespace Ares.GameDataExtract.World;
 /// <param name="LootLimiters">The loot placement limiters.</param>
 /// <param name="DynamicLootSpawners">The spawners of free-standing loot containers.</param>
 /// <param name="DynamicLootGroups">The activity groups that pick which spawners run.</param>
+/// <param name="CarryableSpawners">The spawners of objects raiders carry.</param>
+/// <param name="CarryableGroups">The activity groups that pick which of those run.</param>
 /// <param name="DynamicLootValues">The activity groups that pick which named areas get another loot value.</param>
 internal sealed record MapLootAreaData(
     ImmutableArray<PointOfInterest> PointsOfInterest,
     ImmutableArray<LootLimiter> LootLimiters,
     ImmutableArray<DynamicLootSpawner> DynamicLootSpawners,
     ImmutableArray<DynamicLootGroupEntry> DynamicLootGroups,
+    ImmutableArray<DynamicLootSpawner> CarryableSpawners,
+    ImmutableArray<DynamicLootGroupEntry> CarryableGroups,
     ImmutableArray<DynamicLootValueGroup> DynamicLootValues);
 
 internal static partial class MapWorldExtractor
 {
     /// <summary>
     /// Extracts the loot area tables of map package <paramref name="mapPackage"/>: points of interest, loot placement
-    /// limiters and dynamic loot spawners, with the activity groups that act on them. Member chains of the script classes come from
+    /// limiters and the spawners of loot and of carried objects, with the activity groups that act on them. Member chains of the script classes come from
     /// <paramref name="layouts"/>.
     /// </summary>
     /// <param name="packages">The game's packages.</param>
@@ -41,7 +45,7 @@ internal static partial class MapWorldExtractor
         IReadOnlyList<MapCell> cells = MapCellReader.ReadCells(level, [mapPackage, .. cellPackages], dataLayers);
         SceneResolver scenes = new ComponentReader(packages).Scenes;
         LootLimiterReader limiters = new(scenes, layouts, mapPackage);
-        DynamicLootSpawnerReader spawners = new(scenes, layouts, mapPackage);
+        DynamicLootSpawnerReader spawners = new(scenes, new CarryableClasses(packages, layouts), layouts, mapPackage);
         PointOfInterestReader areas = new(scenes, layouts);
         List<CookedPackage> levels = [];
         foreach (MapCell cell in cells)
@@ -54,7 +58,8 @@ internal static partial class MapWorldExtractor
         }
 
         ImmutableArray<DynamicLootSpawner> spawnerRows = spawners.Build();
-        ActivityTreeLoot groups = new ActivityTreeReader(layouts, mapPackage).Read(levels, spawnerRows, areas.LootValueOf);
-        return new MapLootAreaData(areas.Build(), limiters.Build(packages), spawnerRows, groups.Spawners, groups.LootValues);
+        ImmutableArray<DynamicLootSpawner> carryableRows = spawners.BuildCarryables();
+        ActivityTreeLoot groups = new ActivityTreeReader(layouts, mapPackage).Read(levels, spawnerRows, carryableRows, areas.LootValueOf);
+        return new MapLootAreaData(areas.Build(), limiters.Build(packages), spawnerRows, groups.Spawners, carryableRows, groups.Carryables, groups.LootValues);
     }
 }

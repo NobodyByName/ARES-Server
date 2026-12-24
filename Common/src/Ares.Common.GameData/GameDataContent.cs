@@ -64,6 +64,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.PickupBodies"/>, empty when the table is missing.</summary>
     public ImmutableArray<PickupBody> PickupBodies { get; init; } = [];
 
+    /// <summary><see cref="GameTables.Carryables"/>, empty when the table is missing. Data with maps has to have it.</summary>
+    public ImmutableArray<CarryableDefinition> Carryables { get; init; } = [];
+
     /// <summary><see cref="GameTables.MenuAugments"/>.</summary>
     public ImmutableArray<MenuItem> MenuAugments { get; init; } = [];
 

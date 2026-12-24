@@ -118,6 +118,25 @@ public sealed class MapSelectionTests : IDisposable
         }
     }
 
+    [RealDataFact]
+    public void Data_with_maps_has_to_have_the_carried_objects()
+    {
+        // Data of an ARES that did not extract them yet.
+        string manifest = Path.Combine(_directory, GameDataFiles.ManifestFileName);
+        LinkRealDataExcept(manifest);
+        foreach (string table in new[] { MapTables.CarryableGroups(GameNames.Maps.Dam), MapTables.CarryableSpawners(GameNames.Maps.Dam), GameTables.Carryables })
+        {
+            JsonNode listed = JsonNode.Parse(File.ReadAllText(Path.Combine(RealGameData.Directory!, GameDataFiles.ManifestFileName)))!;
+            JsonArray files = listed["files"]!.AsArray();
+            Assert.True(files.Remove(files.Single(file => file!["name"]!.GetValue<string>() == table)));
+            File.WriteAllText(manifest, listed.ToJsonString());
+
+            GameDataException error = Assert.Throws<GameDataException>(() => GameDataSet.Load(_directory, MapSelection.Only(GameNames.Maps.Dam) with { Navigation = false }));
+            Assert.Contains(table, error.Message, StringComparison.Ordinal);
+            Assert.Contains("ARES-GameDataExtract", error.Message, StringComparison.Ordinal);
+        }
+    }
+
     // Links the files of the real data into the test's directory, but for some.
     private void LinkRealDataExcept(params string[] left)
     {

@@ -52,6 +52,11 @@ internal static class GameDataReader
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
         MeleeAttacks = directory.ReadTable(GameTables.MeleeAttacks, s_json.MeleeAttackDefinition),
         PickupBodies = directory.Contains(GameTables.PickupBodies) ? directory.ReadTable(GameTables.PickupBodies, s_json.PickupBody) : [],
+
+        // Without their classes, the maps would have no carried objects and nothing would say why.
+        Carryables = directory.Contains(GameTables.Carryables) || MapNames(directory.Manifest).Any()
+            ? directory.ReadTable(GameTables.Carryables, s_json.CarryableDefinition)
+            : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),
         MenuGadgets = directory.ReadTable(GameTables.MenuGadgets, s_json.MenuItem),
@@ -134,6 +139,8 @@ internal static class GameDataReader
             LootLimiters = directory.ReadTable(MapTables.LootLimiters(map), s_json.LootLimiter),
             DynamicLootSpawners = directory.ReadTable(MapTables.DynamicLootSpawners(map), s_json.DynamicLootSpawner),
             DynamicLootGroups = directory.ReadTable(MapTables.DynamicLootGroups(map), s_json.DynamicLootGroupEntry),
+            CarryableSpawners = directory.ReadTable(MapTables.CarryableSpawners(map), s_json.DynamicLootSpawner),
+            CarryableGroups = directory.ReadTable(MapTables.CarryableGroups(map), s_json.DynamicLootGroupEntry),
             DynamicLootValues = directory.ReadTable(MapTables.DynamicLootValues(map), s_json.DynamicLootValueGroup),
             ArcSpawnNodes = directory.ReadTable(MapTables.ArcSpawnNodes(map), s_json.ArcSpawnNode),
             Doors = directory.ReadTable(MapTables.Doors(map), s_json.DoorPlacement),

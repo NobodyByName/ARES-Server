@@ -43,6 +43,7 @@ public sealed class GameDataSet
         Emotes = new EmoteCatalog(content);
         Experience = content.Experience;
         Skills = new CharacterSkillCatalog(content);
+        Carryables = [.. GameDataIndex.Unique(content.Carryables.Select(carryable => (carryable.Class, carryable)), "class of carried objects", StringComparer.Ordinal).Values];
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         LeftOutMaps = content.LeftOutMaps;
         OtherMaps = content.OtherMaps;
@@ -59,6 +60,9 @@ public sealed class GameDataSet
 
     /// <summary>The usable-item catalogue and its class tables.</summary>
     public ItemCatalog Items { get; }
+
+    /// <summary>The classes of objects raiders carry in their hands.</summary>
+    public ImmutableArray<CarryableDefinition> Carryables { get; }
 
     /// <summary>The menu item tables.</summary>
     public MenuItemTables Menu { get; }

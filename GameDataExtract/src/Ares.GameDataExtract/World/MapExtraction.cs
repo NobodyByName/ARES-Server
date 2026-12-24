@@ -129,7 +129,7 @@ internal sealed record MapExtraction
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Visibility blockers: {Blockers.Blockers.Blockers.Length:N0} with {Blockers.Blockers.Tags.Length:N0} tags, {Blockers.Failures:N0} components not decoded"));
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"Loot area tables: {LootAreas.PointsOfInterest.Length:N0} points of interest, {LootAreas.LootLimiters.Length:N0} loot limiters, {LootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {LootAreas.DynamicLootGroups.Length:N0} groups, {LootAreas.DynamicLootValues.Length:N0} loot value groups"));
+            $"Loot area tables: {LootAreas.PointsOfInterest.Length:N0} points of interest, {LootAreas.LootLimiters.Length:N0} loot limiters, {LootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {LootAreas.DynamicLootGroups.Length:N0} groups, {LootAreas.CarryableSpawners.Length:N0} carried object spawners in {LootAreas.CarryableGroups.Length:N0} groups, {LootAreas.DynamicLootValues.Length:N0} loot value groups"));
         if (Rules is not null)
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -163,6 +163,8 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.LootLimiters(Name), LootAreas.LootLimiters, json.LootLimiter);
         writer.WriteTable(MapTables.DynamicLootSpawners(Name), LootAreas.DynamicLootSpawners, json.DynamicLootSpawner);
         writer.WriteTable(MapTables.DynamicLootGroups(Name), LootAreas.DynamicLootGroups, json.DynamicLootGroupEntry);
+        writer.WriteTable(MapTables.CarryableSpawners(Name), LootAreas.CarryableSpawners, json.DynamicLootSpawner);
+        writer.WriteTable(MapTables.CarryableGroups(Name), LootAreas.CarryableGroups, json.DynamicLootGroupEntry);
         writer.WriteTable(MapTables.DynamicLootValues(Name), LootAreas.DynamicLootValues, json.DynamicLootValueGroup);
     }
 

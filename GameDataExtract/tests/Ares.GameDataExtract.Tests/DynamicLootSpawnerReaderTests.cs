@@ -19,6 +19,8 @@ public sealed class DynamicLootSpawnerReaderTests
     private const string Crate = "/Game/Loot/BP_SocketContainer_Crate";
     private const string Basket = "/Game/Loot/BP_SalvageContainer_Basket";
     private const string Enemy = "/Game/Arc/BP_Enemy";
+    private const string FieldCrate = "/Game/Carry/BP_FieldCrate";
+    private const string CarryableScript = "/Script/Angelscript.CarryableBase";
     private const string Tag = "RoundConfiguration.Blizzard";
     private const string SpawnerScript = "/Script/Angelscript.ActorSpawner";
 
@@ -27,6 +29,7 @@ public sealed class DynamicLootSpawnerReaderTests
     private const int CrateClass = -1;
     private const int BasketClass = -2;
     private const int EnemyClass = -3;
+    private const int FieldCrateClass = -4;
     private const byte Volumes = 2;
 
     private static readonly string[] s_names = [Cell, "Map", "PersistentLevel", "Spawner", "Root", "ActorSpawnerComponent", Tag];
@@ -95,8 +98,31 @@ public sealed class DynamicLootSpawnerReaderTests
     public void Spawners_of_other_actors_are_left_out() => Assert.Empty(ReadAll(SpawnerScript, [("WeightedActorTypes", List(Weighted(EnemyClass)))]));
 
     [Fact]
+    public void Spawners_of_carried_objects_are_a_table_of_their_own()
+    {
+        DynamicLootSpawnerReader reader = ReaderOf(SpawnerScript, [("bSpawnOnBeginPlay", [1]), ("WeightedActorTypes", List(Weighted(FieldCrateClass)))]);
+
+        Assert.Empty(reader.Build());
+        DynamicLootSpawner spawner = Assert.Single(reader.BuildCarryables());
+        Assert.True(spawner.RunsAtStart);
+        Assert.Equal([new DynamicLootClass($"{FieldCrate}.BP_FieldCrate_C", 1)], spawner.Classes);
+        Assert.Equal([new DynamicLootPoint(new Vector3D(100, 200, 300), default, 1)], spawner.Points);
+    }
+
+    [Fact]
+    public void A_spawner_that_puts_all_at_one_place_is_one_of_the_carried_object_among_them()
+    {
+        DynamicLootSpawnerReader reader = ReaderOf(SpawnerScript, [("SpawnerMode", [2]), ("WeightedActorTypes", List(Weighted(FieldCrateClass), Weighted(EnemyClass)))]);
+
+        Assert.Equal([new DynamicLootClass($"{FieldCrate}.BP_FieldCrate_C", 1)], Assert.Single(reader.BuildCarryables()).Classes);
+        Assert.Contains("2 carried objects at one location", Assert.Throws<InvalidDataException>(() =>
+            ReaderOf(SpawnerScript, [("SpawnerMode", [2]), ("WeightedActorTypes", List(Weighted(FieldCrateClass), Weighted(FieldCrateClass)))])).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Spawners_that_are_not_understood_do_not_read()
     {
+        Refused("spawner mode 2", [("SpawnerMode", [2]), ("WeightedActorTypes", s_crate)]);
         Refused("container and other classes", [("WeightedActorTypes", List(Weighted(CrateClass), Weighted(EnemyClass)))]);
         Refused("outside the weighted classes", [("ActorType", BitConverter.GetBytes(CrateClass))]);
         Refused("spawner mode 1", [("SpawnerMode", [1]), ("WeightedActorTypes", s_crate)]);
@@ -116,7 +142,10 @@ public sealed class DynamicLootSpawnerReaderTests
     private static DynamicLootSpawner Read((string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null) =>
         Assert.Single(ReadAll(SpawnerScript, members, placement, points));
 
-    private static ImmutableArray<DynamicLootSpawner> ReadAll(string script, (string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null)
+    private static ImmutableArray<DynamicLootSpawner> ReadAll(string script, (string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null) =>
+        ReaderOf(script, members, placement, points).Build();
+
+    private static DynamicLootSpawnerReader ReaderOf(string script, (string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null)
     {
         byte[] component = points is null
             ? [.. PropertyBlocks.Header(0), placement, .. s_nativeData]
@@ -130,14 +159,17 @@ public sealed class DynamicLootSpawnerReaderTests
                     [.. PropertyBlocks.Header(SceneComponentMembers.ScenePart + SceneComponentMembers.RelativeLocation), .. PropertyBlocks.Vector(100, 200, 300), .. s_nativeData]),
                 Export("ActorSpawnerComponent", PackageObjectIndex.FromExport(2), "/Script/Angelscript.ActorSpawnerComponent", component),
             ],
-            importedPackages: [Crate, Basket, Enemy],
-            importedHashes: [1, 2, 3],
-            imports: [Import(0), Import(1), Import(2)],
+            importedPackages: [Crate, Basket, Enemy, FieldCrate],
+            importedHashes: [1, 2, 3, 4],
+            imports: [Import(0), Import(1), Import(2), Import(3)],
             extraNames: [Tag]));
-        SceneResolver scenes = new(new PackageCache(_ => null, _ => null), (_, _) => null);
-        DynamicLootSpawnerReader reader = new(scenes, ScriptLayouts.Current, Map);
+        CookedPackage fieldCrate = CookedPackage.Parse(SyntheticArchives.Package(FieldCrate,
+            [Export("BP_FieldCrate_C", PackageObjectIndex.Null, "/Script/Engine.BlueprintGeneratedClass", [])],
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = PackageObjectIndex.FromScriptPath(CarryableScript) }));
+        PackageCache packages = new(path => path == FieldCrate ? fieldCrate : null, index => index == PackageObjectIndex.FromScriptPath(CarryableScript) ? CarryableScript : null);
+        DynamicLootSpawnerReader reader = new(new SceneResolver(packages, (_, _) => null), new CarryableClasses(packages, ScriptLayouts.Current), ScriptLayouts.Current, Map);
         reader.ReadCell(new MapCell(Cell, []), cell);
-        return reader.Build();
+        return reader;
     }
 
     private static (string Name, PackageObjectIndex Outer, PackageObjectIndex Class, ulong PublicHash, byte[] Payload) Export(string name, PackageObjectIndex outer, string script, byte[] payload) =>

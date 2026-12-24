@@ -62,6 +62,12 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.DynamicLootGroups"/>; their spawner indices index <see cref="DynamicLootSpawners"/>.</summary>
     public ImmutableArray<DynamicLootGroupEntry> DynamicLootGroups { get; init; } = [];
 
+    /// <summary><see cref="MapTables.CarryableSpawners"/>.</summary>
+    public ImmutableArray<DynamicLootSpawner> CarryableSpawners { get; init; } = [];
+
+    /// <summary><see cref="MapTables.CarryableGroups"/>; their spawner indices index <see cref="CarryableSpawners"/>.</summary>
+    public ImmutableArray<DynamicLootGroupEntry> CarryableGroups { get; init; } = [];
+
     /// <summary><see cref="MapTables.DynamicLootValues"/>.</summary>
     public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; init; } = [];
 

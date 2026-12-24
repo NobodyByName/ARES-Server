@@ -42,12 +42,9 @@ public sealed class MapData
         PointsOfInterest = content.PointsOfInterest;
         LootLimiters = content.LootLimiters;
         DynamicLootSpawners = content.DynamicLootSpawners;
-        if (content.DynamicLootGroups.FirstOrDefault(group => group.Spawners.Any(index => (uint)index >= (uint)DynamicLootSpawners.Length)) is { } groupWithoutSpawner)
-        {
-            throw Malformed($"dynamic loot group {groupWithoutSpawner.Id} names a spawner beyond the {DynamicLootSpawners.Length} spawners");
-        }
-
-        DynamicLootGroups = [.. content.DynamicLootGroups.Select(group => group.Resolve(DynamicLootSpawners))];
+        DynamicLootGroups = Resolved(content.DynamicLootGroups, DynamicLootSpawners);
+        CarryableSpawners = content.CarryableSpawners;
+        CarryableGroups = Resolved(content.CarryableGroups, CarryableSpawners);
         HashSet<string> areas = [.. PointsOfInterest.Select(area => area.Actor)];
         if (content.DynamicLootValues.FirstOrDefault(group => group.Areas.Any(area => !areas.Contains(area.Actor))) is { } groupWithoutArea)
         {
@@ -170,6 +167,12 @@ public sealed class MapData
     /// <summary>The groups that pick which dynamic loot spawners run, with their spawners resolved.</summary>
     public ImmutableArray<DynamicLootGroup> DynamicLootGroups { get; }
 
+    /// <summary>The spawners of objects raiders carry.</summary>
+    public ImmutableArray<DynamicLootSpawner> CarryableSpawners { get; }
+
+    /// <summary>The groups that pick which of those run, with their spawners resolved.</summary>
+    public ImmutableArray<DynamicLootGroup> CarryableGroups { get; }
+
     /// <summary>The groups that pick which points of interest get another loot value for a raid.</summary>
     public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; }
 
@@ -262,6 +265,12 @@ public sealed class MapData
 
     /// <summary>Where bushes and tree canopies block AI sight.</summary>
     public MapVisibilityBlockers VisibilityBlockers { get; }
+
+    // The groups with the spawners of their table.
+    private ImmutableArray<DynamicLootGroup> Resolved(ImmutableArray<DynamicLootGroupEntry> groups, ImmutableArray<DynamicLootSpawner> spawners) =>
+        groups.FirstOrDefault(group => group.Spawners.Any(index => (uint)index >= (uint)spawners.Length)) is { } groupWithoutSpawner
+            ? throw Malformed($"spawner group {groupWithoutSpawner.Id} names a spawner beyond the {spawners.Length} spawners")
+            : [.. groups.Select(group => group.Resolve(spawners))];
 
     private GameDataException Malformed(string problem) =>
         new($"The game data of map {World.WorldName} is inconsistent: {problem}. Run the ARES-GameDataExtract of this ARES version again.");

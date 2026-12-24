@@ -16,8 +16,9 @@ namespace Ares.GameDataExtract.World;
 /// <summary>
 /// Reads a map's spawners of free-standing loot containers (<see cref="DynamicLootSpawner"/>): the
 /// <c>AActorSpawner</c> actors of the persistent level and the cells whose weighted classes are all loot container
-/// Blueprints (<c>BP_SocketContainer_*</c>, <c>BP_SalvageContainer_*</c>). Read every cell with <see cref="ReadCell"/>,
-/// then <see cref="Build"/>.
+/// Blueprints (<c>BP_SocketContainer_*</c>, <c>BP_SalvageContainer_*</c>), and its spawners of objects raiders carry
+/// (<see cref="CarryableClasses"/>). Read every cell with <see cref="ReadCell"/>, then <see cref="Build()"/> and
+/// <see cref="BuildCarryables"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -28,7 +29,8 @@ namespace Ares.GameDataExtract.World;
 /// </para>
 /// <para>
 /// <c>RandomActorCount</c> stays unset when a block does not store it. The round options count when
-/// <c>bUseRoundConfiguration</c> is set. Locations are rounded to 2 decimal places and rotations to 3.
+/// <c>bUseRoundConfiguration</c> is set. A spawner that puts all its classes at one place (a crate and the rubble around
+/// it) is a spawner of the one among them that is carried. Locations are rounded to 2 decimal places and rotations to 3.
 /// </para>
 /// </remarks>
 internal sealed class DynamicLootSpawnerReader
@@ -44,6 +46,10 @@ internal sealed class DynamicLootSpawnerReader
     private const int LocationDigits = 2;
     private const int RotationDigits = 3;
     private const int PlacedActorChainLength = 3;
+
+    // Values of EActorSpawnerMode.
+    private const byte RandomActor = 0;
+    private const byte AllActorsAtOneLocation = 2;
 
     // The script class defaults of members a block does not store.
     private const int DefaultAttempts = 50;
@@ -70,19 +76,22 @@ internal sealed class DynamicLootSpawnerReader
     private static readonly PackageObjectIndex s_poweredSpawner = PackageObjectIndex.FromScriptPath("/Script/Angelscript.PoweredActorSpawner");
 
     private readonly SceneResolver _scenes;
+    private readonly CarryableClasses _carryables;
     private readonly string _mapPackage;
     private readonly StructSchema _spawner;
     private readonly StructSchema _poweredSpawner;
     private readonly StructSchema _component;
     private readonly List<DynamicLootSpawner> _rows = [];
+    private readonly List<DynamicLootSpawner> _carryableRows = [];
 
     /// <summary>
     /// A reader for the cells of map package <paramref name="mapPackage"/>, with the member chains of <paramref name="layouts"/>.
     /// </summary>
     /// <exception cref="InvalidDataException">A class, struct or enum the reader needs changed.</exception>
-    public DynamicLootSpawnerReader(SceneResolver scenes, ScriptLayouts layouts, string mapPackage)
+    public DynamicLootSpawnerReader(SceneResolver scenes, CarryableClasses carryables, ScriptLayouts layouts, string mapPackage)
     {
         _scenes = scenes;
+        _carryables = carryables;
         _mapPackage = mapPackage;
         ScriptMemberChain.ExpectEnum(layouts, PlacementEnum, s_placements);
         ScriptMemberChain.ExpectEnum(layouts, RotationEnum, "SpawnerRotation", "Random");
@@ -106,7 +115,15 @@ internal sealed class DynamicLootSpawnerReader
         Volumes,
     }
 
-    /// <summary>Reads the loot spawners placed in <paramref name="cell"/>.</summary>
+    /// <summary>What a spawner places, as far as the reader is after it.</summary>
+    private enum Contents
+    {
+        Other,
+        Containers,
+        Carryables,
+    }
+
+    /// <summary>Reads the spawners of loot and of carried objects placed in <paramref name="cell"/>.</summary>
     /// <exception cref="InvalidDataException">A spawner or its component does not decode as expected.</exception>
     public void ReadCell(MapCell cell, CookedPackage package)
     {
@@ -120,14 +137,15 @@ internal sealed class DynamicLootSpawnerReader
 
             try
             {
-                if (!PlacesContainers(package, export, export.Class == s_spawner ? _spawner : _poweredSpawner))
+                Contents contents = ContentsOf(package, export, export.Class == s_spawner ? _spawner : _poweredSpawner);
+                if (contents == Contents.Other)
                 {
                     continue;
                 }
 
-                _rows.Add(export.Class == s_spawner
-                    ? ReadSpawner(package, export, cellName, MapCells.DataLayer(cell))
-                    : throw new InvalidDataException("a powered spawner places containers"));
+                (contents == Contents.Containers ? _rows : _carryableRows).Add(export.Class == s_spawner
+                    ? ReadSpawner(package, export, cellName, MapCells.DataLayer(cell), contents)
+                    : throw new InvalidDataException("a powered spawner places containers or carried objects"));
             }
             catch (InvalidDataException error)
             {
@@ -136,11 +154,17 @@ internal sealed class DynamicLootSpawnerReader
         }
     }
 
-    /// <summary>The spawners ordered by cell and actor name (ordinal).</summary>
+    /// <summary>The loot spawners ordered by cell and actor name (ordinal).</summary>
     /// <exception cref="InvalidDataException">Two spawners share an actor name, or a stored count does not fit the points.</exception>
-    public ImmutableArray<DynamicLootSpawner> Build()
+    public ImmutableArray<DynamicLootSpawner> Build() => Build(_rows);
+
+    /// <summary>The spawners of carried objects, ordered and checked like <see cref="Build()"/>'s.</summary>
+    /// <exception cref="InvalidDataException">See <see cref="Build()"/>.</exception>
+    public ImmutableArray<DynamicLootSpawner> BuildCarryables() => Build(_carryableRows);
+
+    private static ImmutableArray<DynamicLootSpawner> Build(List<DynamicLootSpawner> rows)
     {
-        DynamicLootSpawner[] spawners = [.. _rows.OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)];
+        DynamicLootSpawner[] spawners = [.. rows.OrderBy(row => row.Cell, StringComparer.Ordinal).ThenBy(row => row.Actor, StringComparer.Ordinal)];
         foreach (DynamicLootSpawner spawner in spawners)
         {
             foreach (int count in (spawner.RoundOptions ?? []).Select(option => option.Count).Append(spawner.Count).OfType<int>())
@@ -158,25 +182,28 @@ internal sealed class DynamicLootSpawnerReader
             : throw new InvalidDataException("Spawner actor names are not unique across cells");
     }
 
-    /// <summary>Whether the classes of a spawner are loot containers.</summary>
-    /// <exception cref="InvalidDataException">Only some of them are, or a member other than the weighted lists names one.</exception>
-    private static bool PlacesContainers(CookedPackage package, ZenExport export, StructSchema spawner)
+    /// <summary>Whether the classes of a spawner are loot containers, or some of them carried objects.</summary>
+    /// <exception cref="InvalidDataException">Only some of them are containers, or a member other than the weighted lists names one of either kind.</exception>
+    private Contents ContentsOf(CookedPackage package, ZenExport export, StructSchema spawner)
     {
         PropertyBag values = SchemaPrefix.Read(package, export, spawner, s_classMembers);
         IEnumerable<PropertyBag> weighted = values.Get<object[]>("RoundOptions", []).Cast<PropertyBag>().Append(values).SelectMany(Weighted);
-        bool[] kinds = [.. weighted.Select(entry => IsContainer(ClassPath(package, entry.Get("ActorType", default(ObjectReference))))).Distinct()];
-        if (values.Get<object[]>("ActorTypes", []).Cast<ObjectReference>().Append(values.Get("ActorType", default(ObjectReference))).Any(type => IsContainer(ClassPath(package, type))))
+        Contents[] kinds = [.. weighted.Select(entry => KindOf(ClassPath(package, entry.Get("ActorType", default(ObjectReference))))).Distinct()];
+        if (values.Get<object[]>("ActorTypes", []).Cast<ObjectReference>().Append(values.Get("ActorType", default(ObjectReference))).Any(type => KindOf(ClassPath(package, type)) != Contents.Other))
         {
-            throw new InvalidDataException("a container class outside the weighted classes");
+            throw new InvalidDataException("a container or carried class outside the weighted classes");
         }
 
-        return kinds.Contains(true) && (kinds is [true] ? true : throw new InvalidDataException("container and other classes in one spawner"));
+        return kinds.Contains(Contents.Containers)
+            ? kinds.Length == 1 ? Contents.Containers : throw new InvalidDataException("container and other classes in one spawner")
+            : kinds.Contains(Contents.Carryables) ? Contents.Carryables : Contents.Other;
     }
 
-    private DynamicLootSpawner ReadSpawner(CookedPackage package, ZenExport export, string cell, string? dataLayer)
+    private Contents KindOf(string? path) => path is null ? Contents.Other : IsContainer(path) ? Contents.Containers : _carryables.Contains(path) ? Contents.Carryables : Contents.Other;
+
+    private DynamicLootSpawner ReadSpawner(CookedPackage package, ZenExport export, string cell, string? dataLayer, Contents contents)
     {
         PropertyBag values = SchemaPrefix.Read(package, export, _spawner, s_members);
-        ExpectRandomActor(values);
         if (values.Get<object[]>("ActorTypes", []).Length != 0 || !values.Get("ActorType", default(ObjectReference)).IsNull)
         {
             throw new InvalidDataException("other class lists");
@@ -214,34 +241,44 @@ internal sealed class DynamicLootSpawnerReader
             ExpectFullTurn(values);
         }
 
-        return new DynamicLootSpawner(cell, export.Name, dataLayer, Classes(package, values), points, Count(values), random, values.Get("bSpawnOnBeginPlay", false),
-            values.Get("bUseRoundConfiguration", false) ? RoundOptions(package, values) : null, volumes);
+        return new DynamicLootSpawner(cell, export.Name, dataLayer, Classes(package, values, contents), points, Count(values), random, values.Get("bSpawnOnBeginPlay", false),
+            values.Get("bUseRoundConfiguration", false) ? RoundOptions(package, values, contents) : null, volumes);
     }
 
     /// <summary>The classes and counts the spawner uses in some rounds, or <see langword="null"/> without any.</summary>
-    private static List<DynamicLootRoundOption>? RoundOptions(CookedPackage package, PropertyBag values)
+    private List<DynamicLootRoundOption>? RoundOptions(CookedPackage package, PropertyBag values, Contents contents)
     {
         List<DynamicLootRoundOption> options = [];
         foreach (PropertyBag option in values.Get<object[]>("RoundOptions", []).Cast<PropertyBag>())
         {
-            ExpectRandomActor(option);
             string[] rounds = [.. ActivityTreeReader.RoundNames(option.Get<string[]>("ContentTags", []))];
             if (rounds.Length == 0 || options.Any(other => other.Rounds.Intersect(rounds, StringComparer.Ordinal).Any()))
             {
                 throw new InvalidDataException("a round option for every round, or two for one round");
             }
 
-            options.Add(new DynamicLootRoundOption(rounds, Classes(package, option), Count(option)));
+            options.Add(new DynamicLootRoundOption(rounds, Classes(package, option, contents), Count(option)));
         }
 
         return options.Count == 0 ? null : options;
     }
 
-    private static DynamicLootClass[] Classes(CookedPackage package, PropertyBag values)
+    // The classes a spawner draws from. One that places all of them at one spot is known only for a single carried object among
+    // others; what the other modes place is not known.
+    private DynamicLootClass[] Classes(CookedPackage package, PropertyBag values, Contents contents)
     {
         DynamicLootClass[] classes = [.. Weighted(values)
-            .Select(entry => new DynamicLootClass(ClassPath(package, entry.Get("ActorType", default(ObjectReference)))!, NotNegative(entry.Get("Weight", DefaultWeight))))];
-        return classes.Length > 0 ? classes : throw new InvalidDataException("no weighted class");
+            .Select(entry => new DynamicLootClass(ClassPath(package, entry.Get("ActorType", default(ObjectReference))) ?? "", NotNegative(entry.Get("Weight", DefaultWeight))))];
+        byte mode = values.Get("SpawnerMode", RandomActor);
+        if (mode != AllActorsAtOneLocation || contents != Contents.Carryables)
+        {
+            return mode != RandomActor ? throw new InvalidDataException($"spawner mode {mode}")
+                : classes.Length > 0 ? classes
+                : throw new InvalidDataException("no weighted class");
+        }
+
+        classes = [.. classes.Where(entry => _carryables.Contains(entry.Class))];
+        return classes.Length == 1 ? classes : throw new InvalidDataException($"{classes.Length} carried objects at one location");
     }
 
     private static DynamicLootVolumePlacement ReadVolumes(PropertyBag values, Transform world)
@@ -295,16 +332,6 @@ internal sealed class DynamicLootSpawnerReader
 
     private static double NotNegative(double weight) => weight >= 0 ? weight : throw new InvalidDataException($"a weight of {weight}");
 
-    // Every spawner of containers draws a number of random actors; what the other modes place is not known.
-    private static void ExpectRandomActor(PropertyBag values)
-    {
-        byte mode = values.Get<byte>("SpawnerMode", 0);
-        if (mode != 0)
-        {
-            throw new InvalidDataException($"spawner mode {mode}");
-        }
-    }
-
     // A random rotation is a random yaw over the full turn, the default range.
     private static void ExpectFullTurn(PropertyBag values)
     {
@@ -317,8 +344,7 @@ internal sealed class DynamicLootSpawnerReader
 
     private static IEnumerable<PropertyBag> Weighted(PropertyBag values) => values.Get<object[]>("WeightedActorTypes", []).Cast<PropertyBag>();
 
-    private static bool IsContainer(string? path) =>
-        path is not null && LootContainerBlueprintMembers.BlueprintPrefixes.Any(prefix => path.AsSpan(path.LastIndexOf('/') + 1).StartsWith(prefix, StringComparison.Ordinal));
+    private static bool IsContainer(string path) => LootContainerBlueprintMembers.BlueprintPrefixes.Any(prefix => path.AsSpan(path.LastIndexOf('/') + 1).StartsWith(prefix, StringComparison.Ordinal));
 
     /// <summary>The Blueprint class path (<c>Package.Name_C</c>) of an imported class reference, or <see langword="null"/> when it is not a package import.</summary>
     private static string? ClassPath(CookedPackage package, ObjectReference reference)

@@ -76,6 +76,12 @@ public static class GameTables
     public const string PickupBodies = "pickup-bodies.json";
 
     /// <summary>
+    /// Every class of objects raiders carry in their hands (<see cref="Ares.Structs.Game.World.CarryableDefinition"/>), ordered
+    /// by class path (ordinal).
+    /// </summary>
+    public const string Carryables = "carryables.json";
+
+    /// <summary>
     /// Menu definitions (<see cref="MenuItem"/>) of the tier-1 augments and the inventory structures of their loadout
     /// frames and augment slot, ordered by asset id.
     /// </summary>
