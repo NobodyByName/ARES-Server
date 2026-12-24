@@ -4,6 +4,7 @@ using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -107,6 +108,34 @@ public sealed class MapConditionTests
 
             int Count(ArcClass type) => data.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(type.EnemyType)).Sum(spawner => picks.Count(pick => pick == spawner.Id));
         }
+    }
+
+    [RealDataTheory]
+    [InlineData(Structs.Game.GameNames.Maps.Dam, "Harvester", "queen")]
+    [InlineData(Structs.Game.GameNames.Maps.Spaceport, "Harvester", "queen")]
+    [InlineData(Structs.Game.GameNames.Maps.BlueGate, "Harvester", "queen")]
+    [InlineData(Structs.Game.GameNames.Maps.Dam, "Spearmint", "matriarch")]
+    [InlineData(Structs.Game.GameNames.Maps.Spaceport, "Spearmint", "matriarch")]
+    [InlineData(Structs.Game.GameNames.Maps.BlueGate, "Spearmint", "matriarch")]
+    public void One_giant_lives_in_a_raid_of_its_condition_once_players_come_near(string name, string condition, string giant)
+    {
+        const double Away = 9000;
+        const double Seconds = 20;
+        RaidGameData data = Load(name);
+        ArcClass type = Arcs.Find(giant)!;
+        WorldArcs arcs = new ArcYard { Game = data, Ways = data.GroundPaths() }.Build();
+        ArcPopulation population = new(data.ArcPopulation, data.Data.MapConditions[condition].ContentQuery, 1, arcs, null, (_, _) => false);
+        ArcSpawnObserver[] players = [.. data.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(type.EnemyType))
+            .Select(spawner => new ArcSpawnObserver(spawner.Location with { X = spawner.Location.X + Away }, default))];
+
+        for (double now = 1000; now < 1000 + Seconds; now += 1.0 / 30)
+        {
+            population.Advance(now, null, null, players);
+        }
+
+        WorldArc living = Assert.Single(arcs.All, arc => arc.Class == type && !arc.Destroyed && !arcs.IsWreck(arc));
+        Vector3D start = arcs.Pose(living).Location;
+        Assert.All(players, player => Assert.True(ArcRoutes.Distance(start, player.Location) >= 4000, "it started too near to a player"));
     }
 
     /// <summary>

@@ -39,7 +39,7 @@ internal sealed class WalkerYard
 
     /// <summary>An ARC at <see cref="Place"/>.</summary>
     /// <param name="type">The ARC, one that walks.</param>
-    /// <param name="shutIn">Whether it has a route and finds no way to it; otherwise it stands where it is and goes straight.</param>
+    /// <param name="shutIn">Whether it has a route and finds no way to it; otherwise it stands where it is, a giant on the floor, and goes straight.</param>
     /// <param name="walls">Walls on the floor, which stop bodies, sight and bullets.</param>
     public WalkerYard(ArcClass type, bool shutIn, params (Vector3D At, Vector3 Half)[] walls)
         : this(type, shutIn, null, walls)
@@ -74,7 +74,7 @@ internal sealed class WalkerYard
         Arc = shutIn
             ? Arcs.Spawn(type, new ArcSpawner("1", "Spawner", "", Place, 0, "", [], ["Away"], 0, 0),
                 [new SplinePathPlacement("Away", false) { Points = [Place, Place with { X = Place.X + 8000 }] }], game.ArcBuilds[type].Profile.Movement!, floor, 0)!
-            : Arcs.Spawn(type, Place, default)!;
+            : Arcs.Spawn(type, type.Feet is null ? Place : Place with { Z = FloorHeight + game.ArcBuilds[type].Profile.Movement!.GroundHeight!.Value }, default)!;
     }
 
     /// <summary>An ARC that never charges, for its other attacks.</summary>

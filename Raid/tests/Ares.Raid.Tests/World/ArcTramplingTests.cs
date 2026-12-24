@@ -73,6 +73,27 @@ public sealed class ArcTramplingTests
     public void The_feet_of_a_wreck_do_nothing() =>
         Assert.Empty(Walk(s_trample, stride => stride.FootAt(Leg), dead: true).Hits);
 
+    [Theory]
+    [InlineData("queen")]
+    [InlineData("matriarch")]
+    public void In_a_raid_its_feet_hit_the_players_it_walks_over(string name)
+    {
+        // It walks straight to a player far ahead, over a row of others where its front right foot treads.
+        WalkerYard yard = new(Arcs.Find(name)!, shutIn: false);
+        yard.Player(8000);
+        for (int index = 0; index < 13; index++)
+        {
+            yard.Players.Add(yard.Players[0] with { Target = (ulong)(100 + index), Location = WalkerYard.Place with { X = WalkerYard.Place.X + 1800 + (index * 200), Y = WalkerYard.Place.Y + 900, Z = WalkerYard.FloorHeight } });
+        }
+
+        yard.Fight();
+        yard.Until(() => yard.Blasts.Exists(blast => blast.Player.Target != WalkerYard.Target), 30);
+
+        ArcBlastLanding landing = yard.Blasts.First(blast => blast.Player.Target != WalkerYard.Target);
+        Assert.Equal(yard.Arc.Index, landing.Arc.Index);
+        Assert.InRange(landing.Player.Hit.Damage[0].Amount, 1, s_trample.Swing.MostDamage);
+    }
+
     [Fact]
     public void A_faster_foot_pushes_harder_and_hurts_more()
     {
