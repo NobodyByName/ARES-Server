@@ -1,8 +1,12 @@
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Raid.World;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Players;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -18,6 +22,10 @@ public sealed class CollectedLootTests
     private const string Candleberries = "/BP_SocketContainer_CandleBerries.";
     private const string CandleberriesTag = "Socket.LootContainer.Nature.Candleberries";
     private const string BirdNest = "Socket.LootContainer.Nature.BirdNest.A";
+
+    // The game's own client starts a search from up to this far of its prompt.
+    private const double ClientReach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
+    private const double Away = 500;
 
     [Theory]
     [InlineData(Snowpile)]
@@ -46,6 +54,135 @@ public sealed class CollectedLootTests
         Hold(session, container, frame, at);
         Assert.Equal(1, session.Channels.LootSearches);
         Assert.Null(session.Raid.LootStates.HoldOf(container.Index));
+    }
+
+    /// <summary>An item no slot takes would keep the container full for the rest of the raid, whoever searches it.</summary>
+    [Theory]
+    [InlineData(Snowpile)]
+    [InlineData(StormSnowpile)]
+    [InlineData(Candleberries)]
+    public void Everything_it_can_ever_hold_goes_into_a_backpack(string type)
+    {
+        LootContainerClass container = Class(type);
+        string path = container.Container.Class;
+
+        // A snow pile's class has no tag: the maps give each pile its loot type, on some maps only of one kind.
+        string tag = LootSocketClasses.ContainerTag(TestGameData.Loot, path)
+            ?? Assert.Single(TestGameData.Data.Maps.SelectMany(map => map.PlacedLoot).Where(placed => placed.Class == path).Select(placed => placed.LootType).OfType<string>().Distinct());
+        LootContentRolls rolls = TestGameData.Raid.LootRolls;
+        IReadOnlyList<ItemDefinition> items = TestGameData.Items.Definitions.LootItems;
+        ItemDefinition[] possible = rolls.TypePool(tag, path) is { } pool
+            ? [.. pool.Entries.SelectMany(entry => entry.Select(items, items)).Distinct()]
+            : [.. rolls.Candidates(tag)];
+        IReadOnlyList<LootStack> drawn = rolls.Roll(tag, path, container.SlotCount, PointOfInterestLootValue.Unknown, new Random(1)).Stacks;
+
+        Assert.NotEmpty(drawn);
+        Assert.All(drawn, stack => Assert.Contains(stack.Item, possible));
+        Assert.All(possible, item => Assert.Equal(1, new RaidInventory(TestGameData.Items, new PlayerLoadout(43, 0, []))
+            .PickUp(new ContainerItem(checked((ushort)item.UsableIndex), Guid.NewGuid(), 1, 1))));
+    }
+
+    [Theory]
+    [InlineData(ClientReach, 1, 0)]
+    [InlineData(Away, 0, 1)]
+    public void The_end_of_the_hold_gives_only_a_player_who_is_still_there_the_contents(double distance, int opens, int cancelled)
+    {
+        ScriptedPlayer session = new();
+        LootContainer container = Spawn(session, Snowpile);
+        (uint frame, double at) = LootTests.Reach(session, container);
+        session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
+        session.Service(at);
+
+        // The client reports another place without a movement input.
+        session.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt with { X = container.Prompt.X + distance });
+        session.Service(at + container.Class.AlignmentSeconds + container.Class.HoldSeconds + 0.1);
+
+        Assert.Equal((1, opens, cancelled), (session.Channels.LootSearches, session.Channels.LootOpens, session.Channels.CancelledSearches));
+        Assert.Equal(opens == 1, session.Raid.LootStates.IsSpent(container.Index));
+        Assert.Null(session.Raid.LootStates.HoldOf(container.Index));
+    }
+
+    [Fact]
+    public void Of_two_players_at_one_pile_only_the_first_gets_it()
+    {
+        (ScriptedRaiders raiders, ScriptedPlayer other, LootContainer pile) = TwoAt(Snowpile);
+        ScriptedPlayer first = raiders.First;
+        ContainerItem[] held = [.. first.Raid.LootStates.Items(pile.Index).OfType<ContainerItem>()];
+        int[] before = [.. held.Select(item => Carried(first, item))];
+        int[] others = [.. held.Select(item => Carried(other, item))];
+
+        raiders.Press(first, pile.Interaction);
+        raiders.Press(other, pile.Interaction);
+        raiders.Run(HoldSeconds(pile));
+
+        Assert.Equal((1, 0), (first.Channels.LootOpens, other.Channels.LootOpens));
+        Assert.Equal(held.Select((item, index) => before[index] + item.Amount), held.Select(item => Carried(first, item)));
+        Assert.Equal(others, held.Select(item => Carried(other, item)));
+        Assert.True(first.Raid.LootStates.IsSpent(pile.Index));
+
+        raiders.Press(other, pile.Interaction);
+        raiders.Run(HoldSeconds(pile));
+        Assert.Equal((0, 0), (other.Channels.LootSearches, other.Channels.LootOpens));
+        Assert.Equal(others, held.Select(item => Carried(other, item)));
+    }
+
+    [Fact]
+    public void What_one_player_leaves_goes_to_the_next()
+    {
+        (ScriptedRaiders raiders, ScriptedPlayer other, LootContainer bush) = TwoAt(Candleberries);
+        ScriptedPlayer first = raiders.First;
+        ContainerItem berries = Assert.Single(first.Raid.LootStates.Items(bush.Index).OfType<ContainerItem>());
+        first.Raid.LootStates.Store(bush.Index, [berries with { Amount = 3 }]);
+        int maximum = TestGameData.Items.MaxAmount(berries.AssetIndex);
+        while (first.Member.Inventory.PickUp(berries with { Id = Guid.NewGuid(), Amount = maximum }) == maximum)
+        {
+        }
+
+        Assert.True(first.Member.Inventory.Take(new HashSet<ushort> { berries.AssetIndex }, 1));
+        int before = Carried(first, berries);
+
+        raiders.Press(first, bush.Interaction);
+        raiders.Run(HoldSeconds(bush));
+        Assert.Equal((before + 1, 0), (Carried(first, berries), Carried(other, berries)));
+
+        raiders.Press(other, bush.Interaction);
+        raiders.Run(HoldSeconds(bush));
+        Assert.Equal((before + 1, 2), (Carried(first, berries), Carried(other, berries)));
+        Assert.True(first.Raid.LootStates.IsSpent(bush.Index));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Who_disconnects_or_goes_down_during_the_hold_leaves_the_pile_full_for_the_others(bool disconnects)
+    {
+        (ScriptedRaiders raiders, ScriptedPlayer other, LootContainer pile) = TwoAt(Snowpile);
+        ScriptedPlayer first = raiders.First;
+        ContainerItem?[] held = [.. first.Raid.LootStates.Items(pile.Index)];
+        int[] before = [.. held.OfType<ContainerItem>().Select(item => Carried(other, item))];
+
+        raiders.Press(other, pile.Interaction);
+        raiders.Run(pile.Class.AlignmentSeconds + (pile.Class.HoldSeconds / 2));
+        Assert.Equal(other.Principal.UserId, first.Raid.LootStates.HoldOf(pile.Index)?.Player);
+        if (disconnects)
+        {
+            raiders.Disconnect(other);
+        }
+        else
+        {
+            Assert.True(other.Member.Vitals.Down());
+        }
+
+        raiders.Run(HoldSeconds(pile));
+        Assert.Null(first.Raid.LootStates.HoldOf(pile.Index));
+        Assert.Equal(0, other.Channels.LootOpens);
+        Assert.Equal(held, first.Raid.LootStates.Items(pile.Index));
+        Assert.Equal(before, held.OfType<ContainerItem>().Select(item => Carried(other, item)));
+
+        raiders.Press(first, pile.Interaction);
+        raiders.Run(HoldSeconds(pile));
+        Assert.Equal(1, first.Channels.LootOpens);
+        Assert.True(first.Raid.LootStates.IsSpent(pile.Index));
     }
 
     [Fact]
@@ -145,13 +282,35 @@ public sealed class CollectedLootTests
 
     private static bool Is(LootContainerClass type, string name) => type.Container.Class.Contains(name, StringComparison.Ordinal);
 
+    private static LootContainerClass Class(string name) => TestGameData.Loot.ContainerClasses.Single(candidate => Is(candidate, name));
+
     // A container of a class, where the cabinet stands.
     private static LootContainer Spawn(ScriptedPlayer session, string name)
     {
-        LootContainerClass type = TestGameData.Data.Loot.ContainerClasses.Single(candidate => Is(candidate, name));
         LootContainer cabinet = LootTests.Cabinet(session);
-        return Assert.IsType<LootContainer>(session.Raid.Loot.Spawn(type, cabinet.Location with { Z = cabinet.Location.Z + 100 }, cabinet.Rotation));
+        return Assert.IsType<LootContainer>(session.Raid.Loot.Spawn(Class(name), cabinet.Location with { Z = cabinet.Location.Z + 100 }, cabinet.Rotation));
     }
+
+    // Two players of one raid who stand at a container of a class and have it.
+    private static (ScriptedRaiders Raiders, ScriptedPlayer Other, LootContainer Container) TwoAt(string name)
+    {
+        ScriptedRaiders raiders = new(new ScriptedPlayer());
+        ScriptedPlayer other = raiders.Join(43);
+        LootContainer container = Spawn(raiders.First, name);
+        raiders.StandAt(raiders.First, container.Prompt);
+        raiders.StandAt(other, container.Prompt);
+        for (int step = 0; step < 100 && !(raiders.First.Channels.HasLoot(container.Index) && other.Channels.HasLoot(container.Index)); step++)
+        {
+            raiders.Run(0.5);
+        }
+
+        Assert.True(raiders.First.Channels.HasLoot(container.Index) && other.Channels.HasLoot(container.Index));
+        return (raiders, other, container);
+    }
+
+    // Until a hold is over and the character is free for the next.
+    private static double HoldSeconds(LootContainer container) =>
+        container.Class.AlignmentSeconds + container.Class.HoldSeconds + PlayerChannels.BreachEndingSeconds + 0.5;
 
     private static int Carried(ScriptedPlayer session, ContainerItem item) => session.Member.Inventory.Carrying(new HashSet<ushort> { item.AssetIndex });
 
