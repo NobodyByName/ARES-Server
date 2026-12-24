@@ -210,7 +210,7 @@ legs of an ARC that walks hurt and push players they run into. The faster the pa
 that stands does nothing. Only a Bully hurts much (17 at full speed): a Leaper and a Bastion hardly do, and a Bombardier only
 pushes. After that no walking ARC's body hits the player
 again for a moment. Damage, speeds, that moment and the shapes of the parts come from the game data. That a jumping Leaper
-hits nobody on its way is a guess.
+hits nobody on its way is a guess, and so is that an ARC leaves a player who stands on it alone.
 
 **To make them harmless to walk under:** leave `bodyHits` out.
 

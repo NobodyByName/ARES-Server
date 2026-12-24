@@ -139,6 +139,7 @@ public sealed partial class WorldArcs
         Vector3D? target = fights ? perception.TargetLocation ?? perception.LastKnownLocation : null;
         return new ArcSituation(IsWreck(arc), _motions[arc.Index].Health?.Health ?? [], fights, Pose(arc).Location)
         {
+            Lifted = LiftOf(arc) is not null,
             Target = target is null ? 0 : perception.Target,
             TargetLocation = target,
             TargetVisible = perception.TargetVisible,

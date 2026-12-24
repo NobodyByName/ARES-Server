@@ -13,7 +13,8 @@ namespace Ares.Raid.World.Actors;
 /// <summary>
 /// The body and the legs of a walking ARC, which hurt and push players they run into. How much goes by how fast the part that
 /// touches them moved on average over the last second, so a leg that stands does nothing. While the ARC flies in a jump they
-/// do nothing either: what the jump does where it lands is its own.
+/// do nothing either: what the jump does where it lands is its own. Nor do they to a player who stands on the ARC, which is a
+/// guess, or while an operator carries it (<see cref="ArcSituation.Lifted"/>).
 /// </summary>
 /// <param name="hits">What they do (game data).</param>
 /// <param name="profile">When a player counts as touched.</param>
@@ -23,6 +24,9 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
 {
     // How long it looks back for how fast a part moved, in seconds.
     private const double LookBack = 1;
+
+    // A player whom a part would no longer touch if they were this much higher (centimetres) stands on it. A guess.
+    private const double StepHeight = 30;
 
     // Closer than this (centimetres) a direction means nothing.
     private const double Tiny = 1e-3;
@@ -54,7 +58,7 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
     /// <inheritdoc/>
     public void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world)
     {
-        if (situation.Dead || walking.Stride.Airborne)
+        if (situation.Dead || situation.Lifted || walking.Stride.Airborne)
         {
             _past.Clear();
             return;
@@ -78,18 +82,20 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
         _past.Enqueue((now, middles));
     }
 
-    // The part nearest to a player it touches, where that is and the way from it to them; null when none does.
+    // The part nearest to a player it touches, where that is and the way from it to them; null when none does. A part they stand
+    // on doesn't count, and none does while they stand on the body itself.
     private (int Part, Double3 At, Double3 Way)? Touches(ArcSensedPlayer player, ArcSituation situation, (Double3 Place, Quaternion Turn)[] poses, Double3[] middles)
     {
         double halfHeight = ArcBlast.HalfHeight(standing, player);
         Double3 body = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
         Double3 upright = new(0, 0, Math.Max(halfHeight - standing.Radius, 0));
-        double nearest = standing.Radius + profile.TouchDistance;
+        double touching = standing.Radius + profile.TouchDistance;
+        double nearest = touching;
         (int, Double3, Double3)? found = null;
         for (int index = 0; index < _parts.Length; index++)
         {
             Part part = _parts[index];
-            if (situation.Health[part.BodyPartId] <= 0 || (middles[index] - body).Length() > part.Reach + halfHeight + nearest)
+            if (situation.Health[part.BodyPartId] <= 0 || (middles[index] - body).Length() > part.Reach + halfHeight + touching)
             {
                 continue;
             }
@@ -99,9 +105,21 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
             Quaternion back = ArcHoverMath.Inverse(turn);
             Double3 there = ArcHoverMath.Rotate(back, body - place);
             Double3 axis = ArcHoverMath.Rotate(back, upright);
+            Double3 raised = there + ArcHoverMath.Rotate(back, new Double3(0, 0, StepHeight));
             foreach ((int id, Corners shape) in part.Shapes)
             {
-                if (situation.Health[id] <= 0 || Gjk.Distance(there, axis, shape, there - part.Middle, out Double3 on, out Double3 at) is var distance && distance > nearest)
+                if (situation.Health[id] <= 0 || Gjk.Distance(there, axis, shape, there - part.Middle, out Double3 on, out Double3 at) is var distance && distance > touching)
+                {
+                    continue;
+                }
+
+                bool stoodOn = Gjk.Distance(raised, axis, shape, raised - part.Middle, out _, out _) > touching;
+                if (stoodOn && !OnLeg(part.BodyPartId))
+                {
+                    return null;
+                }
+
+                if (stoodOn || distance > nearest)
                 {
                     continue;
                 }
@@ -123,6 +141,8 @@ internal sealed class ArcBodyHits(ArcBodyHit hits, ArcBodyHitProfile profile, Ar
         world.Land(new ArcBumpLanding(arc, player.Target, walking.Pose.Location, touch.At.ToVector3D(), hit, force == ForceMagnitude.None ? Push.None : new Push(force, touch.Way.ToVector3D()),
             hits.ImmuneSeconds));
     }
+
+    private bool OnLeg(int partId) => walking.Stride.Legs.Any(leg => partId == leg.UpperPartId || partId == leg.LowerPartId);
 
     // Where a part of its body is and how it is turned.
     private (Double3 Place, Quaternion Turn) PoseOf(int partId)

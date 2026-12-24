@@ -1,6 +1,7 @@
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -73,6 +74,63 @@ public sealed class ArcBodyHitsTests
         yard.Run(2);
         Assert.NotEmpty(yard.Bumps);
         Assert.All(yard.Bumps, bump => Assert.Equal((true, ForceMagnitude.None), (bump.Hit.Damage[0].Amount < 0.5, bump.Push.Strength)));
+    }
+
+    [Theory]
+    [MemberData(nameof(Walkers))]
+    public void They_leave_a_player_who_stands_on_the_body_alone(string name)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        ArcBodyHit hits = HitsOf(type);
+        int body = TestGameData.Raid.ArcBuilds[type].Walker!.Bodies[0].PartId;
+        Double3 top = hits.Shapes.Where(shape => shape.BodyPartId == body).SelectMany(shape => shape.Points).Select(Double3.From).MaxBy(corner => corner.Z);
+        WalkerYard yard = new(type, shutIn: false, WalkerYard.NeverCharges);
+        yard.Run(1);
+        yard.Player(15000);
+        Add(yard, Bystander, 0, 0);
+        yard.Fight();
+        Vector3D from = yard.Pose.Location;
+        for (int step = 0; step < 150; step++)
+        {
+            // Right on its highest corner, wherever that is now.
+            ArcPose pose = yard.Pose;
+            (double sine, double cosine) = Math.SinCos(pose.Yaw);
+            yard.Players[1] = yard.Players[1] with
+            {
+                Location = new Vector3D(pose.Location.X + (top.X * cosine) - (top.Y * sine), pose.Location.Y + (top.X * sine) + (top.Y * cosine), pose.Location.Z + top.Z),
+            };
+            yard.Run(1.0 / 30);
+        }
+
+        Assert.True(ArcRoutes.Distance(from, yard.Pose.Location) > 300, "it walked");
+        Assert.Empty(yard.Bumps);
+    }
+
+    [Fact]
+    public void One_that_an_operator_carries_runs_into_nobody()
+    {
+        _ = HitsOf(Arcs.Bastion);
+        WalkerYard yard = new(Arcs.Bastion, shutIn: false);
+        yard.Run(1);
+        yard.Player(15000);
+        yard.Fight();
+        yard.Run(5);
+        double ahead = yard.Pose.Location.X - WalkerYard.Place.X;
+        ArcLiftFlight flight = yard.Arcs.Lift(yard.Arc, new ArcLiftOrder(1000, 500, 0), yard.Now)!.Value;
+        for (int along = -300; along <= 300; along += 100)
+        {
+            for (int aside = -300; aside <= 300; aside += 100)
+            {
+                Add(yard, Bystander, ahead + along, aside);
+            }
+        }
+
+        yard.Run(flight.Seconds - 0.5);
+        Assert.Empty(yard.Bumps);
+
+        // Back on its legs it does again.
+        yard.Run(5);
+        Assert.NotEmpty(yard.Bumps);
     }
 
     [Fact]

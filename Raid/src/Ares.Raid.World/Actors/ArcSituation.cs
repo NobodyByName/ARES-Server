@@ -13,6 +13,9 @@ public readonly record struct ArcSituation(bool Dead, IReadOnlyList<double> Heal
     /// <summary>Whether something else the ARC does is in the ability's way, for an ability that waits for others.</summary>
     public bool Held { get; init; }
 
+    /// <summary>Whether an operator has it carried up and back, away from where its own body stands meanwhile.</summary>
+    public bool Lifted { get; init; }
+
     /// <summary>Its target's <see cref="ArcAiState.TargetComponentName"/> component; 0 for none, and always outside combat.</summary>
     public ulong Target { get; init; }
 
