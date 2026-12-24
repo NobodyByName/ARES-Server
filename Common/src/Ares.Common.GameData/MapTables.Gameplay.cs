@@ -111,6 +111,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string PowerGenerators(string mapName) => GameDataFiles.MapFile(mapName, "power-generators.json");
 
+    /// <summary>The map's Harvesters (<see cref="Harvester"/>), ordered by level (ordinal); no rows on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Harvesters(string mapName) => GameDataFiles.MapFile(mapName, "harvesters.json");
+
     /// <summary>
     /// The extractors ARCs bring down to the map (<see cref="ExtractorLandings"/>), one row for each data layer with places for
     /// them, ordered by its name (ordinal); no rows on a map without any.

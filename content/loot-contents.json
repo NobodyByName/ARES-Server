@@ -821,6 +821,58 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "name": "Harvester locker",
+      "tags": [
+        "Loot.Activity.Harvester.SimpleLootContainer_01"
+      ],
+      "stacks": {
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Metal",
+          "amount": {
+            "min": 2,
+            "max": 4
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ArcMechanism",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ArcCircuitBoard",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_ArcCoolant_01",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 2
+        },
+        {
+          "item": "DA_Item_Salvage_AdvancedARCPowercell",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        }
+      ]
     }
   ],
   "profiles": [

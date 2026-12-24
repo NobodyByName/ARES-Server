@@ -559,6 +559,7 @@ public static class PropertyNames
     public const string LocationQuantizationLevel = "LocationQuantizationLevel";
     public const string LocationTag = "LocationTag";
     public const string Loop = "Loop";
+    public const string LootState = "LootState";
     public const string LuckPercentage = "LuckPercentage";
     public const string MapConditionId = "MapConditionId";
     public const string MapName = "MapName";

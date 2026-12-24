@@ -63,6 +63,7 @@ public static class ClassPaths
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
     public const string GrenadeWorldItem = "/Script/Angelscript.GrenadeWorldItem";
+    public const string HarvesterLocker = "/Script/Angelscript.HarvesterLocker";
     public const string HealthComponent = "/Script/Angelscript.HealthComponent";
     public const string HealthComponentInterface = "/Script/Angelscript.HealthComponentInterface";
     public const string IEmoteComponentInterface = "/Script/Angelscript.IEmoteComponentInterface";
@@ -80,6 +81,7 @@ public static class ClassPaths
     public const string LootContainer = "/Script/Angelscript.LootContainer";
     public const string LootContainerSingle = "/Script/Angelscript.LootContainerSingle";
     public const string LootInteractionComponent = "/Script/Angelscript.LootInteractionComponent";
+    public const string LootStateMachineComponent = "/Script/Angelscript.LootStateMachineComponent";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
@@ -451,6 +453,7 @@ public static class EnumPaths
     public const string EPowerSwitchBaseEnabledState = "/Script/Angelscript.EPowerSwitchBaseEnabledState";
     public const string EPowerSwitchBaseSwitchState = "/Script/Angelscript.EPowerSwitchBaseSwitchState";
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
+    public const string ESimpleLootActivityState = "/Script/Angelscript.ESimpleLootActivityState";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";
     public const string ETetherKnockBackStrengthBias = "/Script/Angelscript.ETetherKnockBackStrengthBias";

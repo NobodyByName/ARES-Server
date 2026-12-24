@@ -21,6 +21,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="HiddenBunker">The devices of the Hidden Bunker, or null on a map without one.</param>
 /// <param name="PowerCircuits">The switches placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="PowerGenerators">The generators placed in the persistent level and the cells, with the doors they power.</param>
+/// <param name="Harvesters">The Harvesters placed in the persistent level and the cells.</param>
 /// <param name="LandedExtractors">The places extractors can land at, placed in the persistent level and the cells.</param>
 /// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
 /// <param name="Rounds">The map's round configurations.</param>
@@ -42,6 +43,7 @@ internal sealed record MapRulesData(
     HiddenBunker? HiddenBunker,
     ImmutableArray<PowerCircuit> PowerCircuits,
     ImmutableArray<PowerGenerator> PowerGenerators,
+    ImmutableArray<Harvester> Harvesters,
     ImmutableArray<ExtractorLandings> LandedExtractors,
     ImmutableArray<DistantLandingsPlacement> DistantLandings,
     ImmutableArray<RoundConfiguration> Rounds,
@@ -53,7 +55,7 @@ internal sealed record MapRulesData(
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
-/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the generators, the landed extractors, the distant ARC activity, the round configurations, the lighting,
+/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the generators, the Harvesters, the landed extractors, the distant ARC activity, the round configurations, the lighting,
 /// the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
@@ -90,6 +92,7 @@ internal static class MapRulesExtractor
         HiddenBunkerReader bunker = new(sources, components);
         PowerCircuitReader circuits = new(sources, scenes);
         PowerGeneratorReader generators = new(sources, scenes);
+        HarvesterReader harvesters = new(sources, scenes);
         LandedExtractorReader extractors = new(sources, scenes);
         DistantLandingsReader landings = new(sources, scenes);
         ExtractionReader extraction = new(sources, scenes);
@@ -109,6 +112,7 @@ internal static class MapRulesExtractor
             bunker.ReadLevel(cell, package);
             circuits.ReadLevel(cell, package);
             generators.ReadLevel(cell, package);
+            harvesters.ReadLevel(cell, package);
             extractors.ReadLevel(cell, package);
             landings.ReadLevel(cell.PackageName, package);
             extraction.ReadLevel(cell.PackageName, package);
@@ -130,6 +134,7 @@ internal static class MapRulesExtractor
             bunker.Build(),
             circuits.Build(),
             generators.Build(),
+            harvesters.Build(),
             extractors.Build(),
             landings.Build(),
             [.. rounds.Select(round => RoundReader.Read(sources, round))],

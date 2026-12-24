@@ -177,6 +177,11 @@ internal static class GameDataReader
                 ? directory.ReadTable(MapTables.PowerGenerators(map), s_json.PowerGenerator)
                 : [],
 
+            // And for what there is to loot in a Harvester.
+            Harvesters = directory.Contains(MapTables.Harvesters(map)) || directory.Contains(GameTables.MapConditions)
+                ? directory.ReadTable(MapTables.Harvesters(map), s_json.Harvester)
+                : [],
+
             // Without its places, a condition that is about extractors would bring none.
             LandedExtractors = directory.Contains(MapTables.LandedExtractors(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.LandedExtractors(map), s_json.ExtractorLandings)

@@ -92,6 +92,8 @@ public sealed class MapSelectionTests : IDisposable
     [InlineData("power-circuits.json", false)]
     [InlineData("power-generators.json", true)]
     [InlineData("power-generators.json", false)]
+    [InlineData("harvesters.json", true)]
+    [InlineData("harvesters.json", false)]
     [InlineData("landed-extractors.json", true)]
     [InlineData("landed-extractors.json", false)]
     public void Only_data_without_map_conditions_may_lack_the_tables_of_their_rules(string name, bool conditions)
@@ -120,6 +122,7 @@ public sealed class MapSelectionTests : IDisposable
             MapData map = GameDataSet.Load(_directory, dam).Map(GameNames.Maps.Dam);
             Assert.True(table == MapTables.PowerCircuits(map.WorldName) ? map.PowerCircuits.IsEmpty
                 : table == MapTables.PowerGenerators(map.WorldName) ? map.PowerGenerators.IsEmpty
+                : table == MapTables.Harvesters(map.WorldName) ? map.Harvesters.IsEmpty
                 : table == MapTables.IndoorVolumes(map.WorldName) ? map.IndoorVolumes.IsEmpty
                 : map.LandedExtractors.IsEmpty);
         }

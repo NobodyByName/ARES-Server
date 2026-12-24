@@ -244,7 +244,7 @@ public static class LootTags
 
     /// <summary>
     /// The tags a loot container can have: those of the container types, the loot types the maps give the containers they
-    /// place, and those of the hatches of the extractors that land on them.
+    /// place, those of the hatches of the extractors that land on them, and those of the lockers in the Harvesters.
     /// </summary>
     /// <param name="data">The game data.</param>
     /// <returns>The tags, each once.</returns>
@@ -256,6 +256,7 @@ public static class LootTags
             .. data.Loot.ContainerTypes.Select(type => type.Tag)
                 .Concat(data.Maps.SelectMany(map => map.PlacedLoot).Select(container => container.LootType).OfType<string>())
                 .Concat(data.Maps.SelectMany(map => map.LandedExtractors).SelectMany(landings => landings.Extractor.Hatches).Select(hatch => hatch.LootType))
+                .Concat(data.Maps.SelectMany(map => map.Harvesters).SelectMany(harvester => harvester.Lockers).Select(locker => locker.LootType))
                 .Distinct(StringComparer.OrdinalIgnoreCase),
         ];
     }

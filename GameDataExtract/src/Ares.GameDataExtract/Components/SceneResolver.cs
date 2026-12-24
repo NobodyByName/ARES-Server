@@ -37,6 +37,7 @@ internal sealed class SceneResolver
         (SplineComponentMembers.ClassPath, SplineComponentMembers.ScenePart, NativeTail.None),
         (LandscapeSplinesComponentMembers.ClassPath, LandscapeSplinesComponentMembers.ScenePart, NativeTail.None),
         (ClassPaths.StandardInteractionComponent, ScriptMembers("UStandardInteractionComponent") + SceneComponentMembers.ScenePart, NativeTail.None),
+        (ClassPaths.LootInteractionComponent, ScriptMembers("ULootInteractionComponent") + SceneComponentMembers.ScenePart, NativeTail.None),
     }.ToDictionary(entry => PackageObjectIndex.FromScriptPath(entry.ClassPath), entry => entry);
 
     private static readonly PackageObjectIndex s_staticMeshComponent = PackageObjectIndex.FromScriptPath(StaticMeshComponentMembers.ClassPath);

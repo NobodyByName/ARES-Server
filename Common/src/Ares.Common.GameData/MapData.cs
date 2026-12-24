@@ -63,6 +63,7 @@ public sealed class MapData
         HiddenBunker = content.HiddenBunker;
         PowerCircuits = content.PowerCircuits;
         PowerGenerators = content.PowerGenerators;
+        Harvesters = content.Harvesters;
         LandedExtractors = content.LandedExtractors;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
@@ -255,6 +256,9 @@ public sealed class MapData
 
     /// <summary>The generators players start with an object they carry, and the doors they power; most belong to one map condition.</summary>
     public ImmutableArray<PowerGenerator> PowerGenerators { get; }
+
+    /// <summary>The Harvesters raiders can enter; a round has one at most.</summary>
+    public ImmutableArray<Harvester> Harvesters { get; }
 
     /// <summary>The extractors ARCs bring down to the map, for each data layer with places for them; a round has one of these layers at most.</summary>
     public ImmutableArray<ExtractorLandings> LandedExtractors { get; }

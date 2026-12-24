@@ -97,6 +97,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(HiddenBunker))]
 [JsonSerializable(typeof(PowerCircuit))]
 [JsonSerializable(typeof(PowerGenerator))]
+[JsonSerializable(typeof(Harvester))]
 [JsonSerializable(typeof(ExtractorLandings))]
 [JsonSerializable(typeof(MultiProbeModel))]
 [JsonSerializable(typeof(MultiProbePlacement))]

@@ -385,6 +385,30 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void A_Harvester_has_three_doors_held_open_and_fifteen_lockers()
+    {
+        MapData[] maps = [.. Data.Maps.Where(map => !map.Harvesters.IsEmpty)];
+        Assert.NotEmpty(maps);
+        Assert.All(maps, map =>
+        {
+            Harvester harvester = Assert.Single(map.Harvesters);
+            Assert.Equal(15, harvester.Lockers.Length);
+            Assert.All(harvester.Lockers, locker =>
+            {
+                Assert.Equal((StandardInteractionType.Hold, 5.0, true), (locker.Breach.Type, locker.Breach.HoldSeconds, locker.KeepsProgress));
+                Assert.Equal("Loot.Activity.Harvester.SimpleLootContainer_01", locker.LootType);
+                Assert.InRange(locker.SlotCount, 1, 64);
+                Assert.InRange(Distance(locker.BreachLocation, locker.SearchLocation), 0, 200);
+            });
+
+            DoorPlacement[] doors = [.. map.Doors.Where(door => door.Held is not null)];
+            Assert.Equal(3, doors.Length);
+            Assert.All(doors, door => Assert.Equal((harvester.Cell, harvester.DataLayer), (door.Cell, door.DataLayer)));
+            Assert.All(doors, door => Assert.Equal(new HeldDoor(Exterior: new DoorHold(0.2, 3), Interior: new DoorHold(0.8, 3), OpenSeconds: 5), door.Held));
+        });
+    }
+
+    [RealDataFact]
     public void Extractors_land_on_four_maps()
     {
         MapData[] maps = [.. Data.Maps.Where(map => !map.LandedExtractors.IsEmpty)];
