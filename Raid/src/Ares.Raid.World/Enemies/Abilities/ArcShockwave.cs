@@ -51,7 +51,8 @@ internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcSho
 
         if (_run.Idle)
         {
-            bool near = profile is not null && situation.Target != 0 && situation.LevelDistance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds;
+            bool near = profile is not null && situation.Target != 0 && situation.LevelDistance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds
+                && now - WentOffAt >= profile.AgainSeconds;
             if (situation.Held || (!_ordered && !near))
             {
                 return false;

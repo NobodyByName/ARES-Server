@@ -584,6 +584,8 @@ public sealed class ArcFireControlTests
         public double DistanceTo(Vector3D location) => ArcRoutes.Distance(s_wasp, location);
 
         public bool Reaches(ulong target) => true;
+
+        public int CountTargets(ulong target) => 1;
     }
 
     private sealed class Clock(WorldArcs arcs)

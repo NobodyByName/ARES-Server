@@ -91,6 +91,43 @@ public static class ArcMortarAim
     }
 
     /// <summary>
+    /// The way of a grenade that is lobbed (<see cref="ArcMortar.Lob"/>): at the angle at which it comes down nearest to its
+    /// target, where a long flight counts as some distance too. It is fired even when every way ends at something before it.
+    /// </summary>
+    /// <param name="mortar">The mortar.</param>
+    /// <param name="ability">Its ability.</param>
+    /// <param name="muzzle">Its muzzle, in world centimetres.</param>
+    /// <param name="target">Where the grenade is to come down, in world centimetres.</param>
+    /// <param name="indoors">Whether something is above the target.</param>
+    /// <param name="collision">The raid's collision; null when nothing is in the way.</param>
+    /// <returns>The way, or null when no angle gets it that far.</returns>
+    public static ArcMortarShot? Lob(ArcMortar mortar, ArcProjectileAbility ability, Vector3D muzzle, Vector3D target, bool indoors, CollisionWorld? collision)
+    {
+        ArgumentNullException.ThrowIfNull(mortar);
+        ArgumentNullException.ThrowIfNull(ability);
+        ArcLob lob = mortar.Lob ?? throw new ArgumentException("The mortar does not lob its shells", nameof(mortar));
+        double gravity = -ArcHoverTuning.GravityZ * ability.GravityScale;
+        ArcMortarShot? best = null;
+        double least = double.PositiveInfinity;
+        foreach (double degrees in indoors ? lob.IndoorAngles : mortar.Angles)
+        {
+            if (At(mortar, ability, muzzle, target, degrees * ToRadians, null) is not { } shot)
+            {
+                continue;
+            }
+
+            double off = collision is not null && Hits(shot, mortar, gravity, collision) is { } ball ? ArcRoutes.Distance(ball, target) : 0;
+            double cost = off + (lob.FlightBias * shot.Seconds);
+            if (cost < least)
+            {
+                (best, least) = (shot, cost);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>
     /// A shot of a mortar whose gun does not turn to it (see <see cref="ArcMortar.AimsGun"/>). Turned from the gun toward the
     /// shot as far as it may leave, it takes the heading it has then and keeps its own pitch and speed, so a steep shot stays
     /// nearer to the gun's heading than the angle alone would ask.
@@ -150,8 +187,12 @@ public static class ArcMortarAim
         return collision is null || Free(shot, mortar, gravity, target, collision) ? shot : null;
     }
 
-    // Whether a shell gets to its target or comes down near enough, looked at in straight pieces.
-    private static bool Free(ArcMortarShot shot, ArcMortar mortar, double gravity, Vector3D target, CollisionWorld collision)
+    // Whether a shell gets to its target or comes down near enough.
+    private static bool Free(ArcMortarShot shot, ArcMortar mortar, double gravity, Vector3D target, CollisionWorld collision) =>
+        Hits(shot, mortar, gravity, collision) is not { } ball || (ball.Z - target.Z < NearHeight && Level(ball, target) < NearDistance);
+
+    // Where a shell hits something before it gets to its target, looked at in straight pieces; null when nothing is in its way.
+    private static Vector3D? Hits(ArcMortarShot shot, ArcMortar mortar, double gravity, CollisionWorld collision)
     {
         Vector3D from = shot.Muzzle;
         for (int piece = 1; piece <= mortar.Traces; piece++)
@@ -160,14 +201,13 @@ public static class ArcMortarAim
             Vector3D to = Along(Along(shot.Muzzle, shot.Velocity, at), new Vector3D(0, 0, -1), gravity * at * at / 2);
             if (collision.SweepSphere(from, to, mortar.ShellRadius, CollisionChannel.WorldStatic, CollisionComplexity.Simple) is { } hit)
             {
-                Vector3D ball = Along(from, new Vector3D(to.X - from.X, to.Y - from.Y, to.Z - from.Z), hit.Distance / Math.Max(ArcRoutes.Distance(from, to), 1e-6));
-                return ball.Z - target.Z < NearHeight && Level(ball, target) < NearDistance;
+                return Along(from, new Vector3D(to.X - from.X, to.Y - from.Y, to.Z - from.Z), hit.Distance / Math.Max(ArcRoutes.Distance(from, to), 1e-6));
             }
 
             from = to;
         }
 
-        return true;
+        return null;
     }
 
     private static Vector3D Along(Vector3D from, Vector3D way, double by) => new(from.X + (way.X * by), from.Y + (way.Y * by), from.Z + (way.Z * by));

@@ -102,15 +102,18 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
     public double DistanceTo(Vector3D location) => ArcRoutes.Distance(world.Pose(arc).Location, location);
 
     /// <inheritdoc/>
-    public bool Reaches(ulong target) => control.Weapon.Mortar is null || Shot(control.Weapon.Mortar, target) is not null;
+    public bool Reaches(ulong target) => control.Weapon.Mortar is not { Lob: null } mortar || Shot(mortar, target) is not null;
 
-    /// <summary>The target with lead, as far as the ARC knows; for a mortar, along the way its shell leaves.</summary>
+    /// <inheritdoc/>
+    public int CountTargets(ulong target) => 1 + world.SeenBy(arc).Count(player => player.Target != target);
+
+    /// <summary>The target with lead, as far as the ARC knows; for a mortar that does not lob its shells, along the way one leaves.</summary>
     /// <param name="target">The target component.</param>
     /// <returns>Where to aim, in world centimetres; null when it knows of no place, or a shell has no way there.</returns>
     public Vector3D? Wanted(ulong target)
     {
         ArcProjectileAbility ability = control.Weapon.Ability;
-        if (control.Weapon.Mortar is { } mortar)
+        if (control.Weapon.Mortar is { Lob: null } mortar)
         {
             if (Shot(mortar, target) is not { } shot)
             {
@@ -152,10 +155,50 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
         return ArcMortarAim.Lead(mortar, ability, Muzzle(), feet, velocity, world.Collision);
     }
 
+    // The way of the next grenade of a rain. Each goes at another target, the main one first, and may come down farther from
+    // it than the one before, but never near the ARC itself.
+    private ArcMortarShot? Lobbed(ArcMortar mortar, ArcLob lob, ulong target)
+    {
+        ArcProjectileAbility ability = control.Weapon.Ability;
+        Vector3D own = world.Pose(arc).Location;
+        ArcSensedPlayer[] others = [.. world.SeenBy(arc).Where(seen => seen.Target != target && Level(own, seen.Location) >= lob.MinDistance)];
+        int turn = control.Shots % (others.Length + 1);
+        (Vector3D? feet, Vector3D? velocity) = turn > 0 ? (others[turn - 1].Location, others[turn - 1].Velocity)
+            : control.Forced && Live(target) is { } player ? (player.Location, player.Velocity)
+            : (_perception.KnownLocation, _perception.TargetVisible || !ability.OnlyPredictMovementWithSight ? _perception.LastSeenVelocity : null);
+        if (feet is not { } at)
+        {
+            return null;
+        }
+
+        Vector3D muzzle = Muzzle();
+        double lead = ability.PredictTargetMovement ? ArcRoutes.Distance(muzzle, at) / lob.LeadSpeed * ability.PredictionWeight : 0;
+        double off = lob.DispersionPerShot * control.Shots * control.Random.NextDouble();
+        (double sin, double cos) = Math.SinCos(control.Random.NextDouble() * Math.Tau);
+        Vector3D landing = Past(own, new Vector3D(at.X + ((velocity?.X ?? 0) * lead) + (cos * off), at.Y + ((velocity?.Y ?? 0) * lead) + (sin * off), at.Z), lob.MinDistance);
+        return ArcMortarAim.Lob(mortar, ability, muzzle, landing, !world.UnderOpenSky(at with { Z = at.Z + control.Profile.AimHeight }), world.Collision);
+    }
+
+    // Where a grenade comes down that must stay away from the ARC: one that would come down on it goes past it, the same way;
+    // one right on it, ahead of it.
+    private Vector3D Past(Vector3D own, Vector3D landing, double least)
+    {
+        double away = Level(own, landing);
+        if (away >= least)
+        {
+            return landing;
+        }
+
+        (double x, double y) = away > 1 ? ((landing.X - own.X) / away, (landing.Y - own.Y) / away) : (Math.Cos(world.Pose(arc).Yaw), Math.Sin(world.Pose(arc).Yaw));
+        return new Vector3D(own.X + (x * least), own.Y + (y * least), landing.Z);
+    }
+
+    private static double Level(Vector3D from, Vector3D to) => Math.Sqrt(((to.X - from.X) * (to.X - from.X)) + ((to.Y - from.Y) * (to.Y - from.Y)));
+
     // Fires a shell the way there is now; none leaves when there is none.
     private bool FireShell(ArcMortar mortar, double now, ulong target)
     {
-        if (Shot(mortar, target) is not { } shot)
+        if ((mortar.Lob is { } lob ? Lobbed(mortar, lob, target) : Shot(mortar, target)) is not { } shot)
         {
             return false;
         }

@@ -139,7 +139,7 @@ public sealed partial class WorldArcs : IArcSurroundings
                     }
                     else if (!(motion.Dormant && ability.Idle))
                     {
-                        ArcSituation situation = SituationOf(arc) with { Held = AnotherHolds(motion, ability) };
+                        ArcSituation situation = SituationOf(arc) with { Held = AnotherHolds(arc.Class, motion, ability) };
                         ability.Update(now, arc, motion.Stunned ? StunnedIn(motion, situation) : situation, this);
                     }
                 }
@@ -159,8 +159,10 @@ public sealed partial class WorldArcs : IArcSurroundings
         _abilityPlayers = null;
     }
 
-    // Whether another ability of an ARC is in the way of one.
-    private static bool AnotherHolds(ArcMotion motion, IArcAbility ability) => motion.Abilities.Any(other => other != ability && other.HoldsOthers);
+    // Whether another ability of an ARC is in the way of one: for an ARC with one attack at a time, any attack that has not
+    // wound down yet.
+    private static bool AnotherHolds(ArcClass arc, ArcMotion motion, IArcAbility ability) =>
+        motion.Abilities.Any(other => other != ability && (other.HoldsOthers || (arc.OneAttackAtATime && other is { Kind: ArcAbilityKind.Gun or ArcAbilityKind.ShockwavesAndJumps, Idle: false })));
 
     // Whether an ability keeps an ARC where it is.
     private static bool AbilityHoldsStill(ArcMotion motion) => motion.Abilities.Any(ability => ability.HoldsStill);

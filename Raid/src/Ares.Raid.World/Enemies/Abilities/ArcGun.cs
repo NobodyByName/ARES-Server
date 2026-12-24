@@ -25,10 +25,11 @@ internal sealed class ArcGun(ArcFireControl control, ArcGround? ground) : IArcAb
     public bool Idle => control is { Phase: ArcFirePhase.Idle, ForcePending: false, Hold: null };
 
     /// <summary>
-    /// Whether the ARC keeps its place for it: while it fires, but one that fires on the move only while it cools down; and
-    /// while it stays to fire again (<see cref="ArcFireControl.HoldsPosition"/>).
+    /// Whether the ARC keeps its place for it: while it fires, but one that fires on the move only while it cools down, and one
+    /// that lobs its shells on the move not at all; and while it stays to fire again (<see cref="ArcFireControl.HoldsPosition"/>).
     /// </summary>
-    public bool HoldsStill => control.HoldsPosition || (Fires && (ground is not { FiresOnTheMove: true } || control.Phase == ArcFirePhase.CoolingDown));
+    public bool HoldsStill => control.HoldsPosition
+        || (Fires && (ground is not { FiresOnTheMove: true } || (control.Phase == ArcFirePhase.CoolingDown && control.Weapon.Mortar?.Lob is null)));
 
     /// <inheritdoc/>
     public bool HoldsOthers => false;

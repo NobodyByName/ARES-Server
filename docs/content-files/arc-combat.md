@@ -17,11 +17,12 @@
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
-Skulkers, Bastions, Bombardiers and Bullies shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
+Skulkers, Bastions, Bombardiers, Bullies and Queens shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
-[calls others in](#calling-others-in), a Spotter alerts them, and a Queen or a Matriarch [tramples](#trampling) whoever is
-near her feet. The weapons of these two are not in yet.
+[calls others in](#calling-others-in), a Spotter alerts them, and a Matriarch [tramples](#trampling) whoever is near her
+feet. A Queen does that too, and [lets out a shockwave](#shockwaves-and-long-jumps). The other weapons of these two are not in
+yet.
 
 ## Shooting
 
@@ -82,6 +83,12 @@ it is pushed away by its [shockwave](#shockwaves-and-long-jumps) instead.
 A Bully lobs one shell at a time as well, which bursts in the air into eight small grenades. They bounce and roll before they
 go off. How far away its target has to be, how long it waits between two shells and how its grenades bounce come from the
 game. That it stands still to fire, its first delay and how fast it notices players are guesses.
+
+A Queen lobs three grenades in a row from the launcher on her head, or six when she has four targets or more. They go off
+where they land. The first goes to her target, the next ones to her other targets in turn, and each may come down farther off
+than the one before, but not close to her. She doesn't have to see her target, but walls and roofs stop her grenades. Grenades,
+range and the ten seconds she cools down come from the game. Her first delay, the wait after she has cooled down, that she
+walks on meanwhile and that everyone she notices counts as a target are guesses.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,
@@ -253,13 +260,18 @@ wind-up come from the game data. When it attacks is set here, and derived from h
 
 A Bombardier only has the shockwave. It stops and warns for three seconds, then pushes everyone near it away.
 
-`shockwaves` in `arcs/leaper.json` and `arcs/bombardier.json` has an entry for each shockwave the ARC uses by itself:
+A Queen has one too. It takes up to 200 off a shield, hurts nobody's health, and stuns for three seconds. Then three
+seconds pass before anyone can be stunned again. She uses one attack at a time, so no shockwave comes during her grenades.
+
+`shockwaves` in `arcs/leaper.json`, `arcs/bombardier.json` and `arcs/queen.json` has an entry for each shockwave the ARC uses
+by itself:
 
 | Field | Meaning |
 | --- | --- |
 | `capability` | The game's number for the shockwave. Leave it. |
 | `maxDistance` | It starts when its target is this close. |
 | `sensedSeconds` | Only for a target it sensed at most this long ago. |
+| `againSeconds` | It waits this long after one before the next. No wait when left out. The Queen's is a guess. |
 
 `jump` sets when it jumps:
 

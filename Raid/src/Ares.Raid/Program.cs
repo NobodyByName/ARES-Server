@@ -166,6 +166,15 @@ foreach ((ArcClass arc, ArcBuild build) in raidData.ArcBuilds)
             ["state_machine"] = weapon.StateMachineClass,
         });
     }
+
+    if (build.LacksAttacks)
+    {
+        log.Write(new JsonObject
+        {
+            ["warning"] = "ARC does not use all its attacks: the game data has no weapon or shockwave for it; extract the game data again",
+            ["arc"] = arc.Name,
+        });
+    }
 }
 
 foreach (ArcClass arc in raidData.MissingWalkers)

@@ -4,7 +4,8 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="CapabilityId">The shockwave's capability.</param>
 /// <param name="MaxDistance">Farthest target it starts for, as seen from above, in centimetres.</param>
 /// <param name="SensedSeconds">It starts only for a target sensed at most this many seconds ago.</param>
-public sealed record ArcShockwaveProfile(int CapabilityId, double MaxDistance, double SensedSeconds);
+/// <param name="AgainSeconds">It starts at the earliest this many seconds after it last went off.</param>
+public sealed record ArcShockwaveProfile(int CapabilityId, double MaxDistance, double SensedSeconds, double AgainSeconds = 0);
 
 /// <summary>When an ARC jumps; how it jumps comes from the game data (<see cref="Ares.Common.GameData.ArcJump"/>). Distances are as seen from above.</summary>
 /// <param name="Attack">When it jumps at a target it senses.</param>

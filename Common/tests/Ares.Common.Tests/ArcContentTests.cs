@@ -32,10 +32,10 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
-        // Bastion, the Bombardier and the Bully walk and shoot. The Queen and the Matriarch only walk so far.
+        // Bastion, the Bombardier, the Bully and the Queen walk and shoot. The Matriarch only walks so far.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully],
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully],
             With(arc => arc.Shooting));
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
@@ -287,7 +287,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("tick", null, "shredder", "shrapnel", "both pounce and shrapnel")]
     [InlineData("tick", null, "leaper", "jump", "has jump, which needs walking")]
     [InlineData("tick", null, "queen", "trample", "has trample, which needs walking")]
-    [InlineData("queen", "trample", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump or trample")]
+    [InlineData("matriarch", "trample", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump or trample")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("shredder", null, "skulker", "shooting", "needs a skirmish")]
     [InlineData("skulker", "shooting", "tick", "pounce", "a skirmish, which needs shooting")]

@@ -33,6 +33,13 @@ public sealed record ArcBuild
     /// </summary>
     public ArcWeapon? UnknownWeapon { get; private init; }
 
+    /// <summary>
+    /// Whether its profile tells how it shoots or when it lets out a shockwave, but the game data has no such weapon or shockwave:
+    /// it was extracted by an older version, and the ARC does not use that attack.
+    /// </summary>
+    public bool LacksAttacks => (Profile.Shooting is not null && Weapon is null && UnknownWeapon is null)
+        || Profile.Shockwaves.Any(tuned => Explosions.All(wave => wave.CapabilityId != tuned.CapabilityId));
+
     /// <summary>The shotgun it has next to its weapon, or null for an ARC without one.</summary>
     public ArcWeapon? Shotgun { get; private init; }
 
@@ -92,7 +99,7 @@ public sealed record ArcBuild
         }.Armed(arc, data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons ?? []);
     }
 
-    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots or a procedural activation pattern. A shotgun is not one of them (<see cref="Shotgun"/>).</summary>
+    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots, bursts or a procedural activation pattern. A shotgun is not one of them (<see cref="Shotgun"/>).</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="weapons">Its weapons.</param>
     /// <returns>The ARC with <see cref="Weapon"/> or <see cref="UnknownWeapon"/> set, or neither when it has no such weapon.</returns>
@@ -103,7 +110,7 @@ public sealed record ArcBuild
             .. weapons.Where(static candidate => candidate is
             {
                 Pellets: null,
-                Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Procedural,
+                Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Burst or ArcActivationPatternKind.Procedural,
                 Muzzles.Count: > 0,
             }),
         ];

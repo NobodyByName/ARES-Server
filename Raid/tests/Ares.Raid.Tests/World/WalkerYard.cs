@@ -156,7 +156,7 @@ internal sealed class WalkerYard
     {
         MapCollisionBuilder builder = SyntheticMaps.Builder();
         int cell = builder.AddCell("/Game/Cell", []);
-        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))])), cell,
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))]) with { TraceFlag = CollisionTraceFlag.SimpleAsComplex }), cell,
             SyntheticMaps.At((float)Place.X, (float)Place.Y, (float)FloorHeight - 10), s_solid);
         for (int index = 0; index < walls.Length; index++)
         {

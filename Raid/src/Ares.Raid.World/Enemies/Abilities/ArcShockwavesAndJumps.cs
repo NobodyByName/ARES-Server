@@ -44,7 +44,7 @@ internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? ju
         foreach (ArcShockwave wave in waves)
         {
             // One that runs itself is not held by that: it only matters for one that could start.
-            if (wave.Update(now, situation with { Held = Jumps || LetsOut }))
+            if (wave.Update(now, situation with { Held = situation.Held || Jumps || LetsOut }))
             {
                 LetOut(now, arc, wave, world);
             }
@@ -53,7 +53,7 @@ internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? ju
         }
 
         // Its own shockwave may just have destroyed it.
-        if (jumping?.Update(now, situation with { Dead = world.IsWreck(arc), Held = situation.Stunned || LetsOut }, shockwaveAt) is not { } outcome)
+        if (jumping?.Update(now, situation with { Dead = world.IsWreck(arc), Held = situation.Held || LetsOut }, shockwaveAt) is not { } outcome)
         {
             return;
         }
