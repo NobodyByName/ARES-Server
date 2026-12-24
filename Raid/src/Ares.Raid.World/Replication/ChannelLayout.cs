@@ -82,8 +82,9 @@ public sealed class ChannelLayout
     /// <param name="bunkerDevices">Number of devices of the Hidden Bunker: its antennas and its relay.</param>
     /// <param name="bunkerConsoles">Number of consoles in the Hidden Bunker.</param>
     /// <param name="powerDevices">Number of switches and relays of the map's power circuits.</param>
+    /// <param name="extractors">Number of channels of the extractors ARCs bring down.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
-        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0)
+        int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -106,6 +107,7 @@ public sealed class ChannelLayout
         FirePatches = new ChannelRange(BunkerConsoles.End, FirePatchChannels);
         PowerDevices = new ChannelRange(FirePatches.End, powerDevices);
         Carryables = new ChannelRange(PowerDevices.End, CarryableChannels);
+        Extractors = new ChannelRange(Carryables.End, extractors);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -179,6 +181,9 @@ public sealed class ChannelLayout
 
     /// <summary>The switches of the map's power circuits, one channel each, then their relays.</summary>
     public ChannelRange PowerDevices { get; }
+
+    /// <summary>The extractors ARCs bring down, two channels each: its own, then that of the actor that brings it down.</summary>
+    public ChannelRange Extractors { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

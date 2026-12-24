@@ -1,0 +1,12 @@
+{
+  "waves": {
+    "enabled": true,
+    "delaySeconds": { "min": 4, "max": 6 },
+    "spacing": 200,
+    "height": 300,
+    "awareness": 204,
+    "roamRadius": 2500
+  },
+  "waveDistance": 1500,
+  "shutdownSeconds": 5
+}

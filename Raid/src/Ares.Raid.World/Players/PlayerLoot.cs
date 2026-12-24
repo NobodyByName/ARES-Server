@@ -358,8 +358,11 @@ internal sealed class PlayerLoot : ILootingFamily
         _links.Advance(sender, new LootSteps(this, raid));
     }
 
-    // Time to put the item in hand away and draw the raider tool.
-    private static double ToolDrawSeconds(RaidItems items, RaidWeapons weapons) => weapons.PutAwaySeconds + items.RaiderTool.EquipSeconds;
+    /// <summary>Time to put the item in hand away and draw the raider tool.</summary>
+    /// <param name="items">The raid's items.</param>
+    /// <param name="weapons">The player's weapons.</param>
+    /// <returns>The time in seconds.</returns>
+    internal static double ToolDrawSeconds(RaidItems items, RaidWeapons weapons) => weapons.PutAwaySeconds + items.RaiderTool.EquipSeconds;
 
     // Runs this player's search: names the character's interactor once, starts a requested search (the client
     // lines up, then holds) unless another player holds the container, cancels it on movement, opens the container

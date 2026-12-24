@@ -204,7 +204,7 @@ globalThis.AresContent = {
             {
               "name": "Close Scrutiny",
               "status": "present",
-              "note": "Open rooms and its loot. The Vaporizers and Surveyors it is about are missing."
+              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet, bullets and ARCs go through an extractor, and the Vaporizers are missing."
             },
             {
               "name": "Redirection",

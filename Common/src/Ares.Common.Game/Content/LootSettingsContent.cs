@@ -521,8 +521,8 @@ internal static class LootSettingsContent
     // Checks of names against the game data, and of numbers.
     private sealed class Names(GameDataSet data, Func<string, AresContentException> invalid)
     {
-        // Tag above every loot type of a placed container.
-        private const string LootTypeRoot = "Loot.Container";
+        // Tags above every loot type of a placed container and of what a map condition brings.
+        private static readonly string[] s_lootTypeRoots = ["Loot.Container", "Loot.Activity"];
 
         private readonly string[] _containerTags = [.. LootTags.OfContainers(data)];
         private readonly HashSet<string> _dropTags = new(data.Items.All.SelectMany(item => item.DropTags), StringComparer.OrdinalIgnoreCase);
@@ -531,7 +531,7 @@ internal static class LootSettingsContent
         // A loot type no loaded map uses may belong to a map this server did not load.
         public void ContainerTag(string tag, string where)
         {
-            if (!Array.Exists(_containerTags, known => LootTags.IsTagOrBelow(known, tag)) && (data.OtherMaps.IsEmpty || !LootTags.IsTagOrBelow(tag, LootTypeRoot)))
+            if (!Array.Exists(_containerTags, known => LootTags.IsTagOrBelow(known, tag)) && (data.OtherMaps.IsEmpty || !Array.Exists(s_lootTypeRoots, root => LootTags.IsTagOrBelow(tag, root))))
             {
                 throw invalid($"{where}: no container has the tag {tag} or a tag below it");
             }

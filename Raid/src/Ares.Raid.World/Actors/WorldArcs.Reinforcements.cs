@@ -114,7 +114,7 @@ public sealed partial class WorldArcs
             switch (caller.Update(now, situation))
             {
                 case ArcCallerOutcome.Alerted when target is { } place:
-                    int reached = AlertAround(arc, perception.Target, place, caller.Profile.Alert, now);
+                    int reached = Alert(arc, place, caller.Profile.Alert.Range, new ArcGroupAlert(perception.Target, place, caller.Profile.Alert.Awareness, now));
                     LogCall(arc, now, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around 0x{perception.Target:x}"));
                     break;
                 case ArcCallerOutcome.Called when caller.Profile.Arrival is { } arrival:
@@ -156,19 +156,31 @@ public sealed partial class WorldArcs
         return threat;
     }
 
-    // An alert reaches the ARCs around the target it names.
-    private int AlertAround(WorldArc sender, ulong target, Vector3D place, ArcAlertSignalProfile profile, double now)
+    /// <summary>Something other than an ARC tells every ARC around it about a player.</summary>
+    /// <param name="sender">What it is, for the log.</param>
+    /// <param name="place">Where it is, in world centimetres.</param>
+    /// <param name="range">How far from it ARCs learn of the player, in centimetres.</param>
+    /// <param name="alert">What they learn.</param>
+    public void AlertAround(string sender, Vector3D place, double range, ArcGroupAlert alert)
+    {
+        ForgetStates();
+        int reached = Alert(null, place, range, alert);
+        LogCall(sender, alert.SensedAt, string.Create(CultureInfo.InvariantCulture, $"alerted {reached} ARCs around it to 0x{alert.Target:x}"));
+    }
+
+    // An alert reaches the ARCs around a place, except the one that sends it.
+    private int Alert(WorldArc? sender, Vector3D place, double range, ArcGroupAlert alert)
     {
         int reached = 0;
         foreach (WorldArc arc in _arcs)
         {
-            if (arc.Index == sender.Index || arc.Destroyed || IsWreck(arc) || _motions[arc.Index].Senses is not { } senses
-                || ArcRoutes.Distance(Pose(arc).Location, place) > profile.Range)
+            if (arc.Index == sender?.Index || arc.Destroyed || IsWreck(arc) || _motions[arc.Index].Senses is not { } senses
+                || ArcRoutes.Distance(Pose(arc).Location, place) > range)
             {
                 continue;
             }
 
-            senses.Receive(new ArcGroupAlert(target, place, profile.Awareness, now), Pose(arc), now);
+            senses.Receive(alert, Pose(arc), alert.SensedAt);
             reached++;
         }
 

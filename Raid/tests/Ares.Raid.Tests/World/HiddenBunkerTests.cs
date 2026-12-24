@@ -340,7 +340,7 @@ public sealed class HiddenBunkerTests
             BunkerDownloads downloads = AtConsole(raid, player, console);
             int before = world.Arcs.All.Count;
             raid.Press(player, world.DownloadCatalog!.Interaction(console, BunkerDownloadRole.Start));
-            raid.Run(downloads.Start.EndsAt(0) + world.GameData.HiddenBunker.MaxDelaySeconds + 1);
+            raid.Run(downloads.Start.EndsAt(0) + world.GameData.HiddenBunker.Waves.MaxDelaySeconds + 1);
             WorldArc[] fireballs = [.. world.Arcs.All.Skip(before).Where(arc => arc.Class == Arcs.Fireball)];
             double height = downloads.Points[console].Location.Z;
             double[] above = [.. fireballs.Select(arc => arc.Location.Z - height)];

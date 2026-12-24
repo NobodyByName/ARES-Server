@@ -1,6 +1,7 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World;
 
@@ -42,6 +43,14 @@ internal class ScriptedRaiders
         player.Input(frame, frame + 3, target, focus: target, position: _places[player]);
         player.Input(frame, frame + 6, position: _places[player]);
         _frames[player] = frame + 6;
+    }
+
+    /// <summary>The player closes the loot screen they have open.</summary>
+    public void CloseMenu(ScriptedPlayer player)
+    {
+        uint frame = _frames[player];
+        player.Input(frame, frame + 3, 0, position: _places[player], request: PendulumInput.LootingMenuClosedRequest | PendulumInput.LastInteractionSuccessfulFlag);
+        _frames[player] = frame + 3;
     }
 
     public void Move(ScriptedPlayer player)

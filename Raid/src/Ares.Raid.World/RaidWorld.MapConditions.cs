@@ -2,8 +2,11 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Raids;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
@@ -13,6 +16,12 @@ public sealed partial class RaidWorld
 {
     // Keeps what the consoles draw apart from the antennas.
     private const int ConsoleSalt = 0x100;
+
+    // Keeps what the extractors draw apart from the bunker's.
+    private const int ExtractorSalt = 0x200;
+
+    // How far above an extractor's foot the ground beside it is looked for, in centimetres: the ground may rise there.
+    private const double ArrivalClearance = 500;
 
     /// <summary>The Frigate of the round's map condition, null without any. Advanced on the game loop only.</summary>
     public RoundFrigate? Frigate { get; }
@@ -34,6 +43,12 @@ public sealed partial class RaidWorld
 
     /// <summary>How clients get the switches and relays, or null on a map without any.</summary>
     public PowerCircuitCatalog? CircuitCatalog { get; }
+
+    /// <summary>The extractors ARCs bring down, or null in a raid without any.</summary>
+    public LandedExtractorStates? Extractors { get; }
+
+    /// <summary>How clients get the extractors, or null on a map none lands on.</summary>
+    public LandedExtractorCatalog? ExtractorCatalog { get; }
 
     /// <summary>
     /// The items the raid's switches ask for that nothing in it gives, so that a circuit stays without power unless a player
@@ -100,7 +115,7 @@ public sealed partial class RaidWorld
         {
             BunkerWaves waves = GameData.Map.HiddenBunker!.Waves;
             BunkerAntennaSpot spot = Bunker.Antennas[call.Device].Spot;
-            SendToDevice($"{spot.Direction} antenna", waves.EnemyTable, waves.Count, waves.DelaySeconds, spot.Place(waves.Location), call.Player, now,
+            SendArcs($"{spot.Direction} antenna", GameData.HiddenBunker.Waves, waves.EnemyTable, waves.Count, waves.DelaySeconds, spot.Place(waves.Location), call.Player, now,
                 unchecked((Seed * 397) ^ call.Device));
         }
     }
@@ -117,7 +132,7 @@ public sealed partial class RaidWorld
         BunkerDownloads shared = GameData.Map.HiddenBunker!.Downloads;
         while (Downloads.TryTakeCall(out BunkerCall call))
         {
-            SendToDevice($"console {call.Device}", shared.EnemyTable, 1, 0, shared.Points[call.Device].EnemyLocation, call.Player, now,
+            SendArcs($"console {call.Device}", GameData.HiddenBunker.Waves, shared.EnemyTable, 1, 0, shared.Points[call.Device].EnemyLocation, call.Player, now,
                 unchecked((Seed * 397) ^ (ConsoleSalt + call.Device)));
         }
 
@@ -130,10 +145,51 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Sends the ARCs a device of the Hidden Bunker brings, alert to the player who used it.
-    private void SendToDevice(string sender, string enemyTable, int count, double delaySeconds, Vector3D place, long player, double now, int seed)
+    // Moves the extractors on. One a raider starts to breach tells the ARCs around it of them, and brings some.
+    private void AdvanceExtractors(double now, double world)
     {
-        HiddenBunkerRules rules = GameData.HiddenBunker;
+        if (Extractors is null)
+        {
+            return;
+        }
+
+        Extractors.Advance(world, Timer.Elapsed(now));
+        while (Extractors.TryTakeCall(out ExtractorCall call))
+        {
+            LandedExtractor extractor = Extractors.Get(call.Extractor);
+            string sender = $"extractor {call.Extractor}";
+            if (Player(call.Player) is { Vanished: false, Motion.Motion.Position: var from } && State.FindPlayer(call.Player) is { } caller)
+            {
+                Arcs.AlertAround(sender, extractor.Location, ExtractorClasses.AlertRadius,
+                    new ArcGroupAlert(caller.AiTarget, from, ExtractorClasses.Alertness * ArcAiState.FullAwareness, now));
+            }
+
+            if (call.EnemyTable is not { } table)
+            {
+                continue;
+            }
+
+            // They arrive beside the extractor, not on it.
+            int seed = unchecked((((Seed * 397) ^ (ExtractorSalt + call.Extractor)) * 397) ^ call.Group);
+            (double sin, double cos) = Math.SinCos(new Random(seed).NextDouble() * 2 * Math.PI);
+            double away = GameData.LandedExtractors.WaveDistance;
+            Vector3D place = new(extractor.Location.X + (cos * away), extractor.Location.Y + (sin * away), extractor.Location.Z + ArrivalClearance);
+            SendArcs(sender, GameData.LandedExtractors.Waves, table, 1, 0, place, call.Player, now, seed);
+        }
+    }
+
+    // What is behind a hatch of an extractor: what the operator set for its tag, else what its pool gives.
+    private IReadOnlyList<ContainerItem?> FillHatch(ExtractorHatch hatch, PointOfInterestLootValue value, Random random)
+    {
+        LootContents contents = GameData.LootRules.LootOf(null, hatch.LootType) is { Loot: { } list } rule
+            ? GameData.LootRolls.Roll(rule.Name, list, hatch.SlotCount, random)
+            : GameData.LootRolls.Roll(hatch.LootType, ExtractorClasses.Extractor.Class, hatch.SlotCount, value, random);
+        return LootSlots.Of(contents.Stacks, hatch.SlotCount, GameData.Items);
+    }
+
+    // Sends the ARCs something of a map condition brings, alert to the player who used it.
+    private void SendArcs(string sender, ArcWaveRules rules, string enemyTable, int count, double delaySeconds, Vector3D place, long player, double now, int seed)
+    {
         if (rules.Enabled && GameData.Data.EnemyTables.GetValueOrDefault(enemyTable) is { } table)
         {
             Arcs.Send(new ArcWaves(sender, table, count, delaySeconds,

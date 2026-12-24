@@ -35,8 +35,8 @@ public sealed partial class RaidWorld
     // Height of a character's eyes above its location, in centimetres.
     private const double EyeHeight = 60;
 
-    // How near a hatch or an elevator a character may stand on it, in centimetres, and the vertical speed from which it is
-    // in the air instead, in cm/s.
+    // How near a hatch, an elevator or an extractor a character may stand on it, in centimetres, and the vertical speed from
+    // which it is in the air instead, in cm/s.
     private const double RaidActorReach = 800;
     private const double AirborneSpeed = 50;
 
@@ -123,6 +123,10 @@ public sealed partial class RaidWorld
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
             Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall)));
         LootStates = new LootStates(Loot, GameData.Items);
+        LootValueAreas lootValues = new(lootRules.Areas);
+        ExtractorCatalog = worlds.LandedExtractors;
+        Extractors = LandedExtractorStates.Of(map.LandedExtractors, ActiveDataLayers, GameData.LandedExtractors.ShutdownSeconds, seed,
+            (hatch, place, random) => FillHatch(hatch, lootValues.At(place), random));
         BreachItems = new BreachItems(GameData.Data, GameData.BreachItems, seed);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
@@ -166,7 +170,8 @@ public sealed partial class RaidWorld
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Channels = new ChannelLayout(Imports.GlobalActors.Count, Doors.Doors.Count, Ladders.Ladders.Count, Extraction.Points.Count, MaxPlayers, Doors.Areas.Count, Ziplines.Lines.Count,
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
-            Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0);
+            Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
+            PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0));
 
         // The map places its playable area inactive. Each client puts up the area's invisible walls once it is active.
         PlayableArea = new StaticWorldActor(ChannelLayout.PlayableArea, Imports.PlayableAreaGuid, ClassPaths.PlayableAreaLimiter,
@@ -228,6 +233,7 @@ public sealed partial class RaidWorld
         Bunker?.Release(player);
         Downloads?.Release(player);
         Circuits?.Release(player);
+        Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
         // A capsule that is leaving takes its players along, whose pods stay theirs.
@@ -745,8 +751,8 @@ public sealed partial class RaidWorld
     /// <returns>The place the item falls from.</returns>
     public PickupRelease Release(RaidPlayer player, Vector3D feet, double yaw)
     {
-        // The hatches and the extraction points (an elevator's floor, a train) are not in the map collision; a character in
-        // the air stands on neither.
+        // The hatches, the extraction points (an elevator's floor, a train) and what lands during the raid are not in the map
+        // collision; a character in the air stands on none of them.
         bool standing = Math.Abs(player.Motion?.Motion.Velocity.Z ?? 0) < AirborneSpeed;
         PickupRelease release = new(feet, PlayerStartCapsule.Group.HalfHeight, yaw);
         return release with
@@ -754,7 +760,8 @@ public sealed partial class RaidWorld
             OnRaidActor = standing
                 && (Hatches.Hatches.Any(hatch => Within(hatch, feet, RaidActorReach))
                     || Extraction.Points.Any(point => Apart(point.Placement.Location, feet) <= RaidActorReach || point.Contains(feet))
-                    || MultiProbeStates.Near(feet, RaidActorReach)),
+                    || MultiProbeStates.Near(feet, RaidActorReach)
+                    || Extractors?.Near(feet, RaidActorReach) == true),
             Blocked = Hatches.Hatches.Any(hatch => Within(hatch, release.Ahead, HatchRadius)),
         };
 
@@ -814,6 +821,7 @@ public sealed partial class RaidWorld
             AdvanceBunker(now, world);
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);
+            AdvanceExtractors(now, world);
         }
 
         foreach (RaidPlayer player in Players)

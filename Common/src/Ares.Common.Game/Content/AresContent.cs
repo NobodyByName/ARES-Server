@@ -120,6 +120,9 @@ public sealed class AresContent
     /// <summary>How the ARCs that come for whoever uses an antenna of the Hidden Bunker arrive.</summary>
     public const string HiddenBunkerFile = "hidden-bunker.json";
 
+    /// <summary>How the ARCs arrive that a landed extractor calls, and how long it takes to shut down.</summary>
+    public const string LandedExtractorsFile = "landed-extractors.json";
+
     /// <summary>Which map conditions each map offers, and when.</summary>
     public const string MapConditionsFile = "map-conditions.json";
 
@@ -180,6 +183,7 @@ public sealed class AresContent
         DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
         ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
+        LandedExtractors = LandedExtractorContent.Rules(Read<LandedExtractorDocument>(LandedExtractorsFile), problem => Invalid(LandedExtractorsFile, problem));
         MapConditions = MapConditionContent.Schedule(Read<MapConditionDocument>(MapConditionsFile), problem => Invalid(MapConditionsFile, problem));
         Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
@@ -322,7 +326,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -433,6 +437,9 @@ public sealed class AresContent
 
     /// <summary>The rules of the Hidden Bunker that the game files do not hold.</summary>
     public HiddenBunkerRules HiddenBunker { get; }
+
+    /// <summary>The rules of the extractors ARCs bring down that the game files do not hold.</summary>
+    public LandedExtractorRules LandedExtractors { get; }
 
     /// <summary>Which map conditions each map offers, and when.</summary>
     public MapConditionSchedule MapConditions { get; }

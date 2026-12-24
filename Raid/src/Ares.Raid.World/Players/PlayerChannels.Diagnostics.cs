@@ -356,6 +356,22 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>
+    /// The extractors ARCs brought down: those there are and those this client has, the hatches this player breached or broke
+    /// off, the descents this client refused, and what each extractor is doing; empty in a raid without any.
+    /// </summary>
+    public string Extractors
+    {
+        get
+        {
+            PlayerLandedExtractors own = _families.Of<PlayerLandedExtractors>();
+            return _raid.Extractors is { } extractors
+                ? $"landed={extractors.Count} ready={own.Ready} breached={own.Breached} cancelled={own.Cancelled}"
+                    + $" refusedDescents={own.RefusedDescents} states={string.Join(',', Enumerable.Range(0, extractors.Count).Select(index => extractors.Get(index).State))}"
+                : "";
+        }
+    }
+
     /// <summary>Antennas of the Hidden Bunker whose state this client has.</summary>
     public int AntennasReady => _families.Of<PlayerHiddenBunker>().Ready;
 

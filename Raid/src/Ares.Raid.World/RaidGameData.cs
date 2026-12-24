@@ -66,6 +66,7 @@ public sealed class RaidGameData
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
+        LandedExtractors = content.LandedExtractors;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -181,6 +182,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the Hidden Bunker (operator content).</summary>
     public HiddenBunkerRules HiddenBunker { get; }
+
+    /// <summary>The rules of the extractors ARCs bring down (operator content).</summary>
+    public LandedExtractorRules LandedExtractors { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }
