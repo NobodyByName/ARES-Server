@@ -162,10 +162,12 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
         _links.Advance(sender, steps);
     }
 
-    // Starts to give the client the mines near it that it does not have, the nearest first.
+    // Starts to give the client the mines near it that it does not have, the nearest first. When every channel is taken, one
+    // that waits gets the channel of the farthest mine beyond it, once that is closed.
     private void Start(IPlayerChannelsContext player, ReliableSender sender)
     {
         RaidWorld raid = player.Raid;
+        int closing = _links.Count(entry => entry.Value.Stage == ActorChannelStage.Closing);
         foreach (RaidMine mine in raid.Mines.Live.Select(index => raid.Mines.All[index]).Where(mine => Relevant(player, mine)).OrderBy(mine => Away(player, mine)))
         {
             if (_links.Contains(mine.Index) || _failed.Contains(mine.Index))
@@ -175,7 +177,20 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
 
             if (_links.FreeChannel() is not { } channel)
             {
-                return;
+                // A channel that closes already is for the nearest one that waits.
+                if (closing > 0)
+                {
+                    closing--;
+                    continue;
+                }
+
+                if (Farthest(player) is not { } farthest || Away(player, raid.Mines.All[farthest.Index]) <= Away(player, mine))
+                {
+                    return;
+                }
+
+                _links.Set(farthest.Index, Close(sender, farthest.Link, Bunches.Relevancy));
+                continue;
             }
 
             // Each class goes once per client.
@@ -188,6 +203,22 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
             _links.Set(mine.Index, new MineLink(ActorChannelStage.Exporting, channel, null));
         }
     }
+
+    // The mine farthest from the player among those with an open channel.
+    private (int Index, MineLink Link)? Farthest(IPlayerChannelsContext player)
+    {
+        KeyValuePair<int, MineLink>[] open = [.. _links.Where(entry => entry.Value.Stage == ActorChannelStage.Open)];
+        if (open.Length == 0)
+        {
+            return null;
+        }
+
+        (int index, MineLink link) = open.MaxBy(entry => Away(player, player.Raid.Mines.All[entry.Key]));
+        return (index, link);
+    }
+
+    private static MineLink Close(ReliableSender sender, MineLink link, int reason) =>
+        link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, reason)) };
 
     private static bool MayDisarm(IPlayerChannelsContext player, RaidMine mine) => mine.Owner.Id == player.Member.Id
         || (!player.Raid.AreFriends(mine.Owner.Id, player.Member.Id) && player.Member.Skills.Has(GameNames.SkillTags.MineDisarm));
@@ -277,9 +308,6 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
         {
             // It opens again once the player is near.
         }
-
-        private static MineLink Close(ReliableSender sender, MineLink link, int reason) =>
-            link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, reason)) };
 
         // Shows what a mine does now. One that flies already was set off before.
         private MineLink Show(ReliableSender sender, RaidMine mine, MineLink link)
