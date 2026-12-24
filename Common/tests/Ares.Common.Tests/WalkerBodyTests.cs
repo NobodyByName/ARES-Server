@@ -50,7 +50,7 @@ public sealed class WalkerBodyTests
     }
 
     [RealDataFact]
-    public void The_Bombardier_stands_on_six_legs_and_turns_its_head()
+    public void The_Bombardier_stands_on_six_legs_and_carries_a_mortar_on_its_head()
     {
         if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(BombardierArc.Class.Class.Class, out ArcWalker? bombardier))
         {
@@ -59,6 +59,10 @@ public sealed class WalkerBodyTests
 
         Assert.Equal(6, bombardier.Bodies.Count(body => body.Foot is not null));
         Assert.Equal(BombardierArc.HeadPivotPartId, bombardier.Bodies.Single(body => body.PartId == BombardierArc.HeadPartId).Joint!.ParentPartId);
+        ArcWeapon mortar = Assert.Single(RealGameData.Data.ArcWeapons.ByClass[BombardierArc.Class.Class.Class].Weapons);
+        Assert.NotNull(mortar.Mortar);
+        Assert.Equal((BombardierMortar.StateMachineClass, BombardierMortar.PartId, BombardierMortar.CapabilityId),
+            (mortar.StateMachineClass, Assert.Single(mortar.PartIds), mortar.CapabilityId));
 
         // It is searched part by part: its head, and both parts of every leg.
         ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[BombardierArc.Class.Class.Class];

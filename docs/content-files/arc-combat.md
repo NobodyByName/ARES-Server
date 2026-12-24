@@ -14,7 +14,7 @@
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
-Skulkers and Bastions shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
+Skulkers, Bastions and Bombardiers shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
 [calls others in](#calling-others-in) and a Spotter alerts them.
@@ -68,6 +68,11 @@ starts the next burst `start.reengageSeconds` later. Its gun follows its [head](
 while that points at its target. Its barrel ends three meters ahead of its middle, so it can't hit anyone under it or right
 beside it. Once its target is out of sight, or its gun couldn't point at it, for `interrupt.sightLossGraceSeconds`, it stops at
 once, without winding down. How far its bullets stray and how fast it notices players are guesses.
+
+A Bombardier lobs one shell at a time in a high arc, so it reaches players behind cover. Under a roof it only reaches one
+near the edge. It stops as soon as it sees its target in range and has a way for its shell, and fires
+until the target is out of sight or too far away. Its head turns ahead of a target that runs. It doesn't fire at anyone
+nearer than `start.minDistance`, which is a guess, and so are its first delay and how fast it notices players.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,

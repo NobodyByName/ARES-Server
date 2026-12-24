@@ -24,7 +24,8 @@ public sealed class WalkerFightTests
     private const double Eyes = 150;
 
     // Each of them and the lower part of one of its legs.
-    private static readonly (ArcClass Type, string LowerLeg)[] s_walkers = [(Arcs.Leaper, "LowerLeg_L_01"), (Arcs.Bastion, "LowerLeg_01_L_01")];
+    private static readonly (ArcClass Type, string LowerLeg)[] s_walkers = [(Arcs.Leaper, "LowerLeg_L_01"), (Arcs.Bastion, "LowerLeg_01_L_01"),
+        (Arcs.Bombardier, "LowerLeg_01_L_01")];
 
     // The ground is within this distance below the middle of one that stands and of a wreck, in centimetres.
     private const double StandingReach = 250;

@@ -8,7 +8,7 @@
     "chaseSpeed": 205,
     "acceleration": 300,
     "turnRate": 70,
-    "stopDistance": 2000,
+    "stopDistance": 1500,
     "replanSeconds": 1,
     "stance": [
       { "bone": "LowerLeg_01_L_01", "forward": 305, "right": -190, "phase": 0 },
@@ -37,6 +37,22 @@
       { "speed": 0, "height": 0.6, "sag": 0 }
     ],
     "head": { "bone": "Head_01", "turnRate": 150, "gunTilt": 90 }
+  },
+  "shooting": {
+    "start": {
+      "firstDelaySeconds": { "min": 0.5, "max": 1.5 },
+      "reengageSeconds": 2,
+      "sightRequired": true,
+      "minDistance": 1750,
+      "maxDistance": 11500,
+      "maxTiltDegrees": 45,
+      "holdsPosition": true
+    },
+    "timing": { "windUpExtraSeconds": 0, "windDownExtraSeconds": 0 },
+    "interrupt": { "onSightLossInWindUp": true, "onSightLossInBurst": true, "sightLossGraceSeconds": 1.5 },
+    "aim": { "height": 100, "spreadDegrees": 0, "trackInBurst": true, "stampPerSecond": 32 },
+    "target": { "radius": 35, "halfHeight": 90 },
+    "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
   },
   "awareness": {
     "sightRange": 4971,

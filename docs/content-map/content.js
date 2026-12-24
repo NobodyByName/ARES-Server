@@ -1472,7 +1472,8 @@ globalThis.AresContent = {
             {
               "name": "Bombardier",
               "technical": "DA_EnemyType_ChonkPlatform_Mortar",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. It doesn't push players away or call its Spotters yet, and its shells can't be shot down."
             },
             {
               "name": "Queen",

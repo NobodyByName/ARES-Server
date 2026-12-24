@@ -27,7 +27,7 @@ internal sealed class WalkerYard
     private const double Step = 1.0 / 30;
 
     private static readonly PlacementFlags s_solid = CollisionChannelMask.Of(GameCollisionChannels.Minion) | CollisionChannelMask.Of(GameCollisionChannels.AiVisibility)
-        | CollisionChannelMask.Of(GameCollisionChannels.Projectile) | CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile);
+        | CollisionChannelMask.Of(GameCollisionChannels.Projectile) | CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile) | CollisionChannelMask.Of(CollisionChannel.WorldStatic);
 
     private readonly List<CapabilityStatePath> _states = [];
     private long _logged;

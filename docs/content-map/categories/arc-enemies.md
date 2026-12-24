@@ -35,7 +35,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-1-3"></a>Skulker | Present | Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it. |
 | <a id="content-root-2-1-4"></a>Bully | Not implemented |  |
 | <a id="content-root-2-1-5"></a>Bastion | Present | Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, or hurt who it walks into. |
-| <a id="content-root-2-1-6"></a>Bombardier | Not implemented |  |
+| <a id="content-root-2-1-6"></a>Bombardier | Present | Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. It doesn't push players away or call its Spotters yet, and its shells can't be shot down. |
 | <a id="content-root-2-1-7"></a>Queen | Not implemented |  |
 | <a id="content-root-2-1-8"></a>Matriarch | Not implemented |  |
 

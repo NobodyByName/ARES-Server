@@ -34,7 +34,7 @@ public static class BombardierArc
         ]),
         ArcAttributeSets.TwoPartSets,
         30000,
-        new Dictionary<string, TurretStates>(StringComparer.Ordinal))
+        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [BombardierMortar.StateMachineClass] = BombardierMortar.States })
     {
         GroundAgent = GroundAgents.Large,
         PartPosesSlot = PartPosesSlot,
@@ -42,5 +42,35 @@ public static class BombardierArc
         TurretAimKind = 2,
         SearchedPart = ("Scavengeable Part", HeadPartId),
         OtherSearchedParts = [17, 18, 23, 24, 29, 30, 35, 36, 41, 42, 47, 48],
+    };
+}
+
+/// <summary>The Bombardier's mortar, which lobs one shell at a time.</summary>
+public static class BombardierMortar
+{
+    /// <summary>The mortar's capability id.</summary>
+    public const byte CapabilityId = 0;
+
+    /// <summary>The part with the mortar, which the head carries.</summary>
+    public const int PartId = 16;
+
+    /// <summary>Class path of its state machine.</summary>
+    public const string StateMachineClass = "/Game/Pioneer/Enemies/ChonkMortar/ChonkPlatform/Capabilities/CSM_ChonkMortar_FarAttack.CSM_ChonkMortar_FarAttack_C";
+
+    /// <summary>
+    /// The states it fires with, numbered as in the game's state machine. That they follow each other as the
+    /// <see cref="BastionGun"/>'s do is assumed.
+    /// </summary>
+    public static TurretStates States { get; } = new(
+        Windup: new CapabilityStatePath([8, 6]),
+        Ready: new CapabilityStatePath([8, 1]),
+        Shot: new CapabilityStatePath([8, 15]),
+        Wait: new CapabilityStatePath([8, 39]),
+        PatternEnd: new CapabilityStatePath([8, 26]),
+        Cooldown: new CapabilityStatePath([8, 40]),
+        Idle: new CapabilityStatePath([8, 32]),
+        Interrupted: new CapabilityStatePath([8, 40]))
+    {
+        StopsWhenCut = true,
     };
 }
