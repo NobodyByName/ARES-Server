@@ -172,13 +172,13 @@ internal sealed class ArcJumping
 
     private static bool Within(ArcJumpRange range, double distance, double age) => distance >= range.MinDistance && distance <= range.MaxDistance && age <= range.SensedSeconds;
 
-    // The jump it takes now: onto its target when nothing is in the way, or to get free.
+    // The jump it takes now: onto its target, unless it lost that or something is in the way, or to get free.
     private ArcJumpPlan? Plan(ArcJump jump, ArcSituation situation)
     {
         Double3 from = _walking.Stride.Location;
         if (!jump.Frees)
         {
-            return Onto(jump, from, Double3.From(situation.TargetLocation ?? default), Double3.From(situation.TargetVelocity)) is { } onto
+            return situation.TargetLocation is { } target && Onto(jump, from, Double3.From(target), Double3.From(situation.TargetVelocity)) is { } onto
                 && onto.Fits(_collision, from, _walking.Height)
                 ? onto
                 : null;

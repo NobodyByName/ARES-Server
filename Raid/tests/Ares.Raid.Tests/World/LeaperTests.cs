@@ -128,6 +128,21 @@ public sealed class LeaperTests
     }
 
     [Fact]
+    public void One_that_loses_its_target_before_it_jumps_stays_where_it_is()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(2000);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(s_jump.WindUp), 6);
+        yard.Players.Clear();
+        Assert.True(yard.Arcs.ForceAlertness(yard.Arc, new ArcForcedAlertness(ArcAiState.Idle, 0)));
+        yard.Until(() => yard.States().Contains(s_jump.Failure), 5);
+        yard.Run(1);
+        Assert.InRange(yard.Height, 60, 200);
+    }
+
+    [Fact]
     public void Shot_down_in_the_air_it_falls_to_the_floor()
     {
         WalkerYard yard = Yard();
