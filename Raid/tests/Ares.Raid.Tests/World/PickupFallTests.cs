@@ -221,7 +221,7 @@ public sealed class PickupFallTests
         int cell = builder.AddCell("/Game/Cell", []);
         foreach (Slab slab in slabs)
         {
-            int body = builder.AddBody(SyntheticMaps.Body("slab", boxes: [SyntheticMaps.Box(slab.HalfExtents)]));
+            int body = builder.AddBody(SyntheticMaps.Body($"slab {slab}", boxes: [SyntheticMaps.Box(slab.HalfExtents)]));
             builder.AddPlacement(body, cell, SyntheticMaps.At(slab.Center.X, slab.Center.Y, slab.Center.Z, SyntheticMaps.Rotation(slab.Degrees, 0, 1, 0)),
                 CollisionChannelMask.Of(CollisionChannel.WorldDynamic));
         }
