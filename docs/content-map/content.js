@@ -164,7 +164,7 @@ globalThis.AresContent = {
             {
               "name": "Harvester",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. What is in a locker is inferred. The power cells and the core with its loot are missing. The Queen is there and walks, not yet seen in a live run, but fires nothing yet."
+              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. What is in a locker is inferred, and searching one gives no experience: the game files name none for it. The power cells and the core with its loot are missing. The Queen is there and walks, not yet seen in a live run, but fires nothing yet."
             },
             {
               "name": "Matriarch",
