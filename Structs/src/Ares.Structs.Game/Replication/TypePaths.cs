@@ -16,6 +16,7 @@ public static class ClassPaths
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
     public const string BpMobilityGadgetSnapHookC = "/Game/Pioneer/Items/MobilityGadgets/SnapHook/BP_MobilityGadget_SnapHook.BP_MobilityGadget_SnapHook_C";
+    public const string BpWItemDeployableJumpMineBaseC = "/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C";
     public const string BpItemBasicMeleeWeaponC = "/Game/Pioneer/Items/_GENERATED_/P2Prototype/BasicMeleeWeapon/BP_Item_BasicMeleeWeapon.BP_Item_BasicMeleeWeapon_C";
     public const string ActorAudioDataComponent = "/Script/Angelscript.ActorAudioDataComponent";
     public const string AnnouncementHandlerComponent = "/Script/Angelscript.AnnouncementHandlerComponent";
@@ -39,6 +40,7 @@ public static class ClassPaths
     public const string CourierComponent = "/Script/Angelscript.CourierComponent";
     public const string DbnoFlareActor = "/Script/Angelscript.DBNOFlareActor";
     public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
+    public const string DeployableItem = "/Script/Angelscript.DeployableItem";
     public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";

@@ -88,7 +88,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 SnapHookReady = HookInHand(hand),
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
                 PrimaryUseBuffered = _buffer.Buffered,
-                UseDecidesWalk = HealingItemInHand(hand) is not null,
+                UseDecidesWalk = UseInHand(hand) is not null,
                 Melee = SwingMovement,
             };
             // The gun may have left its slot since the latest input: nothing is in hand then.
@@ -135,8 +135,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <param name="aim">Where the item in hand shoots from and what it points at; null while the client says none.</param>
     /// <param name="pellets">What the client says the shot of its energy shotgun hit; null on a frame that says nothing.</param>
     /// <param name="bashAim">Which way a bash of the gun in hand goes, a unit vector; null while the client says none.</param>
+    /// <param name="placing">Where a mine in hand can be put down; null while the client says no camera.</param>
     public void Apply(WeaponInput input, IReadOnlyDictionary<Guid, ulong>? itemObjects = null, bool equipBlocked = false, bool reloadBlocked = false,
-        MoodInput mood = default, WeaponAim? aim = null, PelletHits? pellets = null, Vector3D? bashAim = null)
+        MoodInput mood = default, WeaponAim? aim = null, PelletHits? pellets = null, Vector3D? bashAim = null, MinePlacing? placing = null)
     {
         if (input.Frame <= _frame)
         {
@@ -174,7 +175,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             Version++;
         }
 
-        UseItem(input, frame, hand);
+        UseItem(input, frame, hand, placing);
         UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
         UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets, bashAim);

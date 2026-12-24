@@ -13,7 +13,7 @@ public sealed class ItemTraitsTests
     private static readonly long[] s_branches = [TestGameData.Loadout.Branches.Backpack, TestGameData.Loadout.Branches.MainWeapon, TestGameData.Loadout.Branches.Shield];
 
     [Fact]
-    public void Held_item_classes_are_the_firearms_hand_items_snap_hook_and_healing_items()
+    public void Held_item_classes_are_the_firearms_hand_items_snap_hook_healing_items_and_mines()
     {
         // The firearms of the kinds the raid fires are held.
         Dictionary<ushort, string> expected = TestGameData.Items.Firearms
@@ -35,7 +35,13 @@ public sealed class ItemTraitsTests
             expected[index] = item.ItemClass;
         }
 
+        foreach (ushort index in TestGameData.Items.Mines.Keys)
+        {
+            expected[index] = TestGameData.Items.Carried[index].ItemClass;
+        }
+
         Assert.NotEmpty(TestGameData.Items.HealingItems);
+        Assert.NotEmpty(TestGameData.Items.Mines);
         Assert.Equal(expected.OrderBy(entry => entry.Key), TestGameData.Items.HeldItemClasses.OrderBy(entry => entry.Key));
     }
 
@@ -142,7 +148,7 @@ public sealed class ItemTraitsTests
     }
 
     [Fact]
-    public void Only_the_snap_hook_and_healing_items_are_drawn_from_the_belt()
+    public void Only_the_snap_hook_healing_items_and_mines_are_drawn_from_the_belt()
     {
         List<int> quick = [];
         foreach (ItemDefinition usable in TestGameData.Items.Definitions.CarriedItems)
@@ -167,7 +173,8 @@ public sealed class ItemTraitsTests
         }
 
         Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Select(item => item.UsableIndex)
-            .Where(index => index == TestGameData.Items.SnapHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index)))], quick);
+            .Where(index => index == TestGameData.Items.SnapHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index))
+                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)))], quick);
     }
 
     // Moves the loot item into the first loadout, backpack or belt slot that takes it.

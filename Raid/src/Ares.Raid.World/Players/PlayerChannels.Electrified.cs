@@ -80,7 +80,7 @@ public sealed partial class PlayerChannels
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks
     // firing and using an item as the client's own fire block does, and equipping and reloading as the movement does; an ARC
     // that holds on blocks the same, except equipping. An object in the hands blocks all of it, and aiming.
-    private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned, bool held)
+    private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned, bool held, double now)
     {
         bool carrying = Carrying;
         WeaponInput controls = stunned || held || carrying ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
@@ -88,7 +88,8 @@ public sealed partial class PlayerChannels
         MoodInput mood = movement?.MoodInput ?? default;
         Vector3D? bashAim = _member.Weapons.CanBash ? _input.BashAim(input.Frame, MeleePose.Centre(low) + WeaponBashProtocol.OriginHeight) : null;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || carrying || (movement?.EquipBlocked ?? false), stunned || held || carrying || (movement?.ReloadBlocked ?? false),
-            carrying ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim);
+            carrying ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim,
+            _raid.PlacingFor(_input.View(input.Frame), now));
         // A fall on an earlier tick of the same packet may have downed the character.
         EndBlockedAttack(stunned, held);
         if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)

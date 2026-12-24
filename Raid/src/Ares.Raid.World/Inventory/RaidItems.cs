@@ -50,6 +50,8 @@ public sealed class RaidItems
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.HeldClass!);
         HealingItems = Traits.All.Where(traits => traits.Healing is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Healing!);
+        Mines = Traits.All.Where(traits => traits.Mine is not null)
+            .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Mine!);
         Carried = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex));
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
@@ -169,6 +171,9 @@ public sealed class RaidItems
 
     /// <summary>The use values of each healing item, by usable index.</summary>
     public IReadOnlyDictionary<ushort, HealingItemDefinition> HealingItems { get; }
+
+    /// <summary>The mines raiders put down, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, JumpMineDefinition> Mines { get; }
 
     /// <summary>The items players can carry in a raid (and so drop), by usable index.</summary>
     public IReadOnlyDictionary<ushort, ItemDefinition> Carried { get; }

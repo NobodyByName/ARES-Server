@@ -16,7 +16,11 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Index">Index in <see cref="WorldArcs.All"/>.</param>
 /// <param name="Centre">Its middle, in world centimetres.</param>
 /// <param name="Radius">Radius of the ball, in centimetres.</param>
-public readonly record struct ArcBlastBody(int Index, Vector3D Centre, double Radius);
+public readonly record struct ArcBlastBody(int Index, Vector3D Centre, double Radius)
+{
+    /// <summary>Its velocity, in centimetres per second.</summary>
+    public Vector3D Velocity { get; init; }
+}
 
 /// <summary>A player a blast hits.</summary>
 /// <param name="Target">The character's <see cref="ArcAiState.TargetComponentName"/> component (see <see cref="ArcSensedPlayer"/>).</param>

@@ -63,6 +63,7 @@ public sealed class RaidGameData
         DownedFlare = content.DownedFlare;
         content.CheckCarrying(data);
         Carrying = content.Carrying;
+        Mines = content.Mines;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
@@ -173,6 +174,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the objects raiders carry (operator content).</summary>
     public CarryingRules Carrying { get; }
+
+    /// <summary>The rules of the mines raiders put down (operator content).</summary>
+    public MineRules Mines { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }

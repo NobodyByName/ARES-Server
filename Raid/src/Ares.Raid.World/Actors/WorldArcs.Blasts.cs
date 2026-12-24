@@ -27,7 +27,7 @@ public sealed partial class WorldArcs
     /// <summary>The balls the ARCs that can be hit take up, wrecks left out.</summary>
     public IEnumerable<ArcBlastBody> Bodies => _arcs
         .Where(arc => !arc.Destroyed && !IsWreck(arc) && _motions[arc.Index] is { Health: not null, Movement: not null })
-        .Select(arc => new ArcBlastBody(arc.Index, Pose(arc).Location, _motions[arc.Index].Movement!.BodyRadius));
+        .Select(arc => new ArcBlastBody(arc.Index, Pose(arc).Location, _motions[arc.Index].Movement!.BodyRadius) { Velocity = Pose(arc).Velocity });
 
     /// <summary>The round of a player's launcher explodes: the ARCs it reaches take its damage and go into combat on the shooter.</summary>
     /// <param name="explosion">The explosion.</param>

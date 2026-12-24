@@ -389,7 +389,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 while (weapons.TryPeek(out WeaponInput input) && input.Frame <= movement.Frame + 1)
                 {
-                    ApplyWeapons(weapons.Dequeue(), movement, stunned, held);
+                    ApplyWeapons(weapons.Dequeue(), movement, stunned, held, now);
                 }
 
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.TakeHeldItem());
@@ -400,7 +400,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
             foreach (WeaponInput input in weapons)
             {
-                ApplyWeapons(input, _frames.Movement, stunned, held);
+                ApplyWeapons(input, _frames.Movement, stunned, held, now);
             }
 
             // Completed healing item uses take effect, then the healing running on the character catches up with the newest
@@ -408,6 +408,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             foreach (CompletedUse use in _member.Weapons.TakeCompletedUses())
             {
                 _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+            }
+
+            foreach (PlacedMine placed in _member.Weapons.TakePlacedMines())
+            {
+                _raid.PutDown(_member, placed, now);
             }
 
             _member.Healing.Advance(latest - 1);

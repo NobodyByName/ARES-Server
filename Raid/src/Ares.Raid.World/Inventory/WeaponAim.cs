@@ -3,6 +3,11 @@ using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Inventory;
 
+/// <summary>What a raider looks at through the camera.</summary>
+/// <param name="From">Where the camera is.</param>
+/// <param name="Aim">Where it looks to: the control rotation.</param>
+public readonly record struct CameraView(Vector3D From, Rotator Aim);
+
 /// <summary>Where the item in hand shoots from and what it points at, as the client aims it (<c>CalculateAimValues</c>).</summary>
 /// <param name="From">Where a shot starts: beside the character, on the line from the barrel to the target.</param>
 /// <param name="Target">The point under the client's crosshair.</param>
@@ -32,9 +37,7 @@ public readonly record struct WeaponAim(Vector3D From, Vector3D Target, Vector3D
     public static WeaponAim Of(Vector3D feet, Vector3D barrel, Vector3D camera, double yaw, double pitch, double distance, (double Yaw, double Pitch) sway = default)
     {
         Vector3D forward = Facing(yaw, pitch);
-        double sideways = Math.Sqrt((camera.X * camera.X) + (camera.Y * camera.Y));
-        double kept = sideways > CameraRadius ? CameraRadius / sideways : 1;
-        Vector3D eye = Along(feet, new Vector3D(camera.X * kept, camera.Y * kept, Math.Clamp(camera.Z, -CameraHeight, CameraHeight)), yaw);
+        Vector3D eye = CameraPlace(feet, camera, yaw);
         Vector3D target = Moved(eye, forward, distance);
 
         Vector3D muzzle = Along(feet, barrel, yaw);
@@ -48,6 +51,18 @@ public readonly record struct WeaponAim(Vector3D From, Vector3D Target, Vector3D
         return (direction.X * forward.X) + (direction.Y * forward.Y) + (direction.Z * forward.Z) < 0
             ? new WeaponAim(from, from, Facing(yaw + sway.Yaw, pitch + sway.Pitch))
             : new WeaponAim(from, target, Facing(shotYaw + sway.Yaw, shotPitch + sway.Pitch));
+    }
+
+    /// <summary>Where the camera is, which counts only so far from the character.</summary>
+    /// <param name="feet">The character's feet.</param>
+    /// <param name="camera">The camera relative to them, along the heading: X forward, Y to the right, Z up.</param>
+    /// <param name="yaw">Heading of the control rotation, in radians.</param>
+    /// <returns>Its place.</returns>
+    public static Vector3D CameraPlace(Vector3D feet, Vector3D camera, double yaw)
+    {
+        double sideways = Math.Sqrt((camera.X * camera.X) + (camera.Y * camera.Y));
+        double kept = sideways > CameraRadius ? CameraRadius / sideways : 1;
+        return Along(feet, new Vector3D(camera.X * kept, camera.Y * kept, Math.Clamp(camera.Z, -CameraHeight, CameraHeight)), yaw);
     }
 
     /// <summary>

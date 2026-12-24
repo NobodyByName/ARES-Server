@@ -2863,22 +2863,26 @@ globalThis.AresContent = {
             {
               "name": "Explosive Mine",
               "technical": "DA_Item_Deployable_JumpMine_Explosive",
-              "status": "present"
+              "status": "present",
+              "note": "Raiders put it down; it jumps and bursts when a foe or an ARC comes near, or when it is shot. How much it slows down in the air is a guess. Not yet checked in a live run."
             },
             {
               "name": "Jolt Mine",
               "technical": "DA_Item_JoltMine",
-              "status": "present"
+              "status": "present",
+              "note": "An item in the stash and in loot; it cannot be put down yet. Its burst still has to stun raiders and ARCs."
             },
             {
               "name": "Pulse Mine",
               "technical": "DA_Item_JumpMine_Impulse",
-              "status": "present"
+              "status": "present",
+              "note": "An item in the stash and in loot; it cannot be put down yet. Its burst still has to push away whoever is near."
             },
             {
               "name": "Gas Mine",
               "technical": "DA_Item_JumpMine_StaminaDoT",
-              "status": "present"
+              "status": "present",
+              "note": "An item in the stash and in loot; it cannot be put down yet. Its burst still has to leave a cloud of gas that takes stamina."
             },
             {
               "name": "Blaze Grenade Trap",
@@ -8045,8 +8049,8 @@ globalThis.AresContent = {
             {
               "name": "Mine Disarm Oct Tree",
               "technical": "DA_CharacterSkill_MineDisarm_OctTree",
-              "status": "missing",
-              "note": "Can be unlocked, but mines cannot be disarmed yet."
+              "status": "present",
+              "note": "Lets a raider disarm the mines of raiders outside their squad. Not yet checked in a live run."
             },
             {
               "name": "Natural Adrenaline Shot",

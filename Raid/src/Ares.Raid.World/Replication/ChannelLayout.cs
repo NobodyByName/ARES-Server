@@ -68,6 +68,9 @@ public sealed class ChannelLayout
     // Channels the objects raiders carry share; each holds one only while it is delivered, moves or changes.
     private const int CarryableChannels = 16;
 
+    // Channels the mines raiders put down share; a mine holds one while the client has it, and the nearest get them.
+    private const int MineChannels = 48;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -110,6 +113,7 @@ public sealed class ChannelLayout
         Carryables = new ChannelRange(PowerDevices.End, CarryableChannels);
         Extractors = new ChannelRange(Carryables.End, extractors);
         Generators = new ChannelRange(Extractors.End, generators);
+        Mines = new ChannelRange(Generators.End, MineChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -177,6 +181,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the objects raiders carry share.</summary>
     public ChannelRange Carryables { get; }
+
+    /// <summary>The channels the mines raiders put down share.</summary>
+    public ChannelRange Mines { get; }
 
     /// <summary>The channels the burning ground of dead ARCs shares.</summary>
     public ChannelRange FirePatches { get; }

@@ -39,6 +39,9 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
     private readonly Func<BulletHit, ArcShooter?> _shooter = shooter ?? throw new ArgumentNullException(nameof(shooter));
     private readonly Action<BulletHit> _playerHit = playerHit ?? throw new ArgumentNullException(nameof(playerHit));
 
+    /// <summary>Takes a hit on neither an ARC nor a player, which may have landed on a mine.</summary>
+    public Action<BulletHit>? OtherHit { get; init; }
+
     /// <summary>Hits that pushed an ARC.</summary>
     public int Applied { get; private set; }
 
@@ -71,6 +74,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
         if (hit is { Target: BulletHitTarget.Arc or BulletHitTarget.Player, Shot: { } shot })
         {
             who?.Weapons?.Landed(shot);
+        }
+
+        if (hit.Target == BulletHitTarget.World)
+        {
+            OtherHit?.Invoke(hit);
         }
 
         if (who is not { Vanished: true })

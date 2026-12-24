@@ -255,6 +255,9 @@ public static class PropertyNames
     public const string Delta = "Delta";
     public const string DeltaFlags = "DeltaFlags";
     public const string DeltaSeconds = "DeltaSeconds";
+    public const string DeploymentAttachmentTarget = "DeploymentAttachmentTarget";
+    public const string DeploymentRelativeLocation = "DeploymentRelativeLocation";
+    public const string DeploymentRelativeRotation = "DeploymentRelativeRotation";
     public const string DeploymentTimeModifier = "DeploymentTimeModifier";
     public const string DescriptionCategory = "DescriptionCategory";
     public const string DestructionTriggerType = "DestructionTriggerType";
@@ -987,6 +990,7 @@ public static class PropertyNames
     public const string StaminaRechargeRate = "StaminaRechargeRate";
     public const string StaminaRechargeWeightBuffer = "StaminaRechargeWeightBuffer";
     public const string StartDateTime = "StartDateTime";
+    public const string StartDeploymentTimestamp = "StartDeploymentTimestamp";
     public const string StartLocation = "StartLocation";
     public const string StartOffset = "StartOffset";
     public const string StartServerWorldTime = "StartServerWorldTime";
@@ -1464,6 +1468,7 @@ public static class FunctionNames
     public const string ReceiveEndOfRoundJourneySummary = "ReceiveEndOfRoundJourneySummary";
     public const string ReceiveEventItemExchangeData = "ReceiveEventItemExchangeData";
     public const string ReceiveXpData = "ReceiveXPData";
+    public const string ReplicateToClient = "ReplicateToClient";
     public const string RootMotionDebugClientPrintOnScreen = "RootMotionDebugClientPrintOnScreen";
     public const string SendInputDeviceChanged = "SendInputDeviceChanged";
     public const string ServerAbilityRpcBatch = "ServerAbilityRPCBatch";

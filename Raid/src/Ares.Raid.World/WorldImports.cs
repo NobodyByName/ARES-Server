@@ -158,17 +158,18 @@ public sealed class WorldImports
     }
 
     /// <summary>
-    /// The replication schemas with the healing, firearm and shield item classes the schemas do not know, each known by its
+    /// The replication schemas with the healing, firearm, shield and mine item classes the schemas do not know, each known by its
     /// game data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
     /// and is exported with its checksum. A held firearm class (<see cref="FirearmNodes.ByScriptClass"/>) is known by its
     /// script class and, as no class between it and <see cref="ClassPaths.ItemBase"/> declares replicated members,
     /// exported with <see cref="ClassPaths.ItemBase"/>'s checksum. A shield item class is known as an item base (its armor value is written apart,
     /// <see cref="ArmorItemProperties"/>) and is exported with <see cref="ArmorItemProperties.ExportChecksum"/>. The class
-    /// of the effects healing items play on completion is known by its native ancestor.
+    /// of the effects healing items play on completion is known by its native ancestor. A mine's item class shares where the
+    /// mine goes as well, and so is known as and exported with the checksum of <see cref="ClassPaths.DeployableItem"/>.
     /// </summary>
     /// <param name="catalog">The replication schemas.</param>
-    /// <param name="gameData">The game data: the healing items, the held firearms and the shields.</param>
-    /// <returns>The schemas with the healing, firearm and shield item classes.</returns>
+    /// <param name="gameData">The game data: the healing items, the held firearms, the shields and the mines.</param>
+    /// <returns>The schemas with the healing, firearm, shield and mine item classes.</returns>
     public static ReplicationCatalog WithItemClasses(ReplicationCatalog catalog, RaidGameData gameData)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -184,7 +185,9 @@ public sealed class WorldImports
         IEnumerable<ReferenceClass> effects = Unknown([catalog.Property(ItemUseProtocol.ItemEffectParameter).TypePath
                 ?? throw new InvalidOperationException("The item effect parameter names no class")])
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
-        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects]);
+        IEnumerable<ReferenceClass> mines = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass))
+            .Select(path => new ReferenceClass(path, ClassPaths.DeployableItem, catalog.Class(ClassPaths.DeployableItem).Checksum));
+        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. mines]);
 
         IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));

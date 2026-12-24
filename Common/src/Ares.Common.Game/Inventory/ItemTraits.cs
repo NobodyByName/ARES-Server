@@ -30,10 +30,13 @@ public sealed record ItemTraits(int UsableIndex)
 
     /// <summary>What a use of the item restores and how the use runs; null for items that do not heal.</summary>
     public HealingItemDefinition? Healing { get; init; }
+
+    /// <summary>The mine a use of the item puts down; null for items that put down none.</summary>
+    public JumpMineDefinition? Mine { get; init; }
 }
 
 /// <summary>
-/// The traits of every item the servers handle: carried items, hand items, held gadgets and healing items. Built from the game data once
+/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items and mines. Built from the game data once
 /// at startup and passed to what needs it.
 /// </summary>
 public sealed class ItemTraitsTable
@@ -62,13 +65,14 @@ public sealed class ItemTraitsTable
             [sources.SnapHook.UsableIndex] = new QuickUseTimes(sources.SnapHook.UnequipSeconds, sources.SnapHook.EquipSeconds),
         };
 
-        // Healing items are held and drawn from the belt like the Snap Hook, with their own class and times.
+        // Healing items and mines are held and drawn from the belt like the Snap Hook, with their own class and times.
         Dictionary<int, HealingItemDefinition> healing = sources.HealingItems.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
-        foreach ((int index, HealingItemDefinition item) in healing)
+        Dictionary<int, JumpMineDefinition> mines = sources.JumpMines.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
+        foreach (string technicalName in sources.HealingItems.Select(item => item.TechnicalName).Concat(sources.JumpMines.Select(item => item.TechnicalName)))
         {
-            ItemDefinition definition = sources.CatalogueByTechnicalName[item.TechnicalName];
-            heldClasses[index] = item.ItemClass;
-            quickUse[index] = new QuickUseTimes(definition.UnequipSeconds, definition.EquipSeconds);
+            ItemDefinition definition = sources.CatalogueByTechnicalName[technicalName];
+            heldClasses[definition.UsableIndex] = definition.ItemClass;
+            quickUse[definition.UsableIndex] = new QuickUseTimes(definition.UnequipSeconds, definition.EquipSeconds);
         }
 
         // Every firearm loads the ammunition item its class names. A firearm of a known kind whose ammunition the inventory
@@ -103,6 +107,7 @@ public sealed class ItemTraitsTable
                     HeldClass = heldClasses.GetValueOrDefault(index),
                     QuickUse = quickUse.GetValueOrDefault(index),
                     Healing = healing.GetValueOrDefault(index),
+                    Mine = mines.GetValueOrDefault(index),
                 }),
         ];
         _byUsableIndex = All.ToDictionary(traits => traits.UsableIndex);

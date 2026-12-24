@@ -106,6 +106,14 @@ public sealed class InputHistory
     /// <returns>The camera offset, or null when the frame is unknown.</returns>
     public Vector3D? CameraOffset(uint frame) => PositionInput(frame) is { } slot ? Offset(slot, PendulumInput.CameraPositionXField, PendulumInput.CameraPositionRange) : null;
 
+    /// <summary>What the client looked at through its camera in a frame it sent.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>The view, or null when the frame is unknown or carries no position yet.</returns>
+    public CameraView? View(uint frame) =>
+        CameraOffset(frame) is { } camera && Position(frame) is { } feet && Yaw(frame) is { } yaw && Pitch(frame) is { } pitch
+            ? new CameraView(WeaponAim.CameraPlace(feet, camera, yaw), new Rotator(double.RadiansToDegrees(pitch), double.RadiansToDegrees(yaw), 0))
+            : null;
+
     /// <summary>Where the item in hand shoots from and what it points at in a frame the client sent.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>The aim, or null when the frame is unknown or carries no position yet.</returns>

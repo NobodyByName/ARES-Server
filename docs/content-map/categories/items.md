@@ -63,10 +63,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-2-0"></a>Explosive Mine | Present |  |
-| <a id="content-root-4-2-1"></a>Jolt Mine | Present |  |
-| <a id="content-root-4-2-2"></a>Pulse Mine | Present |  |
-| <a id="content-root-4-2-3"></a>Gas Mine | Present |  |
+| <a id="content-root-4-2-0"></a>Explosive Mine | Present | Raiders put it down; it jumps and bursts when a foe or an ARC comes near, or when it is shot. How much it slows down in the air is a guess. Not yet checked in a live run. |
+| <a id="content-root-4-2-1"></a>Jolt Mine | Present | An item in the stash and in loot; it cannot be put down yet. Its burst still has to stun raiders and ARCs. |
+| <a id="content-root-4-2-2"></a>Pulse Mine | Present | An item in the stash and in loot; it cannot be put down yet. Its burst still has to push away whoever is near. |
+| <a id="content-root-4-2-3"></a>Gas Mine | Present | An item in the stash and in loot; it cannot be put down yet. Its burst still has to leave a cloud of gas that takes stamina. |
 | <a id="content-root-4-2-4"></a>Blaze Grenade Trap | Present |  |
 | <a id="content-root-4-2-5"></a>Smoke Grenade Trap | Present |  |
 | <a id="content-root-4-2-6"></a>Gas Grenade Trap | Present |  |

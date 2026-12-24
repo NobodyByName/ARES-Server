@@ -85,6 +85,9 @@ public sealed class AppliedSkills
         GameNames.SkillTags.LevelTwoBreach,
         GameNames.SkillTags.BreachGeneratesResources,
 
+        // Mines.
+        GameNames.SkillTags.MineDisarm,
+
         // Downed characters, and the carried weight.
         GameNames.SkillTags.DownedDamage,
         GameNames.SkillTags.DownedBleedRate,

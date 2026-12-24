@@ -1,6 +1,7 @@
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using static Ares.Raid.World.Inventory.SimulationUnits;
@@ -17,10 +18,18 @@ public sealed record CompletedUse(HealingItemDefinition Item, Guid ItemId, uint 
 /// <param name="Item">Inventory identity of the item.</param>
 /// <param name="BeingUsed">Whether the item's primary use runs.</param>
 /// <param name="EndReason">Why the use ended; null while it runs.</param>
-public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUseReason? EndReason);
+public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUseReason? EndReason)
+{
+    /// <summary>Whether the item puts something down (<c>UDeployableItem</c>), whose object has members of its own.</summary>
+    public bool PutsDown { get; init; }
+
+    /// <summary>The mine being put down while the use runs; null for other items.</summary>
+    public MineBeingPlaced? Placing { get; init; }
+}
 
 /// <summary>
-/// The use of a healing item in hand. A use starts from a buffered primary press (also one made while the item was being
+/// The use of a healing item or a mine in hand. A mine follows the same course: its place is found as the use starts, which
+/// ends at once where there is none, and checked again at the end of the hold. A use starts from a buffered primary press (also one made while the item was being
 /// drawn) on a frame the item runs its update, with the use allowed and the healing rules allowing it on the raider's
 /// vitals; it lasts until the primary control is released. Releasing the control, putting the item away, a blocked
 /// primary control or the client's cancel end it on that frame. After the item's hold time, counted in input frames, its
@@ -32,16 +41,20 @@ public sealed partial class RaidWeapons
 {
     private readonly Func<RaiderVitals> _healingVitals = healingVitals ?? (() => UnmodelledVitals(inventory, data.PlayerHealth.MaxHealth));
     private readonly List<CompletedUse> _completedUses = [];
+    private readonly List<PlacedMine> _placedMines = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
     private ItemNode? _using;
     private Guid? _cancelRequested;
     private (Guid Item, NodeUse Use)? _latestUse;
 
     /// <summary>One use of an item while its node lives, from its start frame to the frame its node shows its end.</summary>
-    private sealed class NodeUse(HealingItemDefinition item, uint start)
+    private sealed class NodeUse(HandItemUse item, uint start, MineBeingPlaced? placing)
     {
-        internal HealingItemDefinition Item { get; } = item;
+        internal HandItemUse Item { get; } = item;
         internal uint Start { get; } = start;
+
+        /// <summary>Where a mine is being put down, found as the use started; null for other items, or where it cannot go.</summary>
+        internal MineBeingPlaced? Placing { get; } = placing;
 
         /// <summary>The frame the use ended on, which its item object shows.</summary>
         internal uint? End { get; private set; }
@@ -70,12 +83,16 @@ public sealed partial class RaidWeapons
         }
     }
 
-    /// <summary>Healing item uses that completed and wait for their effect.</summary>
+    /// <summary>Item uses that ran to their end.</summary>
     public int CompletedItemUses { get; private set; }
 
-    /// <summary>The latest healing item use as the used item's object shares it, or null before any.</summary>
+    /// <summary>The latest item use as the used item's object shares it, or null before any.</summary>
     public ItemUseState? UseState => _latestUse is { } latest
         ? new ItemUseState(latest.Item, latest.Use.End is null, latest.Use.End is null ? null : latest.Use.Reason)
+        {
+            PutsDown = latest.Use.Item.Mine is not null,
+            Placing = latest.Use.End is null ? latest.Use.Placing : null,
+        }
         : null;
 
     /// <summary>
@@ -107,8 +124,17 @@ public sealed partial class RaidWeapons
         return completed;
     }
 
-    /// <summary>Ends, completes or starts the use of the healing item in hand for one input frame.</summary>
-    private void UseItem(WeaponInput input, uint frame, HandState hand)
+    /// <summary>The mines put down since the last call, oldest first.</summary>
+    /// <returns>The mines.</returns>
+    public IReadOnlyList<PlacedMine> TakePlacedMines()
+    {
+        PlacedMine[] placed = [.. _placedMines];
+        _placedMines.Clear();
+        return placed;
+    }
+
+    /// <summary>Ends, completes or starts the use of the healing item or mine in hand for one input frame.</summary>
+    private void UseItem(WeaponInput input, uint frame, HandState hand, MinePlacing? placing)
     {
         Guid? cancelled = _cancelRequested;
         _cancelRequested = null;
@@ -121,18 +147,18 @@ public sealed partial class RaidWeapons
             }
             else if (frame >= running.Start + Frames(running.Item.HoldDuration))
             {
-                Complete(node, running, frame);
+                Complete(node, running, frame, placing);
             }
             else if (_fireDown && !input.FireDown)
             {
                 // A release ends the use; a use started from a press released before the item could take it runs on.
-                End(node, running, frame, ItemUseProtocol.InputReleasedEndUseReason, timed: false);
+                End(node, running, frame, running.Item.ReleaseReason, timed: false);
             }
         }
 
-        if (_using is not null || !_buffer.Buffered || hand.Current.Node is not { } held || _items.Traits.Of(held.Asset).Healing is not { } item
+        if (_using is not null || !_buffer.Buffered || hand.Current.Node is not { } held || UseOf(held) is not { } item
             || !ItemUpdates(frame, hand) || input is not { AllowPrimary: true, FireBlocked: false }
-            || Belt(held.Item) is not { Amount: > 0 } || HealingRules.CanUse(item, _healingVitals(), SecondsSinceLastUse(held.Item, frame)) != HealingRefusal.None)
+            || Belt(held.Item) is not { Amount: > 0 } || !MayUse(item, held.Item, frame))
         {
             return;
         }
@@ -145,37 +171,60 @@ public sealed partial class RaidWeapons
             held.Uses.RemoveRange(0, stale);
         }
 
-        NodeUse started = new(item, frame);
+        NodeUse started = new(item, frame, item.Mine is { } mine ? placing?.Begin(mine, Height(held)) : null);
         held.Uses.Add(started);
         _using = held;
         _latestUse = (held.Item, started);
         Version++;
-        if (Frames(item.HoldDuration) == 0)
+        if (item.Mine is not null && started.Placing is null)
         {
-            Complete(held, started, frame);
+            // The item gives up at once where the mine cannot go.
+            End(held, started, frame, ItemEndUseReason.Cancelled, timed: false);
+        }
+        else if (Frames(item.HoldDuration) == 0)
+        {
+            Complete(held, started, frame, placing);
         }
     }
 
+    private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Healing is { } healing
+        ? HealingRules.CanUse(healing, _healingVitals(), SecondsSinceLastUse(id, frame)) == HealingRefusal.None
+        : SecondsSinceLastUse(id, frame) >= (item.Mine?.Cooldown ?? 0);
+
+    // How much room an item needs above the place it is put down at.
+    private double Height(ItemNode node) => _items.PickupBodies.TryGetValue(checked((ushort)node.Asset), out PickupBody? body) && !body.Points.IsEmpty
+        ? body.Points.Max(point => point.Z) - body.Points.Min(point => point.Z)
+        : 0;
+
     /// <summary>
-    /// The hold timer of a use whose hold time passed: with the rules still allowing it and the stack holding an item to
-    /// consume, the use finishes and its item leaves the stack; otherwise it is cancelled.
+    /// The hold timer of a use whose hold time passed: with the rules still allowing it, a mine's place still free and the
+    /// stack holding an item to consume, the use finishes and its item leaves the stack; otherwise it is cancelled.
     /// </summary>
-    private void Complete(ItemNode node, NodeUse use, uint frame)
+    private void Complete(ItemNode node, NodeUse use, uint frame, MinePlacing? placing)
     {
-        HealingItemDefinition item = use.Item;
-        bool consumes = item is { ConsumedOnUse: true, InfiniteUses: false };
-        if (HealingRules.CanUse(item, _healingVitals(), SecondsSinceLastUse(node.Item, frame)) != HealingRefusal.None
-            || (consumes && !inventory.TakeFrom(node.Item, 1)))
+        HandItemUse item = use.Item;
+        bool allowed = MayUse(item, node.Item, frame)
+            && (item.Mine is not { } placed || (use.Placing is { Place: var place } && placing?.StillAllowed(placed, Height(node), place) == true));
+        if (!allowed || (item.Consumes && !inventory.TakeFrom(node.Item, 1)))
         {
             End(node, use, frame, ItemEndUseReason.Cancelled, timed: true);
             return;
         }
 
         _lastCompletion[node.Item] = frame;
-        _completedUses.Add(new CompletedUse(item, node.Item, frame));
+        if (item.Healing is { } healing)
+        {
+            _completedUses.Add(new CompletedUse(healing, node.Item, frame));
+        }
+
+        if (item.Mine is { } mine && use.Placing is { Place: var at })
+        {
+            _placedMines.Add(new PlacedMine(mine, at, frame));
+        }
+
         CompletedItemUses++;
         End(node, use, frame, ItemEndUseReason.Finished, timed: true);
-        use.TakenAt = consumes ? use.NodeEnd : null;
+        use.TakenAt = item.Consumes ? use.NodeEnd : null;
     }
 
     private void End(ItemNode node, NodeUse use, uint frame, ItemEndUseReason reason, bool timed)
@@ -201,18 +250,20 @@ public sealed partial class RaidWeapons
         _lastCompletion.TryGetValue(item, out uint completed) ? (frame - completed) * PawnBlackboard.TickSeconds : double.PositiveInfinity;
 
     /// <summary>
-    /// The held item's movement members, with a healing item's own walk and sprint rules, or a gun's sprint rule, while it
+    /// The held item's movement members, with a healing item's or a mine's own walk and sprint rules, or a gun's sprint rule, while it
     /// is in hand. The Raider Tool's attack, not its control, blocks sprinting.
     /// </summary>
     private HeldItemMovementParameters ItemMovement(HeldItemMovementParameters parameters, HandState hand) =>
-        HealingItemInHand(hand) is { } item
+        UseInHand(hand) is { } item
             ? parameters with { WalkOnPrimaryUse = item.WalkOnPrimaryUse, BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse }
             : ToolInHand(hand) ? parameters with { BlockSprintDuringPrimaryUse = false }
             : hand.Current.Node is null && Active(Equipped(), hand.Current.Item) is { } gun ? parameters with { BlockSprintDuringPrimaryUse = Stats(gun).BlocksSprint }
             : parameters;
 
-    /// <summary>The healing item in hand, or null when the item in hand is not one.</summary>
-    private HealingItemDefinition? HealingItemInHand(HandState hand) => hand.Current.Node is { } node ? _items.Traits.Of(node.Asset).Healing : null;
+    /// <summary>How the healing item or mine in hand is used, or null when the item in hand is neither.</summary>
+    private HandItemUse? UseInHand(HandState hand) => hand.Current.Node is { } node ? UseOf(node) : null;
+
+    private HandItemUse? UseOf(ItemNode node) => HandItemUse.Of(_items.Traits.Of(node.Asset));
 
     /// <summary>A quick-use item node's durability: the item's own, or full for an item that does not wear.</summary>
     private ulong NodeDurability(ItemNode node) =>
