@@ -47,14 +47,17 @@ internal sealed class PlayerFamilies
     /// <summary>All of them, in the order they are serviced.</summary>
     public IReadOnlyList<IPlayerFamily> All => _all;
 
+    // The lists below are asked for many times a second, so each is made once; only when it is first asked for, since every
+    // packet copies the families.
+
     /// <summary>The families with interactions, in the order they take the requests on them: the doors last, which take whatever the others left.</summary>
-    public IEnumerable<IUsableFamily> Usable => _all.OfType<IUsableFamily>().OrderBy(static family => family is PlayerDoors);
+    public IReadOnlyList<IUsableFamily> Usable => field ??= [.. _all.OfType<IUsableFamily>().OrderBy(static family => family is PlayerDoors)];
 
     /// <summary>The families whose use takes time.</summary>
-    public IEnumerable<ITimedFamily> Timed => _all.OfType<ITimedFamily>();
+    public IReadOnlyList<ITimedFamily> Timed => field ??= [.. _all.OfType<ITimedFamily>()];
 
     /// <summary>The families that open the looting menu.</summary>
-    public IEnumerable<ILootingFamily> Looting => _all.OfType<ILootingFamily>();
+    public IReadOnlyList<ILootingFamily> Looting => field ??= [.. _all.OfType<ILootingFamily>()];
 
     /// <summary>A family by its type, for what only it has.</summary>
     /// <typeparam name="T">The family's type.</typeparam>
