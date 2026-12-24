@@ -37,6 +37,9 @@ public sealed class ArcExplosionSetsTests
     [InlineData("damage")]
     [InlineData("radius")]
     [InlineData("falloff")]
+    [InlineData("stomp without a leg")]
+    [InlineData("stomp with another's leg")]
+    [InlineData("stomp in no time")]
     public void Explosions_that_cannot_belong_to_their_arc_are_refused(string fault)
     {
         ArcExplosion[] faulty = fault switch
@@ -52,6 +55,9 @@ public sealed class ArcExplosionSetsTests
             "damage" => [s_blast with { Damage = [new ArcAttackDamage(ArcDamageType.Explosive, -1)] }],
             "radius" => [s_blast with { Area = s_blast.Area with { Radius = 0 } }],
             "falloff" => [s_blast with { Area = s_blast.Area with { Falloff = [.. s_blast.Area.Falloff.Reverse()] } }],
+            "stomp without a leg" => [s_blast with { TimerSeconds = 2, Stomp = new ArcStomp([], 1.7, 2, 50) }],
+            "stomp with another's leg" => [s_blast with { TimerSeconds = 2, Stomp = new ArcStomp([s_model.Parts.Count], 1.7, 2, 50) }],
+            "stomp in no time" => [s_blast with { TimerSeconds = 0, Stomp = new ArcStomp([0], 1.7, 2, 50) }],
             _ => [s_blast],
         };
         ArcExplosionSet set = new(fault == "class" ? "/Game/Other.Other_C" : s_model.ArcClass, faulty);

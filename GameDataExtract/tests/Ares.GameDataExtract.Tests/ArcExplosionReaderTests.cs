@@ -20,7 +20,7 @@ namespace Ares.GameDataExtract.Tests;
 /// a timer, and the explode service of its parent class names the damage effect, the sphere and the part it breaks. The
 /// same ARC can ram instead: a state machine that is no turret winds it up, and its damage goes by its speed. Or it throws
 /// shrapnel, whose damage is its part's. Or it lobs a shell, which explodes by a component of its own Blueprint. Or it lets out
-/// a shockwave or jumps, whose ability holds all of it.
+/// a shockwave, stomps or jumps, whose ability holds all of it.
 /// </summary>
 public sealed class ArcExplosionReaderTests
 {
@@ -67,6 +67,7 @@ public sealed class ArcExplosionReaderTests
     private const string ScatterScript = Script + "ScatterWorldItemComponent";
     private const string GrenadeScript = Script + "TarragonBouncingGrenadeWorldItem";
     private const string ShockwaveScript = Script + "ShockwaveAbility";
+    private const string StompScript = Script + "GaitStompAbility";
     private const string JumpScript = Script + "MultiStagedRocketJumpAbility";
     private const string EffectScript = GameplayEffectSchemas.GameplayEffectClass;
     private const string SpeedScript = Script + "PioneerVelocityDamageModMagnitudeCalculation";
@@ -90,6 +91,7 @@ public sealed class ArcExplosionReaderTests
     private const string Shell = "/Game/BP_Shell";
     private const string Grenade = "/Game/BP_Grenade";
     private const string Shockwave = "/Game/GA_Shockwave";
+    private const string Stomp = "/Game/GA_Stomp";
     private const string Jump = "/Game/GA_Jump";
     private const string Effect = "/Game/GE_Blast";
     private const string Arming = "/Game/GE_Arming";
@@ -321,6 +323,23 @@ public sealed class ArcExplosionReaderTests
     }
 
     [Fact]
+    public void A_stomp_takes_its_values_from_the_state_machine_and_the_ability_and_the_rest_from_its_script()
+    {
+        (ItemSources sources, Dictionary<string, CookedPackage> packages) = Sources("PhysicalDamage", GameplayModifierOperation.MultiplyAdditive, false, false, true, false);
+        ArcCapability capability = new($"{Arc}.Arc_C", 1, "Stomp", [1], 1, 1, true, Class(packages[Graph]), Class(packages[Stomp]), "UGaitStompAbility");
+        ArcExplosion blow = new ArcExplosionReader(sources).Explosion(capability, Model());
+
+        Assert.Equal((1, 0.5, 0.75, 2.0), (blow.CapabilityId, blow.WindUpSeconds, blow.ReadySeconds, blow.TimerSeconds));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Blunt, 50 * 60), Assert.Single(blow.Damage));
+        Assert.Equal(300, blow.Area.Radius);
+        Assert.Empty(blow.DestroyedPartIds);
+        Assert.Equal((100.0, ArcStompDefaults.HardestPush, ArcStompDefaults.WeakestPush), (blow.Push!.Radius, blow.Push.At(1), blow.Push.At(99)));
+        ArcStomp stomp = blow.Stomp!;
+        Assert.Equal([1], stomp.LegPartIds);
+        Assert.Equal((1.7, ArcStompDefaults.RecoverySeconds, ArcStompDefaults.Origin.Z), (stomp.FollowSeconds, stomp.RecoverySeconds, stomp.OriginHeight));
+    }
+
+    [Fact]
     public void A_jump_takes_its_values_from_the_state_machine_and_the_ability_and_the_rest_from_its_script()
     {
         ArcJump jump = ReadJump(GameplayModifierOperation.Override);
@@ -395,6 +414,12 @@ public sealed class ArcExplosionReaderTests
             [Shell] = scatters is { } pattern ? ScatterBlueprint(pattern) : ShellBlueprint(Shell, "BP_Shell", shellScript, [], effect),
             [Grenade] = ShellBlueprint(Grenade, "BP_Grenade", GrenadeScript, [.. Header(GrenadeScript, "ImpactToExplosionDelay"), .. BitConverter.GetBytes(4.0)], effect),
             [Shockwave] = Blueprint(Shockwave, "GA_Shockwave", Native(ShockwaveScript), Wave(), [Effect], extraNames: [FrameTag]),
+            [Stomp] = Blueprint(Stomp, "GA_Stomp", Native(StompScript),
+                [
+                    .. Header(StompScript, "StompAttack", "LegsAllowedToStompQuery", "ShockwaveMaxDamage", "PlayerKnockbackRange", "TargetFollowTime", "ActionTime"),
+                    .. PropertyBlocks.Header(0, 1), .. BitConverter.GetBytes(-3), .. BitConverter.GetBytes(-2), .. FrameQuery(3), .. BitConverter.GetBytes(50f),
+                    .. BitConverter.GetBytes(100.0), .. BitConverter.GetBytes(1.7), .. BitConverter.GetBytes(2.0), .. Trailer(),
+                ], [Effect, Sphere], extraNames: [FrameTag]),
             [Jump] = Blueprint(Jump, "GA_Jump", Native(JumpScript),
                 [
                     .. Header(JumpScript, "Stage1_HeightAboveTarget", "DistToTargetToStage1_Airtime", "Stage2_GFactor", "LandingSphereTraceRadius", "HitEffects"),
@@ -416,7 +441,7 @@ public sealed class ArcExplosionReaderTests
         [
             MachineScript, AbilityScript, ServiceScript, SphereScript, ArcScript, EffectScript, CurveScript, CalculationScript, SpeedScript,
             RamScript, ShrapnelScript, MortarScript, DamageScript, ShellScript, GrenadeScript, ScatterShellScript, ScatterScript, ShockwaveScript,
-            JumpScript, GeneratedClass, GraphStruct, TrackingStruct,
+            JumpScript, StompScript, GeneratedClass, GraphStruct, TrackingStruct,
         ];
         PackageCache cache = new(packages.GetValueOrDefault, scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
         return (new ItemSources(cache, AssetRegistry.Parse(SyntheticLootScripts.EmptyRegistry()), ScriptLayouts.Current), packages);

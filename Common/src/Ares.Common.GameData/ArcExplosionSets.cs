@@ -62,10 +62,13 @@ public sealed class ArcExplosionSets
             && NonNegative(explosion.WindUpSeconds) && NonNegative(explosion.WindDownSeconds) && NonNegative(explosion.TimerSeconds)
             && NonNegative(explosion.ReadySeconds) && double.IsFinite(explosion.RaisedBy)
             && explosion.Damage.Count > 0 && explosion.Damage.All(damage => Enum.IsDefined(damage.Type) && NonNegative(damage.Amount))
-            && Valid(explosion.Area);
+            && Valid(explosion.Area)
+            && (explosion.Stomp is not { } stomp || (stomp.LegPartIds.Count > 0 && stomp.LegPartIds.All(part => part >= 0 && part < parts)
+                && NonNegative(stomp.FollowSeconds) && NonNegative(stomp.RecoverySeconds) && double.IsFinite(stomp.OriginHeight)
+                && explosion.TimerSeconds > 0));
         if (!valid)
         {
-            throw Invalid($"{where} needs an intactness share from 0 to 1, finite timings, damage of known types, a radius and falloff keys in order");
+            throw Invalid($"{where} needs an intactness share from 0 to 1, finite timings, damage of known types, a radius and falloff keys in order, and a stomp also legs and time to come down");
         }
     }
 

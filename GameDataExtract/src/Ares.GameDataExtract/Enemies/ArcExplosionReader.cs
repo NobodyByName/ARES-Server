@@ -18,17 +18,19 @@ namespace Ares.GameDataExtract.Enemies;
 internal sealed record ArcExplosionData(ImmutableArray<ArcExplosionSet> Sets, ImmutableArray<SkippedArcCapability> Skipped);
 
 /// <summary>
-/// Reads the explosions of ARC classes: the capabilities whose ability derives from the explode or the shockwave ability script. The wind-up
+/// Reads the explosions of ARC classes: the capabilities whose ability derives from the explode, the shockwave or the
+/// stomp ability script. The wind-up
 /// comes from the capability's state machine (see <see cref="TurretStateMachineReader"/>) and the timer from the ability.
 /// What the blast does is in the ARC's explode service, a component of its class: the damage effect (see
 /// <see cref="DamageEffectReader"/>), the sphere it reaches and the parts it breaks. Values no object stores take
-/// <see cref="ArcExplosionDefaults"/>. A shockwave has all of that in its ability. An explosion with settings that change who it damages or how, and that this reader
+/// <see cref="ArcExplosionDefaults"/>. A shockwave and a stomp have all of that in their ability. An explosion with settings that change who it damages or how, and that this reader
 /// does not read, is left out and listed with the reason.
 /// </summary>
 internal sealed class ArcExplosionReader
 {
     private const string ExplodeAbility = "UExplodeAbility";
     private const string ShockwaveAbility = "UShockwaveAbility";
+    private const string StompAbility = "UGaitStompAbility";
     private const string ExplodeService = "UPioneerConstructableExplodeService";
     private const string SphereTargetType = "UPioneerSphereTargetType";
     private const string Settings = "DefaultPartExplosionSettings";
@@ -87,7 +89,8 @@ internal sealed class ArcExplosionReader
         return new ArcExplosionData([.. sets], [.. skipped]);
     }
 
-    private bool Explodes(ArcCapability capability) => capability.AbilityScript is { } script && (_sources.Derives(script, ExplodeAbility) || _sources.Derives(script, ShockwaveAbility));
+    private bool Explodes(ArcCapability capability) => capability.AbilityScript is { } script
+        && (_sources.Derives(script, ExplodeAbility) || _sources.Derives(script, ShockwaveAbility) || _sources.Derives(script, StompAbility));
 
     /// <summary>The explosion of <paramref name="capability"/>, whose ability explodes, of the ARC of <paramref name="model"/>.</summary>
     /// <exception cref="UnsupportedCapabilityException">It has settings this reader does not read.</exception>
@@ -107,9 +110,12 @@ internal sealed class ArcExplosionReader
             throw new UnsupportedCapabilityException($"{machineClass.Path} activates its ability more than once");
         }
 
-        if (capability.AbilityScript is { } script && _sources.Derives(script, ShockwaveAbility))
+        switch (capability.AbilityScript)
         {
-            return Shockwave(capability, model, abilityClass, machineClass, machine);
+            case { } script when _sources.Derives(script, ShockwaveAbility):
+                return Shockwave(capability, model, abilityClass, machineClass, machine);
+            case { } script when _sources.Derives(script, StompAbility):
+                return Stomp(capability, model, abilityClass, machineClass, machine);
         }
 
         ExportRef service = Service(_blueprints.Export(capability.ArcClass));
@@ -184,6 +190,49 @@ internal sealed class ArcExplosionReader
         {
             RaisedBy = ArcDamageModelReader.Number(wave, "OcclusionCheckZOffset", 0),
             Push = BlastPushReader.Shockwave(wave, ArcDamageModelReader.Number(wave, "EndRadius", 0)),
+        };
+    }
+
+    // The stomp of a giant, whose ability holds all of it.
+    private ArcExplosion Stomp(ArcCapability capability, ArcDamageModel model, ExportRef abilityClass, ExportRef machineClass, PropertyBag machine)
+    {
+        ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
+        if (_blueprints.ScriptHolder(defaults, "StompAttack") is not ({ } holder, { } package))
+        {
+            throw new UnsupportedCapabilityException($"{abilityClass.Path} has no attack");
+        }
+
+        PropertyBag attack = holder.Get<PropertyBag>("StompAttack");
+        PropertyBag ability = _blueprints.ScriptMembers(defaults);
+        ExportRef effect = Reference(attack, "DamageEffect", package);
+        GameplayTagQuery legs = ability.Get<PropertyBag?>("LegsAllowedToStompQuery", null) is { } query
+            ? GameplayTagQuery.Of(query)
+            : throw new UnsupportedCapabilityException($"{abilityClass.Path} does not say which legs stomp");
+        return new ArcExplosion(
+            capability.Id,
+            capability.Name,
+            capability.PartIds,
+            capability.RequiredIntactness,
+            capability.RequireTargetToStart,
+            machineClass.Path,
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindUpTime, 0),
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindDownTime, 0),
+            abilityClass.Path,
+            ArcDamageModelReader.Number(ability, "ActionTime", ArcStompDefaults.ActionSeconds),
+            effect.Path,
+            [_effects.Scale(effect, new ArcAttackDamage(ArcDamageType.Blunt, ArcDamageModelReader.Number(ability, "ShockwaveMaxDamage", ArcStompDefaults.Damage)))],
+            Area(Reference(attack, "TargetType", package)),
+            [],
+            ArcDamageModelReader.Number(machine, TurretStateMachineReader.ReadyTime, 0))
+        {
+            Push = BlastPush.Even(ArcDamageModelReader.Number(ability, "PlayerKnockbackRange", ArcStompDefaults.PushRadius),
+                BlastPushReader.Strength(ability, "MaximumPlayerKnockbackAmount", ArcStompDefaults.HardestPush),
+                BlastPushReader.Strength(ability, "MinimumPlayerKnockbackAmount", ArcStompDefaults.WeakestPush)),
+            Stomp = new ArcStomp(
+                [.. model.Parts.Where(part => legs.Matches(part.Tags)).Select(part => part.PartId)],
+                ArcDamageModelReader.Number(ability, "TargetFollowTime", ArcStompDefaults.FollowSeconds),
+                ArcDamageModelReader.Number(ability, "RecoveryTime", ArcStompDefaults.RecoverySeconds),
+                ability.Get("AttackOriginOffset", ArcStompDefaults.Origin).Z),
         };
     }
 

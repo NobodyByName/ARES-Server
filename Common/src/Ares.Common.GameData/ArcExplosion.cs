@@ -51,6 +51,9 @@ public sealed record ArcExplosion(
 
     /// <summary>How it pushes the characters it reaches; null when it does not.</summary>
     public BlastPush? Push { get; init; }
+
+    /// <summary>The foot it comes from, for an ARC that stomps; null for any other. <see cref="TimerSeconds"/> is how long the foot is on its way.</summary>
+    public ArcStomp? Stomp { get; init; }
 }
 
 /// <summary>The class defaults of the explosion scripts, which an ARC's explosion takes where its cooked objects set none.</summary>
