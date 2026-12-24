@@ -202,7 +202,7 @@ the rest:
 
 | Field | Meaning |
 | --- | --- |
-| `most` | Most mines in a raid at once, at least 1. One more takes the oldest away. |
+| `most` | Most mines in a raid at once, at least 1. One more takes the oldest away: a disarmed one first, and never one that was set off. |
 | `cullDistance` | How far away players see a mine, in centimetres. |
 | `jumpSlowing` | Share of its speed a mine that jumped loses each second, besides what gravity does. 0: only gravity slows it. |
 

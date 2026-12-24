@@ -111,9 +111,10 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(placed);
-        if (_live.Count >= rules.Most)
+        // One that was set off runs its course, so the raid may have more than that for a moment.
+        if (_live.Count >= rules.Most && (Oldest(MinePhase.Disarmed) ?? Oldest(MinePhase.Standing)) is { } oldest)
         {
-            End(_mines[_live[0]], MinePhase.Removed, world, "gave way to a newer one");
+            End(oldest, MinePhase.Removed, world, "gave way to a newer one");
         }
 
         RaidMine mine = new(_mines.Count, placed.Mine, owner, placed.Place.Location, placed.Place.Rotation, world, placed.Mine.Trigger.Health);
@@ -309,6 +310,9 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         _live.Remove(mine.Index);
         Log(mine, why);
     }
+
+    // The oldest mine in a phase that is not gone.
+    private RaidMine? Oldest(MinePhase phase) => _live.Select(index => _mines[index]).FirstOrDefault(mine => mine.Phase == phase);
 
     private static Double3 Up(RaidMine mine) => Double3.From(mine.Rotation.Rotate(new Vector3D(0, 0, 1)));
 
