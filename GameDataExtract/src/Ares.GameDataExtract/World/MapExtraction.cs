@@ -77,7 +77,7 @@ internal sealed record MapExtraction
         CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
         ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
         long collisionStart = Stopwatch.GetTimestamp();
-        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, mapPackage, cells, dataLayers);
+        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, mapPackage, cells, dataLayers);
         TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
         MapWorldData world = MapWorldExtractor.Extract(packages, layouts, mapPackage, cells, dataLayers);
         return new MapExtraction

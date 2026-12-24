@@ -95,9 +95,42 @@ internal sealed class SceneResolver
         return template.Export.Class == export.Class ? template : throw new InvalidDataException("The component's template has another class");
     }
 
+    /// <summary>The component's tags: its own, or those of the nearest template that stores any.</summary>
+    /// <exception cref="InvalidDataException">The component or a template cannot be decoded.</exception>
+    public IReadOnlyList<string> Tags(CookedPackage package, ZenExport export)
+    {
+        ExportRef? at = new ExportRef(package, export);
+        for (int depth = 0; depth <= MaxTemplateDepth && at is { } component; depth++)
+        {
+            if (Scene(component.Package, component.Export).Tags is { } tags)
+            {
+                return tags;
+            }
+
+            at = Template(component.Package, component.Export);
+        }
+
+        return at is null ? [] : throw new InvalidDataException("The component's template chain is too long");
+    }
+
     /// <summary>The world transform of the scene component <paramref name="export"/>.</summary>
     /// <exception cref="InvalidDataException">The component, a template or an attach parent cannot be decoded.</exception>
-    public Transform WorldTransform(CookedPackage package, ZenExport export) => WorldTransform(package, export, 0);
+    public Transform WorldTransform(CookedPackage package, ZenExport export) => WorldTransform(package, export, 0, null);
+
+    /// <summary>
+    /// The world transform of the scene component <paramref name="export"/> once the components <paramref name="moved"/> (by
+    /// export index) are at other places: the same as before unless it is one of them or attached to one.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The component, a template or an attach parent cannot be decoded.</exception>
+    public Transform WorldTransform(CookedPackage package, ZenExport export, IReadOnlyDictionary<int, RelativePlace> moved) => WorldTransform(package, export, 0, moved);
+
+    /// <summary>Where the component <paramref name="export"/> is relative to what it is attached to.</summary>
+    /// <exception cref="InvalidDataException">The component or a template cannot be decoded.</exception>
+    public RelativePlace RelativePlace(CookedPackage package, ZenExport export)
+    {
+        MergedScene members = Members(package, export, 0);
+        return new RelativePlace(members.Location, members.Rotation, members.Scale);
+    }
 
     /// <summary>
     /// The transform of socket <paramref name="name"/> of the static mesh that <paramref name="parent"/> shows, or
@@ -119,9 +152,10 @@ internal sealed class SceneResolver
     private static int ScriptMembers(string name) =>
         ScriptTypes.ByName.TryGetValue(name, out ScriptTypeDefinition? type) ? type.Members.Count + (type.Super is { } super ? ScriptMembers(super) : 0) : 0;
 
-    private Transform WorldTransform(CookedPackage package, ZenExport export, int depth)
+    // Only the places the level gives the components are cached, not those with some of them moved.
+    private Transform WorldTransform(CookedPackage package, ZenExport export, int depth, IReadOnlyDictionary<int, RelativePlace>? moved)
     {
-        if (_worlds.TryGetValue((package, export.Index), out Transform cached))
+        if (moved is null && _worlds.TryGetValue((package, export.Index), out Transform cached))
         {
             return cached;
         }
@@ -132,7 +166,13 @@ internal sealed class SceneResolver
         }
 
         MergedScene members = Members(package, export, 0);
-        Transform own = TransformMath.FromParts(members.Location, members.Rotation, members.Scale);
+        RelativePlace place = new(members.Location, members.Rotation, members.Scale);
+        if (moved is not null && moved.TryGetValue(export.Index, out RelativePlace elsewhere))
+        {
+            place = elsewhere;
+        }
+
+        Transform own = TransformMath.FromParts(place.Location, place.Rotation, place.Scale);
         ZenExport? parent = members.Parent;
         if (members.ParentName is { } name)
         {
@@ -148,7 +188,7 @@ internal sealed class SceneResolver
                 throw new InvalidDataException("The component is attached to itself");
             }
 
-            Transform parentWorld = WorldTransform(package, parent, depth + 1);
+            Transform parentWorld = WorldTransform(package, parent, depth + 1, moved);
             if (members.Socket is { } socket && socket != CookedPackage.NoneName && SocketTransform(package, parent, socket) is { } socketTransform)
             {
                 parentWorld = TransformMath.Compose(socketTransform, parentWorld);
@@ -157,7 +197,11 @@ internal sealed class SceneResolver
             world = TransformMath.Compose(own, parentWorld, members.Absolute);
         }
 
-        _worlds[(package, export.Index)] = world;
+        if (moved is null)
+        {
+            _worlds[(package, export.Index)] = world;
+        }
+
         return world;
     }
 
@@ -290,6 +334,12 @@ internal sealed class SceneResolver
         public static MergedScene Defaults { get; } = new(default, default, Vector3D.One, null, null, null, default);
     }
 }
+
+/// <summary>Where a scene component is relative to what it is attached to.</summary>
+/// <param name="Location">Its relative location, in centimetres.</param>
+/// <param name="Rotation">Its relative rotation.</param>
+/// <param name="Scale">Its relative scale.</param>
+internal readonly record struct RelativePlace(Vector3D Location, Rotator Rotation, Vector3D Scale);
 
 /// <summary>A socket of a static mesh.</summary>
 /// <param name="Name">Socket name, or <see langword="null"/> when the socket stores none.</param>

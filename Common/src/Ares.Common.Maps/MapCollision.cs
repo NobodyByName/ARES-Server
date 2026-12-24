@@ -15,6 +15,7 @@ public sealed class MapCollision
         ImmutableArray<MapCell> cells,
         ImmutableArray<CollisionBody> bodies,
         ImmutableArray<BodyPlacement> placements,
+        ImmutableArray<DoorPart> doorParts,
         ImmutableArray<HeightFieldTile> heightFields)
     {
         GameBuildId = gameBuildId;
@@ -22,6 +23,7 @@ public sealed class MapCollision
         Cells = cells;
         Bodies = bodies;
         Placements = placements;
+        DoorParts = doorParts;
         HeightFields = heightFields;
     }
 
@@ -39,6 +41,9 @@ public sealed class MapCollision
 
     /// <summary>Bodies placed in the world.</summary>
     public ImmutableArray<BodyPlacement> Placements { get; }
+
+    /// <summary>The placements that collide only while a door is in some state, by rising placement; every other placement always does.</summary>
+    public ImmutableArray<DoorPart> DoorParts { get; }
 
     /// <summary>Landscape height-field tiles.</summary>
     public ImmutableArray<HeightFieldTile> HeightFields { get; }

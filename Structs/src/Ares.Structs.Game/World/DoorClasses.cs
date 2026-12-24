@@ -56,6 +56,15 @@ public static class DoorClasses
     /// <summary>Name of the door breach button component (a hold interaction).</summary>
     public const string BreachInteractionComponent = "BreachInteraction";
 
+    /// <summary>
+    /// Component tag of a door's barricade: the static meshes with it are there only on a barricaded door. A door that does
+    /// not start barricaded hides them and takes their collision away as soon as it is there.
+    /// </summary>
+    public const string BarricadeTag = "DoorSeal";
+
+    /// <summary>Collision profile a door gives its barricade while it is up, whatever the meshes' own is.</summary>
+    public const string BarricadeProfile = "PhysicsActor";
+
     /// <summary>Seconds the breach button is held, after its alignment.</summary>
     public const double BreachHoldSeconds = 10.0;
 

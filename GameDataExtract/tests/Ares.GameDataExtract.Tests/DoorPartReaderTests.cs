@@ -1,0 +1,155 @@
+using Ares.Common.Maps;
+using Ares.GameDataExtract.Components;
+using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Properties;
+using Ares.GameDataExtract.Scripts;
+using Ares.GameDataExtract.World;
+using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Scripts;
+using Ares.Structs.Game.World;
+using M = Ares.Structs.Game.World.DoorAnimationMembers;
+
+namespace Ares.GameDataExtract.Tests;
+
+/// <summary>What moves when a door opens and where it ends up, read from a made-up door with one leaf.</summary>
+public sealed class DoorPartReaderTests
+{
+    private const string AnimationClass = "/Script/Angelscript.SimpleAnimationSequenceComponent";
+    private const string ActorClass = "/Script/Engine.Actor";
+    private const string Leaf = "DoorLeft";
+    private const string Handle = "Handle";
+    private const string Frame = "Frame";
+    private const byte Adds = 1;
+    private const byte MirrorsZ = 4;
+
+    // The exports of the level, in order; the name map holds the level's own name before theirs.
+    private static readonly string[] s_exports =
+        ["World", "PersistentLevel", "Door_1", DoorClasses.ExteriorInteractionComponent, DoorClasses.InteriorInteractionComponent, "Mesh", Leaf, Handle, Frame, M.Component, "Curve", "Size"];
+
+    private static readonly string[] s_scripts =
+        [ActorClass, DoorClasses.InteractionClass, SceneComponentMembers.ClassPath, AnimationClass, AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)];
+
+    /// <summary>The curves end 50 cm along X and turned by 90°; the handle is 10 cm along the leaf's X, and the leaf at Y 100.</summary>
+    [Theory]
+    [InlineData(M.Replaces, 0, 0, 10)]
+    [InlineData(Adds, 0, 100, 110)]
+    [InlineData(Adds, MirrorsZ, 100, 90)]
+    public void A_leaf_and_what_hangs_on_it_end_where_the_curves_of_the_animation_end(byte mode, byte mirrored, double leafY, double handleY)
+    {
+        CookedPackage level = Level(Track(M.ByPicker, mode, mirrored));
+
+        AssertAt(new Vector3D(1050, leafY, 0), Read(level, Leaf));
+        AssertAt(new Vector3D(1050, handleY, 0), Read(level, Handle));
+        Assert.Null(Read(level, Frame));
+        return;
+
+        static void AssertAt(Vector3D place, PlacedDoorPart? part)
+        {
+            PlacedDoorPart leaf = Assert.NotNull(part);
+            Assert.Equal(("Door_1", DoorPartKind.ClosedLeaf), (leaf.Door, leaf.Kind));
+            Assert.Equal(place.X, leaf.Open.Translation.X, 6);
+            Assert.Equal(place.Y, leaf.Open.Translation.Y, 6);
+            Assert.Equal(place.Z, leaf.Open.Translation.Z, 6);
+        }
+    }
+
+    /// <summary>The scale curves end at 2, 1 and 0.5.</summary>
+    [Fact]
+    public void A_leaf_that_changes_its_size_takes_what_hangs_on_it_along()
+    {
+        CookedPackage level = Level(Track(M.ByPicker, Adds, mirrored: 0, scales: true));
+
+        Assert.Equal(new Vector3D(2, 1, 0.5), Assert.NotNull(Read(level, Leaf)).Open.Scale3D);
+        Assert.Equal(120, Assert.NotNull(Read(level, Handle)).Open.Translation.Y, 6);
+    }
+
+    [Fact]
+    public void A_track_that_names_its_component_in_another_way_does_not_read()
+    {
+        CookedPackage level = Level(Track(identifiedBy: 1, Adds, mirrored: 0));
+
+        Assert.Throws<InvalidDataException>(() => Read(level, Leaf));
+    }
+
+    private static PlacedDoorPart? Read(CookedPackage level, string component)
+    {
+        PackageCache packages = new(path => path == level.Name ? level : null, s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
+        SceneResolver scenes = new ComponentReader(packages).Scenes;
+        ZenExport export = level.Exports[Array.IndexOf(s_exports, component)];
+        return new DoorPartReader(new MapRuleSources(packages, ScriptLayouts.Current), scenes).Read(level, export, scenes.WorldTransform(level, export));
+    }
+
+    /// <summary>A level with one door: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
+    private static CookedPackage Level(byte[] track)
+    {
+        PackageObjectIndex level = PackageObjectIndex.FromExport(1);
+        PackageObjectIndex door = PackageObjectIndex.FromExport(2);
+        PackageObjectIndex button = PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass);
+        PackageObjectIndex scene = PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath);
+        (PackageObjectIndex Outer, PackageObjectIndex Class, byte[] Block)[] exports =
+        [
+            (PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(MapWorldClasses.World), []),
+            (PackageObjectIndex.FromExport(0), PackageObjectIndex.FromScriptPath(MapWorldClasses.Level), []),
+            (level, PackageObjectIndex.FromScriptPath(ActorClass), []),
+            (door, button, []),
+            (door, button, []),
+            (door, scene, Component(null, 1000, 0)),
+            (door, scene, Component("Mesh", 0, 100)),
+            (door, scene, Component(Leaf, 10, 0)),
+            (door, scene, Component("Mesh", 0, 200)),
+            (door, PackageObjectIndex.FromScriptPath(AnimationClass), Animation(track)),
+            (PackageObjectIndex.Null, PackageObjectIndex.Null, Curves()),
+            (PackageObjectIndex.Null, PackageObjectIndex.Null, [.. PropertyBlocks.Header(0, 1, 2), .. Curve(2), .. Curve(1), .. Curve(0.5f), 0, 0, 0, 0]),
+        ];
+        return CookedPackage.Parse(SyntheticArchives.Package("/Game/Map/Cell", [.. exports.Zip(s_exports, (export, name) => (name, export.Outer, export.Class, 0UL, export.Block))],
+            templates: new Dictionary<int, PackageObjectIndex>
+            {
+                [Array.IndexOf(s_exports, M.Component)] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),
+            }));
+    }
+
+    private static byte[] Component(string? parent, double x, double y) =>
+    [
+        .. parent is null ? PropertyBlocks.Header(SceneComponentMembers.RelativeLocation)
+            : (byte[])[.. PropertyBlocks.Header(SceneComponentMembers.AttachParent, SceneComponentMembers.RelativeLocation), .. Reference(parent)],
+        .. PropertyBlocks.Vector(x, y, 0),
+        .. new byte[ComponentNativeData.HeadSize],
+    ];
+
+    private static byte[] Animation(byte[] track)
+    {
+        ScriptTypeSchemas schemas = ScriptLayouts.Current.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)
+        {
+            [LootContainerBlueprintMembers.ComponentSelectionStruct] = LootContainerBlueprintMembers.ComponentSelection,
+        });
+        return [.. PropertyBlocks.Header(SchemaPrefix.IndexOf(schemas.ForPath(AnimationClass)!, M.Tracks)), .. BitConverter.GetBytes(1), .. track, 0, 0, 0, 0];
+    }
+
+    // A track that moves the leaf along the curves.
+    private static byte[] Track(byte identifiedBy, byte mode, byte mirrored, bool scales = false)
+    {
+        string[] members = [.. ScriptTypes.ByName["FSimpleAnimationSequenceTrack"].Members.Select(member => member.Name)];
+        (string Member, byte[] Value)[] stored =
+        [
+            (M.IdentifiedBy, [identifiedBy]),
+            (M.Picker, [.. PropertyBlocks.Header(1), .. PropertyBlocks.Name(Array.IndexOf(s_exports, Leaf) + 1)]),
+            (M.Curve, Reference("Curve")),
+            (M.ScaleCurve, scales ? Reference("Size") : new byte[sizeof(int)]),
+            (M.MirroredRotation, [mirrored]),
+            (M.Mode, [mode]),
+        ];
+        return [.. PropertyBlocks.Header([.. stored.Select(member => Array.IndexOf(members, member.Member))]), .. stored.SelectMany(member => member.Value)];
+    }
+
+    // Translation X and rotation Z, each with a key at its start and one at its end.
+    private static byte[] Curves() => [.. PropertyBlocks.Header(0, 5), .. Curve(50), .. Curve(90), .. new byte[AnimationFormats.TranslateRotateCurveTrailer]];
+
+    private static byte[] Curve(float end) => [.. PropertyBlocks.Header(0), .. BitConverter.GetBytes(2), .. Key(0, 0), .. Key(1, end)];
+
+    private static byte[] Key(float time, float value) => [0, 0, 0, .. AnimationReaderTests.Floats(time, value, 0f, 0f, 0f, 0f)];
+
+    private static byte[] Reference(string export) => BitConverter.GetBytes(Array.IndexOf(s_exports, export) + 1);
+}

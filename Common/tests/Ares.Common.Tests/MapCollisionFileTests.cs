@@ -71,6 +71,7 @@ public sealed class MapCollisionFileTests
         Assert.Equal([PhysicalSurfaceType.Metal, PhysicalSurfaceType.Wood], read.Placements[2].MaterialSurfaces);
         Assert.Equal(ProjectileChannels, read.Placements[4].Flags);
         Assert.Equal([PhysicalSurfaceType.Wood], read.Placements[4].MaterialSurfaces);
+        Assert.Equal([new DoorPart(2, "Door_1", DoorPartKind.Barricade)], read.DoorParts);
 
         HeightFieldTile tile = Assert.Single(read.HeightFields);
         HeightFieldTile written = map.HeightFields[0];
@@ -310,6 +311,26 @@ public sealed class MapCollisionFileTests
     }
 
     [Fact]
+    public void A_door_part_is_a_placement_of_the_map_and_named_once()
+    {
+        MapCollisionBuilder builder = new(GameBuild.GameDataBuildId, MapName);
+        Assert.Throws<InvalidOperationException>(() => builder.MakeDoorPart("Door_1", DoorPartKind.Barricade));
+        builder.AddPlacement(builder.AddBody(BoxBody("/Game/Props/Plank")), builder.AddCell("/Game/Maps/Test/Cell_0", []),
+            new Transform(Ares.Structs.Core.Geometry.Quaternion.Identity, default, Vector3D.One), PlacementFlags.BlocksPawn);
+        builder.MakeDoorPart("Door_1", DoorPartKind.Barricade);
+        Assert.Throws<InvalidOperationException>(() => builder.MakeDoorPart("Door_2", DoorPartKind.Barricade));
+        Assert.Equal([new DoorPart(0, "Door_1", DoorPartKind.Barricade)], builder.Build().DoorParts);
+
+        // The reader checks the placement too: the part, just before its door's name, made to name one after the last.
+        byte[] data = Serialize(builder.Build());
+        int name = data.AsSpan().IndexOf("Door_1"u8);
+        BinaryPrimitives.WriteInt32LittleEndian(data.AsSpan(name - (2 * sizeof(int))), 1);
+        MapCollisionFormatException error = Assert.Throws<MapCollisionFormatException>(() => MapCollisionFile.Read(new MemoryStream(data)));
+        Assert.Equal(MapCollisionFileError.Malformed, error.Error);
+        Assert.Contains("placement 1 of 1", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Hulls_with_shared_or_too_few_polygons_and_shapes_outside_their_bounds_are_refused()
     {
         ConvexHull wedge = HullBody("/Game/Props/Wedge").ConvexHulls[0];
@@ -371,6 +392,7 @@ public sealed class MapCollisionFileTests
         builder.AddPlacement(hull, baseCell, new Transform(yaw, new Vector3D(10, 20, 30), new Vector3D(-1, 2, 3)), PlacementFlags.BlocksPawn);
         builder.AddPlacement(mesh, layerCell, new Transform(Ares.Structs.Core.Geometry.Quaternion.Identity, default, Vector3D.One), PlacementFlags.BlocksClimbable,
             PhysicalSurfaceType.Metal, [PhysicalSurfaceType.Metal, PhysicalSurfaceType.Wood]);
+        builder.MakeDoorPart("Door_1", DoorPartKind.Barricade);
         builder.AddPlacement(sphere, layerCell, new Transform(yaw, new Vector3D(1, 1, 1), new Vector3D(0.5, 0.5, 0.5)), PlacementFlags.None);
         builder.AddPlacement(arch, baseCell, new Transform(yaw, new Vector3D(5, 6, 7), Vector3D.One), ProjectileChannels, PhysicalSurfaceType.Concrete,
             [PhysicalSurfaceType.Wood]);

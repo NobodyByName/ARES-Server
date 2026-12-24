@@ -48,6 +48,7 @@ public sealed class CollisionProfilesTests : IDisposable
         +Profiles=(Name="InvisibleWall",CollisionEnabled=QueryAndPhysics,ObjectTypeName="WorldStatic",CustomResponses=((Channel="Visibility",Response=ECR_Ignore)))
         +Profiles=(Name="ClimbOnly",CollisionEnabled=QueryAndPhysics,ObjectTypeName="WorldDynamic",CustomResponses=((Channel="PlayerPawn",Response=ECR_Overlap),(Channel="Climbable")))
         +Profiles=(Name="Physics",CollisionEnabled=QueryAndPhysics,ObjectTypeName="PhysicsBody",CustomResponses=((Channel="Climbable")))
+        +Profiles=(Name="PhysicsActor",CollisionEnabled=QueryAndPhysics,ObjectTypeName="PhysicsBody",CustomResponses=)
         +Profiles=(Name="Untyped",CollisionEnabled=QueryAndPhysics,CustomResponses=((Channel="Climbable",Response=ECR_Block)))
         +EditProfiles=(Name="BlockAll",CustomResponses=((Channel="Climbable",Response=ECR_Block)))
         +EditProfiles=(Name="OverlapAll",CustomResponses=((Channel="PlayerPawn",Response=ECR_Overlap)))

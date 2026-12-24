@@ -19,6 +19,7 @@ public sealed class MapCollisionBuilder
     private readonly List<CollisionBody> _bodies = [];
     private readonly Dictionary<string, int> _bodyIndices = new(StringComparer.Ordinal);
     private readonly List<BodyPlacement> _placements = [];
+    private readonly List<DoorPart> _doorParts = [];
     private readonly List<HeightFieldTile> _heightFields = [];
 
     /// <summary>Starts an empty map.</summary>
@@ -127,6 +128,22 @@ public sealed class MapCollisionBuilder
         _placements.Add(placement);
     }
 
+    /// <summary>Makes the placement added last a part of a door, which collides only while the door is in some state.</summary>
+    /// <param name="door">Name of the door's actor in the placement's cell.</param>
+    /// <param name="kind">What the placement is of the door.</param>
+    /// <exception cref="InvalidOperationException">No placement was added yet, or the last one is a door's part already.</exception>
+    public void MakeDoorPart(string door, DoorPartKind kind)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(door);
+        DoorPart part = new(_placements.Count - 1, door, kind);
+        if (part.Placement < 0 || (_doorParts.Count > 0 && _doorParts[^1].Placement == part.Placement))
+        {
+            throw new InvalidOperationException("There is no placement that is not a door's part yet.");
+        }
+
+        _doorParts.Add(part);
+    }
+
     /// <summary>Adds a landscape height-field tile.</summary>
     /// <exception cref="ArgumentException">The tile is invalid or refers to an unknown cell.</exception>
     public void AddHeightField(HeightFieldTile tile)
@@ -143,5 +160,5 @@ public sealed class MapCollisionBuilder
 
     /// <summary>Builds the map from everything added so far.</summary>
     public MapCollision Build() =>
-        new(_gameBuildId, _mapName, [.. _cells], [.. _bodies], [.. _placements], [.. _heightFields]);
+        new(_gameBuildId, _mapName, [.. _cells], [.. _bodies], [.. _placements], [.. _doorParts], [.. _heightFields]);
 }

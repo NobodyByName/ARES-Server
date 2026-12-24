@@ -22,7 +22,7 @@ namespace Ares.Common.Maps;
 /// </para>
 /// <para>
 /// Header: the 8 ASCII bytes <c>ARESCOLL</c>, the format version (int32), the game build id (int32) and the map name.
-/// Four sections follow in this order, each a 4-byte ASCII tag, the payload length (int64) and the payload:
+/// Five sections follow in this order, each a 4-byte ASCII tag, the payload length (int64) and the payload:
 /// </para>
 /// <list type="bullet">
 /// <item><c>CELL</c>: cell count; per cell its package name, data-layer count and data-layer names.</item>
@@ -35,6 +35,8 @@ namespace Ares.Common.Maps;
 /// <item><c>PLAC</c>: placement count; per placement the body index, cell index, blocked channels (uint32, bit n for
 /// channel n), translation (double vector), rotation, scale, surface type (byte), material slot count and the slots'
 /// surface types (bytes). Placement bounds are not stored; they are computed from the body when reading.</item>
+/// <item><c>DOOR</c>: count of the placements that are parts of doors; per part the placement index (rising), the name of
+/// the door's actor and the kind of part (byte).</item>
 /// <item><c>HFLD</c>: tile count; per tile the cell index, origin (double vector), X spacing, Y spacing and height scale
 /// (float32), sample counts along X and Y, the int16 heights (X-fastest), the tile's surface type count (at most
 /// <see cref="HeightFieldTile.MaximumSurfaceTypes"/>) and surface types (bytes), then one byte per grid cell (X-fastest):
@@ -48,7 +50,7 @@ namespace Ares.Common.Maps;
 public static class MapCollisionFile
 {
     /// <summary>The format version this code reads and writes.</summary>
-    public const int FormatVersion = 3;
+    public const int FormatVersion = 4;
 
     private const int SurfaceIndexShift = 3;
     private const byte CellFlagMask = (1 << SurfaceIndexShift) - 1;
@@ -62,6 +64,8 @@ public static class MapCollisionFile
     private static ReadOnlySpan<byte> BodiesTag => "BODY"u8;
 
     private static ReadOnlySpan<byte> PlacementsTag => "PLAC"u8;
+
+    private static ReadOnlySpan<byte> DoorPartsTag => "DOOR"u8;
 
     private static ReadOnlySpan<byte> HeightFieldsTag => "HFLD"u8;
 
@@ -79,6 +83,7 @@ public static class MapCollisionFile
         WriteSection(writer, CellsTag, map, WriteCells);
         WriteSection(writer, BodiesTag, map, WriteBodies);
         WriteSection(writer, PlacementsTag, map, WritePlacements);
+        WriteSection(writer, DoorPartsTag, map, WriteDoorParts);
         WriteSection(writer, HeightFieldsTag, map, WriteHeightFields);
     }
 
@@ -126,8 +131,9 @@ public static class MapCollisionFile
         ImmutableArray<MapCell> cells = ReadCells(ReadSection(reader, CellsTag, "cell"));
         ImmutableArray<CollisionBody> bodies = ReadBodies(ReadSection(reader, BodiesTag, "body"));
         ImmutableArray<BodyPlacement> placements = ReadPlacements(ReadSection(reader, PlacementsTag, "placement"), bodies, cells.Length);
+        ImmutableArray<DoorPart> doorParts = ReadDoorParts(ReadSection(reader, DoorPartsTag, "door part"), placements.Length);
         ImmutableArray<HeightFieldTile> heightFields = ReadHeightFields(ReadSection(reader, HeightFieldsTag, "height-field"), cells.Length);
-        return new MapCollision(gameBuildId, mapName, cells, bodies, placements, heightFields);
+        return new MapCollision(gameBuildId, mapName, cells, bodies, placements, doorParts, heightFields);
     }
 
     private static void RequireLittleEndian()
@@ -243,6 +249,17 @@ public static class MapCollisionFile
             WriteVector(writer, placement.Scale);
             writer.Write((byte)placement.Surface);
             WriteArray(writer, MemoryMarshal.AsBytes(placement.MaterialSurfaces.AsSpan()));
+        }
+    }
+
+    private static void WriteDoorParts(BinaryWriter writer, MapCollision map)
+    {
+        writer.Write(map.DoorParts.Length);
+        foreach (DoorPart part in map.DoorParts)
+        {
+            writer.Write(part.Placement);
+            WriteString(writer, part.Door);
+            writer.Write((byte)part.Kind);
         }
     }
 
@@ -511,6 +528,27 @@ public static class MapCollisionFile
             placements[i] = placement with { Bounds = MapCollisionRules.PlacedBounds(bodies[placement.BodyIndex], placement.Rotation, placement.Scale) };
         });
         return ImmutableCollectionsMarshal.AsImmutableArray(placements);
+    }
+
+    private static ImmutableArray<DoorPart> ReadDoorParts(byte[] payload, int placementCount)
+    {
+        PayloadReader reader = new(payload, "door part");
+        DoorPart[] parts = new DoorPart[reader.ReadCount(10)];
+        int last = -1;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            DoorPart part = new(reader.ReadInt32(), reader.ReadString(), (DoorPartKind)reader.ReadByte());
+            if (part.Placement <= last || part.Placement >= placementCount || !Enum.IsDefined(part.Kind))
+            {
+                throw Malformed("door part section", $"part {i} is placement {part.Placement} of {placementCount}, of kind {(byte)part.Kind}");
+            }
+
+            parts[i] = part;
+            last = part.Placement;
+        }
+
+        reader.ExpectEnd();
+        return ImmutableCollectionsMarshal.AsImmutableArray(parts);
     }
 
     private static ImmutableArray<HeightFieldTile> ReadHeightFields(byte[] payload, int cellCount)

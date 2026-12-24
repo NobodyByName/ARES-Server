@@ -27,6 +27,7 @@ internal enum NativeTail
 /// <param name="Scale">Relative scale.</param>
 /// <param name="Parent">Attach parent as an object reference (0 for none).</param>
 /// <param name="Socket">Attach socket name.</param>
+/// <param name="Tags">Component tags.</param>
 /// <param name="AbsoluteLocation">Whether the location ignores the parent's.</param>
 /// <param name="AbsoluteRotation">Whether the rotation ignores the parent's.</param>
 /// <param name="AbsoluteScale">Whether the scale ignores the parent's.</param>
@@ -38,6 +39,7 @@ internal sealed record SceneMembers(
     Vector3D? Scale,
     int? Parent,
     string? Socket,
+    IReadOnlyList<string>? Tags,
     bool? AbsoluteLocation,
     bool? AbsoluteRotation,
     bool? AbsoluteScale);
@@ -155,6 +157,7 @@ internal static class ScenePart
         Vector3D? scale = null;
         int? parent = null;
         string? socket = null;
+        IReadOnlyList<string>? tags = null;
         bool?[] absolute = new bool?[3];
         for (int i = header.Members.Count - 1; i >= 0; i--)
         {
@@ -180,6 +183,9 @@ internal static class ScenePart
                         break;
                     case SceneComponentMembers.AttachParent:
                         parent = 0;
+                        break;
+                    case SceneComponentMembers.ComponentTags:
+                        tags = [];
                         break;
                     case >= SceneComponentMembers.AbsoluteLocation and <= SceneComponentMembers.AbsoluteScale:
                         absolute[offset - SceneComponentMembers.AbsoluteLocation] = false;
@@ -216,6 +222,7 @@ internal static class ScenePart
                     break;
                 case SceneComponentMembers.ComponentTags:
                     end = ArrayStart(package, end, SceneComponentMembers.NameSize, package.IsName);
+                    tags = ReadNames(package, end);
                     break;
                 case SceneComponentMembers.Unknown51:
                     end = ArrayStart(package, end, SceneComponentMembers.BoundFunctionSize,
@@ -237,9 +244,13 @@ internal static class ScenePart
         }
 
         return end >= header.ValuesOffset
-            ? new SceneMembers(header, end, location, rotation, scale, parent, socket, absolute[0], absolute[1], absolute[2])
+            ? new SceneMembers(header, end, location, rotation, scale, parent, socket, tags, absolute[0], absolute[1], absolute[2])
             : throw new InvalidDataException("The scene part overlaps the members before it");
     }
+
+    /// <summary>The names of the counted array at <paramref name="start"/>.</summary>
+    private static string[] ReadNames(CookedPackage package, int start) =>
+        [.. Enumerable.Range(0, package.ReadInt32(start)).Select(index => package.ReadName(start + sizeof(int) + (index * SceneComponentMembers.NameSize)))];
 
     /// <summary>Bytes of a small struct of one-byte members that ends at <paramref name="end"/>: the one size whose header frames exactly the rest.</summary>
     private static int SmallStructSize(CookedPackage package, int end)

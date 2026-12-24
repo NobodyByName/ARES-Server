@@ -28,11 +28,13 @@ public sealed class ExtractionTests : IDisposable
     private const string DataLayerName = "DataLayer_0123456789ABCDEF0123456789ABCDEF";
     private const string DataLayerAsset = "/Game/Maps/DataLayers/Evening";
     private const ulong DataLayerAssetHash = 0xE5E;
+    private const string DoorActor = "Door_0";
 
     private static readonly PackageObjectIndex s_runtimeCell = PackageObjectIndex.FromScriptPath(RuntimeCellMembers.ClassPath);
     private static readonly PackageObjectIndex s_actor = PackageObjectIndex.FromScriptPath("/Script/Engine.Actor");
     private static readonly PackageObjectIndex s_staticMeshComponent = PackageObjectIndex.FromScriptPath(StaticMeshComponentMembers.ClassPath);
     private static readonly PackageObjectIndex s_boxComponent = PackageObjectIndex.FromScriptPath(BoxComponentMembers.ClassPath);
+    private static readonly PackageObjectIndex s_button = PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass);
     private static readonly PackageObjectIndex s_world = PackageObjectIndex.FromScriptPath(MapWorldClasses.World);
     private static readonly PackageObjectIndex s_level = PackageObjectIndex.FromScriptPath(MapWorldClasses.Level);
     private static readonly PackageObjectIndex s_worldDataLayers = PackageObjectIndex.FromScriptPath(MapWorldClasses.WorldDataLayers);
@@ -216,6 +218,27 @@ public sealed class ExtractionTests : IDisposable
         Assert.DoesNotContain(manifest.Files, file => file.Name.Contains(GameNames.Maps.BuriedCity, StringComparison.Ordinal));
     }
 
+    /// <summary>A barricade belongs to its door and blocks what the door makes it block while it is up, not what its mesh does.</summary>
+    [Fact]
+    public void A_barricade_is_a_part_of_its_door()
+    {
+        WriteGame(door: true);
+
+        (int code, string output, string error) = Run(Output);
+
+        Assert.True(code == ExtractCommand.Success, error);
+        Assert.Contains("Parts of doors: 1 of barricades, 0 that move", output, StringComparison.Ordinal);
+        using FileStream stream = GameDataDirectory.Open(Output).OpenFile(GameDataFiles.CollisionPath(GameNames.Maps.Dam));
+        MapCollision map = MapCollisionFile.Read(stream);
+        Assert.Equal(3, map.Placements.Length);
+        DoorPart part = Assert.Single(map.DoorParts);
+        Assert.Equal((DoorActor, DoorPartKind.Barricade), (part.Door, part.Kind));
+        BodyPlacement barricade = map.Placements[part.Placement];
+        Assert.Equal(new Vector3D(1500, 600, 700), barricade.Translation);
+        Assert.True(barricade.Flags.Blocks(GameCollisionChannels.PlayerPawn));
+        Assert.False(barricade.Flags.Blocks(GameCollisionChannels.Climbable));
+    }
+
     // The damage makes a size that overflows, then an index outside its list: neither is an InvalidDataException.
     [Theory]
     [InlineData(412)]
@@ -251,12 +274,12 @@ public sealed class ExtractionTests : IDisposable
     /// A game folder with the collision config pak and one container: the map's persistent level listing a base-map cell
     /// and a layered cell, the base cell (a landscape proxy at <paramref name="landscapeHeight"/>, a static mesh component that uses its mesh's default
     /// collision and a blocking box component; the four bytes at <paramref name="damagedOffset"/> are overwritten when
-    /// it is given), the layered cell (no collision), the mesh, and the movement assets (see
-    /// <see cref="SyntheticMovementGame"/>) and an empty asset registry.
+    /// it is given; with <paramref name="door"/> also a door with a barricade), the layered cell (no collision), the mesh, and the
+    /// movement assets (see <see cref="SyntheticMovementGame"/>) and an empty asset registry.
     /// </summary>
-    private void WriteGame(double landscapeHeight = 300, int? damagedOffset = null)
+    private void WriteGame(double landscapeHeight = 300, int? damagedOffset = null, bool door = false)
     {
-        byte[] baseCell = BaseCellPackage(landscapeHeight);
+        byte[] baseCell = BaseCellPackage(landscapeHeight, door);
         if (damagedOffset is { } offset)
         {
             baseCell.AsSpan(offset, sizeof(int)).Fill(byte.MaxValue);
@@ -341,11 +364,13 @@ public sealed class ExtractionTests : IDisposable
 
     /// <summary>
     /// The base cell: a landscape proxy (exports 0–2) at <paramref name="landscapeHeight"/>, a static mesh actor's component at (500, 600, 700) showing the mesh
-    /// (export 4) and a box component at (−100, 0, 50) with half extents (50, 60, 70) and profile BlockAll (export 6,
-    /// profile name index 8).
+    /// (export 4) and a box component at (−100, 0, 50) with half extents (50, 60, 70) and profile BlockAll (export 6);
+    /// with <paramref name="door"/> also a door of two buttons (exports 7–9) whose barricade shows the same mesh (export 10).
+    /// The names BlockAll and the barricade's tag follow those of the exports.
     /// </summary>
-    private static byte[] BaseCellPackage(double landscapeHeight)
+    private static byte[] BaseCellPackage(double landscapeHeight, bool door)
     {
+        int blockAll = door ? 12 : 8;
         const int MeshScene = StaticMeshComponentMembers.ScenePart;
         const int BoxScene = BoxComponentMembers.ScenePart;
         byte[] mesh =
@@ -362,9 +387,25 @@ public sealed class ExtractionTests : IDisposable
                 BoxScene + SceneComponentMembers.RelativeLocation),
             .. PropertyBlocks.Vector(50, 60, 70),
             .. PropertyBlocks.Header(BodyInstanceMembers.CollisionProfileName),
-            .. PropertyBlocks.Name(8),
+            .. PropertyBlocks.Name(blockAll),
             .. PropertyBlocks.Vector(-100, 0, 50),
             .. new byte[ComponentNativeData.HeadSize],
+        ];
+        byte[] barricade =
+        [
+            .. PropertyBlocks.Header(StaticMeshComponentMembers.StaticMesh, MeshScene + SceneComponentMembers.RelativeLocation, MeshScene + SceneComponentMembers.ComponentTags),
+            .. BitConverter.GetBytes(-1),
+            .. PropertyBlocks.Vector(1500, 600, 700),
+            .. BitConverter.GetBytes(1),
+            .. PropertyBlocks.Name(blockAll + 1),
+            .. new byte[ComponentNativeData.HeadSize + ComponentNativeData.LodCountSize],
+            .. ComponentNativeData.StaticMeshTrailer,
+        ];
+        (string Name, PackageObjectIndex Outer, PackageObjectIndex Class, ulong PublicHash, byte[] Payload)[] doorExports =
+        [
+            (DoorActor, PackageObjectIndex.Null, s_actor, 0, []),
+            .. DoorClasses.InteractionComponents.Select(button => (button, PackageObjectIndex.FromExport(7), s_button, 0ul, Array.Empty<byte>())),
+            ("Barricade", PackageObjectIndex.FromExport(7), s_staticMeshComponent, 0, barricade),
         ];
         List<(string Name, PackageObjectIndex Outer, PackageObjectIndex Class, ulong PublicHash, byte[] Payload)> exports =
         [
@@ -373,16 +414,18 @@ public sealed class ExtractionTests : IDisposable
             ("StaticMeshComponent0", PackageObjectIndex.FromExport(3), s_staticMeshComponent, 0, mesh),
             ("Blocker_0", PackageObjectIndex.Null, s_actor, 0, []),
             ("Box", PackageObjectIndex.FromExport(5), s_boxComponent, 0, box),
+            .. door ? doorExports : [],
         ];
         return SyntheticArchives.Package(Cell(BaseCell), exports,
             importedPackages: [BodyLibraryTests.MeshPackage],
             importedHashes: [BodyLibraryTests.MeshHash],
             imports: [s_firstImport],
-            extraNames: ["BlockAll"],
+            extraNames: door ? ["BlockAll", DoorClasses.BarricadeTag] : ["BlockAll"],
             templates: new Dictionary<int, PackageObjectIndex>
             {
                 [4] = PackageObjectIndex.FromScriptPath(StaticMeshActorComponent),
                 [6] = PackageObjectIndex.FromScriptPath(BoxComponentMembers.DefaultObject),
+                [10] = PackageObjectIndex.FromScriptPath(StaticMeshActorComponent),
             });
     }
 }

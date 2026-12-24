@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Ares.Common.Maps;
 using Ares.Structs.Game.Collision;
 
 namespace Ares.GameDataExtract.Collision;
@@ -38,6 +39,7 @@ internal sealed partial class CollisionSummary
 {
     private readonly SortedDictionary<string, FailureCounts> _failures = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, int> _surfaceFailures = new(StringComparer.Ordinal);
+    private readonly Dictionary<DoorPartKind, int> _doorParts = [];
     private readonly SortedDictionary<PhysicalSurfaceType, int> _surfaces = [];
     private readonly SortedDictionary<string, int> _splineFallbacks = new(StringComparer.Ordinal);
 
@@ -76,6 +78,9 @@ internal sealed partial class CollisionSummary
 
     /// <summary>Spline mesh components whose complex collision is their static mesh's, bent along their segment.</summary>
     public int BentSplineMeshes { get; set; }
+
+    /// <summary>Counts a component that is part of a door's barricade or one of its leaves.</summary>
+    public void CountDoorPart(DoorPartKind kind) => _doorParts[kind] = _doorParts.GetValueOrDefault(kind) + 1;
 
     /// <summary>Counts a spline mesh component whose simple shapes answer complex queries because its complex collision cannot be built.</summary>
     public void AddSplineFallback(string reason) => _splineFallbacks[reason] = _splineFallbacks.GetValueOrDefault(reason) + 1;
@@ -158,6 +163,12 @@ internal sealed partial class CollisionSummary
             {
                 output.WriteLine(string.Create(culture, $"  {count,6:N0}  {reason}"));
             }
+        }
+
+        if (_doorParts.Count > 0)
+        {
+            output.WriteLine(string.Create(culture,
+                $"Parts of doors: {_doorParts.GetValueOrDefault(DoorPartKind.Barricade):N0} of barricades, {_doorParts.GetValueOrDefault(DoorPartKind.ClosedLeaf):N0} that move"));
         }
 
         if (PlayerChannelMismatches > 0)

@@ -8,6 +8,8 @@ using Ares.GameDataExtract.Landscape;
 using Ares.GameDataExtract.Materials;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Profiles;
+using Ares.GameDataExtract.Scripts;
+using Ares.GameDataExtract.World;
 using Ares.Structs.Core;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
@@ -31,33 +33,35 @@ internal sealed class CollisionExtractor
     private readonly PackageCache _packages;
     private readonly CollisionProfiles _profiles;
     private readonly ComponentReader _components;
+    private readonly DoorPartReader _doors;
     private readonly BodyLibrary _bodies;
     private readonly SurfaceLibrary _surfaces;
     private readonly MapCollisionBuilder _builder;
     private readonly CollisionSummary _summary = new();
     private readonly string _mapPackage;
 
-    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, string mapPackage)
+    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage)
     {
         _mapPackage = mapPackage;
         _builder = new MapCollisionBuilder(GameBuild.GameDataBuildId, mapPackage[(mapPackage.LastIndexOf('/') + 1)..]);
         _packages = packages;
         _profiles = profiles;
         _components = new ComponentReader(packages);
+        _doors = new DoorPartReader(new MapRuleSources(packages, layouts), _components.Scenes);
         _bodies = new BodyLibrary(packages, profiles.DefaultShapeComplexity);
         _surfaces = new SurfaceLibrary(packages);
     }
 
     /// <summary>
     /// Extracts a map's collision from its package <paramref name="mapPackage"/> and its cells <paramref name="cellPackages"/>
-    /// of <paramref name="packages"/>, which belong to the data layers <paramref name="dataLayers"/>; the map is named after
-    /// the last segment of its package.
+    /// of <paramref name="packages"/>, which belong to the data layers <paramref name="dataLayers"/>, reading the animations of
+    /// doors by <paramref name="layouts"/>; the map is named after the last segment of its package.
     /// </summary>
     /// <exception cref="InvalidDataException">The map, its cell list or its landscape cannot be read.</exception>
-    public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, string mapPackage, IReadOnlyList<string> cellPackages,
-        IReadOnlyList<DataLayer> dataLayers)
+    public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage,
+        IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers)
     {
-        CollisionExtractor extractor = new(packages, profiles, mapPackage);
+        CollisionExtractor extractor = new(packages, profiles, layouts, mapPackage);
         extractor.Run([mapPackage, .. cellPackages], dataLayers);
         MapCollision map = extractor._builder.Build();
         extractor._summary.ComplexMeshBodies = map.Bodies.Count(body => !body.ComplexMeshes.IsEmpty);
@@ -123,12 +127,15 @@ internal sealed class CollisionExtractor
         }
 
         ZenExport export = cell.Exports[component.ExportIndex];
+        PlacedDoorPart? doorPart = DoorPart(cell, export, component);
         AssetBody? mesh;
         CollisionClassification? classification;
         try
         {
             mesh = component.Mesh is { } meshPath ? _bodies.GetMeshBody(meshPath) : null;
-            classification = ComponentCollision.Classify(_profiles, component.Collision, mesh);
+            classification = doorPart is { Kind: DoorPartKind.Barricade }
+                ? ComponentCollision.Classify(_profiles, null, DoorClasses.BarricadeProfile)
+                : ComponentCollision.Classify(_profiles, component.Collision, mesh);
         }
         catch (InvalidDataException error)
         {
@@ -174,13 +181,41 @@ internal sealed class CollisionExtractor
         (PhysicalSurfaceType surface, ImmutableArray<PhysicalSurfaceType> materialSurfaces) = PlacedSurfaces(cell, export, component, body, shapes);
         try
         {
-            _builder.AddPlacement(_builder.AddBody(shapes), cellIndex, component.World, flags, surface, materialSurfaces);
+            int bodyIndex = _builder.AddBody(shapes);
+            _builder.AddPlacement(bodyIndex, cellIndex, component.World, flags, surface, materialSurfaces);
             counts.Placements++;
             CountPlayerCapsuleMismatch(blocks);
+            if (doorPart is not { } part)
+            {
+                return;
+            }
+
+            _builder.MakeDoorPart(part.Door, part.Kind);
+            _summary.CountDoorPart(part.Kind);
+            if (part.Kind == DoorPartKind.ClosedLeaf)
+            {
+                // The same body once more, where it is while the door is open.
+                _builder.AddPlacement(bodyIndex, cellIndex, part.Open, flags, surface, materialSurfaces);
+                _builder.MakeDoorPart(part.Door, DoorPartKind.OpenLeaf);
+            }
         }
         catch (ArgumentException error)
         {
             _summary.AddFailure(error.Message, true);
+        }
+    }
+
+    // What the component is of a door. One whose door does not decode stays where the level places it.
+    private PlacedDoorPart? DoorPart(CookedPackage cell, ZenExport export, PlacedComponent component)
+    {
+        try
+        {
+            return _doors.Read(cell, export, component.World);
+        }
+        catch (InvalidDataException error)
+        {
+            _summary.AddFailure(error.Message, null);
+            return null;
         }
     }
 
