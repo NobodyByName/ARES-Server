@@ -52,6 +52,7 @@ public readonly record struct CarriedMovement(CarriedLoad Load, float SpeedMulti
         SlowedByCarryable: Object != CarriedObject.None)
     {
         RollBlocked = Object != CarriedObject.None,
+        RamBlocked = Object != CarriedObject.None,
         JumpsBlocked = Object == CarriedObject.Held,
     };
 }

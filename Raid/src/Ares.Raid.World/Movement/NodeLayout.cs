@@ -14,7 +14,7 @@ public enum NodeTransition : byte
     /// <summary>From a slide back to ground movement.</summary>
     SlideExit,
 
-    /// <summary>From a dodge roll back to ground movement.</summary>
+    /// <summary>From a dodge roll, or a ram in its place (<see cref="NodeLayout.Ram"/>), back to ground movement.</summary>
     DodgeRollExit,
 
     /// <summary>From a vault back to ground movement.</summary>
@@ -125,6 +125,9 @@ public readonly partial record struct NodeLayout
 
     /// <summary>The roll whose variables the layout holds, which they keep until they end.</summary>
     public DodgeRollState? Roll { get; private init; }
+
+    /// <summary>The ram whose variables the layout holds in place of a dodge roll's, or null.</summary>
+    public RamSlots? Ram { get; private init; }
 
     /// <summary>The knockback whose variables the layout holds, or null.</summary>
     public KnockbackSlots? Knockback { get; private init; }
@@ -246,6 +249,8 @@ public readonly partial record struct NodeLayout
             layout = layout with { RollStart = Time(roll, PawnDodgeRollState.StartTimeField), Roll = RollOf() };
         }
 
+        layout = ReadRam(layout, frame, Logical, graph);
+
         // A transition from a slide into the roll is the roll's entry; another one is the running transition.
         IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[PawnTransitionState.DescriptorId].Fields;
         foreach (PendulumSlot transition in frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId))
@@ -253,7 +258,7 @@ public readonly partial record struct NodeLayout
             int from = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.FromSlotField], transition.Value));
             int to = Logical((int)PendulumCodec.Integer(fields[PawnTransitionState.ToSlotField], transition.Value));
             if (Logical(transition.Slot) == layout.VaultEntrySlot || layout.HoldsHeavyLanding(Logical(transition.Slot))
-                || layout.HoldsKnockback(Logical(transition.Slot)))
+                || layout.HoldsKnockback(Logical(transition.Slot)) || layout.HoldsRam(Logical(transition.Slot)))
             {
                 continue;
             }
@@ -307,7 +312,7 @@ public readonly partial record struct NodeLayout
     // Whether a descriptor is a movement node's variable.
     private static bool IsNodeDescriptor(int descriptor) =>
         descriptor is PawnGroundNodeState.DescriptorId or PawnSlideState.DescriptorId or PawnTransitionState.DescriptorId
-            or PawnDodgeRollState.DescriptorId or PawnDodgeRollState.ClipDescriptorId or PawnVaultState.DescriptorId or PawnVaultState.ClipDescriptorId
+            or PawnDodgeRollState.DescriptorId or PawnDodgeRollState.ClipDescriptorId or PawnRamState.DescriptorId or PawnVaultState.DescriptorId or PawnVaultState.ClipDescriptorId
             or PawnVaultJumpState.DescriptorId or PawnVaultJumpState.ClipDescriptorId or PawnWallRunState.DescriptorId
             or PawnHeavyLandingState.DescriptorId or PawnHeavyLandingState.ClipDescriptorId or PawnKnockbackState.DescriptorId
             or PawnInteractNodeState.DescriptorId or PawnInteractNodeState.ClipDescriptorId
@@ -331,15 +336,16 @@ public readonly partial record struct NodeLayout
     /// <param name="wallRun">What the tick does with the wall run's node.</param>
     /// <param name="ran">What the wall run's node shows after the tick, or null for what it showed before.</param>
     /// <param name="jumped">What the nodes of a jump off a vault show after the tick, or null for what they showed before.</param>
+    /// <param name="rammed">The ram that takes the roll's place on this tick, if any.</param>
     /// <returns>The next layout.</returns>
     public NodeLayout Next(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll = RollNodeStep.None, DodgeRollState? rolled = null,
         VaultNodeStep vault = VaultNodeStep.None, VaultNode? vaulted = null, HeavyLandingNodeStep landing = default, DeathNodeStep death = default,
-        WallRunNodeStep wallRun = WallRunNodeStep.None, WallRunNode? ran = null, VaultJumpNode? jumped = null)
+        WallRunNodeStep wallRun = WallRunNodeStep.None, WallRunNode? ran = null, VaultJumpNode? jumped = null, RamState? rammed = null)
     {
         // Any tick another move runs ends a knockback: with the ground node back first, unless a heavy landing takes over.
         NodeLayout left = landing.Action == HeavyLandingNodeAction.Landing ? this : ExitKnockback(frame);
         bool restarted = left.GroundAdded && KnockbackRunning;
-        NodeLayout next = left.NextNodes(frame, slide, exitTicks, roll, rolled).StepWallRun(frame, wallRun, ran, vault).StepVault(frame, vault, vaulted, jumped)
+        NodeLayout next = left.NextNodes(frame, slide, exitTicks, roll, rolled, rammed is not null).StepRam(frame, roll, rammed).StepWallRun(frame, wallRun, ran, vault).StepVault(frame, vault, vaulted, jumped)
             .StepHeavyLanding(frame, landing).StepDeath(frame, death).StepKnockbackExit(frame);
         return restarted ? next with { GroundAdded = true } : next;
     }
@@ -351,7 +357,7 @@ public readonly partial record struct NodeLayout
     public NodeLayout NextDowned(uint frame, DeathNodeStep death) => (this with { GroundAdded = false }).StepDeath(frame, death);
 
     // The layout after a tick's slide, roll and ground steps.
-    private NodeLayout NextNodes(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll, DodgeRollState? rolled)
+    private NodeLayout NextNodes(uint frame, SlideState? slide, int exitTicks, RollNodeStep roll, DodgeRollState? rolled, bool rams)
     {
         NodeLayout next = this with { GroundAdded = false, Slide = slide ?? Slide, Roll = rolled ?? Roll };
         if (roll == RollNodeStep.None && RollSlot >= 0 && !LeavingRoll)
@@ -407,7 +413,7 @@ public readonly partial record struct NodeLayout
         switch (roll)
         {
             case RollNodeStep.Start:
-                return next.StartRoll(frame);
+                return next.StartRoll(frame, rams);
             case RollNodeStep.Exit when next.RollSlot >= 0:
                 return next.ExitRoll(frame);
         }
@@ -455,11 +461,11 @@ public readonly partial record struct NodeLayout
 
     // The press tick of a roll. The roll's node and clip node take the lowest free slots, the ground node still holding
     // its own; then the ground node ends, and a transition into it blends into the roll instead. A roll that starts while
-    // the last one's exit still blends ends that one's variables first.
-    private NodeLayout StartRoll(uint frame)
+    // the last one's exit still blends ends that one's variables first. A ram never leaves a slide, only one's exit.
+    private NodeLayout StartRoll(uint frame, bool rams)
     {
         NodeLayout next = LeavingRoll ? EndRoll() with { TransitionSlot = -1, TransitionTicks = 0 } : this;
-        if (next.SlideSlot >= 0)
+        if (next.SlideSlot >= 0 && !rams)
         {
             // Out of a slide: the transition into the roll, then the roll's node and clip node; the ground node
             // ends with the transition into the slide, which now blends into the new one.
@@ -516,7 +522,7 @@ public readonly partial record struct NodeLayout
     }
 
     // The layout without the roll's variables (their slots stay laid out, empty).
-    private NodeLayout EndRoll() => this with { RollSlot = -1, RollClipSlot = -1, RollEntrySlot = -1, Roll = null };
+    private NodeLayout EndRoll() => this with { RollSlot = -1, RollClipSlot = -1, RollEntrySlot = -1, Roll = null, Ram = null };
 
     // The lowest node slot no node variable holds, other than ones just taken.
     private int Free(int taken = -1, int alsoTaken = -1)
@@ -534,7 +540,7 @@ public readonly partial record struct NodeLayout
 
     // Whether no running node holds a variable in the slot.
     private bool Unheld(int slot) =>
-        slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot
+        slot != GroundSlot && slot != SlideSlot && slot != TransitionSlot && slot != RollSlot && slot != RollClipSlot && slot != RollEntrySlot && !HoldsRam(slot)
         && slot != VaultEntrySlot && slot != VaultSlot && slot != VaultClipSlot && !HoldsVaultEntrySource(slot) && !HoldsVaultJump(slot)
         && !HoldsWallRun(slot) && !HoldsHeavyLanding(slot) && !HoldsKnockback(slot) && !HoldsInteract(slot) && !HoldsDeath(slot);
 }

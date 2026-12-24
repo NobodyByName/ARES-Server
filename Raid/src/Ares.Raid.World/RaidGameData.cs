@@ -11,6 +11,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World;
@@ -64,6 +65,7 @@ public sealed class RaidGameData
         content.CheckCarrying(data);
         Carrying = content.Carrying;
         Mines = content.Mines;
+        BullRush = content.BullRush;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
@@ -71,7 +73,8 @@ public sealed class RaidGameData
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
-        Skills = new AppliedSkills(data.Skills, appliedSkills ?? AppliedSkills.Tags);
+        // Without the ram's data the raid cannot ram, so no client may predict it.
+        Skills = new AppliedSkills(data.Skills, appliedSkills ?? AppliedSkills.Tags.Where(tag => tag != GameNames.SkillTags.BullRush || data.Movement.Ram is not null));
     }
 
     /// <summary>The loaded game data.</summary>
@@ -177,6 +180,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the mines raiders put down (operator content).</summary>
     public MineRules Mines { get; }
+
+    /// <summary>How hard the Bull Rush skill pushes (operator content).</summary>
+    public BullRushRules BullRush { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }

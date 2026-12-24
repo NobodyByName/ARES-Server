@@ -2,6 +2,7 @@ using System.Globalization;
 using Ares.Common.Game.Players;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -31,7 +32,7 @@ public readonly record struct MeleePose(Vector3D Feet, bool Low, double Yaw, dou
 /// <summary>
 /// The hits of the players' melee attacks. Clients report none, so the raid moves the sphere that hits along the attack
 /// itself: each ARC and each other player it touches takes the attack's damage once per attack, unless the world stands
-/// between them and the attacker. The bash of a gun hits only the first of them.
+/// between them and the attacker. The bash of a gun hits only the first of them, and so does a ram, which does no damage.
 /// </summary>
 /// <param name="raid">The raid.</param>
 public sealed class MeleeHits(RaidWorld raid)
@@ -60,7 +61,7 @@ public sealed class MeleeHits(RaidWorld raid)
         Vector3D to = (centre + Double3.From(aim.Rotate((Double3.From(stroke.To) - pivot).ToVector3D()))).ToVector3D();
 
         RoundShooter attacker = Attacker(player, pose);
-        foreach (Touch touch in Touches(attacker, pose.Middle, from, to, definition.DamageRadius).Where(touch => attack.Struck.Add((touch.Arc, touch.Player))).ToArray())
+        foreach (Touch touch in Touches(attacker.Target, pose.Middle, from, to, definition.DamageRadius).Where(touch => attack.Struck.Add((touch.Arc, touch.Player))).ToArray())
         {
             Strike(player, attacker, definition, touch);
         }
@@ -77,7 +78,7 @@ public sealed class MeleeHits(RaidWorld raid)
         Double3 from = Double3.From(pose.Middle) + new Double3(0, 0, WeaponBashProtocol.OriginHeight);
         Vector3D to = (from + (Double3.From(bash.Direction) * WeaponBashProtocol.Reach)).ToVector3D();
         RoundShooter attacker = Attacker(player, pose);
-        if (Touches(attacker, pose.Middle, from.ToVector3D(), to, bash.Attack.DamageRadius).MinBy(touch => touch.Distance) is not { } first)
+        if (Touches(attacker.Target, pose.Middle, from.ToVector3D(), to, bash.Attack.DamageRadius).MinBy(touch => touch.Distance) is not { } first)
         {
             return false;
         }
@@ -86,14 +87,27 @@ public sealed class MeleeHits(RaidWorld raid)
         return true;
     }
 
+    /// <summary>One tick of a player's ram finds the first thing in its way.</summary>
+    /// <param name="player">The player who rams.</param>
+    /// <param name="sweep">Where the tick looks.</param>
+    /// <returns>What the ram reaches on this tick, or null.</returns>
+    public RamImpact? Rammed(RaidPlayer player, RamSweep sweep)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        ulong self = raid.State.FindPlayer(player.Id)?.AiTarget ?? 0;
+        return Touches(self, null, sweep.From, sweep.To, RamParameters.SweepRadius).MinBy(touch => touch.Distance) is { } first && sweep.Reaches(first.Impact)
+            ? new RamImpact(first.Arc, first.Player, first.Impact, sweep.Push(first.Normal))
+            : null;
+    }
+
     private RoundShooter Attacker(RaidPlayer player, MeleePose pose)
     {
         WorldPlayer? world = raid.State.FindPlayer(player.Id);
         return new RoundShooter(player.Id, checked((uint)(world?.Pawn ?? 0)), world?.AiTarget ?? 0, pose.Feet, player.Vanished);
     }
 
-    // Every ARC and other player a sphere touches on its way that the attacker can see from a point.
-    private IEnumerable<Touch> Touches(RoundShooter attacker, Vector3D eye, Vector3D from, Vector3D to, double radius)
+    // Every ARC and other player a sphere touches on its way; given a point to look from, only those the attacker can see.
+    private IEnumerable<Touch> Touches(ulong attacker, Vector3D? eye, Vector3D from, Vector3D to, double radius)
     {
         foreach (ArcBlastBody body in raid.Arcs.Bodies.ToArray())
         {
@@ -107,7 +121,7 @@ public sealed class MeleeHits(RaidWorld raid)
         foreach (ArcSensedPlayer target in raid.SensedPlayers())
         {
             double halfHeight = ArcBlast.HalfHeight(standing, target);
-            if (target.Target != attacker.Target && target.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno
+            if (target.Target != attacker && target.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno
                 && Meet(target.Location with { Z = target.Location.Z + halfHeight }, standing.Radius, halfHeight) is { } touch)
             {
                 yield return touch with { Player = target.Target, HeightFraction = (touch.Impact.Z - target.Location.Z) / (2 * halfHeight) };
@@ -116,7 +130,7 @@ public sealed class MeleeHits(RaidWorld raid)
 
         yield break;
 
-        // Where the sphere meets an upright capsule the attacker can see; null when it does not.
+        // Where the sphere meets an upright capsule; null when it does not, or when the attacker cannot see it.
         Touch? Meet(Vector3D middle, double ownRadius, double halfHeight)
         {
             if (ArcGunnery.CapsuleEntry(from, to, middle, ownRadius + radius, halfHeight + radius) is not { } entry)
@@ -127,11 +141,17 @@ public sealed class MeleeHits(RaidWorld raid)
             double axis = Math.Max(halfHeight - ownRadius, 0);
             Double3 inside = Double3.From(middle) with { Z = Math.Clamp(entry.Point.Z, middle.Z - axis, middle.Z + axis) };
             Double3 impact = inside + (Double3.From(entry.Normal) * Math.Min(ownRadius, (Double3.From(entry.Point) - inside).Length()));
-            Double3 sight = impact - Double3.From(eye);
+            return eye is null || Sees(eye.Value, impact)
+                ? new Touch(impact.ToVector3D(), entry.Normal, (Double3.From(entry.Point) - Double3.From(from)).Length())
+                : null;
+        }
+
+        bool Sees(Vector3D eyes, Double3 impact)
+        {
+            Double3 sight = impact - Double3.From(eyes);
             double length = sight.Length();
-            bool seen = !(length > 0) || raid.Collision?.Raycast(eye, sight.Normalized().ToVector3(), length, MeleeAttackDefaults.SightTraceChannel,
-                CollisionComplexity.Simple) is null;
-            return seen ? new Touch(impact.ToVector3D(), entry.Normal, (Double3.From(entry.Point) - Double3.From(from)).Length()) : null;
+            return !(length > 0)
+                || raid.Collision?.Raycast(eyes, sight.Normalized().ToVector3(), length, MeleeAttackDefaults.SightTraceChannel, CollisionComplexity.Simple) is null;
         }
     }
 

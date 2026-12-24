@@ -73,7 +73,8 @@ public sealed partial class CharacterSimulation
         double vault = vaulted is { Ticks: 1, Jump: null } vaulting && !profile.FreeVaults ? StaminaSimulation.VaultCost(vaulting.Height) : 0;
         double roll = State.Roll is { Ticks: 0 } rolling ? _data.Movement.DodgeRoll(rolling.Kind).StaminaCost : 0;
         double slide = State.Slide is { Ticks: 0 } sliding && sliding.StartFrame == State.Frame ? StaminaParameters.SlideCost : 0;
-        return new StaminaCosts(jump + vault, roll, slide);
+        double ram = State.Ram is { Ticks: 0 } ? RamParameters.StaminaCost : 0;
+        return new StaminaCosts(jump + vault, roll, slide) { Ram = ram };
     }
 
     // Whether a jump takes off: it acts, and costs, on the last tick on the ground after its press; a character that has

@@ -43,12 +43,12 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>
     /// The highest horizontal speed the client's reports can give the character, or null while its move sets the speed itself
-    /// (a dodge roll, a heavy landing, a knockback, a wall run, a pull or a ride). A slide only gets faster than at its start
+    /// (a dodge roll, a ram, a heavy landing, a knockback, a wall run, a pull or a ride). A slide only gets faster than at its start
     /// downhill.
     /// </summary>
     public double? ReachableSpeed => this switch
     {
-        { Rolling: true } or { Landing: not null } or { Pushed: true } or { WallRun: not null } or { WallRunExitTicks: > 0 } or { Zipline: not null }
+        { Rolling: true } or { Ramming: true } or { Landing: not null } or { Pushed: true } or { WallRun: not null } or { WallRunExitTicks: > 0 } or { Zipline: not null }
             or { SnapHook.Busy: true } or { Downed: not null } => null,
         { Slide: { Ticks: > 0 } slide } => SlidesDownhill
             ? slide.MaximumSpeed
@@ -67,6 +67,12 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>Whether this tick took a roll step: the character is rolling.</summary>
     public bool Rolling => Roll is { Ticks: > 0 } && RollExitTicks == 0;
+
+    /// <summary>The ram under way, from the tick that starts it to the end of the blend out of it.</summary>
+    public RamState? Ram { get; init; }
+
+    /// <summary>Whether this tick took a step of a ram.</summary>
+    public bool Ramming => Ram is { Ticks: > 0, ExitTicks: 0 };
 
     /// <summary>Ticks of the recovery from a heavy landing taken so far, this one included; 0 when none runs.</summary>
     public int HeavyLandingTicks { get; init; }
@@ -214,6 +220,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         }
 
         flags |= Rolling ? groups.DodgeRolling : 0;
+        flags |= Ramming ? groups.Ramming : 0;
         flags |= HeavyLandingTicks > 0 ? groups.HeavyLandingRecovery : 0;
         flags |= Knockback is { Running: true } ? groups.KnockedBack : 0;
         flags |= Vaulting ? groups.Vaulting : 0;

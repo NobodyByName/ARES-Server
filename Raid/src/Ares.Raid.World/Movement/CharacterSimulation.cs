@@ -103,13 +103,14 @@ public sealed partial class CharacterSimulation
     /// The attributes and carried load the speeds given here come from, or null to move by the parameters alone: a heavy load rolls differently
     /// and moves the slide's entry speed, a super-heavy one walks and does not jump.
     /// </param>
+    /// <param name="ram">What the tick asks a ram for.</param>
     /// <returns>The next character state.</returns>
     public CharacterState StepOnGround(CharacterInput input, MovementInput movement, double yaw, double seconds,
         GroundMovementParameters parameters, bool steerAboveMaximum, bool fixBrakingOvershoot,
         Vector3D? position = null, bool electrified = false, SprintMovementParameters? sprint = null,
         SlideMovementParameters? slide = null, GroundMovementParameters? crouched = null, bool unsettled = false,
         VaultDefinitionSet? vaults = null, double pitch = 0, HeldItemInput? heldItem = null, bool fatalFall = false,
-        double? aimingSpeed = null, MovementModifiers? loaded = null)
+        double? aimingSpeed = null, MovementModifiers? loaded = null, RamInput ram = default)
     {
         if (input.Frame != movement.Frame)
         {
@@ -131,8 +132,8 @@ public sealed partial class CharacterSimulation
         double time = State.SimulationSeconds + seconds;
         double? started = strength == 0 ? null : State.MovementStartedAt ?? time;
         double current = Math.Sqrt((State.Velocity.X * State.Velocity.X) + (State.Velocity.Y * State.Velocity.Y));
-        // A running roll, and the tick after its last step, take the place of ground movement.
-        bool rollRunning = State.Roll is not null && State.RollExitTicks == 0;
+        // A running roll or ram, and the tick after its last step, take the place of ground movement.
+        bool rollRunning = State is { Roll: not null, RollExitTicks: 0 } or { Ram.ExitTicks: 0 };
         bool recovering = State is { Landing: not null, LandingFinished: false, LandingBlend.Total: 0 };
 
         // A dodge roll crouches the character, which stands up in the ticks that blend out of the roll where there is room.
@@ -328,12 +329,26 @@ public sealed partial class CharacterSimulation
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
-            case { Roll: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified || State.MeleeAttacking || loaded is { RollBlocked: true }, againstWall: body is { AgainstWall: true }):
+            case { Roll: null, Ram: null } when heavyLanding == 0 && DodgeRollMovement.CanStart(movement, airborne, blocked: electrified || State.MeleeAttacking || loaded is { RollBlocked: true }, againstWall: body is { AgainstWall: true }):
                 // The tick of the press keeps its ground or slide movement; the roll steps from the next tick and ends a slide.
                 roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(locomotion == LocoMode.Sprinting, State.Exhausted, loaded is { HeavyRoll: true }, _skills.QuickRoll), movement, yaw, velocity, yaw);
                 rollNode = RollNodeStep.Start;
                 (slideStarted, exitTicks) = (null, 0);
                 break;
+        }
+
+        // A roll goes before a ram, and a heavy landing ends one.
+        RamTick rush = heavyLanding == 0
+            ? StepRam(ram, State.Roll is null && roll is null && !airborne && slideStarted is null && locomotion == LocoMode.Sprinting && loaded is not { RamBlocked: true },
+                body, velocity, seconds, input.Frame)
+            : new RamTick(null, RollNodeStep.None, velocity);
+        velocity = rush.Velocity;
+        rollNode = rush.Node == RollNodeStep.None ? rollNode : rush.Node;
+        if (rush.Moves)
+        {
+            (actionStance, actionLocomotion) = (airborne ? CharacterStance.InAir : CharacterStance.Uncontrolled, LocoMode.Sprinting);
+            (stance, locomotion) = (State.MovementStance, State.MovementLocomotion);
+            (slideStarted, slideState, exitTicks) = (null, null, 0);
         }
 
         bool landingFinished = false;
@@ -370,7 +385,7 @@ public sealed partial class CharacterSimulation
 
         // A wall slows a walk along it. Slides, dodge rolls, heavy landings, wall runs and the ticks that blend out of them keep their speed.
         bool walks = actionStance is CharacterStance.Stand or CharacterStance.Crouch;
-        walks = walks && exitTicks == 0 && !rollRunning && rollExit == 0 && landing is null && WallRunExitTicks == 0 && !BlendsOutOfKnockback(input.Frame);
+        walks = walks && exitTicks == 0 && !rollRunning && rollExit == 0 && State.Ram is null && landing is null && WallRunExitTicks == 0 && !BlendsOutOfKnockback(input.Frame);
         double standingLoss = stance == CharacterStance.Crouch ? GroundContactParameters.CrouchedWallSpeedLossFactor : 1;
         if (_world is not null && body is { } begun)
         {
@@ -382,7 +397,7 @@ public sealed partial class CharacterSimulation
 
         unsettled = unsettled || landing is not null || BlendsOutOfKnockback(input.Frame);
         NodeLayout nodes = State.Nodes.Next(input.Frame, slideState, exitTicks, rollNode, rollNode == RollNodeStep.None ? null : roll,
-            landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null), death: DeathNodeStep.Of(State));
+            landing: HeavyLandingNodeStep.Of(_data, State, heavyLanding > 0 ? landing : null), death: DeathNodeStep.Of(State), rammed: rush.Ram);
         double? sprintedFor = nodes.GroundAdded ? SprintedFor(movement, runScale) : null;
 
         Step(input, position, electrified);
@@ -406,6 +421,7 @@ public sealed partial class CharacterSimulation
             Roll = roll,
             RollFinished = rollFinished,
             RollExitTicks = rollExit,
+            Ram = rush.Ram,
             HeavyLandingTicks = heavyLanding,
             Landing = landing,
             LandingFinished = landingFinished,
@@ -528,6 +544,7 @@ public sealed partial class CharacterSimulation
             Roll = null,
             RollFinished = false,
             RollExitTicks = 0,
+            Ram = null,
             HeavyLandingTicks = 0,
             Landing = null,
             LandingFinished = false,
@@ -565,7 +582,7 @@ public sealed partial class CharacterSimulation
     /// <param name="frame">Input frame of the tick.</param>
     /// <returns>Whether the pull starts.</returns>
     public bool PullStarts(uint frame) =>
-        State is { SnapHook.Pull: null, Vaulting: false, WallRun: null, Roll: null, Stance: not CharacterStance.Slide } && SnapHookMovement.CanStart(State.SnapHook.Target, SnapHookUse.Time(frame));
+        State is { SnapHook.Pull: null, Vaulting: false, WallRun: null, Roll: null, Ram: null, Stance: not CharacterStance.Slide } && SnapHookMovement.CanStart(State.SnapHook.Target, SnapHookUse.Time(frame));
 
     /// <summary>
     /// A tick pulled by the Snap Hook (<see cref="SnapHookMovement"/>): the pull starts on its first tick, then steps
@@ -637,6 +654,7 @@ public sealed partial class CharacterSimulation
             Roll = null,
             RollFinished = false,
             RollExitTicks = 0,
+            Ram = null,
             HeavyLandingTicks = 0,
             Landing = null,
             LandingFinished = false,
@@ -739,6 +757,7 @@ public sealed partial class CharacterSimulation
             Roll = null,
             RollFinished = false,
             RollExitTicks = 0,
+            Ram = null,
             HeavyLandingTicks = 0,
             Landing = null,
             LandingFinished = false,
@@ -778,7 +797,7 @@ public sealed partial class CharacterSimulation
                 : StepVaultPath(input, movement, running, null, body, yaw, seconds, electrified, runScale);
         }
 
-        if (vaults is null || State.Vault is not null || State.Roll is not null || State.Slide is not null || State.HeavyLandingTicks > 0
+        if (vaults is null || State.Vault is not null || State.Roll is not null || State.Ram is not null || State.Slide is not null || State.HeavyLandingTicks > 0
             || State.MeleeAttacking || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
         {
             return null;

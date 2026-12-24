@@ -67,7 +67,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-44"></a>Flow State | Present | Vaults and recovery rolls fill a meter that makes vaults faster and moves cheaper; not yet shown in a live run. |
 | <a id="content-root-8-1-45"></a>Healing Stamina Regen Oct Tree | Not assessed |  |
 | <a id="content-root-8-1-46"></a>Health Regen Oct Tree | Present | Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run. |
-| <a id="content-root-8-1-47"></a>Juggernaut | Not implemented | Can be unlocked, but does nothing yet. |
+| <a id="content-root-8-1-47"></a>Juggernaut | Present | Bull Rush: a sprinting raider with empty hands rushes ahead for 40 stamina and pushes the first raider or ARC in the way, without damage. How hard is a guess; not yet shown in a live run. |
 | <a id="content-root-8-1-48"></a>Level Two Breach Oct Tree | Present | Opens security lockers (the weapon racks), which nobody can search without it; not yet shown in a live run. |
 | <a id="content-root-8-1-49"></a>Loot Reveal Speed Oct Tree | Present | Speeds up searches; not yet shown in a live run. |
 | <a id="content-root-8-1-50"></a>Max Stamina Oct Tree | Present | Raises the maximum stamina to 125; not yet shown in a live run. |

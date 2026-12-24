@@ -383,7 +383,7 @@ public static class PawnBlackboardFrames
                 new PendulumIntegerValue(PawnTransitionState.UnknownField0, data.Movement.Graph.Transition(layout.Transition switch
                 {
                     NodeTransition.SlideExit => CharacterGraphTransitionKind.SlideExit,
-                    NodeTransition.DodgeRollExit => CharacterGraphTransitionKind.DodgeRollExit,
+                    NodeTransition.DodgeRollExit => layout.Ram is null ? CharacterGraphTransitionKind.DodgeRollExit : CharacterGraphTransitionKind.RamExit,
                     NodeTransition.VaultExit => CharacterGraphTransitionKind.VaultExit,
                     NodeTransition.VaultJumpExit => CharacterGraphTransitionKind.VaultJumpExit,
                     NodeTransition.VaultJumpLanding => CharacterGraphTransitionKind.VaultJumpLanding,
@@ -416,6 +416,11 @@ public static class PawnBlackboardFrames
                     PendulumCodec.Default.Value(PawnDodgeRollState.DescriptorId, RollValues(data, tick, layout, roll, nodeSlots)))
                 : new PendulumSlot(slot, position, 1, PawnDodgeRollState.ClipDescriptorId,
                     PendulumCodec.Default.Value(PawnDodgeRollState.ClipDescriptorId, RollClipValues(data, roll)));
+        }
+
+        if (RamNodeValues.Slot(layout, node, slot, position, nodeSlots, data.Movement.Graph) is { } ramming)
+        {
+            return ramming;
         }
 
         if (DeathNodeValues.Slot(character, node, slot, position, nodeSlots, data.Movement.Graph) is { } down)

@@ -9,7 +9,7 @@ internal enum MoveKind
     /// <summary>On its own feet: a walk, a sprint, a dodge roll, a jump, a vault, a ladder.</summary>
     OnFoot = 0,
 
-    /// <summary>Sliding, which gets faster downhill.</summary>
+    /// <summary>Sliding, which gets faster downhill, or ramming others, whose animation is faster than a sprint.</summary>
     Slide = 1,
 
     /// <summary>On a zipline, or on its Snap Hook.</summary>
@@ -64,7 +64,7 @@ internal readonly record struct MoveLimit(double Along, double Up)
         MoveKind own = state switch
         {
             { Zipline: not null } or { SnapHook.Busy: true } => MoveKind.Ride,
-            { Slide: not null } => MoveKind.Slide,
+            { Slide: not null } or { Ram: not null } => MoveKind.Slide,
             _ => MoveKind.OnFoot,
         };
         return state.Body is { Airborne: true } && before > own ? before : own;

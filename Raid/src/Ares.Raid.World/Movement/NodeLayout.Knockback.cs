@@ -135,6 +135,7 @@ public readonly partial record struct NodeLayout
         CharacterGraphNode.Interact => CharacterGraphTransitionKind.InteractToKnockback,
         CharacterGraphNode.HeavyLanding => CharacterGraphTransitionKind.HeavyLandingToKnockback,
         CharacterGraphNode.DodgeRoll => CharacterGraphTransitionKind.DodgeRollToKnockback,
+        CharacterGraphNode.Ram => CharacterGraphTransitionKind.RamToKnockback,
         CharacterGraphNode.VaultJumpOff => CharacterGraphTransitionKind.VaultJumpToKnockback,
         CharacterGraphNode.Vault => CharacterGraphTransitionKind.VaultToKnockback,
         CharacterGraphNode.WallClimb => CharacterGraphTransitionKind.WallRunToKnockback,

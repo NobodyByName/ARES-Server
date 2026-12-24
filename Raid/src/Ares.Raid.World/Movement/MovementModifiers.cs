@@ -70,6 +70,9 @@ public readonly record struct MovementModifierInput(
     /// <summary>Whether the character cannot roll (<c>Ability.Block.DodgeRoll</c>).</summary>
     public bool RollBlocked { get; init; }
 
+    /// <summary>Whether the character has its hands full, so that it cannot charge (<see cref="RamMovement"/>).</summary>
+    public bool RamBlocked { get; init; }
+
     /// <summary>A new character's input: default attributes, no load effects, statuses or skills.</summary>
     public static MovementModifierInput Default { get; } = new(SpeedAttributes.Default);
 }
@@ -125,6 +128,9 @@ public readonly record struct MovementModifiers(
 
     /// <summary>Whether the character does not roll.</summary>
     public bool RollBlocked => Input.RollBlocked;
+
+    /// <summary>Whether the character does not charge.</summary>
+    public bool RamBlocked => Input.RamBlocked;
 
     /// <summary>Graph-state tag bits the load effects hold: the heavy and super-heavy movement attributes.</summary>
     /// <param name="tags">The graph state tag bits.</param>

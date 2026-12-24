@@ -13,7 +13,7 @@ internal static class ObservedNodes
 
     /// <summary>
     /// Every tick shows an active node with values, transitions between nodes with values, and a chain of transitions from
-    /// the active one that ends at a node.
+    /// the active one that ends at a node. A ram's node may hold one more, into its reaction.
     /// </summary>
     /// <param name="states">The character's states.</param>
     public static void AllHaveValues(IEnumerable<CharacterState> states) => Assert.All(states, state =>
@@ -30,7 +30,9 @@ internal static class ObservedNodes
             active = (int)Field(frame[active], PawnTransitionState.ToSlotField);
         }
 
-        Assert.Equal(0, transitions);
+        int inside = frame.Values.Count(slot => slot.DescriptorId == PawnRamState.DescriptorId
+            && frame[(int)Field(slot, PawnRamState.ClipSlotField)].DescriptorId == PawnTransitionState.DescriptorId);
+        Assert.Equal(inside, transitions);
     });
 
     /// <summary>A character at rest with a node layout.</summary>

@@ -234,6 +234,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             using LoopProfile.Timer frames = _raid.FramesSection.Time();
             ServiceKnockback(io.Sender, now);
             _frames.Service(this, _input, io.Sender, now);
+            ServiceRam(now);
         }
 
         ServiceStreaming(io.Sender, now);

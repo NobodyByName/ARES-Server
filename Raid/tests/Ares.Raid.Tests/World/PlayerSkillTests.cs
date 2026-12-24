@@ -27,7 +27,7 @@ public sealed class PlayerSkillTests
         TestGameData.Data.Skills.Registry.Levelable.Single(skill => skill.Effect.Modifiers.Any(modifier => modifier.Attribute == PropertyNames.MaxWeight));
 
     // The skills Raid acts on.
-    private static AppliedSkills Applied { get; } = new(TestGameData.Data.Skills, AppliedSkills.Tags);
+    private static AppliedSkills Applied => TestGameData.Raid.Skills;
 
     private static SkillRank[] EverySkill => [.. TestGameData.Data.Skills.All.Select(Highest)];
 
@@ -161,6 +161,7 @@ public sealed class PlayerSkillTests
                 KeepsFlow = true,
                 VaultSpring = true,
                 WallRun = true,
+                BullRush = TestGameData.Data.Movement.Ram is not null,
                 WallLeapSpeedMultiplier = HighestValue(GameNames.SkillTags.WallLeapSpeed),
             },
             SkilledCharacter.Movement(skills));

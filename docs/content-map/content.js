@@ -8014,8 +8014,8 @@ globalThis.AresContent = {
             {
               "name": "Juggernaut",
               "technical": "DA_CharacterSkill_Juggernaut",
-              "status": "missing",
-              "note": "Can be unlocked, but does nothing yet."
+              "status": "present",
+              "note": "Bull Rush: a sprinting raider with empty hands rushes ahead for 40 stamina and pushes the first raider or ARC in the way, without damage. How hard is a guess; not yet shown in a live run."
             },
             {
               "name": "Level Two Breach Oct Tree",

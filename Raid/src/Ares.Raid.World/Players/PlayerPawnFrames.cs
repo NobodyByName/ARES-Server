@@ -314,6 +314,7 @@ internal sealed partial class PlayerPawnFrames
                 skills: SkilledCharacter.Movement(member.Skills))
             {
                 Wind = raid.Hazards.Wind,
+                RamTargets = sweep => raid.MeleeHits.Rammed(member, sweep),
                 TimeOffset = timeOffset,
             };
         }
@@ -352,11 +353,11 @@ internal sealed partial class PlayerPawnFrames
             if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !pushed && !stateChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
-                || character.Roll is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
+                || character.Roll is not null || character.Ram is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
                 || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy)
             {
-                // A frame lacks the state of the client's own slide, roll, vault, wall run, landing and Snap Hook nodes: it would
-                // end a slide, a roll, a vault, a wall run, a landing recovery or a hook's flight and pull, and drop a jumping or
+                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing and Snap Hook nodes: it would
+                // end a slide, a roll, a ram, a vault, a wall run, a landing recovery or a hook's flight and pull, and drop a jumping or
                 // falling character to the ground. Wait until the character is back in ordinary ground movement.
                 return false;
             }

@@ -75,6 +75,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.WallLeapSpeed,
         GameNames.SkillTags.WallRun,
         GameNames.SkillTags.CarryableVaulting,
+        GameNames.SkillTags.BullRush,
 
         // Searches and breaches. Clients play a breach as loud as the frames' skills say, and ARCs hear it as before.
         GameNames.SkillTags.LootRevealDuration,

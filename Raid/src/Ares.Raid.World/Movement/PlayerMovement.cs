@@ -19,7 +19,7 @@ namespace Ares.Raid.World.Movement;
 /// the body continues from the reported one, and within the tolerance it closes a share of the horizontal distance. Without collision the position is the reported one and the reported
 /// positions tell whether the character is off the ground (<see cref="AirMotion"/>).
 /// </summary>
-public sealed class PlayerMovement
+public sealed partial class PlayerMovement
 {
     // Ticks kept, and revisable by late input, for as many frames as the client keeps the server's frames. A frame
     // that arrives after its tick has left this window is ignored.
@@ -681,7 +681,7 @@ public sealed class PlayerMovement
                 vaults: leavesKnockback || modifiers.VaultsBlocked ? null : _data.Movement.Vaults(armed, exhausted: modifiers.ExhaustedVaults),
                 pitch: input.Pitch(frame) ?? 0,
                 heldItem: HeldControls(heldItem, input.Weapon(frame), aimBlocked), fatalFall: landingFatally, aimingSpeed: modifiers.AimingSpeed,
-                loaded: modifiers),
+                loaded: modifiers, ram: RamOn(input, frame, armed)),
         };
 
         VaultState? vaulted = state.Vault;
@@ -711,11 +711,16 @@ public sealed class PlayerMovement
                 reseeded = previous.VaultFollowedTicks == 0 && Count(frame, body, input.Position(frame), reported);
             }
             else if ((state.Ladder is not null && distance > _tolerance) || (state.Landing is not null && (state.LandingFollowed || distance > _tolerance))
-                || (state.Knockback is { Running: true, Followed: var strays } && (strays || distance > _tolerance)))
+                || (state.Knockback is { Running: true, Followed: var strays } && (strays || distance > _tolerance))
+                || (state is { Ramming: true, Ram.Followed: var strayed } && (strayed || distance > _tolerance)))
             {
-                // A climb, a heavy landing or a knockback whose path left the client's continues from the reports; that counts once.
-                bool counted = state.Ladder is not null ? state.LadderDiverged : state.LandingFollowed || state.Knockback is { Running: true, Followed: true };
-                state = _simulation.FollowReport(BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical }) with { Jumping = false });
+                // A climb, a heavy landing, a knockback or a ram whose path left the client's continues from the reports; that
+                // counts once.
+                bool counted = state.Ladder is not null
+                    ? state.LadderDiverged
+                    : state.LandingFollowed || state is { Knockback: { Running: true, Followed: true } } or { Ramming: true, Ram.Followed: true };
+                state = _simulation.FollowReport(BodyMotion.Start(_collision, reported, body.Velocity with { Z = vertical }) with { Jumping = false },
+                    Stands(input.Position(frame), reported, state.Velocity));
                 reseeded = !counted && Count(frame, body, input.Position(frame), reported);
             }
             else

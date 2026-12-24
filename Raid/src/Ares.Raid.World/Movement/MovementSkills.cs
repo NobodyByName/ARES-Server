@@ -53,4 +53,7 @@ public sealed record MovementSkills
 
     /// <summary>Skill value <c>WallLeapSpeedMultiplier</c>: scales the horizontal speed of a jump off a wall.</summary>
     public double WallLeapSpeedMultiplier { get; init; } = 1;
+
+    /// <summary>Skill effect <c>Juggernaut</c>: the character can ram others out of a sprint (<see cref="RamMovement"/>).</summary>
+    public bool BullRush { get; init; }
 }

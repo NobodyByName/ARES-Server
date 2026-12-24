@@ -6,12 +6,13 @@ namespace Ares.Raid.World.Movement;
 public sealed partial class CharacterSimulation
 {
     /// <summary>
-    /// Continues the running ladder climb, heavy landing or knockback from a body the client reported, for the rest of that
+    /// Continues the running ladder climb, heavy landing, knockback or ram from a body the client reported, for the rest of that
     /// move: its path has left the client's.
     /// </summary>
     /// <param name="body">The body at the reported position.</param>
+    /// <param name="stands">Whether the client's character hardly moved on the tick.</param>
     /// <returns>The resulting character state.</returns>
-    public CharacterState FollowReport(BodyState body)
+    public CharacterState FollowReport(BodyState body, bool stands)
     {
         State = State with
         {
@@ -21,6 +22,7 @@ public sealed partial class CharacterSimulation
             LadderDiverged = State.Ladder is not null || State.LadderDiverged,
             LandingFollowed = State.Landing is not null,
             Knockback = State.Knockback is { Running: true } running ? running with { Followed = true } : State.Knockback,
+            Ram = State is { Ramming: true, Ram: { } ram } ? RamMovement.Follow(ram, stands) : State.Ram,
         };
         return State;
     }

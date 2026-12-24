@@ -53,6 +53,7 @@ public static class SkilledCharacter
             KeepsFlow = skills.Has(GameNames.SkillTags.FlowState),
             VaultSpring = skills.Has(GameNames.SkillTags.VaultSpring),
             WallRun = skills.Has(GameNames.SkillTags.WallRun),
+            BullRush = skills.Has(GameNames.SkillTags.BullRush),
             WallLeapSpeedMultiplier = skills.Value(GameNames.SkillTags.WallLeapSpeed) ?? none.WallLeapSpeedMultiplier,
         };
     }

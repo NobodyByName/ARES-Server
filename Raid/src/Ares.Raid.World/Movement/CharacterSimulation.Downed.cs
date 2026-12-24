@@ -144,6 +144,7 @@ public sealed partial class CharacterSimulation
             Roll = null,
             RollFinished = false,
             RollExitTicks = 0,
+            Ram = null,
             HeavyLandingTicks = 0,
             Landing = null,
             LandingFinished = false,

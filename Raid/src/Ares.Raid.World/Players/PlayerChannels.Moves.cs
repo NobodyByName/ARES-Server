@@ -157,6 +157,7 @@ public sealed partial class PlayerChannels
         { WallRun: not null } => "wall run",
         { Landing: not null } => "heavy landing",
         { Rolling: true } => "dodge roll",
+        { Ramming: true } => "ram",
         { Stance: var stance, Locomotion: var locomotion } => $"{stance} {locomotion}",
     };
 

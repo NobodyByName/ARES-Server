@@ -19,7 +19,7 @@ public sealed partial class CharacterSimulation
         VaultDefinitionSet? vaults, bool electrified, double runScale) =>
         _skills.WallRun && !State.Exhausted && _world is not null && State.Body is { Airborne: true, Touching: false } body
             && (input.Flags & (1UL << WallRunParameters.RequestBit)) != 0 && movement.Buttons.HasFlag(MovementButtons.Sprint)
-            && State is { Vault: null, WallRun: null, Roll: null, Slide: null, Zipline: null, HeavyLandingTicks: 0 }
+            && State is { Vault: null, WallRun: null, Roll: null, Ram: null, Slide: null, Zipline: null, HeavyLandingTicks: 0 }
             && WallRunMovement.Start(_world, Center(body), _vaultCapsule, body.FallVelocity, FlatGroundMovement.Direction(movement, yaw)) is { } run
                 ? StepWallRun(input, movement, run, body, _world, yaw, pitch, seconds, vaults, electrified, runScale)
                 : null;
