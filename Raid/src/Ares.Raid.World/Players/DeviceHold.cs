@@ -4,7 +4,10 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
 
-/// <summary>Devices of the raid that one player at a time uses, such as consoles, switches and drop boxes.</summary>
+/// <summary>
+/// Things in the raid that players use with a press or a hold. The raid has a player at a console, a switch or a drop box and
+/// ends the use itself once its time is over. Of a mine that a player disarms it knows nothing until the player is done.
+/// </summary>
 /// <typeparam name="TDevice">What names a device, and what the player does with it if there is more than one thing to do.</typeparam>
 internal interface IHeldDevices<TDevice>
     where TDevice : struct
@@ -15,14 +18,14 @@ internal interface IHeldDevices<TDevice>
     /// <returns>The interaction.</returns>
     BunkerInteraction Interaction(IPlayerChannelsContext player, TDevice device);
 
-    /// <summary>The player takes a device for themself.</summary>
+    /// <summary>The player starts to use a device. Most are theirs alone until they are done.</summary>
     /// <param name="player">The player.</param>
     /// <param name="device">The device.</param>
     /// <param name="world">Server world time.</param>
     /// <returns>False when they can't, for example because someone else has it.</returns>
     bool TryHold(IPlayerChannelsContext player, TDevice device, double world);
 
-    /// <summary>Whether the raid still has the player at a device: their use has neither succeeded nor failed yet.</summary>
+    /// <summary>Whether the player's use of a device can still go on: it has neither succeeded nor failed yet.</summary>
     /// <param name="player">The player.</param>
     /// <param name="device">The device.</param>
     /// <returns>True while it goes on.</returns>
@@ -42,7 +45,10 @@ internal interface IHeldDevices<TDevice>
     /// <param name="device">The device.</param>
     void LetGo(IPlayerChannelsContext player, TDevice device);
 
-    /// <summary>The raid ended the player's use of a device: counts it and gives the player what they get for it.</summary>
+    /// <summary>
+    /// The player's use of a device is over, because the raid ended it or because it has lasted long enough. Does what is left to
+    /// do then: counts it, gives the player what they get for it, or disarms the mine.
+    /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="device">The device.</param>
     /// <param name="frame">Newest input frame of the use.</param>
@@ -51,8 +57,8 @@ internal interface IHeldDevices<TDevice>
 }
 
 /// <summary>
-/// One player's use of such devices, one at a time. A press starts it, and the raid ends it once its time is over. Until then
-/// moving ends it, unless the interaction has no hold: that one runs to its end, whether the player moves or not.
+/// One player's use of such devices, one at a time. A press starts it, and it ends once its time is over. Until then moving
+/// stops it, unless the interaction has no hold: that one runs to its end, whether the player moves or not.
 /// </summary>
 /// <typeparam name="TDevice">What names a device.</typeparam>
 internal sealed class DeviceHold<TDevice>
@@ -98,7 +104,7 @@ internal sealed class DeviceHold<TDevice>
         }
     }
 
-    /// <summary>Follows the player's input: ends the use once the raid has ended it, or once the player moved.</summary>
+    /// <summary>Follows the player's input: ends the use once it is over, or once the player moved.</summary>
     /// <param name="player">The player.</param>
     /// <param name="devices">The devices.</param>
     /// <param name="now">Raid clock.</param>
