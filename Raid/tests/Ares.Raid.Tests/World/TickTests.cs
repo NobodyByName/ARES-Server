@@ -159,6 +159,37 @@ public sealed class TickTests
     }
 
     [Fact]
+    public void Stunned_it_lets_go_and_bites_no_one_until_that_is_over()
+    {
+        Yard yard = new(ceiling: true);
+        yard.Player(s_feet);
+        yard.Until(() => yard.Arcs.HeldBy(yard.Arc) == Target, 20);
+        Assert.True(yard.Arcs.Stun(yard.Arc, yard.Now + 7, 0.3));
+        yard.Run(0.1);
+        int bites = yard.Bites;
+        Assert.Equal((0UL, 0UL), (yard.Arcs.HeldBy(yard.Arc), yard.Holder));
+        yard.Run(6.5);
+        Assert.Equal((bites, 0UL), (yard.Bites, yard.Holder));
+        Assert.InRange(yard.Pose.Location.Z, FloorHeight, FloorHeight + 60);
+
+        yard.Until(() => yard.Arcs.HeldBy(yard.Arc) == Target, 25);
+        Assert.False(yard.Arcs.IsStunned(yard.Arc));
+    }
+
+    [Fact]
+    public void Stunned_in_the_air_it_reaches_for_no_one()
+    {
+        Yard yard = new(ceiling: true);
+        yard.Player(s_feet);
+        yard.Until(() => yard.States(s_abilities.Jump).Contains(s_abilities.Jump.States.Active), 20);
+        Assert.True(yard.Arcs.Stun(yard.Arc, yard.Now + 7, 0.3));
+        yard.Run(6.5);
+        Assert.Equal((0, 0UL), (yard.Bites, yard.Holder));
+        Assert.DoesNotContain(s_abilities.Grab.States.Active, yard.States(s_abilities.Grab));
+        Assert.InRange(yard.Pose.Location.Z, FloorHeight, FloorHeight + 60);
+    }
+
+    [Fact]
     public void Destroyed_it_lets_go_stops_everything_and_leaves_its_wreck()
     {
         Yard yard = new(ceiling: true);

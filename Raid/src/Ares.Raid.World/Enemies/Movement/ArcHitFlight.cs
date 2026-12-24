@@ -160,6 +160,13 @@ public sealed partial class ArcHitFlight
     /// <summary>Whether its thrusters still push (until <see cref="PowerOff"/>).</summary>
     public bool Powered => _controller.Powered;
 
+    /// <summary>The share of its thrusters' force it has: less than 1 while it is stunned, when it is not calm either.</summary>
+    public double Thrust
+    {
+        get => _controller.Thrust;
+        internal set => _controller.Thrust = value;
+    }
+
     /// <summary>
     /// The impacts of its collision sphere during the last <see cref="Advance"/>, in order; each step's impacts with a speed
     /// into the surface of at least 1 cm/s.
@@ -211,7 +218,7 @@ public sealed partial class ArcHitFlight
     {
         get
         {
-            if (Damaged)
+            if (Damaged || Thrust < 1)
             {
                 return false;
             }
@@ -328,11 +335,14 @@ public sealed partial class ArcHitFlight
 
         if (first)
         {
-            (_stuckAt, StuckSeconds, UpsideDownSeconds) = (null, 0, 0);
+            StartTimesOver();
         }
 
         return true;
     }
+
+    /// <summary>Starts its stuck and upside-down times over.</summary>
+    internal void StartTimesOver() => (_stuckAt, StuckSeconds, UpsideDownSeconds) = (null, 0, 0);
 
     /// <summary>Whether a thruster is broken.</summary>
     /// <param name="index">The thruster, in the order of <see cref="ArcPhysicsProfile.Thrusters"/>.</param>

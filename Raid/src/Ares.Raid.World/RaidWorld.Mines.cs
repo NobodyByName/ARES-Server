@@ -11,6 +11,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -81,9 +82,36 @@ public sealed partial class RaidWorld
             Hurt(mine, blast, damage);
         }
 
+        if (mine.Mine.Burst.Blast is { Effects.Count: > 0 } shock)
+        {
+            Stun(mine, shock);
+        }
+
         if (mine.Mine.Burst.Push is { } push)
         {
             Shove(mine, push);
+        }
+    }
+
+    // Stuns the raiders and ARCs around a mine that applies such effects. An ARC does not learn from it whose mine it was.
+    private void Stun(RaidMine mine, JumpMineBlast blast)
+    {
+        bool raiders = blast.Effects.Contains(ElectrifiedEffects.JoltMineStun.EffectClass, StringComparer.Ordinal);
+        bool arcs = blast.Effects.Contains(GameNames.ElectrifiedEffects.StrongArcStun, StringComparer.Ordinal);
+        BlastReach? reach = raiders || arcs ? Arcs.Around(mine.Location, blast.Area.Radius, !blast.Area.Occluded) : null;
+        double now = Clock();
+        foreach (ReachedPlayer reached in raiders ? reach?.Players ?? [] : [])
+        {
+            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != mine.Owner.Id))
+            {
+                player.Electrification.Electrify(WorldSeconds(now), ElectrifiedEffects.JoltMineStun);
+            }
+        }
+
+        ArcStunRules rules = GameData.Mines.ArcStun;
+        foreach (ReachedArc reached in arcs ? reach?.Arcs ?? [] : [])
+        {
+            Arcs.Stun(Arcs.All[reached.Index], now + rules.Seconds, rules.Thrust);
         }
     }
 

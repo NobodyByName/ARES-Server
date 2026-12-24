@@ -86,21 +86,22 @@ public sealed class PlayerMovementTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void An_electrified_character_moves_at_a_fifth_of_its_speed_with_its_flashlight_off_until_it_ends(bool armed)
+    [InlineData(true, 30)]
+    [InlineData(false, 30)]
+    [InlineData(false, 120)]
+    public void An_electrified_character_moves_at_a_fifth_of_its_speed_for_three_seconds_at_most_with_its_flashlight_off_until_it_ends(bool armed, int ticks)
     {
         const uint Struck = Start + 30;
-        const uint Over = Struck + 30;
+        uint over = Struck + (uint)ticks;
         InputHistory history = new();
         List<CharacterState> states = [];
         PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, default, 0);
-        for (uint latest = Start + 3; latest <= Over + 30; latest += 3)
+        for (uint latest = Start + 3; latest <= over + 30; latest += 3)
         {
             Send(history, latest == Start + 3 ? 0 : latest - 3, latest, frame => (PendulumInput.MovementAxisMaximum, MovementButtons.None, frame switch
             {
                 Start + 1 => FlashlightDown,
-                > Struck and <= Over => 1UL << ZiplineParameters.ElectrifiedBit,
+                > Struck when frame <= over => 1UL << ZiplineParameters.ElectrifiedBit,
                 _ => 0,
             }));
             for (int frame = 0; frame < 3; frame++)
@@ -111,9 +112,11 @@ public sealed class PlayerMovementTests
 
         double run = (armed ? GroundMovementParameters.Armed : GroundMovementParameters.Unarmed).MaximumSpeed;
         CharacterState before = states[(int)(Struck - Start) - 1];
-        CharacterState slowed = states[(int)(Over - Start) - 1];
+        CharacterState slowed = states[(int)(Struck - Start) + 29];
+        CharacterState last = states[(int)(over - Start) - 1];
         Assert.Equal((run, true), (Math.Round(Speed(before), 3), before.Flashlight));
         Assert.Equal((run / 5, false), (Math.Round(Speed(slowed), 3), slowed.Flashlight));
+        Assert.Equal((ticks > 90 ? run : run / 5, false), (Math.Round(Speed(last), 3), last.Flashlight));
         Assert.Equal(run, Speed(movement.Latest), 3);
         Assert.False(movement.Latest.Flashlight);
     }

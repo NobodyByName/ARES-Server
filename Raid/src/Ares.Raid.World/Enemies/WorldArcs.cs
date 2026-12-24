@@ -372,6 +372,7 @@ public sealed partial class WorldArcs
     {
         WorldArc arc = _arcs[index];
         AdvancePieces(motion, now);
+        Recover(arc, motion, now);
         if (AdvanceLift(arc, motion, now))
         {
             return;
@@ -706,6 +707,14 @@ public sealed partial class WorldArcs
 
         // The hits that pushed it lately.
         public ArcHitLimiter Pushes { get; } = new();
+
+        // When its stun is over; negative infinity while it has none.
+        public double StunnedUntil { get; set; } = double.NegativeInfinity;
+
+        public bool Stunned => !double.IsNegativeInfinity(StunnedUntil);
+
+        // What its abilities take the health of its parts to be while it is stunned: none of them works.
+        public double[] StunnedHealth => field ??= new double[Health?.Health.Count ?? 0];
 
         // While it is engaged, its engaged flight, which pilots Hit.
         public ArcEngagedFlight? Engaged { get; set; }

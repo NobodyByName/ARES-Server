@@ -2,5 +2,7 @@
   "most": 200,
   "cullDistance": 20000,
   "jumpSlowing": 1,
-  "pushesThroughWalls": false
+  "pushesThroughWalls": false,
+  "arcStunSeconds": 7,
+  "arcStunThrust": 0.3
 }

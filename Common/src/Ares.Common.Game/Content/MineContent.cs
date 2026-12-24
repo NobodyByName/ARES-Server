@@ -8,12 +8,14 @@ internal sealed record MineDocument(
     [property: JsonPropertyName("most")] int Most,
     [property: JsonPropertyName("cullDistance")] double CullDistance,
     [property: JsonPropertyName("jumpSlowing")] double JumpSlowing,
-    [property: JsonPropertyName("pushesThroughWalls")] bool PushesThroughWalls);
+    [property: JsonPropertyName("pushesThroughWalls")] bool PushesThroughWalls,
+    [property: JsonPropertyName("arcStunSeconds")] double ArcStunSeconds,
+    [property: JsonPropertyName("arcStunThrust")] double ArcStunThrust);
 
 /// <summary>Turns <c>mines.json</c> into the rules of the mines raiders put down, refusing values out of range.</summary>
 internal static class MineContent
 {
-    /// <summary>Checks the file: at least one mine, a positive distance and a slowing that is not negative.</summary>
+    /// <summary>Checks the file: at least one mine, a positive distance, a slowing and a stun that are not negative and a share for its thrust.</summary>
     /// <param name="document">The file.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The rules.</returns>
@@ -29,8 +31,18 @@ internal static class MineContent
             throw invalid("cullDistance must be a finite positive distance");
         }
 
-        return document.JumpSlowing >= 0 && double.IsFinite(document.JumpSlowing)
-            ? new MineRules(document.Most, document.CullDistance, document.JumpSlowing, document.PushesThroughWalls)
-            : throw invalid("jumpSlowing must be a finite number from 0 up");
+        if (!(document.JumpSlowing >= 0) || !double.IsFinite(document.JumpSlowing))
+        {
+            throw invalid("jumpSlowing must be a finite number from 0 up");
+        }
+
+        if (!(document.ArcStunSeconds >= 0) || !double.IsFinite(document.ArcStunSeconds))
+        {
+            throw invalid("arcStunSeconds must be a finite number from 0 up");
+        }
+
+        return document.ArcStunThrust is >= 0 and <= 1
+            ? new MineRules(document.Most, document.CullDistance, document.JumpSlowing, document.PushesThroughWalls, new ArcStunRules(document.ArcStunSeconds, document.ArcStunThrust))
+            : throw invalid("arcStunThrust must be a share from 0 to 1");
     }
 }

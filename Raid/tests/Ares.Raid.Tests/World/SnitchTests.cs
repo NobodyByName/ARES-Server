@@ -172,6 +172,23 @@ public sealed class SnitchTests
     }
 
     [Fact]
+    public void Stunned_its_call_is_cut_short_and_it_tells_no_one_until_that_is_over()
+    {
+        Sky sky = Calling();
+        sky.Run(0.5);
+        Assert.True(sky.Arcs.Stun(sky.Snitch, sky.Now + 7, 1));
+        sky.Run(0.1);
+        Assert.Contains(sky.Log, line => line.Contains("cut short", StringComparison.Ordinal));
+        Assert.Equal(CapabilityEventType.Stop, sky.Events().Last(entry => entry.CapabilityId == SnitchSignals.CallCapabilityId).Type);
+        (int told, int logged) = (sky.Events().Count(), sky.Log.Count());
+        sky.Run(6.5);
+        Assert.Equal((told, logged, 0, ArcCallerPhase.Watching), (sky.Events().Count(), sky.Log.Count(), sky.Arcs.ArrivalsPending, sky.Phase!.Value));
+
+        sky.Until(() => sky.Arcs.ArrivalsPending > 0, 45);
+        Assert.False(sky.Arcs.IsStunned(sky.Snitch));
+    }
+
+    [Fact]
     public void Without_its_head_it_alerts_no_one_but_still_calls()
     {
         Sky sky = new();

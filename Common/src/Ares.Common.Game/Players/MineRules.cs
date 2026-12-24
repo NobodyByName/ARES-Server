@@ -5,4 +5,10 @@ namespace Ares.Common.Game.Players;
 /// <param name="CullDistance">Distance within which players see a mine, in centimetres.</param>
 /// <param name="JumpSlowing">Share of its speed a mine that jumped loses each second, besides what gravity does.</param>
 /// <param name="PushesThroughWalls">Whether a mine that pushes also pushes those behind a wall.</param>
-public sealed record MineRules(int Most, double CullDistance, double JumpSlowing, bool PushesThroughWalls);
+/// <param name="ArcStun">What a mine that stuns does to ARCs.</param>
+public sealed record MineRules(int Most, double CullDistance, double JumpSlowing, bool PushesThroughWalls, ArcStunRules ArcStun);
+
+/// <summary>What an electric shock does to an ARC.</summary>
+/// <param name="Seconds">How long the ARC is stunned, in seconds.</param>
+/// <param name="Thrust">The share of their force the thrusters of a flying ARC keep meanwhile, from 0 to 1.</param>
+public sealed record ArcStunRules(double Seconds, double Thrust);

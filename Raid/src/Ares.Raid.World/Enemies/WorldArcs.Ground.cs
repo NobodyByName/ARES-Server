@@ -111,7 +111,16 @@ public sealed partial class WorldArcs
             Animate(arc, animator, motion, ground, perception, now);
         }
 
-        ground.Advance(now, perception, AbilityHoldsStill(motion));
+        // Stunned it stands still and faces no one; what is mounted somewhere does not turn at all.
+        if (!motion.Stunned)
+        {
+            ground.Advance(now, perception, AbilityHoldsStill(motion));
+        }
+        else if (ground is not ArcStanding)
+        {
+            ground.Advance(now, ArcPerception.None, holdsStill: true);
+        }
+
         if (motion.SelfDestruct?.CurrentLeap is { } leap)
         {
             BumpInto(leap);

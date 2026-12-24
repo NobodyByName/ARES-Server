@@ -9,6 +9,12 @@ public static partial class GameNames
         /// <summary>The stun of a Hornet's stun bolt.</summary>
         public const string HornetStun = "/Game/Pioneer/Enemies/EliteDrone/Hornet/Capabilities/GE_EliteDrone_Stun.GE_EliteDrone_Stun_C";
 
+        /// <summary>The stun of a Jolt Mine.</summary>
+        public const string JoltMineStun = "/Game/Pioneer/Items/Deployables/JumpMine_Stun/GE_JoltMine_Stun_Players.GE_JoltMine_Stun_Players_C";
+
+        /// <summary>The strong stun of an ARC, which a Jolt Mine applies too.</summary>
+        public const string StrongArcStun = "/Game/Pioneer/Enemies/Shared/Effects/StunHitGameplayEffects/GE_ArcStunHit_High.GE_ArcStunHit_High_C";
+
         /// <summary>The slow the stun applies with itself.</summary>
         public const string Slow = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_ElectrifiedSlow_Base.GE_ElectrifiedSlow_Base_C";
 

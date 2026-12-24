@@ -194,7 +194,7 @@ internal readonly record struct ObservedLife(
             PlayerStateStatus.Dead => [.. downed.StatusEffect.GrantedTags.Concat(GameNames.DownedTags.DeadEffectGrantedTags).Distinct(StringComparer.Ordinal)],
             _ => shock switch
             {
-                ElectrifiedPhase.Stunned => [.. ElectrifiedEffects.Stun.GrantedTags],
+                ElectrifiedPhase.Stunned or ElectrifiedPhase.StunnedOnly => [.. ElectrifiedEffects.Stun.GrantedTags],
                 ElectrifiedPhase.Immune => [.. ElectrifiedEffects.Immunity.GrantedTags],
                 _ => [],
             },

@@ -259,6 +259,27 @@ public sealed class ArcFireControlTests
     }
 
     [Fact]
+    public void A_stun_cuts_its_pattern_short_and_it_starts_none_until_that_is_over()
+    {
+        (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players) = Raid();
+        players.Add(Standing(s_near));
+        Clock clock = new(arcs);
+        clock.Until(() => Entries(arcs.FireLog(arc)).Any(entry => entry.Label == "Shot"), 10);
+        double over = clock.Time + 7;
+        Assert.True(arcs.Stun(arc, over, 0.3));
+        clock.Run(6.5);
+        Assert.True(arcs.IsStunned(arc));
+        Assert.Equal("weapon", Assert.Single(arcs.ShotEvents).Pattern.Interruption);
+        Assert.Single(Entries(arcs.FireLog(arc)), entry => entry.Label == "Start");
+
+        clock.Until(() => Entries(arcs.FireLog(arc)).Count(entry => entry.Label == "Start") == 2, 20);
+        Assert.False(arcs.IsStunned(arc));
+        Assert.True(clock.Time >= over);
+        Assert.True(arcs.Kill(arc));
+        Assert.False(arcs.Stun(arc, over + 60, 0.3));
+    }
+
+    [Fact]
     public void Forced_fire_runs_one_pattern_at_a_player_out_of_sight_then_gives_the_wasp_back()
     {
         (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players) = Raid();

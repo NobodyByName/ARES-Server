@@ -38,6 +38,53 @@ public sealed class PlayerElectrificationTests
     }
 
     [Fact]
+    public void The_stun_of_a_jolt_mine_goes_on_for_a_second_without_its_slow()
+    {
+        (PlayerElectrification shock, _) = Shock();
+        Assert.True(shock.Electrify(10, ElectrifiedEffects.JoltMineStun));
+
+        Assert.Equal((true, true, false), At(shock, 12.99));
+        Assert.Equal((true, false, false), At(shock, 13));
+        Assert.Equal((true, false, false), At(shock, 13.99));
+        Assert.Equal((false, false, true), At(shock, 14));
+        Assert.Equal((false, false, false), At(shock, 17));
+        Assert.Equal(14, shock.ImmuneAt);
+    }
+
+    [Fact]
+    public void The_owner_is_shown_the_end_of_the_slow_before_that_of_a_jolt_mines_stun()
+    {
+        (ScriptedPlayer session, double at, _) = Ready();
+        WorldState state = session.Raid.State;
+        ulong stunDefault = EffectDefault(session, ElectrifiedEffects.JoltMineStun);
+        ulong slowDefault = EffectDefault(session, ElectrifiedEffects.Slow);
+        double struck = session.Raid.WorldSeconds(at);
+        Assert.True(session.Member.Electrification.Electrify(struck, ElectrifiedEffects.JoltMineStun));
+        session.Sent.Clear();
+        session.Service(at += 0.05);
+
+        // The spawn-in effect was added and removed before.
+        ActiveEffectKeys keys = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next;
+        (StableSubobjectContent stun, keys, int[] ids) = state.SelfEffectsAdded(session.Player,
+        [
+            new SelfEffect(stunDefault, 4, 0.1f),
+            new SelfEffect(slowDefault, 3, 0) { ModifierMagnitudes = [0.2f] },
+        ], struck, keys);
+        Assert.Equal(1, Count(session, stun));
+
+        session.Sent.Clear();
+        session.Service(at += 3);
+        (StableSubobjectContent slow, keys) = state.EffectsRemoved(session.Player, ids[1..], keys);
+        Assert.Equal(1, Count(session, slow));
+        Assert.Equal([1f], Speeds(session));
+
+        session.Sent.Clear();
+        session.Service(at + 1);
+        Assert.Equal(1, Count(session, state.EffectsRemoved(session.Player, ids[..1], keys).Content));
+        Assert.Empty(Speeds(session));
+    }
+
+    [Fact]
     public void Another_shock_is_refused_during_the_stun_and_the_immunity_and_does_not_prolong_them()
     {
         (PlayerElectrification shock, _) = Shock();

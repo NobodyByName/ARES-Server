@@ -115,7 +115,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
 
     private void Advance(double now, ArcSituation situation)
     {
-        if (situation.Dead)
+        if (situation.Dead || situation.Stunned)
         {
             ground.Charge = null;
             _run.Halt(now);

@@ -3,6 +3,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Inventory.Handling;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -66,6 +67,9 @@ public sealed partial class PlayerMovement
     // Ticks after the client's input at which it is known to have a push until its reports are sure to show it.
     private const uint TicksToAnswer = 2;
 
+    // Ticks the slow of an electric shock lasts at most.
+    private static readonly int s_slowTicks = (int)Math.Round((ElectrifiedEffects.Slow.Duration ?? 0) / PawnBlackboard.TickSeconds);
+
     // Ticks into a climb at which the character is on the ladder's line, past getting onto it.
     private static readonly int s_attachedLadderTicks = (int)Math.Ceiling(LadderParameters.AlignmentSeconds / PawnBlackboard.TickSeconds) + 1;
 
@@ -91,6 +95,7 @@ public sealed partial class PlayerMovement
     private Dictionary<uint, Tick> _ticks = [];
     private MovementInput _movement;
     private CharacterInput _claims;
+    private int _electrifiedTicks;
     private AirMotion _air;
     private double _yaw;
 
@@ -520,6 +525,7 @@ public sealed partial class PlayerMovement
         ForgetReseeds(first);
         (LastReseed, WorstReseed) = (before.LastReseed, before.WorstReseed);
         (_simulation, _movement, _claims, _air, _yaw) = (before.Simulation.Copy(), before.Movement, before.Claims, before.Air, before.Yaw);
+        _electrifiedTicks = before.ElectrifiedTicks;
         Frame = first - 1;
         while (Frame < last)
         {
@@ -643,9 +649,10 @@ public sealed partial class PlayerMovement
         // down; the downed node takes over once it is over. Without a landing the character goes down as from any hit.
         bool landingFatally = down && vitals.KilledByFall && previous is { Downed: null, LandingFinished: false, LandingBlend.Total: 0 };
         CharacterSimulation? unlanded = landingFatally ? _simulation.Copy() : null;
-        // The client says on which ticks its character is electrified: it moves at the slow's speeds on those.
+        // The client says on which ticks its character is electrified: it moves at the slow's speeds on those, for as long as a slow lasts.
         bool electrified = _claims.Electrified;
-        MovementModifierInput carried = LoadAt(frame).Input(electrified);
+        _electrifiedTicks = electrified ? _electrifiedTicks + 1 : 0;
+        MovementModifierInput carried = LoadAt(frame).Input(electrified && _electrifiedTicks <= s_slowTicks);
         StaminaProfile stamina = StaminaAt(frame);
         MovementModifierInput load = carried with
         {
@@ -793,6 +800,7 @@ public sealed partial class PlayerMovement
         _ticks[frame] = new Tick(_simulation.Copy(), _movement, _claims, _air, _yaw, armed, guessed, reseeded, missing)
         {
             HeldItem = heldItem,
+            ElectrifiedTicks = _electrifiedTicks,
             LastReseed = LastReseed,
             WorstReseed = WorstReseed,
         };
@@ -896,6 +904,9 @@ public sealed partial class PlayerMovement
         double Yaw, bool Armed, bool Guessed, bool Reseeded, Inputs Missing)
     {
         public HeldItemInput? HeldItem { get; init; }
+
+        // How many ticks in a row up to it the character was electrified on.
+        public int ElectrifiedTicks { get; init; }
 
         public PositionReseed? LastReseed { get; init; }
 

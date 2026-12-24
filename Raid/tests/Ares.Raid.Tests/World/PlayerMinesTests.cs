@@ -76,6 +76,23 @@ public sealed class PlayerMinesTests
         }
     }
 
+    [Fact]
+    public void A_mine_of_every_kind_can_be_disarmed()
+    {
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        foreach (JumpMineDefinition kind in TestGameData.Data.Items.JumpMines)
+        {
+            RaidMine mine = PlaceAt(session, session.Raid.WorldSeconds(at), Self, kind: other => other == kind);
+            Run(session, ref frame, ref at, 8);
+            Press(session, ref frame, MineBunches.DisarmInteraction(mine.Index));
+            Run(session, ref frame, ref at, Disarmed);
+
+            RaidMine after = session.Raid.Mines.All[mine.Index];
+            Assert.Equal((kind.TechnicalName, MinePhase.Disarmed), (after.Mine.TechnicalName, after.Phase));
+            Assert.Equal(1, Count(session, session.Raid.MineBunches.InteractionBunch(after, 0)));
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -363,6 +380,43 @@ public sealed class PlayerMinesTests
             Assert.Null(session.Channels.SimulatedCharacter!.Value.Knockback);
             Assert.False(session.Member.Electrification.IsStunned(session.Raid.WorldSeconds(at)));
         }
+    }
+
+    [Fact]
+    public void A_mine_that_stuns_stops_its_owner_and_an_arc_for_a_while_without_hurting_them()
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.JumpMines.All(Hurts), "The game data has no mine that stuns.");
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        Vector3D spawn = session.Member.Spawn.Location;
+        WorldArcs arcs = session.Raid.Arcs;
+        WorldArc near = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 300, spawn.Y, spawn.Z + 300), default)!;
+        WorldArc far = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 3000, spawn.Y, spawn.Z + 300), default)!;
+        RaidMine mine = Place(session, at, Self, 200, mine => !Hurts(mine));
+        Run(session, ref frame, ref at, 8);
+
+        Assert.True(session.Raid.Mines.Hit(mine.Index, 1000, Self, session.Raid.WorldSeconds(at)));
+        for (int step = 0; step < 40 && !session.Raid.Mines.All[mine.Index].Gone; step++)
+        {
+            Assert.False(arcs.IsStunned(near));
+            Run(session, ref frame, ref at, 1);
+        }
+
+        double burst = at;
+        double height = arcs.Pose(near).Location.Z;
+        Assert.Equal((true, false), (arcs.IsStunned(near), arcs.IsStunned(far)));
+        Assert.True(session.Member.Electrification.IsStunned(session.Raid.WorldSeconds(at)));
+        Assert.Equal(ElectrifiedEffects.JoltMineStun, session.Member.Electrification.Stun);
+        Run(session, ref frame, ref at, 40);
+        Assert.True(arcs.Pose(near).Location.Z < height - 100);
+        Assert.True(session.Member.Vitals.IsFullHealth);
+        Assert.True(session.Member.Electrification.IsStunned(session.Raid.WorldSeconds(at)));
+
+        Run(session, ref frame, ref at, (int)((7.5 - (at - burst)) / 0.05));
+        Assert.False(arcs.IsStunned(near));
+        Assert.False(session.Member.Electrification.IsStunned(session.Raid.WorldSeconds(at)));
+        return;
+
+        static bool Hurts(JumpMineDefinition mine) => mine.Burst.Blast is not { Damage: null };
     }
 
     [Fact]

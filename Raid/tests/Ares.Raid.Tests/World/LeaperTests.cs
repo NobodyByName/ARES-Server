@@ -128,6 +128,44 @@ public sealed class LeaperTests
     }
 
     [Fact]
+    public void Stunned_it_stands_still_and_lets_out_nothing_until_that_is_over()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(300);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(s_wave.WindUp), 3);
+        Assert.True(yard.Arcs.Stun(yard.Arc, yard.Now + 7, 0.3));
+        yard.Run(1);
+        Vector3D stopped = yard.Pose.Location;
+        int told = yard.States().Count;
+        yard.Run(5.5);
+        Assert.InRange(ArcRoutes.Distance(stopped, yard.Pose.Location), 0, 10);
+        Assert.Equal(told, yard.States().Count);
+        Assert.Empty(yard.Blasts);
+
+        yard.Until(() => yard.Blasts.Count > 0, 15);
+        Assert.False(yard.Arcs.IsStunned(yard.Arc));
+    }
+
+    [Fact]
+    public void Stunned_in_the_air_it_comes_down_and_stays_there()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(2000);
+        yard.Fight();
+        yard.Until(() => yard.Height > 400, 8);
+        Assert.True(yard.Arcs.Stun(yard.Arc, yard.Now + 7, 0.3));
+        yard.Run(3);
+        Vector3D landed = yard.Pose.Location;
+        Assert.InRange(yard.Height, 0, 200);
+        yard.Run(3.5);
+        Assert.InRange(ArcRoutes.Distance(landed, yard.Pose.Location), 0, 10);
+        Assert.False(yard.Arcs.IsWreck(yard.Arc));
+    }
+
+    [Fact]
     public void One_that_loses_its_target_before_it_jumps_stays_where_it_is()
     {
         WalkerYard yard = Yard();

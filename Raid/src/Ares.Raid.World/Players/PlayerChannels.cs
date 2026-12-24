@@ -780,7 +780,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         string[] statuses =
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
-            .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses,
+            .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. JoltMineEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))

@@ -139,7 +139,8 @@ public sealed partial class WorldArcs : IArcSurroundings
                     }
                     else if (!(motion.Dormant && ability.Idle))
                     {
-                        ability.Update(now, arc, SituationOf(arc) with { Held = AnotherHolds(motion, ability) }, this);
+                        ArcSituation situation = SituationOf(arc) with { Held = AnotherHolds(motion, ability) };
+                        ability.Update(now, arc, motion.Stunned ? StunnedIn(motion, situation) : situation, this);
                     }
                 }
             }

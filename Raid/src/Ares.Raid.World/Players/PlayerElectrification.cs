@@ -13,20 +13,25 @@ public enum ElectrifiedPhase : byte
 
     /// <summary>The stun ran its time: the character cannot be stunned.</summary>
     Immune = 2,
+
+    /// <summary>The character is still stunned, but the slow is over.</summary>
+    StunnedOnly = 3,
 }
 
 /// <summary>
 /// The electric shock of a character (<see cref="ElectrifiedEffects"/>): a stun with its slow, then an immunity. The stun is
-/// refused while one runs, without starting it again, and during the immunity. The immunity ends the slow with the stun.
+/// refused while one runs, without starting it again, and during the immunity. The immunity ends the slow with the stun; a stun
+/// that lasts longer than the slow goes on without it.
 /// Going down, dying and leaving the raid end the shock, without an immunity. Times are the raid's world time, in seconds.
 /// </summary>
 public sealed class PlayerElectrification
 {
-    private static readonly double s_stunSeconds = Seconds(ElectrifiedEffects.Stun);
-    private static readonly double s_immuneSeconds = s_stunSeconds + Seconds(ElectrifiedEffects.Immunity);
+    private static readonly double s_slowSeconds = Seconds(ElectrifiedEffects.Slow);
+    private static readonly double s_immunitySeconds = Seconds(ElectrifiedEffects.Immunity);
+    private static readonly Shock s_none = new(ElectrifiedEffects.Stun, double.NegativeInfinity);
 
     private readonly PlayerVitals _vitals;
-    private double _stunnedAt = double.NegativeInfinity;
+    private Shock _shock = s_none;
     private bool _closed;
 
     /// <summary>Creates the state of a character without a shock.</summary>
@@ -38,41 +43,51 @@ public sealed class PlayerElectrification
     }
 
     /// <summary>World time the running shock's stun started; not finite without a shock.</summary>
-    public double StunnedAt => Volatile.Read(ref _stunnedAt);
+    public double StunnedAt => Volatile.Read(ref _shock).At;
 
     /// <summary>World time the running shock's immunity starts; not finite without a shock.</summary>
-    public double ImmuneAt => StunnedAt + s_stunSeconds;
+    public double ImmuneAt => Volatile.Read(ref _shock).Ends;
+
+    /// <summary>The stun of the running or the latest shock.</summary>
+    public GameplayEffectDefinition Stun => Volatile.Read(ref _shock).Stun;
 
     /// <summary>An electric shock hits the character now: it is stunned and slowed, then immune.</summary>
     /// <param name="now">World time.</param>
+    /// <param name="stun">The stun; null for that of a Hornet.</param>
     /// <returns>False when it does nothing: the character is stunned or immune already, is not up, or left the raid.</returns>
-    public bool Electrify(double now)
+    public bool Electrify(double now, GameplayEffectDefinition? stun = null)
     {
         if (!double.IsFinite(now) || Volatile.Read(ref _closed) || _vitals.Status != PlayerStateStatus.Alive || PhaseAt(now) != ElectrifiedPhase.None)
         {
             return false;
         }
 
-        Volatile.Write(ref _stunnedAt, now);
+        Volatile.Write(ref _shock, new Shock(stun ?? ElectrifiedEffects.Stun, now));
         return true;
     }
 
     /// <summary>Where the character is in its shock.</summary>
     /// <param name="now">World time.</param>
     /// <returns>The phase.</returns>
-    public ElectrifiedPhase PhaseAt(double now) => (now - StunnedAt) switch
+    public ElectrifiedPhase PhaseAt(double now)
     {
-        var elapsed when elapsed < s_stunSeconds => ElectrifiedPhase.Stunned,
-        var elapsed when elapsed < s_immuneSeconds => ElectrifiedPhase.Immune,
-        _ => ElectrifiedPhase.None,
-    };
+        Shock shock = Volatile.Read(ref _shock);
+        double elapsed = now - shock.At;
+        return elapsed switch
+        {
+            _ when elapsed < Math.Min(shock.Lasts, s_slowSeconds) => ElectrifiedPhase.Stunned,
+            _ when elapsed < shock.Lasts => ElectrifiedPhase.StunnedOnly,
+            _ when elapsed < shock.Lasts + s_immunitySeconds => ElectrifiedPhase.Immune,
+            _ => ElectrifiedPhase.None,
+        };
+    }
 
     /// <summary>
     /// Whether the character is stunned: it cannot fire, reload, use or equip an item, interact, jump, sprint, crouch or roll.
     /// </summary>
     /// <param name="now">World time.</param>
     /// <returns>True while the stun runs.</returns>
-    public bool IsStunned(double now) => PhaseAt(now) == ElectrifiedPhase.Stunned;
+    public bool IsStunned(double now) => PhaseAt(now) is ElectrifiedPhase.Stunned or ElectrifiedPhase.StunnedOnly;
 
     /// <summary>Whether the character is slowed, which the immunity ends with the stun.</summary>
     /// <param name="now">World time.</param>
@@ -85,7 +100,7 @@ public sealed class PlayerElectrification
     public bool IsImmune(double now) => PhaseAt(now) == ElectrifiedPhase.Immune;
 
     /// <summary>Ends the shock at once, without an immunity.</summary>
-    private void End() => Volatile.Write(ref _stunnedAt, double.NegativeInfinity);
+    private void End() => Volatile.Write(ref _shock, s_none);
 
     /// <summary>The character left the raid: ends the shock, and no other one starts.</summary>
     internal void Close()
@@ -96,4 +111,12 @@ public sealed class PlayerElectrification
 
     private static double Seconds(GameplayEffectDefinition effect) =>
         effect.Duration ?? throw new InvalidOperationException($"{effect.EffectClass} has no duration");
+
+    // A shock, whose parts change together: its stun and when it started.
+    private sealed record Shock(GameplayEffectDefinition Stun, double At)
+    {
+        public double Lasts { get; } = Seconds(Stun);
+
+        public double Ends => At + Lasts;
+    }
 }

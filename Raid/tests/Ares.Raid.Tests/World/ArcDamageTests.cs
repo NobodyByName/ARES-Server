@@ -96,6 +96,35 @@ public sealed class ArcDamageTests
         Assert.Equal((applied + 1, events), (((ArcHitReactions)sink).Applied, arcs.DamageEvents.Count));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stunned_wasp_lies_on_the_ground_and_climbs_again_afterwards_even_with_a_broken_thruster(bool broken)
+    {
+        WorldArcs arcs = OverFloor(new ScriptedPlayer());
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 300), default)!;
+        arcs.Advance(0);
+        if (broken)
+        {
+            Assert.NotNull(arcs.Break(arc, FrontLeft));
+        }
+
+        // Longer than one that is stuck takes to destroy itself.
+        double over = TestGameData.Arc(Arcs.Wasp).Profile.Damage.StuckSelfDestructSeconds + 5;
+        Assert.True(arcs.Stun(arc, over, 0.3));
+        Run(arcs, arc, 0, over - 0.5);
+        double low = arcs.Pose(arc).Location.Z;
+        Assert.InRange(low, 0, 100);
+        Assert.Equal((true, 0.3), (arcs.IsStunned(arc), arcs.HitFlight(arc)!.Thrust));
+
+        Run(arcs, arc, over - 0.5, over + 0.5);
+        Assert.Equal((false, 1.0), (arcs.IsStunned(arc), arcs.HitFlight(arc)!.Thrust));
+        Run(arcs, arc, over + 0.5, over + 6);
+        Report($"{low:F0} cm, then {arcs.Pose(arc).Location.Z:F0} cm: {string.Join(" | ", arcs.DamageEvents.Select(entry => entry.Entry))}");
+        Assert.False(arcs.IsWreck(arc));
+        Assert.True(arcs.Pose(arc).Location.Z > low + 100);
+    }
+
     [Fact]
     public void A_falling_broken_wasp_dies_of_its_impact_on_the_ground()
     {

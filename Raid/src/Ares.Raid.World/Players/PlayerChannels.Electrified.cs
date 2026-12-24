@@ -21,9 +21,9 @@ public sealed partial class PlayerChannels
     private double _electrifiedShownAt;
     private int[] _electrifiedEffects = [];
 
-    // The classes of the effects of an electric shock.
-    private static string[] ElectrifiedEffectClasses =>
-        [ElectrifiedEffects.Stun.EffectClass, ElectrifiedEffects.Slow.EffectClass, ElectrifiedEffects.Immunity.EffectClass];
+    // The classes of the effects of an electric shock, and the stun of a Jolt Mine's.
+    private static string[] ElectrifiedEffectClasses => [ElectrifiedEffects.Stun.EffectClass, ElectrifiedEffects.Slow.EffectClass, ElectrifiedEffects.Immunity.EffectClass];
+    private static string[] JoltMineEffectClasses => [ElectrifiedEffects.JoltMineStun.EffectClass];
 
     private bool Stunned(double now) => _member.Electrification.IsStunned(_raid.WorldSeconds(now));
 
@@ -45,18 +45,26 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        if (phase == ElectrifiedPhase.Stunned)
+        // Only the slow, the second of the stun's effects, ends before the stun does.
+        bool stunGoesOn = phase == ElectrifiedPhase.StunnedOnly && _electrifiedShown == ElectrifiedPhase.Stunned && stunnedAt.Equals(_electrifiedShownAt);
+        if (phase is ElectrifiedPhase.Stunned or ElectrifiedPhase.StunnedOnly && !stunGoesOn)
         {
             InterruptInteractions(sender, Interruption.Stunned, now);
         }
 
-        _effects.Remove(sender, _electrifiedEffects);
-        _electrifiedEffects = [];
+        _effects.Remove(sender, stunGoesOn ? _electrifiedEffects[1..] : _electrifiedEffects);
+        _electrifiedEffects = stunGoesOn ? _electrifiedEffects[..1] : [];
         (_electrifiedShown, _electrifiedShownAt) = (phase, stunnedAt);
         ShowMaxSpeed(sender);
+        if (stunGoesOn)
+        {
+            return;
+        }
+
         SelfEffect[] effects = phase switch
         {
-            ElectrifiedPhase.Stunned => [Effect(ElectrifiedEffects.Stun), Effect(ElectrifiedEffects.Slow) with { ModifierMagnitudes = [ElectrifiedEffects.SlowMaxSpeedModifier] }],
+            ElectrifiedPhase.StunnedOnly => [Effect(shock.Stun)],
+            ElectrifiedPhase.Stunned => [Effect(shock.Stun), Effect(ElectrifiedEffects.Slow) with { ModifierMagnitudes = [ElectrifiedEffects.SlowMaxSpeedModifier] }],
             ElectrifiedPhase.Immune => [Effect(ElectrifiedEffects.Immunity)],
             _ => [],
         };

@@ -17,6 +17,10 @@ public static class ElectrifiedEffects
     public static GameplayEffectDefinition Stun { get; } = Timed(GameNames.ElectrifiedEffects.HornetStun, 1, 0.1, [], [],
         GameNames.ElectrifiedTags.StunGrantedTags);
 
+    /// <summary>The stun of a Jolt Mine. It lasts longer than its slow and grants the same tags.</summary>
+    public static GameplayEffectDefinition JoltMineStun { get; } = Timed(GameNames.ElectrifiedEffects.JoltMineStun, 4, 0.1, [], [],
+        GameNames.ElectrifiedTags.StunGrantedTags);
+
     /// <summary>The slow the stun applies with itself.</summary>
     public static GameplayEffectDefinition Slow { get; } = Timed(GameNames.ElectrifiedEffects.Slow, 3, 0,
         [

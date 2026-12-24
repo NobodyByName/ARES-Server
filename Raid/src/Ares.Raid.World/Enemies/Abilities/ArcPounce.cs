@@ -61,6 +61,7 @@ internal sealed class ArcPounce : IArcAbility
     private readonly ArcAbilityRun _grab;
     private readonly ArcAbilityRun _drop;
     private readonly ArcAbilityRun _climb;
+    private readonly ArcAbilityRun[] _moves;
     private double _lastUpdate = double.NegativeInfinity;
     private double _flewAt = double.NegativeInfinity;
     private ArcPerch? _climbsTo;
@@ -83,6 +84,7 @@ internal sealed class ArcPounce : IArcAbility
         _grab = new ArcAbilityRun(abilities.Grab, 0, 0, sequence, log);
         _drop = new ArcAbilityRun(abilities.Drop, 0, profile.ClimbWindDownSeconds, sequence, log);
         _climb = new ArcAbilityRun(abilities.Climb, 0, profile.ClimbWindDownSeconds, sequence, log);
+        _moves = [_jump, _drop, _climb];
     }
 
     /// <summary>The player it holds on to, by their target component; 0 for none.</summary>
@@ -120,7 +122,15 @@ internal sealed class ArcPounce : IArcAbility
             return;
         }
 
-        Grab(now, arc, situation, players, world.Grabs);
+        if (situation.Stunned)
+        {
+            CutShort(now, arc, world.Grabs);
+        }
+        else
+        {
+            Grab(now, arc, situation, players, world.Grabs);
+        }
+
         // A target it lost while it wound up leaves it where it is.
         if (_jump.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Held == 0 && situation.TargetLocation is { } target)
         {
@@ -145,7 +155,7 @@ internal sealed class ArcPounce : IArcAbility
             _flewAt = now;
         }
 
-        if (!_jump.Busy && !_drop.Busy && !_climb.Busy)
+        if (!situation.Stunned && !_jump.Busy && !_drop.Busy && !_climb.Busy)
         {
             Choose(now, situation);
         }
@@ -319,7 +329,20 @@ internal sealed class ArcPounce : IArcAbility
         }
     }
 
-    private void Halt(double now, WorldArc arc, IArcGrabs? grabs)
+    // A shock: it lets go, reaches for no one and does nothing it was still getting ready for. In the air it goes on.
+    private void CutShort(double now, WorldArc arc, IArcGrabs? grabs)
+    {
+        LetGoAndHalt(now, arc, grabs);
+        foreach (ArcAbilityRun run in _moves)
+        {
+            if (run.Prepares)
+            {
+                run.Halt(now);
+            }
+        }
+    }
+
+    private void LetGoAndHalt(double now, WorldArc arc, IArcGrabs? grabs)
     {
         if (Held != 0 && grabs is not null)
         {
@@ -327,6 +350,11 @@ internal sealed class ArcPounce : IArcAbility
         }
 
         _grab.Halt(now);
+    }
+
+    private void Halt(double now, WorldArc arc, IArcGrabs? grabs)
+    {
+        LetGoAndHalt(now, arc, grabs);
         _jump.Halt(now);
         _drop.Halt(now);
         _climb.Halt(now);

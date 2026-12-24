@@ -194,6 +194,13 @@ public sealed partial class WorldArcs
             }
         }
 
+        if (motion.Stunned)
+        {
+            // It lies there because of the shock: its times count from the end of that.
+            hit.StartTimesOver();
+            return;
+        }
+
         bool stuck = hit.StuckSeconds >= profile.StuckSelfDestructSeconds;
         if (health.Life != ArcLife.Broken || (!stuck && hit.UpsideDownSeconds < profile.UpsideDownSelfDestructSeconds))
         {

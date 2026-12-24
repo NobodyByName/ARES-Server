@@ -110,6 +110,9 @@ public sealed class ArcHoverController
     /// <summary>Whether its thrusters push (until <see cref="PowerOff"/>).</summary>
     public bool Powered { get; private set; } = true;
 
+    /// <summary>The share of the force asked of them that its thrusters push with.</summary>
+    public double Thrust { get; set; } = 1;
+
     /// <summary>Whether a thruster is broken.</summary>
     /// <param name="index">The thruster, in the order of <see cref="ArcHoverTuning.Thrusters"/>.</param>
     public bool IsBroken(int index) => !_allocator.IsWorking(index);
@@ -468,7 +471,7 @@ public sealed class ArcHoverController
                 continue;
             }
 
-            Double3 force = _forces[i] with { Z = _forces[i].Z * (Low + (Noise * _random.NextDouble())) };
+            Double3 force = (_forces[i] with { Z = _forces[i].Z * (Low + (Noise * _random.NextDouble())) }) * Thrust;
             if (double.IsNaN(force.X) || double.IsNaN(force.Y) || double.IsNaN(force.Z))
             {
                 continue;

@@ -132,6 +132,46 @@ public sealed class CometTests
     }
 
     [Fact]
+    public void Stunned_while_it_charges_it_comes_to_a_stop_and_goes_on_only_afterwards()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(CometAbilities.Ram.States.Active), 5);
+        Assert.True(yard.Arcs.Stun(yard.Arc, yard.Now + 7, 0.3));
+        yard.Run(3);
+        Vector3D stopped = yard.Pose.Location;
+        yard.Run(3.5);
+        Assert.InRange(ArcRoutes.Distance(stopped, yard.Pose.Location), 0, 10);
+        Assert.Empty(yard.Rams);
+
+        yard.Until(() => yard.Arcs.IsWreck(yard.Arc), 25);
+        Assert.False(yard.Arcs.IsStunned(yard.Arc));
+        Assert.Single(yard.Blasts);
+    }
+
+    [Fact]
+    public void Stunned_while_it_is_about_to_blow_itself_up_it_does_not_and_starts_over_afterwards()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet with { X = s_place.X + 200 });
+        yard.Fight();
+        yard.Until(() => yard.States().Any(), 5);
+        double over = yard.Now + 7;
+        Assert.True(yard.Arcs.Stun(yard.Arc, over, 0.3));
+        yard.Run(6.5);
+        TurretStates states = CometAbilities.SelfDestruct;
+        Assert.Equal([states.Windup, states.Interrupted, states.Interrupted, states.Idle], yard.States());
+        Assert.Empty(yard.Blasts);
+
+        yard.Until(() => yard.Arcs.IsWreck(yard.Arc), 10);
+        Assert.True(yard.Now > over);
+        Assert.Single(yard.Blasts);
+    }
+
+    [Fact]
     public void Shot_down_while_it_charges_it_neither_hits_nor_goes_off()
     {
         Yard yard = new();
