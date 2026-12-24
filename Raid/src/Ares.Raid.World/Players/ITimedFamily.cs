@@ -37,9 +37,11 @@ internal interface ITimedFamily : IUsableFamily
     }
 
     /// <summary>
-    /// The player's connection closed, or their round ended with their death: what they had open or held is free for the
-    /// others. After a closed connection <see cref="RaidWorld.ReleaseHolds"/> also frees what the raid itself knows the player
-    /// holds. A way out leaves this out: the channels end it after the departure, since it may just have taken the player along.
+    /// The player's connection closed: what they had open or held is free for the others. Afterwards
+    /// <see cref="RaidWorld.ReleaseHolds"/> also frees what the raid itself knows the player holds. When a round ends with the
+    /// player's death this runs for what they loot only (<see cref="IPlayerChannelsContext.ReleaseLoot"/>); <see cref="Interrupt"/>
+    /// has ended the rest by then. A way out leaves this out: the channels end it after the departure, since it may just have
+    /// taken the player along.
     /// </summary>
     /// <param name="player">The player's channels.</param>
     void Release(IPlayerChannelsContext player)
