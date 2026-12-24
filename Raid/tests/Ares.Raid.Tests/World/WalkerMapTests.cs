@@ -28,9 +28,11 @@ public sealed class WalkerMapTests
     private const double LongestWay = 20000;
 
     // How far a standing foot may be above or in the ground, in centimetres. On the edge of a rock or where its leg just
-    // does not reach, one may be a little farther off for a moment, until it steps again.
+    // does not reach, one may be a little farther off for a moment, until it steps again. That of a giant may be more so, whose
+    // body still jumps beside a tall rock.
     private const double FootRoom = 15;
     private const double MostFootRoom = 25;
+    private const double GiantMostFootRoom = 50;
     private const double MostOffShare = 0.001;
 
     // A known fault: where a Bully runs over uneven ground, its feet are off it more often and by more.
@@ -74,7 +76,7 @@ public sealed class WalkerMapTests
             // It stays where it arrived, and starts where it is put.
             ArcWalkingProfile profile = wandering with { Wandering = null };
             Random random = new(1);
-            (double mostRoom, double mostOff) = type == Arcs.Bully ? (MostFootRoomOfBully, MostOffShareOfBully) : (MostFootRoom, MostOffShare);
+            (double mostRoom, double mostOff) = type == Arcs.Bully ? (MostFootRoomOfBully, MostOffShareOfBully) : (type.Feet is null ? MostFootRoom : GiantMostFootRoom, MostOffShare);
             foreach (ArcSpawner spawner in Spawners(game, type))
             {
                 Vector3D[] stops = [.. Stops(game, spawner).Select(point => paths.Nearest(point, RouteReach)).OfType<Vector3D>()];
@@ -104,7 +106,7 @@ public sealed class WalkerMapTests
                     string line = string.Create(CultureInfo.InvariantCulture, $"{type.Name} {spawner.Label} {way}: {length / 100:f0} m, {(walk.Arrived ? "arrived" : "NOT arrived")}{(walk.Rests ? "" : ", NOT at rest")} in {walk.Seconds:f0} s at {length / walk.Seconds:f0} cm/s, ")
                         + string.Create(CultureInfo.InvariantCulture, $"feet {walk.Lowest:f0} to {walk.Highest:f0} cm off the ground ({walk.OffShare:p2} of them beyond {FootRoom}), out of reach {walk.OutOfReach:p2}, tilt {walk.Tilt:f0}, trunk {walk.Trunk:f0} cm, up or down at {walk.Rise:f0} cm/s, {walk.Microseconds:f0} us a step{(same ? "" : ", DIFFERENT the second time")}");
                     report.Add(line);
-                    if (!walk.Arrived || !walk.Rests || walk.OffShare > mostOff || walk.Lowest < -MostFootRoom || walk.Highest > mostRoom || !same)
+                    if (!walk.Arrived || !walk.Rests || walk.OffShare > mostOff || walk.Lowest < -(type.Feet is null ? MostFootRoom : GiantMostFootRoom) || walk.Highest > mostRoom || !same)
                     {
                         wrong.Add(line);
                     }

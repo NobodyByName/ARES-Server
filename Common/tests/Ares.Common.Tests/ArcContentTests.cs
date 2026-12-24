@@ -32,7 +32,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
-        // Bastion, the Bombardier and the Bully walk and shoot. The Queen only walks so far.
+        // Bastion, the Bombardier and the Bully walk and shoot. The Queen and the Matriarch only walk so far.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully],
@@ -40,15 +40,15 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion,
-                Arcs.Bombardier, Arcs.Queen, Arcs.Bully],
+                Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch],
             With(arc => arc.Flight is null ? arc.Movement : null));
         Assert.Equal([Arcs.Bombardier], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
 
-        // The Queen hurts players with her feet instead.
-        Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen]), With(arc => arc.BodyHits));
+        // The Queen and the Matriarch hurt players with their feet instead.
+        Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen, Arcs.Matriarch]), With(arc => arc.BodyHits));
         Assert.Equal([Arcs.Comet, Arcs.Surveyor, Arcs.Bully], With(arc => arc.Ram));
         Assert.Equal([Arcs.Pop, Arcs.Comet], With(arc => arc.SelfDestruct));
         return;

@@ -168,9 +168,12 @@ public static class Arcs
     /// <summary>The Bully, a body on four high legs with a grenade launcher and a shotgun.</summary>
     public static ArcClass Bully => BullyArc.Class;
 
+    /// <summary>The Matriarch, a giant built like the Queen with a heavier armoured head.</summary>
+    public static ArcClass Matriarch => MatriarchArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully];
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

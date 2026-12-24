@@ -88,19 +88,25 @@ public sealed class MapConditionTests
     [InlineData(Structs.Game.GameNames.Maps.Dam)]
     [InlineData(Structs.Game.GameNames.Maps.Spaceport)]
     [InlineData(Structs.Game.GameNames.Maps.BlueGate)]
-    public void A_Harvester_raid_has_one_Queen_and_a_regular_raid_none(string name)
+    public void The_Queen_and_the_Matriarch_come_only_to_the_raids_of_their_condition(string name)
     {
         RaidGameData data = Load(name);
-        HashSet<string> hers = [.. data.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(Arcs.Queen.EnemyType)).Select(spawner => spawner.Id)];
         for (int seed = 0; seed < 50; seed++)
         {
-            Assert.Equal(1, Queens(data.Data.MapConditions["Harvester"], seed));
-            Assert.Equal(0, Queens(data.Map.Rounds[0], seed));
+            Assert.Equal((1, 0), Giants(data.Data.MapConditions["Harvester"], seed));
+            Assert.Equal((0, 1), Giants(data.Data.MapConditions["Spearmint"], seed));
+            Assert.Equal((0, 0), Giants(data.Map.Rounds[0], seed));
         }
 
         return;
 
-        int Queens(RoundConfiguration round, int seed) => ArcSpawnSelection.Pick(data.Map.ArcSpawnNodes, round.ContentQuery, new Random(seed)).Count(pick => hers.Contains(pick.Spawner));
+        (int Queens, int Matriarchs) Giants(RoundConfiguration round, int seed)
+        {
+            string[] picks = [.. ArcSpawnSelection.Pick(data.Map.ArcSpawnNodes, round.ContentQuery, new Random(seed)).Select(pick => pick.Spawner)];
+            return (Count(Arcs.Queen), Count(Arcs.Matriarch));
+
+            int Count(ArcClass type) => data.ArcSpawners.Where(spawner => spawner.EnemyTypes.Contains(type.EnemyType)).Sum(spawner => picks.Count(pick => pick == spawner.Id));
+        }
     }
 
     /// <summary>

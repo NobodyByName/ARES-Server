@@ -90,6 +90,13 @@ public sealed class ArcMapTests
 
         // A Tick may hang from a ceiling, a Turret and a Sentinel from a wall.
         bool Grounded(WorldArc arc) => arc.Class == Arcs.Tick || arc.Class == Arcs.Turret || arc.Class == Arcs.Sentinel
-            || world.Raycast(arcs.Pose(arc).Location, -Vector3.UnitZ, GroundReach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is not null;
+            || (game.ArcBuilds[arc.Class].Profile.Movement is ArcWalkingProfile walking ? Astride(arc, walking.Height) : Above(arcs.Pose(arc).Location, GroundReach));
+
+        // A walking ARC's body is higher than others, and may be over a gap between its feet.
+        bool Astride(WorldArc arc, double height) => new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) }
+            .Select(side => (Side: side, At: arcs.Pose(arc).Location))
+            .Any(from => Above(from.At with { X = from.At.X + (from.Side.Item1 * height), Y = from.At.Y + (from.Side.Item2 * height) }, GroundReach + height));
+
+        bool Above(Vector3D from, double reach) => world.Raycast(from, -Vector3.UnitZ, reach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is not null;
     }
 }

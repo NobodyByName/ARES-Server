@@ -11,7 +11,7 @@
 - [Walking into players](#walking-into-players): what the bodies and legs of walking ARCs do to players in their way
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
-- [Trampling](#trampling): how the feet of a Queen hurt
+- [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, and how a Spotter alerts
 - [Damage to ARCs](#damage-to-arcs)
 - [Bullet force](#bullet-force): how hard your bullets push them
@@ -20,8 +20,8 @@ Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. W
 Skulkers, Bastions, Bombardiers and Bullies shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
-[calls others in](#calling-others-in), a Spotter alerts them, and a Queen [tramples](#trampling) whoever is near her feet. Her
-weapons are not in yet.
+[calls others in](#calling-others-in), a Spotter alerts them, and a Queen or a Matriarch [tramples](#trampling) whoever is
+near her feet. The weapons of these two are not in yet.
 
 ## Shooting
 
@@ -282,7 +282,7 @@ Raid logs each shockwave as a `raid_arc_shockwave` event and each landing as a `
 
 ## Trampling
 
-A foot of the Queen that comes down hurts and pushes everyone near it, less the farther away they are. A foot on its way hits a
+A foot of the Queen or the Matriarch that comes down hurts and pushes everyone near it, less the farther away they are. A foot on its way hits a
 player it meets, harder the faster it is; after that her feet spare that player for two seconds. Damage, reach and strength
 come from the game data. It counts even while she only walks past.
 

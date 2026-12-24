@@ -25,6 +25,7 @@ public static class ArcThreat
         [Arcs.Bombardier] = 50,
         [Arcs.Queen] = 100,
         [Arcs.Bully] = 50,
+        [Arcs.Matriarch] = 100,
     };
 
     /// <summary>The threat level of an ARC.</summary>

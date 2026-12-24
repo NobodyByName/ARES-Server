@@ -91,7 +91,7 @@ public sealed class MeleeHitsTests
         Assert.True(swung > 0 && bashed > 0);
         // Of those that stand, crawl, roll and walk none counts as flying, even in the air.
         Assert.False(flies && (arc == Arcs.Tick || arc == Arcs.Turret || arc == Arcs.Sentinel || arc == Arcs.Leaper || arc == Arcs.Bastion
-            || arc == Arcs.Bombardier || arc == Arcs.Queen || arc == Arcs.Bully));
+            || arc == Arcs.Bombardier || arc == Arcs.Queen || arc == Arcs.Bully || arc == Arcs.Matriarch));
         return;
 
         (double Taken, bool Flies) Taken(double damage, Action<ScriptedPlayer, Vector3D> hit)

@@ -169,7 +169,7 @@ globalThis.AresContent = {
             {
               "name": "Matriarch",
               "status": "present",
-              "note": "Its ARCs without the Matriarch herself, with the loot of a regular raid."
+              "note": "Its ARCs, with the loot of a regular raid. The Matriarch is there and walks, not yet seen in a live run, but fires nothing yet."
             },
             {
               "name": "ARC Frigate",
@@ -1480,12 +1480,13 @@ globalThis.AresContent = {
               "name": "Queen",
               "technical": "DA_EnemyType_Peppermint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her laser, grenades, stomp and shockwave are missing, and she doesn't shake off players who stand on her."
+              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her laser, grenades, stomp and shockwave are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             },
             {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: walks, notices players, tramples, loses legs, falls apart and is searched like the Queen, with her own body and stance. How she limps, how fast she notices players and what her parts hold are estimates. She fires nothing yet: her missiles, grenades, smoke, shield and the ARCs she calls in are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             }
           ]
         },

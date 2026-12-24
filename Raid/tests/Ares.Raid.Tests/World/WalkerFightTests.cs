@@ -18,10 +18,11 @@ public sealed class WalkerFightTests
     private const double Step = 1.0 / 30;
     private const ulong Player = 0x5151;
 
-    // How far from it the player stands, in centimetres, beyond the feet of a giant, and how high eyes are above the ground.
+    // How far from it the player stands, in centimetres, beyond the feet of a giant, which sees farther, and how high eyes are above the ground.
     private const double Near = 1200;
     private const double Far = 2000;
     private const double GiantRoom = 1500;
+    private const double GiantFar = 4800;
     private const double Eyes = 150;
 
     // How far the ground may be from that on which a walker finds its way, and from that of a giant, in centimetres.
@@ -30,10 +31,11 @@ public sealed class WalkerFightTests
 
     // Each of them and the lower part of one of its legs.
     private static readonly (ArcClass Type, string LowerLeg)[] s_walkers = [(Arcs.Leaper, "LowerLeg_L_01"), (Arcs.Bastion, "LowerLeg_01_L_01"),
-        (Arcs.Bombardier, "LowerLeg_01_L_01"), (Arcs.Queen, "LowerLeg_01_L_01"), (Arcs.Bully, "LowerLeg_01_L")];
+        (Arcs.Bombardier, "LowerLeg_01_L_01"), (Arcs.Queen, "LowerLeg_01_L_01"), (Arcs.Bully, "LowerLeg_01_L"),
+        (Arcs.Matriarch, "LowerLeg_01_L_01")];
 
     // Those that only hurt who is at their feet yet.
-    private static readonly ArcClass[] s_harmless = [Arcs.Queen];
+    private static readonly ArcClass[] s_harmless = [Arcs.Queen, Arcs.Matriarch];
 
     // The ground is this much further below the middle of one that stands than its height at most, in centimetres. A giant's
     // feet stand on the rocks around a hollow.
@@ -111,7 +113,7 @@ public sealed class WalkerFightTests
 
         double now = 0;
         Until(() => false, 2);
-        if (InSight(world, new GroundNavigation(game.GroundMeshes[type.GroundAgent!]), arcs.Pose(arc), walking.Height, type.Feet is null ? (0, GroundReach) : (GiantRoom, GiantGroundReach)) is not { } place)
+        if (InSight(world, new GroundNavigation(game.GroundMeshes[type.GroundAgent!]), arcs.Pose(arc), walking.Height, type.Feet is null ? (0, Far, GroundReach) : (GiantRoom, GiantFar, GiantGroundReach)) is not { } place)
         {
             return null;
         }
@@ -163,14 +165,14 @@ public sealed class WalkerFightTests
     }
 
     // The nearest place on its ground that it sees, ahead of it or else to a side.
-    private static Vector3D? InSight(CollisionWorld world, GroundNavigation paths, ArcPose pose, double height, (double Feet, double Ground) room)
+    private static Vector3D? InSight(CollisionWorld world, GroundNavigation paths, ArcPose pose, double height, (double Feet, double Far, double Ground) room)
     {
         Vector3D below = pose.Location with { Z = pose.Location.Z - height };
         Double3 from = Double3.From(pose.Location);
         foreach (double turn in (double[])[0, 30, -30, 60, -60, 90, -90])
         {
             (double sine, double cosine) = Math.SinCos(pose.Yaw + (turn * Math.PI / 180));
-            for (double far = Near + room.Feet; far <= Far + room.Feet; far += 200)
+            for (double far = Near + room.Feet; far <= room.Far; far += 200)
             {
                 if (paths.Nearest((from + new Double3(cosine * far, sine * far, 0)).ToVector3D(), 500) is not { } place || paths.Find(below, place).Count == 0
                     || world.Raycast(place with { Z = place.Z + room.Ground }, -System.Numerics.Vector3.UnitZ, 2 * room.Ground, GameCollisionChannels.PlayerPawn, CollisionComplexity.Simple)
