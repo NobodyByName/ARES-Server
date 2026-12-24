@@ -164,12 +164,12 @@ public sealed class WorldImports
     /// script class and, as no class between it and <see cref="ClassPaths.ItemBase"/> declares replicated members,
     /// exported with <see cref="ClassPaths.ItemBase"/>'s checksum. A shield item class is known as an item base (its armor value is written apart,
     /// <see cref="ArmorItemProperties"/>) and is exported with <see cref="ArmorItemProperties.ExportChecksum"/>. The class
-    /// of the effects healing items play on completion is known by its native ancestor. A mine's item class shares where the
-    /// mine goes as well, and so is known as and exported with the checksum of <see cref="ClassPaths.DeployableItem"/>.
+    /// of the effects healing items play on completion is known by its native ancestor. The item class of a mine
+    /// or an Emperor Beacon shares where that goes as well, and so is known as and exported with the checksum of <see cref="ClassPaths.DeployableItem"/>.
     /// </summary>
     /// <param name="catalog">The replication schemas.</param>
-    /// <param name="gameData">The game data: the healing items, the held firearms, the shields and the mines.</param>
-    /// <returns>The schemas with the healing, firearm, shield and mine item classes.</returns>
+    /// <param name="gameData">The game data: the healing items, the held firearms, the shields, the mines and the Emperor Beacons.</param>
+    /// <returns>The schemas with the healing, firearm, shield, mine and Emperor Beacon item classes.</returns>
     public static ReplicationCatalog WithItemClasses(ReplicationCatalog catalog, RaidGameData gameData)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -185,9 +185,9 @@ public sealed class WorldImports
         IEnumerable<ReferenceClass> effects = Unknown([catalog.Property(ItemUseProtocol.ItemEffectParameter).TypePath
                 ?? throw new InvalidOperationException("The item effect parameter names no class")])
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
-        IEnumerable<ReferenceClass> mines = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass))
+        IEnumerable<ReferenceClass> putDown = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass).Concat(gameData.Data.Items.EmperorBeacons.Select(beacon => beacon.ItemClass)))
             .Select(path => new ReferenceClass(path, ClassPaths.DeployableItem, catalog.Class(ClassPaths.DeployableItem).Checksum));
-        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. mines]);
+        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. putDown]);
 
         IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));

@@ -29,9 +29,9 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the mines.</summary>
     public MineBunches MineBunches { get; }
 
-    // Where a raider who looks somewhere can put a mine down; null while the client says no view, or in a raid without collision.
+    // Where a raider who looks somewhere can put a mine or a beacon down; null while the client says no view, or in a raid without collision.
     internal MinePlacing? PlacingFor(CameraView? view, double now) =>
-        view is { } looks && Collision is not null ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now)) : null;
+        view is { } looks && Collision is not null ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now), Beacons.Standing(WorldSeconds(now))) : null;
 
     // Sets up a mine a raider put down.
     internal void PutDown(RaidPlayer player, PlacedMine placed, double now)

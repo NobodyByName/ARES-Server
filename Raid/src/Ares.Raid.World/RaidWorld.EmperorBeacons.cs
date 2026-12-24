@@ -6,9 +6,15 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
 
-/// <content>The panels with an Emperor Beacon that the Redirection condition opens.</content>
+/// <content>The Emperor Beacons, and the panels the Redirection condition opens to give them out.</content>
 public sealed partial class RaidWorld
 {
+    /// <summary>The Emperor Beacons raiders set down. Used on the game loop only.</summary>
+    public WorldBeacons Beacons { get; } = new();
+
+    /// <summary>What clients are sent about the beacons.</summary>
+    internal BeaconBunches BeaconBunches { get; }
+
     /// <summary>The panels with an Emperor Beacon, or null in a raid that opens none.</summary>
     public BeaconPanelStates? BeaconPanels { get; }
 

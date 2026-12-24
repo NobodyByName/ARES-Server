@@ -7,7 +7,7 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Inventory;
 
-/// <summary>How the use of an item in hand runs, whatever it does at its end: it heals, or puts down a mine.</summary>
+/// <summary>How the use of an item in hand runs, whatever it does at its end: it heals, or puts down a mine or an Emperor Beacon.</summary>
 /// <param name="HoldDuration">Seconds the control is held before the use completes.</param>
 /// <param name="Consumes">Whether a completed use takes one from the stack.</param>
 /// <param name="WalkOnPrimaryUse">Whether the raider can only walk meanwhile.</param>
@@ -20,8 +20,17 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     /// <summary>The mine it puts down; null for an item that puts down none.</summary>
     public JumpMineDefinition? Mine { get; private init; }
 
-    /// <summary>Why the use ends when the control is released too early: the data of every mine says it is cancelled then.</summary>
-    public ItemEndUseReason ReleaseReason => Mine is null ? ItemUseProtocol.InputReleasedEndUseReason : ItemEndUseReason.Cancelled;
+    /// <summary>The Emperor Beacon it sets down; null for an item that sets down none.</summary>
+    public EmperorBeaconDefinition? Beacon { get; private init; }
+
+    /// <summary>Whether it puts something down.</summary>
+    public bool PutsDown => Mine is not null || Beacon is not null;
+
+    /// <summary>Seconds between two uses of an item that puts something down.</summary>
+    public double Cooldown => Mine?.Cooldown ?? Beacon?.Cooldown ?? 0;
+
+    /// <summary>Why the use ends when the control is released too early: the data of all that is put down says it is cancelled then.</summary>
+    public ItemEndUseReason ReleaseReason => PutsDown ? ItemEndUseReason.Cancelled : ItemUseProtocol.InputReleasedEndUseReason;
 
     /// <summary>The use of an item.</summary>
     /// <param name="traits">The item.</param>
@@ -37,17 +46,47 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         {
             Mine = mine,
         },
+        { Beacon: { } beacon } => new HandItemUse(beacon.HoldDuration, beacon.ConsumedOnUse, beacon.WalkOnPrimaryUse, beacon.BlockSprintDuringPrimaryUse)
+        {
+            Beacon = beacon,
+        },
         _ => null,
     };
 }
 
-/// <summary>Where a raider can put a mine down on one input frame.</summary>
+/// <summary>Where a raider can put a mine or an Emperor Beacon down on one input frame.</summary>
 /// <param name="collision">The raid's collision.</param>
 /// <param name="view">Where the raider looks from and to.</param>
 /// <param name="characters">Middles of the characters near them that stand up.</param>
 /// <param name="world">The raid world's clock, in seconds.</param>
-public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<IEnumerable<Vector3D>> characters, double world)
+/// <param name="beacons">Where Emperor Beacons stand; null for none.</param>
+public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<IEnumerable<Vector3D>> characters, double world, IEnumerable<Vector3D>? beacons = null)
 {
+    /// <summary>Begins to set an Emperor Beacon down at the place the raider aims at.</summary>
+    /// <param name="beacon">The beacon.</param>
+    /// <param name="height">Its height, in centimetres.</param>
+    /// <returns>The place and the time, or null when the beacon cannot go there.</returns>
+    public MineBeingPlaced? Begin(EmperorBeaconDefinition beacon, double height)
+    {
+        ArgumentNullException.ThrowIfNull(beacon);
+        return DeployPlacement.Find(collision, view.From, view.Aim, beacon.Placement, height, characters()) is { } place && Clear(beacon, place)
+            ? new MineBeingPlaced(world, place)
+            : null;
+    }
+
+    /// <summary>Whether the beacon can still go where the raider began to set it down.</summary>
+    /// <param name="beacon">The beacon.</param>
+    /// <param name="height">Its height, in centimetres.</param>
+    /// <param name="place">The place found when they began.</param>
+    /// <returns>Whether it can.</returns>
+    public bool StillAllowed(EmperorBeaconDefinition beacon, double height, DeployPlacement place)
+    {
+        ArgumentNullException.ThrowIfNull(beacon);
+        return place.StillAllowed(collision, view.From, beacon.Placement, height, characters()) && Clear(beacon, place);
+    }
+
+    private bool Clear(EmperorBeaconDefinition beacon, DeployPlacement place) => BeaconSite.Allows(collision, place.Location, beacon.Clearance, beacons ?? []);
+
     /// <summary>Begins to put a mine down at the place the raider aims at.</summary>
     /// <param name="mine">The mine.</param>
     /// <param name="height">Its height, in centimetres.</param>
@@ -76,7 +115,13 @@ public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<
 /// <param name="Frame">Input frame the hold ended on.</param>
 public sealed record PlacedMine(JumpMineDefinition Mine, DeployPlacement Place, uint Frame);
 
-/// <summary>A mine being put down, as its item shares it: the client shows it there while the control is held.</summary>
+/// <summary>An Emperor Beacon a raider set down, which the raid has yet to set up.</summary>
+/// <param name="Beacon">The beacon.</param>
+/// <param name="Place">Where it stands.</param>
+/// <param name="Frame">Input frame the hold ended on.</param>
+public sealed record PlacedBeacon(EmperorBeaconDefinition Beacon, DeployPlacement Place, uint Frame);
+
+/// <summary>A mine or an Emperor Beacon being put down, as its item shares it: the client shows it there while the control is held.</summary>
 /// <param name="StartedAt">When the hold began, on the raid world's clock in seconds.</param>
-/// <param name="Place">Where the mine will stand.</param>
+/// <param name="Place">Where it will stand.</param>
 public readonly record struct MineBeingPlaced(double StartedAt, DeployPlacement Place);

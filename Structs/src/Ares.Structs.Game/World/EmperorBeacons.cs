@@ -5,6 +5,8 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.World;
 
@@ -195,6 +197,9 @@ public static class EmperorBeaconClasses
 {
     /// <summary>Script class of the beacon that stands.</summary>
     public const string BeaconScript = "/Script/Angelscript.DeployableTransmitter";
+
+    /// <summary>The beacon's state enum (<see cref="EmperorBeaconState"/>) as replication needs it.</summary>
+    public static EnumDefinition BeaconStateEnum { get; } = new(EnumPaths.EDeployableTransmitterState, 4, Enum.GetNames<EmperorBeaconState>());
 
     /// <summary><c>ADeployableTransmitter.SpawnOrchestratorAsset</c>: the asset that names the drop and the actor that lands it.</summary>
     public const string DropAsset = "SpawnOrchestratorAsset";

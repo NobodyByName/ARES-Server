@@ -418,6 +418,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _raid.PutDown(_member, placed, now);
             }
 
+            foreach (PlacedBeacon placed in _member.Weapons.TakePlacedBeacons())
+            {
+                _raid.Beacons.Place(_member.Id, placed, _raid.WorldSeconds(now));
+            }
+
             _member.Healing.Advance(latest - 1);
             FollowReportedMoves(now);
         }

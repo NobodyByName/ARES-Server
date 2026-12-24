@@ -4,6 +4,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -38,6 +39,11 @@ public sealed class ItemTraitsTests
         foreach (ushort index in TestGameData.Items.Mines.Keys)
         {
             expected[index] = TestGameData.Items.Carried[index].ItemClass;
+        }
+
+        foreach (EmperorBeaconDefinition beacon in TestGameData.Data.Items.EmperorBeacons)
+        {
+            expected[checked((ushort)TestGameData.Data.Items.ByTechnicalName[beacon.TechnicalName].UsableIndex)] = beacon.ItemClass;
         }
 
         Assert.NotEmpty(TestGameData.Items.HealingItems);
@@ -174,7 +180,7 @@ public sealed class ItemTraitsTests
 
         Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Select(item => item.UsableIndex)
             .Where(index => index == TestGameData.Items.SnapHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index))
-                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)))], quick);
+                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)) || TestGameData.Items.Traits.Of(index).Beacon is not null)], quick);
     }
 
     // Moves the loot item into the first loadout, backpack or belt slot that takes it.

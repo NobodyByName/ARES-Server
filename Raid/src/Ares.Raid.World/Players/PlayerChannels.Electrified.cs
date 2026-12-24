@@ -98,7 +98,7 @@ public sealed partial class PlayerChannels
         Vector3D? bashAim = _member.Weapons.CanBash ? _input.BashAim(input.Frame, MeleePose.Centre(low) + WeaponBashProtocol.OriginHeight) : null;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || carrying || (movement?.EquipBlocked ?? false), stunned || held || carrying || (movement?.ReloadBlocked ?? false),
             carrying ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim,
-            _member.Weapons.MineInHand(input.Frame) ? _raid.PlacingFor(_input.View(input.Frame), now) : null);
+            _member.Weapons.PutsDownInHand(input.Frame) ? _raid.PlacingFor(_input.View(input.Frame), now) : null);
         // A fall on an earlier tick of the same packet may have downed the character.
         EndBlockedAttack(stunned, held);
         if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)

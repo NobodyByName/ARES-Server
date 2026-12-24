@@ -114,7 +114,7 @@ public sealed class DeployPlacementTests
 
     internal static Slab Ground() => new(new Vector3D(0, 0, -20), new Vector3(3000, 3000, 20), 0);
 
-    // Boxes that block sight and projectiles, each turned about the Y axis.
+    // Boxes that block sight, projectiles and sound, each turned about the Y axis.
     internal static CollisionWorld World(params Slab[] slabs)
     {
         MapCollisionBuilder builder = SyntheticMaps.Builder();
@@ -123,7 +123,7 @@ public sealed class DeployPlacementTests
         {
             int body = builder.AddBody(SyntheticMaps.Body($"slab {slab}", boxes: [SyntheticMaps.Box(slab.HalfExtents)]) with { TraceFlag = CollisionTraceFlag.SimpleAsComplex });
             builder.AddPlacement(body, cell, SyntheticMaps.At(slab.Center.X, slab.Center.Y, slab.Center.Z, SyntheticMaps.Rotation(slab.Degrees, 0, 1, 0)),
-                CollisionChannelMask.Of(CollisionChannel.Visibility) | CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile));
+                CollisionChannelMask.Of(CollisionChannel.Visibility) | CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile) | CollisionChannelMask.Of(GameCollisionChannels.AudioOcclusion));
         }
 
         return new CollisionWorld(builder.Build());

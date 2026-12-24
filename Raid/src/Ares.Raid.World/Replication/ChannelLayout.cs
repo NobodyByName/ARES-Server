@@ -74,6 +74,9 @@ public sealed class ChannelLayout
     // Channels the clouds of gas share; each holds one for about ten seconds, so a field of mines bursting together fits.
     private const int GasCloudChannels = 16;
 
+    // Channels the Emperor Beacons share: each stands for less than half a minute, and a raid gives out two at a time.
+    private const int BeaconChannels = 8;
+
     /// <summary>Lays out the channels of a raid.</summary>
     /// <param name="globals">Number of global actors the map replicates.</param>
     /// <param name="doors">Number of map doors.</param>
@@ -128,6 +131,7 @@ public sealed class ChannelLayout
         HarvesterWeakPoints = new ChannelRange(HarvesterBoxes.End, harvesterWeakPoints);
         GasClouds = new ChannelRange(HarvesterWeakPoints.End, GasCloudChannels);
         BeaconPanels = new ChannelRange(GasClouds.End, beaconPanels);
+        Beacons = new ChannelRange(BeaconPanels.End, BeaconChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -228,6 +232,9 @@ public sealed class ChannelLayout
 
     /// <summary>The panels with an Emperor Beacon, one channel each; none in a raid that opens none.</summary>
     public ChannelRange BeaconPanels { get; }
+
+    /// <summary>The channels the Emperor Beacons raiders set down share.</summary>
+    public ChannelRange Beacons { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

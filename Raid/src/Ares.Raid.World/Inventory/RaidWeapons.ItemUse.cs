@@ -23,12 +23,12 @@ public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUse
     /// <summary>Whether the item puts something down (<c>UDeployableItem</c>), whose object has members of its own.</summary>
     public bool PutsDown { get; init; }
 
-    /// <summary>The mine being put down while the use runs; null for other items.</summary>
+    /// <summary>What is being put down while the use runs; null for other items.</summary>
     public MineBeingPlaced? Placing { get; init; }
 }
 
 /// <summary>
-/// The use of a healing item or a mine in hand. A mine follows the same course: its place is found as the use starts, which
+/// The use of a healing item, a mine or an Emperor Beacon in hand. What is put down follows the same course: its place is found as the use starts, which
 /// ends at once where there is none, and checked again at the end of the hold. A use starts from a buffered primary press (also one made while the item was being
 /// drawn) on a frame the item runs its update, with the use allowed and the healing rules allowing it on the raider's
 /// vitals; it lasts until the primary control is released. Releasing the control, putting the item away, a blocked
@@ -42,6 +42,7 @@ public sealed partial class RaidWeapons
     private readonly Func<RaiderVitals> _healingVitals = healingVitals ?? (() => UnmodelledVitals(inventory, data.PlayerHealth.MaxHealth));
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
+    private readonly List<PlacedBeacon> _placedBeacons = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
     private readonly Dictionary<int, HandItemUse?> _itemUses = [];
     private ItemNode? _using;
@@ -54,7 +55,7 @@ public sealed partial class RaidWeapons
         internal HandItemUse Item { get; } = item;
         internal uint Start { get; } = start;
 
-        /// <summary>Where a mine is being put down, found as the use started; null for other items, or where it cannot go.</summary>
+        /// <summary>Where the item is being put down, found as the use started; null for other items, or where it cannot go.</summary>
         internal MineBeingPlaced? Placing { get; } = placing;
 
         /// <summary>The frame the use ended on, which its item object shows.</summary>
@@ -91,7 +92,7 @@ public sealed partial class RaidWeapons
     public ItemUseState? UseState => _latestUse is { } latest
         ? new ItemUseState(latest.Item, latest.Use.End is null, latest.Use.End is null ? null : latest.Use.Reason)
         {
-            PutsDown = latest.Use.Item.Mine is not null,
+            PutsDown = latest.Use.Item.PutsDown,
             Placing = latest.Use.End is null ? latest.Use.Placing : null,
         }
         : null;
@@ -116,10 +117,10 @@ public sealed partial class RaidWeapons
     /// <param name="item">Inventory identity of the item.</param>
     public void CancelUse(Guid item) => _cancelRequested = item;
 
-    /// <summary>Whether the item in hand is a mine the raider can put down, so that <see cref="Apply"/> needs to know where.</summary>
+    /// <summary>Whether the item in hand is one the raider can put down, so that <see cref="Apply"/> needs to know where.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>True when it is.</returns>
-    public bool MineInHand(uint frame) => UseInHand(State(frame)) is { Mine: not null };
+    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { PutsDown: true };
 
     /// <summary>The healing item uses that completed since the last call, oldest first.</summary>
     /// <returns>The completed uses.</returns>
@@ -139,7 +140,16 @@ public sealed partial class RaidWeapons
         return placed;
     }
 
-    /// <summary>Ends, completes or starts the use of the healing item or mine in hand for one input frame.</summary>
+    /// <summary>The Emperor Beacons set down since the last call, oldest first.</summary>
+    /// <returns>The beacons.</returns>
+    public IReadOnlyList<PlacedBeacon> TakePlacedBeacons()
+    {
+        PlacedBeacon[] placed = [.. _placedBeacons];
+        _placedBeacons.Clear();
+        return placed;
+    }
+
+    /// <summary>Ends, completes or starts the use of the item in hand for one input frame.</summary>
     private void UseItem(WeaponInput input, uint frame, HandState hand, MinePlacing? placing)
     {
         Guid? cancelled = _cancelRequested;
@@ -177,14 +187,19 @@ public sealed partial class RaidWeapons
             held.Uses.RemoveRange(0, stale);
         }
 
-        NodeUse started = new(item, frame, item.Mine is { } mine ? placing?.Begin(mine, Height(held)) : null);
+        NodeUse started = new(item, frame, item switch
+        {
+            { Mine: { } mine } => placing?.Begin(mine, Height(held)),
+            { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
+            _ => null,
+        });
         held.Uses.Add(started);
         _using = held;
         _latestUse = (held.Item, started);
         Version++;
-        if (item.Mine is not null && started.Placing is null)
+        if (item.PutsDown && started.Placing is null)
         {
-            // The item gives up at once where the mine cannot go.
+            // The item gives up at once where it cannot go.
             End(held, started, frame, ItemEndUseReason.Cancelled, timed: false);
         }
         else if (Frames(item.HoldDuration) == 0)
@@ -195,7 +210,15 @@ public sealed partial class RaidWeapons
 
     private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Healing is { } healing
         ? HealingRules.CanUse(healing, _healingVitals(), SecondsSinceLastUse(id, frame)) == HealingRefusal.None
-        : SecondsSinceLastUse(id, frame) >= (item.Mine?.Cooldown ?? 0);
+        : SecondsSinceLastUse(id, frame) >= item.Cooldown;
+
+    // Whether what is being put down can still go where its place was found.
+    private bool StillAllowed(ItemNode node, NodeUse use, MinePlacing? placing) => (use.Item, use.Placing, placing) switch
+    {
+        ({ Mine: { } mine }, { Place: var place }, { } now) => now.StillAllowed(mine, Height(node), place),
+        ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
+        _ => !use.Item.PutsDown,
+    };
 
     // How much room an item needs above the place it is put down at.
     private double Height(ItemNode node) => _items.PickupBodies.TryGetValue(checked((ushort)node.Asset), out PickupBody? body) && !body.Points.IsEmpty
@@ -203,15 +226,13 @@ public sealed partial class RaidWeapons
         : 0;
 
     /// <summary>
-    /// The hold timer of a use whose hold time passed: with the rules still allowing it, a mine's place still free and the
+    /// The hold timer of a use whose hold time passed: with the rules still allowing it, the place of what is put down still free and the
     /// stack holding an item to consume, the use finishes and its item leaves the stack; otherwise it is cancelled.
     /// </summary>
     private void Complete(ItemNode node, NodeUse use, uint frame, MinePlacing? placing)
     {
         HandItemUse item = use.Item;
-        bool allowed = MayUse(item, node.Item, frame)
-            && (item.Mine is not { } placed || (use.Placing is { Place: var place } && placing?.StillAllowed(placed, Height(node), place) == true));
-        if (!allowed || (item.Consumes && !inventory.TakeFrom(node.Item, 1)))
+        if (!MayUse(item, node.Item, frame) || !StillAllowed(node, use, placing) || (item.Consumes && !inventory.TakeFrom(node.Item, 1)))
         {
             End(node, use, frame, ItemEndUseReason.Cancelled, timed: true);
             return;
@@ -226,6 +247,11 @@ public sealed partial class RaidWeapons
         if (item.Mine is { } mine && use.Placing is { Place: var at })
         {
             _placedMines.Add(new PlacedMine(mine, at, frame));
+        }
+
+        if (item.Beacon is { } beacon && use.Placing is { Place: var site })
+        {
+            _placedBeacons.Add(new PlacedBeacon(beacon, site, frame));
         }
 
         CompletedItemUses++;

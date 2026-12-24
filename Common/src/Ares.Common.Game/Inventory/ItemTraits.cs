@@ -1,6 +1,7 @@
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.Game.Inventory;
 
@@ -33,10 +34,13 @@ public sealed record ItemTraits(int UsableIndex)
 
     /// <summary>The mine a use of the item puts down; null for items that put down none.</summary>
     public JumpMineDefinition? Mine { get; init; }
+
+    /// <summary>The Emperor Beacon a use of the item sets down; null for items that set down none.</summary>
+    public EmperorBeaconDefinition? Beacon { get; init; }
 }
 
 /// <summary>
-/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items and mines. Built from the game data once
+/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items, mines and Emperor Beacons. Built from the game data once
 /// at startup and passed to what needs it.
 /// </summary>
 public sealed class ItemTraitsTable
@@ -65,10 +69,12 @@ public sealed class ItemTraitsTable
             [sources.SnapHook.UsableIndex] = new QuickUseTimes(sources.SnapHook.UnequipSeconds, sources.SnapHook.EquipSeconds),
         };
 
-        // Healing items and mines are held and drawn from the belt like the Snap Hook, with their own class and times.
+        // Healing items, mines and beacons are held and drawn from the belt like the Snap Hook, with their own class and times.
         Dictionary<int, HealingItemDefinition> healing = sources.HealingItems.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, JumpMineDefinition> mines = sources.JumpMines.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
-        foreach (string technicalName in sources.HealingItems.Select(item => item.TechnicalName).Concat(sources.JumpMines.Select(item => item.TechnicalName)))
+        Dictionary<int, EmperorBeaconDefinition> beacons = sources.EmperorBeacons.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
+        foreach (string technicalName in sources.HealingItems.Select(item => item.TechnicalName).Concat(sources.JumpMines.Select(item => item.TechnicalName))
+            .Concat(sources.EmperorBeacons.Select(item => item.TechnicalName)))
         {
             ItemDefinition definition = sources.CatalogueByTechnicalName[technicalName];
             heldClasses[definition.UsableIndex] = definition.ItemClass;
@@ -108,6 +114,7 @@ public sealed class ItemTraitsTable
                     QuickUse = quickUse.GetValueOrDefault(index),
                     Healing = healing.GetValueOrDefault(index),
                     Mine = mines.GetValueOrDefault(index),
+                    Beacon = beacons.GetValueOrDefault(index),
                 }),
         ];
         _byUsableIndex = All.ToDictionary(traits => traits.UsableIndex);
