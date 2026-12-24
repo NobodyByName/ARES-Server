@@ -108,6 +108,9 @@ public sealed class AresContent
     /// <summary>How a downed raider's flare flies.</summary>
     public const string DownedFlareFile = "downed-flare.json";
 
+    /// <summary>The rules of the objects raiders carry in their hands.</summary>
+    public const string CarryingFile = "carrying.json";
+
     /// <summary>The big landings of a raid's last minutes, the lights in its sky and the smoke on its horizon.</summary>
     public const string DistantLandingsFile = "distant-landings.json";
 
@@ -173,6 +176,7 @@ public sealed class AresContent
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         PlayerDowned = PlayerDamageContent.Downed(playerDamage, problem => Invalid(PlayerDamageFile, problem));
         DownedFlare = DownedFlareContent.Flight(Read<DownedFlareDocument>(DownedFlareFile), problem => Invalid(DownedFlareFile, problem));
+        Carrying = CarryingContent.Rules(Read<CarryingDocument>(CarryingFile), problem => Invalid(CarryingFile, problem));
         DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
         ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
@@ -318,7 +322,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -417,6 +421,9 @@ public sealed class AresContent
 
     /// <summary>How a downed raider's flare flies: the server runs the flight, so the game files do not hold it.</summary>
     public DownedFlareFlight DownedFlare { get; }
+
+    /// <summary>The rules of the objects raiders carry that the game files do not hold.</summary>
+    public CarryingRules Carrying { get; }
 
     /// <summary>What a raid shows of the distant ARC activity.</summary>
     public DistantLandingRules DistantLandings { get; }
@@ -570,6 +577,15 @@ public sealed class AresContent
                 throw AresContentReader.Invalid(Directory, RecyclingFile, $"item {recycled} gives item {unknown.GameAssetId}, which is no item players can own");
             }
         }
+    }
+
+    /// <summary>Checks that the game has the carried objects <see cref="CarryingFile"/> leaves out.</summary>
+    /// <param name="data">The game data: the classes of objects raiders carry.</param>
+    /// <exception cref="AresContentException">The file names an object the game data does not have.</exception>
+    public void CheckCarrying(GameDataSet data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        CarryingContent.Check(Carrying, data, problem => AresContentReader.Invalid(Directory, CarryingFile, problem));
     }
 
     /// <summary>The size of the map's visibility blockers, checked against the game data.</summary>

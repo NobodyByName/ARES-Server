@@ -7,6 +7,7 @@
 - [Skill tree](#skill-tree)
 - [Starting cosmetics](#starting-cosmetics)
 - [Downed flare](#downed-flare)
+- [Carried objects](#carried-objects)
 
 ## Damage and death
 
@@ -175,3 +176,20 @@ The shipped flight follows the official one: it climbs about 349 m in 9.5 second
 | `fallSpeed` | Fall speed after the last value. |
 | `updatesPerSecond` | How often players receive its position. |
 | `cullDistance` | How far away players can see it. `null`: the whole raid. |
+
+## Carried objects
+
+Some objects are carried in both hands: field crates, fuel cells and the power cells of a Harvester. The game files say where
+they stand, how hard they are thrown and what a player can't do meanwhile. `carrying.json` sets the rest:
+
+| Field | Meaning |
+| --- | --- |
+| `lettingGoSeconds` | How long an object stays in the hands of a player who puts it down, from 0 to 0.8. Any longer and it would jump back into their hands on their screen. |
+| `cullDistance` | How far away players see an object, in centimetres. |
+| `leftOut` | Objects no raid spawns, by technical name (`BP_Carryable_Object` is the field crate). The raid server refuses a name the game doesn't have. |
+
+These are ARES's guesses:
+
+- Both numbers above.
+- A player who dies, extracts or leaves the raid drops the object where they were.
+- An object lies where it fell for the rest of the raid, and is never moved back.
