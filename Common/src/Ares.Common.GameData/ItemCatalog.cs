@@ -38,6 +38,8 @@ public sealed class ItemCatalog
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
         HealingItems = content.HealingItems;
         HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
+        JumpMines = content.JumpMines;
+        JumpMinesByTechnicalName = GameDataIndex.Unique(JumpMines.Select(mine => (mine.TechnicalName, mine)), "mine", StringComparer.Ordinal);
         MeleeAttacksByClass = content.MeleeAttacks.GroupBy(attack => attack.ItemClass, StringComparer.Ordinal)
             .ToDictionary(attacks => attacks.Key, attacks => attacks.ToImmutableArray(), StringComparer.Ordinal);
         PickupBodies = GameDataIndex.Unique(content.PickupBodies.Select(body => (body.Item, body)), "pickup body of item", StringComparer.Ordinal);
@@ -102,6 +104,12 @@ public sealed class ItemCatalog
 
     /// <summary>Healing items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, HealingItemDefinition> HealingItemsByTechnicalName { get; }
+
+    /// <summary>The mines that jump at who comes near, ordered by technical name.</summary>
+    public ImmutableArray<JumpMineDefinition> JumpMines { get; }
+
+    /// <summary>The mines that jump at who comes near, by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
+    public IReadOnlyDictionary<string, JumpMineDefinition> JumpMinesByTechnicalName { get; }
 
     /// <summary>The attacks of each melee item, in the item's order, and the bash of each gun that has one, by class path (<see cref="ItemDefinition.ItemClass"/>).</summary>
     public IReadOnlyDictionary<string, ImmutableArray<MeleeAttackDefinition>> MeleeAttacksByClass { get; }

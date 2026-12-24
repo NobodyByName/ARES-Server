@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Ares.Common.GameData;
 using Ares.GameDataExtract.Characters;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Registry;
@@ -24,6 +25,7 @@ internal sealed record ItemTables(
     SpreadSettings SpreadSettings,
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
+    ImmutableArray<JumpMineDefinition> JumpMines,
     ImmutableArray<MeleeAttackDefinition> MeleeAttacks,
     ImmutableArray<PickupBody> PickupBodies,
     MenuItemTables Menu,
@@ -32,7 +34,7 @@ internal sealed record ItemTables(
 /// <summary>
 /// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
 /// display tags and display names, the world item class list, augments, loadout frames, firearm classes, the spread items share and the ammunition order, weapon mod and shield
-/// classes, healing items, the bodies items fall with and the menu item definitions.
+/// classes, healing items, mines, the bodies items fall with and the menu item definitions.
 /// </summary>
 internal static class ItemExtractor
 {
@@ -62,6 +64,7 @@ internal static class ItemExtractor
             new WeaponHandlingReader(sources).Settings(),
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
+            GlobalExtraction.Table(GameTables.JumpMines, () => new JumpMineReader(sources, classes).Read(items)),
             MeleeAttackReader.Read(sources, items),
             PickupBodyReader.Read(packages, items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),

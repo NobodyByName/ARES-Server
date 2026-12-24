@@ -9,6 +9,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 
@@ -105,6 +106,32 @@ public sealed class GameDataRealTests
 
     private static (HealingEffectKind, double, bool, double, double) Use(HealingItemDefinition item) =>
         (item.Kind, item.Amount, item.OverTime, item.Duration, item.HoldDuration);
+
+    [RealDataFact]
+    public void Mines_hold_the_values_of_their_items_and_actors()
+    {
+        ItemCatalog items = Data.Items;
+        Assert.SkipWhen(items.JumpMines.IsEmpty, "The game data was extracted before it held the mines.");
+        JumpMineDefinition explosive = items.JumpMinesByTechnicalName["DA_Item_Deployable_JumpMine_Explosive"];
+        JumpMineDefinition impulse = items.JumpMinesByTechnicalName["DA_Item_JumpMine_Impulse"];
+        JumpMineDefinition gas = items.JumpMinesByTechnicalName["DA_Item_JumpMine_StaminaDoT"];
+        JumpMineDefinition jolt = items.JumpMinesByTechnicalName["DA_Item_JoltMine"];
+
+        Assert.Equal(4, items.JumpMines.Length);
+        Assert.All(items.JumpMines, mine =>
+        {
+            Assert.Equal(items.ByTechnicalName[mine.TechnicalName].ItemClass, mine.ItemClass);
+            Assert.True(mine is { HoldDuration: 1, ConsumedOnUse: true }, mine.TechnicalName);
+            Assert.Equal(new JumpMineTrigger(3, 500, 160, 0.15, 800, 0.8, 5, true),
+                mine.Trigger with { JumpDelay = Math.Round(mine.Trigger.JumpDelay, 3), Fuse = Math.Round(mine.Trigger.Fuse, 3) });
+        });
+        Assert.Equal((400, 500, 400, 400), (explosive.Placement.Range, impulse.Placement.Range, gas.Placement.Range, jolt.Placement.Range));
+        Assert.Equal((true, false, false, true), (explosive.WalkOnPrimaryUse, impulse.WalkOnPrimaryUse, gas.WalkOnPrimaryUse, jolt.WalkOnPrimaryUse));
+        Assert.True(explosive.Burst is { Blast: { Area.Radius: 750, Damage.Amount: > 0, HurtsOwner: true }, Push: null, Leaves: null });
+        Assert.Equal(new JumpMineBurst(null, new JumpMinePush(ForceMagnitude.Heavy, ForceMagnitude.Medium, false)), impulse.Burst);
+        Assert.True(gas.Burst is { Blast: null, Push: null, Leaves: not null });
+        Assert.True(jolt.Burst is { Blast: { Area.Radius: 500, Damage: null, Effects.Count: 2 }, Push: null, Leaves: null });
+    }
 
     [RealDataFact]
     public void Every_gun_has_one_bash()
