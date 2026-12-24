@@ -12,13 +12,13 @@ namespace Ares.Raid.World.Players;
 /// The Hidden Bunker as one player sees it: its antennas, wherever they stand (their map marker needs them), its relay once
 /// the client has the relay's level, and the player's holds on the antennas. Its doors are doors like the others.
 /// </summary>
-internal sealed class PlayerHiddenBunker : ITimedFamily
+internal sealed class PlayerHiddenBunker : ITimedFamily, IHeldDevices<(int Antenna, BunkerAntennaRole Role)>
 {
     private readonly ChannelRange _channels;
     private Dictionary<int, (AntennaChannel State, ReliableKey[] Keys, BunkerAntenna? Shown)> _antennas = [];
     private (AntennaChannel State, ReliableKey[] Keys, int Shown) _relay = (AntennaChannel.Closed, [], 0);
     private HashSet<int> _failed = [];
-    private (int Antenna, BunkerAntennaRole Role, uint Frame)? _hold;
+    private DeviceHold<(int Antenna, BunkerAntennaRole Role)> _hold = new();
 
     /// <summary>Creates the bunker of a connection that has none of it yet.</summary>
     /// <param name="channels">The channels of the antennas, then that of the relay; none in a raid without a bunker.</param>
@@ -42,7 +42,7 @@ internal sealed class PlayerHiddenBunker : ITimedFamily
     public int Completed { get; private set; }
 
     /// <summary>Antenna interactions this player stopped holding.</summary>
-    public int Cancelled { get; private set; }
+    public int Cancelled => _hold.Cancelled;
 
     /// <inheritdoc />
     public IPlayerFamily Copy()
@@ -50,6 +50,7 @@ internal sealed class PlayerHiddenBunker : ITimedFamily
         PlayerHiddenBunker copy = (PlayerHiddenBunker)MemberwiseClone();
         copy._antennas = new Dictionary<int, (AntennaChannel, ReliableKey[], BunkerAntenna?)>(_antennas);
         copy._failed = [.. _failed];
+        copy._hold = _hold.Copy();
         return copy;
     }
 
@@ -68,27 +69,22 @@ internal sealed class PlayerHiddenBunker : ITimedFamily
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        RaidWorld raid = player.Raid;
-        if (HiddenBunkerCatalog.Find(request.Target, raid.Bunker) is not { } found)
+        if (HiddenBunkerCatalog.Find(request.Target, player.Raid.Bunker) is not { } found)
         {
             return false;
         }
 
-        double at = raid.WorldSeconds(now);
-        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target)
-            || !raid.Bunker!.Hold(found.Antenna, found.Role, player.Member.Id, at))
+        if (!repeated && (request.Request & PendulumInput.PressRequest) != 0 && Usable(player, request.Target))
         {
-            return true;
+            _hold.Start(player, this, found, request, now);
         }
 
-        _hold = (found.Antenna, found.Role, request.Frame);
-        PlayerBunkerInteractions.Begin(player, request, raid.Bunker.Interaction(found.Role), now);
         return true;
     }
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
-        player.Phase == DeliveryPhase.Possessed && _hold is null && HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is { } found
+        player.Phase == DeliveryPhase.Possessed && !_hold.Running && HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is { } found
         && !_failed.Contains(found.Antenna) && _antennas.GetValueOrDefault(found.Antenna).State == AntennaChannel.Open
         && player.Raid.Bunker!.Antennas[found.Antenna].Interaction(found.Role) == CurrentInteractionState.Idle;
 
@@ -108,58 +104,31 @@ internal sealed class PlayerHiddenBunker : ITimedFamily
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold.Running;
 
     /// <inheritdoc />
-    /// <remarks>Also ends the player's hold once it succeeded. An interaction without a hold runs to its end, whether they move or not.</remarks>
-    public void FollowInput(IPlayerChannelsContext player, double now)
-    {
-        if (_hold is not { } hold || player.Raid.Bunker is not { } bunker)
-        {
-            return;
-        }
-
-        BunkerInteraction interaction = bunker.Interaction(hold.Role);
-        if (bunker.Antennas[hold.Antenna].Hold?.Player != player.Member.Id)
-        {
-            _hold = null;
-            Completed++;
-            PlayerBunkerInteractions.Succeed(player, interaction, now);
-        }
-        else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
-        {
-            LetGo(player);
-        }
-        else
-        {
-            _hold = hold with { Frame = Math.Max(hold.Frame, player.InputFrame ?? hold.Frame) };
-        }
-    }
+    public void FollowInput(IPlayerChannelsContext player, double now) => _hold.Follow(player, this, now);
 
     /// <inheritdoc />
-    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => _hold.LetGo(player, this);
 
-    // The player lets go of the antenna. It is usable again, unless the interaction had just succeeded: then it ends as such.
-    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
+    BunkerInteraction IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.Interaction(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device) =>
+        player.Raid.Bunker!.Interaction(device.Role);
+
+    bool IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.TryHold(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device, double world) =>
+        player.Raid.Bunker!.Hold(device.Antenna, device.Role, player.Member.Id, world);
+
+    bool IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.Holds(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device) =>
+        player.Raid.Bunker!.Antennas[device.Antenna].Hold?.Player == player.Member.Id;
+
+    void IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.LetGo(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device) =>
+        player.Raid.Bunker!.Release(player.Member.Id);
+
+    // Nothing but its success takes an antenna from who holds it.
+    bool IHeldDevices<(int Antenna, BunkerAntennaRole Role)>.Ended(IPlayerChannelsContext player, (int Antenna, BunkerAntennaRole Role) device, uint frame)
     {
-        if (_hold is null)
-        {
-            return InterruptionOutcome.Nothing;
-        }
-
-        _hold = null;
-        bool stopped = player.Raid.Bunker?.Release(player.Member.Id) == true;
-        if (stopped)
-        {
-            Cancelled++;
-        }
-        else
-        {
-            Completed++;
-        }
-
-        player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
-        return stopped ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
+        Completed++;
+        return true;
     }
 
     /// <inheritdoc />

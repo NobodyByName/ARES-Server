@@ -12,10 +12,10 @@ namespace Ares.Raid.World.Players;
 /// The map's generators as one player sees them while the client has their level, and the player's use of one: they put the
 /// object they carry into its drop box, or use its switch.
 /// </summary>
-internal sealed class PlayerPowerGenerators : ITimedFamily
+internal sealed class PlayerPowerGenerators : ITimedFamily, IHeldDevices<(int Generator, GeneratorUse Use)>
 {
     private PlacedDeviceChannels<PowerGeneratorState> _generators;
-    private (int Generator, GeneratorUse Use, uint Frame)? _hold;
+    private DeviceHold<(int Generator, GeneratorUse Use)> _hold = new();
 
     /// <summary>Creates the generators of a connection that has none of them yet.</summary>
     /// <param name="channels">The channels of the generators; none in a raid without any.</param>
@@ -38,6 +38,7 @@ internal sealed class PlayerPowerGenerators : ITimedFamily
     {
         PlayerPowerGenerators copy = (PlayerPowerGenerators)MemberwiseClone();
         copy._generators = _generators.Copy();
+        copy._hold = _hold.Copy();
         return copy;
     }
 
@@ -47,8 +48,7 @@ internal sealed class PlayerPowerGenerators : ITimedFamily
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        RaidWorld raid = player.Raid;
-        if (raid.Generators is not { } generators || raid.GeneratorCatalog?.Find(request.Target) is not { } found)
+        if (player.Raid is not { Generators: not null, GeneratorCatalog: { } catalog } raid || catalog.Find(request.Target) is not { } found)
         {
             return false;
         }
@@ -61,22 +61,18 @@ internal sealed class PlayerPowerGenerators : ITimedFamily
         if (found.Use == GeneratorUse.Box && !raid.CarriesFor(player.Member.Id, found.Generator))
         {
             EmptyHands++;
-            return true;
         }
-
-        if (!generators.Hold(found.Generator, found.Use, player.Member.Id, raid.WorldSeconds(now)))
+        else
         {
-            return true;
+            _hold.Start(player, this, found, request, now);
         }
 
-        _hold = (found.Generator, found.Use, request.Frame);
-        PlayerBunkerInteractions.Begin(player, request, generators.Design(found.Generator).Interaction(found.Use), now);
         return true;
     }
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
-        player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Generators: { } generators, GeneratorCatalog: { } catalog }
+        player.Phase == DeliveryPhase.Possessed && !_hold.Running && player.Raid is { Generators: { } generators, GeneratorCatalog: { } catalog }
         && catalog.Find(target) is { } found && _generators.Has(found.Generator) && generators.Get(found.Generator) is { Hold: null } state
         && state.Interaction(found.Use) == CurrentInteractionState.Idle;
 
@@ -96,55 +92,45 @@ internal sealed class PlayerPowerGenerators : ITimedFamily
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold.Running;
 
     /// <inheritdoc />
-    /// <remarks>Also ends the player's use once it succeeded. An interaction without a hold runs to its end, whether they move or not.</remarks>
-    public void FollowInput(IPlayerChannelsContext player, double now)
-    {
-        if (_hold is not { } hold || player.Raid.Generators is not { } generators)
-        {
-            return;
-        }
-
-        BunkerInteraction interaction = generators.Design(hold.Generator).Interaction(hold.Use);
-        if (generators.Get(hold.Generator).Hold?.Player != player.Member.Id)
-        {
-            if (End(generators, hold.Generator, hold.Use))
-            {
-                PlayerBunkerInteractions.Succeed(player, interaction, now);
-            }
-            else
-            {
-                player.ShownInteractionEvent(LastInteractionEvent.Failed);
-            }
-        }
-        else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
-        {
-            LetGo(player);
-        }
-        else
-        {
-            _hold = hold with { Frame = Math.Max(hold.Frame, player.InputFrame ?? hold.Frame) };
-        }
-    }
+    public void FollowInput(IPlayerChannelsContext player, double now) => _hold.Follow(player, this, now);
 
     /// <inheritdoc />
     /// <remarks>A player who is stopped at the drop box keeps the object, as far as what stopped them lets them.</remarks>
-    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => _hold.LetGo(player, this);
 
-    // The player lets go of the box or the switch. It is usable again, unless their use had just succeeded: then it ends as such.
-    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
+    BunkerInteraction IHeldDevices<(int Generator, GeneratorUse Use)>.Interaction(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device) =>
+        player.Raid.Generators!.Design(device.Generator).Interaction(device.Use);
+
+    bool IHeldDevices<(int Generator, GeneratorUse Use)>.TryHold(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device, double world) =>
+        player.Raid.Generators!.Hold(device.Generator, device.Use, player.Member.Id, world);
+
+    bool IHeldDevices<(int Generator, GeneratorUse Use)>.Holds(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device) =>
+        player.Raid.Generators!.Get(device.Generator).Hold?.Player == player.Member.Id;
+
+    void IHeldDevices<(int Generator, GeneratorUse Use)>.LetGo(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device) =>
+        player.Raid.Generators!.Release(player.Member.Id);
+
+    // A drop box stays empty when the player held nothing for it any more.
+    bool IHeldDevices<(int Generator, GeneratorUse Use)>.Ended(IPlayerChannelsContext player, (int Generator, GeneratorUse Use) device, uint frame)
     {
-        if (_hold is not { } hold || player.Raid.Generators is not { } generators)
+        if (player.Raid.Generators!.Get(device.Generator).Interaction(device.Use) != CurrentInteractionState.SuccessDisabled)
         {
-            return InterruptionOutcome.Nothing;
+            return false;
         }
 
-        generators.Release(player.Member.Id);
-        bool succeeded = End(generators, hold.Generator, hold.Use);
-        player.ShownInteractionEvent(succeeded ? LastInteractionEvent.Succeeded : LastInteractionEvent.Failed);
-        return succeeded ? InterruptionOutcome.Nothing : InterruptionOutcome.Failed;
+        if (device.Use == GeneratorUse.Box)
+        {
+            Filled++;
+        }
+        else
+        {
+            Started++;
+        }
+
+        return true;
     }
 
     /// <inheritdoc />
@@ -159,26 +145,5 @@ internal sealed class PlayerPowerGenerators : ITimedFamily
         {
             _generators.Service(sender, catalog, generator, generators.Get(generator), generators.Present(generator) && player.LevelVisible(catalog.Cell(generator)));
         }
-    }
-
-    // Ends the player's use of a generator; whether it succeeded.
-    private bool End(PowerGeneratorStates generators, int generator, GeneratorUse use)
-    {
-        _hold = null;
-        if (generators.Get(generator).Interaction(use) != CurrentInteractionState.SuccessDisabled)
-        {
-            return false;
-        }
-
-        if (use == GeneratorUse.Box)
-        {
-            Filled++;
-        }
-        else
-        {
-            Started++;
-        }
-
-        return true;
     }
 }

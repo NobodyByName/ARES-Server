@@ -12,10 +12,10 @@ namespace Ares.Raid.World.Players;
 /// The switches and relays of the map's power circuits as one player sees them while the client has their level, and the
 /// player's use of a switch, which takes the items it asks for.
 /// </summary>
-internal sealed class PlayerPowerCircuits : ITimedFamily
+internal sealed class PlayerPowerCircuits : ITimedFamily, IHeldDevices<int>
 {
     private PlacedDeviceChannels<PowerDevice> _devices;
-    private (int Device, uint Frame)? _hold;
+    private DeviceHold<int> _hold = new();
 
     /// <summary>Creates the devices of a connection that has none of them yet.</summary>
     /// <param name="channels">The channels of the devices; none in a raid without power circuits.</param>
@@ -35,6 +35,7 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     {
         PlayerPowerCircuits copy = (PlayerPowerCircuits)MemberwiseClone();
         copy._devices = _devices.Copy();
+        copy._hold = _hold.Copy();
         return copy;
     }
 
@@ -44,8 +45,7 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        RaidWorld raid = player.Raid;
-        if (raid.Circuits is not { } circuits || raid.CircuitCatalog?.Find(request.Target) is not { } device)
+        if (player.Raid is not { Circuits: not null, CircuitCatalog: { } catalog } || catalog.Find(request.Target) is not { } device)
         {
             return false;
         }
@@ -55,25 +55,21 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
             return true;
         }
 
-        if (!UnlockKeys.Carried(player.Member.Inventory, raid.CircuitCatalog.Keys(device)))
+        if (UnlockKeys.Carried(player.Member.Inventory, catalog.Keys(device)))
+        {
+            _hold.Start(player, this, device, request, now);
+        }
+        else
         {
             MissingItems++;
-            return true;
         }
 
-        if (!circuits.Hold(device, player.Member.Id, raid.WorldSeconds(now)))
-        {
-            return true;
-        }
-
-        _hold = (device, request.Frame);
-        PlayerBunkerInteractions.Begin(player, request, circuits.Switch(device).Interaction, now);
         return true;
     }
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
-        player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Circuits: { } circuits, CircuitCatalog: { } catalog }
+        player.Phase == DeliveryPhase.Possessed && !_hold.Running && player.Raid is { Circuits: { } circuits, CircuitCatalog: { } catalog }
         && catalog.Find(target) is { } device && _devices.Has(device) && circuits.Get(device).Interaction == CurrentInteractionState.Idle;
 
     /// <inheritdoc />
@@ -92,56 +88,33 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold.Running;
 
     /// <inheritdoc />
-    /// <remarks>Also ends the player's use of a switch once it succeeded. An interaction without a hold runs to its end, whether they move or not.</remarks>
-    public void FollowInput(IPlayerChannelsContext player, double now)
-    {
-        if (_hold is not { } hold || player.Raid.Circuits is not { } circuits)
-        {
-            return;
-        }
-
-        BunkerInteraction interaction = circuits.Switch(hold.Device).Interaction;
-        if (circuits.Get(hold.Device).Hold?.Player != player.Member.Id)
-        {
-            End(player, circuits, hold);
-            if (circuits.Get(hold.Device).Engaged)
-            {
-                PlayerBunkerInteractions.Succeed(player, interaction, now);
-            }
-            else
-            {
-                player.ShownInteractionEvent(LastInteractionEvent.Failed);
-            }
-        }
-        else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
-        {
-            LetGo(player);
-        }
-        else
-        {
-            _hold = hold with { Frame = Math.Max(hold.Frame, player.InputFrame ?? hold.Frame) };
-        }
-    }
+    public void FollowInput(IPlayerChannelsContext player, double now) => _hold.Follow(player, this, now);
 
     /// <inheritdoc />
-    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => _hold.LetGo(player, this);
 
-    // The player lets go of the switch. It is usable again, unless it had just turned on: then the interaction ends as such.
-    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
+    BunkerInteraction IHeldDevices<int>.Interaction(IPlayerChannelsContext player, int device) => player.Raid.Circuits!.Switch(device).Interaction;
+
+    bool IHeldDevices<int>.TryHold(IPlayerChannelsContext player, int device, double world) => player.Raid.Circuits!.Hold(device, player.Member.Id, world);
+
+    bool IHeldDevices<int>.Holds(IPlayerChannelsContext player, int device) => player.Raid.Circuits!.Get(device).Hold?.Player == player.Member.Id;
+
+    void IHeldDevices<int>.LetGo(IPlayerChannelsContext player, int device) => player.Raid.Circuits!.Release(player.Member.Id);
+
+    // A switch that turned on has taken its items: the client learns it with the next pawn frame.
+    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame)
     {
-        if (_hold is not { } hold || player.Raid.Circuits is not { } circuits)
+        if (!player.Raid.Circuits!.Get(device).Engaged)
         {
-            return InterruptionOutcome.Nothing;
+            return false;
         }
 
-        circuits.Release(player.Member.Id);
-        End(player, circuits, hold);
-        bool stopped = !circuits.Get(hold.Device).Engaged;
-        player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
-        return stopped ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
+        Engaged++;
+        player.InventoryChangedAt(frame);
+        return true;
     }
 
     /// <inheritdoc />
@@ -156,18 +129,5 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
         {
             _devices.Service(sender, catalog, device, circuits.Get(device), circuits.Present(device) && player.LevelVisible(catalog.Cell(device)));
         }
-    }
-
-    // A switch that turned on has taken its items: the client learns it with the next pawn frame.
-    private void End(IPlayerChannelsContext player, PowerCircuitStates circuits, (int Device, uint Frame) hold)
-    {
-        _hold = null;
-        if (!circuits.Get(hold.Device).Engaged)
-        {
-            return;
-        }
-
-        Engaged++;
-        player.InventoryChangedAt(hold.Frame);
     }
 }

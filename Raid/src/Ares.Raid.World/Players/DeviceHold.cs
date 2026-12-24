@@ -1,0 +1,154 @@
+using Ares.Raid.World.Movement;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
+
+namespace Ares.Raid.World.Players;
+
+/// <summary>Devices of the raid that one player at a time uses, such as consoles, switches and drop boxes.</summary>
+/// <typeparam name="TDevice">What names a device, and what the player does with it if there is more than one thing to do.</typeparam>
+internal interface IHeldDevices<TDevice>
+    where TDevice : struct
+{
+    /// <summary>What the character does while its player uses a device.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="device">The device.</param>
+    /// <returns>The interaction.</returns>
+    BunkerInteraction Interaction(IPlayerChannelsContext player, TDevice device);
+
+    /// <summary>The player takes a device for themself.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="device">The device.</param>
+    /// <param name="world">Server world time.</param>
+    /// <returns>False when they can't, for example because someone else has it.</returns>
+    bool TryHold(IPlayerChannelsContext player, TDevice device, double world);
+
+    /// <summary>Whether the raid still has the player at a device: their use has neither succeeded nor failed yet.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="device">The device.</param>
+    /// <returns>True while it goes on.</returns>
+    bool Holds(IPlayerChannelsContext player, TDevice device);
+
+    /// <summary>The player lets go of a device before their use of it succeeded: others can use it.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="device">The device.</param>
+    void LetGo(IPlayerChannelsContext player, TDevice device);
+
+    /// <summary>The raid ended the player's use of a device: counts it and gives the player what they get for it.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="device">The device.</param>
+    /// <param name="frame">Newest input frame of the use.</param>
+    /// <returns>Whether it succeeded.</returns>
+    bool Ended(IPlayerChannelsContext player, TDevice device, uint frame);
+}
+
+/// <summary>
+/// One player's use of such devices, one at a time. A press starts it, and the raid ends it once its time is over. Until then
+/// moving ends it, unless the interaction has no hold: that one runs to its end, whether the player moves or not.
+/// </summary>
+/// <typeparam name="TDevice">What names a device.</typeparam>
+internal sealed class DeviceHold<TDevice>
+    where TDevice : struct
+{
+    // The device, and the input frame up to which the player stood still.
+    private (TDevice Device, uint Checked)? _hold;
+
+    /// <summary>Whether the player uses a device now.</summary>
+    public bool Running => _hold is not null;
+
+    /// <summary>Uses that ended before they succeeded because the player moved or was stopped.</summary>
+    public int Cancelled { get; private set; }
+
+    /// <summary>A copy that changes apart from this one.</summary>
+    /// <returns>The copy.</returns>
+    public DeviceHold<TDevice> Copy() => (DeviceHold<TDevice>)MemberwiseClone();
+
+    /// <summary>Starts the use of a device from its press, unless the player can't have it.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="devices">The devices.</param>
+    /// <param name="device">The pressed one.</param>
+    /// <param name="request">The press.</param>
+    /// <param name="now">Raid clock.</param>
+    public void Start(IPlayerChannelsContext player, IHeldDevices<TDevice> devices, TDevice device, InteractionRequest request, double now)
+    {
+        double at = player.Raid.WorldSeconds(now);
+        if (Running || !devices.TryHold(player, device, at))
+        {
+            return;
+        }
+
+        _hold = (device, request.Frame);
+        BunkerInteraction interaction = devices.Interaction(player, device);
+        bool press = interaction.HoldSeconds <= 0;
+        player.Member.Weapons.InteractionBlocksReload(request.Frame);
+        player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, at, at, interaction.HoldStartsAt(at), 0, Immobilizes: true),
+            press ? interaction.EndsAt(at) : null,
+            InteractNodeSource.Of(player.Raid.GameData.Data, interaction.AnimationContainer, null, 0, interaction.AlignmentSeconds, press ? 0 : interaction.HoldSeconds, restages: false));
+        if (press)
+        {
+            player.ExtendFrameHold(now + interaction.EndsAt(0) + PlayerChannels.BreachEndingSeconds);
+        }
+    }
+
+    /// <summary>Follows the player's input: ends the use once the raid has ended it, or once the player moved.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="devices">The devices.</param>
+    /// <param name="now">Raid clock.</param>
+    public void Follow(IPlayerChannelsContext player, IHeldDevices<TDevice> devices, double now)
+    {
+        if (_hold is not { } hold)
+        {
+            return;
+        }
+
+        bool press = devices.Interaction(player, hold.Device).HoldSeconds <= 0;
+        if (!devices.Holds(player, hold.Device))
+        {
+            _hold = null;
+            if (!devices.Ended(player, hold.Device, hold.Checked))
+            {
+                player.ShownInteractionEvent(LastInteractionEvent.Failed);
+            }
+            else if (!press)
+            {
+                // The character ends a press by itself.
+                player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
+                player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+            }
+        }
+        else if (!press && player.MovedSince(hold.Checked))
+        {
+            LetGo(player, devices);
+        }
+        else
+        {
+            _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
+        }
+    }
+
+    /// <summary>The player lets go of what they use. A use that had just succeeded ends as such.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="devices">The devices.</param>
+    /// <returns>What became of it.</returns>
+    public InterruptionOutcome LetGo(IPlayerChannelsContext player, IHeldDevices<TDevice> devices)
+    {
+        if (_hold is not { } hold)
+        {
+            return InterruptionOutcome.Nothing;
+        }
+
+        _hold = null;
+        bool succeeded = false;
+        if (devices.Holds(player, hold.Device))
+        {
+            devices.LetGo(player, hold.Device);
+            Cancelled++;
+        }
+        else
+        {
+            succeeded = devices.Ended(player, hold.Device, hold.Checked);
+        }
+
+        player.ShownInteractionEvent(succeeded ? LastInteractionEvent.Succeeded : LastInteractionEvent.Failed);
+        return succeeded ? InterruptionOutcome.Nothing : InterruptionOutcome.Failed;
+    }
+}

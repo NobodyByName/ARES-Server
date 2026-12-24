@@ -13,12 +13,12 @@ namespace Ares.Raid.World.Players;
 /// The consoles of the Hidden Bunker as one player sees them while the client has their level, the player's holds on them,
 /// and which of them the player's squad cannot use again.
 /// </summary>
-internal sealed class PlayerBunkerDownloads : ITimedFamily
+internal sealed class PlayerBunkerDownloads : ITimedFamily, IHeldDevices<(int Console, BunkerDownloadRole Role)>
 {
     private readonly ChannelRange _channels;
     private Dictionary<int, (ConsoleChannel State, ReliableKey[] Keys, BunkerConsole? Shown)> _consoles = [];
     private HashSet<int> _failed = [];
-    private (int Console, BunkerDownloadRole Role, uint Frame)? _hold;
+    private DeviceHold<(int Console, BunkerDownloadRole Role)> _hold = new();
     private int _barred;
 
     /// <summary>Creates the consoles of a connection that has none of them yet.</summary>
@@ -42,6 +42,7 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
         PlayerBunkerDownloads copy = (PlayerBunkerDownloads)MemberwiseClone();
         copy._consoles = new Dictionary<int, (ConsoleChannel, ReliableKey[], BunkerConsole?)>(_consoles);
         copy._failed = [.. _failed];
+        copy._hold = _hold.Copy();
         return copy;
     }
 
@@ -60,26 +61,22 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        RaidWorld raid = player.Raid;
-        if (raid.Downloads is not { } downloads || raid.DownloadCatalog?.Find(request.Target) is not { } found)
+        if (player.Raid is not { Downloads: not null, DownloadCatalog: { } catalog } || catalog.Find(request.Target) is not { } found)
         {
             return false;
         }
 
-        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target)
-            || !downloads.Hold(found.Console, found.Role, new BunkerDownloadHold(player.Member.Id, player.Member.Party[0], raid.WorldSeconds(now))))
+        if (!repeated && (request.Request & PendulumInput.PressRequest) != 0 && Usable(player, request.Target))
         {
-            return true;
+            _hold.Start(player, this, found, request, now);
         }
 
-        _hold = (found.Console, found.Role, request.Frame);
-        PlayerBunkerInteractions.Begin(player, request, downloads.Interaction(found.Role), now);
         return true;
     }
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
-        player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog }
+        player.Phase == DeliveryPhase.Possessed && !_hold.Running && player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog }
         && catalog.Find(target) is { } found && !_failed.Contains(found.Console) && _consoles.GetValueOrDefault(found.Console).State == ConsoleChannel.Open
         && downloads.Usable(found.Console, found.Role, player.Member.Party[0]);
 
@@ -99,54 +96,35 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
-    public bool HoldsFrames(IPlayerChannelsContext player) => _hold is not null;
+    public bool HoldsFrames(IPlayerChannelsContext player) => _hold.Running;
 
     /// <inheritdoc />
-    /// <remarks>Also ends the player's hold once it succeeded. An interaction without a hold runs to its end, whether they move or not.</remarks>
-    public void FollowInput(IPlayerChannelsContext player, double now)
-    {
-        if (_hold is not { } hold || player.Raid.Downloads is not { } downloads)
-        {
-            return;
-        }
-
-        BunkerInteraction interaction = downloads.Interaction(hold.Role);
-        if (downloads.Consoles[hold.Console].Hold?.Player != player.Member.Id)
-        {
-            _hold = null;
-            Reward(player, hold.Console, hold.Role);
-            PlayerBunkerInteractions.Succeed(player, interaction, now);
-        }
-        else if (interaction.HoldSeconds > 0 && player.MovedSince(hold.Frame))
-        {
-            LetGo(player);
-        }
-        else
-        {
-            _hold = hold with { Frame = Math.Max(hold.Frame, player.InputFrame ?? hold.Frame) };
-        }
-    }
+    public void FollowInput(IPlayerChannelsContext player, double now) => _hold.Follow(player, this, now);
 
     /// <inheritdoc />
-    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => LetGo(player);
+    public InterruptionOutcome Interrupt(IPlayerChannelsContext player, ReliableSender sender, Interruption cause, double now) => _hold.LetGo(player, this);
 
-    // The player lets go of the console. It is usable again, unless the interaction had just succeeded: then it ends as such.
-    private InterruptionOutcome LetGo(IPlayerChannelsContext player)
+    BunkerInteraction IHeldDevices<(int Console, BunkerDownloadRole Role)>.Interaction(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device) =>
+        player.Raid.Downloads!.Interaction(device.Role);
+
+    bool IHeldDevices<(int Console, BunkerDownloadRole Role)>.TryHold(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device, double world) =>
+        player.Raid.Downloads!.Hold(device.Console, device.Role, new BunkerDownloadHold(player.Member.Id, player.Member.Party[0], world));
+
+    bool IHeldDevices<(int Console, BunkerDownloadRole Role)>.Holds(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device) =>
+        player.Raid.Downloads!.Consoles[device.Console].Hold?.Player == player.Member.Id;
+
+    void IHeldDevices<(int Console, BunkerDownloadRole Role)>.LetGo(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device) =>
+        player.Raid.Downloads!.Release(player.Member.Id);
+
+    // Nothing but its success takes a console from who holds it. Retrieving data gives experience, once per console and player.
+    bool IHeldDevices<(int Console, BunkerDownloadRole Role)>.Ended(IPlayerChannelsContext player, (int Console, BunkerDownloadRole Role) device, uint frame)
     {
-        if (_hold is not { } hold)
+        if (device.Role == BunkerDownloadRole.Retrieve && player.Raid.DownloadCatalog is { } catalog)
         {
-            return InterruptionOutcome.Nothing;
+            player.Raid.Experience.Interacted(player.Member, catalog.Interaction(device.Console, device.Role), [GameNames.Interactions.RetrieveBunkerData], first: true);
         }
 
-        _hold = null;
-        bool stopped = player.Raid.Downloads?.Release(player.Member.Id) == true;
-        if (!stopped)
-        {
-            Reward(player, hold.Console, hold.Role);
-        }
-
-        player.ShownInteractionEvent(stopped ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded);
-        return stopped ? InterruptionOutcome.Failed : InterruptionOutcome.Nothing;
+        return true;
     }
 
     /// <inheritdoc />
@@ -163,15 +141,6 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
         }
 
         Bar(player, sender, downloads, catalog);
-    }
-
-    // Retrieving data gives experience, once per console and player.
-    private static void Reward(IPlayerChannelsContext player, int console, BunkerDownloadRole role)
-    {
-        if (role == BunkerDownloadRole.Retrieve && player.Raid.DownloadCatalog is { } catalog)
-        {
-            player.Raid.Experience.Interacted(player.Member, catalog.Interaction(console, role), [GameNames.Interactions.RetrieveBunkerData], first: true);
-        }
     }
 
     // Gives the client a console while it has the console's level.
