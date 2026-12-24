@@ -87,6 +87,11 @@ public sealed class ArcWeapons
             within = nearer.Within;
         }
 
+        if (weapon.Crowded is { } crowded)
+        {
+            valid &= crowded.Targets > 1 && Valid(crowded.Pattern) && NonNegative(crowded.WindUpSeconds) && NonNegative(crowded.WindDownSeconds) && weapon.Nearer is null;
+        }
+
         if (!valid)
         {
             throw Invalid($"{where} needs an intactness share from 0 to 1, positive pattern times, muzzle speed and range, finite timings, angles and muzzles, and a known damage type with a damage of zero or more");
@@ -99,7 +104,11 @@ public sealed class ArcWeapons
 
     private static bool Valid(ArcMortar mortar) =>
         ArcExplosionSets.Valid(mortar.Area) && Positive(mortar.ShellRadius) && mortar is { Traces: >= 0, Angles.Count: > 0, MaxDegrees: > 0 and < 90 }
-        && mortar.Angles.All(double.IsFinite) && (mortar.Scatter is null || Valid(mortar.Scatter));
+        && mortar.Angles.All(double.IsFinite) && (mortar.Scatter is null || Valid(mortar.Scatter)) && (mortar.Lob is null || Valid(mortar.Lob));
+
+    private static bool Valid(ArcLob lob) =>
+        lob.IndoorAngles.Count > 0 && lob.IndoorAngles.All(static angle => angle is > 0 and < 90) && NonNegative(lob.FlightBias) && Positive(lob.LeadSpeed)
+        && NonNegative(lob.DispersionPerShot) && NonNegative(lob.MinDistance);
 
     private static bool Valid(ArcScatter scatter) =>
         NonNegative(scatter.MinSeconds) && double.IsFinite(scatter.MaxSeconds) && scatter.MaxSeconds >= scatter.MinSeconds && NonNegative(scatter.Distance)

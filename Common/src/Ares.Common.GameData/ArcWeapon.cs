@@ -82,7 +82,21 @@ public sealed record ArcWeapon(
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<ArcRangeMode>? Nearer { get; init; }
+
+    /// <summary>
+    /// How it fires with many targets, for a weapon whose state machine chooses by how many its ARC has; its own timing and
+    /// pattern then are for fewer. Null for any other weapon.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcCrowdMode? Crowded { get; init; }
 }
+
+/// <summary>How a weapon fires while its ARC has many targets (see <see cref="ArcWeapon.Crowded"/>).</summary>
+/// <param name="Targets">How many targets that takes at least.</param>
+/// <param name="WindUpSeconds">Time the turret tracks its target before it fires.</param>
+/// <param name="WindDownSeconds">Time the turret stays on after firing.</param>
+/// <param name="Pattern">The activation pattern of one firing.</param>
+public sealed record ArcCrowdMode(int Targets, double WindUpSeconds, double WindDownSeconds, ArcActivationPattern Pattern);
 
 /// <summary>How a weapon fires at a target up to a distance (see <see cref="ArcWeapon.Nearer"/>).</summary>
 /// <param name="Within">Level distance up to which it fires like this, in centimetres.</param>

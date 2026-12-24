@@ -18,6 +18,12 @@ public static class QueenArc
     /// <summary>The core, which is searched once the Queen is dead.</summary>
     public const int CorePartId = 2;
 
+    /// <summary>
+    /// The capability id of the shockwave it lets out at who is close. It has the same one a second time, which belongs to
+    /// certain places of the map.
+    /// </summary>
+    public const byte ShockwaveCapabilityId = 2;
+
     /// <summary>Slot of its head (<see cref="ArcPartPoses"/>).</summary>
     public const int PartPosesSlot = 2;
 
@@ -57,14 +63,46 @@ public static class QueenArc
         Blackboard,
         ArcAttributeSets.ThreePartSets,
         30000,
-        new Dictionary<string, TurretStates>(StringComparer.Ordinal))
+        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [QueenGrenades.StateMachineClass] = QueenGrenades.States })
     {
         GroundAgent = GroundAgents.Giant,
         PartPosesSlot = PartPosesSlot,
         Feet = new ArcFeetSlots(FeetSlot, StepCycleSlot, [57, 24, 35, 68, 79, 46]),
         HeadPartId = HeadPartId,
         SearchedPart = ("Core", CorePartId),
+        Shockwaves = [new ArcAbility(ShockwaveCapabilityId, LeaperArc.ShockwaveStates)],
+        OneAttackAtATime = true,
         // Of each leg the upper and the lower half and the armor on both.
         OtherSearchedParts = [21, 24, 29, 31, 32, 35, 40, 42, 43, 46, 51, 53, 54, 57, 62, 64, 65, 68, 73, 75, 76, 79, 84, 86],
     };
+}
+
+/// <summary>The rain of grenades the Queen lobs from the launcher on its head: its capability and its state machine.</summary>
+public static class QueenGrenades
+{
+    /// <summary>The launcher's capability id.</summary>
+    public const byte CapabilityId = 6;
+
+    /// <summary>Class path of its state machine.</summary>
+    public const string StateMachineClass = "/Game/Pioneer/Enemies/Shared/Capabilities/Grenade_Rain/CSM_SharedBoss_Grenade_Rain.CSM_SharedBoss_Grenade_Rain_C";
+
+    /// <summary>
+    /// The states of its state machine, which has the same turret twice: for few targets, and for many. The turret can wind up
+    /// in three states, two of them for a gun that sweeps; it takes the third, which comes last, when neither is for it.
+    /// </summary>
+    public static TurretStates States { get; } = Turret(33, windup: 72, ready: 37, shot: 53, wait: 29, patternEnd: 41, cooldown: 42, idle: 22) with
+    {
+        Crowded = Turret(45, windup: 52, ready: 50, shot: 69, wait: 1, patternEnd: 60, cooldown: 46, idle: 51),
+    };
+
+    // A rain cut short winds down like a whole one.
+    private static TurretStates Turret(byte turret, byte windup, byte ready, byte shot, byte wait, byte patternEnd, byte cooldown, byte idle) => new(
+        Windup: new CapabilityStatePath([turret, windup]),
+        Ready: new CapabilityStatePath([turret, ready]),
+        Shot: new CapabilityStatePath([turret, shot]),
+        Wait: new CapabilityStatePath([turret, wait]),
+        PatternEnd: new CapabilityStatePath([turret, patternEnd]),
+        Cooldown: new CapabilityStatePath([turret, cooldown]),
+        Idle: new CapabilityStatePath([turret, idle]),
+        Interrupted: new CapabilityStatePath([turret, cooldown]));
 }

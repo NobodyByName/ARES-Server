@@ -10,10 +10,16 @@ namespace Ares.GameDataExtract.Enemies;
 /// <param name="Within">It runs for a target nearer than this, in centimetres; null for the one that takes any farther target.</param>
 internal sealed record TurretMode(PropertyBag Values, double? Within);
 
+/// <summary>The two state machines a capability chooses between by how many targets its ARC has.</summary>
+/// <param name="Few">The template of the one for fewer targets than <paramref name="Targets"/>.</param>
+/// <param name="Many">The template of the one for that many or more.</param>
+/// <param name="Targets">From how many targets on it takes the other one.</param>
+internal sealed record TurretCrowd(ExportRef Few, ExportRef Many, int Targets);
+
 /// <summary>
-/// Reads a capability state machine whose graph starts in a conduit, which leads to one of several turret state machines by
-/// the target's distance. These machines wind up and down like the others
-/// (<see cref="TurretStateMachineReader"/>), but name the times differently.
+/// Reads a capability state machine whose graph starts in a conduit or state, which leads to one of several state machines:
+/// by the target's distance, or by how many targets the ARC has. The turrets chosen by distance wind up and down like the
+/// others (<see cref="TurretStateMachineReader"/>), but name the times differently.
 /// </summary>
 internal sealed class TurretModeReader(ItemSources sources)
 {
@@ -26,6 +32,10 @@ internal sealed class TurretModeReader(ItemSources sources)
     // The members of a transition that needs its target nearer than one distance and farther than another.
     private const string NearerThan = "TargetClosestDistance";
     private const string FartherThan = "TargetFurthestDistance";
+
+    // The members of a transition that needs its ARC to have at least and at most so many targets.
+    private const string LeastTargets = "MinTargets";
+    private const string MostTargets = "MaxTargets";
 
     private readonly ArcBlueprints _blueprints = new(sources);
 
@@ -52,9 +62,35 @@ internal sealed class TurretModeReader(ItemSources sources)
         return ByDistance(modes, machineClass.Path);
     }
 
-    /// <summary>The state machines a graph's starting conduit leads to: the template of each, and of the transition to it.</summary>
+    /// <summary>The two state machines <paramref name="machineClass"/> chooses between by how many targets the ARC has.</summary>
+    /// <returns>The state machines; null when it does not start in a choice.</returns>
+    /// <exception cref="UnsupportedCapabilityException">It chooses by something else, or both or neither run for some number.</exception>
+    /// <exception cref="InvalidDataException">The state machine's data is malformed.</exception>
+    public TurretCrowd? ReadCrowd(ExportRef machineClass)
+    {
+        PropertyBag graph = _blueprints.OwnScriptMembers(ArcBlueprints.ClassDefault(machineClass));
+        IReadOnlyList<(string Machine, string Transition)> choices = Choices([.. graph.Names.Select(name => graph.Get<object>(name)).OfType<PropertyBag>()]);
+        return choices.Count == 0 ? null
+            : ByTargets([.. choices.Select(choice => (Template(machineClass, choice.Machine), _blueprints.ScriptMembers(Template(machineClass, choice.Transition))))], machineClass.Path);
+    }
+
+    /// <summary>The two state machines a graph chooses between by the number of targets.</summary>
+    /// <param name="choices">Each machine's template, and the values of the transition to it.</param>
+    /// <param name="where">The capability, for the message.</param>
+    /// <returns>The state machines.</returns>
+    /// <exception cref="UnsupportedCapabilityException">These are not one up to a number and one from the next number on.</exception>
+    internal static TurretCrowd ByTargets(IReadOnlyList<(ExportRef Machine, PropertyBag Condition)> choices, string where)
+    {
+        (ExportRef Machine, PropertyBag Condition)[] few = [.. choices.Where(choice => choice.Condition.Contains(MostTargets) && !choice.Condition.Contains(LeastTargets))];
+        (ExportRef Machine, PropertyBag Condition)[] many = [.. choices.Where(choice => choice.Condition.Contains(LeastTargets) && !choice.Condition.Contains(MostTargets))];
+        return choices.Count == 2 && few is [var fewer] && many is [var more] && more.Condition.Get<int>(LeastTargets) is var from && fewer.Condition.Get<int>(MostTargets) == from - 1
+            ? new TurretCrowd(fewer.Machine, more.Machine, from)
+            : throw new UnsupportedCapabilityException($"{where} does not choose its state machine by its number of targets alone");
+    }
+
+    /// <summary>The state machines a graph's starting conduit or state leads to: the template of each, and of the transition to it.</summary>
     /// <param name="nodes">The graph's nodes and transitions.</param>
-    /// <returns>The template names; none when the graph starts in no conduit.</returns>
+    /// <returns>The template names; none when the graph starts in a state machine.</returns>
     internal static IReadOnlyList<(string Machine, string Transition)> Choices(IReadOnlyList<PropertyBag> nodes)
     {
         // Transitions are among the nodes and have no such flag.

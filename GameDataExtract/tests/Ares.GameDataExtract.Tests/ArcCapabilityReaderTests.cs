@@ -55,6 +55,28 @@ public sealed class ArcCapabilityReaderTests
     }
 
     [Fact]
+    public void A_capability_of_static_mesh_parts_alone_works_as_long_as_the_parts_that_carry_them()
+    {
+        ArcCapability alone = Capability(0) with { PartIds = [], MatchingParts = 1 };
+        Lazy<IReadOnlyList<SkeletalSocket>> sockets = new(() => [new SkeletalSocket("Eye_Socket", "Bone_2", default)]);
+
+        ArcCapability onSocket = Mounted(alone, new StaticPart("Eye", [Sensor], "Eye_Socket"));
+        ArcCapability onBone = Mounted(alone, new StaticPart("Eye", [Sensor], "Bone_3"));
+        ArcCapability onBody = Mounted(alone, new StaticPart("Eye", [Sensor], null));
+        ArcCapability nowhere = Mounted(alone, new StaticPart("Eye", [Sensor], "Tail"));
+        ArcCapability both = Mounted(alone with { PartIds = [1] }, new StaticPart("Eye", [Sensor], "Bone_3"));
+
+        Assert.Equal([[2], [3], [s_model.FramePartId], [], [1]], new[] { onSocket, onBone, onBody, nowhere, both }.Select(capability => capability.PartIds));
+        Assert.Equal((true, false), (onBody.CountsOnlyItsParts, nowhere.CountsOnlyItsParts));
+        Assert.Equal("Eye_Socket", Assert.Single(onSocket.Mounts).Socket);
+        Assert.Equal([Sensor], Assert.Single(onSocket.Tags(s_model)));
+        Assert.Equal([Gun], Assert.Single(both.Tags(s_model)));
+        return;
+
+        ArcCapability Mounted(ArcCapability capability, StaticPart part) => ArcCapabilityReader.Mounted(capability, Definition(Sensor), s_model, [part], sockets);
+    }
+
+    [Fact]
     public void A_style_gives_the_tags_of_its_own_and_inherited_static_mesh_parts()
     {
         const string Component = "/Script/Angelscript.StaticMeshStyleComponent";

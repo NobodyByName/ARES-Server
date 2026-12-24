@@ -148,4 +148,7 @@ public sealed record TurretStates(
     /// nearest first, one per distance. Empty for any other weapon.
     /// </summary>
     public IReadOnlyList<TurretStates> Nearer { get; init; } = [];
+
+    /// <summary>The states of a pattern with many targets, for a weapon whose state machine chooses by how many its ARC has; null for any other weapon.</summary>
+    public TurretStates? Crowded { get; init; }
 }

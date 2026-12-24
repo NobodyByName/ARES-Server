@@ -199,6 +199,27 @@ public static class GameplayEffectSchemas
         ])))),
     ]);
 
+    /// <summary>Script path of the component whose effects are applied along with the effect itself, each with amounts by gameplay tag.</summary>
+    public const string TaggedEffectsComponentClass = "/Script/EmbarkAbilitySystem.AdditionalEffectsWithSetByCallerGameplayEffectComponent";
+
+    /// <summary>
+    /// The component of <see cref="TaggedEffectsComponentClass"/> up to its effects. The names of its members are not known, and
+    /// neither is what its first one is. It is not in <see cref="ByPath"/>, since what follows is not known.
+    /// </summary>
+    public static StructSchema TaggedEffectsComponent { get; } = new("AdditionalEffectsWithSetByCallerGameplayEffectComponent",
+    [
+        null,
+        new PropertyField("Effects", PropertyType.ArrayOf(PropertyType.StructOf(new StructSchema("AdditionalEffectWithSetByCaller",
+        [
+            new PropertyField("EffectClass", PropertyType.Object),
+            new PropertyField("Amounts", PropertyType.ArrayOf(PropertyType.StructOf(new StructSchema("SetByCallerAmount",
+            [
+                new PropertyField("Tag", PropertyType.StructOf(EngineStructs.GameplayTag)),
+                new PropertyField("Amount", PropertyType.Float),
+            ])))),
+        ])))),
+    ]);
+
     /// <summary>
     /// The native effect classes script effect classes derive from, by name with prefix. None is known to add a member of its
     /// own to <see cref="GameplayEffect"/>.

@@ -31,6 +31,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The shockwaves it lets out around itself.</summary>
     public IReadOnlyList<ArcAbility> Shockwaves { get; init; } = [];
 
+    /// <summary>Whether it uses one attack at a time: none starts until the one before has wound down.</summary>
+    public bool OneAttackAtATime { get; init; }
+
     /// <summary>Its jumps, for an ARC that walks.</summary>
     public IReadOnlyList<ArcAbility> Jumps { get; init; } = [];
 

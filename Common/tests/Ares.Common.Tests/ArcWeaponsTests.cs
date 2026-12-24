@@ -28,6 +28,8 @@ public sealed class ArcWeaponsTests
     private static ArcMortar Mortar { get; } = new(new BlastArea("/Game/Enemies/TT_Blast.TT_Blast_C", 350, [], true), true, ArcMortarDefaults.ShellRadius, ArcMortarDefaults.Angles,
         ArcMortarDefaults.MaxDegrees, ArcMortarDefaults.RaisesForHeight, ArcMortarDefaults.Traces, ArcMortarDefaults.AimsGun, ArcMortarDefaults.UsesLastKnown);
 
+    private static ArcLob Lob { get; } = new(ArcLobDefaults.Angles(ArcLobDefaults.MinDegreesIndoors, ArcLobDefaults.MaxDegrees, ArcLobDefaults.AngleCount), 50, ArcLobDefaults.LeadSpeed, 1500, 1500);
+
     private static ArcScatter Scatter { get; } = new(1, 7, 2000, 8, 500, 4, 20, 10, new ArcGrenade("/Game/Enemies/BP_Grenade.BP_Grenade_C", 2.5, 3, 0.75, new Vector3D(0, 0, 1000), 0.2, 1, 7000, 1300));
 
     /// <summary>A made-up ARC gun dealing 4 blunt damage per bullet.</summary>
@@ -116,6 +118,9 @@ public sealed class ArcWeaponsTests
     [InlineData("scatter count")]
     [InlineData("scatter angles")]
     [InlineData("scatter grenade")]
+    [InlineData("lob angles")]
+    [InlineData("lob lead")]
+    [InlineData("crowd")]
     [InlineData("damage")]
     public void Weapons_that_do_not_fit_their_model_or_hold_values_out_of_range_are_refused(string fault)
     {
@@ -137,6 +142,9 @@ public sealed class ArcWeaponsTests
             "scatter count" => With(weapon with { Mortar = Mortar with { Scatter = Scatter with { Count = 0 } } }),
             "scatter angles" => With(weapon with { Mortar = Mortar with { Scatter = Scatter with { MinDegrees = 21 } } }),
             "scatter grenade" => With(weapon with { Mortar = Mortar with { Scatter = Scatter with { Grenade = Scatter.Grenade with { MinKeptSpeed = 2 } } } }),
+            "lob angles" => With(weapon with { Mortar = Mortar with { Lob = Lob with { IndoorAngles = [90] } } }),
+            "lob lead" => With(weapon with { Mortar = Mortar with { Lob = Lob with { LeadSpeed = 0 } } }),
+            "crowd" => With(weapon with { Crowded = new ArcCrowdMode(1, 1, 1, weapon.Pattern) }),
             "mortar traces" => With(weapon with { Mortar = Mortar with { Traces = -1 } }),
             _ => With(weapon with { Damage = new ArcAttackDamage(ArcDamageType.Blunt, -1) }),
         };
@@ -186,6 +194,26 @@ public sealed class ArcWeaponsTests
         Assert.Equal("Arm_01", skulker.Parts[SkulkerArc.ArmPartId].Bone);
         Assert.Matches("^Frame", skulker.Parts[SkulkerArc.FramePartId].Bone);
         Assert.All(Arcs.Skulker.Pieces.Where(piece => piece.Body is null), piece => Assert.Matches("^(Hatch|BodyArmor|LegLower|LegArmor|Thruster)_", skulker.Parts[piece.PartId].Bone));
+    }
+
+    [RealDataFact]
+    public void The_extracted_queen_lobs_grenades_from_the_launcher_on_its_head()
+    {
+        ArcWeapon? rain = RealGameData.Data.ArcWeapons.ByClass.GetValueOrDefault(Arcs.Queen.Class.Class) is { Weapons: [{ } first, ..] } ? first : null;
+        Assert.SkipWhen(rain is null, "The game data was extracted before it had what the Queen fires");
+        ArcDamageModel queen = RealGameData.Data.ArcDamage.ByClass[Arcs.Queen.Class.Class];
+        Assert.Equal((QueenGrenades.CapabilityId, QueenGrenades.StateMachineClass, "Weapon_Launcher_01"),
+            (rain.CapabilityId, rain.StateMachineClass, queen.Parts[Assert.Single(rain.PartIds)].Bone));
+        Assert.Equal((2.0, 10.0, 3, 0.5), (rain.WindUpSeconds, rain.WindDownSeconds, rain.Pattern.NumberOfActivations, rain.Pattern.TimeBetweenActivations));
+        Assert.Equal((4, 2.0, 10.0, 6, 0.5), (rain.Crowded!.Targets, rain.Crowded.WindUpSeconds, rain.Crowded.WindDownSeconds, rain.Crowded.Pattern.NumberOfActivations,
+            rain.Crowded.Pattern.TimeBetweenActivations));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 100), rain.Damage);
+        Assert.Equal((30000.0, 2.0, 150.0), (rain.Ability.MuzzleSpeed, rain.Ability.GravityScale, rain.Ability.SpawnLocationOutOffset));
+        ArcMortar mortar = rain.Mortar!;
+        Assert.Equal((400.0, true, 50.0, 80.0), (mortar.Area.Radius, mortar.HurtsOwner, mortar.ShellRadius, mortar.MaxDegrees));
+        Assert.Equal([60, 70, 80], mortar.Angles);
+        Assert.Equal([30, 55, 80], mortar.Lob!.IndoorAngles);
+        Assert.Equal((50.0, 1500.0, 1500.0), (mortar.Lob.FlightBias, mortar.Lob.DispersionPerShot, mortar.Lob.MinDistance));
     }
 
     private static ArcWeaponSet With(ArcWeapon weapon) => s_set with { Weapons = [weapon] };

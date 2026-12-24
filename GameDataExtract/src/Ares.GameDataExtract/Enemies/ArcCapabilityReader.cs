@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
@@ -10,7 +11,7 @@ namespace Ares.GameDataExtract.Enemies;
 /// Reads the capabilities of ARC classes from the capability definitions of the class default's capability service. A
 /// capability's id is its place among the capabilities the definitions make (see <see cref="Made"/>); its parts are the
 /// damage model's parts its definition's required tags match. The static mesh parts of the ARC's style count towards the
-/// ids too, although the damage model does not hold them.
+/// ids too, although the damage model does not hold them; a capability of these alone belongs to the parts that carry them.
 /// </summary>
 internal sealed class ArcCapabilityReader
 {
@@ -37,12 +38,43 @@ internal sealed class ArcCapabilityReader
 
         ExportRef style = _blueprints.StyleClass(classExport);
         // Without a skeleton they are the parts of the damage model.
-        IReadOnlyList<IReadOnlyList<string>> staticParts = _blueprints.StyleAssets(style) is null ? [] : [.. _blueprints.StaticParts(style).Select(part => part.Tags)];
+        IReadOnlyList<StaticPart> staticParts = _blueprints.StyleAssets(style) is null ? [] : _blueprints.StaticParts(style);
+        Lazy<IReadOnlyList<SkeletalSocket>> sockets = new(() => new TraceProjectileReader(_sources).Style(classExport).Sockets);
         return
         [
-            .. Made(holder.Get<object[]>("CapabilityDefinitions").Cast<PropertyBag>(), model.Parts, staticParts)
-                .Select((made, id) => Capability(model.ArcClass, id, made, package)),
+            .. Made(holder.Get<object[]>("CapabilityDefinitions").Cast<PropertyBag>(), model.Parts, [.. staticParts.Select(part => part.Tags)])
+                .Select((made, id) => Mounted(Capability(model.ArcClass, id, made, package), made.Definition, model, staticParts, sockets)),
         ];
+    }
+
+    /// <summary>
+    /// <paramref name="capability"/> with the parts that carry its static mesh parts, when it belongs to these alone; the same
+    /// one when it does not, or when one of them is attached to a bone that is no part of <paramref name="model"/>. One that is
+    /// attached to no bone hangs on the ARC itself, which its frame is.
+    /// </summary>
+    internal static ArcCapability Mounted(ArcCapability capability, PropertyBag definition, ArcDamageModel model, IReadOnlyList<StaticPart> staticParts,
+        Lazy<IReadOnlyList<SkeletalSocket>> sockets)
+    {
+        if (capability.PartIds.Count > 0 || definition.Get("bCreatePerMatchingPart", ArcWeaponDefaults.CreatePerMatchingPart))
+        {
+            return capability;
+        }
+
+        GameplayTagQuery required = GameplayTagQuery.Of(definition.Get<PropertyBag>("RequiredTags"));
+        StaticPart[] own = [.. staticParts.Where(part => required.Matches(part.Tags))];
+        ArcMount[] mounts = [.. own.Select(Mount).OfType<ArcMount>()];
+        return mounts.Length == own.Length ? capability with { PartIds = [.. mounts.Select(mount => mount.PartId)], Mounts = mounts } : capability;
+
+        ArcMount? Mount(StaticPart part)
+        {
+            if (part.Socket is not { } socket)
+            {
+                return new ArcMount(model.FramePartId, null, part.Tags);
+            }
+
+            string bone = sockets.Value.FirstOrDefault(candidate => candidate.Name == socket)?.Bone ?? socket;
+            return model.Parts.FirstOrDefault(candidate => candidate.Bone == bone) is { } carrier ? new ArcMount(carrier.PartId, socket, part.Tags) : null;
+        }
     }
 
     /// <summary>

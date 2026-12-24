@@ -19,10 +19,12 @@ internal sealed class DamageEffectReader
     // The script effect that runs the damage calculation; it stores no more than the effect it derives from.
     private const string DefaultDamageEffect = "/Script/Angelscript.PioneerDefaultDamageEffect";
 
-    // The effect the ARCs' own effects may derive from: it has this many members of its own, whose names are not known, before those
-    // of the effect it derives from in turn.
+    // The script effect that deals the damage another effect gives it, by damage tag.
+    private const string TaggedDamageEffect = "/Script/Angelscript.PioneerSimpleTagOnlyDamageEffect";
+
+    // The effect the ARCs' own effects may derive from: it has five members of its own, whose names are not known, before those
+    // of the effect it derives from in turn. The fourth holds tags, such as how strong a stun is.
     private const string ArcEffect = "/Script/EmbarkConstructable.ConstructableGameplayEffect";
-    private const int ArcEffectMembers = 5;
 
     // The magnitude calculation that gives the share of its wanted speed an ARC has, 1 at most.
     private const string SpeedCalculation = "/Script/Angelscript.PioneerVelocityDamageModMagnitudeCalculation";
@@ -69,7 +71,7 @@ internal sealed class DamageEffectReader
     {
         [GameplayEffectSchemas.GameplayEffectClass] = s_effect,
         [DefaultDamageEffect] = s_effect,
-        [ArcEffect] = new StructSchema(ArcEffect, new PropertyField?[ArcEffectMembers], s_effect),
+        [ArcEffect] = new StructSchema(ArcEffect, [null, null, null, new PropertyField("StatusTags", PropertyType.StructOf(GameplayEffectSchemas.InheritedTagContainer)), null], s_effect),
     };
 
     /// <summary>The damage type each attacker attribute deals.</summary>
@@ -81,6 +83,9 @@ internal sealed class DamageEffectReader
         ["ElectricDamage"] = ArcDamageType.Shock,
         ["MeleeDamage"] = ArcDamageType.Melee,
     };
+
+    /// <summary>The damage type each damage tag deals, of those an ARC's effect is known to use.</summary>
+    private static readonly Dictionary<string, ArcDamageType> s_taggedTypes = new(StringComparer.Ordinal) { ["Attribute.Damage.ArmorOnly"] = ArcDamageType.ArmorOnly };
 
     private readonly ItemSources _sources;
     private readonly ClassSchemas _classes;
@@ -105,7 +110,7 @@ internal sealed class DamageEffectReader
 
     /// <summary>
     /// The effect classes a list member of an ability names and the damage they deal together; those that deal none, such as
-    /// one that only pushes, are among the classes.
+    /// one that only pushes, are among the classes. A stun can bring damage with it, which counts as its own.
     /// </summary>
     /// <param name="blueprints">Finds the member.</param>
     /// <param name="defaults">The ability's class default object.</param>
@@ -128,6 +133,7 @@ internal sealed class DamageEffectReader
             PropertyBag[] modifiers = Modifiers(effect);
             if (modifiers.Length == 0)
             {
+                damage.AddRange(Tagged(effect));
                 continue;
             }
 
@@ -205,6 +211,30 @@ internal sealed class DamageEffectReader
             : throw new UnsupportedCapabilityException($"{effectClass.Path} does not give one damage attribute a fixed amount");
     }
 
+    // The damage of the effects an effect applies along with itself, such as that of a stun. The script effect that deals it
+    // only has the amount of each damage tag, which is left to the effect that applies it.
+    private IEnumerable<ArcAttackDamage> Tagged(ExportRef effectClass)
+    {
+        ExportRef defaults = ArcBlueprints.ClassDefault(effectClass);
+        string prefix = defaults.Path + ":";
+        return from component in defaults.Package.Exports.Select(export => new ExportRef(defaults.Package, export))
+               where component.Path.StartsWith(prefix, StringComparison.Ordinal)
+                   && _sources.Packages.ScriptPath(component.Export.Class) == GameplayEffectSchemas.TaggedEffectsComponentClass
+               from applied in PropertyReader.ReadPrefix(component.Package, CookedPackage.StartOf(component.Export), GameplayEffectSchemas.TaggedEffectsComponent, out _)
+                   .Get<object[]>("Effects", []).Cast<PropertyBag>()
+               where Script(component.Package, applied.Get("EffectClass", new ObjectReference(0)).Value) == TaggedDamageEffect
+               from amount in applied.Get<object[]>("Amounts", []).Cast<PropertyBag>()
+               select new ArcAttackDamage(
+                   amount.Get<PropertyBag?>("Tag", null)?.Get("TagName", "") is { } tag && s_taggedTypes.TryGetValue(tag, out ArcDamageType type)
+                       ? type
+                       : throw new UnsupportedCapabilityException($"{effectClass.Path} deals damage of no known type"),
+                   ArcDamageModelReader.Number(amount, "Amount", 0));
+    }
+
+    // The script path of what a package names; null when that is no script object.
+    private string? Script(CookedPackage package, int reference) =>
+        package.IsImportReference(reference) ? _sources.Packages.ScriptPath(package.Header.Imports[-reference - 1]) : null;
+
     // The modifiers of an effect's executions, in stored order.
     private PropertyBag[] Modifiers(ExportRef effectClass)
     {
@@ -264,7 +294,7 @@ internal sealed class DamageEffectReader
     private double? AtSpeed(CookedPackage package, PropertyBag? custom)
     {
         int calculation = custom?.Get("CalculationClassMagnitude", new ObjectReference(0)).Value ?? 0;
-        bool bySpeed = package.IsImportReference(calculation) && _sources.Packages.ScriptPath(package.Header.Imports[-calculation - 1]) == SpeedCalculation;
+        bool bySpeed = Script(package, calculation) == SpeedCalculation;
         bool plain = Fixed(custom?.Get<PropertyBag?>("PreMultiplyAdditiveValue", null), 0) is 0 && Fixed(custom?.Get<PropertyBag?>("PostMultiplyAdditiveValue", null), 0) is 0
             && !Scaled(custom?.Get<PropertyBag?>("FinalLookupCurve", null));
         return bySpeed && plain ? Fixed(custom?.Get<PropertyBag?>("Coefficient", null), 1) : null;

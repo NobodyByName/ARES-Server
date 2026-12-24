@@ -74,7 +74,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             modes.Count == 0 && turret.Get(TurretStateMachineReader.LockBeforeActivation, false),
             Pattern(turret.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null)),
             projectile,
-            AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
+            _balancing.Damage(capability, model),
             [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))])
         {
             Nearer = modes.Count > 1 ? [.. modes.SkipLast(1).Select(Nearer)] : null,
@@ -105,7 +105,7 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
             timing.Locks,
             pattern,
             projectile,
-            AttackDamage([.. capability.PartIds.Select(part => model.Parts[part].Tags)], DamageSections(_balancing.Entry(capability.ArcClass))),
+            _balancing.Damage(capability, model),
             [.. capability.PartIds.Select(part => Muzzle(model, part, projectile.MuzzleSocketName, style))])
         {
             Pellets = PelletReader.Read(_blueprints.ScriptMembers(ArcBlueprints.ClassDefault(abilityClass)), abilityClass.Path),

@@ -37,6 +37,10 @@ public sealed record ArcMortar(
     /// <summary>How its shells burst into grenades; null for shells that explode where they hit.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcScatter? Scatter { get; init; }
+
+    /// <summary>How it aims when it lobs several grenades after each other; null for one that takes the first free way.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcLob? Lob { get; init; }
 }
 
 /// <summary>The defaults of the mortar ability script, which an ARC's mortar takes where its cooked objects set none.</summary>

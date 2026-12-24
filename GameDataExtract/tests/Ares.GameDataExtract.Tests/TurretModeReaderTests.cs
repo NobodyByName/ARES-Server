@@ -48,6 +48,39 @@ public sealed class TurretModeReaderTests
         Assert.Throws<UnsupportedCapabilityException>(() => TurretModeReader.ByDistance([(s_close, nearer, -1), (s_far, lastNearer, farther)], "Gun"));
     }
 
+    [Fact]
+    public void Two_machines_can_be_told_apart_by_the_number_of_targets()
+    {
+        TurretCrowd modes = TurretModeReader.ByTargets([(default, Targets(least: 4)), (default, Targets(most: 3))], "Rain");
+
+        Assert.Equal(4, modes.Targets);
+    }
+
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(5, 3)]
+    [InlineData(null, 3)]
+    public void Numbers_of_targets_that_overlap_or_leave_some_out_are_not_supported(int? least, int most)
+    {
+        Assert.Throws<UnsupportedCapabilityException>(() => TurretModeReader.ByTargets([(default, Targets(least: least)), (default, Targets(most: most))], "Rain"));
+    }
+
+    private static PropertyBag Targets(int? least = null, int? most = null)
+    {
+        Dictionary<string, object> values = [];
+        if (least is { } from)
+        {
+            values["MinTargets"] = from;
+        }
+
+        if (most is { } to)
+        {
+            values["MaxTargets"] = to;
+        }
+
+        return Bag(values);
+    }
+
     private static PropertyBag Node(uint id, bool starts) => Bag(new Dictionary<string, object> { [StateMachineStructs.Guid] = Guid(id), [StateMachineStructs.IsRootNode] = starts });
 
     private static PropertyBag Machine(uint id, string template, bool starts) => Bag(new Dictionary<string, object>

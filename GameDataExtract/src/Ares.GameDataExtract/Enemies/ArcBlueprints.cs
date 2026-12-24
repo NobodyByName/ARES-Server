@@ -5,6 +5,12 @@ using Ares.Structs.Core.Assets;
 
 namespace Ares.GameDataExtract.Enemies;
 
+/// <summary>A static mesh part of an ARC's style, which no bone of its skeletal mesh is.</summary>
+/// <param name="Name">The name of its component.</param>
+/// <param name="Tags">Its tags.</param>
+/// <param name="Socket">The socket or bone of the skeletal mesh it is attached to; null when the style names none.</param>
+internal sealed record StaticPart(string Name, IReadOnlyList<string> Tags, string? Socket);
+
 /// <summary>
 /// Finds the cooked objects of an ARC class: its class export, its parent Blueprint classes, the components of its class
 /// default, and the style class with the tag config and skeletal mesh that style imports.
@@ -16,6 +22,9 @@ internal sealed class ArcBlueprints
 
     private const string StaticMeshPartClass = "/Script/Angelscript.StaticMeshStyleComponent";
     private const string PartTagsMember = "PartTags";
+    private const string ConstructionNodeClass = "/Script/Engine.SCS_Node";
+    private const string AttachedTo = "AttachToName";
+    private const string ComponentName = "InternalVariableName";
     private const string DefaultPrefix = "Default__";
     private const string TemplateSuffix = "_GEN_VARIABLE";
     private const int MaxDepth = 32;
@@ -23,6 +32,22 @@ internal sealed class ArcBlueprints
     /// <summary>The native base class of a static mesh style component, whose first member holds its part's tags.</summary>
     private static readonly StructSchema s_staticMeshPart = new("ConstructableStaticMeshStyleComponent",
         [new PropertyField(PartTagsMember, PropertyType.StructOf(EngineStructs.GameplayTagContainer))]);
+
+    /// <summary><c>USCS_Node</c>: a component a Blueprint class adds, and what it attaches it to.</summary>
+    private static readonly StructSchema s_constructionNode = new("SCS_Node",
+    [
+        new PropertyField("ComponentClass", PropertyType.Object),
+        new PropertyField("ComponentTemplate", PropertyType.Object),
+        null,
+        new PropertyField(AttachedTo, PropertyType.Name),
+        new PropertyField("ParentComponentOrVariableName", PropertyType.Name),
+        new PropertyField("ParentComponentOwnerClassName", PropertyType.Name),
+        new PropertyField("bIsParentComponentNative", PropertyType.Bool),
+        new PropertyField("ChildNodes", PropertyType.ArrayOf(PropertyType.Object)),
+        null,
+        new PropertyField("VariableGuid", PropertyType.StructOf(EngineStructs.Guid)),
+        new PropertyField(ComponentName, PropertyType.Name),
+    ]);
 
     private readonly ItemSources _sources;
 
@@ -181,12 +206,13 @@ internal sealed class ArcBlueprints
     }
 
     /// <summary>
-    /// The static mesh parts of a style with their tags: the static mesh style components of the style class and its parent
+    /// The static mesh parts of a style: the static mesh style components of the style class and its parent
     /// Blueprint classes, which are parts beside the skeletal mesh's bones. A component a class overrides counts once.
     /// </summary>
-    /// <exception cref="InvalidDataException">A component's tags do not decode.</exception>
-    public IReadOnlyList<(string Name, IReadOnlyList<string> Tags)> StaticParts(ExportRef styleClass)
+    /// <exception cref="InvalidDataException">A component's tags or its place do not decode.</exception>
+    public IReadOnlyList<StaticPart> StaticParts(ExportRef styleClass)
     {
+        Dictionary<string, string> sockets = new(StringComparer.Ordinal);
         Dictionary<string, IReadOnlyList<string>> tags = new(StringComparer.Ordinal);
         foreach (ExportRef type in ClassChain(styleClass))
         {
@@ -194,9 +220,20 @@ internal sealed class ArcBlueprints
             {
                 tags[export.Name] = PartTags(new ExportRef(type.Package, export));
             }
+
+            foreach (ZenExport node in type.Package.Exports.Where(export => _sources.Packages.ScriptPath(export.Class) == ConstructionNodeClass))
+            {
+                PropertyBag values = PropertyReader.ReadPrefix(type.Package, CookedPackage.StartOf(node), s_constructionNode, out _);
+                if (values.Get(AttachedTo, CookedPackage.NoneName) is var socket && socket != CookedPackage.NoneName)
+                {
+                    _ = sockets.TryAdd(values.Get(ComponentName, CookedPackage.NoneName), socket);
+                }
+            }
         }
 
-        return [.. tags.Select(part => (part.Key.EndsWith(TemplateSuffix, StringComparison.Ordinal) ? part.Key[..^TemplateSuffix.Length] : part.Key, part.Value))];
+        return [.. tags.Select(part => Part(part.Key.EndsWith(TemplateSuffix, StringComparison.Ordinal) ? part.Key[..^TemplateSuffix.Length] : part.Key, part.Value))];
+
+        StaticPart Part(string name, IReadOnlyList<string> own) => new(name, own, sockets.GetValueOrDefault(name));
     }
 
     /// <summary>The tags the static mesh style component <paramref name="component"/> or its nearest archetype storing any gives its part.</summary>

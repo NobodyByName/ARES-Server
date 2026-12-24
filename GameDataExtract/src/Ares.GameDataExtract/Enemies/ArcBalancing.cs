@@ -39,7 +39,7 @@ internal sealed class ArcBalancing
     /// <returns>The damage.</returns>
     /// <exception cref="UnsupportedCapabilityException">Its parts have more than one.</exception>
     public ArcAttackDamage Damage(ArcCapability capability, ArcDamageModel model) => TraceProjectileReader.AttackDamage(
-        [.. capability.PartIds.Select(part => model.Parts[part].Tags)], TraceProjectileReader.DamageSections(Entry(capability.ArcClass)));
+        capability.Tags(model), TraceProjectileReader.DamageSections(Entry(capability.ArcClass)));
 
     private Dictionary<string, PropertyBag> Read()
     {
