@@ -8,16 +8,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>What an ARC's shrapnel blast knows of the ARC and its target at an update.</summary>
-/// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Works">Whether the parts of its blast work.</param>
-/// <param name="Alertness">Its alertness (<see cref="ArcAiState.Alertness"/>).</param>
-/// <param name="Target">Its target's component, 0 for none.</param>
-/// <param name="SensedAt">Raid clock at which it last sensed its target, in seconds.</param>
-/// <param name="Distance">How far its target is, in centimetres.</param>
-/// <param name="TargetLocation">Where it takes its target to be, on the ground, in world centimetres.</param>
-internal readonly record struct ArcShrapnelSituation(bool Dead, bool Works, int Alertness, ulong Target, double SensedAt, double Distance, Vector3D TargetLocation);
-
 /// <summary>A fragment an ARC throws.</summary>
 /// <param name="Velocity">Its velocity, in centimetres per second.</param>
 /// <param name="Range">How far it flies, in centimetres.</param>
@@ -77,9 +67,9 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="situation">The ARC and its target now.</param>
     /// <returns>Whether a wave goes off now.</returns>
-    public bool Update(double now, ArcShrapnelSituation situation)
+    public bool Update(double now, ArcSituation situation)
     {
-        if (situation.Dead || !situation.Works)
+        if (situation.Dead || !ArcExplosionRules.Works(Shockwave, situation.Health))
         {
             WavesLeft = 0;
             _run.Halt(now);
@@ -88,9 +78,9 @@ internal sealed class ArcShrapnelBlast(ArcShrapnel shrapnel, ArcAbility ability,
 
         if (_run.Idle)
         {
-            if (situation.Alertness == ArcAiState.Combat && situation.Target != 0 && situation.Distance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds)
+            if (situation.TargetLocation is { } target && situation.Distance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds)
             {
-                _run.Start(now, situation.Target, situation.TargetLocation);
+                _run.Start(now, situation.Target, target);
             }
 
             return false;

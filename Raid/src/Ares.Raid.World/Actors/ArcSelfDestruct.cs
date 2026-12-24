@@ -33,15 +33,6 @@ public enum ArcSelfDestructPhase
     Exploded,
 }
 
-/// <summary>What an ARC's self-destruct knows of the ARC and its target at an update.</summary>
-/// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Works">Whether the parts of the explosion are intact enough (<see cref="ArcExplosionRules.Works"/>) and nothing else the ARC does is in its way.</param>
-/// <param name="Target">Its target's <see cref="ArcAiState.TargetComponentName"/> component, 0 for none.</param>
-/// <param name="SensedAt">Raid clock at which it last sensed its target where it takes it to be, in seconds.</param>
-/// <param name="Distance">Distance from it to its target, in centimetres.</param>
-/// <param name="TargetLocation">Where its target is, which the start event names, in world centimetres.</param>
-public readonly record struct ArcSelfDestructSituation(bool Dead, bool Works, ulong Target, double SensedAt, double Distance, Vector3D TargetLocation);
-
 /// <summary>
 /// An ARC's self-destruct state machine, timed by the raid clock and updated once per distinct time. Close enough to a
 /// target it sensed just now, it leaps at it, if its profile has a leap, and a moment later it starts: the start event,
@@ -106,7 +97,7 @@ public sealed class ArcSelfDestruct
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="situation">The ARC and its target now.</param>
     /// <returns>True at the one update at which it explodes.</returns>
-    public bool Update(double now, ArcSelfDestructSituation situation)
+    public bool Update(double now, ArcSituation situation)
     {
         if (!(now > _lastUpdate) || Phase == ArcSelfDestructPhase.Exploded)
         {
@@ -186,9 +177,9 @@ public sealed class ArcSelfDestruct
         }
     }
 
-    private void TryStart(double now, ArcSelfDestructSituation situation)
+    private void TryStart(double now, ArcSituation situation)
     {
-        if (situation.Dead || !situation.Works || !InReach(now, situation))
+        if (situation.Dead || !Works(situation) || !InReach(now, situation))
         {
             return;
         }
@@ -204,7 +195,7 @@ public sealed class ArcSelfDestruct
     }
 
     // On its leap clients know nothing of it yet, so one cut short just ends.
-    private void Leap(double now, ArcSelfDestructSituation situation)
+    private void Leap(double now, ArcSituation situation)
     {
         if (situation.Dead || !GoesOn(now, situation))
         {
@@ -216,16 +207,20 @@ public sealed class ArcSelfDestruct
         }
     }
 
-    private void Start(double now, ArcSelfDestructSituation situation)
+    // The start event names where its target is; when it lost it on its leap, where the ARC is.
+    private void Start(double now, ArcSituation situation)
     {
-        (Phase, _startLocation) = (ArcSelfDestructPhase.Starting, situation.TargetLocation);
+        (Phase, _startLocation) = (ArcSelfDestructPhase.Starting, situation.TargetLocation ?? situation.Location);
         Events(now, Event(CapabilityEventType.Start, Target));
     }
 
-    private bool GoesOn(double now, ArcSelfDestructSituation situation) => situation.Works && (Profile.CarryOnWithoutTarget || InReach(now, situation));
+    private bool GoesOn(double now, ArcSituation situation) => Works(situation) && (Profile.CarryOnWithoutTarget || InReach(now, situation));
+
+    // Whether enough parts of the explosion are unbroken, and nothing else the ARC does is in its way.
+    private bool Works(ArcSituation situation) => !situation.Held && ArcExplosionRules.Works(Explosion, situation.Health);
 
     // Whether it has a target it sensed lately within its trigger distance: the one it started on once it runs.
-    private bool InReach(double now, ArcSelfDestructSituation situation) =>
+    private bool InReach(double now, ArcSituation situation) =>
         situation.Target != 0 && (Phase == ArcSelfDestructPhase.Idle || situation.Target == Target)
         && now - situation.SensedAt <= Profile.SensedSeconds && situation.Distance <= Profile.TriggerDistance;
 

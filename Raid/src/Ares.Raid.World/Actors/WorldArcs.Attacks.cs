@@ -1,5 +1,4 @@
 using System.Globalization;
-using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
@@ -40,23 +39,18 @@ public sealed partial class WorldArcs
         {
             ArcMotion motion = _motions[index];
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || motion.Health is not { } health || (motion.Shockwaves.Length == 0 && motion.Jump is null)
+            if (arc.Destroyed || motion.Health is null || (motion.Shockwaves.Length == 0 && motion.Jump is null)
                 || (motion is { Dormant: true, Jump: null or { Idle: true } } && motion.Shockwaves.All(static wave => wave.Idle)))
             {
                 continue;
             }
 
-            ArcPerception perception = Perception(arc);
-            Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
-            Vector3D at = Pose(arc).Location;
-            bool dead = health.Life == ArcLife.Dead;
+            ArcSituation situation = SituationOf(arc);
             double shockwaveAt = double.NegativeInfinity;
             foreach (ArcShockwave wave in motion.Shockwaves)
             {
                 // One that runs itself is not held by that: it only matters for one that could start.
-                bool held = motion.Jump is { Busy: true } || AnyBusy(motion);
-                if (wave.Update(now, new ArcShockwaveSituation(dead, ArcExplosionRules.Works(wave.Wave, health.Health), held, target is null ? 0 : perception.Target, perception.LastKnownTime,
-                        target is { } place ? double.Hypot(place.X - at.X, place.Y - at.Y) : double.PositiveInfinity, target ?? at)))
+                if (wave.Update(now, situation with { Held = motion.Jump is { Busy: true } || AnyBusy(motion) }))
                 {
                     LetOut(arc, motion, wave, now);
                 }
@@ -67,15 +61,14 @@ public sealed partial class WorldArcs
             // Its own shockwave may just have destroyed it.
             if (motion.Jump is { } jump)
             {
-                Jump(arc, motion, health, jump, perception, target, shockwaveAt, now);
+                Jump(arc, motion, jump, situation with { Dead = IsWreck(arc), Held = AnyBusy(motion) }, shockwaveAt, now);
             }
         }
     }
 
-    private void Jump(WorldArc arc, ArcMotion motion, ArcHealth health, ArcJumping jump, ArcPerception perception, Vector3D? target, double shockwaveAt, double now)
+    private void Jump(WorldArc arc, ArcMotion motion, ArcJumping jump, ArcSituation situation, double shockwaveAt, double now)
     {
-        ArcJumpOutcome outcome = jump.Update(now, new ArcJumpSituation(health.Life == ArcLife.Dead, health.Health, AnyBusy(motion),
-            perception.Alertness, target is null ? 0 : perception.Target, perception.LastKnownTime, target ?? default, perception.LastSeenVelocity ?? default, shockwaveAt));
+        ArcJumpOutcome outcome = jump.Update(now, situation, shockwaveAt);
         if (outcome.GivesUp)
         {
             motion.Shockwaves.FirstOrDefault(static wave => wave.Destroys)?.Order();

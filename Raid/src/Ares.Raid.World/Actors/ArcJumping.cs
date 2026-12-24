@@ -6,19 +6,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>What an ARC's jumps know of the ARC and its target at an update.</summary>
-/// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Health">The health of its parts, by part id.</param>
-/// <param name="Held">Whether something else the ARC does is in its way.</param>
-/// <param name="Alertness">Its alertness (<see cref="ArcAiState.Alertness"/>).</param>
-/// <param name="Target">Its target's component, 0 for none.</param>
-/// <param name="SensedAt">Raid clock at which it last sensed its target, in seconds.</param>
-/// <param name="TargetLocation">Where it takes its target to be, on the ground, in world centimetres.</param>
-/// <param name="TargetVelocity">How its target moved when it last saw it, in centimetres per second.</param>
-/// <param name="ShockwaveAt">Raid clock at which its last shockwave went off, in seconds.</param>
-internal readonly record struct ArcJumpSituation(bool Dead, IReadOnlyList<double> Health, bool Held, int Alertness, ulong Target, double SensedAt, Vector3D TargetLocation,
-    Vector3D TargetVelocity, double ShockwaveAt);
-
 /// <summary>What came of an ARC's jumps at an update.</summary>
 /// <param name="Landed">The jump it landed from just now, or null.</param>
 /// <param name="GivesUp">Whether it is stuck and its jumps did not get it free.</param>
@@ -88,10 +75,11 @@ internal sealed class ArcJumping
     /// <summary>Moves it on to a time.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="situation">The ARC and its target now.</param>
+    /// <param name="shockwaveAt">Raid clock at which its last shockwave went off, in seconds.</param>
     /// <returns>What came of it.</returns>
-    public ArcJumpOutcome Update(double now, ArcJumpSituation situation)
+    public ArcJumpOutcome Update(double now, ArcSituation situation, double shockwaveAt)
     {
-        _combatAt = situation.Alertness != ArcAiState.Combat ? null : _combatAt ?? now;
+        _combatAt = situation.InCombat ? _combatAt ?? now : null;
         if (situation.Dead)
         {
             _flies = false;
@@ -107,11 +95,11 @@ internal sealed class ArcJumping
         }
 
         GoOn(now, situation);
-        return new ArcJumpOutcome(landed, Idle && !situation.Held && Decide(now, situation));
+        return new ArcJumpOutcome(landed, Idle && !situation.Held && Decide(now, situation, shockwaveAt));
     }
 
     // Moves on the jump that runs. One that wound up goes off, even when what it belongs to broke meanwhile in the air.
-    private void GoOn(double now, ArcJumpSituation situation)
+    private void GoOn(double now, ArcSituation situation)
     {
         if (_current is not { } current || current.Run.Idle)
         {
@@ -130,7 +118,7 @@ internal sealed class ArcJumping
     }
 
     // Starts a jump when it is time for one; true when it is stuck and has tried often enough.
-    private bool Decide(double now, ArcJumpSituation situation)
+    private bool Decide(double now, ArcSituation situation, double shockwaveAt)
     {
         double legs = _walking.Stride.LegsLeft;
         if (_stuck.Update(now, _walking.Stride.Location, _walking.Wants, legs))
@@ -151,7 +139,7 @@ internal sealed class ArcJumping
                 return true;
             }
         }
-        else if (_attack is { } attack && now >= _retryAt && legs > 0 && Attacks(now, attack.Jump, situation))
+        else if (_attack is { } attack && now >= _retryAt && legs > 0 && situation.TargetLocation is { } target && Attacks(now, attack.Jump, situation, target, shockwaveAt))
         {
             if (Plan(attack.Jump, situation) is null)
             {
@@ -160,23 +148,23 @@ internal sealed class ArcJumping
             }
 
             _current = attack;
-            attack.Run.Start(now, situation.Target, situation.TargetLocation);
+            attack.Run.Start(now, situation.Target, target);
         }
 
         return false;
     }
 
-    private bool Attacks(double now, ArcJump jump, ArcJumpSituation situation)
+    private bool Attacks(double now, ArcJump jump, ArcSituation situation, Vector3D target, double shockwaveAt)
     {
-        if (situation.Target == 0 || _combatAt is not { } since || now - since < _profile.CombatSeconds || _walking.Stride.Tilt > _profile.MaxTilt || !Works(jump, situation.Health))
+        if (_combatAt is not { } since || now - since < _profile.CombatSeconds || _walking.Stride.Tilt > _profile.MaxTilt || !Works(jump, situation.Health))
         {
             return false;
         }
 
-        Double3 way = Double3.From(situation.TargetLocation) - _walking.Stride.Location;
+        Double3 way = Double3.From(target) - _walking.Stride.Location;
         double far = Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
         double age = now - situation.SensedAt;
-        return (Within(_profile.Attack, far, age) && now - situation.ShockwaveAt >= _profile.AfterShockwaveSeconds)
+        return (Within(_profile.Attack, far, age) && now - shockwaveAt >= _profile.AfterShockwaveSeconds)
             || (Within(_profile.Gap, far, age) && _walking.Detour >= _profile.GapDetour);
     }
 
@@ -187,12 +175,13 @@ internal sealed class ArcJumping
     private static bool Within(ArcJumpRange range, double distance, double age) => distance >= range.MinDistance && distance <= range.MaxDistance && age <= range.SensedSeconds;
 
     // The jump it takes now: onto its target when nothing is in the way, or to get free.
-    private ArcJumpPlan? Plan(ArcJump jump, ArcJumpSituation situation)
+    private ArcJumpPlan? Plan(ArcJump jump, ArcSituation situation)
     {
         Double3 from = _walking.Stride.Location;
         if (!jump.Frees)
         {
-            return Onto(jump, from, Double3.From(situation.TargetLocation), Double3.From(situation.TargetVelocity)) is { } onto && onto.Fits(_collision, from, _walking.Height)
+            return Onto(jump, from, Double3.From(situation.TargetLocation ?? default), Double3.From(situation.TargetVelocity)) is { } onto
+                && onto.Fits(_collision, from, _walking.Height)
                 ? onto
                 : null;
         }

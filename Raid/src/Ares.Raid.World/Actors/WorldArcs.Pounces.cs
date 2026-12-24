@@ -1,5 +1,4 @@
 using Ares.Common.Game.Enemies;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
@@ -42,16 +41,13 @@ public sealed partial class WorldArcs
             {
                 if (pounce.Held != 0)
                 {
-                    pounce.Update(now, arc, new ArcPounceSituation(true, ArcAiState.Idle, 0, false, 0, default, default), [], Grabs);
+                    pounce.Update(now, arc, new ArcSituation(Dead: true, [], InCombat: false, default), [], Grabs);
                 }
 
                 continue;
             }
 
-            ArcPerception perception = Perception(arc);
-            Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
-            pounce.Update(now, arc, new ArcPounceSituation(IsWreck(arc), perception.Alertness, target is null ? 0 : perception.Target, perception.TargetVisible,
-                perception.LastKnownTime, target ?? default, perception.LastSeenVelocity ?? default), pounce.Runs ? players ??= Players?.Invoke() ?? [] : [], Grabs);
+            pounce.Update(now, arc, SituationOf(arc), pounce.Runs ? players ??= Players?.Invoke() ?? [] : [], Grabs);
         }
     }
 }

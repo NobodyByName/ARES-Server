@@ -32,16 +32,6 @@ public interface IArcGrabs
     void Release(WorldArc arc, ulong target);
 }
 
-/// <summary>What a crawling ARC's pounce knows of the ARC's target at an update.</summary>
-/// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Alertness">How alert the ARC is.</param>
-/// <param name="Target">Its target's component in combat, 0 for none.</param>
-/// <param name="Visible">Whether it sees its target.</param>
-/// <param name="SensedAt">Raid clock at which it last sensed its target, in seconds.</param>
-/// <param name="Feet">Where its target stands, in world centimetres.</param>
-/// <param name="Velocity">How fast its target moves, in centimetres per second.</param>
-internal readonly record struct ArcPounceSituation(bool Dead, int Alertness, ulong Target, bool Visible, double SensedAt, Vector3D Feet, Vector3D Velocity);
-
 /// <summary>
 /// What a crawling ARC does besides walking: it climbs to its perch, jumps at a target it sees, from there or from the
 /// ground, and in the air reaches for players on its way. One it reached it holds on to and bites, until the player shakes
@@ -111,7 +101,7 @@ internal sealed class ArcPounce
     /// <param name="situation">The ARC and its target now.</param>
     /// <param name="players">The raid's players; only read while it runs (<see cref="Runs"/>).</param>
     /// <param name="grabs">The players it can hold on to, or null to hold on to no one.</param>
-    public void Update(double now, WorldArc arc, ArcPounceSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
+    public void Update(double now, WorldArc arc, ArcSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
     {
         if (!(now > _lastUpdate))
         {
@@ -127,10 +117,10 @@ internal sealed class ArcPounce
 
         Grab(now, arc, situation, players, grabs);
         // A target it lost while it wound up leaves it where it is.
-        if (_jump.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Held == 0 && situation.Target != 0)
+        if (_jump.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Held == 0 && situation.TargetLocation is { } target)
         {
             _jump.Works = true;
-            Body.Launch(TakeOff(situation));
+            Body.Launch(TakeOff(target, situation.TargetVelocity));
         }
 
         if (_drop.Update(now, Body.Stance != ArcCrawlerStance.Flying) && Body.Stance == ArcCrawlerStance.Perched)
@@ -176,14 +166,14 @@ internal sealed class ArcPounce
         return direction * speed;
     }
 
-    private Double3 TakeOff(ArcPounceSituation situation)
+    private Double3 TakeOff(Vector3D feet, Vector3D velocity)
     {
-        Double3 target = Double3.From(situation.Feet) + (Double3.From(situation.Velocity) * _profile.FlightSeconds);
+        Double3 target = Double3.From(feet) + (Double3.From(velocity) * _profile.FlightSeconds);
         return TakeOff(Body.At, Body.Up, target with { Z = target.Z + _profile.TargetHeight }, _gravity, _profile);
     }
 
     // What it starts next, once nothing runs that moves it.
-    private void Choose(double now, ArcPounceSituation situation)
+    private void Choose(double now, ArcSituation situation)
     {
         bool perched = Body.Stance == ArcCrawlerStance.Perched;
         if (Held != 0 || (!perched && Body.Stance != ArcCrawlerStance.Walking))
@@ -192,7 +182,7 @@ internal sealed class ArcPounce
             return;
         }
 
-        if (situation.Alertness != ArcAiState.Combat || situation.Target == 0)
+        if (situation.TargetLocation is not { } target)
         {
             _waitsSince = null;
             if (!_climb.Idle || _ground.ClimbsTo is not { } perch)
@@ -205,24 +195,24 @@ internal sealed class ArcPounce
             return;
         }
 
-        double distance = (Double3.From(situation.Feet) - Body.At).Length();
-        if (_jump.Idle && situation.Visible && now - situation.SensedAt <= _profile.SensedSeconds && distance >= _profile.MinDistance && distance <= _profile.MaxDistance)
+        double distance = (Double3.From(target) - Body.At).Length();
+        if (_jump.Idle && situation.TargetVisible && now - situation.SensedAt <= _profile.SensedSeconds && distance >= _profile.MinDistance && distance <= _profile.MaxDistance)
         {
             _waitsSince = null;
-            _jump.Start(now, situation.Target, situation.Feet);
+            _jump.Start(now, situation.Target, target);
             return;
         }
 
         _waitsSince ??= now;
         if (perched && _drop.Idle && now - _waitsSince >= _profile.DropSeconds)
         {
-            _drop.Start(now, situation.Target, situation.Feet);
+            _drop.Start(now, situation.Target, target);
         }
     }
 
     // While it flies, and shortly after, it reaches for players: once per run of the grab, as its ability starts. A run that
     // got no one winds down, and the next one starts. Holds on to one it reached.
-    private void Grab(double now, WorldArc arc, ArcPounceSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
+    private void Grab(double now, WorldArc arc, ArcSituation situation, IReadOnlyList<ArcSensedPlayer> players, IArcGrabs? grabs)
     {
         if (Held != 0 && grabs is not null)
         {
@@ -242,7 +232,7 @@ internal sealed class ArcPounce
         {
             if (Held == 0 && grabs is not null && _jump.Target != 0 && now - _flewAt <= GrabAfterLandingSeconds)
             {
-                _grab.Start(now, _jump.Target, situation.Feet);
+                _grab.Start(now, _jump.Target, situation.TargetLocation ?? default);
             }
 
             return;

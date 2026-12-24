@@ -32,16 +32,12 @@ public sealed partial class WorldArcs
         {
             ArcMotion motion = _motions[index];
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || motion is not { SelfDestruct: { } selfDestruct, Health: { } health } || (motion.Dormant && selfDestruct.Phase == ArcSelfDestructPhase.Idle))
+            if (arc.Destroyed || motion is not { SelfDestruct: { } selfDestruct, Health: not null } || (motion.Dormant && selfDestruct.Phase == ArcSelfDestructPhase.Idle))
             {
                 continue;
             }
 
-            ArcPerception perception = Perception(arc);
-            Vector3D at = Pose(arc).Location;
-            Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
-            ArcSelfDestructSituation situation = new(health.Life == ArcLife.Dead, motion.Ram is not { PreparesOrRushes: true } && ArcExplosionRules.Works(selfDestruct.Explosion, health.Health),
-                target is null ? 0 : perception.Target, perception.LastKnownTime, target is { } place ? ArcRoutes.Distance(at, place) : double.PositiveInfinity, target ?? at);
+            ArcSituation situation = SituationOf(arc) with { Held = motion.Ram is { PreparesOrRushes: true } };
             bool waited = selfDestruct.Phase == ArcSelfDestructPhase.Idle;
             if (selfDestruct.Update(now, situation))
             {
@@ -58,7 +54,7 @@ public sealed partial class WorldArcs
     }
 
     // The leap a self-destruct starts with: a ball takes off for it as soon as it can, and it is logged once it is over.
-    private void FollowLeap(WorldArc arc, ArcMotion motion, ArcSelfDestruct selfDestruct, ArcSelfDestructSituation situation, bool waited, double now)
+    private void FollowLeap(WorldArc arc, ArcMotion motion, ArcSelfDestruct selfDestruct, ArcSituation situation, bool waited, double now)
     {
         bool leaping = selfDestruct.Phase == ArcSelfDestructPhase.Leaping;
         if (waited && leaping && selfDestruct.Profile.Leap is { } leap && motion.Ground is ArcRolling rolling)
@@ -66,7 +62,7 @@ public sealed partial class WorldArcs
             motion.Leap = new ArcLeap(rolling.Ball, leap);
         }
 
-        if (motion.Leap?.Update(now, situation.TargetLocation, leaping, situation.Dead) is not { } went)
+        if (motion.Leap?.Update(now, situation.TargetLocation ?? situation.Location, leaping, situation.Dead) is not { } went)
         {
             return;
         }

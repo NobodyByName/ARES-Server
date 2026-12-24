@@ -130,6 +130,23 @@ public sealed partial class WorldArcs
         };
     }
 
+    // What an ability of an ARC knows of the ARC and its target now; whether something else the ARC does holds the ability is
+    // for whoever moves it on to say.
+    private ArcSituation SituationOf(WorldArc arc)
+    {
+        ArcPerception perception = Perception(arc);
+        bool fights = perception.Alertness == ArcAiState.Combat;
+        Vector3D? target = fights ? perception.TargetLocation ?? perception.LastKnownLocation : null;
+        return new ArcSituation(IsWreck(arc), _motions[arc.Index].Health?.Health ?? [], fights, Pose(arc).Location)
+        {
+            Target = target is null ? 0 : perception.Target,
+            TargetLocation = target,
+            TargetVisible = perception.TargetVisible,
+            TargetVelocity = perception.LastSeenVelocity ?? default,
+            SensedAt = perception.LastKnownTime,
+        };
+    }
+
     /// <summary>An ARC's combat record: whether it has fought since it spawned, and whether it still is.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns><see cref="ArcCombatRecord.NeverFought"/>, <see cref="ArcCombatRecord.Fighting"/> or <see cref="ArcCombatRecord.LeftCombat"/>.</returns>

@@ -1,19 +1,8 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
-
-/// <summary>What an ARC's shockwave knows of the ARC and its target at an update.</summary>
-/// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Works">Whether the parts of the shockwave work.</param>
-/// <param name="Held">Whether something else the ARC does is in its way.</param>
-/// <param name="Target">Its target's component in combat, 0 for none.</param>
-/// <param name="SensedAt">Raid clock at which it last sensed its target, in seconds.</param>
-/// <param name="Distance">How far its target is as seen from above, in centimetres.</param>
-/// <param name="TargetLocation">Where it takes its target to be, in world centimetres.</param>
-internal readonly record struct ArcShockwaveSituation(bool Dead, bool Works, bool Held, ulong Target, double SensedAt, double Distance, Vector3D TargetLocation);
 
 /// <summary>
 /// One shockwave of an ARC. It starts for a target near enough, or when the ARC orders it. The ARC stops while it winds up,
@@ -51,9 +40,9 @@ internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcSho
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="situation">The ARC and its target now.</param>
     /// <returns>Whether it goes off now.</returns>
-    public bool Update(double now, ArcShockwaveSituation situation)
+    public bool Update(double now, ArcSituation situation)
     {
-        if (situation.Dead || !situation.Works)
+        if (situation.Dead || !ArcExplosionRules.Works(wave, situation.Health))
         {
             _ordered = false;
             _run.Halt(now);
@@ -62,14 +51,14 @@ internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcSho
 
         if (_run.Idle)
         {
-            bool near = profile is not null && situation.Target != 0 && situation.Distance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds;
+            bool near = profile is not null && situation.Target != 0 && situation.LevelDistance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds;
             if (situation.Held || (!_ordered && !near))
             {
                 return false;
             }
 
             _ordered = false;
-            _run.Start(now, situation.Target, situation.TargetLocation);
+            _run.Start(now, situation.Target, situation.TargetLocation ?? situation.Location);
             return false;
         }
 

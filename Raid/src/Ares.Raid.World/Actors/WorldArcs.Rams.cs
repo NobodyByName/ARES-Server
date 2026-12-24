@@ -1,7 +1,5 @@
 using System.Globalization;
-using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Players;
-using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
@@ -46,16 +44,13 @@ public sealed partial class WorldArcs
         {
             ArcMotion motion = _motions[index];
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || motion is not { Ram: { } ramming, Health: { } health } || (motion.Dormant && ramming.Idle))
+            if (arc.Destroyed || motion is not { Ram: { } ramming, Health: not null } || (motion.Dormant && ramming.Idle))
             {
                 continue;
             }
 
-            ArcPerception perception = Perception(arc);
-            Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
             bool charged = ramming.Charging;
-            ramming.Update(now, new ArcRamSituation(health.Life == ArcLife.Dead, motion.SelfDestruct is not { HoldsStill: true } && Works(ramming.Ram, health.Health), perception.Alertness,
-                target is null ? 0 : perception.Target, perception.TargetVisible, target ?? default));
+            ramming.Update(now, SituationOf(arc) with { Held = motion.SelfDestruct is { HoldsStill: true } });
             int hit = ramming.Hits ? RunInto(arc, ramming, players ??= Players?.Invoke() ?? []) : 0;
             if (charged && !ramming.Charging)
             {
@@ -100,8 +95,4 @@ public sealed partial class WorldArcs
         Double3 away = (Double3.From(middle) - Double3.From(pose.Location)).Normalized();
         return (along + away).ToVector3D();
     }
-
-    // Whether enough of the parts of a ram are unbroken for it to work.
-    private static bool Works(ArcRam ram, IReadOnlyList<double> health) =>
-        ArcCapabilityRules.Works(ram.PartIds, ram.RequiredIntactness, health);
 }

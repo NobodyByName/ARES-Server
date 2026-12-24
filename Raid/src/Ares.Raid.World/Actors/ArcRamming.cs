@@ -6,15 +6,6 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>What an ARC's ram knows of the ARC and its target at an update.</summary>
-/// <param name="Dead">Whether the ARC is a wreck.</param>
-/// <param name="Free">Whether it may start: the parts of its ram work and it does nothing else that keeps it.</param>
-/// <param name="Alertness">Its alertness (<see cref="ArcAiState.Alertness"/>).</param>
-/// <param name="Target">Its target's component, 0 for none.</param>
-/// <param name="TargetVisible">Whether it sees its target.</param>
-/// <param name="TargetLocation">Where it takes its target to be, on the ground, in world centimetres.</param>
-internal readonly record struct ArcRamSituation(bool Dead, bool Free, int Alertness, ulong Target, bool TargetVisible, Vector3D TargetLocation);
-
 /// <summary>
 /// One ARC's ram. Once each time it goes into combat, or again and again (<see cref="ArcRamProfile.Repeats"/>), it charges at
 /// its target, as soon as it sees it in range with the way clear: it stops, faces the target and winds up, which is its
@@ -91,7 +82,7 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     /// <summary>Moves it on to a time.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="situation">The ARC and its target now.</param>
-    public void Update(double now, ArcRamSituation situation)
+    public void Update(double now, ArcSituation situation)
     {
         if (situation.Dead)
         {
@@ -100,21 +91,21 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             return;
         }
 
-        bool fights = situation.Alertness == ArcAiState.Combat;
+        bool fights = situation.InCombat;
         (_eager, _fighting) = (fights && (_eager || !_fighting), fights);
         _rushes = Charging || (_rushes && ground.Ball.Speed > ground.ChaseSpeed);
-        bool wants = _run.Idle && situation.Free && (_eager || (fights && profile.Repeats));
+        bool wants = _run.Idle && !situation.Held && Works(situation) && (_eager || (fights && profile.Repeats));
         _backsOff = wants && BacksOff(now, situation);
         ground.KeepsAway = profile.AwayDistance > 0 && (_run.WindsDown || _backsOff) ? new ArcRoom(profile.AwayDistance, profile.MinDistance + SpareRoom) : null;
         if (_run.Idle)
         {
-            if (!wants || _backsOff || !Ready(now, situation))
+            if (!wants || _backsOff || situation.TargetLocation is not { } target || !Ready(now, situation, target))
             {
                 return;
             }
 
             _eager = false;
-            _run.Start(now, situation.Target, situation.TargetLocation);
+            _run.Start(now, situation.Target, target);
             return;
         }
 
@@ -138,46 +129,49 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
 
     // Whether it makes room before it charges: from when it sees its target too near until it is where it went, or can't get
     // there. It does not for a target too far above or below it to charge at from anywhere.
-    private bool BacksOff(double now, ArcRamSituation situation)
+    private bool BacksOff(double now, ArcSituation situation)
     {
         if (_backsOff && ground.Cornered)
         {
             _backsOffAgainAt = now + CorneredSeconds;
         }
 
-        if (profile.AwayDistance <= 0 || situation.Target == 0 || now < _backsOffAgainAt || !ground.Level(situation.TargetLocation))
+        if (profile.AwayDistance <= 0 || situation.TargetLocation is not { } target || now < _backsOffAgainAt || !ground.Level(target))
         {
             return false;
         }
 
-        return DistanceTo(situation) < profile.MinDistance ? _backsOff || situation.TargetVisible : _backsOff && ground.Withdraws;
+        return DistanceTo(target) < profile.MinDistance ? _backsOff || situation.TargetVisible : _backsOff && ground.Withdraws;
     }
 
-    private double DistanceTo(ArcRamSituation situation) => ((Double3.From(situation.TargetLocation) - ground.Ball.Center) with { Z = 0 }).Length();
+    private double DistanceTo(Vector3D target) => ((Double3.From(target) - ground.Ball.Center) with { Z = 0 }).Length();
+
+    // Whether enough of its parts are unbroken for it to work.
+    private bool Works(ArcSituation situation) => ArcCapabilityRules.Works(ram.PartIds, ram.RequiredIntactness, situation.Health);
 
     // Whether its target is in range, seen and straight ahead.
-    private bool Ready(double now, ArcRamSituation situation)
+    private bool Ready(double now, ArcSituation situation, Vector3D target)
     {
-        if (situation.Target == 0 || !situation.TargetVisible || now < _lookAt)
+        if (!situation.TargetVisible || now < _lookAt)
         {
             return false;
         }
 
-        double distance = DistanceTo(situation);
+        double distance = DistanceTo(target);
         if (distance < profile.MinDistance || distance > profile.MaxDistance)
         {
             return false;
         }
 
         _lookAt = now + LookSeconds;
-        return ground.Straight(situation.TargetLocation);
+        return ground.Straight(target);
     }
 
     // The charge starts, at where its target is now; without a target it does not work.
-    private void SetOff(double now, ArcRamSituation situation)
+    private void SetOff(double now, ArcSituation situation)
     {
-        Double3 to = (Double3.From(situation.TargetLocation) - ground.Ball.Center) with { Z = 0 };
-        _run.Works = situation.Target != 0 && to != default;
+        Double3 to = WayToTarget(ground.Ball.Center, situation);
+        _run.Works = to != default;
         _over = !_run.Works;
         if (_over)
         {
@@ -191,10 +185,10 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
     }
 
     // Moves the end of the charge after the target, as fast as the ram lets it, and ends the charge when it is over.
-    private void Follow(double now, ArcRamSituation situation)
+    private void Follow(double now, ArcSituation situation)
     {
-        Double3 to = (Double3.From(situation.TargetLocation) - _from) with { Z = 0 };
-        if (situation.Target != 0 && to != default)
+        Double3 to = WayToTarget(_from, situation);
+        if (to != default)
         {
             _length = to.Length() + ram.Overshoot;
             if (ram.TrackingSpeed > 0 && ground.Charge is { } charge)
@@ -215,6 +209,10 @@ internal sealed class ArcRamming(ArcRam ram, ArcAbility ability, ArcRamProfile p
             End();
         }
     }
+
+    // The level way from a place to its target; none without one.
+    private static Double3 WayToTarget(Double3 from, ArcSituation situation) =>
+        situation.TargetLocation is { } target ? (Double3.From(target) - from) with { Z = 0 } : default;
 
     // Whether it goes another way than it set out.
     private bool Turned()

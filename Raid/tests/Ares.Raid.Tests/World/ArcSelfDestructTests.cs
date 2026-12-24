@@ -19,6 +19,10 @@ public sealed class ArcSelfDestructTests
 
     private static readonly Vector3D s_target = new(50, 0, 100);
 
+    // The health of the ARC's parts; the explosion is made of the second.
+    private static readonly double[] s_whole = [1, 1];
+    private static readonly double[] s_broken = [1, 0];
+
     // Without a leap it starts at once.
     private static readonly ArcSelfDestructProfile s_standing = ArcSelfDestructProfile.Default with { Leap = null };
 
@@ -178,7 +182,7 @@ public sealed class ArcSelfDestructTests
         int updates = 0;
         while (self.Phase != ArcSelfDestructPhase.Exploded && updates < 100)
         {
-            self.Update(Begin + (updates++ * Step), new ArcSelfDestructSituation(false, true, Player, Begin, 50, s_target));
+            self.Update(Begin + (updates++ * Step), Near(Player, Begin, 50));
         }
 
         // 15 updates later than the one that does not wait, whose first counts as the activation's.
@@ -190,12 +194,40 @@ public sealed class ArcSelfDestructTests
     {
         ArcFireLog log = new();
         ArcSelfDestruct self = new(Blast, s_states, s_standing, log);
-        ArcSelfDestructSituation situation = new(false, true, Player, Begin, 50, s_target);
+        ArcSituation situation = Near(Player, Begin, 50);
         Assert.False(self.Update(Begin, situation));
         Assert.False(self.Update(Begin, situation));
         Assert.False(self.Update(Begin - 1, situation));
         Assert.Equal((1, ArcSelfDestructPhase.Starting), (log.End, self.Phase));
     }
+
+    [Fact]
+    public void Held_by_something_else_it_does_not_start_until_that_is_over()
+    {
+        Run run = new() { Held = true };
+        run.For(1);
+        Assert.Equal((ArcSelfDestructPhase.Idle, 0L), (run.Self.Phase, run.Log.End));
+
+        run.Held = false;
+        run.Tick();
+        Assert.Equal(ArcSelfDestructPhase.Starting, run.Self.Phase);
+    }
+
+    [Fact]
+    public void One_that_loses_its_target_on_its_leap_starts_where_it_is()
+    {
+        Run run = new(ArcSelfDestructProfile.Default);
+        run.Tick();
+        run.Target = 0;
+        run.Until(self => self.Phase == ArcSelfDestructPhase.Starting, 1);
+
+        CapabilityEvent start = Assert.IsType<ArcCapabilityEventMessage>(Assert.Single(run.Log.Since(0))).Event;
+        Assert.Equal((CapabilityEventType.Start, Player, s_target with { X = s_target.X - run.Distance }), (start.Type, start.Target, start.Location));
+    }
+
+    // An unhurt ARC in combat that far from its target; one without a target knows of no place either.
+    private static ArcSituation Near(ulong target, double sensedAt, double distance) =>
+        new(Dead: false, s_whole, InCombat: true, s_target with { X = s_target.X - distance }) { Target = target, TargetLocation = target == 0 ? null : s_target, SensedAt = sensedAt };
 
     /// <summary>A self-destruct with a player next to it, unless a test says otherwise.</summary>
     private sealed class Run(ArcSelfDestructProfile? profile = null)
@@ -212,6 +244,8 @@ public sealed class ArcSelfDestructTests
 
         public bool Works { get; set; } = true;
 
+        public bool Held { get; set; }
+
         public bool Dead { get; set; }
 
         public ulong Target { get; set; } = Player;
@@ -221,7 +255,7 @@ public sealed class ArcSelfDestructTests
         public void Tick()
         {
             double now = Begin + (_updates++ * Step);
-            Explosions += Self.Update(now, new ArcSelfDestructSituation(Dead, Works, Target, now - SensedAgo, Distance, s_target)) ? 1 : 0;
+            Explosions += Self.Update(now, Near(Target, now - SensedAgo, Distance) with { Dead = Dead, Health = Works ? s_whole : s_broken, Held = Held }) ? 1 : 0;
         }
 
         public void For(double seconds)

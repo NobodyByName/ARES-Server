@@ -1,5 +1,4 @@
 using System.Globalization;
-using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
@@ -31,31 +30,27 @@ public sealed partial class WorldArcs
         {
             ArcMotion motion = _motions[index];
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || motion is not { Shrapnel: { } blast, Health: { } health } || (motion.Dormant && blast.Idle))
+            if (arc.Destroyed || motion is not { Shrapnel: { } blast, Health: not null } || (motion.Dormant && blast.Idle))
             {
                 continue;
             }
 
-            ArcPose pose = Pose(arc);
-            ArcPerception perception = Perception(arc);
-            Vector3D? target = perception.Alertness == ArcAiState.Combat ? perception.TargetLocation ?? perception.LastKnownLocation : null;
-            if (blast.Update(now, new ArcShrapnelSituation(health.Life == ArcLife.Dead, ArcExplosionRules.Works(blast.Shockwave, health.Health), perception.Alertness,
-                    target is null ? 0 : perception.Target, perception.LastKnownTime, target is { } place ? ArcRoutes.Distance(pose.Location, place) : double.PositiveInfinity,
-                    target ?? pose.Location)))
+            if (blast.Update(now, SituationOf(arc)))
             {
-                Throw(arc, blast, pose, perception, now);
+                Throw(arc, blast, now);
             }
         }
     }
 
     // One wave: its fragments fly off, and its shockwave reaches everyone around.
-    private void Throw(WorldArc arc, ArcShrapnelBlast blast, ArcPose pose, ArcPerception perception, double now)
+    private void Throw(WorldArc arc, ArcShrapnelBlast blast, double now)
     {
+        ArcPose pose = Pose(arc);
         ArcWeapon weapon = blast.Shrapnel.Weapon;
         string fragment = weapon.Ability.ProjectileClass;
         float gravity = (float)weapon.Ability.GravityScale;
         Vector3D start = ArcGunnery.Muzzle(pose, weapon.Muzzles[0].Transform);
-        KnowPlayers(arc, perception);
+        KnowPlayers(arc);
         for (int number = 0; number < blast.Shrapnel.FragmentsPerWave; number++)
         {
             ArcFragment thrown = blast.Next(pose, start, _known);
@@ -76,8 +71,9 @@ public sealed partial class WorldArcs
     }
 
     // The players an ARC can aim at: those it sees. A target it lost sight of may be anywhere by now.
-    private void KnowPlayers(WorldArc arc, ArcPerception perception)
+    private void KnowPlayers(WorldArc arc)
     {
+        ArcPerception perception = Perception(arc);
         _known.Clear();
         foreach (ArcSensedPlayer player in Players?.Invoke() ?? [])
         {
