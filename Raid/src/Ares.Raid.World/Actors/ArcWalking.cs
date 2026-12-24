@@ -252,6 +252,14 @@ internal sealed class ArcWalking : ArcGround
     public override void Wake(double now) => _clock = now;
 
     /// <inheritdoc/>
+    public override bool DropFrom(IReadOnlyList<int> gone, double now)
+    {
+        bool falls = Dead && Stride.DropFrom(gone);
+        int limbs = _fallen.Values.Count(limb => limb.DropFrom(gone));
+        return falls || limbs > 0;
+    }
+
+    /// <inheritdoc/>
     public override void Broke(Func<int, bool> attached)
     {
         for (int leg = 0; leg < Stride.Legs.Count; leg++)

@@ -74,6 +74,15 @@ internal abstract class ArcGround
     /// <param name="now">Raid clock, in seconds.</param>
     public abstract void Wake(double now);
 
+    /// <summary>
+    /// Lets what lies still of it fall again, when it lay on placed bodies that are gone: its wreck, and the parts that came
+    /// off it.
+    /// </summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Whether anything falls again.</returns>
+    public virtual bool DropFrom(IReadOnlyList<int> gone, double now) => false;
+
     /// <summary>Pushes it by a bullet.</summary>
     /// <param name="direction">The way the bullet flew (any length).</param>
     /// <param name="magnitude">The bullet's force class.</param>

@@ -377,6 +377,20 @@ internal sealed class ArcStride
         }
     }
 
+    /// <summary>Lets a wreck that lies still fall on, when it lay on placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <returns>Whether it falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone)
+    {
+        if (!AtRest || !ArcSliding.LayOn(_collision, gone, Location, Location, WreckRoom))
+        {
+            return false;
+        }
+
+        (_fallen, _resting) = (0, 0);
+        return true;
+    }
+
     /// <summary>Lets it fall, once it is dead: its body drops and slides until it lies on the ground, and its feet slide to where its legs leave them.</summary>
     /// <param name="seconds">For how long.</param>
     public void Fall(double seconds)

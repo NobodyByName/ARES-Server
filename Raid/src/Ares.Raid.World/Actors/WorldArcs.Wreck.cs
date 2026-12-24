@@ -30,6 +30,26 @@ public sealed partial class WorldArcs
     /// <param name="arc">The ARC.</param>
     public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index] is { Hit: not { AtRest: false }, Ground: not { AtRest: false } };
 
+    /// <summary>Lets the wrecks, the parts that came off ARCs and the sleeping balls fall that lay on placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies (<see cref="Collision.DoorCollision.TakeGone"/>).</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    public void DropFrom(IReadOnlyList<int> gone, double now)
+    {
+        ArgumentNullException.ThrowIfNull(gone);
+        foreach ((WorldArc arc, ArcMotion motion) in _arcs.Zip(_motions))
+        {
+            if (arc.Destroyed)
+            {
+                continue;
+            }
+
+            bool falls = motion.Hit?.DropFrom(gone) == true;
+            falls |= motion.Ground?.DropFrom(gone, now) == true;
+            falls |= motion.Pieces?.DropFrom(gone, now) == true;
+            motion.WreckSettled &= !falls;
+        }
+    }
+
     /// <summary>
     /// The blackboard state an ARC's channel opens with: its state, but for a wreck its damage table as it was just before
     /// its death and only the parts broken off before as debris, so that the death following the open carries the killing entry and the wreck piece as a

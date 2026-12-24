@@ -168,6 +168,9 @@ internal sealed class ArcStanding : ArcGround
     public override void Wake(double now) => _last = now;
 
     /// <inheritdoc/>
+    public override bool DropFrom(IReadOnlyList<int> gone, double now) => _fall?.DropFrom(gone, now) == true;
+
+    /// <inheritdoc/>
     public override void Die(double now)
     {
         base.Die(now);

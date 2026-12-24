@@ -274,6 +274,21 @@ public sealed partial class ArcHitFlight
         return true;
     }
 
+    /// <summary>Wakes it up, when it slept on placed bodies that are gone: it falls.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <returns>Whether it falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone)
+    {
+        Double3 at = _controller.Body.PositionVector;
+        if (!Asleep || !ArcSliding.LayOn(_collision, gone, at, at, _radius))
+        {
+            return false;
+        }
+
+        (Asleep, _restingSeconds) = (false, 0);
+        return true;
+    }
+
     // Whether a thruster is broken or it has no power.
     private bool Damaged => _controller.BrokenThrusters > 0 || !_controller.Powered;
 

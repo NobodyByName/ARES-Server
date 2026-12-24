@@ -423,6 +423,21 @@ public sealed class ArcRoller : IArcPushable
         _head.Jolt(change);
     }
 
+    /// <summary>Wakes it up in the air, when it slept on placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <returns>Whether it falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone)
+    {
+        if (Lost || !Asleep || !Ground.LayOn(gone, _body.At))
+        {
+            return false;
+        }
+
+        Asleep = false;
+        _body.TakeOff();
+        return true;
+    }
+
     private void Step(ArcRollerDrive drive)
     {
         _previous = Now;

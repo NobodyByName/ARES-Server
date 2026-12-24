@@ -148,6 +148,9 @@ internal sealed class ArcRolling : ArcGround
     public override void Wake(double now) => Ball.Wake(now);
 
     /// <inheritdoc/>
+    public override bool DropFrom(IReadOnlyList<int> gone, double now) => Ball.DropFrom(gone);
+
+    /// <inheritdoc/>
     public override bool Hit(Vector3D direction, ForceMagnitude magnitude)
     {
         double impulse = _profile.HitImpulse(magnitude);

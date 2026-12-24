@@ -51,6 +51,20 @@ internal sealed class ArcFallingLimb
     /// <summary>Whether it lies still.</summary>
     public bool AtRest => _resting >= RestSeconds || _fallen >= MostSeconds;
 
+    /// <summary>Lets it fall again, when it lies still and lay on placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <returns>Whether it falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone)
+    {
+        if (!AtRest || !ArcSliding.LayOn(_collision, gone, _start.At, _end.At, Thickness))
+        {
+            return false;
+        }
+
+        (_fallen, _resting) = (0, 0);
+        return true;
+    }
+
     /// <summary>Moves it on.</summary>
     /// <param name="seconds">For how long.</param>
     public void Step(double seconds)

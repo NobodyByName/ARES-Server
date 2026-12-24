@@ -748,10 +748,13 @@ public sealed partial class RaidWorld
     // Lets what rested on a part of a door fall once that part is gone.
     private void DropFromDoors(double now)
     {
-        if (Collision?.Doors?.TakeGone() is { Count: > 0 } gone)
+        if (Collision?.Doors?.TakeGone() is not { Count: > 0 } gone)
         {
-            Pickups.DropFrom(gone, WorldSeconds(now));
+            return;
         }
+
+        Arcs.DropFrom(gone, now);
+        Pickups.DropFrom(gone, WorldSeconds(now));
     }
 
     /// <summary>Where a player's character lets go of an item (see <see cref="WorldPickups.Drop"/>).</summary>

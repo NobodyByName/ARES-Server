@@ -83,6 +83,21 @@ internal sealed class ArcPieces
         return moved;
     }
 
+    /// <summary>Lets the pieces fall again that lay on placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Whether any of them falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone, double now)
+    {
+        bool falls = false;
+        foreach ((_, ArcFallingPiece? body) in _brokenOff.Concat(_fromWreck))
+        {
+            falls |= body?.DropFrom(gone, now) == true;
+        }
+
+        return falls;
+    }
+
     private bool Off(int partId) => _brokenOff.Concat(_fromWreck).Any(piece => piece.Piece.PartId == partId);
 
     // A part without a body is named with no place, no turn and no state.
@@ -159,6 +174,21 @@ internal sealed class ArcFallingPiece
         Quaternion turn = Turned;
         return new ArcDebrisEntry(PendulumRotations.FromComponents(turn.X, turn.Y, turn.Z, turn.W, ArcDebrisEntry.RotationField), Location,
             ArcDebrisEntry.OfPart(partId), ArcDebrisEntry.WreckState);
+    }
+
+    /// <summary>Lets it fall again, when it lies still and lay on placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Whether it falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone, double now)
+    {
+        if (!AtRest || !ArcSliding.LayOn(_collision, gone, _body.PositionVector, _body.PositionVector, _radius))
+        {
+            return false;
+        }
+
+        (_fallen, _resting, _clock) = (0, 0, now);
+        return true;
     }
 
     /// <summary>Moves it on to a time.</summary>

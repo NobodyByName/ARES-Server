@@ -10,6 +10,9 @@ internal static class ArcSliding
     private const double ContactGap = 0.5;
     private const int SlidePasses = 3;
 
+    // How far from a ball that lies still what it lies on may be.
+    private const double TouchDistance = 2;
+
     // The share of the speed into a surface that it loses along the surface.
     private const double Friction = 0.6;
 
@@ -58,6 +61,16 @@ internal static class ArcSliding
 
         return touching;
     }
+
+    /// <summary>Whether a ball that lies still, or one at each end of a long part, lay on or against placed bodies that are gone.</summary>
+    /// <param name="collision">The map's collision, or null for none.</param>
+    /// <param name="gone">The bodies (<see cref="DoorCollision.TakeGone"/>).</param>
+    /// <param name="from">The ball's middle, or the first one's.</param>
+    /// <param name="to">The same, or the other one's.</param>
+    /// <param name="radius">The radius, in centimetres.</param>
+    /// <returns>True when it has to fall again.</returns>
+    public static bool LayOn(CollisionWorld? collision, IReadOnlyList<int> gone, Double3 from, Double3 to, double radius) =>
+        collision?.Touches(gone, from.ToVector3D(), to.ToVector3D(), radius + TouchDistance) == true;
 
     /// <summary>What is left of a velocity after a touch: nothing into the surface, and less along it the harder the touch was.</summary>
     /// <param name="velocity">The velocity.</param>

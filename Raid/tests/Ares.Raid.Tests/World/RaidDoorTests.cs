@@ -2,18 +2,24 @@ using System.Numerics;
 using Ares.Common.Maps;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using static Ares.Raid.Tests.World.Collision.SyntheticMaps;
+using Quaternion = Ares.Structs.Core.Geometry.Quaternion;
 
 namespace Ares.Raid.Tests.World;
 
 /// <summary>What a door's state does to the rest of its raid.</summary>
 public sealed class RaidDoorTests
 {
-    // What stops characters and items.
-    private static readonly PlacementFlags s_solid = PlacementFlags.BlocksPawn | CollisionChannelMask.Of(CollisionChannel.WorldDynamic);
+    private const double Step = 1.0 / 30;
+
+    // What stops characters, items and ARCs.
+    private static readonly PlacementFlags s_solid = PlacementFlags.BlocksPawn | CollisionChannelMask.Of(CollisionChannel.WorldDynamic)
+        | CollisionChannelMask.Of(GameCollisionChannels.Minion);
 
     // The leaves of doors lie here like hatches, above everything the map has, with a floor two metres below them. The first
     // begins here, and the second one ends here.
@@ -86,7 +92,94 @@ public sealed class RaidDoorTests
         Assert.Equal(untouched, raid.Pickups.All[beside]);
     }
 
+    /// <summary>One that flew, one that rolled, one that crawled, one that stood and one that walked, each with the pieces that came off it.</summary>
+    [Theory]
+    [InlineData("Wasp")]
+    [InlineData("Fireball")]
+    [InlineData("Tick")]
+    [InlineData("Turret")]
+    [InlineData("Leaper")]
+    public void A_wreck_on_a_hatch_and_its_pieces_fall_when_it_opens(string name)
+    {
+        (RaidWorld raid, int door, _) = RaidWithHatches();
+        double now = raid.Clock();
+        WorldArc arc = Spawn(raid, name);
+        Assert.True(raid.Arcs.Kill(arc));
+        now = Run(raid, now, 25);
+        Assert.True(raid.Arcs.WreckAtRest(arc));
+        double[] lay = Heights(raid, arc);
+        Assert.All(lay, height => Assert.InRange(height, s_hatch.Z - 60, s_hatch.Z + 200));
+
+        now = Open(raid, door, now);
+        Run(raid, now, 25);
+        Assert.True(raid.Arcs.WreckAtRest(arc));
+        Assert.All(Heights(raid, arc).Zip(lay), heights => Assert.InRange(heights.First, s_hatch.Z - 260, heights.Second - 100));
+    }
+
+    [Fact]
+    public void A_leg_that_fell_off_onto_a_hatch_falls_when_it_opens()
+    {
+        (RaidWorld raid, int door, _) = RaidWithHatches();
+        double now = raid.Clock();
+        Double3 lies = Double3.From(s_middle) + new Double3(0, 0, 100);
+        ArcFallingLimb limb = new(lies, lies + new Double3(300, 0, 0), Quaternion.Identity, default, raid.Collision, 0);
+        Fall(limb);
+        Assert.InRange(limb.Location.Z, s_hatch.Z, s_hatch.Z + 30);
+
+        Assert.True(raid.DoorStates.Press(door, now));
+        raid.DoorStates.Advance(now + Swing(door));
+        IReadOnlyList<int> gone = raid.Collision!.Doors!.TakeGone();
+        Assert.False(limb.DropFrom([]));
+        Assert.True(limb.DropFrom(gone));
+        Fall(limb);
+        AssertOnTheFloor(limb.Location.ToVector3D());
+
+        // It no longer lies there.
+        Assert.False(limb.DropFrom(gone));
+        return;
+
+        static void Fall(ArcFallingLimb limb)
+        {
+            for (double fallen = 0; !limb.AtRest && fallen < 25; fallen += Step)
+            {
+                limb.Step(Step);
+            }
+
+            Assert.True(limb.AtRest);
+        }
+    }
+
+    [Fact]
+    public void A_ball_that_sleeps_on_a_hatch_falls_when_it_opens()
+    {
+        (RaidWorld raid, int door, _) = RaidWithHatches();
+        double now = raid.Clock();
+        WorldArc ball = Spawn(raid, "Fireball");
+        now = Run(raid, now, 10);
+        Assert.True(raid.Arcs.Sleeps(ball));
+        double lay = raid.Arcs.Pose(ball).Location.Z;
+
+        now = Open(raid, door, now);
+        Run(raid, now, 5);
+        Assert.InRange(raid.Arcs.Pose(ball).Location.Z, lay - 205, lay - 195);
+    }
+
     private static ContainerItem Ducks() => new(InventoryBlackboard.RubberDuckIndex, Guid.NewGuid(), 1, 1);
+
+    private static WorldArc Spawn(RaidWorld raid, string name)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        if (type == Arcs.Leaper && !TestGameData.Raid.Data.ArcWalkers.ByClass.ContainsKey(type.Class.Class))
+        {
+            Assert.Skip($"The game data was extracted before it had the {name}");
+        }
+
+        return raid.Arcs.Spawn(type, s_middle with { Z = s_hatch.Z + 200 }, default)!;
+    }
+
+    // How high a wreck and each piece that came off it lie.
+    private static double[] Heights(RaidWorld raid, WorldArc arc) =>
+        [raid.Arcs.Pose(arc).Location.Z, .. raid.Arcs.Health(arc)!.Debris.Entries.Where(entry => entry.Location != default).Select(entry => entry.Location.Z)];
 
     private static void AssertOnTheFloor(Vector3D place) => Assert.InRange(place.Z, s_hatch.Z - 201, s_hatch.Z - 170);
 
@@ -103,13 +196,23 @@ public sealed class RaidDoorTests
     // How long a door's leaf stays where it was once the door is pressed: half the time it moves, in seconds, and a bit.
     private static double Swing(int door) => ((TestGameData.Dam.Doors[door].OpeningSeconds ?? 2) / 2) + 1e-6;
 
+    private static double Run(RaidWorld raid, double now, double seconds)
+    {
+        for (double end = now + seconds; now < end;)
+        {
+            raid.Tick(now += Step);
+        }
+
+        return now;
+    }
+
     // Ticks the raid until the pickup rests; returns when it did.
     private static double Settle(RaidWorld raid, int item, double now)
     {
         double end = now + 11;
         do
         {
-            raid.Tick(now += 1.0 / 30);
+            raid.Tick(now += Step);
         }
         while (raid.Pickups.All[item].Falling && now < end);
 

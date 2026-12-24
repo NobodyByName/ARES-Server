@@ -44,6 +44,11 @@ internal sealed class ArcRollerGround(ArcRollingProfile profile, CollisionWorld?
         return collision.SweepSphere(from.ToVector3D(), (from + move).ToVector3D(), profile.BodyRadius, Channel, CollisionComplexity.Simple);
     }
 
+    /// <summary>Whether the ball lay on or against placed bodies that are gone.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <param name="center">The ball's centre, in world centimetres.</param>
+    public bool LayOn(IReadOnlyList<int> gone, Double3 center) => ArcSliding.LayOn(collision, gone, center, center, profile.BodyRadius);
+
     /// <summary>The first surface straight below a point that it can roll on, or null when there is none or something steeper comes first.</summary>
     /// <param name="from">The point, in world centimetres.</param>
     /// <param name="depth">How far down to look, in centimetres.</param>
