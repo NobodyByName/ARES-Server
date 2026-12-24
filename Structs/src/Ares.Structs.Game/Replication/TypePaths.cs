@@ -34,6 +34,7 @@ public static class ClassPaths
     public const string ClimbableLadder = "/Script/Angelscript.ClimbableLadder";
     public const string ColdSnapActor = "/Script/Angelscript.ColdSnapActor";
     public const string ColdSnapCharacterComponent = "/Script/Angelscript.ColdSnapCharacterComponent";
+    public const string CollectorTransmitterPanel = "/Script/Angelscript.CollectorTransmitterPanel";
     public const string ConstructableDamageModelAttributeSet = "/Script/Angelscript.ConstructableDamageModelAttributeSet";
     public const string ConstructableServiceComponentBaseAs = "/Script/Angelscript.ConstructableServiceComponentBaseAS";
     public const string ConstructableStyleDriverComponentAs = "/Script/Angelscript.ConstructableStyleDriverComponentAS";
@@ -41,6 +42,7 @@ public static class ClassPaths
     public const string DbnoFlareActor = "/Script/Angelscript.DBNOFlareActor";
     public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
     public const string DeployableItem = "/Script/Angelscript.DeployableItem";
+    public const string DeployableTransmitter = "/Script/Angelscript.DeployableTransmitter";
     public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";
@@ -155,6 +157,9 @@ public static class ClassPaths
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
+    public const string TransmitterDebris = "/Script/Angelscript.TransmitterDebris";
+    public const string TransmitterDebrisBase = "/Script/Angelscript.TransmitterDebrisBase";
+    public const string TransmitterDrop = "/Script/Angelscript.TransmitterDrop";
     public const string TraversableLine = "/Script/Angelscript.TraversableLine";
     public const string TraversableLineInterface = "/Script/Angelscript.TraversableLineInterface";
     public const string Turbulence = "/Script/Angelscript.Turbulence";
@@ -322,6 +327,7 @@ public static class StructPaths
     public const string TetherLink = "/Script/Angelscript.TetherLink";
     public const string TetherWrapPath = "/Script/Angelscript.TetherWrapPath";
     public const string TraceDataArr = "/Script/Angelscript.TraceDataArr";
+    public const string TransmitterDebrisLandingRepData = "/Script/Angelscript.TransmitterDebrisLandingRepData";
     public const string VisualThrownItemActor = "/Script/Angelscript.VisualThrownItemActor";
     public const string WorldActivityAnnouncement = "/Script/Angelscript.WorldActivityAnnouncement";
     public const string WorldItemAttachmentData = "/Script/Angelscript.WorldItemAttachmentData";
@@ -424,8 +430,10 @@ public static class EnumPaths
     public const string EAnnouncementPriority = "/Script/Angelscript.EAnnouncementPriority";
     public const string EBodyLocation = "/Script/Angelscript.EBodyLocation";
     public const string EBunkerActivationState = "/Script/Angelscript.EBunkerActivationState";
+    public const string ECollectorTransmitterPanelState = "/Script/Angelscript.ECollectorTransmitterPanelState";
     public const string ECountingMethod = "/Script/Angelscript.ECountingMethod";
     public const string ECurrentInteractionState = "/Script/Angelscript.ECurrentInteractionState";
+    public const string EDeployableTransmitterState = "/Script/Angelscript.EDeployableTransmitterState";
     public const string EDialogueLocationProperty = "/Script/Angelscript.EDialogueLocationProperty";
     public const string EDownloadInteractionProximityState = "/Script/Angelscript.EDownloadInteractionProximityState";
     public const string EEmoteHighestAllowedLocoMode = "/Script/Angelscript.EEmoteHighestAllowedLocoMode";
@@ -465,6 +473,7 @@ public static class EnumPaths
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";
     public const string ETetherKnockBackStrengthBias = "/Script/Angelscript.ETetherKnockBackStrengthBias";
     public const string ETetherType = "/Script/Angelscript.ETetherType";
+    public const string ETransmitterDropState = "/Script/Angelscript.ETransmitterDropState";
     public const string EvsMode = "/Script/Angelscript.EVSMode";
     public const string EWorldItemTriggerTypes = "/Script/Angelscript.EWorldItemTriggerTypes";
     public const string ExpBasedRewardSource = "/Script/Angelscript.EXPBasedRewardSource";

@@ -718,7 +718,7 @@ public sealed class FieldWorkTests
     }
 
     private static ActorContentBlock StartCall(ScriptedPlayer session, bool start) =>
-        ServerCall(session, ClassPaths.FieldCraftingComponent, FunctionNames.ServerStartOrStopCrafting, new Dictionary<string, object?> { [PropertyNames.Start] = start });
+        ServerCall(session, ClassPaths.FieldCraftingComponent, FunctionNames.ServerStartOrStopCrafting, new Dictionary<string, object?> { [PropertyNames.BStart] = start });
 
     private static ActorContentBlock CraftCall(ScriptedPlayer session, long offer) =>
         ServerCall(session, ClassPaths.FieldCraftingComponent, FunctionNames.ServerCraftOffer, new Dictionary<string, object?> { [PropertyNames.OfferId] = offer });

@@ -518,6 +518,9 @@ public static class PropertyNames
     public const string KnownReplicatedItemsInner = "KnownReplicatedItems_Inner";
     public const string LodIndex = "LODIndex";
     public const string LadderHeight = "LadderHeight";
+    public const string LandedLocation = "LandedLocation";
+    public const string LandedRotation = "LandedRotation";
+    public const string LandingData = "LandingData";
     public const string LandingStartTimestamp = "LandingStartTimestamp";
     public const string LargeObjectiveKeys = "LargeObjectiveKeys";
     public const string LargeObjectiveKeysInner = "LargeObjectiveKeys_Inner";
@@ -671,7 +674,9 @@ public static class PropertyNames
     public const string OldTimeStamp = "OldTimeStamp";
     public const string OngoingHealOverTimeTargetValue = "OngoingHealOverTimeTargetValue";
     public const string OnlineTweakablesContainer = "OnlineTweakablesContainer";
+    public const string OpenDuration = "OpenDuration";
     public const string OpenTime = "OpenTime";
+    public const string OpenedTimestamp = "OpenedTimestamp";
     public const string OperatingState = "OperatingState";
     public const string OptionTag = "OptionTag";
     public const string OptionalMagnitude = "OptionalMagnitude";
@@ -692,6 +697,7 @@ public static class PropertyNames
     public const string OverrideText = "OverrideText";
     public const string Owner = "Owner";
     public const string OwnerActor = "OwnerActor";
+    public const string OwningDrop = "OwningDrop";
     public const string P = "P";
     public const string PackageName = "PackageName";
     public const string PackedBits = "PackedBits";
@@ -895,6 +901,7 @@ public static class PropertyNames
     public const string Rotation = "Rotation";
     public const string RotationOffset = "RotationOffset";
     public const string RotationQuantizationLevel = "RotationQuantizationLevel";
+    public const string RoundConfigTags = "RoundConfigTags";
     public const string RowName = "RowName";
     public const string RunInteraction = "RunInteraction";
     public const string RunInteractionIdx = "RunInteractionIdx";
@@ -994,6 +1001,7 @@ public static class PropertyNames
     public const string Stamina = "Stamina";
     public const string StaminaRechargeRate = "StaminaRechargeRate";
     public const string StaminaRechargeWeightBuffer = "StaminaRechargeWeightBuffer";
+    public const string Start = "Start";
     public const string StartDateTime = "StartDateTime";
     public const string StartDeploymentTimestamp = "StartDeploymentTimestamp";
     public const string StartLocation = "StartLocation";
@@ -1075,6 +1083,8 @@ public static class PropertyNames
     public const string TransactionId = "TransactionId";
     public const string TransitionParams = "TransitionParams";
     public const string Translation = "Translation";
+    public const string TransmitterDropState = "TransmitterDropState";
+    public const string TransmitterState = "TransmitterState";
     public const string TravelType = "TravelType";
     public const string TriggerEventData = "TriggerEventData";
     public const string Tweakables = "Tweakables";
@@ -1149,6 +1159,7 @@ public static class PropertyNames
     public const string BlockingHit = "bBlockingHit";
     public const string CanBeDamaged = "bCanBeDamaged";
     public const string CanBeEndedByOtherInstance = "bCanBeEndedByOtherInstance";
+    public const string CanBeOpenedInRound = "bCanBeOpenedInRound";
     public const string CanExtract = "bCanExtract";
     public const string CanRespawn = "bCanRespawn";
     public const string CanReviveFromDead = "bCanReviveFromDead";
@@ -1157,6 +1168,7 @@ public static class PropertyNames
     public const string CompletedTargetAttributeCapture = "bCompletedTargetAttributeCapture";
     public const string ConstructDestroyed = "bConstructDestroyed";
     public const string ConsumeItemOnInteract = "bConsumeItemOnInteract";
+    public const string DebrisSettled = "bDebrisSettled";
     public const string BDirection = "bDirection";
     public const string DirtyFlag = "bDirtyFlag";
     public const string DisplayTimeInSeconds = "bDisplayTimeInSeconds";
@@ -1234,6 +1246,7 @@ public static class PropertyNames
     public const string LockOutgoing = "bLockOutgoing";
     public const string Locked = "bLocked";
     public const string Looping = "bLooping";
+    public const string LootableDebris = "bLootableDebris";
     public const string MainHit = "bMainHit";
     public const string MyRepSimulatePhysics = "bMyRepSimulatePhysics";
     public const string NeedsDynamicCalculations = "bNeedsDynamicCalculations";
@@ -1248,6 +1261,7 @@ public static class PropertyNames
     public const string OwnsActor = "bOwnsActor";
     public const string PartDestroyed = "bPartDestroyed";
     public const string PassedFiltersAndWasExecuted = "bPassedFiltersAndWasExecuted";
+    public const string PayloadLanded = "bPayloadLanded";
     public const string PersistHoldProgress = "bPersistHoldProgress";
     public const string PlayDialogue = "bPlayDialogue";
     public const string PlayWhilePaused = "bPlayWhilePaused";
@@ -1285,7 +1299,7 @@ public static class PropertyNames
     public const string SkipPlayRate = "bSkipPlayRate";
     public const string Snapshot = "bSnapshot";
     public const string SquadWon = "bSquadWon";
-    public const string Start = "bStart";
+    public const string BStart = "bStart";
     public const string StartPenetrating = "bStartPenetrating";
     public const string Success = "bSuccess";
     public const string SwitchEngaged = "bSwitchEngaged";
