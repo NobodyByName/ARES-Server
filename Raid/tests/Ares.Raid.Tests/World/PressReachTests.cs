@@ -1,16 +1,18 @@
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>A player opens, breaches, unlocks and searches only what they stand at.</summary>
+/// <summary>A player opens, breaches, unlocks, searches and picks up only what they stand at.</summary>
 public sealed class PressReachTests
 {
     // The game's own client starts an interaction from up to this far of its prompt.
     private const double ClientReach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
+    private const double PickupReach = InteractionMovementParameters.StandardPromptDistance + InteractionMovementParameters.DistanceLeeway;
     private const double Away = 500;
 
     [Theory]
@@ -134,6 +136,90 @@ public sealed class PressReachTests
         AssertRefused(session, container.Interaction, refused: true);
     }
 
+    [Theory]
+    [InlineData(PickupReach, 1)]
+    [InlineData(Away, 0)]
+    public void A_pickup_is_taken_only_from_within_reach(double distance, int taken)
+    {
+        (ScriptedPlayer session, WorldPickup pickup, uint frame, double at) = AtPickup();
+
+        session.Input(frame, frame + 1, pickup.Interaction, pickup.Interaction, Beside(pickup.Location, distance));
+        session.Service(at);
+
+        Assert.Equal(taken, session.Channels.PickupsTaken);
+        AssertRefused(session, pickup.Interaction, taken == 0);
+    }
+
+    /// <summary>The client measures from the middle of its character, the reported place is at the feet.</summary>
+    [Fact]
+    public void A_pickup_on_a_shelf_is_taken_from_below()
+    {
+        (ScriptedPlayer session, WorldPickup pickup, uint frame, double at) = AtPickup();
+        Vector3D below = pickup.Location with { Z = pickup.Location.Z - PickupReach - PlayerStartCapsule.Group.HalfHeight };
+
+        session.Input(frame, frame + 1, pickup.Interaction, pickup.Interaction, below);
+        session.Service(at);
+
+        Assert.Equal(1, session.Channels.PickupsTaken);
+        AssertRefused(session, pickup.Interaction, refused: false);
+    }
+
+    /// <summary>The press arrives with the frame it was made in, however far the player has run since.</summary>
+    [Fact]
+    public void A_press_in_passing_counts_from_where_the_player_was()
+    {
+        (ScriptedPlayer session, WorldPickup pickup, uint frame, double at) = AtPickup();
+
+        session.Input(frame, frame + 1, pickup.Interaction, pickup.Interaction, Beside(pickup.Location, PickupReach));
+        session.Input(frame + 1, frame + 2, position: Beside(pickup.Location, Away));
+        session.Service(at);
+
+        Assert.Equal(1, session.Channels.PickupsTaken);
+        AssertRefused(session, pickup.Interaction, refused: false);
+    }
+
+    [Fact]
+    public void A_button_held_while_walking_up_to_a_pickup_takes_it()
+    {
+        (ScriptedPlayer session, WorldPickup pickup, uint frame, double at) = AtPickup();
+        foreach (double distance in (double[])[Away, Away, PickupReach, PickupReach])
+        {
+            session.Input(frame, frame + 1, pickup.Interaction, pickup.Interaction, Beside(pickup.Location, distance));
+            session.Service(at += 0.1);
+            frame++;
+        }
+
+        Assert.Equal(1, session.Channels.PickupsTaken);
+        AssertRefused(session, pickup.Interaction, refused: true);
+    }
+
+    /// <summary>A client is behind: it still shows a falling pickup higher up, and its player may press it there.</summary>
+    [Fact]
+    public void A_falling_pickup_is_taken_from_where_the_client_still_shows_it()
+    {
+        const double Lag = 0.4;
+        (ScriptedPlayer session, WorldPickup resting, uint frame, double at) = AtPickup();
+        Vector3D feet = session.Member.Spawn.Location;
+        int index = session.Raid.Pickups.Drop(1, 0, Duck(), new PickupRelease(feet with { X = feet.X + 1000 }, HalfHeight: 5000, Yaw: 0), session.Raid.WorldSeconds(at)).Index;
+        Assert.NotEqual(resting.Index, index);
+        for (int step = 0; step < 20 && !session.Channels.HasPickup(index); step++)
+        {
+            session.Input(frame, frame + 3, position: feet);
+            session.Service(at += 0.1);
+            frame += 3;
+        }
+
+        WorldPickup falling = session.Raid.Pickups.All[index];
+        Assert.True(session.Channels.HasPickup(index) && falling.Falling);
+        double behind = -falling.Velocity.Z * Lag;
+        Assert.True(behind > 100, $"it falls at {falling.Velocity.Z} cm/s");
+
+        session.Input(frame, frame + 1, falling.Interaction, falling.Interaction, falling.Location with { Z = falling.Location.Z + behind + PickupReach });
+
+        Assert.Equal(1, session.Channels.PickupsTaken);
+        AssertRefused(session, falling.Interaction, refused: false);
+    }
+
     /// <summary>The two open/close buttons are on either side of the door, the others by one of them: no place is just the door's own.</summary>
     [Fact]
     public void The_buttons_of_every_door_are_on_both_sides_of_it()
@@ -153,6 +239,27 @@ public sealed class PressReachTests
 
         Vector3D PlaceOf(ulong button) => Assert.NotNull(session.Raid.Doors.PlaceOf(button));
     }
+
+    // A player whose client has an item that lies where they started.
+    private static (ScriptedPlayer Session, WorldPickup Pickup, uint Frame, double At) AtPickup()
+    {
+        ScriptedPlayer session = new();
+        Vector3D feet = session.Member.Spawn.Location;
+        WorldPickup pickup = session.Raid.Pickups.Place(Duck(), feet, default);
+        session.Possess();
+        (uint frame, double at) = session.Settle(30, 101);
+        for (int step = 0; step < 300 && !session.Channels.HasPickup(pickup.Index); step++)
+        {
+            session.Input(frame, frame + 3, position: feet);
+            session.Service(at);
+            (frame, at) = (frame + 3, at + 0.1);
+        }
+
+        Assert.True(session.Channels.HasPickup(pickup.Index));
+        return (session, pickup, frame, at);
+    }
+
+    private static ContainerItem Duck() => new(checked((ushort)TestGameData.RubberDuck.UsableIndex), Guid.NewGuid(), 1, 1);
 
     // A press, held for one more frame.
     private static void Press(ScriptedPlayer session, ulong button, double distance, uint frame, double at)

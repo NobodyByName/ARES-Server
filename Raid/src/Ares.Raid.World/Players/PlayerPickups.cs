@@ -1,9 +1,11 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -17,6 +19,9 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 internal sealed class PlayerPickups : IPlayerFamily
 {
+    // How late a client may see a falling pickup's place, and its press still counts.
+    private const double SeenLateSeconds = 0.5;
+
     private readonly ChannelRange _channels;
 
     // The channels that carry pickups for this client; a pickup holds one only while it is delivered or changes.
@@ -134,6 +139,23 @@ internal sealed class PlayerPickups : IPlayerFamily
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) => PickableUp(player.Raid, target) is not null;
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The client sees a falling or rolling pickup where it was a moment ago, so the reach grows with its speed. It measures from
+    /// the middle of its character and not from the feet, which counts for an item on a shelf.
+    /// </remarks>
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        if (PickableUp(player.Raid, target) is not { } pickup)
+        {
+            return null;
+        }
+
+        double lag = pickup.Falling ? Double3.From(pickup.Velocity).Length() * SeenLateSeconds : 0;
+        return PromptReach.Of(pickup.Location, InteractionMovementParameters.StandardPromptDistance + PlayerStartCapsule.Group.HalfHeight + lag);
+    }
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

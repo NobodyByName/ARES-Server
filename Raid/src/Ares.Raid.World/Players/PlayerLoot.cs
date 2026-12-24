@@ -425,7 +425,15 @@ internal sealed class PlayerLoot : IPlayerFamily
             {
                 if (container.Class.Acquisition == LootAcquisitionMethod.AutoFill)
                 {
-                    Collect(player, sender, container, now);
+                    // A loot screen closes for a player who is away; what is collected has no screen.
+                    if (InReach(player, container))
+                    {
+                        Collect(player, sender, container, now);
+                    }
+                    else
+                    {
+                        CancelSearch(player, sender, container);
+                    }
                 }
                 else
                 {
@@ -468,6 +476,10 @@ internal sealed class PlayerLoot : IPlayerFamily
     private static bool HasRoom(IPlayerChannelsContext player, LootContainer container) => container.Class.Acquisition == LootAcquisitionMethod.AutoFill
         ? player.Member.Inventory.OpenLoot is null
         : player.Member.Inventory.CanOpen(player.Raid.LootStates.Items(container.Index));
+
+    // Whether the player is still where they could press the container; one whose client reports no place counts as there.
+    private bool InReach(IPlayerChannelsContext player, LootContainer container) =>
+        player.InputPosition is not { } feet || ReachOf(player, container.Interaction) is not { } reach || reach.From(feet) <= reach.Distance;
 
     // Ends the search with nothing gained; anyone may search the container again.
     private void CancelSearch(IPlayerChannelsContext player, ReliableSender sender, LootContainer container)

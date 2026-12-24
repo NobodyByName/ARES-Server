@@ -70,7 +70,7 @@ forgotten:
 | `HandleRequest` | what opens the looting menu | Closing the menu does not end it: the raid goes on counting it as open. |
 | `ReleaseLoot` | what a raider can have open | It stays open to a player who died. |
 
-A family whose interactions have a fixed place also names it in `ReachOf`: a press from too far away is then refused and logged
+A family that knows the place of its interactions also names it in `ReachOf`: a press from too far away is then refused and logged
 before the family gets it. Without it, a press counts from anywhere unless the family checks the distance itself. The check
 goes by the place the client reports for its character, which the raid does not question yet.
 

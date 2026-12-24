@@ -626,18 +626,27 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
-        if ((request.Request & PendulumInput.PressRequest) != 0 && OutOfReach(request.Target, request.Frame) is { } distance)
+        if ((request.Request & PendulumInput.PressRequest) != 0)
         {
-            // As without the life state for it, the character's frames keep no focus on it, until the player is in reach. A
-            // button still held then presses anew.
-            _outOfReach = request.Target;
-            _loot.PressRefused();
-            if (!repeated)
+            if (OutOfReach(request.Target, request.Frame) is { } distance)
             {
-                _refusedRequests.Add($"OutOfReach {distance:F0} cm 0x{request.Target:x} {request.Request}@{request.Frame}");
+                // As without the life state for it, the character's frames keep no focus on it, until the player is in reach. A
+                // button still held then presses anew.
+                _outOfReach = request.Target;
+                _loot.PressRefused();
+                if (!repeated)
+                {
+                    _refusedRequests.Add($"OutOfReach {distance:F0} cm 0x{request.Target:x} {request.Request}@{request.Frame}");
+                }
+
+                return;
             }
 
-            return;
+            if (_outOfReach == request.Target)
+            {
+                _outOfReach = null;
+                repeated = false;
+            }
         }
 
         if (_arcs.KeepsBusy(request))
