@@ -106,7 +106,7 @@ public sealed class ExtractionTests : IDisposable
         KnockbackLevel pushed = Assert.Single(data.ReadTable(GameTables.KnockbackLevels, GameDataJsonContext.Default.KnockbackLevel));
         Assert.Equal((ForceMagnitude.Medium, SyntheticMovementGame.KnockbackSeconds, KnockbackParameters.ClipsPerLevel), (pushed.Strength, pushed.Duration, pushed.Clips.Count));
         Assert.All(pushed.Clips.Index(), clip => Assert.Equal(clip.Index == (int)KnockbackSide.Backward, clip.Item is not null));
-        KnockbackClip backward = pushed.Clips[(int)KnockbackSide.Backward]!;
+        RootMotionClip backward = pushed.Clips[(int)KnockbackSide.Backward]!;
         Assert.Equal((4 / 30f, 5, 20f), (backward.Length, backward.Root.Count, backward.Root[^1].Forward));
         Assert.Equal(new SnapHookItemDefaults(MovementAssets.SnapHookDataAsset, 1800, 60), Assert.Single(data.ReadTable(GameTables.SnapHookItem, GameDataJsonContext.Default.SnapHookItemDefaults)));
         Assert.Equal(SyntheticMovementGame.TagCount, data.ReadTable(GameTables.GraphStateTags, GameDataJsonContext.Default.String).Length);

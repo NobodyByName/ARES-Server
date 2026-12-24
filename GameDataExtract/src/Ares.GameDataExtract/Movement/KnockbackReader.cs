@@ -1,4 +1,3 @@
-using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.Movement;
@@ -7,9 +6,8 @@ using Ares.Structs.Game.Physics;
 namespace Ares.GameDataExtract.Movement;
 
 /// <summary>
-/// Reads the knockback levels (<see cref="MovementAssetSchemas.KnockbackAnimations"/>) and their animations: each one's play
-/// length and horizontal root path at <see cref="MovementAssets.AnimationSampleRate"/>. Those of light pushes are compressed
-/// with another codec than the others.
+/// Reads the knockback levels (<see cref="MovementAssetSchemas.KnockbackAnimations"/>) and their animations. Those of light
+/// pushes are compressed with another codec than the others.
 /// </summary>
 internal static class KnockbackReader
 {
@@ -32,7 +30,7 @@ internal static class KnockbackReader
             throw new InvalidDataException($"{package.Name}: {entries.Length} knockback levels");
         }
 
-        Dictionary<string, KnockbackClip> clips = new(StringComparer.Ordinal);
+        Dictionary<string, RootMotionClip> clips = new(StringComparer.Ordinal);
         return [.. entries.Cast<PropertyBag>().Select(level => new KnockbackLevel(Strength(package, level), level.Get("Duration", DefaultDuration),
             [.. Enum.GetValues<KnockbackSide>().Select(side => Clip(packages, package, level, side, clips))]))];
     }
@@ -43,43 +41,20 @@ internal static class KnockbackReader
         return strength < ForceMagnitude.Custom ? strength : throw new InvalidDataException($"{package.Name}: a knockback level of strength {strength}");
     }
 
-    private static KnockbackClip? Clip(PackageCache packages, CookedPackage package, PropertyBag level, KnockbackSide side, Dictionary<string, KnockbackClip> clips)
+    private static RootMotionClip? Clip(PackageCache packages, CookedPackage package, PropertyBag level, KnockbackSide side, Dictionary<string, RootMotionClip> clips)
     {
         if (MovementPackages.ImportedPackage(package, level.Get(side.ToString(), new ObjectReference(0)), side.ToString()) is not { } sequence)
         {
             return null;
         }
 
-        if (clips.TryGetValue(sequence, out KnockbackClip? known))
+        if (clips.TryGetValue(sequence, out RootMotionClip? known))
         {
             return known;
         }
 
-        KnockbackClip clip;
-        try
-        {
-            clip = Clip(packages, sequence);
-        }
-        catch (InvalidDataException error)
-        {
-            throw new InvalidDataException($"{sequence}: {error.Message}", error);
-        }
-
+        RootMotionClip clip = RootMotionClipReader.Read(packages, sequence);
         clips[sequence] = clip;
         return clip;
-    }
-
-    private static KnockbackClip Clip(PackageCache packages, string sequence)
-    {
-        CookedPackage animation = MovementPackages.Load(packages, sequence);
-        string name = MovementPackages.ShortName(sequence);
-        ReadOnlySpan<byte> bytes = MovementPackages.Bytes(animation, MovementPackages.Named(animation, name));
-        IReadOnlyList<RootPoint> root = AclRootReader.Reads(bytes)
-            ? AclRootReader.ReadHorizontalPath(bytes, MovementAssets.AnimationSampleRate)
-            : RootTrackReader.ReadHorizontalPath(bytes, MovementAssets.AnimationSampleRate);
-        const double Step = 1.0 / MovementAssets.AnimationSampleRate;
-        float length = RootTrackReader.PlayLength(bytes, MovementAssets.AnimationSampleRate, root.Count > 1 ? (root.Count - 1) * Step : null, Step);
-        return new KnockbackClip(name, MovementAssets.AnimationSampleRate, SingleRounding.ToSingle(length),
-            [.. root.Select(point => new HeavyLandingRootPoint(SingleRounding.ToSingle(point.Right), SingleRounding.ToSingle(point.Forward)))]);
     }
 }

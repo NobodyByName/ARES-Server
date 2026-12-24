@@ -82,9 +82,9 @@ public sealed class KnockbackMovementTests
     // A level whose forward animation covers 10 cm a frame for a second, and whose downward one does not move.
     private static KnockbackLevel Level(ForceMagnitude strength, double duration = 2) => new(strength, duration,
     [
-        new KnockbackClip("Down", 30, 1, []),
+        new RootMotionClip("Down", 30, 1, []),
         null,
-        new KnockbackClip("Forward", 30, 1, [.. Enumerable.Range(0, 31).Select(frame => new HeavyLandingRootPoint(Forward: 10 * frame, Right: 0))]),
+        new RootMotionClip("Forward", 30, 1, [.. Enumerable.Range(0, 31).Select(frame => new HeavyLandingRootPoint(Forward: 10 * frame, Right: 0))]),
         null,
         null,
     ]);

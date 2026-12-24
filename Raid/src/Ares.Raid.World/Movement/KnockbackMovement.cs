@@ -120,14 +120,9 @@ public static class KnockbackMovement
     public static int FinishStep(KnockbackLevel level, KnockbackSide side)
     {
         ArgumentNullException.ThrowIfNull(level);
-        if (level.Clips[(int)side] is not { } clip)
-        {
-            return 1;
-        }
-
-        double seconds = Math.Min(clip.Length, side == KnockbackSide.Downward ? KnockbackParameters.DownwardDuration : level.Duration);
-        const double Rounding = 1e-6;
-        return Math.Max(1, (int)Math.Ceiling((seconds * clip.SampleRate) - Rounding));
+        return level.Clips[(int)side] is { } clip
+            ? RootMotion.LastStep(clip, side == KnockbackSide.Downward ? KnockbackParameters.DownwardDuration : level.Duration)
+            : 1;
     }
 
     /// <summary>The horizontal velocity of an animation's root motion on a step.</summary>
@@ -139,21 +134,6 @@ public static class KnockbackMovement
     public static Vector3D Velocity(KnockbackLevel level, KnockbackState knockback, int step, double seconds)
     {
         ArgumentNullException.ThrowIfNull(level);
-        if (!double.IsFinite(seconds) || seconds <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(seconds));
-        }
-
-        if (level.Clips[(int)knockback.Side] is not { Root.Count: > 0 } clip)
-        {
-            return default;
-        }
-
-        HeavyLandingRootPoint to = clip.Root[Math.Clamp(step, 0, clip.Root.Count - 1)];
-        HeavyLandingRootPoint from = clip.Root[Math.Clamp(step - 1, 0, clip.Root.Count - 1)];
-        double right = (to.Right - (double)from.Right) / seconds;
-        double forward = (to.Forward - (double)from.Forward) / seconds;
-        (double sin, double cos) = Math.SinCos(knockback.Heading);
-        return new Vector3D((forward * cos) - (right * sin), (forward * sin) + (right * cos), 0);
+        return RootMotion.Velocity(level.Clips[(int)knockback.Side], knockback.Heading, step, seconds);
     }
 }

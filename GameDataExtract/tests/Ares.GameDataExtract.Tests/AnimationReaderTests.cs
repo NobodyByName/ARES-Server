@@ -77,6 +77,33 @@ public sealed class AnimationReaderTests
     }
 
     [Fact]
+    public void The_play_length_is_looked_for_as_far_as_the_events_before_it_reach()
+    {
+        byte[] export = [.. new byte[200], .. Floats(1f, 2.5f, 1f, 2.5f), .. new byte[128]];
+
+        Assert.Throws<InvalidDataException>(() => RootTrackReader.PlayLength(export, SampleRate, lastSampleTime: null, sampleStep: 0.05));
+        Assert.Equal(2.5f, RootTrackReader.PlayLength(export, SampleRate, lastSampleTime: null, sampleStep: 0.05, RootTrackReader.LongLengthSearchBytes));
+    }
+
+    [Fact]
+    public void An_events_time_further_in_does_not_hide_the_play_length()
+    {
+        const float Length = 103f / SampleRate;
+        byte[] export = [.. Floats(Length), .. new byte[196], .. Floats(Length + (1f / SampleRate)), .. new byte[128]];
+
+        Assert.Equal(Length, RootTrackReader.PlayLength(export, SampleRate, lastSampleTime: Length, sampleStep: 1.0 / SampleRate, RootTrackReader.LongLengthSearchBytes));
+    }
+
+    [Fact]
+    public void A_scale_of_one_is_not_the_play_length_when_another_value_fits()
+    {
+        const float Length = 29f / SampleRate;
+
+        Assert.Equal(Length, RootTrackReader.PlayLength([.. Floats(1f, Length), .. new byte[128]], SampleRate, lastSampleTime: Length, sampleStep: 1.0 / SampleRate));
+        Assert.Equal(1f, RootTrackReader.PlayLength([.. Floats(1f), .. new byte[128]], SampleRate, lastSampleTime: Length, sampleStep: 1.0 / SampleRate));
+    }
+
+    [Fact]
     public void The_play_length_ignores_the_rounding_of_a_notify_that_lasts_to_the_end()
     {
         const float Length = 1.6f;

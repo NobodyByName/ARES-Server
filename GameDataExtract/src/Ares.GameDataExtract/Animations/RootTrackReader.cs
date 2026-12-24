@@ -18,6 +18,12 @@ internal readonly record struct RootPoint(double Right, double Forward);
 /// </summary>
 internal static class RootTrackReader
 {
+    /// <summary>First bytes of an export that hold the play length of an animation with few events.</summary>
+    public const int LengthSearchBytes = 128;
+
+    /// <summary>First bytes of an export that hold it also after many events, which come before it.</summary>
+    public const int LongLengthSearchBytes = 512;
+
     private const int MaxTracks = 1024;
     private const int MaxPairs = 64;
     private const int MaxKeys = 1000;
@@ -27,7 +33,6 @@ internal static class RootTrackReader
     private const string ForwardCodec = AnimationFormats.PerTrackCodecPrefix + "0";
     private const double KeyTimeTolerance = 1e-5;
     private const double LengthTolerance = 1e-4;
-    private const int LengthSearchBytes = 128;
     private const double MinLength = 0.1;
     private const double MaxLength = 60;
 
@@ -207,14 +212,31 @@ internal static class RootTrackReader
 
     /// <summary>
     /// The sequence's play length: a whole number of frames at <paramref name="sampleRate"/> stored as a float in the
-    /// export's first bytes. With a root path (<paramref name="lastSampleTime"/>), the one such value from the last sample
-    /// up to one sample step later; without one, the one such value stored more than once other than 1.
+    /// export's first <see cref="LengthSearchBytes"/>, or up to <paramref name="searchBytes"/> when those hold none. With a root path
+    /// (<paramref name="lastSampleTime"/>), the one such value from the last sample up to one sample step later; without one, the one
+    /// such value stored more than once. 1 is also how a scale is stored: it is the length only when it alone fits the root path.
     /// </summary>
     /// <exception cref="InvalidDataException">No single such value is found.</exception>
-    public static float PlayLength(ReadOnlySpan<byte> export, int sampleRate, double? lastSampleTime, double sampleStep)
+    public static float PlayLength(ReadOnlySpan<byte> export, int sampleRate, double? lastSampleTime, double sampleStep, int searchBytes = LengthSearchBytes)
+    {
+        // The times of events further in may fit as well, so they only count when nothing before them does.
+        HashSet<float> lengths = Lengths(export, sampleRate, lastSampleTime, sampleStep, LengthSearchBytes);
+        if (lengths.Count == 0 && searchBytes > LengthSearchBytes)
+        {
+            lengths = Lengths(export, sampleRate, lastSampleTime, sampleStep, searchBytes);
+        }
+
+        // A notify that lasts to the end may store the same frame a rounding step away: the length is the closest one to it.
+        return lengths.Select(length => Math.Round(length * (double)sampleRate)).Distinct().Count() == 1
+            ? lengths.MinBy(length => Math.Abs((length * (double)sampleRate) - Math.Round(length * (double)sampleRate)))
+            : throw new InvalidDataException($"The play length is not found once ({string.Join(", ", lengths.Order())})");
+    }
+
+    // The values in an export's first bytes that can be its play length.
+    private static HashSet<float> Lengths(ReadOnlySpan<byte> export, int sampleRate, double? lastSampleTime, double sampleStep, int searchBytes)
     {
         List<float> found = [];
-        for (int at = 0; at < LengthSearchBytes; at++)
+        for (int at = 0; at < Math.Min(searchBytes, export.Length - sizeof(float) + 1); at++)
         {
             float length = ExportBytes.Single(export, at);
             double frames = length * (double)sampleRate;
@@ -227,10 +249,12 @@ internal static class RootTrackReader
         HashSet<float> lengths = lastSampleTime is { } last
             ? [.. found.Where(length => last - LengthTolerance <= length && length <= last + sampleStep + LengthTolerance)]
             : [.. found.Where(length => found.Count(other => other.Equals(length)) >= 2 && !length.Equals(1f))];
-        // A notify that lasts to the end may store the same frame a rounding step away: the length is the closest one to it.
-        return lengths.Select(length => Math.Round(length * (double)sampleRate)).Distinct().Count() == 1
-            ? lengths.MinBy(length => Math.Abs((length * (double)sampleRate) - Math.Round(length * (double)sampleRate)))
-            : throw new InvalidDataException($"The play length is not found once ({string.Join(", ", lengths.Order())})");
+        if (lengths.Count > 1)
+        {
+            lengths.Remove(1f);
+        }
+
+        return lengths;
     }
 
     /// <summary>

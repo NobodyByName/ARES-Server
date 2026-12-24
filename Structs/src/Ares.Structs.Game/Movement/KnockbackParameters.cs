@@ -21,18 +21,11 @@ public enum KnockbackSide : byte
     Right,
 }
 
-/// <summary>One knockback animation.</summary>
-/// <param name="Name">Animation name.</param>
-/// <param name="SampleRate">Root frames per animation second.</param>
-/// <param name="Length">Play length in seconds.</param>
-/// <param name="Root">Horizontal root position at each frame; empty when the animation does not move the character.</param>
-public sealed record KnockbackClip(string Name, double SampleRate, double Length, IReadOnlyList<HeavyLandingRootPoint> Root);
-
 /// <summary>One knockback level: the animations of a strength.</summary>
 /// <param name="Strength">The strength the level is for.</param>
 /// <param name="Duration">Seconds after which the character moves on its own again, out of every animation but the downward one.</param>
 /// <param name="Clips">The animations, one per <see cref="KnockbackSide"/>; null for a side without one.</param>
-public sealed record KnockbackLevel(ForceMagnitude Strength, double Duration, IReadOnlyList<KnockbackClip?> Clips);
+public sealed record KnockbackLevel(ForceMagnitude Strength, double Duration, IReadOnlyList<RootMotionClip?> Clips);
 
 /// <summary>
 /// The knockback node (<c>UPendulumKnockBackNodeData</c>): a push plays one animation, which moves the character along a fixed
