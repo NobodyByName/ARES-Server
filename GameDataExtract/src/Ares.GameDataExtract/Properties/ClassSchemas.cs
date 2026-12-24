@@ -14,6 +14,10 @@ internal sealed class ClassSchemas
 {
     private const int MaxSuperDepth = 32;
 
+    // The member every Blueprint class with events has of its own, also over a super class that has one: the ones after the
+    // first get their class's name too, which keeps them apart in the chain.
+    private const string EventGraphFrame = "UberGraphFrame";
+
     private readonly PackageCache _packages;
     private readonly Func<string, StructSchema?> _scriptSchema;
     private readonly Dictionary<(CookedPackage, int), StructSchema> _blueprints = [];
@@ -48,7 +52,11 @@ internal sealed class ClassSchemas
         }
 
         StructSchema super = ForClass(type.Package, type.Export.Super, Deeper(type.Package, depth));
-        IReadOnlyList<PropertyField> members = BlueprintClassReader.DeclaredMembers(type.Package, type.Export, reference => Struct(type.Package, reference));
+        PropertyField[] members =
+        [
+            .. BlueprintClassReader.DeclaredMembers(type.Package, type.Export, reference => Struct(type.Package, reference))
+                .Select(member => member.Name == EventGraphFrame && super.Declares(EventGraphFrame) ? member with { Name = $"{EventGraphFrame} of {type.Path}" } : member),
+        ];
         StructSchema schema = new(type.Path, members, super);
         _blueprints[(type.Package, type.Export.Index)] = schema;
         return schema;

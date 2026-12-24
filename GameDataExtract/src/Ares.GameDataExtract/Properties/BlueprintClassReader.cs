@@ -113,7 +113,7 @@ internal static class BlueprintClassReader
         PropertyType type = typeName switch
         {
             "BoolProperty" => SkipThen(ref reader, BoolDetailSize, PropertyType.Bool),
-            "ByteProperty" => Reference(package, ref reader, PropertyType.Byte),
+            "ByteProperty" => ByteType(package, ref reader, depth > 0),
             "Int8Property" => PropertyType.Int8,
             "Int16Property" => PropertyType.Int16,
             "UInt16Property" => PropertyType.UInt16,
@@ -151,6 +151,15 @@ internal static class BlueprintClassReader
         }
 
         return PropertyType.StructOf(resolveStruct(reference) ?? StructSchema.UnknownStruct($"struct {reference}"));
+    }
+
+    // A byte may name the enum it holds a value of. A member stores that value as a byte, a container each of them by name.
+    private static PropertyType ByteType(CookedPackage package, ref ByteReader reader, bool contained)
+    {
+        int reference = reader.ReadInt32();
+        return !IsReference(package, reference) ? throw new InvalidDataException("A member type refers outside the package")
+            : contained && reference != 0 ? PropertyType.Name
+            : PropertyType.Byte;
     }
 
     private static PropertyType EnumType(CookedPackage package, ref ByteReader reader, Func<int, StructSchema?> resolveStruct, int depth)
