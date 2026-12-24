@@ -118,17 +118,16 @@ internal sealed class PlayerHarvesterBoxes : ITimedFamily, IHeldDevices<(int Box
 
     void IHeldDevices<(int Box, HarvesterBoxUse Use)>.LetGo(IPlayerChannelsContext player) => player.Raid.HarvesterCore!.Release(player.Member.Id);
 
-    // A box stays empty when the player held no cell any more.
+    // A box stays empty when the player held no cell any more, and somebody else may have loaded it since.
     bool IHeldDevices<(int Box, HarvesterBoxUse Use)>.Ended(IPlayerChannelsContext player, (int Box, HarvesterBoxUse Use) device, uint frame)
     {
-        HarvesterBoxView box = player.Raid.HarvesterCore!.Box(device.Box);
         if (device.Use == HarvesterBoxUse.Hatch)
         {
             Opened++;
             return true;
         }
 
-        if (!box.Loaded)
+        if (player.Raid.HarvesterCore!.LoadedBy(device.Box) != player.Member.Id)
         {
             return false;
         }

@@ -55,6 +55,7 @@ public sealed class HarvesterCoreStates
     private readonly Func<long, int, bool> _take;
     private readonly HarvesterBoxView[] _boxes;
     private readonly double?[] _hatchesChangeAt;
+    private readonly long?[] _loaders;
     private readonly HarvesterWeakPoint[] _weakPoints;
     private readonly double[] _health;
     private double? _changesAt;
@@ -76,6 +77,7 @@ public sealed class HarvesterCoreStates
         _health = [.. _weakPoints.Select(point => point.Health)];
         _boxes = [.. core.Sectors.Select(_ => new HarvesterBoxView(HarvesterBoxState.Closed))];
         _hatchesChangeAt = new double?[_boxes.Length];
+        _loaders = new long?[_boxes.Length];
     }
 
     /// <summary>Number of boxes, one for each sector.</summary>
@@ -112,6 +114,11 @@ public sealed class HarvesterCoreStates
     /// <param name="box">Box index.</param>
     /// <returns>The box.</returns>
     public HarvesterBox Design(int box) => _core.Sectors[box].Box;
+
+    /// <summary>Who put the cell into a box.</summary>
+    /// <param name="box">Box index.</param>
+    /// <returns>User id of the player, or null while the box is empty.</returns>
+    public long? LoadedBy(int box) => _loaders[box];
 
     /// <summary>What the map says about a weak point.</summary>
     /// <param name="weakPoint">Weak point index.</param>
@@ -279,6 +286,7 @@ public sealed class HarvesterCoreStates
         {
             // Otherwise the cell left their hands meanwhile, and the box stays empty.
             _boxes[box] = _boxes[box] with { Loaded = true };
+            _loaders[box] = hold.Player;
             Move(box, HarvesterBoxState.Closing, world + HarvesterCoreClasses.HatchSeconds);
         }
     }

@@ -120,6 +120,33 @@ public sealed class HarvesterCoreTests
         Assert.Equal(popups + 1, player.Member.Experience.PopupsEnd);
     }
 
+    /// <summary>The first player's cell is gone before it is in, and the second one loads the box before the first one's connection notices.</summary>
+    [Fact]
+    public void Only_the_player_whose_power_cell_went_in_gets_the_experience()
+    {
+        ScriptedRaiders raid = new(HarvesterTests.Player());
+        ScriptedPlayer player = raid.First;
+        ScriptedPlayer other = raid.Join(43);
+        other.Member.Vanished = true;
+        HarvesterCoreStates core = player.Raid.HarvesterCore!;
+        GiveCell(player);
+        GiveCell(other);
+        AtBox(raid, player, 0);
+        AtBox(raid, other, 0);
+        OpenHatch(raid, player, 0);
+        (int popups, int others) = (player.Member.Experience.PopupsEnd, other.Member.Experience.PopupsEnd);
+        raid.Press(player, Use(player, 0, HarvesterBoxUse.Drop));
+        TakeCell(player);
+        ServeUntilFree(raid, other, 0);
+        Assert.False(core.Box(0).Loaded);
+        raid.Press(other, Use(other, 0, HarvesterBoxUse.Drop));
+        ServeUntilFree(raid, other, 0);
+        Assert.True(core.Box(0).Loaded);
+
+        raid.Run(0.5);
+        Assert.Equal((popups, others + 1), (player.Member.Experience.PopupsEnd, other.Member.Experience.PopupsEnd));
+    }
+
     [Theory]
     [InlineData("disconnects")]
     [InlineData("moves")]
