@@ -51,7 +51,7 @@ public sealed partial class WorldArcs
 
             Vector3D start = new(from.X + (way.X * offset), from.Y + (way.Y * offset), from.Z + (way.Z * offset));
             AddMissile(shell.Arc, shell.Weapon, start, new Vector3((float)(way.X * speed), (float)(way.Y * speed), (float)(way.Z * speed)), now,
-                new ArcGrenadeFlight(scatter.Grenade, profile, start, new Vector3D(way.X * speed, way.Y * speed, way.Z * speed), _collision, new Random(random.Next())));
+                new ArcGrenadeFlight(scatter.Grenade, profile, start, new Vector3D(way.X * speed, way.Y * speed, way.Z * speed), Collision, new Random(random.Next())));
         }
     }
 }

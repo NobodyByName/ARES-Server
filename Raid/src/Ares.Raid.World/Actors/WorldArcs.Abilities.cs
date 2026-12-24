@@ -10,7 +10,7 @@ namespace Ares.Raid.World.Actors;
 /// <summary>The abilities of the raid's ARCs (<see cref="IArcAbility"/>), and what they reach of the raid.</summary>
 public sealed partial class WorldArcs : IArcSurroundings
 {
-    private static readonly ArcAbilityKind[] s_weapons = [ArcAbilityKind.Flamethrower];
+    private static readonly ArcAbilityKind[] s_weapons = [ArcAbilityKind.Gun, ArcAbilityKind.Flamethrower];
     private static readonly ArcAbilityKind[] s_otherAbilities = [.. Enum.GetValues<ArcAbilityKind>().Except(s_weapons)];
 
     private readonly List<ArcSensedPlayer> _seen = [];
@@ -30,9 +30,10 @@ public sealed partial class WorldArcs : IArcSurroundings
     /// <summary>The players ARCs can hold on to; without, they hold on to no one.</summary>
     public IArcGrabs? Grabs { get; init; }
 
-    IReadOnlyList<ArcSensedPlayer> IArcSurroundings.Players => _abilityPlayers ??= Players?.Invoke() ?? [];
+    /// <summary>The map's collision; without, ARCs fly, shoot and see through everything.</summary>
+    public CollisionWorld? Collision { get; }
 
-    CollisionWorld? IArcSurroundings.Collision => _collision;
+    IReadOnlyList<ArcSensedPlayer> IArcSurroundings.Players => _abilityPlayers ??= Players?.Invoke() ?? [];
 
     /// <summary>The player an ARC holds on to.</summary>
     /// <param name="arc">The ARC.</param>
@@ -68,7 +69,7 @@ public sealed partial class WorldArcs : IArcSurroundings
         [
             .. from ability in arc.Shockwaves
                join wave in _builds[arc].Explosions on ability.CapabilityId equals wave.CapabilityId
-               select new ArcShockwave(wave, ability, _builds[arc].Profile.Shockwaves.FirstOrDefault(profile => profile.CapabilityId == wave.CapabilityId), sequence, log),
+               select new ArcShockwave(wave, ability, _builds[arc].Profile.Shockwaves.FirstOrDefault(tuned => tuned.CapabilityId == wave.CapabilityId), sequence, log),
         ];
         ArcJumping? jumping = ground is ArcWalking walking && arc.Jumps.Count > 0 && _builds[arc] is { Jumps: { Count: > 0 } jumps, Profile.Jump: { } profile }
             ? new ArcJumping(jumps, arc.Jumps, profile, walking, collision, sequence, log, seed)
@@ -135,32 +136,10 @@ public sealed partial class WorldArcs : IArcSurroundings
     }
 
     // Whether another ability of an ARC is in the way of one.
-    private static bool AnotherHolds(ArcMotion motion, IArcAbility ability)
-    {
-        foreach (IArcAbility other in motion.Abilities)
-        {
-            if (other != ability && other.HoldsOthers)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private static bool AnotherHolds(ArcMotion motion, IArcAbility ability) => motion.Abilities.Any(other => other != ability && other.HoldsOthers);
 
     // Whether an ability keeps an ARC where it is.
-    private static bool AbilityHoldsStill(ArcMotion motion)
-    {
-        foreach (IArcAbility ability in motion.Abilities)
-        {
-            if (ability.HoldsStill)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private static bool AbilityHoldsStill(ArcMotion motion) => motion.Abilities.Any(ability => ability.HoldsStill);
 
     IReadOnlyList<ArcSensedPlayer> IArcSurroundings.SeenBy(WorldArc arc)
     {

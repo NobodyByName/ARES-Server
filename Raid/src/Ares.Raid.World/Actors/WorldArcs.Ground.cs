@@ -57,8 +57,7 @@ public sealed partial class WorldArcs
             Animate(arc, animator, motion, ground, perception, now);
         }
 
-        // One that fires on the move stands while its gun cools down.
-        ground.Advance(now, perception, StandsFor(motion) || (Fires(motion) && !(ground.FiresOnTheMove && motion.Fire is { Phase: not ArcFirePhase.CoolingDown })));
+        ground.Advance(now, perception, AbilityHoldsStill(motion));
         if (motion.SelfDestruct?.CurrentLeap is { } leap)
         {
             BumpInto(leap);
@@ -87,7 +86,7 @@ public sealed partial class WorldArcs
         if (!dead)
         {
             animator.Update(now, perception.Alertness);
-            animator.Shoot(motion.Fire is { Phase: not ArcFirePhase.Idle });
+            animator.Shoot(motion.Gun is { Fires: true });
         }
 
         if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)
@@ -110,13 +109,8 @@ public sealed partial class WorldArcs
         }
     }
 
-    // Whether what an ARC does keeps it where it is.
-    private static bool HoldsStill(ArcMotion motion) => Fires(motion) || StandsFor(motion);
-
-    private static bool Fires(ArcMotion motion) => motion.Fire is { Phase: not ArcFirePhase.Idle };
-
-    // Whether it does something no ARC does on the move, or keeps its place to fire again.
-    private static bool StandsFor(ArcMotion motion) => motion.Fire is { HoldsPosition: true } || AbilityHoldsStill(motion);
+    // Whether an ARC fires, on the move or not, or stands still for something it does.
+    private static bool Acts(ArcMotion motion) => motion.Gun is { Fires: true } || AbilityHoldsStill(motion);
 
     // The variables of an ARC's blackboard that not every ARC fills the same way, by slot, with the parts that are gone from its wreck; null when it has none.
     private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc, IReadOnlyList<int> gone)

@@ -81,7 +81,7 @@ public sealed partial class WorldArcs
     public VisibilityBlockerIndex? SightBlockers { get; init; }
 
     // What blocks and conceals the ARCs' sight lines, built on first use.
-    private SightLines Lines => field ??= new SightLines(_collision, SightBlockers);
+    private SightLines Lines => field ??= new SightLines(Collision, SightBlockers);
 
     /// <summary>
     /// An ARC's AI state now: the alertness and target the operator holds it at, else what it perceives; its sight cone

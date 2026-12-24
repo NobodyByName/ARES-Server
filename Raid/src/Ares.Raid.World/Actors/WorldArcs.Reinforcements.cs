@@ -57,7 +57,7 @@ public sealed partial class WorldArcs
     {
         Vector3D above = location with { Z = location.Z + movement.HoverHeight };
         Vector3D place = UnderOpenSky(location) ? above : location;
-        WorldArc spawned = Launch(arc, Around(arc, place, rotation.Yaw, profile.RoamRadius), null, null, movement, _collision, new Random(_arcs.Count));
+        WorldArc spawned = Launch(arc, Around(arc, place, rotation.Yaw, profile.RoamRadius), null, null, movement, Collision, new Random(_arcs.Count));
         spawned = spawned with { Spawner = null };
         _arcs[spawned.Index] = spawned;
         return spawned;
@@ -185,7 +185,7 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            WorldArrival coming = Announce(arcs[index], LandingPlace(movement, point, arrival.Height, _collision), now, delay);
+            WorldArrival coming = Announce(arcs[index], LandingPlace(movement, point, arrival.Height, Collision), now, delay);
             _called.Add(new CalledArc(coming, spawner, movement, target, targetPlace, arrival.Awareness, sender, leader));
             if (leader is { } caller)
             {
@@ -230,7 +230,7 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            WorldArc arc = Launch(called.Arrival.Class, called.Spawner, null, new ArcRouteStart(called.Arrival.Location, 0), called.Movement, _collision, new Random(_arcs.Count));
+            WorldArc arc = Launch(called.Arrival.Class, called.Spawner, null, new ArcRouteStart(called.Arrival.Location, 0), called.Movement, Collision, new Random(_arcs.Count));
             _motions[arc.Index].Leader = called.Leader;
             backup?.Arrived.Add(arc.Index);
             Vector3D place = Players?.Invoke().FirstOrDefault(sensed => sensed.Target == called.Target) is { Target: not 0 } player ? player.Location : called.TargetPlace;
@@ -287,10 +287,10 @@ public sealed partial class WorldArcs
 
     // The height of the ground below a point; null without collision or with none in reach.
     private double? Below(Vector3D point) =>
-        _collision?.GroundHeight(point.X, point.Y, point.Z, GroundReach, CollisionChannelMask.Of(GameCollisionChannels.Minion));
+        Collision?.GroundHeight(point.X, point.Y, point.Z, GroundReach, CollisionChannelMask.Of(GameCollisionChannels.Minion));
 
     private bool UnderOpenSky(Vector3D point) =>
-        _collision?.WithoutFoliage.Raycast(point, Vector3.UnitZ, SkyReach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is null;
+        Collision?.WithoutFoliage.Raycast(point, Vector3.UnitZ, SkyReach, GameCollisionChannels.Minion, CollisionComplexity.Simple) is null;
 
     private void LogCall(WorldArc arc, double now, string what) => LogCall(Describe(arc), now, what);
 

@@ -62,7 +62,7 @@ public sealed partial class WorldArcs
         }
 
         ArcFlameControl control = new(flame, arc.Flamethrower!, profile, log, _worldStart, seed);
-        return new ArcFlamer(control, new ArcFlameJet(flame, profile, _collision, control.Random), ground);
+        return new ArcFlamer(control, new ArcFlameJet(flame, profile, Collision, control.Random), ground);
     }
 
     // The operator's pattern (see ForceFire).

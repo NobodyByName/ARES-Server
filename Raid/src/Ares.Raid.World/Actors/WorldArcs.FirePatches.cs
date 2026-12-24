@@ -36,7 +36,7 @@ public sealed partial class WorldArcs
     // An ARC that just died leaves its fire where it is. Without collision there is no ground to burn.
     private void LeaveFire(WorldArc arc, ArcMotion motion, double now)
     {
-        if (_collision is null || _builds[arc.Class].Profile.Flame is not { GroundFire: { } fire } profile)
+        if (Collision is null || _builds[arc.Class].Profile.Flame is not { GroundFire: { } fire } profile)
         {
             return;
         }
@@ -44,7 +44,7 @@ public sealed partial class WorldArcs
         ArcPose pose = Pose(arc);
         const double Degrees = 180 / Math.PI;
         _firePatches.Add(new WorldFirePatch(_firesLit++, arc, pose.Location, new Rotator(pose.Pitch * Degrees, pose.Yaw * Degrees, pose.Roll * Degrees), now, profile, fire,
-            _collision, new Random(motion.Seed ^ GroundFireSalt)));
+            Collision, new Random(motion.Seed ^ GroundFireSalt)));
         DamageEvents.Add(new ArcDamageLogEntry(GroundFireEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} leaves fire at ({pose.Location.X:0}, {pose.Location.Y:0}, {pose.Location.Z:0})")));
     }

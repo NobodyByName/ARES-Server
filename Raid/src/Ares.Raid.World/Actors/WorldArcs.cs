@@ -99,7 +99,6 @@ public sealed partial class WorldArcs
     private readonly List<ArcMotion> _motions = [];
     private readonly IReadOnlyDictionary<ArcClass, ArcBuild> _builds;
     private readonly ArcDamageRules _damage;
-    private readonly CollisionWorld? _collision;
     private readonly double _worldStart;
     private double? _now;
 
@@ -121,7 +120,7 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(imports);
         _builds = builds ?? throw new ArgumentNullException(nameof(builds));
         _damage = damage ?? throw new ArgumentNullException(nameof(damage));
-        _collision = collision;
+        Collision = collision;
         _worldStart = worldStart;
         ReplicationCatalog catalog = replication.Catalog;
         Dictionary<ulong, ObjectExport> records = [];
@@ -222,14 +221,14 @@ public sealed partial class WorldArcs
             return Hover(arc, reinforcement, flying, location, rotation);
         }
 
-        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(movement, location, _collision), rotation);
+        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), Beside(movement, location, Collision), rotation);
         if (movement is { GroundHeight: not null })
         {
-            return AddGround(spawned, movement, rotation.Yaw * Math.PI / 180, _collision, spawned.Index);
+            return AddGround(spawned, movement, rotation.Yaw * Math.PI / 180, Collision, spawned.Index);
         }
 
         _arcs.Add(spawned);
-        _motions.Add(Motion(spawned, null, movement, _collision, spawned.Index));
+        _motions.Add(Motion(spawned, null, movement, Collision, spawned.Index));
         return spawned;
     }
 
@@ -271,6 +270,7 @@ public sealed partial class WorldArcs
         ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);
         flight?.Avoidance = contact?.Avoidance;
         ArcMovementProfile? profile = movement as ArcMovementProfile;
+        ArcGun? gun = GunOf(arc.Class, ground, sequence, log, ~seed);
         ArcFlamer? flamer = FlamerOf(arc.Class, ground, log, ~seed);
         ArcSelfDestruct? selfDestruct = SelfDestructOf(arc.Class, ground, sequence, log);
         ArcPounce? pounce = PounceOf(arc.Class, ground, movement, log);
@@ -278,7 +278,7 @@ public sealed partial class WorldArcs
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
         IArcAbility?[] abilities =
         [
-            flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
+            gun, flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, backup, caller,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
@@ -287,7 +287,7 @@ public sealed partial class WorldArcs
             Ground = ground,
             Contact = contact,
             FireLog = log,
-            Fire = FireControlOf(arc.Class, sequence, log, ~seed),
+            Gun = gun,
             Flame = flamer,
             Abilities = [.. abilities.OfType<IArcAbility>()],
             SelfDestruct = selfDestruct,
@@ -306,9 +306,9 @@ public sealed partial class WorldArcs
     /// where it is. A hit ARC takes the damage of its collisions and of its
     /// self-destruct (see <see cref="ArcDamageProfile"/>), and a wreck's debris piece follows it. On their way they give way to
     /// each other, and those that met push each other apart (<see cref="ArcContactProfile"/>). Then each ARC whose look
-    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Then each ARC's weapon moves on
-    /// (<see cref="ArcFireControl"/>); advancing again to the same time adds no fire. Last, the bullets in flight fly on
-    /// and land on the players they enter (<see cref="BulletLanded"/>).
+    /// is due looks at and listens to the players (<see cref="ArcAwareness"/>). Then the abilities of the ARCs move on, their
+    /// weapons first (<see cref="ArcAbilityKind"/>); advancing again to the same time adds no fire. Last, the bullets in
+    /// flight fly on and land on the players they enter (<see cref="BulletLanded"/>).
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     public void Advance(double now)
@@ -347,7 +347,6 @@ public sealed partial class WorldArcs
             }
         }
 
-        Fire(now);
         UpdateAbilities(now, s_weapons);
         BurnOn(now);
         UpdateAbilities(now, s_otherAbilities);
@@ -391,7 +390,7 @@ public sealed partial class WorldArcs
 
         if (Engage(arc, motion, perception) is { } engaged)
         {
-            engaged.Shooting = HoldsStill(motion);
+            engaged.Shooting = AbilityHoldsStill(motion);
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)
@@ -713,8 +712,8 @@ public sealed partial class WorldArcs
         // When a collision with another ARC last counted for damage, and how hard it was.
         public (double Time, double Speed) LastCollision { get; set; } = (double.NegativeInfinity, 0);
 
-        // Its weapon's state machine; none for an ARC that does not fire.
-        public ArcFireControl? Fire { get; init; }
+        // Its gun, mortar or launcher; none for an ARC that does not fire.
+        public ArcGun? Gun { get; init; }
 
         // Its flamethrower; none for an ARC without one.
         public ArcFlamer? Flame { get; init; }

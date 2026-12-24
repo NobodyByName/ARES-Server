@@ -7,6 +7,9 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 internal enum ArcAbilityKind
 {
+    /// <summary>A gun, mortar or launcher (<see cref="ArcGun"/>), a weapon.</summary>
+    Gun,
+
     /// <summary>A flamethrower (<see cref="ArcFlamer"/>), a weapon.</summary>
     Flamethrower,
 
@@ -54,12 +57,12 @@ internal interface IArcAbility
     /// <param name="world">What it does to others goes there.</param>
     void Update(double now, WorldArc arc, ArcSituation situation, IArcSurroundings world);
 
-    /// <summary>Its ARC is gone from the raid, which is said again in every tick: it lets go of whom it holds on to.</summary>
+    /// <summary>Its ARC is gone from the raid, which is said again in every tick: it stops, telling no client, and lets go of whom it holds on to.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="arc">The ARC.</param>
     /// <param name="world">What it does to others goes there.</param>
     void Abandon(double now, WorldArc arc, IArcSurroundings world)
     {
-        // Most abilities hold on to no one.
+        // Most abilities hold on to no one, and are not moved on any more.
     }
 }
