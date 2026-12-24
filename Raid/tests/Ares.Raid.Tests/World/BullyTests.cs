@@ -1,6 +1,8 @@
 using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Movement;
+using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
@@ -235,6 +237,44 @@ public sealed class BullyTests
         double before = session.Member.Vitals.Health + session.Member.Vitals.Shield.Health;
         session.Service(at + 1);
         Assert.True(session.Member.Vitals.Health + session.Member.Vitals.Shield.Health < before);
+    }
+
+    [Fact]
+    public void A_raid_lets_its_charge_burn_and_hit_a_player()
+    {
+        Assert.SkipWhen(TestGameData.Arc(Arcs.Bully).Ram is null, "The game data was extracted before it had the Bully's charge");
+        ScriptedPlayer session = new();
+        session.Possess();
+        (_, double now) = session.Settle(30, 100);
+        Vector3D player = session.Channels.CharacterPosition!.Value;
+        IGroundPaths paths = session.Raid.GameData.GroundPaths()[Arcs.Bully.GroundAgent!];
+        Vector3D place = Enumerable.Range(0, 72).Select(turn => Math.SinCos(turn * Math.PI / 36))
+            .Select(way => new Vector3D(player.X + (way.Cos * 4000), player.Y + (way.Sin * 4000), player.Z)).First(from => LeadsStraight(paths, from, player));
+        WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Bully, place with { Z = player.Z + 300 }, default)!;
+        Assert.True(session.Raid.Arcs.ForceAlertness(arc, new ArcForcedAlertness(ArcAiState.Combat, session.Player.AiTarget)));
+        (bool burned, Push pushed, double lost) = (false, Push.None, 0);
+        for (double end = now + 20; now < end && pushed.Strength == ForceMagnitude.None; now += 1.0 / 30)
+        {
+            double before = Left();
+            session.Raid.Tick(now);
+            burned |= session.Member.Burning.IsBurning;
+            (pushed, lost) = (session.Member.TakePush(), before - Left());
+        }
+
+        Assert.True(burned);
+        Assert.InRange(pushed.Strength, ForceMagnitude.Heavy, ForceMagnitude.VeryHeavy);
+        Assert.True(lost > 5, $"it lost {lost}");
+        return;
+
+        double Left() => session.Member.Vitals.Health + session.Member.Vitals.Shield.Health;
+    }
+
+    // Whether the ground is open from one place to another.
+    private static bool LeadsStraight(IGroundPaths paths, Vector3D from, Vector3D to)
+    {
+        Vector3D[] way = [from, .. paths.Approach(from, to, 150)];
+        return way.Length > 1 && ArcRoutes.Distance(way[^1] with { Z = to.Z }, to) < 150
+            && way.Skip(1).Zip(way, (next, last) => ArcRoutes.Distance(next with { Z = last.Z }, last)).Sum() < ArcRoutes.Distance(from, to) * 1.01;
     }
 
     private static WalkerYard Charging()
