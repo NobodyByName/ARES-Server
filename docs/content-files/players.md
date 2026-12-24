@@ -206,7 +206,10 @@ the rest:
 | `cullDistance` | How far away players see a mine, in centimetres. |
 | `jumpSlowing` | Share of its speed a mine that jumped loses each second, besides what gravity does. 0: only gravity slows it. |
 
-So far players can put down only the Explosive Mine.
+What is missing so far:
+
+- Players can put down only the Explosive Mine.
+- Only bullets damage a mine. Explosions, another mine's included, and melee attacks do nothing to it.
 
 These are ARES's guesses:
 
