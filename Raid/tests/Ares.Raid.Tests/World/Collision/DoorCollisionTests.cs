@@ -122,7 +122,7 @@ public sealed class DoorCollisionTests
     public void Only_the_doors_that_start_barricaded_are_barricaded_when_a_raid_starts(string name)
     {
         MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
-        MapCollision map = BarricadesOnly(MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem));
+        MapCollision map = Only(MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem), DoorPartKind.Barricade);
         string[] layers = [.. data.DataLayers.Select(layer => layer.Name)];
         CollisionWorld all = new(map);
         CollisionWorld world = new(map) { Doors = new DoorCollision(map, data.Doors, new DoorStates(data.Doors, layers)) };
@@ -169,11 +169,7 @@ public sealed class DoorCollisionTests
             CollisionWorld world = new(trees, layers) { Doors = new DoorCollision(map, data.Doors, new DoorStates(data.Doors, layers)) };
             foreach (DoorPlacement door in doors)
             {
-                BodyPlacement[] boards = [.. barricades[(door.Cell, door.Actor)]];
-                Vector3D middle = new(
-                    (boards.Min(board => board.WorldMinimum.X) + boards.Max(board => board.WorldMaximum.X)) / 2,
-                    (boards.Min(board => board.WorldMinimum.Y) + boards.Max(board => board.WorldMaximum.Y)) / 2,
-                    (boards.Min(board => board.WorldMinimum.Z) + boards.Max(board => board.WorldMaximum.Z)) / 2);
+                Vector3D middle = Middle([.. barricades[(door.Cell, door.Actor)]]);
                 Assert.True(IsIn(all, middle), $"{door.Actor}: its leaves and barricade are not in the doorway");
                 if (IsIn(world, middle))
                 {
@@ -183,36 +179,86 @@ public sealed class DoorCollisionTests
         }
 
         Assert.Empty(blocked);
-        return;
-
-        // A player's width, and less than their height: the floor is not always level.
-        static bool IsIn(CollisionWorld world, Vector3D place) => world.OverlapCapsule(place, Quaternion.Identity, 34, 60, Pawn);
     }
 
-    // The map with nothing but its barricades, so that no leaf or frame in front of one takes a query's hit.
-    private static MapCollision BarricadesOnly(MapCollision map)
+    /// <summary>
+    /// On every map: a player does not fit into the doorway of a closed door because of its leaves alone. The barriers of metro
+    /// stations start raised, out of the way, and close the doorway once they are down. A gate with a wall in its middle has a
+    /// leaf on each side of that instead.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ArcMapTests.Maps), MemberType = typeof(ArcMapTests))]
+    public void The_leaves_of_every_closed_door_are_in_its_doorway(string name)
+    {
+        MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
+        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        ILookup<(string, string, DoorPartKind), BodyPlacement> parts = map.DoorParts
+            .ToLookup(part => (map.Cells[map.Placements[part.Placement].CellIndex].PackageName, part.Door, part.Kind), part => map.Placements[part.Placement]);
+        MapCollision leaves = Only(map, DoorPartKind.ClosedLeaf, DoorPartKind.OpenLeaf);
+        DoorStates states = new(data.Doors, [.. data.DataLayers.Select(layer => layer.Name)]);
+        CollisionWorld world = new(leaves) { Doors = new DoorCollision(leaves, data.Doors, states) };
+        DoorPlacement[] opened = [.. data.Doors.Select(door => door with { StartAsOpened = true, StartAsSealed = false })];
+        CollisionWorld walls = new(map) { Doors = new DoorCollision(map, opened, new DoorStates(opened, [])) };
+        List<string> open = [];
+        foreach ((int index, DoorPlacement door) in data.Doors.Index().Where(door => !door.Item.StartAsOpened))
+        {
+            BodyPlacement[] closed = [.. parts[(door.Cell, door.Actor, DoorPartKind.ClosedLeaf)]];
+            if (closed.Length == 0)
+            {
+                open.Add($"{door.Actor} in {door.Cell} has no leaf");
+                continue;
+            }
+
+            // Where the barricade is, which does not move with the leaves, or else between the leaves.
+            BodyPlacement[] boards = [.. parts[(door.Cell, door.Actor, DoorPartKind.Barricade)]];
+            Vector3D middle = Middle(boards.Length > 0 ? boards : closed);
+            if (door.MetroTag is not null)
+            {
+                Assert.False(IsIn(world, middle), $"{door.Actor}: the raised barrier is in the way");
+                states.SetRaised(index, raised: false);
+            }
+
+            bool shut = IsIn(world, middle) || (IsIn(walls, middle) && closed.All(leaf => IsIn(world, Middle([leaf]))));
+            if (!shut)
+            {
+                open.Add($"{door.Actor} in {door.Cell}");
+            }
+        }
+
+        Assert.Empty(open);
+    }
+
+    // Whether a player is in the way of something there: a player's width, and less than their height, since the floor is not
+    // always level.
+    private static bool IsIn(CollisionWorld world, Vector3D place) => world.OverlapCapsule(place, Quaternion.Identity, 34, 60, Pawn);
+
+    private static Vector3D Middle(BodyPlacement[] parts) => new(
+        (parts.Min(part => part.WorldMinimum.X) + parts.Max(part => part.WorldMaximum.X)) / 2,
+        (parts.Min(part => part.WorldMinimum.Y) + parts.Max(part => part.WorldMaximum.Y)) / 2,
+        (parts.Min(part => part.WorldMinimum.Z) + parts.Max(part => part.WorldMaximum.Z)) / 2);
+
+    // The map with nothing but the parts of doors of some kinds, so that no frame or wall in front of one takes a query's hit.
+    private static MapCollision Only(MapCollision map, params DoorPartKind[] kinds)
     {
         MapCollisionBuilder builder = new(map.GameBuildId, map.MapName);
         Dictionary<int, int> cells = [];
         Dictionary<int, int> bodies = [];
-        foreach (DoorPart part in map.DoorParts.Where(part => part.Kind == DoorPartKind.Barricade))
+        foreach ((int index, string door, DoorPartKind kind) in map.DoorParts.Where(part => kinds.Contains(part.Kind)))
         {
-            BodyPlacement placement = map.Placements[part.Placement];
-            if (!cells.TryGetValue(placement.CellIndex, out int cell))
+            (int bodyIndex, int cellIndex, Vector3D translation, Quaternion turn, Vector3 scale, PlacementFlags flags, _) = map.Placements[index];
+            if (!cells.TryGetValue(cellIndex, out int cell))
             {
-                cells.Add(placement.CellIndex, cell = builder.AddCell(map.Cells[placement.CellIndex].PackageName, []));
+                cells.Add(cellIndex, cell = builder.AddCell(map.Cells[cellIndex].PackageName, []));
             }
 
-            if (!bodies.TryGetValue(placement.BodyIndex, out int body))
+            if (!bodies.TryGetValue(bodyIndex, out int body))
             {
-                bodies.Add(placement.BodyIndex, body = builder.AddBody(map.Bodies[placement.BodyIndex]));
+                bodies.Add(bodyIndex, body = builder.AddBody(map.Bodies[bodyIndex]));
             }
 
-            Quaternion turn = placement.Rotation;
-            Vector3 scale = placement.Scale;
-            builder.AddPlacement(body, cell, new Transform(new Ares.Structs.Core.Geometry.Quaternion(turn.X, turn.Y, turn.Z, turn.W), placement.Translation, new Vector3D(scale.X, scale.Y, scale.Z)),
-                placement.Flags);
-            builder.MakeDoorPart(part.Door, part.Kind);
+            builder.AddPlacement(body, cell, new Transform(new Ares.Structs.Core.Geometry.Quaternion(turn.X, turn.Y, turn.Z, turn.W), translation, new Vector3D(scale.X, scale.Y, scale.Z)),
+                flags);
+            builder.MakeDoorPart(door, kind);
         }
 
         return builder.Build();
