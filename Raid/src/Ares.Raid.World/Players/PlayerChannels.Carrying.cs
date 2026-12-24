@@ -30,6 +30,11 @@ public sealed partial class PlayerChannels
 
     private bool Carrying => _raid.Carryables.Hands(_member.Id).Object is not null;
 
+    // Whether the player holds an object and an interaction needs free hands. One they are putting down is out of the client's
+    // hands already.
+    private bool HandsTooFull(ulong target) => _raid.Carryables.Hands(_member.Id) is { Object: not null, Dropping: false }
+        && _families.Usable.Any(family => family.NeedsFreeHands(this, target));
+
     /// <inheritdoc />
     void IPlayerChannelsContext.ShowAccess(ReliableSender sender, SpecialAccess access)
     {

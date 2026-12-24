@@ -124,6 +124,9 @@ internal sealed partial class PlayerArcs : ILootingFamily
     public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
+    public bool NeedsFreeHands(IPlayerChannelsContext player, ulong target) => Knows(player, target);
+
+    /// <inheritdoc />
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => Usable(player, target);
 
     /// <inheritdoc />

@@ -555,7 +555,7 @@ public sealed class PickupTests
     // A character standing at a place, facing along X.
     private static PickupRelease At(Vector3D feet) => new(feet, PlayerStartCapsule.Group.HalfHeight, 0);
 
-    private static ContainerItem Ducks(int amount) => new(s_duck.Value, Guid.NewGuid(), amount, 1);
+    internal static ContainerItem Ducks(int amount) => new(s_duck.Value, Guid.NewGuid(), amount, 1);
 
     private static InventoryCommand Drop(int container, int slot, int amount = 0)
     {

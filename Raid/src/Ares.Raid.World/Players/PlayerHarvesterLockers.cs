@@ -108,6 +108,9 @@ internal sealed class PlayerHarvesterLockers : ILootingFamily, ISearchedContaine
     public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
+    public bool NeedsFreeHands(IPlayerChannelsContext player, ulong target) => Knows(player, target);
+
+    /// <inheritdoc />
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => Find(player, target) is { } found && _lockers.Has(found.Locker);
 
     /// <inheritdoc />

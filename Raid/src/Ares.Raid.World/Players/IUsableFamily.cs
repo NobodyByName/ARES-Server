@@ -45,6 +45,15 @@ internal interface IUsableFamily : IPlayerFamily
     bool UsableWhileDowned(IPlayerChannelsContext player, ulong target);
 
     /// <summary>
+    /// Whether an interaction is one of the family's that a character with an object in its hands may not use. The game lets it
+    /// use only the interactions the object allows: none of those that breach, search or pick something up.
+    /// </summary>
+    /// <param name="player">The player's channels.</param>
+    /// <param name="target">The interaction.</param>
+    /// <returns>True when it needs free hands.</returns>
+    bool NeedsFreeHands(IPlayerChannelsContext player, ulong target) => false;
+
+    /// <summary>
     /// Whether this client has one of the family's interactions, so that another player's character may be shown using it. A
     /// family whose use is not shown to the other players answers false.
     /// </summary>

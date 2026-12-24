@@ -584,6 +584,17 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _outOfReach = null;
                 repeated = false;
             }
+
+            if (HandsTooFull(request.Target))
+            {
+                _families.Of<PlayerLoot>().PressRefused();
+                if (!repeated)
+                {
+                    _refusedRequests.Add($"{nameof(Carrying)} 0x{request.Target:x} {request.Request}@{request.Frame}");
+                }
+
+                return;
+            }
         }
 
         if (_families.Of<PlayerArcs>().KeepsBusy(request))
@@ -871,7 +882,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && _families.Usable.Any(family => family.Usable(this, target))
+    bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && !HandsTooFull(target) && _families.Usable.Any(family => family.Usable(this, target))
         && !(target == _outOfReach && InputFrame is { } newest && OutOfReach(target, newest) is not null);
 
     /// <inheritdoc />

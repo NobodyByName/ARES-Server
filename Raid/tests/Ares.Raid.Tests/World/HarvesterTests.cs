@@ -185,6 +185,26 @@ public sealed class HarvesterTests
         Assert.Equal(items.Select((item, slot) => slot == taken ? null : item?.Id), lockers.Items(0).Select(item => item?.Id));
     }
 
+    [Fact]
+    public void A_player_with_full_hands_neither_holds_a_door_open_nor_breaches_a_locker()
+    {
+        ScriptedRaiders raid = new(Player());
+        ScriptedPlayer player = raid.First;
+        (int door, ulong button) = AtDoor(raid, player);
+        WorldCarryable? crate = player.Raid.Carryables.Place(RealGameData.Data.Carryables[0].Class, player.Member.Spawn.Location, default, default, raid.World);
+        Assert.NotNull(crate);
+        Assert.True(player.Raid.Carryables.PickUp(crate.Index, player.Member.Id));
+        raid.Press(player, button);
+        raid.Run(0.5);
+        Assert.False(player.Raid.DoorStates.Holding(door));
+
+        AtLocker(raid, player);
+        raid.Press(player, Use(player, LockerUse.Breach));
+        raid.Run(0.5);
+        Assert.Null(player.Raid.Lockers!.Get(0).Hold);
+        Assert.Equal(2, player.Channels.RefusedInteractionRequests.Count(request => request.StartsWith("Carrying", StringComparison.Ordinal)));
+    }
+
     // A player who has not possessed their character yet, and whom ARCs leave alone.
     private static ScriptedPlayer Player(bool condition = true)
     {

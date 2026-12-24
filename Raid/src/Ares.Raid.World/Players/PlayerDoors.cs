@@ -185,6 +185,11 @@ internal sealed class PlayerDoors : ITimedFamily
     }
 
     /// <inheritdoc />
+    /// <remarks>The game lets a character with full hands open and close doors, except the Harvester's, which players hold open.</remarks>
+    public bool NeedsFreeHands(IPlayerChannelsContext player, ulong target) => player.Raid.Doors.ByBreach(target) is not null
+        || (player.Raid.Doors.ByButton(target) is { } door && player.Raid.DoorStates.Held(door.Index) is not null);
+
+    /// <inheritdoc />
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) =>
         (player.Raid.Doors.ByButton(target) ?? player.Raid.Doors.ByBreach(target) ?? player.Raid.Doors.ByUnlock(target)) is { } door && Replicated(player, door);
 

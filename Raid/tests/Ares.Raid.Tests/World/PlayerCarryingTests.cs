@@ -2,6 +2,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -215,6 +216,77 @@ public sealed class PlayerCarryingTests
         Frames(session, ref frame, Fire);
         Frames(session, ref frame, 0);
         Assert.Equal(fired + 1, weapons.ShotsFired);
+    }
+
+    [Fact]
+    public void A_raider_with_full_hands_searches_no_container()
+    {
+        ScriptedPlayer session = new();
+        LootContainer container = LootTests.Cabinet(session);
+        (uint frame, double at) = LootTests.Reach(session, container);
+        Assert.True(session.Raid.Carryables.PickUp(Place(session), session.Member.Id));
+        session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
+        session.Service(at);
+        Assert.Equal(0, session.Channels.LootSearches);
+        Assert.Contains("Carrying", Assert.Single(session.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
+
+        Assert.NotNull(session.Raid.Carryables.LetGo(session.Member.Id, session.Raid.WorldSeconds(at)));
+        session.Input(frame + 3, frame + 6, position: container.Prompt);
+        session.Input(frame + 6, frame + 9, container.Interaction, container.Interaction, container.Prompt);
+        session.Service(at + 0.1);
+        Assert.Equal(1, session.Channels.LootSearches);
+    }
+
+    [Fact]
+    public void A_raider_with_full_hands_picks_up_no_item()
+    {
+        ScriptedRaiders raid = new(new ScriptedPlayer(loadout: InventoryTests.StandardLoadout()));
+        ScriptedPlayer session = raid.First;
+        WorldPickup pickup = session.Raid.Pickups.Place(PickupTests.Ducks(4), session.Member.Spawn.Location, default);
+        Assert.True(session.Raid.Carryables.PickUp(Place(session), session.Member.Id));
+        raid.Run(2);
+        Assert.True(session.Channels.HasPickup(pickup.Index));
+        raid.Press(session, pickup.Interaction);
+        Assert.Contains("Carrying", Assert.Single(session.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
+        Assert.Equal(0, session.Channels.PickupsTaken);
+
+        Assert.NotNull(session.Raid.Carryables.LetGo(session.Member.Id, raid.World));
+        raid.Run(1);
+        raid.Press(session, pickup.Interaction);
+        Assert.Equal(1, session.Channels.PickupsTaken);
+    }
+
+    [Fact]
+    public void A_raider_with_full_hands_disarms_no_mine()
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.JumpMines.IsEmpty, "The game data has no mines.");
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        RaidMine mine = session.Raid.Mines.Place(new RoundShooter(session.Member.Id, 0, 0, default, false),
+            new PlacedMine(TestGameData.Data.Items.JumpMines[0], new DeployPlacement(session.Member.Spawn.Location, default), 0), session.Raid.WorldSeconds(at));
+        Hold(session, ref frame, ref at);
+        Press(session, ref frame, MineBunches.DisarmInteraction(mine.Index));
+        Assert.Contains("Carrying", Assert.Single(session.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
+        Run(session, ref frame, ref at, 50);
+        Assert.Equal(MinePhase.Standing, session.Raid.Mines.All[mine.Index].Phase);
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public void A_raider_with_full_hands_breaches_no_door(bool carrying, int breaches)
+    {
+        ScriptedPlayer session = new();
+        Door door = session.Raid.Doors.Doors.First(candidate => TestGameData.Dam.Doors[candidate.Index].StartAsSealed);
+        session.Possess();
+        session.ReportVisible((door.Cell, true, false));
+        foreach (double at in (double[])[100.0, 106.0, 121.0, 121.5, 122.0, 122.5, 123.0])
+        {
+            session.Service(at);
+        }
+
+        Assert.Equal(carrying, carrying && session.Raid.Carryables.PickUp(Place(session), session.Member.Id));
+        session.Input(30, 33, door.Breach);
+        Assert.Equal(breaches, session.Channels.DoorBreaches);
     }
 
     [Fact]
