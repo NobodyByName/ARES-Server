@@ -235,6 +235,24 @@ public sealed class HarvesterCoreTests
         Assert.True(core.WeakPoint(0).Destroyed);
     }
 
+    [Fact]
+    public void A_player_with_a_power_cell_in_their_hands_cannot_search_the_core()
+    {
+        ScriptedRaiders raid = new(HarvesterTests.Player());
+        ScriptedPlayer player = raid.First;
+        OpenCore(raid, player);
+        AtCore(raid, player, 0);
+        GiveCell(player);
+        raid.Press(player, player.Raid.CoreCatalogs!.Core.Interaction(0));
+        raid.Run(1);
+        Assert.Null(player.Member.Inventory.OpenLoot);
+        Assert.StartsWith("Carrying", Assert.Single(player.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
+
+        TakeCell(player);
+        raid.Run(1);
+        Search(raid, player, 0);
+    }
+
     [Theory]
     [InlineData("disconnects")]
     [InlineData("dead")]
@@ -308,6 +326,10 @@ public sealed class HarvesterCoreTests
         Assert.True(player.Raid.Carryables.PickUp(placed.Index, player.Member.Id));
         return placed.Index;
     }
+
+    // The power cell in a player's hands is gone.
+    private static void TakeCell(ScriptedPlayer player) =>
+        Assert.Contains(player.Raid.HarvesterCore!.Design(0).Drop.Accepts, tag => player.Raid.Carryables.Take(player.Member.Id, tag) is not null);
 
     private static double Health(ScriptedPlayer player) => player.Member.Vitals.Health + player.Member.Vitals.Shield.Health;
 

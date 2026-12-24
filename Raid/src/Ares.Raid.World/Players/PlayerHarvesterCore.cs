@@ -83,6 +83,9 @@ internal sealed class PlayerHarvesterCore(ChannelRange core, ChannelRange weakPo
     public bool UsableWhileDowned(IPlayerChannelsContext player, ulong target) => false;
 
     /// <inheritdoc />
+    public bool NeedsFreeHands(IPlayerChannelsContext player, ulong target) => Knows(player, target);
+
+    /// <inheritdoc />
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target) => Find(player, target) is not null && _core.Has(0);
 
     /// <inheritdoc />
