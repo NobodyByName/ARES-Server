@@ -24,25 +24,30 @@ globalThis.AresContent = {
               "name": "Dodge rolls and vaults",
               "id": "dodge-vault",
               "status": "working",
-              "note": "Exhausted raiders roll shorter and vault slower, and heavy loads do the same; both are untested in a live raid, and so is jumping or dropping off a vault. A vault the server does not find itself costs no stamina, which is an assumption."
+              "note": "Exhausted raiders roll shorter, which was shown live, and vault slower, and heavy loads do the same; the vault and the loads are untested in a live raid, and so is jumping or dropping off a vault. A vault the server does not find itself costs no stamina, which is an assumption."
             },
             {
               "name": "Riding ziplines",
               "id": "ziplines",
               "status": "working",
-              "note": "Only the map's own ziplines; players can't place ziplines yet."
+              "note": "Only the map's own ziplines. Players can't place ziplines yet, and the launchers on the maps that shoot out a zipline do nothing."
             },
             {
               "name": "Slowdown when over the weight limit",
               "id": "encumbrance",
               "status": "working",
-              "note": "How much it slows is a setting; the default is the official servers' value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run."
+              "note": "An overloaded raider can't sprint. How much the weight slows is a setting; the default is the official servers' value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run."
             },
             {
               "name": "Fall damage",
               "id": "fall-damage",
               "status": "working",
               "note": "Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run."
+            },
+            {
+              "name": "Being knocked back",
+              "status": "present",
+              "note": "Blasts, landings and rams of ARCs push raiders back, and a hard push makes them drop what they carry in both hands. Not yet shown in a live run."
             }
           ]
         },
@@ -53,7 +58,7 @@ globalThis.AresContent = {
               "name": "Matchmaking",
               "id": "matchmaking",
               "status": "working",
-              "note": "Only the Dam was played in live runs so far."
+              "note": "The Dam, Buried City and Spaceport were played in live runs so far."
             },
             {
               "name": "Spawning in",
@@ -88,7 +93,8 @@ globalThis.AresContent = {
             {
               "name": "Rejoining a raid",
               "id": "rejoin",
-              "status": "missing"
+              "status": "present",
+              "note": "A player whose connection broke gets back into the raid as long as it still holds their place, by queueing for the same raid again. The game's own offer to rejoin is missing. Not yet shown in a live run."
             },
             {
               "name": "Downed state and revives",
@@ -105,7 +111,8 @@ globalThis.AresContent = {
             {
               "name": "End-of-raid results",
               "id": "raid-results",
-              "status": "missing"
+              "status": "present",
+              "note": "Sent at the end of a raid, with the experience it gave. In the last live run the screen didn't appear after one of two raids. The quest progress and the summary of the journey stay empty, and after a death the loadout is missing."
             },
             {
               "name": "Raid timer",
@@ -154,7 +161,7 @@ globalThis.AresContent = {
             {
               "name": "Lush Blooms",
               "status": "present",
-              "note": "More fruit baskets, and on some maps more raider backpacks. The ARCs are those of a regular raid."
+              "note": "More fruit baskets to search. The ARCs are those of a regular raid. The additional raider backpacks are missing."
             },
             {
               "name": "Bird City",
@@ -245,19 +252,19 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Shown live with the Ferro and the Aphelion. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them."
+              "note": "Shown live with the Ferro and the Aphelion, and so was aiming down the sights. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them."
             },
             {
               "name": "Damaging ARCs",
               "id": "arc-damage",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop. How far bullets push the flying ones still needs tuning."
+              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer and Pop; the other ARCs take damage too, not yet shown in a live run. How far bullets push the flying ones still needs tuning."
             },
             {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop; Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter and Skulker are built but not yet seen in a live run. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier and Bully are built but not yet seen in a live run. The Queen and the Matriarch only hurt whoever is near their feet and fire nothing yet. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -269,7 +276,7 @@ globalThis.AresContent = {
               "name": "Looting ARC wrecks",
               "id": "arc-wrecks",
               "status": "working",
-              "note": "Every ARC, one container per wreck. What they hold is a guess operators can edit. Without experience for searching."
+              "note": "Every ARC, the big walking ones part by part, which is not yet shown in a live run. What they hold is a guess operators can edit. Without experience for searching."
             },
             {
               "name": "PvP damage",
@@ -292,12 +299,14 @@ globalThis.AresContent = {
             {
               "name": "Throwables",
               "id": "throwables",
-              "status": "missing"
+              "status": "missing",
+              "note": "Grenades and other throwables can be carried into a raid, but not thrown."
             },
             {
               "name": "Deployables and traps",
               "id": "deployables",
-              "status": "missing"
+              "status": "present",
+              "note": "Raiders put down the Explosive Mine, which goes off when a foe or an ARC comes near and can be disarmed by its owner, or by others with a skill; not yet shown in a live run. Jolt, Pulse and Gas Mines, barricades, traps and placed ziplines are missing."
             },
             {
               "name": "Gadgets",
@@ -407,13 +416,13 @@ globalThis.AresContent = {
               "name": "Crafting",
               "id": "crafting",
               "status": "working",
-              "note": "Players craft at their Workshop stations and learn blueprints. Recipes of the Research Station can't be used without an Outpost."
+              "note": "Players craft at their Workshop stations and learn blueprints; crafting ammunition was shown live. Recipes of the Research Station can't be used without an Outpost."
             },
             {
               "name": "Workshop upgrades",
               "id": "workshop-upgrades",
               "status": "working",
-              "note": "Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. Only the Gunsmith has been upgraded in the game so far, to level II."
+              "note": "Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. The Gunsmith and other stations were upgraded in the game; a station changes its look once the workshop is opened again."
             },
             {
               "name": "Scrappy",
@@ -426,6 +435,11 @@ globalThis.AresContent = {
               "id": "stash-upgrades",
               "status": "working",
               "note": "The expedition and secret stashes are missing."
+            },
+            {
+              "name": "Upgrading weapons",
+              "status": "working",
+              "note": "Weapons are upgraded in the menu for materials. Shown live from level I to II; the higher levels are not yet shown in a live run."
             }
           ]
         },
@@ -442,7 +456,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 43 of the tree's 48 skills have an effect; the others can be unlocked but do nothing yet."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 46 of the tree's 48 skills have an effect; Sure-Footed Scrambler can be unlocked but does nothing yet, and the game itself no longer applies Ready To Roll."
             },
             {
               "name": "Quests",
@@ -553,17 +567,20 @@ globalThis.AresContent = {
             {
               "name": "Movement validation",
               "id": "movement-validation",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The server follows how every player moves, and a client can't act faster than the raid's clock. Whatever goes faster or farther than a raider can is only noted for operators, not refused."
             },
             {
               "name": "Shot validation",
               "id": "shot-validation",
-              "status": "unassessed"
+              "status": "present",
+              "note": "A hit only counts for a shot the server saw fired, and the server works out the damage. Aim, spread, distance and walls in between are not checked yet."
             },
             {
               "name": "Connection security",
               "id": "connection-trust",
-              "status": "unassessed"
+              "status": "working",
+              "note": "Only players who signed in and have a place in a raid can connect to it, each with a secret of their own. A password never leaves the player's computer."
             }
           ]
         }
@@ -588,17 +605,20 @@ globalThis.AresContent = {
                 {
                   "name": "Foggy",
                   "technical": "DA_SessionMod_Weather_TheDam_Foggy",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Close Scrutiny condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Forest Fire",
                   "technical": "DA_SessionMod_Weather_TheDam_ForestFire",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Harvester condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_TheDam_Frigate_Overcast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the ARC Frigate condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Grey Morning",
@@ -609,12 +629,14 @@ globalThis.AresContent = {
                 {
                   "name": "Hazy Day",
                   "technical": "DA_SessionMod_Weather_TheDam_HazyDay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Night",
                   "technical": "DA_SessionMod_Weather_TheDam_Night",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Night Raid condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Pink Sunrise",
@@ -631,17 +653,20 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_TheDam_Thunderstorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Electromagnetic Storm condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Windy Storm",
                   "technical": "DA_SessionMod_Weather_TheDam_WindyStorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Hurricane condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Winter Snow Dam 01",
                   "technical": "DA_SessionMod_Weather_TheDam_WinterSnowDam_01",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Cold Snap condition draw it; not yet checked in a live run."
                 }
               ]
             },
@@ -717,12 +742,14 @@ globalThis.AresContent = {
                 {
                   "name": "Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_BuriedCity_Frigate_Overcast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the ARC Frigate condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Golden Overcast",
                   "technical": "DA_SessionMod_Weather_BuriedCity_GoldenOvercast",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Misty Morning",
@@ -733,7 +760,8 @@ globalThis.AresContent = {
                 {
                   "name": "Night",
                   "technical": "DA_SessionMod_Weather_BuriedCity_Night",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Night Raid condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Red Dawn",
@@ -750,17 +778,20 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_BuriedCity_Thunderstorm",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Windy Storm",
                   "technical": "DA_SessionMod_Weather_BuriedCity_WindyStorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Hurricane condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Winter Snow BC 01",
                   "technical": "DA_SessionMod_Weather_BuriedCity_WinterSnowBC_01",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Cold Snap condition draw it; not yet checked in a live run."
                 }
               ]
             },
@@ -776,8 +807,7 @@ globalThis.AresContent = {
                 {
                   "name": "East",
                   "technical": "DA_ExtractionPoint_BuriedCity_East",
-                  "status": "present",
-                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
+                  "status": "done"
                 },
                 {
                   "name": "Highway Overpass",
@@ -847,12 +877,14 @@ globalThis.AresContent = {
                 {
                   "name": "Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_Spaceport_Frigate_Overcast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the ARC Frigate condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
                   "technical": "DA_SessionMod_Weather_Spaceport_Night",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Night Raid condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Orange Sunset",
@@ -863,7 +895,8 @@ globalThis.AresContent = {
                 {
                   "name": "Pink Morning",
                   "technical": "DA_SessionMod_Weather_Spaceport_PinkMorning",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Thunderstorm",
@@ -874,12 +907,14 @@ globalThis.AresContent = {
                 {
                   "name": "Windy Storm",
                   "technical": "DA_SessionMod_Weather_Spaceport_WindyStorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Hurricane condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Winter Snow 01",
                   "technical": "DA_SessionMod_Weather_Spaceport_WinterSnow_01",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Cold Snap condition draw it; not yet checked in a live run."
                 }
               ]
             },
@@ -913,8 +948,7 @@ globalThis.AresContent = {
                 {
                   "name": "Elevator South",
                   "technical": "DA_ExtractionPoint_Spaceport_Elevator_South",
-                  "status": "present",
-                  "note": "The elevator comes when called and takes players out; not yet shown in a live run."
+                  "status": "done"
                 },
                 {
                   "name": "Elevator West",
@@ -966,7 +1000,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_Frigate_Overcast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the ARC Frigate condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Frosty Morning",
@@ -983,22 +1018,26 @@ globalThis.AresContent = {
                 {
                   "name": "Night",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_Night",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Night Raid condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Snowy",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_Snowy",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Cold Snap condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_Thunderstorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Electromagnetic Storm condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Windy Storm",
                   "technical": "DA_SessionMod_Weather_TheBlueGate_WindyStorm",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Hurricane condition draw it; not yet checked in a live run."
                 }
               ]
             },
@@ -1079,7 +1118,8 @@ globalThis.AresContent = {
                 {
                   "name": "Riventides Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_Riventides_Frigate_Overcast",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it: the ARC Frigate condition doesn't come to this map."
                 },
                 {
                   "name": "Golden Overcast",
@@ -1096,12 +1136,14 @@ globalThis.AresContent = {
                 {
                   "name": "Night",
                   "technical": "DA_SessionMod_Weather_RivenTides_Night",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Night Raid condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Red Dawn",
                   "technical": "DA_SessionMod_Weather_RivenTides_RedDawn",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Sand Storm",
@@ -1171,7 +1213,8 @@ globalThis.AresContent = {
                 {
                   "name": "Blizzard Day",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_BlizzardDay",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Snowblind condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Cloudy Morning",
@@ -1182,12 +1225,14 @@ globalThis.AresContent = {
                 {
                   "name": "Default Day",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_DefaultDay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Frigate_Overcast",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the ARC Frigate condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Frozen Day",
@@ -1198,17 +1243,20 @@ globalThis.AresContent = {
                 {
                   "name": "Night",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Night",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Night Raid condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Redirection",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Redirection",
-                  "status": "unassessed"
+                  "status": "present",
+                  "note": "Raids under the Redirection condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Thunderstorm",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 }
               ]
             },
@@ -1259,7 +1307,8 @@ globalThis.AresContent = {
                 {
                   "name": "Default Day",
                   "technical": "DA_SessionMod_Weather_MountainCompound_DefaultDay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "No raid draws it."
                 },
                 {
                   "name": "Emergency Eve",
@@ -1341,7 +1390,8 @@ globalThis.AresContent = {
             {
               "name": "Practice Range",
               "technical": "DA_Level_PracticeRangeArray",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It can't be entered: only the seven raid maps can be picked."
             }
           ]
         },
@@ -1578,22 +1628,26 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Bettina",
                   "technical": "DA_Item_AssaultRifle_Heavy_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Bettina (Bigger Mag)",
                   "technical": "DA_Item_AssaultRifle_Heavy_01_BiggerMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Bettina (Semi Auto)",
                   "technical": "DA_Item_AssaultRifle_Heavy_01_SemiAuto",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Bettina (Semi Auto, X Rounds)",
                   "technical": "DA_Item_AssaultRifle_Heavy_01_SemiAuto_XRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Rattler",
@@ -1604,32 +1658,38 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rattler",
                   "technical": "DA_Item_AssaultRifle_LowTier_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rattler, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rattler (Incendiary Rounds)",
                   "technical": "DA_Item_AssaultRifle_LowTier_01_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rattler, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rattler (More Reload)",
                   "technical": "DA_Item_AssaultRifle_LowTier_01_MoreReload",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rattler, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rattler (More Reload, Drum Mag)",
                   "technical": "DA_Item_AssaultRifle_LowTier_01_MoreReload_DrumMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rattler, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rattler (More Reload, Drum Mag, Incendiary Rounds)",
                   "technical": "DA_Item_AssaultRifle_LowTier_01_MoreReload_DrumMag_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rattler, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rattler (More Reload, Incendiary Rounds)",
                   "technical": "DA_Item_AssaultRifle_LowTier_01_MoreReload_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rattler, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Kettle",
@@ -1640,27 +1700,32 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Kettle (Anti Shield)",
                   "technical": "DA_Item_AssaultRifle_Pneumatic_01_AntiShield",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Kettle, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Kettle (Anti Shield, Full Auto)",
                   "technical": "DA_Item_AssaultRifle_Pneumatic_01_AntiShield_FullAuto",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Kettle, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Kettle",
                   "technical": "DA_Item_AssaultRifle_Pneumatic_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Kettle, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Kettle (Full Auto)",
                   "technical": "DA_Item_AssaultRifle_Pneumatic_01_FullAuto",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Kettle, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Kettle (X Rounds)",
                   "technical": "DA_Item_AssaultRifle_Pneumatic_01_XRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Kettle, with its own changes; not yet shown in a live run."
                 }
               ]
             },
@@ -1676,7 +1741,9 @@ globalThis.AresContent = {
                     "weapon-mods",
                     "durability",
                     "dropping",
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -1688,62 +1755,74 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Aphelion",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Bigger Mag)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_BiggerMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Bigger Mag, Charged Burst)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_BiggerMag_ChargedBurst",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Bigger Mag, Charged Burst, Incendiary Rounds)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_BiggerMag_ChargedBurst_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Bigger Mag, Charged Burst, Increased Burst)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_BiggerMag_ChargedBurst_IncreasedBurst",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Bigger Mag, Charged Burst, Increased Burst, Incendiary Rounds)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_BiggerMag_ChargedBurst_IncreasedBurst_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Bigger Mag, Incendiary Rounds)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_BiggerMag_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Charged Burst)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_ChargedBurst",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Charged Burst, Incendiary Rounds)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_ChargedBurst_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Charged Burst, Increased Burst)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_ChargedBurst_IncreasedBurst",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Charged Burst, Increased Burst, Incendiary Rounds)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_ChargedBurst_IncreasedBurst_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Aphelion (Incendiary Rounds)",
                   "technical": "DA_Item_BattleRifle_EnergyBurst_01_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Aphelion, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Renegade",
@@ -1754,22 +1833,26 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Renegade",
                   "technical": "DA_Item_BattleRifle_LeverAction_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Renegade, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Renegade (More Reload)",
                   "technical": "DA_Item_BattleRifle_LeverAction_01_MoreReload",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Renegade, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Renegade (More Reload, Scoped)",
                   "technical": "DA_Item_BattleRifle_LeverAction_01_MoreReload_Scoped",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Renegade, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Renegade (Scoped)",
                   "technical": "DA_Item_BattleRifle_LeverAction_01_Scoped",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Renegade, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Stiletto",
@@ -1797,17 +1880,20 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Anvil",
                   "technical": "DA_Item_HandCannon_SingleAction_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Anvil, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Anvil (Projectile Splitter)",
                   "technical": "DA_Item_HandCannon_SingleAction_01_ProjectileSplitter",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Anvil, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Anvil (X Rounds)",
                   "technical": "DA_Item_HandCannon_SingleAction_01_XRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Anvil, with its own changes; not yet shown in a live run."
                 }
               ]
             },
@@ -1834,42 +1920,50 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Burletta",
                   "technical": "DA_Item_Pistol_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Burst)",
                   "technical": "DA_Item_Pistol_01_Burst",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Burst, Increased Burst)",
                   "technical": "DA_Item_Pistol_01_Burst_IncreasedBurst",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Burst, Increased Burst, Sprint Shooting)",
                   "technical": "DA_Item_Pistol_01_Burst_IncreasedBurst_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Burst, Sprint Shooting)",
                   "technical": "DA_Item_Pistol_01_Burst_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Full Auto)",
                   "technical": "DA_Item_Pistol_01_FullAuto",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Full Auto, Sprint Shooting)",
                   "technical": "DA_Item_Pistol_01_FullAuto_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Burletta (Sprint Shooting)",
                   "technical": "DA_Item_Pistol_01_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Burletta, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Venator",
@@ -1886,22 +1980,26 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Hairpin",
                   "technical": "DA_Item_Pistol_Silenced_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hairpin (Incendiary Rounds)",
                   "technical": "DA_Item_Pistol_Silenced_01_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hairpin (Semi Auto)",
                   "technical": "DA_Item_Pistol_Silenced_01_SemiAuto",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hairpin (Semi Auto, Sprint Shooting)",
                   "technical": "DA_Item_Pistol_Silenced_01_SemiAuto_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hairpin (Tracker Rounds)",
@@ -1935,32 +2033,38 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Canto",
                   "technical": "DA_Item_SMG_Medium_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Canto, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Canto (Carbine)",
                   "technical": "DA_Item_SMG_Medium_01_Carbine",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Canto, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Canto (Incendiary Rounds)",
                   "technical": "DA_Item_SMG_Medium_01_IncendiaryRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Canto, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Canto (Incendiary Rounds, Carbine)",
                   "technical": "DA_Item_SMG_Medium_01_IncendiaryRounds_Carbine",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Canto, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Canto (Incendiary Rounds, Sprint Shooting)",
                   "technical": "DA_Item_SMG_Medium_01_IncendiaryRounds_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Canto, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Canto (Sprint Shooting)",
                   "technical": "DA_Item_SMG_Medium_01_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Canto, with its own changes; not yet shown in a live run."
                 }
               ]
             },
@@ -1982,22 +2086,26 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Il Toro",
                   "technical": "DA_Item_Shotgun_PumpAction_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Il Toro (More Reload)",
                   "technical": "DA_Item_Shotgun_PumpAction_01_MoreReload",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Il Toro (More Reload, Slug Rounds)",
                   "technical": "DA_Item_Shotgun_PumpAction_01_MoreReload_SlugRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Il Toro (Slug Rounds)",
                   "technical": "DA_Item_Shotgun_PumpAction_01_SlugRounds",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Vulcano",
@@ -2019,22 +2127,26 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Osprey (Anti Weak Point)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_AntiWeakPoint",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Straight Bolt)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_StraightBolt",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Straight Bolt, Anti Weak Point)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_StraightBolt_AntiWeakPoint",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Tracker Rounds)",
@@ -2057,42 +2169,50 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Jupiter",
                   "technical": "DA_Item_Special_Railgun_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Bigger Mag)",
                   "technical": "DA_Item_Special_Railgun_01_BiggerMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Bigger Mag, Scoped)",
                   "technical": "DA_Item_Special_Railgun_01_BiggerMag_Scoped",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Bigger Mag, Scoped, Straight Bolt)",
                   "technical": "DA_Item_Special_Railgun_01_BiggerMag_Scoped_StraightBolt",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Bigger Mag, Straight Bolt)",
                   "technical": "DA_Item_Special_Railgun_01_BiggerMag_StraightBolt",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Scoped)",
                   "technical": "DA_Item_Special_Railgun_01_Scoped",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Scoped, Straight Bolt)",
                   "technical": "DA_Item_Special_Railgun_01_Scoped_StraightBolt",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Jupiter (Straight Bolt)",
                   "technical": "DA_Item_Special_Railgun_01_StraightBolt",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run."
                 }
               ]
             },
@@ -2108,7 +2228,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Hullcracker",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Hullcracker, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hullcracker (Incendiary Rounds)",
@@ -2125,7 +2246,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Hullcracker (Mag Reload)",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01_MagReload",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Hullcracker, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Rascal",
@@ -2136,12 +2258,14 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rascal",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rascal, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (High Velocity)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_HighVelocity",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rascal, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (High Velocity, Incendiary Rounds)",
@@ -2152,7 +2276,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rascal (High Velocity, Sprint Shooting)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rascal, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (High Velocity, Sprint Shooting, Incendiary Rounds)",
@@ -2169,7 +2294,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Rascal (Sprint Shooting)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_SprintShooting",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Rascal, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (Sprint Shooting, Incendiary Rounds)",
@@ -2186,32 +2312,38 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Equalizer (Anti Weak Point)",
                   "technical": "DA_Item_Special_BeamRifle_01_AntiWeakPoint",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Equalizer, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Equalizer (Anti Weak Point, Bigger Mag)",
                   "technical": "DA_Item_Special_BeamRifle_01_AntiWeakPoint_BiggerMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Equalizer, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Equalizer",
                   "technical": "DA_Item_Special_BeamRifle_01_Ascended",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Equalizer, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Equalizer (Bigger Mag)",
                   "technical": "DA_Item_Special_BeamRifle_01_BiggerMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Equalizer, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Equalizer (Ramping Damage)",
                   "technical": "DA_Item_Special_BeamRifle_01_RampingDamage",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Equalizer, with its own changes; not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Equalizer (Ramping Damage, Bigger Mag)",
                   "technical": "DA_Item_Special_BeamRifle_01_RampingDamage_BiggerMag",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Draws, aims, fires and reloads like the Equalizer, with its own changes; not yet shown in a live run."
                 }
               ]
             }
@@ -2231,7 +2363,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_HeavyAmmo",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "field-crafting"
               ]
             },
             {
@@ -2269,17 +2402,29 @@ globalThis.AresContent = {
                 {
                   "name": "Extended Light Mag I",
                   "technical": "DA_Item_WeaponMod_MagazineLight_Extended_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Light Mag II",
                   "technical": "DA_Item_WeaponMod_MagazineLight_Extended_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Light Mag III",
                   "technical": "DA_Item_WeaponMod_MagazineLight_Extended_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2289,17 +2434,29 @@ globalThis.AresContent = {
                 {
                   "name": "Extended Medium Mag I",
                   "technical": "DA_Item_WeaponMod_MagazineMedium_Extended_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Medium Mag II",
                   "technical": "DA_Item_WeaponMod_MagazineMedium_Extended_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Medium Mag III",
                   "technical": "DA_Item_WeaponMod_MagazineMedium_Extended_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2309,17 +2466,29 @@ globalThis.AresContent = {
                 {
                   "name": "Extended Shotgun Mag I",
                   "technical": "DA_Item_WeaponMod_MagazineShotgun_Extended_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Shotgun Mag II",
                   "technical": "DA_Item_WeaponMod_MagazineShotgun_Extended_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Shotgun Mag III",
                   "technical": "DA_Item_WeaponMod_MagazineShotgun_Extended_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2329,62 +2498,110 @@ globalThis.AresContent = {
                 {
                   "name": "Muzzle Brake I",
                   "technical": "DA_Item_WeaponMod_Muzzle_Brake_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Muzzle Brake II",
                   "technical": "DA_Item_WeaponMod_Muzzle_Brake_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Muzzle Brake III",
                   "technical": "DA_Item_WeaponMod_Muzzle_Brake_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Compensator I",
                   "technical": "DA_Item_WeaponMod_Muzzle_Compensator_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Compensator II",
                   "technical": "DA_Item_WeaponMod_Muzzle_Compensator_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Compensator III",
                   "technical": "DA_Item_WeaponMod_Muzzle_Compensator_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Barrel I",
                   "technical": "DA_Item_WeaponMod_Muzzle_ExtendedBarrel_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Barrel II",
                   "technical": "DA_Item_WeaponMod_Muzzle_ExtendedBarrel_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Extended Barrel III",
                   "technical": "DA_Item_WeaponMod_Muzzle_ExtendedBarrel_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Silencer I",
                   "technical": "DA_Item_WeaponMod_Muzzle_Silencer_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Silencer II",
                   "technical": "DA_Item_WeaponMod_Muzzle_Silencer_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Silencer III",
                   "technical": "DA_Item_WeaponMod_Muzzle_Silencer_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2394,22 +2611,38 @@ globalThis.AresContent = {
                 {
                   "name": "Shotgun Choke I",
                   "technical": "DA_Item_WeaponMod_ShotgunMuzzle_Choke_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Shotgun Choke II",
                   "technical": "DA_Item_WeaponMod_ShotgunMuzzle_Choke_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Shotgun Choke III",
                   "technical": "DA_Item_WeaponMod_ShotgunMuzzle_Choke_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Shotgun Silencer",
                   "technical": "DA_Item_WeaponMod_ShotgunMuzzle_Silencer_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2419,32 +2652,56 @@ globalThis.AresContent = {
                 {
                   "name": "Kinetic Converter",
                   "technical": "DA_Item_WeaponMod_Stock_ActiveStabilizer_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Lightweight Stock",
                   "technical": "DA_Item_WeaponMod_Stock_Lightweight_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Padded Stock",
                   "technical": "DA_Item_WeaponMod_Stock_Padded_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Stable Stock I",
                   "technical": "DA_Item_WeaponMod_Stock_Stable_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Stable Stock II",
                   "technical": "DA_Item_WeaponMod_Stock_Stable_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Stable Stock III",
                   "technical": "DA_Item_WeaponMod_Stock_Stable_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2454,37 +2711,65 @@ globalThis.AresContent = {
                 {
                   "name": "Angled Grip I",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_AngledGrip_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Angled Grip II",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_AngledGrip_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Angled Grip III",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_AngledGrip_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Horizontal Grip",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_HorizontalGrip_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Vertical Grip I",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_VerticalGrip_01",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Vertical Grip II",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_VerticalGrip_02",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 },
                 {
                   "name": "Vertical Grip III",
                   "technical": "DA_Item_WeaponMod_UnderBarrel_VerticalGrip_03",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "waitingOn": [
+                    "weapon-mods"
+                  ]
                 }
               ]
             },
@@ -2494,7 +2779,8 @@ globalThis.AresContent = {
                 {
                   "name": "Deprecated Anvil Splitter",
                   "technical": "DA_Item_WeaponMod_Tech_ProjectileSplitter",
-                  "status": "present"
+                  "status": "present",
+                  "note": "Only a leftover in the game's files: it changes nothing on a weapon."
                 }
               ]
             }
@@ -2507,7 +2793,10 @@ globalThis.AresContent = {
               "name": "Heavy Shield",
               "technical": "DA_Item_Armor_HeavyBody",
               "status": "present",
-              "note": "Slows running and sprinting by 10%; not yet shown in a live run."
+              "note": "No equip charge-up. Slows running and sprinting by 10%; not yet shown in a live run.",
+              "waitingOn": [
+                "durability"
+              ]
             },
             {
               "name": "Light Shield",
@@ -2538,28 +2827,50 @@ globalThis.AresContent = {
               "status": "almost",
               "waitingOn": [
                 "augment-skills",
-                "encumbrance"
+                "encumbrance",
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
               "name": "Combat Mk. 2",
               "technical": "DA_Item_Augment_Combat_T2",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Combat Mk. 3 (Aggressive)",
               "technical": "DA_Item_Augment_Combat_T3_Aggressive",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Combat Mk. 3 (Flanking)",
               "technical": "DA_Item_Augment_Combat_T3_Flanking",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Free Loadout Augment",
               "technical": "DA_Item_Augment_Looting_FreeLoadout",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "encumbrance"
+              ]
             },
             {
               "name": "Looting Mk. 1",
@@ -2567,33 +2878,61 @@ globalThis.AresContent = {
               "status": "almost",
               "waitingOn": [
                 "augment-skills",
-                "encumbrance"
+                "encumbrance",
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
               "name": "Looting Mk. 2",
               "technical": "DA_Item_Augment_Looting_T2",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Looting Mk. 3 (Cautious)",
               "technical": "DA_Item_Augment_Looting_T3_Cautious",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Looting Mk. 3 (Survivor)",
               "technical": "DA_Item_Augment_Looting_T3_DBNO",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Tactical Mk. 3 (Revival)",
               "technical": "DA_Item_Augment_Raider_T4_Revival",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Looting Mk. 3 (Safekeeper)",
               "technical": "DA_Item_Augment_Raider_T4_Safekeeper",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Tactical Mk. 1",
@@ -2601,28 +2940,51 @@ globalThis.AresContent = {
               "status": "almost",
               "waitingOn": [
                 "augment-skills",
-                "encumbrance"
+                "encumbrance",
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
               "name": "Tactical Mk. 2",
               "technical": "DA_Item_Augment_Utility_T2",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Tactical Mk. 3 (Defensive)",
               "technical": "DA_Item_Augment_Utility_T3_Defensive",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Tactical Mk. 3 (Healing)",
               "technical": "DA_Item_Augment_Utility_T3_Healing",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             },
             {
               "name": "Tactical Mk. 3 (Smoke)",
               "technical": "DA_Item_Augment_Utility_T3_Smoke",
-              "status": "present"
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "waitingOn": [
+                "augment-skills",
+                "encumbrance"
+              ]
             }
           ]
         },
@@ -2633,6 +2995,7 @@ globalThis.AresContent = {
               "name": "Raider Tool",
               "technical": "DA_Item_BasicMeleeWeapon",
               "status": "almost",
+              "note": "Its attacks on ARCs and raiders are in, but not yet shown in a live run.",
               "waitingOn": [
                 "melee"
               ]
@@ -2650,45 +3013,69 @@ globalThis.AresContent = {
             {
               "name": "Adrenaline Shot",
               "technical": "DA_Item_AdrenalinShot",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used in a raid yet.",
+              "waitingOn": [
+                "healing"
+              ]
             },
             {
               "name": "Surge Shield Recharger",
               "technical": "DA_Item_Armorpack",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
               "name": "Agave Juice",
               "technical": "DA_Item_Consumable_AgaveJuice",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used in a raid yet.",
+              "waitingOn": [
+                "healing"
+              ]
             },
             {
               "name": "Fruit Mix",
               "technical": "DA_Item_Consumable_FruitMix",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used in a raid yet.",
+              "waitingOn": [
+                "healing"
+              ]
             },
             {
               "name": "Shield Recharger",
               "technical": "DA_Item_Consumable_ShieldOverTimePack",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
               "name": "Defibrillator",
               "technical": "DA_Item_Defibrillator",
-              "status": "present"
+              "status": "present",
+              "note": "Reviving others is missing, so it does nothing yet.",
+              "waitingOn": [
+                "downed-revive"
+              ]
             },
             {
               "name": "Herbal Bandage",
               "technical": "DA_Item_HealingHoT_Improvised",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
@@ -2696,7 +3083,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_HealingHoT_Medium",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -2704,7 +3093,10 @@ globalThis.AresContent = {
               "technical": "DA_Item_HealingHoT_Small",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
@@ -2712,21 +3104,32 @@ globalThis.AresContent = {
               "technical": "DA_Item_HealthPack_01",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
               "name": "Vita Spray",
               "technical": "DA_Item_HealthSpray",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used in a raid yet.",
+              "waitingOn": [
+                "healing"
+              ]
             },
             {
               "name": "Integrated Defibrillator",
               "technical": "DA_Item_IntegratedDefibrillator",
-              "status": "present"
+              "status": "present",
+              "note": "Part of an augment. Reviving others is missing, so it does nothing yet.",
+              "waitingOn": [
+                "downed-revive",
+                "augment-skills"
+              ]
             },
             {
-              "name": "Integrated Shield Repair",
+              "name": "Integrated Shield Recharger",
               "technical": "DA_Item_IntegratedShieldRepair",
               "status": "almost",
               "waitingOn": [
@@ -2741,122 +3144,215 @@ globalThis.AresContent = {
             {
               "name": "Snap Blast Grenade",
               "technical": "DA_Item_BasicStickyGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Crash Mat",
               "technical": "DA_Item_CrashPad",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Blaze Grenade",
               "technical": "DA_Item_DoTGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Firecracker",
               "technical": "DA_Item_Firecrackers",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
-              "name": "Health Cloud",
+              "name": "Cloud of Renewal",
               "technical": "DA_Item_HealthCloud",
-              "status": "present"
+              "status": "present",
+              "note": "Part of the augment Tactical Mk. 3 (Healing), whose skill is missing.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
               "name": "Heavy Fuze Grenade",
               "technical": "DA_Item_HEGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Seeker Grenade",
               "technical": "DA_Item_HomingMissileGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Wolfpack",
               "technical": "DA_Item_ScatterMissileGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Smoke Grenade",
               "technical": "DA_Item_SmokeGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Showstopper",
               "technical": "DA_Item_StunGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Blue Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Blue",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Green Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Green",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Red Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Red",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Yellow Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Yellow",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Light Impact Grenade",
               "technical": "DA_Item_Throwable_ImpactGrenade_Small",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Shrapnel Grenade",
               "technical": "DA_Item_Throwable_ShrapnelGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Li'l Smoke Grenade",
               "technical": "DA_Item_Throwable_SmokeGrenade_Small",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Gas Grenade",
               "technical": "DA_Item_Throwable_StaminaDoTGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Tagging Grenade",
               "technical": "DA_Item_Throwable_TaggingGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Yank Grenade",
               "technical": "DA_Item_Throwable_TetherGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Trailblazer",
               "technical": "DA_Item_Throwable_Trailblazer",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Lure Grenade",
               "technical": "DA_Item_ThrowableDecoy",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Unkown item",
               "technical": "DA_Item_HomingMissile",
-              "status": "present"
+              "status": "present",
+              "note": "Not an item players carry: the game files list it among the missiles that ARCs fire."
             },
             {
               "name": "Volcanic Rock",
               "technical": "DA_Item_Throwable_VolcanicRock",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             }
           ]
         },
@@ -2890,32 +3386,56 @@ globalThis.AresContent = {
             {
               "name": "Blaze Grenade Trap",
               "technical": "DA_Item_LaserTrap_DoTGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Smoke Grenade Trap",
               "technical": "DA_Item_LaserTrap_SmokeGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Gas Grenade Trap",
               "technical": "DA_Item_LaserTrap_StaminaDoT",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Lure Grenade Trap",
               "technical": "DA_Item_LaserTrap_ThrowableDecoy",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Trigger 'Nade",
               "technical": "DA_Item_StickyRemoteGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Deadline",
               "technical": "DA_Item_TimedMine_Explosive",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             }
           ]
         },
@@ -2925,42 +3445,74 @@ globalThis.AresContent = {
             {
               "name": "Remote Raider Flare",
               "technical": "DA_Item_Deployable_RemoteFlareTrap",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Barricade Kit",
               "technical": "DA_Item_DeployableBarricade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Door Blocker",
               "technical": "DA_Item_DoorBlocker",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Surge Coil",
               "technical": "DA_Item_EmitterTrap_TeslaCoil",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Fireworks Box",
               "technical": "DA_Item_RemoteTrap_FireworkBox",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Emperor Beacon",
               "technical": "DA_Item_Transmitter",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "White Flag",
               "technical": "DA_Item_WhiteFlag",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Zipline",
               "technical": "DA_Item_Zipline",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not placed yet, so raids have none to find.",
+              "waitingOn": [
+                "deployables"
+              ]
             }
           ]
         },
@@ -2970,97 +3522,168 @@ globalThis.AresContent = {
             {
               "name": "Photoelectric Cloak",
               "technical": "DA_Item_ARCFriendifierGadgetV2",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Basic Camera",
               "technical": "DA_Item_BasicCamera",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Advanced Camera",
               "technical": "DA_Item_Camera",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Binoculars",
               "technical": "DA_Item_CommonBinoculars",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Noisemaker",
               "technical": "DA_Item_Deployable_SoundTrap",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not put down yet.",
+              "waitingOn": [
+                "deployables"
+              ]
             },
             {
               "name": "Acoustic Guitar",
               "technical": "DA_Item_Gadget_Instrument_AcousticGuitar",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Banjo",
               "technical": "DA_Item_Gadget_Instrument_Banjo",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Recorder",
               "technical": "DA_Item_Gadget_Instrument_Flute",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Harmonica",
               "technical": "DA_Item_Gadget_Instrument_Harmonica",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Shaker",
               "technical": "DA_Item_Gadget_Instrument_Shaker",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Grappling Hook",
               "technical": "DA_Item_GrapplingHook",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Integrated Binoculars",
               "technical": "DA_Item_IntegratedBinoculars",
-              "status": "present"
+              "status": "present",
+              "note": "Part of an augment; it cannot be used yet.",
+              "waitingOn": [
+                "gadgets",
+                "augment-skills"
+              ]
             },
             {
               "name": "Dockmaster's Detector",
               "technical": "DA_Item_MetalDetector_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Mountaineer’s Detector",
               "technical": "DA_Item_MetalDetector_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Powered Descender",
               "technical": "DA_Item_PoweredDescender",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Snap Hook",
               "technical": "DA_Item_SnapHook",
               "status": "almost",
+              "note": "Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again.",
               "waitingOn": [
                 "durability",
-                "crafting"
-              ],
-              "note": "Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again."
+                "crafting",
+                "recycling",
+                "field-salvage"
+              ]
             },
             {
               "name": "Flame Spray",
               "technical": "DA_Item_SprayCan_Fire",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Tether Launcher",
               "technical": "DA_Item_TetherGun",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried, but not used yet.",
+              "waitingOn": [
+                "gadgets"
+              ]
             }
           ]
         },
@@ -3070,12 +3693,21 @@ globalThis.AresContent = {
             {
               "name": "Raider Hatch Key",
               "technical": "DA_Item_KeyItem_RaiderHatchKey",
-              "status": "present"
+              "status": "almost",
+              "waitingOn": [
+                "crafting",
+                "field-crafting"
+              ]
             },
             {
-              "name": "Salvage Ancient Fort Security Code",
+              "name": "Ancient Fort Security Code",
               "technical": "DA_Item_Salvage_AncientFortSecurityCode",
-              "status": "present"
+              "status": "present",
+              "note": "A printer gives it when the gate of Blue Gate is locked, and the consoles there take it; it expires when its raider extracts. Not yet shown in a live run.",
+              "waitingOn": [
+                "blue-gate",
+                "map-conditions"
+              ]
             },
             {
               "name": "Blue Gate Confiscation Room Key",
@@ -3144,7 +3776,8 @@ globalThis.AresContent = {
             {
               "name": "Emperor Gateway Conduit",
               "technical": "DA_Item_Salvage_CollectorKey_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be crafted and carried, but there is nothing it opens yet."
             },
             {
               "name": "Hidden Bunker Key",
@@ -3160,7 +3793,8 @@ globalThis.AresContent = {
             {
               "name": "Expired Security Code",
               "technical": "DA_Item_Salvage_ExpiredSecurityCode",
-              "status": "present"
+              "status": "present",
+              "note": "What a security code turns into when its raider extracts with it; not yet shown in a live run."
             },
             {
               "name": "Pendola Pass Observatory Key",
@@ -3229,17 +3863,28 @@ globalThis.AresContent = {
             {
               "name": "Patrol Car Key",
               "technical": "DA_Item_Salvage_PatrolCarKey",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but there is nothing it opens yet."
             },
             {
-              "name": "Salvage Pilgrims Peak Security Code",
+              "name": "Pilgrim's Peak Security Code",
               "technical": "DA_Item_Salvage_PilgrimsPeakSecurityCode",
-              "status": "present"
+              "status": "present",
+              "note": "A printer gives it when the gate of Blue Gate is locked, and the consoles there take it; it expires when its raider extracts. Not yet shown in a live run.",
+              "waitingOn": [
+                "blue-gate",
+                "map-conditions"
+              ]
             },
             {
-              "name": "Salvage Raiders Refuge Security Code",
+              "name": "Raider's Refuge Security Code",
               "technical": "DA_Item_Salvage_RaidersRefugeSecurityCode",
-              "status": "present"
+              "status": "present",
+              "note": "A printer gives it when the gate of Blue Gate is locked, and the consoles there take it; it expires when its raider extracts. Not yet shown in a live run.",
+              "waitingOn": [
+                "blue-gate",
+                "map-conditions"
+              ]
             },
             {
               "name": "Riven Tides Crane House Keycard",
@@ -3322,9 +3967,14 @@ globalThis.AresContent = {
               ]
             },
             {
-              "name": "Salvage Security Code",
+              "name": "Reinforced Reception Security Code",
               "technical": "DA_Item_Salvage_SecurityCode",
-              "status": "present"
+              "status": "present",
+              "note": "A printer gives it when the gate of Blue Gate is locked, and the consoles there take it; it expires when its raider extracts. Not yet shown in a live run.",
+              "waitingOn": [
+                "blue-gate",
+                "map-conditions"
+              ]
             },
             {
               "name": "Spaceport Control Tower Key",
@@ -3391,7 +4041,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Chemicals",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "field-crafting"
                   ]
                 },
                 {
@@ -3399,7 +4050,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Fabric",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "field-crafting"
                   ]
                 },
                 {
@@ -3423,7 +4075,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Plastic",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "field-crafting"
                   ]
                 },
                 {
@@ -3431,7 +4084,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Rubber",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "field-crafting"
                   ]
                 },
                 {
@@ -3439,7 +4093,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ScrapMetal",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "field-crafting"
                   ]
                 },
                 {
@@ -3447,7 +4102,7 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_SheetMetal",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "recycling"
                   ]
                 }
               ]
@@ -3460,7 +4115,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Consumable_Moss",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3468,7 +4126,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_AdvancedARCPowercell",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3476,7 +4136,7 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_AscensionFragments",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "recycling"
                   ]
                 },
                 {
@@ -3516,7 +4176,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Battery",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3524,7 +4186,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Canister",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3532,7 +4197,7 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Collector1",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3564,7 +4229,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_CommonAscensionModule",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling"
                   ]
                 },
                 {
@@ -3572,7 +4238,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ComplexGunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3580,7 +4248,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_DuctTape",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3588,7 +4258,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_EpicAscensionModule",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling"
                   ]
                 },
                 {
@@ -3596,7 +4267,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ExodusPrototype",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3604,7 +4277,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Frigate1",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3612,7 +4286,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_FrozenTrailMechanical1",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3620,7 +4297,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_FrozenTrailMechanical2",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3628,7 +4307,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_FrozenTrailMechanical3",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3636,7 +4316,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_FrozenTrailMechanical4",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3644,7 +4325,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_FrozenTrailTech2",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3652,7 +4335,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_GunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3660,7 +4345,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_LegendaryAscensionModule",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling"
                   ]
                 },
                 {
@@ -3668,7 +4354,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_LightGunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3676,7 +4364,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Magnet",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3684,7 +4374,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Mat_ARC_Core",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "field-crafting"
                   ]
                 },
                 {
@@ -3692,7 +4383,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Mat_ARC_Metal",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3700,7 +4393,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Mat_ArcCircuitBoard",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3708,7 +4403,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Mat_ArcMechanism",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3716,7 +4413,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Mat_HeavyGunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3724,7 +4423,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_MediumGunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3732,7 +4433,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Oil",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3740,7 +4444,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Processor",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3748,7 +4454,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_RareAscensionModule",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling"
                   ]
                 },
                 {
@@ -3756,7 +4463,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Rope",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3764,7 +4474,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Sensors",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3772,7 +4485,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ShotgunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3780,7 +4494,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_SpeakerComponent",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3788,7 +4505,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_SteelSpring",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3796,7 +4516,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_SynthesizedFuel",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3804,7 +4526,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Syringe",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3812,7 +4536,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_TorchGinger",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3820,7 +4547,8 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_UncommonAscensionModule",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling"
                   ]
                 },
                 {
@@ -3828,7 +4556,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_VoltageConverter",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3836,7 +4566,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_Wires",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 }
               ]
@@ -3849,7 +4582,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_AdvancedElectricalComponents",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3857,7 +4593,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_AdvancedGunParts",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3865,7 +4603,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_AntiSeptic",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3873,7 +4613,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ElectricalComponents",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3881,7 +4623,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ExplosiveMixture",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3889,7 +4634,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_MagneticAccelerator",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3897,7 +4644,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_MechanicalComponents",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3905,7 +4655,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_ModComponents",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3913,7 +4665,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_PowerRod",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3921,7 +4675,10 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_RefinedExplosives",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-crafting",
+                    "field-salvage"
                   ]
                 },
                 {
@@ -3929,7 +4686,9 @@ globalThis.AresContent = {
                   "technical": "DA_Item_Salvage_WovenCloth",
                   "status": "almost",
                   "waitingOn": [
-                    "crafting"
+                    "crafting",
+                    "recycling",
+                    "field-salvage"
                   ]
                 }
               ]
@@ -3944,7 +4703,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Accordion_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3952,7 +4712,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_AlarmClock",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3960,7 +4721,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_ArcCoolant_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3968,7 +4730,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_ArcImpureCoolant_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3976,7 +4740,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Baton_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3984,7 +4749,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_BicyclePump_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3992,7 +4758,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_BrokenARCMechanism",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4008,7 +4775,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_CameraLens_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4016,7 +4785,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_CandleHolder",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4024,7 +4794,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Chonk_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4032,7 +4804,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_CometPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4040,7 +4814,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Coolant",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4048,7 +4823,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_CoolingCoil",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4056,7 +4833,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_CoolingFan",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4104,7 +4883,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_CrumpledPlasticBottle",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4112,7 +4892,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_DamagedHeatSink",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4120,7 +4901,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_DivingGoggles_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4128,7 +4910,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Extractor_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4136,7 +4920,10 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FireballPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
@@ -4144,7 +4931,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FlashlightBroken_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4152,7 +4940,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FlowController",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4160,7 +4949,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrequencyModulationBox",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4168,7 +4958,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FriedMotherboard",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4176,7 +4967,10 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrozenTrailMat1",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
@@ -4184,7 +4978,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrozenTrailMat2",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4192,7 +4987,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrozenTrailMat3",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4200,7 +4996,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrozenTrailTech1",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4208,7 +5006,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrozenTrailTech3",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4216,7 +5015,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrozenTrailTech4",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4224,7 +5024,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FryingPan",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4232,7 +5033,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_GeigerCounter",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4240,7 +5042,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_GuidanceSystem_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4248,7 +5052,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Handcuffs",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4256,7 +5061,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Headphones",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4264,7 +5070,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_HeavyDroneLaser_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4272,7 +5080,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Hornetflamethrower_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4280,7 +5090,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_HouseholdCleaner",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4288,7 +5100,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Humidifier_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4296,7 +5109,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_IndustrialBattery",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4304,7 +5119,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_IndustrialCharger",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4312,7 +5128,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_IndustrialMagnet",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4320,7 +5137,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_IonSputter",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4328,7 +5146,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_LaboratoryReagents",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4336,7 +5155,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Magnetron",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4344,7 +5164,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Baron_Cloth",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4352,7 +5173,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Baron_Ingot",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4360,7 +5183,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Baron_Oil",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4368,7 +5193,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Baron_Rubber",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4376,7 +5202,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Bison_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4384,7 +5212,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Burned_ARC_CircuitBoard",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4392,7 +5221,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Damage_Rocketeer_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4400,7 +5230,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Damaged_ARC_Core",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4408,7 +5239,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Damaged_Bison_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4416,7 +5248,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Damaged_Hornet_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4432,7 +5265,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Damaged_Wasp_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4440,7 +5274,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_HeavyDronePart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4448,7 +5284,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Hornet_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4456,7 +5294,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Intact_Baron_Cloth",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4464,7 +5303,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Intact_Baron_Ingot",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4472,7 +5313,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Intact_Baron_Oil",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4480,7 +5322,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Intact_Baron_Rubber",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4488,7 +5332,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_RollBot_Damaged_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4496,7 +5341,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Snitch_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4504,7 +5351,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Tick_Damaged_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4512,7 +5360,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Tick_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4520,7 +5370,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Mat_Wasp_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4528,7 +5380,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_MedicalKitBroken_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4544,7 +5397,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Meerkat_Part_Turret",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4552,7 +5407,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_MetalBrackets",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4560,7 +5416,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Microscope",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4568,7 +5426,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_MiniCentrifuge",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4576,7 +5435,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_MonkPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4584,7 +5445,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Monolith_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4592,7 +5455,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Motor",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4600,7 +5464,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_NumberPlate",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4608,7 +5473,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Parachute_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4616,7 +5482,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Peppermint_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4624,7 +5492,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PingerPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4632,7 +5501,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PlasticTrash",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4640,7 +5510,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PollutedAirFilter",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4648,7 +5519,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PopPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4656,7 +5529,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PortableTV",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4664,7 +5538,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PowerBank",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4672,7 +5547,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_PowerCable",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4680,7 +5556,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Projector_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4688,7 +5565,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Radio",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4696,7 +5575,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RadioBroken_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4704,7 +5584,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RadioRelay",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4712,7 +5593,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RemoteControl",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4720,7 +5602,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RiotShieldBroken_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4728,7 +5611,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RocketThruster",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4736,7 +5620,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Rollbot_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4744,15 +5629,16 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RotaryEncoder",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
-              "name": "Salvage Rubber Band 01",
+              "name": "Rubber Bands",
               "technical": "DA_Item_Salvage_RubberBand_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "field-salvage"
               ]
             },
             {
@@ -4760,7 +5646,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RubberPad",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4768,7 +5656,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RuinedAugment",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4776,7 +5665,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RunnerPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4784,7 +5675,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RustedBolts",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4792,7 +5684,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RustedGear",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4800,7 +5693,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RustedTools",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4808,7 +5703,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RustedWeapon",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4816,7 +5713,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_SampleCleaner",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4824,7 +5722,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Scanner_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4832,7 +5731,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_SignalAmplifier",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4840,7 +5740,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Sniper_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4848,7 +5750,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_SpearmintPart",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4856,7 +5760,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Spectrometer",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4864,7 +5769,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_SpectrumAnalyzer",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4872,7 +5778,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_SpringCushion",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4880,7 +5787,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_TacticalWest",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4888,7 +5796,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Tarragon_Part",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4896,7 +5806,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_TaserBroken_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4904,7 +5815,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_TatteredClothes",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4912,7 +5824,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_TelemetryTransceiver",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4920,7 +5833,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Thermostat",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4928,7 +5842,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Toaster",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4936,7 +5851,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_TornBlanket",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4944,7 +5860,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Trinket_DeflatedFootball",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4952,7 +5869,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Trinket_DogCollar",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4960,7 +5878,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Trinket_ExpiredRespirator",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4968,7 +5887,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Trinket_GarlicPress",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4976,7 +5896,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Trinket_IceCreamScooper",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4984,7 +5905,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Trinket_RippedSafetyVest",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -4992,7 +5914,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_TurboPump_01",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -5000,7 +5923,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_WaterFilter",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -5008,7 +5932,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_WaterPump",
               "status": "almost",
               "waitingOn": [
-                "recycling"
+                "recycling",
+                "field-salvage"
               ]
             }
           ]
@@ -5142,7 +6067,7 @@ globalThis.AresContent = {
               "status": "done"
             },
             {
-              "name": "Salvage Purification System Blueprint",
+              "name": "Purification System Blueprint",
               "technical": "DA_Item_Salvage_PurificationSystemBlueprint",
               "status": "done"
             },
@@ -5155,7 +6080,7 @@ globalThis.AresContent = {
               ]
             },
             {
-              "name": "Salvage Quest Broken Compass",
+              "name": "Broken Compass",
               "technical": "DA_Item_Salvage_Quest_BrokenCompass",
               "status": "almost",
               "waitingOn": [
@@ -5171,7 +6096,7 @@ globalThis.AresContent = {
               ]
             },
             {
-              "name": "Salvage Quest Collector Circuitry",
+              "name": "Unknown ARC Circuitry",
               "technical": "DA_Item_Salvage_Quest_CollectorCircuitry",
               "status": "almost",
               "waitingOn": [
@@ -5267,7 +6192,7 @@ globalThis.AresContent = {
               ]
             },
             {
-              "name": "Salvage Quest Nomad Tech Item",
+              "name": "Nomad Tech Item",
               "technical": "DA_Item_Salvage_Quest_NomadTechItem",
               "status": "almost",
               "waitingOn": [
@@ -5307,7 +6232,7 @@ globalThis.AresContent = {
               ]
             },
             {
-              "name": "Salvage Quest Precious Cargo",
+              "name": "Project Pathos Empathy Core",
               "technical": "DA_Item_Salvage_Quest_PreciousCargo",
               "status": "almost",
               "waitingOn": [
@@ -5629,23 +6554,31 @@ globalThis.AresContent = {
               "technical": "DA_Item_Consumable_Agave",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
               "name": "Apricot",
               "technical": "DA_Item_Consumable_Apricot",
-              "status": "almost",
+              "status": "working",
+              "note": "Can't be eaten in a raid yet.",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
               "name": "Lemon",
               "technical": "DA_Item_Consumable_Lemon",
-              "status": "almost",
+              "status": "working",
+              "note": "Can't be eaten in a raid yet.",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
@@ -5653,23 +6586,28 @@ globalThis.AresContent = {
               "technical": "DA_Item_Consumable_Mushroom",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "scrappy"
               ]
             },
             {
               "name": "Olives",
               "technical": "DA_Item_Consumable_Olives",
-              "status": "almost",
+              "status": "working",
+              "note": "Can't be eaten in a raid yet.",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
               "name": "Prickly Pear",
               "technical": "DA_Item_Consumable_PricklyPear",
-              "status": "almost",
+              "status": "working",
+              "note": "Can't be eaten in a raid yet.",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-crafting",
+                "field-salvage"
               ]
             },
             {
@@ -5677,7 +6615,7 @@ globalThis.AresContent = {
               "technical": "DA_Item_Consumable_Resin",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "healing"
               ]
             },
             {
@@ -5685,7 +6623,7 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Event_Item_Candleberries",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "recycling"
               ]
             },
             {
@@ -5693,7 +6631,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Fertilizer",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -5701,7 +6640,9 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FossilizedLightning",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -5709,7 +6650,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Roots",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -5717,15 +6659,16 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_Seeds",
               "status": "almost",
               "waitingOn": [
-                "crafting"
+                "field-crafting"
               ]
             },
             {
               "name": "Snowball",
               "technical": "DA_Item_Snowball",
-              "status": "almost",
+              "status": "present",
+              "note": "Can be carried, but not thrown yet.",
               "waitingOn": [
-                "crafting"
+                "throwables"
               ]
             }
           ]
@@ -5738,7 +6681,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_ARCMemoryCard",
               "status": "almost",
               "waitingOn": [
-                "research"
+                "research",
+                "crafting"
               ]
             },
             {
@@ -5746,7 +6690,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_ExodusBook",
               "status": "almost",
               "waitingOn": [
-                "research"
+                "research",
+                "crafting"
               ]
             },
             {
@@ -5754,7 +6699,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_FrigateMemoryModule",
               "status": "almost",
               "waitingOn": [
-                "research"
+                "research",
+                "crafting"
               ]
             },
             {
@@ -5762,7 +6708,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_OldBook",
               "status": "almost",
               "waitingOn": [
-                "research"
+                "research",
+                "crafting"
               ]
             },
             {
@@ -5770,7 +6717,8 @@ globalThis.AresContent = {
               "technical": "DA_Item_Salvage_RaiderJournal",
               "status": "almost",
               "waitingOn": [
-                "research"
+                "research",
+                "crafting"
               ]
             }
           ]
@@ -5799,472 +6747,843 @@ globalThis.AresContent = {
             {
               "name": "Advanced Camera Blueprint",
               "technical": "DA_Item_Recipe_AdvancedCameraRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Bettina Blueprint",
               "technical": "DA_Item_Recipe_AssaultRifleHeavyRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
-              "name": "Recipe Banjo",
+              "name": "Banjo Blueprint",
               "technical": "DA_Item_Recipe_Banjo",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Stiletto Blueprint",
               "technical": "DA_Item_Recipe_BattlerifleLight01Recipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Blue Light Stick Blueprint",
               "technical": "DA_Item_Recipe_BlueGlowstickRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Canto Blueprint",
               "technical": "DA_Item_Recipe_CantoRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Aphelion Blueprint",
               "technical": "DA_Item_Recipe_ChargeRifleRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Emperor Gateway Conduit Blueprint",
               "technical": "DA_Item_Recipe_CollectorKey",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Combat Mk. 3 (Flanking) Blueprint",
               "technical": "DA_Item_Recipe_CombatAgumentIIIFlankingRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Combat Mk. 3 (Aggressive) Blueprint",
               "technical": "DA_Item_Recipe_CombatAgumentT3AggressiveRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Complex Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_ComplexGunPartsRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Crash Mat Blueprint",
               "technical": "DA_Item_Recipe_CrashPadRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Dolabra Blueprint",
               "technical": "DA_Item_Recipe_DolabraRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Barrel II Blueprint",
               "technical": "DA_Item_Recipe_ExtendedBarrel02Recipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Fireworks Box Blueprint",
               "technical": "DA_Item_Recipe_FireworksBoxBlueprint",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Gas Mine Blueprint",
               "technical": "DA_Item_Recipe_GasMineRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Grappling Hook Blueprint",
               "technical": "DA_Item_Recipe_GrapplingHookRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting",
+                "field-crafting"
+              ]
             },
             {
               "name": "Green Light Stick Blueprint",
               "technical": "DA_Item_Recipe_GreenGlowstickRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Pulse Mine Blueprint",
               "technical": "DA_Item_Recipe_ImpulseMineRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Rascal Blueprint",
               "technical": "DA_Item_Recipe_LauncherAntiARCSingleShot01Recipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Seeker Grenade Blueprint",
               "technical": "DA_Item_Recipe_LoneWolfRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Looting Mk. 3 (Survivor) Blueprint",
               "technical": "DA_Item_Recipe_LootingAgumentIIIDBNORecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Looting Mk. 3 (Safekeeper) Blueprint",
               "technical": "DA_Item_Recipe_LootingAugmentT3CustodianRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Powered Descender Blueprint",
               "technical": "DA_Item_Recipe_PoweredDescenderRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Angled Grip II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AngledGrip_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Angled Grip III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AngledGrip_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Hullcracker Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AntiARCLauncher",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Anvil Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Anvil",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Arpeggio Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AssaultRifleBurst",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: its recipe needs no blueprint."
             },
             {
               "name": "Rattler Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AssaultRifleLowTier",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: its recipe needs no blueprint."
             },
             {
               "name": "Barricade Kit Blueprint",
               "technical": "DA_Item_Recipe_Recipe_BarricadeKit",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Blaze Grenade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_BlazeGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting",
+                "field-crafting"
+              ]
             },
             {
               "name": "Bobcat Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Bobcat",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Osprey Blueprint",
               "technical": "DA_Item_Recipe_Recipe_BoltActionMedium",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Burletta Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Burletta",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Compensator II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Compensator_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Compensator III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Compensator_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Defibrillator Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Defib",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting",
+                "field-crafting"
+              ]
             },
             {
               "name": "Door Blocker Blueprint",
               "technical": "DA_Item_Recipe_Recipe_DoorBlocker",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: its recipe needs no blueprint."
             },
             {
               "name": "Equalizer Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Equlizer",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Barrel III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedBarrel",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Light Mag II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedLightMag_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Light Mag III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedLightMag_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Medium Mag II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedMediumMag_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Medium Mag III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedMediumMag_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Shotgun Mag II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedShotgunMag_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Extended Shotgun Mag III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedShotgunMag_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Remote Raider Flare Blueprint",
               "technical": "DA_Item_Recipe_Recipe_FlareTrap",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Heavy Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_Recipe_HeavyGunParts",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Venator Blueprint",
               "technical": "DA_Item_Recipe_Recipe_HiPowerPistol",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Il Toro Blueprint",
               "technical": "DA_Item_Recipe_Recipe_IlToro",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Jolt Mine Blueprint",
               "technical": "DA_Item_Recipe_Recipe_JoltMine",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Explosive Mine Blueprint",
               "technical": "DA_Item_Recipe_Recipe_JumpMine",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Jupiter Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Jupiter",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Light Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_Recipe_LightGunParts",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Lightweight Stock Blueprint",
               "technical": "DA_Item_Recipe_Recipe_LightweightStock",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Lure Grenade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_LureGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Medium Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MediumGunParts",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Torrente Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MediumLMG",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Muzzle Brake II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MuzzleBrake_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Muzzle Brake III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MuzzleBrake_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Padded Stock Blueprint",
               "technical": "DA_Item_Recipe_Recipe_PaddedStock",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Shotgun Choke II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ShotgunChoke_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Shotgun Choke III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ShotgunChoke_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Shotgun Silencer Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ShotgunSilencer",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Showstopper Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Showstopper",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Silencer I Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Silencer_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Silencer II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Silencer_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Snap Hook Blueprint",
               "technical": "DA_Item_Recipe_Recipe_SnapHook",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Stable Stock II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_StableStock_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Stable Stock III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_StableStock_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tagging Grenade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_TaggingGrenade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tempest Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Tempest",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Trigger Nade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_TriggerNade",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Vertical Grip II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VerticalGrip_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Vertical Grip III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VerticalGrip_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Vita Shot Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VitaShot",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Vita Spray Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VitaSpray",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Vulcano Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Vulcano",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Wolfpack Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Wolfpack",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Red Light Stick Blueprint",
               "technical": "DA_Item_Recipe_RedGlowstickRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Smoke Grenade Blueprint",
               "technical": "DA_Item_Recipe_SmokeGrenadeRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Bantam Blueprint",
               "technical": "DA_Item_Recipe_Snubnose01Recipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Surge Coil Blueprint",
               "technical": "DA_Item_Recipe_SurgeCoilRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tactical Mk.3 (Revival) Blueprint",
               "technical": "DA_Item_Recipe_TacticalAugmentT3RevivalRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Yank Grenade Blueprint",
               "technical": "DA_Item_Recipe_TetherGrenadeRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tether Launcher Blueprint",
               "technical": "DA_Item_Recipe_TetherGunRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Deadline Blueprint",
               "technical": "DA_Item_Recipe_TimedMineRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Trailblazer Blueprint",
               "technical": "DA_Item_Recipe_TrailBlazerRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tactical Mk. 3 (Defensive) Blueprint",
               "technical": "DA_Item_Recipe_UtilityAgumentT3DefensiveRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tactical Mk. 3 (Healing) Blueprint",
               "technical": "DA_Item_Recipe_UtilityAgumentT3HealingRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "Tactical Mk.3 (Smoke) Blueprint",
               "technical": "DA_Item_Recipe_UtilityAugmentT3SmokeRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             },
             {
               "name": "White Flag Blueprint",
               "technical": "DA_Item_Recipe_WhiteFlagRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting",
+                "field-crafting"
+              ]
             },
             {
               "name": "Yellow Light Stick Blueprint",
               "technical": "DA_Item_Recipe_YellowGlowStickRecipe",
-              "status": "present"
+              "status": "present",
+              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "waitingOn": [
+                "crafting"
+              ]
             }
           ]
         },
@@ -6274,92 +7593,110 @@ globalThis.AresContent = {
             {
               "name": "Empyrean",
               "technical": "DA_Item_Recipe_ItemSkin_Banshee",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Sacrifice",
               "technical": "DA_Item_Recipe_ItemSkin_Bells",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Verdigris",
               "technical": "DA_Item_Recipe_ItemSkin_CommonBlue",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Golden Olive",
               "technical": "DA_Item_Recipe_ItemSkin_CommonGreen",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Garnet",
               "technical": "DA_Item_Recipe_ItemSkin_CommonRed",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Ochre",
               "technical": "DA_Item_Recipe_ItemSkin_CommonYellow",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Slipstream",
               "technical": "DA_Item_Recipe_ItemSkin_Corto01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Milky Terraccota",
               "technical": "DA_Item_Recipe_ItemSkin_DustStrokeCamo",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Taurus",
               "technical": "DA_Item_Recipe_ItemSkin_GreasedIndex",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Cerulean",
               "technical": "DA_Item_Recipe_ItemSkin_MuralTree",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Dusty Camo",
               "technical": "DA_Item_Recipe_ItemSkin_OrganicIsland",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Bulwark",
               "technical": "DA_Item_Recipe_ItemSkin_Outlander",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Sundog",
               "technical": "DA_Item_Recipe_ItemSkin_RelicTerracotta",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Dragon's Breath",
               "technical": "DA_Item_Recipe_ItemSkin_Renzo",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Malocchio",
               "technical": "DA_Item_Recipe_ItemSkin_ShrineViridian",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Fortuna",
               "technical": "DA_Item_Recipe_ItemSkin_StationMaster",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Tortoise",
               "technical": "DA_Item_Recipe_ItemSkin_Tortoise01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
               "name": "Serac",
               "technical": "DA_Item_Recipe_ItemSkin_Yeti",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
             }
           ]
         },
@@ -6369,507 +7706,911 @@ globalThis.AresContent = {
             {
               "name": "Alpine Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_AlpineWardrobe_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Barstool Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BarStool_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Bar Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BarTable_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Aviary Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Aviary Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Archive Floor Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_CA_LampFloor_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Cafeteria Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Chambers Nightstand Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chambers_BedTable_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Chambers Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chambers_Lamp_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Chambers Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chambers_Shelf_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Chandelier Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chandelier_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Diner Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Chair_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Diner Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Chair_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Diner Cupboard Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_CupboardCafe_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Diner Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_LampCeiling_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Diner Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Shelf_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Diner Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Sofa_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Diner Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Table_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Console Chest Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_ConsoleChest_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Work Light Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_ConstructionLight_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Draped Debris A Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Draped Debris B Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Draped Debris C Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Draped Debris E Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_04",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Draped Debris F Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_05",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Draped Debris G Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_06",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Floor Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_FloorLamp_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Glass Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_GlassCeilingLamp_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Bureau Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Chair_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Bureau Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Chair_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Bureau Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_LampCeiling_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Bureau Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Sofa_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Bureau Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Sofa_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Round Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Sofa_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Diner Stool Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Hme_Stool_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Hotel Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_HOR_Chair_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
-              "name": "Outpost Furniture Recipe Offerings Console",
+              "name": "Offering Display Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_OfferingsConsole",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Winter Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_ProjectWinter_Table_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Ornate Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_04",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_01",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_02",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_03",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Ornate Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_04",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Study Armchair Design (Outpost Furniture Recipe Res Armchair 01 A)",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Armchair_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Study Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_CeilingLamp_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Faculty Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Chair_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Faculty Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Chair_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Faculty Dresser Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Drawer_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Clinic Medical Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_DrawerMedical_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Study Piano Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Piano_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Study Armchair Design (Outpost Furniture Recipe Res Sofa 01 Y150 A)",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Printed Fabric Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_Patterns",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Geometric Fabric Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_Patterns_Geo",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Green Geometric Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_Patterns_Green_Grometry",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Solid Green Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_ResearchCompany_BC",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Red Study Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Printed Lab Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Multicolored Geometric Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Geo",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Green Geometric Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Green Lab Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_ResearchCompany_BC",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Study Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Faculty Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Table_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Faculty Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Table_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Faculty Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Table_03_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_M_02_X100cm_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Lab Cabinet (Wide) Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_M_02_X200cm_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Small Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_S_01_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Blue Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_S_02_A_Blue",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Lab Ceiling Light Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_CeilingLight_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Lab Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Chair_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Lab Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Chair_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Lab Stool Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Stool_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Restaurant Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RST_Table_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Security Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Sct_Chair_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Shelves_02_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Shelves_02_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Faculty Closet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Res_Closet_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Study TV Stand Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Res_TvUnit_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X100cm_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Lab Cabinet (Wide) Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X200cm_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Warehouse Desk Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Wrh_Desk_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Tufted Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Sofa_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Holly Bush Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_South_Forest_Bush_Holly_01_C",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_C",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Ornate Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_D",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Venetian Dresser Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_VenetianDresser_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wardrobe_01_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wardrobe_01_C",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Ornate Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wardrobe_01_D",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Battered Weapon Rack Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeaponDisplay_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Sturdy Weapon Rack Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeaponDisplay_01_B",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Polished Weapon Rack Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeaponDisplay_01_C",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Weather Station Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeatherMonitor_01_Chair",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Weather Station Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeatherMonitor_01_Table",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Warehouse Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wrh_Chair_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Warehouse Dresser Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wrh_Drawers_01_A",
-              "status": "present"
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
             }
           ]
         }
@@ -6891,19 +8632,19 @@ globalThis.AresContent = {
               "name": "Gunsmith II",
               "technical": "DA_Item_WeaponBench_02",
               "status": "working",
-              "note": "Stands in the 3D workshop."
+              "note": "Upgraded from level I in the game, and stands in the 3D workshop."
             },
             {
               "name": "Gunsmith III",
               "technical": "DA_Item_WeaponBench_03",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             },
             {
               "name": "Gunsmith IV",
               "technical": "DA_Item_ChamberStation_WeaponBench_04",
               "status": "present",
-              "note": "The upgrade is in, but hasn't been tried in the game yet. It has no recipes of its own: amplified weapon upgrades need it."
+              "note": "The upgrade is in, but not yet shown in a live run. It has no recipes of its own: amplified weapon upgrades need it."
             }
           ]
         },
@@ -6920,13 +8661,13 @@ globalThis.AresContent = {
               "name": "Gear Bench II",
               "technical": "DA_Item_ChamberStation_ArmorBench_02",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             },
             {
               "name": "Gear Bench III",
               "technical": "DA_Item_ChamberStation_ArmorBench_03",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             }
           ]
         },
@@ -6943,13 +8684,13 @@ globalThis.AresContent = {
               "name": "Medical Lab II",
               "technical": "DA_Item_ChamberStation_PotionStation_02",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             },
             {
               "name": "Medical Lab III",
               "technical": "DA_Item_ChamberStation_PotionStation_03",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             }
           ]
         },
@@ -6966,13 +8707,13 @@ globalThis.AresContent = {
               "name": "Explosives Station II",
               "technical": "DA_Item_ChamberStation_ExplosiveBench_02",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             },
             {
               "name": "Explosives Station III",
               "technical": "DA_Item_ChamberStation_ExplosiveBench_03",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             }
           ]
         },
@@ -6989,13 +8730,13 @@ globalThis.AresContent = {
               "name": "Utility Station II",
               "technical": "DA_Item_ItemBench_02",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             },
             {
               "name": "Utility Station III",
               "technical": "DA_Item_ItemBench_03",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             }
           ]
         },
@@ -7012,13 +8753,13 @@ globalThis.AresContent = {
               "name": "Refiner II",
               "technical": "DA_Item_ChamberStation_AssemblyStation_02",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             },
             {
               "name": "Refiner III",
               "technical": "DA_Item_ChamberStation_AssemblyStation_03",
               "status": "present",
-              "note": "The upgrade and its recipes are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
             }
           ]
         },
@@ -7046,13 +8787,13 @@ globalThis.AresContent = {
           ]
         },
         {
-          "name": "Smelter",
+          "name": "Workbench",
           "children": [
             {
-              "name": "Smelter I",
+              "name": "Workbench",
               "technical": "DA_Item_Smelter_01",
               "status": "working",
-              "note": "Stands in the 3D workshop and opens."
+              "note": "Every account has it from the start. It stands in the 3D workshop, and its recipes can be crafted."
             }
           ]
         },
@@ -7062,32 +8803,32 @@ globalThis.AresContent = {
             {
               "name": "Scrappy I",
               "technical": "DA_Item_ResourceGenerator_01",
-              "status": "present",
-              "note": "Every account has him from the start. Collecting his finds is not yet shown in a live run."
+              "status": "working",
+              "note": "Every account has him from the start, and his finds can be collected. Food doesn't bring its extra random item yet."
             },
             {
               "name": "Scrappy II",
               "technical": "DA_Item_ResourceGenerator_02",
               "status": "present",
-              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its finds are in; not yet shown in a live run."
             },
             {
               "name": "Scrappy III",
               "technical": "DA_Item_ResourceGenerator_03",
               "status": "present",
-              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its finds are in; not yet shown in a live run."
             },
             {
               "name": "Scrappy IV",
               "technical": "DA_Item_ResourceGenerator_04",
               "status": "present",
-              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its finds are in; not yet shown in a live run."
             },
             {
               "name": "Scrappy V",
               "technical": "DA_Item_ResourceGenerator_05",
               "status": "present",
-              "note": "The upgrade and its finds are in, but haven't been tried in the game yet."
+              "note": "The upgrade and its finds are in; not yet shown in a live run."
             }
           ]
         }
@@ -7137,77 +8878,92 @@ globalThis.AresContent = {
             {
               "name": "Research: Anti Shield",
               "technical": "DA_Item_Research_Ascended_AntiShield",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Anti Weak Point",
               "technical": "DA_Item_Research_Ascended_AntiWeakPoint",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Burst Fire",
               "technical": "DA_Item_Research_Ascended_BurstFire",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Charged Burst",
               "technical": "DA_Item_Research_Ascended_ChargedBurst",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Drum Mag",
               "technical": "DA_Item_Research_Ascended_DrumMag",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Incendiary Grenades",
               "technical": "DA_Item_Research_Ascended_IncendiaryGrenades",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Incendiary Rounds",
               "technical": "DA_Item_Research_Ascended_IncendiaryRounds",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Increased Burst",
               "technical": "DA_Item_Research_Ascended_IncreasedBurst",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Ramping Damage",
               "technical": "DA_Item_Research_Ascended_RampingDamage",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Scoped",
               "technical": "DA_Item_Research_Ascended_Scoped",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Semi Auto",
               "technical": "DA_Item_Research_Ascended_SemiAuto",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Slug Rounds",
               "technical": "DA_Item_Research_Ascended_SlugRounds",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Sprint Shooting",
               "technical": "DA_Item_Research_Ascended_SprintShooting",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: Straight Bolt",
               "technical": "DA_Item_Research_Ascended_StraightBolt",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Research: X Rounds",
               "technical": "DA_Item_Research_Ascended_XRounds",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
             }
           ]
         },
@@ -7217,7 +8973,8 @@ globalThis.AresContent = {
             {
               "name": "Rooms installed",
               "technical": "DA_Item_OutpostRoomsInstalled",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The Outpost doesn't exist yet."
             }
           ]
         },
@@ -7227,507 +8984,608 @@ globalThis.AresContent = {
             {
               "name": "Alpine Wardrobe 01",
               "technical": "DA_OutpostFurniture_AlpineWardrobe_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Bar Stool 01 A",
               "technical": "DA_OutpostFurniture_BarStool_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Bird Cage Project Table 01 A",
               "technical": "DA_OutpostFurniture_BirdCageProject_Table_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Bird Cage Project Table 02 A",
               "technical": "DA_OutpostFurniture_BirdCageProject_Table_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "CA Lamp Floor 02 A",
               "technical": "DA_OutpostFurniture_CA_LampFloor_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Chambers Bed Table 01 A",
               "technical": "DA_OutpostFurniture_Chambers_BedTable_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Chambers Lamp 01 A",
               "technical": "DA_OutpostFurniture_Chambers_Lamp_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Chambers Shelf 01 A",
               "technical": "DA_OutpostFurniture_Chambers_Shelf_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Chandelier 01 A",
               "technical": "DA_OutpostFurniture_Chandelier_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Cmr Cupboard Cafe 01 A",
               "technical": "DA_OutpostFurniture_Cmr_CupboardCafe_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Cmr Lamp Ceiling 01 A",
               "technical": "DA_OutpostFurniture_Cmr_LampCeiling_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Cmr Shelf 03 A",
               "technical": "DA_OutpostFurniture_Cmr_Shelf_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Cmr Sofa 03 A",
               "technical": "DA_OutpostFurniture_Cmr_Sofa_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Console Chest 01 A",
               "technical": "DA_OutpostFurniture_ConsoleChest_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Construction Light 01 A",
               "technical": "DA_OutpostFurniture_ConstructionLight_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Bar Table 01 A",
               "technical": "DA_Outpost_Furniture_BarTable_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Cafeteria Table 01 A",
               "technical": "DA_Outpost_Furniture_CafeteriaTable_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Cmr Chair 01 A",
               "technical": "DA_Outpost_Furniture_Cmr_Chair_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Cmr Chair 03 A",
               "technical": "DA_Outpost_Furniture_Cmr_Chair_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Cmr Table 02 A",
               "technical": "DA_Outpost_Furniture_Cmr_Table_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Gvt Chair 01",
               "technical": "DA_Outpost_Furniture_Gvt_Chair_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Gvt Chair 02 A",
               "technical": "DA_Outpost_Furniture_Gvt_Chair_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture HOR Chair 01 A",
               "technical": "DA_Outpost_Furniture_HOR_Chair_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Res Armchair 01 A",
               "technical": "DA_Outpost_Furniture_Res_Armchair_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Res Chair 02 A",
               "technical": "DA_Outpost_Furniture_Res_Chair_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Res Chair 03 A",
               "technical": "DA_Outpost_Furniture_Res_Chair_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Res Table 01 A",
               "technical": "DA_Outpost_Furniture_Res_Table_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Res Table 02 A",
               "technical": "DA_Outpost_Furniture_Res_Table_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Res Table 03 A",
               "technical": "DA_Outpost_Furniture_Res_Table_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Rsr Chair 01 A",
               "technical": "DA_Outpost_Furniture_Rsr_Chair_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Rsr Chair 02 A",
               "technical": "DA_Outpost_Furniture_Rsr_Chair_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture RST Table 01 A",
               "technical": "DA_Outpost_Furniture_RST_Table_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Sct Chair 01 A",
               "technical": "DA_Outpost_Furniture_Sct_Chair_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Wrh Chair 01 A",
               "technical": "DA_Outpost_Furniture_Wrh_Chair_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Debris Draped 01",
               "technical": "DA_OutpostFurniture_DebrisDraped_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Debris Draped 02",
               "technical": "DA_OutpostFurniture_DebrisDraped_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Debris Draped 03",
               "technical": "DA_OutpostFurniture_DebrisDraped_03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Debris Draped 04",
               "technical": "DA_OutpostFurniture_DebrisDraped_04",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Debris Draped 05",
               "technical": "DA_OutpostFurniture_DebrisDraped_05",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Debris Draped 06",
               "technical": "DA_OutpostFurniture_DebrisDraped_06",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Floor Lamp 02 A",
               "technical": "DA_OutpostFurniture_FloorLamp_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Glass Ceiling Lamp 01 A",
               "technical": "DA_OutpostFurniture_GlassCeilingLamp_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Gvt Lamp Ceiling 01 A",
               "technical": "DA_OutpostFurniture_Gvt_LampCeiling_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Gvt Sofa 01 A",
               "technical": "DA_OutpostFurniture_Gvt_Sofa_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Gvt Sofa 02 A",
               "technical": "DA_OutpostFurniture_Gvt_Sofa_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Gvt Sofa 03 A",
               "technical": "DA_OutpostFurniture_Gvt_Sofa_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Hme Stool 01 A",
               "technical": "DA_OutpostFurniture_Hme_Stool_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Offerings Console",
               "technical": "DA_OutpostFurniture_OfferingsConsole",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Project Winter Table 01 A",
               "technical": "DA_OutpostFurniture_ProjectWinter_Table_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 01",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 02",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 03",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 04",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_04",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Raider Den Shelves 01",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Raider Den Shelves 02",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Raider Den Shelves 03",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Raider Den Shelves 04",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_04",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Ceiling Lamp 01 A",
               "technical": "DA_OutpostFurniture_Res_CeilingLamp_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Closet 01 A",
               "technical": "DA_OutpostFurniture_Res_Closet_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Drawer 01 A",
               "technical": "DA_OutpostFurniture_Res_Drawer_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Drawer Medical 01 A",
               "technical": "DA_OutpostFurniture_Res_DrawerMedical_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Piano 01 A",
               "technical": "DA_OutpostFurniture_Res_Piano_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y150 A",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y150 A Patterns",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_Patterns",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y150 A Patterns Geo",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_Patterns_Geo",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y150 A Patterns Green Grometry",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_Patterns_Green_Grometry",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y150 A Research Company BC",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_ResearchCompany_BC",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y300 A",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y300 A Patterns",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_Patterns",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y300 A Patterns Geo",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_Patterns_Geo",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y300 A Patterns Green Grometry",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 01 Y300 A Research Company BC",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_ResearchCompany_BC",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Sofa 03 A",
               "technical": "DA_OutpostFurniture_Res_Sofa_03_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Res Tv Unit 01 A",
               "technical": "DA_OutpostFurniture_Res_TvUnit_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Cabinet M 02 X100cm A",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X100cm_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Cabinet M 02 X100cm B",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X100cm_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Cabinet M 02 X200cm A",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X200cm_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Cabinet M 02 X200cm B",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X200cm_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Cabinet S 01 B",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_S_01_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Cabinet S 02 A Blue",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_S_02_A_Blue",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Ceiling Light 01 A",
               "technical": "DA_OutpostFurniture_Rsr_CeilingLight_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Rsr Stool 01 A",
               "technical": "DA_OutpostFurniture_Rsr_Stool_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Shelves 02 A",
               "technical": "DA_OutpostFurniture_Shelves_02_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Shelves 02 B",
               "technical": "DA_OutpostFurniture_Shelves_02_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Sofa 01 A",
               "technical": "DA_OutpostFurniture_Sofa_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "South Forest Bush Holly 01 C",
               "technical": "DA_OutpostFurniture_South_Forest_Bush_Holly_01_C",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Stash 01 A",
               "technical": "DA_OutpostFurniture_Stash_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Stash 01 B",
               "technical": "DA_OutpostFurniture_Stash_01_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Stash 01 C",
               "technical": "DA_OutpostFurniture_Stash_01_C",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Stash 01 D",
               "technical": "DA_OutpostFurniture_Stash_01_D",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Venetian Dresser 01 A",
               "technical": "DA_OutpostFurniture_VenetianDresser_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Wardrobe 01 B",
               "technical": "DA_OutpostFurniture_Wardrobe_01_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Wardrobe 01 C",
               "technical": "DA_OutpostFurniture_Wardrobe_01_C",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Wardrobe 01 D",
               "technical": "DA_OutpostFurniture_Wardrobe_01_D",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Weapon Display 01 A",
               "technical": "DA_OutpostFurniture_WeaponDisplay_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Weapon Display 01 B",
               "technical": "DA_OutpostFurniture_WeaponDisplay_01_B",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Weapon Display 01 C",
               "technical": "DA_OutpostFurniture_WeaponDisplay_01_C",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Weather Monitor 01 Chair",
               "technical": "DA_OutpostFurniture_WeatherMonitor_01_Chair",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Weather Monitor 01 Table",
               "technical": "DA_OutpostFurniture_WeatherMonitor_01_Table",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Wrh Desk 01 A",
               "technical": "DA_OutpostFurniture_Wrh_Desk_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             },
             {
               "name": "Wrh Drawers 01 A",
               "technical": "DA_OutpostFurniture_Wrh_Drawers_01_A",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Its place is the Outpost, which doesn't exist yet."
             }
           ]
         }
@@ -7756,233 +9614,133 @@ globalThis.AresContent = {
               "name": "Skill points",
               "technical": "DA_Item_Currency_SkillPoints",
               "status": "working",
-              "note": "One per level and one for the first experience, as ARES does not count rounds. Spent in the skill tree."
+              "note": "One per level and one for a player's first experience. Spent in the skill tree."
             },
             {
-              "name": "Armor Speed Compensation",
-              "technical": "DA_CharacterSkill_ArmorSpeedCompensation",
-              "status": "unassessed"
-            },
-            {
-              "name": "Breach Speed",
-              "technical": "DA_CharacterSkill_BreachSpeed",
-              "status": "unassessed"
-            },
-            {
-              "name": "Climb Speed",
-              "technical": "DA_CharacterSkill_ClimbSpeed",
-              "status": "unassessed"
-            },
-            {
-              "name": "Crouch Speed",
-              "technical": "DA_CharacterSkill_CrouchSpeed",
-              "status": "unassessed"
-            },
-            {
-              "name": "Damage Stamina Boost",
-              "technical": "DA_CharacterSkill_DamageStaminaBoost",
-              "status": "unassessed"
-            },
-            {
-              "name": "DBNOBleed Rate",
-              "technical": "DA_CharacterSkill_DBNOBleedRate",
-              "status": "unassessed"
-            },
-            {
-              "name": "Dodge Roll Stamina Cost",
-              "technical": "DA_CharacterSkill_DodgeRollStaminaCost",
-              "status": "unassessed"
-            },
-            {
-              "name": "Exhausted State Exit Threshold",
-              "technical": "DA_CharacterSkill_ExhaustedStateExitThreshold",
-              "status": "unassessed"
-            },
-            {
-              "name": "Health Regen",
-              "technical": "DA_CharacterSkill_HealthRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "Loot Reveal Speed",
-              "technical": "DA_CharacterSkill_LootRevealSpeed",
-              "status": "unassessed"
-            },
-            {
-              "name": "Max Stamina",
-              "technical": "DA_CharacterSkill_MaxStamina",
-              "status": "unassessed"
-            },
-            {
-              "name": "Melee Stamina Cost",
-              "technical": "DA_CharacterSkill_MeleeStaminaCost",
-              "status": "unassessed"
-            },
-            {
-              "name": "Reduced Looting Noise",
-              "technical": "DA_CharacterSkill_ReducedLootingNoise",
-              "status": "unassessed"
-            },
-            {
-              "name": "Sprint Dodge Roll Distance",
-              "technical": "DA_CharacterSkill_SprintDodgeRollDistance",
-              "status": "unassessed"
-            },
-            {
-              "name": "Stamina Regen",
-              "technical": "DA_CharacterSkill_StaminaRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "Traversal Stamina Cost",
-              "technical": "DA_CharacterSkill_TraversalStaminaCost",
-              "status": "unassessed"
-            },
-            {
-              "name": "Armor Break Free Dodge Roll Oct Tree",
-              "technical": "DA_CharacterSkill_ArmorBreakFreeDodgeRoll_OctTree",
-              "status": "unassessed"
-            },
-            {
-              "name": "Armor Speed Compensation Oct Tree",
+              "name": "Used To The Weight",
               "technical": "DA_CharacterSkill_ArmorSpeedCompensation_OctTree",
               "status": "present",
               "note": "How much of a shield's slowdown it takes away is a setting, not the game's own value; not yet shown in a live run."
             },
             {
-              "name": "Bonus Field Craft Recipes Oct Tree",
+              "name": "Traveling Tinkerer",
               "technical": "DA_CharacterSkill_BonusFieldCraftRecipes_OctTree",
               "status": "present",
               "note": "Adds recipes to crafting in raids; not yet shown in a live run."
             },
             {
-              "name": "Breach Gift Oct Tree",
+              "name": "A Little Extra",
               "technical": "DA_CharacterSkill_BreachGift_OctTree",
               "status": "present",
               "note": "The first breach of a door or container drops 1 or 2 materials from the game's own list; where they land is a guess. Not yet shown in a live run."
             },
             {
-              "name": "Breach Speed Oct Tree",
+              "name": "Proficient Pryer",
               "technical": "DA_CharacterSkill_BreachSpeed_OctTree",
               "status": "present",
               "note": "Shortens breaches of barricaded doors and containers; not yet shown in a live run."
             },
             {
-              "name": "Breach Volume Oct Tree",
+              "name": "Gentle Pressure",
               "technical": "DA_CharacterSkill_BreachVolume_OctTree",
               "status": "present",
               "note": "Makes breaches quieter for players, not for ARCs; not yet shown in a live run."
             },
             {
-              "name": "Carryable Vaulting",
+              "name": "Vault 'n' Carry",
               "technical": "DA_CharacterSkill_CarryableVaulting",
               "status": "present",
               "note": "Lets a raider jump and vault with an object in their hands; not yet shown in a live run."
             },
             {
-              "name": "Carry Weight Increase Oct Tree",
+              "name": "Broad Shoulders",
               "technical": "DA_CharacterSkill_CarryWeightIncrease_OctTree",
               "status": "present",
               "note": "Raises the carrying limit in raids; not yet shown in a live run."
             },
             {
-              "name": "Climb Speed Oct Tree",
+              "name": "Nimble Climber",
               "technical": "DA_CharacterSkill_ClimbSpeed_OctTree",
               "status": "present",
               "note": "Speeds up ladders and vaults; not yet shown in a live run."
             },
             {
-              "name": "Crouched Stamina Regen Oct Tree",
-              "technical": "DA_CharacterSkill_CrouchedStaminaRegen_OctTree",
-              "status": "unassessed"
-            },
-            {
-              "name": "Crouch Speed Oct Tree",
+              "name": "Agile Croucher",
               "technical": "DA_CharacterSkill_CrouchSpeed_OctTree",
               "status": "present",
               "note": "Speeds up crouched movement; not yet shown in a live run."
             },
             {
-              "name": "Damage Stamina Boost Oct Tree",
+              "name": "Fight Or Flight",
               "technical": "DA_CharacterSkill_DamageStaminaBoost_OctTree",
               "status": "present",
               "note": "Gives stamina when the raider is hurt, at most once per 15 seconds without damage; not yet shown in a live run."
             },
             {
-              "name": "DBNOBleed Rate Oct Tree",
+              "name": "Downed But Determined",
               "technical": "DA_CharacterSkill_DBNOBleedRate_OctTree",
               "status": "present",
               "note": "Slows the bleeding while downed; not yet shown in a live run."
             },
             {
-              "name": "DBNOMovement Speed Oct Tree",
+              "name": "Crawl Before You Walk",
               "technical": "DA_CharacterSkill_DBNOMovementSpeed_OctTree",
               "status": "present",
               "note": "Speeds up crawling while downed; not yet shown in a live run."
             },
             {
-              "name": "Disable Exhausted Vault Oct Tree",
+              "name": "Vigorous Vaulter",
               "technical": "DA_CharacterSkill_DisableExhaustedVault_OctTree",
               "status": "present",
               "note": "Lets an exhausted raider vault as usual; not yet shown in a live run."
             },
             {
-              "name": "Dodge Roll Stamina Cost Oct Tree",
+              "name": "Effortless Roll",
               "technical": "DA_CharacterSkill_DodgeRollStaminaCost_OctTree",
               "status": "present",
               "note": "Lowers the stamina a dodge roll costs; not yet shown in a live run."
             },
             {
-              "name": "Double Loot Reveal Oct Tree",
+              "name": "Looter's Luck",
               "technical": "DA_CharacterSkill_DoubleLootReveal_OctTree",
               "status": "present",
               "note": "Sometimes reveals two items at once; not yet shown in a live run."
             },
             {
-              "name": "Encumbered Move Speed",
+              "name": "Speedy Mule",
               "technical": "DA_CharacterSkill_EncumberedMoveSpeed",
               "status": "present",
               "note": "Speeds up a raider far over the carrying limit; not yet shown in a live run."
             },
             {
-              "name": "Encumbered Sprinting",
+              "name": "Mule's Gallop",
               "technical": "DA_CharacterSkill_EncumberedSprinting",
               "status": "present",
               "note": "Lets a raider far over the carrying limit sprint; not yet shown in a live run."
             },
             {
-              "name": "Exhausted State Exit Threshold Oct Tree",
+              "name": "Three Deep Breaths",
               "technical": "DA_CharacterSkill_ExhaustedStateExitThreshold_OctTree",
               "status": "present",
               "note": "Ends exhaustion sooner; not yet shown in a live run."
             },
             {
-              "name": "Expert Scavenging",
+              "name": "Road Warrior",
               "technical": "DA_CharacterSkill_ExpertScavenging",
               "status": "present",
               "note": "Recycling an item in a raid gives all its materials; not yet shown in a live run."
             },
             {
-              "name": "Fall Damage Oct Tree",
+              "name": "Sturdy Ankles",
               "technical": "DA_CharacterSkill_FallDamage_OctTree",
               "status": "present",
               "note": "Lowers fall damage; not yet shown in a live run."
             },
             {
-              "name": "Fall Height Grab Increase",
-              "technical": "DA_CharacterSkill_FallHeightGrabIncrease",
-              "status": "unassessed"
-            },
-            {
-              "name": "Fall Recovery Duration",
+              "name": "Right Back At It",
               "technical": "DA_CharacterSkill_FallRecoveryDuration",
               "status": "present",
               "note": "Shortens the recovery from a hard landing; not yet shown in a live run."
-            },
-            {
-              "name": "Field Craft Find Oct Tree",
-              "technical": "DA_CharacterSkill_FieldCraftFind_OctTree",
-              "status": "unassessed"
             },
             {
               "name": "Field Repair",
@@ -7991,392 +9749,246 @@ globalThis.AresContent = {
               "note": "Lets raiders repair their gear in raids; not yet shown in a live run. How much a repair restores is an estimate."
             },
             {
-              "name": "Firearm Bash",
+              "name": "Weapon Bash",
               "technical": "DA_CharacterSkill_FirearmBash",
               "status": "present",
               "note": "Strikes the nearest ARC or raider in front with the gun in hand, for stamina; not yet shown in a live run."
             },
             {
-              "name": "Flow State",
+              "name": "In The Flow",
               "technical": "DA_CharacterSkill_FlowState",
               "status": "present",
               "note": "Vaults and recovery rolls fill a meter that makes vaults faster and moves cheaper; not yet shown in a live run."
             },
             {
-              "name": "Healing Stamina Regen Oct Tree",
-              "technical": "DA_CharacterSkill_HealingStaminaRegen_OctTree",
-              "status": "unassessed"
-            },
-            {
-              "name": "Health Regen Oct Tree",
+              "name": "Back On Your Feet",
               "technical": "DA_CharacterSkill_HealthRegen_OctTree",
               "status": "present",
               "note": "Below 40 health, 1 health comes back every second once the raider took no damage for 30 seconds; not yet shown in a live run."
             },
             {
-              "name": "Juggernaut",
+              "name": "Bull Rush",
               "technical": "DA_CharacterSkill_Juggernaut",
               "status": "present",
-              "note": "Bull Rush: a sprinting raider with empty hands rushes ahead for 40 stamina and pushes the first raider or ARC in the way, without damage. How hard is a guess; not yet shown in a live run."
+              "note": "A sprinting raider with empty hands rushes ahead for 40 stamina and pushes the first raider or ARC in the way, without damage. How hard is a guess; not yet shown in a live run."
             },
             {
-              "name": "Level Two Breach Oct Tree",
+              "name": "Security Breach",
               "technical": "DA_CharacterSkill_LevelTwoBreach_OctTree",
               "status": "present",
               "note": "Opens security lockers (the weapon racks), which nobody can search without it; not yet shown in a live run."
             },
             {
-              "name": "Loot Reveal Speed Oct Tree",
+              "name": "Looter's Instincts",
               "technical": "DA_CharacterSkill_LootRevealSpeed_OctTree",
               "status": "present",
               "note": "Speeds up searches; not yet shown in a live run."
             },
             {
-              "name": "Max Stamina Oct Tree",
+              "name": "Youthful Lungs",
               "technical": "DA_CharacterSkill_MaxStamina_OctTree",
               "status": "present",
               "note": "Raises the maximum stamina to 125; not yet shown in a live run."
             },
             {
-              "name": "Melee Damage To Drones Oct Tree",
-              "technical": "DA_CharacterSkill_MeleeDamageToDrones_OctTree",
-              "status": "present",
-              "note": "Makes melee attacks stronger against flying ARCs, but the skill tree has no place for it, so nobody can unlock it."
-            },
-            {
-              "name": "Melee Stamina Cost Oct Tree",
-              "technical": "DA_CharacterSkill_MeleeStaminaCost_OctTree",
-              "status": "present",
-              "note": "Makes attacks with melee weapons cost less stamina, but the skill tree has no place for it, so nobody can unlock it."
-            },
-            {
-              "name": "Mine Disarm Oct Tree",
+              "name": "Minesweeper",
               "technical": "DA_CharacterSkill_MineDisarm_OctTree",
               "status": "present",
               "note": "Lets a raider disarm the mines of raiders outside their squad. Not yet checked in a live run."
             },
             {
-              "name": "Natural Adrenaline Shot",
-              "technical": "DA_CharacterSkill_NaturalAdrenalineShot",
-              "status": "unassessed"
-            },
-            {
-              "name": "Ninja Roll",
+              "name": "Quick Roll",
               "technical": "DA_CharacterSkill_NinjaRoll",
               "status": "present",
               "note": "Gives the quicker dodge roll; not yet shown in a live run."
             },
             {
-              "name": "Overencumbered Stamina Regen Oct Tree",
+              "name": "Stubborn Mule",
               "technical": "DA_CharacterSkill_OverencumberedStaminaRegen_OctTree",
               "status": "present",
               "note": "Slows the stamina recharge less over the carrying limit; not yet shown in a live run."
             },
             {
-              "name": "Recovery Roll Height Oct Tree",
+              "name": "Stylish Landing",
               "technical": "DA_CharacterSkill_RecoveryRollHeight_OctTree",
               "status": "present",
               "note": "Allows recovery rolls from higher falls; not yet shown in a live run."
             },
             {
-              "name": "Recovery Roll Window Oct Tree",
-              "technical": "DA_CharacterSkill_RecoveryRollWindow_OctTree",
-              "status": "unassessed"
-            },
-            {
-              "name": "Reduced DBNODamage Oct Tree",
+              "name": "Turtle Crawl",
               "technical": "DA_CharacterSkill_ReducedDBNODamage_OctTree",
               "status": "present",
               "note": "Lowers the damage taken while downed; not yet shown in a live run."
             },
             {
-              "name": "Reduced Looting Noise Oct Tree",
+              "name": "Silent Scavenger",
               "technical": "DA_CharacterSkill_ReducedLootingNoise_OctTree",
               "status": "present",
               "note": "Makes searches quieter for every player near; not yet shown in a live run."
             },
             {
-              "name": "Reduced Weapon Encumbrance Oct Tree",
+              "name": "Loaded Arms",
               "technical": "DA_CharacterSkill_ReducedWeaponEncumbrance_OctTree",
               "status": "present",
               "note": "Halves the weight of the equipped weapons; not yet shown in a live run."
             },
             {
-              "name": "Run Forrest",
+              "name": "Sprinting On Fumes",
               "technical": "DA_CharacterSkill_RunForrest",
               "status": "present",
               "note": "A sprint goes on with almost no stamina left, and recharging then starts later; not yet shown in a live run."
             },
             {
-              "name": "Scramble State Duration",
+              "name": "Sure-Footed Scrambler",
               "technical": "DA_CharacterSkill_ScrambleStateDuration",
               "status": "missing",
               "note": "Can be unlocked, but scrambling up steep slopes is not simulated yet."
             },
             {
-              "name": "Slide Friction Oct Tree",
+              "name": "Slip and Slide",
               "technical": "DA_CharacterSkill_SlideFriction_OctTree",
               "status": "present",
               "note": "Lengthens slides downhill, as in the game; not yet shown in a live run."
             },
             {
-              "name": "Sprint Boost Duration",
+              "name": "Swift Start",
               "technical": "DA_CharacterSkill_SprintBoostDuration",
               "status": "present",
               "note": "Lengthens the burst of speed at the start of a sprint; not yet shown in a live run."
             },
             {
-              "name": "Stamina Free Vault Oct Tree",
+              "name": "Vaults on Vaults on Vaults",
               "technical": "DA_CharacterSkill_StaminaFreeVault_OctTree",
               "status": "present",
               "note": "Vaults cost no stamina; not yet shown in a live run."
             },
             {
-              "name": "Super Field Crafting",
+              "name": "Nomadic Crafting",
               "technical": "DA_CharacterSkill_SuperFieldCrafting",
               "status": "present",
               "note": "Adds the best recipes to crafting in raids, three of which also need their blueprint; not yet shown in a live run."
             },
             {
-              "name": "Traversal Stamina Cost Oct Tree",
+              "name": "Marathon Runner",
               "technical": "DA_CharacterSkill_TraversalStaminaCost_OctTree",
               "status": "present",
               "note": "Lowers the stamina that sprinting, jumping and vaulting cost; not yet shown in a live run."
             },
             {
-              "name": "Unlock Field Craft Oct Tree",
+              "name": "In-Round Crafting",
               "technical": "DA_CharacterSkill_UnlockFieldCraft_OctTree",
               "status": "present",
               "note": "Opens crafting in raids; not yet shown in a live run."
             },
             {
-              "name": "Vault Spring Oct Tree",
+              "name": "Vault Spring",
               "technical": "DA_CharacterSkill_VaultSpring_OctTree",
               "status": "present",
               "note": "Lets a raider jump on from the top of what it vaults, and off a wall it runs up; not yet shown in a live run."
             },
             {
-              "name": "Walking Stamina Regen Oct Tree",
-              "technical": "DA_CharacterSkill_WalkingStaminaRegen_OctTree",
-              "status": "unassessed"
-            },
-            {
-              "name": "Wall Climb",
+              "name": "Wall Run",
               "technical": "DA_CharacterSkill_WallClimb",
               "status": "present",
               "note": "A sprinting jump at a wall runs up it, onto its edge when that is in reach. Other players see the raider move, but not the wall run animation; not yet shown in a live run."
             },
             {
-              "name": "Wall Leap Distance Oct Tree",
+              "name": "Off The Wall",
               "technical": "DA_CharacterSkill_WallLeapDistance_OctTree",
               "status": "present",
               "note": "Makes a jump off a wall during a vault up to half again as fast; not yet shown in a live run."
             },
             {
-              "name": "Armor Break Free Dodge Roll",
-              "technical": "DA_CharacterSkill_ArmorBreakFreeDodgeRoll",
-              "status": "unassessed"
-            },
-            {
-              "name": "Bonus Field Craft Recipes",
-              "technical": "DA_CharacterSkill_BonusFieldCraftRecipes",
-              "status": "unassessed"
-            },
-            {
-              "name": "Breach Gift",
-              "technical": "DA_CharacterSkill_BreachGift",
-              "status": "unassessed"
-            },
-            {
-              "name": "Breach Volume",
-              "technical": "DA_CharacterSkill_BreachVolume",
-              "status": "unassessed"
-            },
-            {
-              "name": "Carry Weight Increase",
-              "technical": "DA_CharacterSkill_CarryWeightIncrease",
-              "status": "unassessed"
-            },
-            {
-              "name": "Critical Health Movement Noise",
-              "technical": "DA_CharacterSkill_CriticalHealthMovementNoise",
-              "status": "unassessed"
-            },
-            {
-              "name": "Critical Health Stamina Regen",
-              "technical": "DA_CharacterSkill_CriticalHealthStaminaRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "Crouched Impaired AIVisibility",
-              "technical": "DA_CharacterSkill_CrouchedImpairedAIVisibility",
-              "status": "unassessed"
-            },
-            {
-              "name": "Crouched Stamina Regen",
-              "technical": "DA_CharacterSkill_CrouchedStaminaRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "DBNOMovement Speed",
-              "technical": "DA_CharacterSkill_DBNOMovementSpeed",
-              "status": "unassessed"
-            },
-            {
-              "name": "Disable Exhausted Vault",
-              "technical": "DA_CharacterSkill_DisableExhaustedVault",
-              "status": "unassessed"
-            },
-            {
-              "name": "Double Loot Reveal",
-              "technical": "DA_CharacterSkill_DoubleLootReveal",
-              "status": "unassessed"
-            },
-            {
-              "name": "Explosion Intensity",
-              "technical": "DA_CharacterSkill_ExplosionIntensity",
-              "status": "unassessed"
-            },
-            {
-              "name": "Fall Damage",
-              "technical": "DA_CharacterSkill_FallDamage",
-              "status": "unassessed"
-            },
-            {
-              "name": "Field Craft Find",
-              "technical": "DA_CharacterSkill_FieldCraftFind",
-              "status": "unassessed"
-            },
-            {
-              "name": "Healing Stamina Regen",
-              "technical": "DA_CharacterSkill_HealingStaminaRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "Level Two Breach",
-              "technical": "DA_CharacterSkill_LevelTwoBreach",
-              "status": "unassessed"
-            },
-            {
-              "name": "Melee Damage To Drones",
-              "technical": "DA_CharacterSkill_MeleeDamageToDrones",
-              "status": "unassessed"
-            },
-            {
-              "name": "Melee One Hit Kill",
-              "technical": "DA_CharacterSkill_MeleeOneHitKill",
-              "status": "unassessed"
-            },
-            {
-              "name": "Mine Disarm",
-              "technical": "DA_CharacterSkill_MineDisarm",
-              "status": "unassessed"
-            },
-            {
-              "name": "Overencumbered Stamina Regen",
-              "technical": "DA_CharacterSkill_OverencumberedStaminaRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "Recovery Roll Window",
+              "name": "Ready To Roll",
               "technical": "DA_CharacterSkill_RecoveryRollWindow",
               "status": "present",
               "note": "The tree still sells it, but the game no longer applies this skill."
-            },
+            }
+          ]
+        },
+        {
+          "name": "Skills of augments",
+          "children": [
             {
-              "name": "Reduced AIAccuracy",
-              "technical": "DA_CharacterSkill_ReducedAIAccuracy",
-              "status": "unassessed"
-            },
-            {
-              "name": "Reduced DBNODamage",
-              "technical": "DA_CharacterSkill_ReducedDBNODamage",
-              "status": "unassessed"
-            },
-            {
-              "name": "Reduced Weapon Encumbrance",
-              "technical": "DA_CharacterSkill_ReducedWeaponEncumbrance",
-              "status": "unassessed"
-            },
-            {
-              "name": "Slide Friction",
-              "technical": "DA_CharacterSkill_SlideFriction",
-              "status": "unassessed"
-            },
-            {
-              "name": "Sprint Dodge Roll Sprint Stamina",
-              "technical": "DA_CharacterSkill_SprintDodgeRollSprintStamina",
-              "status": "unassessed"
-            },
-            {
-              "name": "Stamina Free Vault",
-              "technical": "DA_CharacterSkill_StaminaFreeVault",
-              "status": "unassessed"
-            },
-            {
-              "name": "Unlock Field Craft",
-              "technical": "DA_CharacterSkill_UnlockFieldCraft",
-              "status": "unassessed"
-            },
-            {
-              "name": "Vault Spring",
-              "technical": "DA_CharacterSkill_VaultSpring",
-              "status": "unassessed"
-            },
-            {
-              "name": "Walking Stamina Regen",
-              "technical": "DA_CharacterSkill_WalkingStaminaRegen",
-              "status": "unassessed"
-            },
-            {
-              "name": "Wall Leap Distance",
-              "technical": "DA_CharacterSkill_WallLeapDistance",
-              "status": "unassessed"
-            },
-            {
-              "name": "Health Regen2",
+              "name": "Health Regen++",
               "technical": "DA_CharacterSkill_HealthRegen2",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Aggressive). It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
               "name": "Quickdraw",
               "technical": "DA_CharacterSkill_Quickdraw",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Flanking). It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
-              "name": "Anti Tick Field",
+              "name": "Anti-Tick Field",
               "technical": "DA_CharacterSkill_AntiTickField",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Looting Mk. 2. It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
-              "name": "Emergency ADDS",
+              "name": "Emergency Adrenaline",
               "technical": "DA_CharacterSkill_EmergencyADDS",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Looting Mk. 3 (Cautious). It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
-              "name": "Full Body Tourniquet",
+              "name": "Emergency Tourniquet",
               "technical": "DA_CharacterSkill_FullBodyTourniquet",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Looting Mk. 3 (Survivor). It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
               "name": "Emergency Smoke",
               "technical": "DA_CharacterSkill_EmergencySmoke",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with an augment. It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
-              "name": "Health Regen1",
+              "name": "Health Regen",
               "technical": "DA_CharacterSkill_HealthRegen1",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with an augment. It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
-              "name": "Mobile Repair",
+              "name": "Running Repair",
               "technical": "DA_CharacterSkill_MobileRepair",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Defensive). It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             },
             {
-              "name": "Revival Top Up",
+              "name": "Cloud of Renewal",
               "technical": "DA_CharacterSkill_RevivalTopUp",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Healing). It does nothing in raids yet.",
+              "waitingOn": [
+                "augment-skills"
+              ]
             }
           ]
         }
@@ -8388,17 +10000,20 @@ globalThis.AresContent = {
         {
           "name": "Sheltered Retreat",
           "technical": "Project_ShelteredRetreat",
-          "status": "unassessed"
+          "status": "missing",
+          "note": "The server offers no projects yet."
         },
         {
           "name": "Trophy Display",
           "technical": "Project_TrophyDisplay",
-          "status": "unassessed"
+          "status": "missing",
+          "note": "The server offers no projects yet."
         },
         {
           "name": "Soul's Offering",
           "technical": "Project_SoulsOffering",
-          "status": "unassessed"
+          "status": "missing",
+          "note": "The server offers no projects yet."
         },
         {
           "name": "Expedition",
@@ -8406,12 +10021,14 @@ globalThis.AresContent = {
             {
               "name": "Expedition project",
               "technical": "Project_Expedition",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "There are no expeditions yet."
             },
             {
               "name": "Expedition reward",
               "technical": "DA_Item_Currency_ExpeditionReward",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "There are no expeditions yet."
             },
             {
               "name": "Expedition stash",
@@ -9079,287 +10696,344 @@ globalThis.AresContent = {
                 {
                   "name": "POI The Dam Admin",
                   "technical": "DA_QuestArea_POI_TheDam_Admin",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Admin Staff Room",
                   "technical": "DA_QuestArea_POI_TheDam_Admin_StaffRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Administration Reception",
                   "technical": "DA_QuestArea_POI_TheDam_AdministrationReception",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Control Tower Top",
                   "technical": "DA_QuestArea_POI_TheDam_ControlTowerTop",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Deployment Tunnel Antenna",
                   "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelAntenna",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Deployment Tunnel Bunker",
                   "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelBunker",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Deployment Tunnel Dam",
                   "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelDam",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Drainage Tunnel",
                   "technical": "DA_QuestArea_POI_TheDam_DrainageTunnel",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Electrical Substation",
                   "technical": "DA_QuestArea_POI_TheDam_ElectricalSubstation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Flood Access Tunnel",
                   "technical": "DA_QuestArea_POI_TheDam_FloodAccessTunnel",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Flood Access Tunnel Water",
                   "technical": "DA_QuestArea_POI_TheDam_FloodAccessTunnel_Water",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Generator Complex",
                   "technical": "DA_QuestArea_POI_TheDam_GeneratorComplex",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Hatch Bens Sunroof",
                   "technical": "DA_QuestArea_POI_TheDam_HatchBensSunroof",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Hatch Pumphouse",
                   "technical": "DA_QuestArea_POI_TheDam_HatchPumphouse",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Hatch Pumphouse Barons",
                   "technical": "DA_QuestArea_POI_TheDam_HatchPumphouseBarons",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Hatch Spillway",
                   "technical": "DA_QuestArea_POI_TheDam_HatchSpillway",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Hydroponic Dome",
                   "technical": "DA_QuestArea_POI_TheDam_HydroponicDome",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Hydroponic Dome Complex",
                   "technical": "DA_QuestArea_POI_TheDam_HydroponicDomeComplex",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Loading Bay",
                   "technical": "DA_QuestArea_POI_TheDam_LoadingBay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Maintenance",
                   "technical": "DA_QuestArea_POI_TheDam_Maintenance",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Old Battleground",
                   "technical": "DA_QuestArea_POI_TheDam_OldBattleground",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Pattern House",
                   "technical": "DA_QuestArea_POI_TheDam_PatternHouse",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Primary Facilities",
                   "technical": "DA_QuestArea_POI_TheDam_PrimaryFacilities",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Raider Outpost East",
                   "technical": "DA_QuestArea_POI_TheDam_RaiderOutpostEast",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Red Lake Electrical Tower",
                   "technical": "DA_QuestArea_POI_TheDam_RedLake_ElectricalTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Red Lakes",
                   "technical": "DA_QuestArea_POI_TheDam_RedLakes",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Research Lab",
                   "technical": "DA_QuestArea_POI_TheDam_ResearchLab",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Research Station",
                   "technical": "DA_QuestArea_POI_TheDam_ResearchStation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam South Swamp Outpost",
                   "technical": "DA_QuestArea_POI_TheDam_SouthSwampOutpost",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Spillway Gates",
                   "technical": "DA_QuestArea_POI_TheDam_SpillwayGates",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Spilway Gates",
                   "technical": "DA_QuestArea_POI_TheDam_SpilwayGates",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Swamp Flood Spill Intake",
                   "technical": "DA_QuestArea_POI_TheDam_Swamp_FloodSpillIntake",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Swampside Elevator Courtyard",
                   "technical": "DA_QuestArea_POI_TheDam_SwampsideElevatorCourtyard",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Testing Annex",
                   "technical": "DA_QuestArea_POI_TheDam_TestingAnnex",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Testing Annex Flooded Cellar",
                   "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_FloodedCellar",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Testing Annex Information",
                   "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_Information",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Testing Annex Locked Room A",
                   "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_LockedRoomA",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Testing Annex Locked Room B",
                   "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_LockedRoomB",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Testing Annex Monitoringroom1",
                   "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_Monitoringroom1",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam The Breach",
                   "technical": "DA_QuestArea_POI_TheDam_TheBreach",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Wasabi Wreckage",
                   "technical": "DA_QuestArea_POI_TheDam_WasabiWreckage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Water Control Building",
                   "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Water Control Building Control Room",
                   "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding_ControlRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Water Control Building Locked Room",
                   "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Water Saboteur",
                   "technical": "DA_QuestArea_POI_TheDam_WaterSaboteur",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Water Towers",
                   "technical": "DA_QuestArea_POI_TheDam_WaterTowers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Admin Medical Bay",
                   "technical": "DA_QuestArea_TheDam_Admin_MedicalBay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Control Tower Room",
                   "technical": "DA_QuestArea_TheDam_ControlTowerRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Creek Water Source",
                   "technical": "DA_QuestArea_TheDam_CreekWaterSource",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Generator Room",
                   "technical": "DA_QuestArea_TheDam_GeneratorRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Swamp",
                   "technical": "DA_QuestArea_TheDam_Swamp",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Ventilation Shaft",
                   "technical": "DA_QuestArea_TheDam_VentilationShaft",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Victory Ridge",
                   "technical": "DA_QuestArea_TheDam_VictoryRidge",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Dam Water Control Room",
                   "technical": "DA_QuestArea_TheDam_WaterControlRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Dam Power Control",
                   "technical": "DA_QuestArea_Dam_PowerControl",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Dam",
                   "technical": "DA_QuestArea_FrigateVolume_Dam",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Gondola Prototype Dam",
                   "technical": "DA_QuestArea_GondolaPrototype_Dam",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -9369,202 +11043,242 @@ globalThis.AresContent = {
                 {
                   "name": "Buried City",
                   "technical": "DA_QuestArea_BuriedCity",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Apartment Building B2",
                   "technical": "DA_QuestArea_BuriedCity_ApartmentBuildingB2",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Breachable Parking Garage",
                   "technical": "DA_QuestArea_BuriedCity_BreachableParkingGarage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Breachable Space Travel",
                   "technical": "DA_QuestArea_BuriedCity_BreachableSpaceTravel",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Digging Up Dirt",
                   "technical": "DA_QuestArea_BuriedCity_DiggingUpDirt",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Flooded Sun Cells",
                   "technical": "DA_QuestArea_BuriedCity_FloodedSunCells",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Galleria",
                   "technical": "DA_QuestArea_BuriedCity_Galleria",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Gas Station",
                   "technical": "DA_QuestArea_BuriedCity_GasStation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Grandioso Apartments",
                   "technical": "DA_QuestArea_BuriedCity_GrandiosoApartments",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Grandioso Apartments Locked Room",
                   "technical": "DA_QuestArea_BuriedCity_GrandiosoApartments_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Hospital",
                   "technical": "DA_QuestArea_BuriedCity_Hospital",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Hospital Locked Room",
                   "technical": "DA_QuestArea_BuriedCity_Hospital_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Library",
                   "technical": "DA_QuestArea_BuriedCity_Library",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Main Street Locked Room",
                   "technical": "DA_QuestArea_BuriedCity_MainStreet_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Marked For Death",
                   "technical": "DA_QuestArea_BuriedCity_MarkedForDeath",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Market Correction",
                   "technical": "DA_QuestArea_BuriedCity_MarketCorrection",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Mutiny Block Locked Room",
                   "technical": "DA_QuestArea_BuriedCity_MutinyBlock_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Old Town",
                   "technical": "DA_QuestArea_BuriedCity_OldTown",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Piazza Arbusto Pharmacy",
                   "technical": "DA_QuestArea_BuriedCity_PiazzaArbusto_Pharmacy",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Piazza Roma",
                   "technical": "DA_QuestArea_BuriedCity_PiazzaRoma",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Plaza Rosa",
                   "technical": "DA_QuestArea_BuriedCity_PlazaRosa",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Plaza Rosa Farmacia",
                   "technical": "DA_QuestArea_BuriedCity_PlazaRosa_Farmacia",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Red Tower",
                   "technical": "DA_QuestArea_BuriedCity_RedTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Soaking Up The Sun",
                   "technical": "DA_QuestArea_BuriedCity_SoakingUpTheSun",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Solar Tampering",
                   "technical": "DA_QuestArea_BuriedCity_SolarTampering",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Space Travel Locked Room",
                   "technical": "DA_QuestArea_BuriedCity_SpaceTravel_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Town Hall",
                   "technical": "DA_QuestArea_BuriedCity_TownHall",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City West Village",
                   "technical": "DA_QuestArea_BuriedCity_WestVillage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City WV Apt Building A1",
                   "technical": "DA_QuestArea_BuriedCity_WV_AptBuildingA1",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City WV Apt Building A2",
                   "technical": "DA_QuestArea_BuriedCity_WV_AptBuildingA2",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City WV Trattoria Piccolo",
                   "technical": "DA_QuestArea_BuriedCity_WV_TrattoriaPiccolo",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Buried City Abandoned Highway Camp",
                   "technical": "DA_QuestArea_POI_BuriedCity_AbandonedHighwayCamp",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Buried City Research Building",
                   "technical": "DA_QuestArea_POI_BuriedCity_ResearchBuilding",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Buried City Research Lab",
                   "technical": "DA_QuestArea_POI_BuriedCity_ResearchLab",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Barricaded Room",
                   "technical": "DA_QuestArea_BuriedCity_BarricadedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Buried City Main Street Depot",
                   "technical": "DA_QuestArea_BuriedCity_MainStreetDepot",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BC POI Derailed Train",
                   "technical": "DA_QuestArea_BC_POI_DerailedTrain",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BC POI Market Ruins",
                   "technical": "DA_QuestArea_BC_POI_MarketRuins",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BC POI Resistance HQ",
                   "technical": "DA_QuestArea_BC_POI_ResistanceHQ",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Buried City",
                   "technical": "DA_QuestArea_FrigateVolume_BuriedCity",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -9574,387 +11288,464 @@ globalThis.AresContent = {
                 {
                   "name": "POI Spaceport",
                   "technical": "DA_QuestArea_POI_Spaceport",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Admin Building",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Admin Building Lockers",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_Lockers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Admin Building Medical Exam Room",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_MedicalExamRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Admin Building Security",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_Security",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Arrival Building",
                   "technical": "DA_QuestArea_POI_Spaceport_ArrivalBuilding",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Arrival Building Data Storage",
                   "technical": "DA_QuestArea_POI_Spaceport_ArrivalBuilding_DataStorage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Broken Pipeline",
                   "technical": "DA_QuestArea_POI_Spaceport_BrokenPipeline",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Colony Field Depot",
                   "technical": "DA_QuestArea_POI_Spaceport_ColonyFieldDepot",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Comm Tower",
                   "technical": "DA_QuestArea_POI_Spaceport_CommTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Container Storage Locked Room",
                   "technical": "DA_QuestArea_POI_Spaceport_ContainerStorageLockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Container Storage Room",
                   "technical": "DA_QuestArea_POI_Spaceport_ContainerStorageRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Container Yard",
                   "technical": "DA_QuestArea_POI_Spaceport_ContainerYard",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Control Tower",
                   "technical": "DA_QuestArea_POI_Spaceport_ControlTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Control Tower Top",
                   "technical": "DA_QuestArea_POI_Spaceport_ControlTower_Top",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Control Tower Top",
                   "technical": "DA_QuestArea_POI_Spaceport_ControlTowerTop",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport East Plains",
                   "technical": "DA_QuestArea_POI_Spaceport_EastPlains",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Electrical Substation",
                   "technical": "DA_QuestArea_POI_Spaceport_ElectricalSubstation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Encampment Wasabi",
                   "technical": "DA_QuestArea_POI_Spaceport_EncampmentWasabi",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Encampment Wasabi Baron Husk",
                   "technical": "DA_QuestArea_POI_Spaceport_EncampmentWasabi_BaronHusk",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Facility Support",
                   "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Facility Support Container Storage",
                   "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_ContainerStorage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Facility Support Vehicle Maintenance",
                   "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_VehicleMaintenance",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Facility Support Vehicle Maintenance Control Room",
                   "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_VehicleMaintenance_ControlRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Food Court",
                   "technical": "DA_QuestArea_POI_Spaceport_FoodCourt",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Fuel Pipeline Baron Husk",
                   "technical": "DA_QuestArea_POI_Spaceport_FuelPipeline_BaronHusk",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Gas Station",
                   "technical": "DA_QuestArea_POI_Spaceport_GasStation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Hatch",
                   "technical": "DA_QuestArea_POI_Spaceport_Hatch",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Hatch Control",
                   "technical": "DA_QuestArea_POI_Spaceport_HatchControl",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Hatch Trench East",
                   "technical": "DA_QuestArea_POI_Spaceport_HatchTrenchEast",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Hatch Trench West",
                   "technical": "DA_QuestArea_POI_Spaceport_HatchTrenchWest",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Hatch Tunnels",
                   "technical": "DA_QuestArea_POI_Spaceport_HatchTunnels",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Inside Walls",
                   "technical": "DA_QuestArea_POI_Spaceport_InsideWalls",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport La Chiesa",
                   "technical": "DA_QuestArea_POI_Spaceport_LaChiesa",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Launch Tower Launch Pad",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTower_LaunchPad",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Launch Towers",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTowers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Launch Towers East",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTowersEast",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Launch Towers West",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTowersWest",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Medical Bay",
                   "technical": "DA_QuestArea_POI_Spaceport_MedicalBay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Outside Walls",
                   "technical": "DA_QuestArea_POI_Spaceport_OutsideWalls",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Security Checkpoints",
                   "technical": "DA_QuestArea_POI_Spaceport_SecurityCheckpoints",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport The Spaceport",
                   "technical": "DA_QuestArea_POI_Spaceport_TheSpaceport",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Transit Bunker",
                   "technical": "DA_QuestArea_POI_Spaceport_TransitBunker",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Transit Bunker West",
                   "technical": "DA_QuestArea_POI_Spaceport_TransitBunker_West",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Transit Bunker South",
                   "technical": "DA_QuestArea_POI_Spaceport_TransitBunkerSouth",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Trench",
                   "technical": "DA_QuestArea_POI_Spaceport_Trench",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Tunnels",
                   "technical": "DA_QuestArea_POI_Spaceport_Tunnels",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Wasabi Wreckage",
                   "technical": "DA_QuestArea_POI_Spaceport_WasabiWreckage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Water Towers",
                   "technical": "DA_QuestArea_POI_Spaceport_WaterTowers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Bunker Interior",
                   "technical": "DA_QuestArea_Spaceport_BunkerInterior",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Departure Building Lobby",
                   "technical": "DA_QuestArea_Spaceport_DepartureBuilding_Lobby",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Flight Control Building Upper Floor",
                   "technical": "DA_QuestArea_Spaceport_FlightControlBuilding_UpperFloor",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Jiangsu Warehouse",
                   "technical": "DA_QuestArea_Spaceport_JiangsuWarehouse",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Jiangsu Warehouse Locked Room",
                   "technical": "DA_QuestArea_Spaceport_JiangsuWarehouse_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Outskirts Bunker",
                   "technical": "DA_QuestArea_Spaceport_OutskirtsBunker",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Top Of Launch Towers",
                   "technical": "DA_QuestArea_Spaceport_TopOfLaunchTowers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Trench Tower D1 Locked Room",
                   "technical": "DA_QuestArea_Spaceport_TrenchTowerD1_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Trench Tower D2",
                   "technical": "DA_QuestArea_Spaceport_TrenchTowerD2",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Trench Tower D2 Locked Room",
                   "technical": "DA_QuestArea_Spaceport_TrenchTowerD2_LockedRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Rocket Assembly",
                   "technical": "DA_QuestArea_Spaceport_RocketAssembly",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Spaceport",
                   "technical": "DA_QuestArea_FrigateVolume_Spaceport",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Gondola Prototype Spaceport",
                   "technical": "DA_QuestArea_GondolaPrototype_Spaceport",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Arrival",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_Arrival",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Broken Wall",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_BrokenWall",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Bus",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_Bus",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Launch Towers Control",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersControl",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Launch Towers Platform",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersPlatform",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Launch Towers Port A",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersPortA",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Photo Security Booth",
                   "technical": "DA_QuestArea_RustBeltMutiny5_Photo_SecurityBooth",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Rust Belt Mutiny5 Water Tower",
                   "technical": "DA_QuestArea_RustBeltMutiny5_WaterTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Entrance",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_Entrance",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Flooded Cellar",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_FloodedCellar",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Monitoring Room",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_MonitoringRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Power Room",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_PowerRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Server Hall",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_ServerHall",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Sphere",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_Sphere",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Trench Towers",
                   "technical": "DA_QuestArea_Spaceport_TrenchTowers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -9964,172 +11755,206 @@ globalThis.AresContent = {
                 {
                   "name": "BG Olive Grove",
                   "technical": "DA_QuestArea_BG_OliveGrove",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Blue Gate",
                   "technical": "DA_QuestArea_BlueGate",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Blue Gate The Clean Dream",
                   "technical": "DA_QuestArea_BlueGate_TheCleanDream",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Abandoned Housing Project",
                   "technical": "DA_QuestArea_POI_BG_AbandonedHousingProject",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG ARCDeforestation Zone",
                   "technical": "DA_QuestArea_POI_BG_ARCDeforestationZone",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Broken Earth",
                   "technical": "DA_QuestArea_POI_BG_BrokenEarth",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Broken Earth Deforester",
                   "technical": "DA_QuestArea_POI_BG_BrokenEarth_Deforester",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Checkpoint",
                   "technical": "DA_QuestArea_POI_BG_Checkpoint",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Communication Tower",
                   "technical": "DA_QuestArea_POI_BG_CommunicationTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Farmlands",
                   "technical": "DA_QuestArea_POI_BG_Farmlands",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Gate Proper",
                   "technical": "DA_QuestArea_POI_BG_GateProper",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Highway Collapse",
                   "technical": "DA_QuestArea_POI_BG_HighwayCollapse",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Loading Dock",
                   "technical": "DA_QuestArea_POI_BG_LoadingDock",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Logistics Office",
                   "technical": "DA_QuestArea_POI_BG_LogisticsOffice",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Mantikor Site Entrance",
                   "technical": "DA_QuestArea_POI_BG_MantikorSiteEntrance",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Modified Wreck",
                   "technical": "DA_QuestArea_POI_BG_ModifiedWreck",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Raiders Refuge",
                   "technical": "DA_QuestArea_POI_BG_RaidersRefuge",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Research Center",
                   "technical": "DA_QuestArea_POI_BG_ResearchCenter",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Ridgeline",
                   "technical": "DA_QuestArea_POI_BG_Ridgeline",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Station Office",
                   "technical": "DA_QuestArea_POI_BG_StationOffice",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG The Forest",
                   "technical": "DA_QuestArea_POI_BG_TheForest",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG The Mountains",
                   "technical": "DA_QuestArea_POI_BG_TheMountains",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Traffic Tunnel",
                   "technical": "DA_QuestArea_POI_BG_TrafficTunnel",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI BG Warehouse Complex",
                   "technical": "DA_QuestArea_POI_BG_WarehouseComplex",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BG Security Wing",
                   "technical": "DA_QuestArea_BG_SecurityWing",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BG Security Wing Strong Room",
                   "technical": "DA_QuestArea_BG_SecurityWing_StrongRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Blue Gate Keeping An Eye Out Hideout",
                   "technical": "DA_QuestArea_BlueGate_KeepingAnEyeOut_Hideout",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BG Back Of Tunnel",
                   "technical": "DA_QuestArea_BG_BackOfTunnel",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "BG Home To Roost Locker Room",
                   "technical": "DA_QuestArea_BG_HomeToRoost_LockerRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Blue Gate Mantikor Office",
                   "technical": "DA_QuestArea_BlueGate_Mantikor_Office",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Blue Gate Pilgrims Peak Antenna",
                   "technical": "DA_QuestArea_BlueGate_PilgrimsPeak_Antenna",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Blue Gate Security Wing Control Room",
                   "technical": "DA_QuestArea_BlueGate_SecurityWing_ControlRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Blue Gate",
                   "technical": "DA_QuestArea_FrigateVolume_BlueGate",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Gondola Prototype Blue Gate",
                   "technical": "DA_QuestArea_GondolaPrototype_BlueGate",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -10139,67 +11964,80 @@ globalThis.AresContent = {
                 {
                   "name": "Riven Tides Beaches",
                   "technical": "DA_QuestArea_RivenTides_Beaches",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Hotel",
                   "technical": "DA_QuestArea_RivenTides_Hotel",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides POI",
                   "technical": "DA_QuestArea_RivenTides_POI",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "RT POI Safe Harbor Secret Dig Spot",
                   "technical": "DA_QuestArea_RT_POI_SafeHarbor_SecretDigSpot",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "RT POI Seabed",
                   "technical": "DA_QuestArea_RT_POI_Seabed",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "RT POI Wave Breaker Compound",
                   "technical": "DA_QuestArea_RT_POI_Wave_Breaker_Compound",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Riven Tides",
                   "technical": "DA_QuestArea_FrigateVolume_RivenTides",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Gondola Prototype Riven Tides",
                   "technical": "DA_QuestArea_GondolaPrototype_RivenTides",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Young Celestes Antenna",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_Antenna",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Young Celestes Hideout",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_Hideout",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Young Celestes Practice Area",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_PracticeArea",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Young Celestes Raider Camp",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_RaiderCamp",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Young Celestes Room",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_Room",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -10209,177 +12047,212 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Supermarket Interior",
                   "technical": "DA_QuestArea_FrozenTrails_SupermarketInterior",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 01",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_01",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 02",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_02",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 03",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_03",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 03 Top",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_03_Top",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 04",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_04",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 05",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_05",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 06",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_06",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Fallen ARCLeg 01",
                   "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_01",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Fallen ARCLeg 02",
                   "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_02",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Fallen ARCLeg 03",
                   "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_03",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Fallen ARCWreckage",
                   "technical": "DA_QuestArea_FrozenTrails_FallenARCWreckage",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Fallen Collector Balcony",
                   "technical": "DA_QuestArea_FrozenTrails_FallenCollector_Balcony",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Train Tracks South01",
                   "technical": "DA_QuestArea_FrozenTrails_TrainTracks_South01",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Frozen Trail",
                   "technical": "DA_QuestArea_FrigateVolume_FrozenTrail",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Emergency Shelter",
                   "technical": "DA_QuestArea_FrozenTrails_EmergencyShelter",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Fallen Collector",
                   "technical": "DA_QuestArea_FrozenTrails_FallenCollector",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank Gas Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_GasStation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank Sub Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_SubStation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Loading Platform",
                   "technical": "DA_QuestArea_FrozenTrails_LoadingPlatform",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Main POI",
                   "technical": "DA_QuestArea_FrozenTrails_MainPOI",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Northen Tracks",
                   "technical": "DA_QuestArea_FrozenTrails_NorthenTracks",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Northen Tracks Researcher Lodgings",
                   "technical": "DA_QuestArea_FrozenTrails_NorthenTracks_ResearcherLodgings",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Observatory",
                   "technical": "DA_QuestArea_FrozenTrails_Observatory",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Observatory Hill",
                   "technical": "DA_QuestArea_FrozenTrails_ObservatoryHill",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Radio Tower",
                   "technical": "DA_QuestArea_FrozenTrails_RadioTower",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Railyard",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Railyard Sewers",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard_Sewers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Southern Pass",
                   "technical": "DA_QuestArea_FrozenTrails_SouthernPass",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Village",
                   "technical": "DA_QuestArea_FrozenTrails_Village",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Village Central Station",
                   "technical": "DA_QuestArea_FrozenTrails_Village_CentralStation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Village Church",
                   "technical": "DA_QuestArea_FrozenTrails_Village_Church",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Village Old Town",
                   "technical": "DA_QuestArea_FrozenTrails_Village_OldTown",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Village Supermarket",
                   "technical": "DA_QuestArea_FrozenTrails_Village_Supermarket",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -10389,47 +12262,56 @@ globalThis.AresContent = {
                 {
                   "name": "SM Cafeteria",
                   "technical": "DA_QuestArea_SM_Cafeteria",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "SM Loading Bay",
                   "technical": "DA_QuestArea_SM_LoadingBay",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Stella Montis",
                   "technical": "DA_QuestArea_StellaMontis",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Stella Montis Medical Research",
                   "technical": "DA_QuestArea_StellaMontis_MedicalResearch",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "SM Assembly Control Rooms",
                   "technical": "DA_QuestArea_SM_Assembly_ControlRooms",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "SM Medical Area",
                   "technical": "DA_QuestArea_SM_MedicalArea",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Stella Montis Security Checkpoint",
                   "technical": "DA_QuestArea_StellaMontis_SecurityCheckpoint",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Stella Montis Security Checkpoint Control Room",
                   "technical": "DA_QuestArea_StellaMontis_SecurityCheckpoint_ControlRoom",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Stella Montis Hidden Bunker Comms",
                   "technical": "DA_QuestArea_StellaMontis_HiddenBunker_Comms",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             },
@@ -10439,107 +12321,128 @@ globalThis.AresContent = {
                 {
                   "name": "Any Map",
                   "technical": "DA_QuestArea_AnyMap",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "AWarm Place To Rest Grave",
                   "technical": "DA_QuestArea_AWarmPlaceToRest_Grave",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Bilguns Raider Camp",
                   "technical": "DA_QuestArea_Bilguns_RaiderCamp",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Broken Monument Hallowed Grounds",
                   "technical": "DA_QuestArea_BrokenMonument_HallowedGrounds",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Formicia Outpost",
                   "technical": "DA_QuestArea_FormiciaOutpost",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Harvester",
                   "technical": "DA_QuestArea_Harvester",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Highlighted Loot Area",
                   "technical": "DA_QuestArea_HighlightedLootArea",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Offer Refuse Caches",
                   "technical": "DA_QuestArea_OfferRefuse_Caches",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Offer Refuse Fort",
                   "technical": "DA_QuestArea_OfferRefuse_Fort",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Alcantara",
                   "technical": "DA_QuestArea_POI_Alcantara",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Practice Range",
                   "technical": "DA_QuestArea_POI_PracticeRange",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Raider Camp",
                   "technical": "DA_QuestArea_RaiderCamp",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Raider Memorial Husk",
                   "technical": "DA_QuestArea_RaiderMemorial_Husk",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "The Storm Find Shelter",
                   "technical": "DA_QuestArea_TheStorm_FindShelter",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Water Siphoning",
                   "technical": "DA_QuestArea_WaterSiphoning",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Locked Gate Tunnel Interior",
                   "technical": "DA_QuestArea_LockedGate_TunnelInterior",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Enelica Buildings",
                   "technical": "DA_QuestArea_EnelicaBuildings",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Researchers Floor",
                   "technical": "DA_QuestArea_ResearchersFloor",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Project Echo2 1",
                   "technical": "DA_QuestArea_ProjectEcho2_1",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "POI Field Depot Dust On The Wire",
                   "technical": "DA_QuestArea_POI_FieldDepot_DustOnTheWire",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 },
                 {
                   "name": "Frigate Volume Any Map",
                   "technical": "DA_QuestArea_FrigateVolume_AnyMap",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "There are no quests yet, so nothing happens there."
                 }
               ]
             }
@@ -10556,32 +12459,38 @@ globalThis.AresContent = {
             {
               "name": "Winter Event",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_WinterEvent",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server runs no live events yet."
             },
             {
               "name": "Miniature Voyages",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_MiniatureVoyages",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server runs no live events yet."
             },
             {
               "name": "The Tunnels",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_TheTunnels",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server runs no live events yet."
             },
             {
               "name": "Map unlock event",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_MapUnlock",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server runs no live events yet."
             },
             {
               "name": "Live event 3",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server runs no live events yet."
             },
             {
               "name": "Live event 5",
               "technical": "DA_Persistence_GenericMedia_LiveEvent05",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server runs no live events yet."
             }
           ]
         },
@@ -10591,32 +12500,38 @@ globalThis.AresContent = {
             {
               "name": "Live event currency",
               "technical": "DA_Item_Currency_LiveEventCurrency",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Live event currency 3",
               "technical": "DA_Item_Currency_LiveEvent03",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Live event currency 4",
               "technical": "DA_Item_Currency_LiveEvent04",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Live event currency 5",
               "technical": "DA_Item_Currency_LiveEvent05",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Live event currency 6",
               "technical": "DA_Item_Currency_LiveEvent06",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Winter event currency",
               "technical": "DA_Item_Currency_WinterEvent",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             }
           ]
         },
@@ -10626,17 +12541,20 @@ globalThis.AresContent = {
             {
               "name": "Subway promotion A",
               "technical": "DA_Item_Currency_SubwayPromoA",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Subway promotion B",
               "technical": "DA_Item_Currency_SubwayPromoB",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             },
             {
               "name": "Subway promotion C",
               "technical": "DA_Item_Currency_SubwayPromoC",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Nothing gives or takes it yet: the server runs no events."
             }
           ]
         }
@@ -10651,32 +12569,38 @@ globalThis.AresContent = {
             {
               "name": "Overview",
               "technical": "Codex_PlayerStats_Overview",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server keeps no such statistics yet."
             },
             {
               "name": "Player stats",
               "technical": "Codex_PlayerStats",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server keeps no such statistics yet."
             },
             {
               "name": "Round history",
               "technical": "Codex_RoundHistory",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server keeps no such statistics yet."
             },
             {
               "name": "Rank",
               "technical": "Codex_Rank",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server keeps no such statistics yet."
             },
             {
               "name": "Rounds played",
               "technical": "DA_Item_RoundsPlayed",
-              "status": "unassessed"
+              "status": "present",
+              "note": "The server counts a player's raids and tells the game; not yet checked in the game."
             },
             {
               "name": "Rounds extracted",
               "technical": "DA_Item_RoundsExtracted",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "The server keeps no such statistics yet."
             }
           ]
         },
@@ -10689,152 +12613,182 @@ globalThis.AresContent = {
                 {
                   "name": "Assessor",
                   "technical": "Codex_ARC_Assessor",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Baron",
                   "technical": "Codex_Baron",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Bastion",
                   "technical": "Codex_Bastion",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Comet",
                   "technical": "Codex_ARC_Comet",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Courier",
                   "technical": "Codex_ARC_Courier",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Emperor",
                   "technical": "Codex_ARC_Emperor",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Fireball",
                   "technical": "Codex_ARC_Fireball",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Firefly",
                   "technical": "Codex_ARC_Firefly",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Frigates",
                   "technical": "Codex_ARC_Frigates",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Harvester",
                   "technical": "Codex_ARC_Harvester",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Hornet",
                   "technical": "Codex_ARC_Hornet",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Hydra",
                   "technical": "Codex_ARC_Kebab",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Laser Rocketeer",
                   "technical": "Codex_ARC_LaserRocketeer",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Leaper",
                   "technical": "Codex_ARC_Leaper",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Matriarch",
                   "technical": "Codex_Matriatch",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Skulker",
                   "technical": "Codex_ARC_Meerkat",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "ARC Turbine",
                   "technical": "Codex_ARC_Monolith",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Pop",
                   "technical": "Codex_ARC_Pop",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Probe",
                   "technical": "Codex_ARC_Probe",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Queen",
                   "technical": "Codex_ARC_Queen",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Reclaimer",
                   "technical": "Codex_ARC_Reclaimer",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Rocketeer",
                   "technical": "Codex_ARC_Rocketeer",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Shredder",
                   "technical": "Codex_ARC_Shredder",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Snitch",
                   "technical": "Codex_ARC_Snitch",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Spotter",
                   "technical": "Codex_ARC_Spotter",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Surveyor",
                   "technical": "Codex_ARC_Survevor",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Bully",
                   "technical": "Codex_ARC_Tarragon",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Ticks",
                   "technical": "Codex_ARC_Ticks",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Turret",
                   "technical": "Codex_ARC_Turret",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Wasp",
                   "technical": "Codex_ARC_Wasp",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             },
@@ -10844,72 +12798,86 @@ globalThis.AresContent = {
                 {
                   "name": "Acerra Spaceport",
                   "technical": "Codex_AcerraSpaceport",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Alcantara Dam",
                   "technical": "Codex_AlcantaraDam",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Bilguuns Hideout",
                   "technical": "Codex_BilguunsHideout",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Blue Gate",
                   "technical": "Codex_BlueGate",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Blue Gate Nomads",
                   "technical": "Codex_Topside_BlueGateNomads",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Buried City",
                   "technical": "Codex_Topside_BuriedCity",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Cielo Sereno Observatory",
                   "technical": "Codex_Topside_CieloSerenoObservatory",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Hotel Panorama Azzurro",
                   "technical": "Codex_Topside_HotelPanoramaAzzurro",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Hydroponic Domes",
                   "technical": "Codex_Topside_HydroponicDomes",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Launch Towers",
                   "technical": "Codex_Topside_LaunchTowers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "MANTIKOR",
                   "technical": "Codex_Topside_MANTIKOR",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Pendola Pass",
                   "technical": "Codex_Topside_PendolaPass",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Riven Tides",
                   "technical": "Codex_Topside_RivenTides",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Storm",
                   "technical": "Codex_Topside_TheStorm",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             },
@@ -10919,92 +12887,110 @@ globalThis.AresContent = {
                 {
                   "name": "Ballistic Gondolas",
                   "technical": "Codex_Toledo_BallisticGondolas",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Black Markets",
                   "technical": "Codex_Toledo_BlackMarkets",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Cargo Elevators",
                   "technical": "Codex_Toledo_CargoElevators",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Electricity",
                   "technical": "Codex_Toledo_Electricity",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Ferrovia",
                   "technical": "Codex_Toledo_Ferrovia",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Field Depot",
                   "technical": "Codex_Toledo_FieldDepot",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Food Cultivation",
                   "technical": "Codex_Toledo_FoodCultivation",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Murteta",
                   "technical": "Codex_Toledo_Murteta",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "OTTM",
                   "technical": "Codex_Toledo_OTTM",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Outpost",
                   "technical": "Codex_Toledo_Outpost",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Raider Hatches",
                   "technical": "Codex_Toledo_RaiderHatches",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Speranza",
                   "technical": "Codex_Toledo_Speranza",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Supply Drops",
                   "technical": "Codex_Toledo_SupplyDrops",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Backyard",
                   "technical": "Codex_Toledo_TheBackyard",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Raiders",
                   "technical": "Codex_Toledo_TheRaiders",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Tubes",
                   "technical": "Codex_Toledo_TheTubes",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Toledo",
                   "technical": "Codex_Toledo_Toledo",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Vaulto",
                   "technical": "Codex_Toledo_Vaulto",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             },
@@ -11014,52 +13000,62 @@ globalThis.AresContent = {
                 {
                   "name": "Deforester",
                   "technical": "Codex_History_Deforester",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "MANTIKOR",
                   "technical": "Codex_History_MANTIKOR",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Major Aiva",
                   "technical": "Codex_History_MajorAiva",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Raider Camps",
                   "technical": "Codex_History_RaiderCamps",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Settlers",
                   "technical": "Codex_History_Settlers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Sunrise",
                   "technical": "Codex_History_Sunrise",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Battles Of Victory",
                   "technical": "Codex_History_TheBattlesOfVictory",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Collapse",
                   "technical": "Codex_History_TheCollapse",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The First Wave",
                   "technical": "Codex_History_TheFirstWave",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Second Wave",
                   "technical": "Codex_History_TheSecondWave",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             },
@@ -11069,42 +13065,50 @@ globalThis.AresContent = {
                 {
                   "name": "Apollo",
                   "technical": "Codex_Apollo",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Celeste",
                   "technical": "Codex_Celeste",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Lance",
                   "technical": "Codex_Lance",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Nomadic Envoys",
                   "technical": "Codex_People_NomadicEnvoys",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Rust Belt Mutiny",
                   "technical": "Codex_People_RustBeltMutiny",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Shani",
                   "technical": "Codex_Shani",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Stella Montis Researchers",
                   "technical": "Codex_People_StellaMontisResearchers",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Tian Wen",
                   "technical": "Codex_TianWen",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             },
@@ -11114,32 +13118,38 @@ globalThis.AresContent = {
                 {
                   "name": "Androids",
                   "technical": "Codex_Androids",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Exodus",
                   "technical": "Codex_Exodus",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Project Evergreen",
                   "technical": "Codex_ProjectEvergreen",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Security",
                   "technical": "Codex_Security",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "Strange Glyph",
                   "technical": "Codex_StrangeGlyph",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 },
                 {
                   "name": "The Tremors",
                   "technical": "Codex_TheTremors",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             },
@@ -11149,7 +13159,8 @@ globalThis.AresContent = {
                 {
                   "name": "Winter Event",
                   "technical": "Codex_WinterEvent",
-                  "status": "unassessed"
+                  "status": "missing",
+                  "note": "The codex stays empty: the server unlocks no entries yet."
                 }
               ]
             }
@@ -11248,47 +13259,56 @@ globalThis.AresContent = {
             {
               "name": "Rover 01",
               "technical": "DA_LootContainer_Rover_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rocketparts 01 A Lid",
               "technical": "DA_LootContainer_Rocketparts_01_A_Lid",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Spaceport and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rocketparts 01 B Lid",
               "technical": "DA_LootContainer_Rocketparts_01_B_Lid",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Spaceport and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rocketparts 01 C Lid",
               "technical": "DA_LootContainer_Rocketparts_01_C_Lid",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Spaceport and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rocketparts 02 Lid 01",
               "technical": "DA_LootContainer_Rocketparts_02_Lid_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Spaceport; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rocketparts 02 Lid 02",
               "technical": "DA_LootContainer_Rocketparts_02_Lid_02",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Spaceport; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Support Structure Small 01",
               "technical": "DA_LootContainer_SupportStructure_Small_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Air Compressor 01 A",
               "technical": "DA_LootContainer_AirCompressor_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Analog Display 01 A",
               "technical": "DA_LootContainer_AnalogDisplay_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Antenna Set 01 Lid 01 A",
@@ -11341,7 +13361,8 @@ globalThis.AresContent = {
             {
               "name": "Car 03 A",
               "technical": "DA_LootContainer_Car_03_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Spaceport, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Crate M 01 A",
@@ -11352,32 +13373,38 @@ globalThis.AresContent = {
             {
               "name": "Crate Cart 01 A",
               "technical": "DA_LootContainer_CrateCart_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Data Storage Container 01 A",
               "technical": "DA_LootContainer_DataStorageContainer_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Display Time Board 02 A",
               "technical": "DA_LootContainer_DisplayTimeBoard_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Enemy Wreck 02 A",
               "technical": "DA_LootContainer_EnemyWreck_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass, and in ARC Frigate raids also on the Dam and Buried City; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Fruit Basket 01",
               "technical": "DA_LootContainer_FruitBasket_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis, and on other maps under Lush Blooms and Cold Snap; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Fuel Silo 01",
               "technical": "DA_LootContainer_FuelSilo_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Fuse Box 01 A",
@@ -11388,57 +13415,68 @@ globalThis.AresContent = {
             {
               "name": "Highway Addon Antenna 01",
               "technical": "DA_LootContainer_HighwayAddon_Antenna_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Power Generator 01 A",
               "technical": "DA_LootContainer_PowerGenerator_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Road Barrier 03 Lid 01 A",
               "technical": "DA_LootContainer_RoadBarrier_03_Lid_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate and Riven Tides; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Road Barrier 03 Lid 02 A",
               "technical": "DA_LootContainer_RoadBarrier_03_Lid_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate and Riven Tides; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Road Barrier 03 Lid 03 A",
               "technical": "DA_LootContainer_RoadBarrier_03_Lid_03_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Road Barrier 03 Lid 04 A",
               "technical": "DA_LootContainer_RoadBarrier_03_Lid_04_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Sct Security Camera 01 A",
               "technical": "DA_LootContainer_Sct_SecurityCamera_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate and Riven Tides; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Solar Panel Hatch 03 A",
               "technical": "DA_LootContainer_SolarPanelHatch_03_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Solar Panel Hatch 03 B",
               "technical": "DA_LootContainer_SolarPanelHatch_03_B",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Sosbooth 01 A",
               "technical": "DA_LootContainer_Sosbooth_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Street Sweeper 01 A",
               "technical": "DA_LootContainer_StreetSweeper_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Truck Utility 01",
@@ -11449,7 +13487,8 @@ globalThis.AresContent = {
             {
               "name": "Vent 03 A",
               "technical": "DA_LootContainer_Vent_03_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Vent Machine Large 01 A",
@@ -11478,7 +13517,8 @@ globalThis.AresContent = {
             {
               "name": "Cmr Cupboard Cafe 01 Drawer 01 A",
               "technical": "DA_LootContainer_Cmr_CupboardCafe_01_Drawer_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Cmr Cupboard Cafe 01 Drawer 02 A",
@@ -11488,17 +13528,20 @@ globalThis.AresContent = {
             {
               "name": "Cmr Freezer 01 Lid 01 A",
               "technical": "DA_LootContainer_Cmr_Freezer_01_Lid_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Cmr Fridge L 01 Lid 01 A",
               "technical": "DA_LootContainer_Cmr_Fridge_L_01_Lid_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Information Terminal 01 Lid 01 A",
               "technical": "DA_LootContainer_InformationTerminal_01_Lid_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Large Ticket Booth Lid",
@@ -11508,7 +13551,8 @@ globalThis.AresContent = {
             {
               "name": "Phone Booth Lid",
               "technical": "DA_LootContainer_PhoneBoothLid",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Shrub 03 H",
@@ -11518,27 +13562,32 @@ globalThis.AresContent = {
             {
               "name": "Cmr Shelf 03 Drawer C",
               "technical": "DA_LootContainer_Cmr_Shelf_03_Drawer_C",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Stacking Box 01 A",
               "technical": "DA_LootContainer_StackingBox_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Stacking Box Lid 01 A",
               "technical": "DA_LootContainer_StackingBox_Lid_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Stacking Box Lid 01 B",
               "technical": "DA_LootContainer_StackingBox_Lid_01_B",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Stacking Box Lid 01 C",
               "technical": "DA_LootContainer_StackingBox_Lid_01_C",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Trash Bin A 01",
@@ -11549,7 +13598,8 @@ globalThis.AresContent = {
             {
               "name": "Vending Machine Door",
               "technical": "DA_LootContainer_VendingMachineDoor",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Cmr Wall Add 01 A Lid 01",
@@ -11572,7 +13622,8 @@ globalThis.AresContent = {
             {
               "name": "Coms Console 02 A",
               "technical": "DA_LootContainer_Coms_Console_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Coms Console 03 A",
@@ -11592,12 +13643,14 @@ globalThis.AresContent = {
             {
               "name": "CUL Museum Crate 01 A",
               "technical": "DA_LootContainer_CUL_MuseumCrate_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "CUL Museum Crate 02 A",
               "technical": "DA_LootContainer_CUL_MuseumCrate_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Fertilizer",
@@ -11712,12 +13765,14 @@ globalThis.AresContent = {
             {
               "name": "Time Stamp 01 A",
               "technical": "DA_LootContainer_TimeStamp_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Time Stamp 03 A",
               "technical": "DA_LootContainer_TimeStamp_03_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Android 01 Lid A",
@@ -11748,7 +13803,8 @@ globalThis.AresContent = {
             {
               "name": "Raider Weapon Case 01 Lid A",
               "technical": "DA_LootContainer_Raider_WeaponCase_01_Lid_A",
-              "status": "missing"
+              "status": "present",
+              "note": "The better weapon cases can be searched on every map; ordinary ones are left out by default. Not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rsr Cabinet M 01",
@@ -11793,7 +13849,8 @@ globalThis.AresContent = {
             {
               "name": "Console 03 A",
               "technical": "DA_LootContainer_Console_03_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rsr Electrical Cabinet 01 A",
@@ -11804,7 +13861,8 @@ globalThis.AresContent = {
             {
               "name": "Fax Machine 01 A",
               "technical": "DA_LootContainer_FaxMachine_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Rsr Lockers 01",
@@ -11815,12 +13873,14 @@ globalThis.AresContent = {
             {
               "name": "Lockers 02 A",
               "technical": "DA_LootContainer_Lockers_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Lockers 02 B",
               "technical": "DA_LootContainer_Lockers_02_B",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Lockers 03",
@@ -11836,27 +13896,32 @@ globalThis.AresContent = {
             {
               "name": "Desk Monitor 01 A",
               "technical": "DA_LootContainer_DeskMonitor_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Switch Gear Panel 01 Door Breach A",
               "technical": "DA_LootContainer_SwitchGearPanel_01_DoorBreach_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Switch Gear Panel 01 Extend Lid A",
               "technical": "DA_LootContainer_SwitchGearPanel_01_ExtendLid_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Switch Gear Panel 01 Upper Lid A",
               "technical": "DA_LootContainer_SwitchGearPanel_01_UpperLid_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Trashcan 01",
               "technical": "DA_LootContainer_Trashcan_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Wrh Wall Add L 01 A Large Panel",
@@ -11889,17 +13954,20 @@ globalThis.AresContent = {
             {
               "name": "Workbench 01 A",
               "technical": "DA_LootContainer_Workbench_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Workbench 02 A",
               "technical": "DA_LootContainer_Workbench_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Alpine Wardrobe Door 01",
               "technical": "DA_LootContainer_AlpineWardrobeDoor_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Res Closet 01 A Lid 01 A",
@@ -11910,17 +13978,20 @@ globalThis.AresContent = {
             {
               "name": "Res Closet 02 Lid 01 A",
               "technical": "DA_LootContainer_Res_Closet_02_Lid_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Res Closet 02 Lid 02 A",
               "technical": "DA_LootContainer_Res_Closet_02_Lid_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Console Chest Drawer 01",
               "technical": "DA_LootContainer_ConsoleChestDrawer_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Res Drawer 01 Shelf A",
@@ -11937,7 +14008,8 @@ globalThis.AresContent = {
             {
               "name": "Res Dumpster Lid 01",
               "technical": "DA_LootContainer_Res_Dumpster_Lid_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Res Bench Kitchen 01 175x125 D",
@@ -12018,47 +14090,56 @@ globalThis.AresContent = {
             {
               "name": "Venetian Drawer 01 A",
               "technical": "DA_LootContainer_VenetianDrawer_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Sct Crate 01 A",
               "technical": "DA_LootContainer_Sct_Crate_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Sct Locker 01 A",
               "technical": "DA_LootContainer_Sct_Locker_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Sct Locker Medical 01 A",
               "technical": "DA_LootContainer_Sct_LockerMedical_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Truck Scanner 01 Lid A",
               "technical": "DA_LootContainer_TruckScanner_01_Lid_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Truck Scanner 01 Lid B",
               "technical": "DA_LootContainer_TruckScanner_01_Lid_B",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Seed Box 01 A",
               "technical": "DA_LootContainer_SeedBox_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Seed Console 01 A",
               "technical": "DA_LootContainer_SeedConsole_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Exodus Train Signals Addon Lid 02 A",
               "technical": "DA_LootContainer_ExodusTrain_Signals_Addon_Lid_02_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Wrh Computer 01 A",
@@ -12156,6 +14237,42 @@ globalThis.AresContent = {
               "name": "Volcanic Rock Temp",
               "technical": "DA_LootContainer_VolcanicRock_Temp",
               "status": "missing"
+            },
+            {
+              "name": "Snow piles",
+              "technical": "BP_SalvageContainer_Snowpile",
+              "status": "present",
+              "note": "Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. What they hold is a guess; not yet shown in a live run."
+            },
+            {
+              "name": "Weapon racks",
+              "technical": "BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic",
+              "status": "present",
+              "note": "Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run."
+            },
+            {
+              "name": "Raider medical bags",
+              "technical": "BP_SocketContainer_Raider_MedicalBag_01_Lid_A__Dynamic",
+              "status": "present",
+              "note": "The server can place them, but the default loot settings leave them out. Not yet shown in a live run."
+            },
+            {
+              "name": "Raider grenade crates",
+              "technical": "BP_SocketContainer_Raider_GrenadeContainer_01_Lid_A_Dynamic",
+              "status": "present",
+              "note": "The server can place them, but the default loot settings leave them out. Not yet shown in a live run."
+            },
+            {
+              "name": "Raider backpacks",
+              "technical": "BP_SocketContainer_Raider_Backpack_Dynamic",
+              "status": "present",
+              "note": "The server can place them, but the default loot settings leave them out. Not yet shown in a live run."
+            },
+            {
+              "name": "Raider ammo boxes",
+              "technical": "BP_SocketContainer_Raider_AmmoBox_01_Lid_A_Dynamic",
+              "status": "missing",
+              "note": "The server can't place them yet."
             }
           ]
         },
@@ -12166,7 +14283,7 @@ globalThis.AresContent = {
               "name": "Regular doors",
               "technical": "BreachableDoorActor",
               "status": "working",
-              "note": "One locked door has no key yet."
+              "note": "Six locked doors stay closed because the game files name no key for them: one on the Dam, one on Stella Montis and four on Riven Tides."
             },
             {
               "name": "Placed ladders",
@@ -15705,202 +17822,394 @@ globalThis.AresContent = {
             {
               "name": "Rooster Body Austria White",
               "technical": "DA_OI_RoosterBody_AustriaWhite",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Body Ayam Cemani",
               "technical": "DA_OI_RoosterBody_AyamCemani",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Body Buff Rock",
               "technical": "DA_OI_RoosterBody_BuffRock",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Body Default",
               "technical": "DA_OI_RoosterBody_Default",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Every account has it. Changing Scrappy's look is in, but not yet shown in a live run."
             },
             {
               "name": "Rooster Body Speckled Sussex",
               "technical": "DA_OI_RoosterBody_SpeckledSussex",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Body Welsummer Red",
               "technical": "DA_OI_RoosterBody_WelsummerRed",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Agile Astronaut",
               "technical": "DA_OI_RoosterOutfit_AgileAstronaut",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Arc Core",
               "technical": "DA_OI_RoosterOutfit_ArcCore",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Aviator Glasses",
               "technical": "DA_OI_RoosterOutfit_AviatorGlasses",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Banshee Helmet",
               "technical": "DA_OI_RoosterOutfit_BansheeHelmet",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Batter",
               "technical": "DA_OI_RoosterOutfit_Batter",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Bomber",
               "technical": "DA_OI_RoosterOutfit_Bomber",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Boonie Hat",
               "technical": "DA_OI_RoosterOutfit_BoonieHat",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Bucket",
               "technical": "DA_OI_RoosterOutfit_Bucket",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Buttero",
               "technical": "DA_OI_RoosterOutfit_Buttero",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Cowboy",
               "technical": "DA_OI_RoosterOutfit_Cowboy",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Diver",
               "technical": "DA_OI_RoosterOutfit_Diver",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Drafty",
               "technical": "DA_OI_RoosterOutfit_Drafty",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Fencer",
               "technical": "DA_OI_RoosterOutfit_Fencer",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Fez",
               "technical": "DA_OI_RoosterOutfit_Fez",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Helix",
               "technical": "DA_OI_RoosterOutfit_Helix",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Hoplomachus",
               "technical": "DA_OI_RoosterOutfit_Hoplomachus",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Hornet Hunter",
               "technical": "DA_OI_RoosterOutfit_HornetHunter",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Ironclad",
               "technical": "DA_OI_RoosterOutfit_Ironclad",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Janitor Cap",
               "technical": "DA_OI_RoosterOutfit_JanitorCap",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Mask Shift",
               "technical": "DA_OI_RoosterOutfit_MaskShift",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit None",
               "technical": "DA_OI_RoosterOutfit_None",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Every account has it. Changing Scrappy's look is in, but not yet shown in a live run."
             },
             {
               "name": "Rooster Outfit Nurse",
               "technical": "DA_OI_RoosterOutfit_Nurse",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Outlander",
               "technical": "DA_OI_RoosterOutfit_Outlander",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Pilot",
               "technical": "DA_OI_RoosterOutfit_Pilot",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Pirate",
               "technical": "DA_OI_RoosterOutfit_Pirate",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Pirate Dark",
               "technical": "DA_OI_RoosterOutfit_PirateDark",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Popstar",
               "technical": "DA_OI_RoosterOutfit_Popstar",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Rain Hat",
               "technical": "DA_OI_RoosterOutfit_RainHat",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Renzo",
               "technical": "DA_OI_RoosterOutfit_Renzo",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Ruin Walker",
               "technical": "DA_OI_RoosterOutfit_RuinWalker",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Station Master Hat",
               "technical": "DA_OI_RoosterOutfit_StationMasterHat",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Turban",
               "technical": "DA_OI_RoosterOutfit_Turban",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Vanguard",
               "technical": "DA_OI_RoosterOutfit_Vanguard",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             },
             {
               "name": "Rooster Outfit Yeti",
               "technical": "DA_OI_RoosterOutfit_Yeti",
-              "status": "unassessed"
+              "status": "present",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
             }
           ]
         },
@@ -15910,357 +18219,641 @@ globalThis.AresContent = {
             {
               "name": "Angry",
               "technical": "DA_Emote_Angry",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Backpack Adjust 02",
               "technical": "DA_Emote_BackpackAdjust_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Beekeeper",
               "technical": "DA_Emote_Beekeeper",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Belt Dance",
               "technical": "DA_Emote_BeltDance",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Boo",
               "technical": "DA_Emote_Boo",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Bow 04",
               "technical": "DA_Emote_Bow_04",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Bow And Arrow 00",
               "technical": "DA_Emote_BowAndArrow_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Camera Heart",
               "technical": "DA_Emote_Camera_Heart",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Camera Peace",
               "technical": "DA_Emote_Camera_Peace",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Camera Wave",
               "technical": "DA_Emote_Camera_Wave",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Cant Hear You 00",
               "technical": "DA_Emote_CantHearYou_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Cheer 00",
               "technical": "DA_Emote_Cheer_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Clap Prayer",
               "technical": "DA_Emote_ClapPrayer",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Come Here Boy 00",
               "technical": "DA_Emote_ComeHereBoy_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Come On",
               "technical": "DA_Emote_ComeOn",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Compass Check",
               "technical": "DA_Emote_CompassCheck",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Cowboy",
               "technical": "DA_Emote_Cowboy",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Dance",
               "technical": "DA_Emote_Dance",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Dance 01",
               "technical": "DA_Emote_Dance_01",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Dance Pumped",
               "technical": "DA_Emote_DancePumped",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Deflated 00",
               "technical": "DA_Emote_Deflated_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Diving Bell",
               "technical": "DA_Emote_DivingBell",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Dont Shoot",
               "technical": "DA_Emote_DontShoot",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Finger Gun Duel 00",
               "technical": "DA_Emote_FingerGunDuel_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Finger Gun Duel 01",
               "technical": "DA_Emote_FingerGunDuel_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Finger Guns Wave",
               "technical": "DA_Emote_FingerGunsWave",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Fist In Air",
               "technical": "DA_Emote_FistInAir",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Fist Shakes 00",
               "technical": "DA_Emote_FistShakes_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Fling Coin 00",
               "technical": "DA_Emote_FlingCoin_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Flirty Greeting",
               "technical": "DA_Emote_FlirtyGreeting",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Greet",
               "technical": "DA_Emote_Greet",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Hit Chest 00",
               "technical": "DA_Emote_HitChest_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Howdy",
               "technical": "DA_Emote_Howdy",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Howl 00",
               "technical": "DA_Emote_Howl_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Huntsman 00",
               "technical": "DA_Emote_Huntsman_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "ISee You",
               "technical": "DA_Emote_ISeeYou",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Just Stop",
               "technical": "DA_Emote_JustStop",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Locomotive",
               "technical": "DA_Emote_Locomotive",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Metal",
               "technical": "DA_Emote_Metal",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Mock Scared",
               "technical": "DA_Emote_MockScared",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "No",
               "technical": "DA_Emote_No",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Nonsensical Hand Signals",
               "technical": "DA_Emote_NonsensicalHandSignals",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Pantomime",
               "technical": "DA_Emote_Pantomime",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Peace",
               "technical": "DA_Emote_Peace",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Plant Small Flag",
               "technical": "DA_Emote_PlantSmallFlag",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Power Pose 00",
               "technical": "DA_Emote_PowerPose_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Punch Hands",
               "technical": "DA_Emote_PunchHands",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Reload Arms 00",
               "technical": "DA_Emote_ReloadArms_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Right Here 00",
               "technical": "DA_Emote_RightHere_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Right On",
               "technical": "DA_Emote_RightOn",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "River Dance",
               "technical": "DA_Emote_RiverDance",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Salute",
               "technical": "DA_Emote_Salute",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Scout Ahead 01",
               "technical": "DA_Emote_ScoutAhead_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Slit Throat 00",
               "technical": "DA_Emote_SlitThroat_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Slow Dance",
               "technical": "DA_Emote_SlowDance",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Smelly",
               "technical": "DA_Emote_Smelly",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Smelly Armpit",
               "technical": "DA_Emote_SmellyArmpit",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Sorry",
               "technical": "DA_Emote_Sorry",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Spit In Hands 00",
               "technical": "DA_Emote_SpitInHands_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Squat",
               "technical": "DA_Emote_Squat",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Stretching 01",
               "technical": "DA_Emote_Stretching_01",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Stretching 02",
               "technical": "DA_Emote_Stretching_02",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Team Up",
               "technical": "DA_Emote_TeamUp",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Thank",
               "technical": "DA_Emote_Thank",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Think About It 00",
               "technical": "DA_Emote_ThinkAboutIt_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Toodeloo",
               "technical": "DA_Emote_Toodeloo",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Tug Glove 00",
               "technical": "DA_Emote_TugGlove_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Warm Up 00",
               "technical": "DA_Emote_WarmUp_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Water Bottle Empty 00",
               "technical": "DA_Emote_WaterBottleEmpty_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "Yes",
               "technical": "DA_Emote_Yes",
-              "status": "unassessed"
+              "status": "almost",
+              "note": "One of the eight emotes every raider has.",
+              "waitingOn": [
+                "emotes"
+              ]
             },
             {
               "name": "You Come At Me 00",
               "technical": "DA_Emote_YouComeAtMe_00",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "waitingOn": [
+                "emotes"
+              ]
             }
           ]
         }
@@ -16272,7 +18865,11 @@ globalThis.AresContent = {
         {
           "name": "Raider Tokens (premium currency)",
           "technical": "DA_Item_Currency_Hard",
-          "status": "unassessed"
+          "status": "missing",
+          "note": "Nobody has any: there is no store yet to spend them in.",
+          "waitingOn": [
+            "store"
+          ]
         },
         {
           "name": "Reward Pass",
@@ -16280,27 +18877,47 @@ globalThis.AresContent = {
             {
               "name": "Battle pass points",
               "technical": "DA_Item_Currency_BattlePassPoints",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Never earned: there is no Reward Pass yet.",
+              "waitingOn": [
+                "reward-pass"
+              ]
             },
             {
               "name": "Base reward pass points",
               "technical": "DA_Item_Currency_BaseRewardPassPoints",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Never earned: there is no Reward Pass yet.",
+              "waitingOn": [
+                "reward-pass"
+              ]
             },
             {
               "name": "Legacy reward pass points",
               "technical": "DA_Item_Currency_LegacyRewardPassPoints",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Never earned: there is no Reward Pass yet.",
+              "waitingOn": [
+                "reward-pass"
+              ]
             },
             {
               "name": "Frozen Trail reward pass points",
               "technical": "DA_Item_Currency_FrozenTrailRewardPassPoints",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Never earned: there is no Reward Pass yet.",
+              "waitingOn": [
+                "reward-pass"
+              ]
             },
             {
               "name": "Milestone points",
               "technical": "DA_Item_Currency_MilestonePoints",
-              "status": "unassessed"
+              "status": "missing",
+              "note": "Never earned: there is no Reward Pass yet.",
+              "waitingOn": [
+                "reward-pass"
+              ]
             }
           ]
         }

@@ -20,17 +20,17 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-0-1-0"></a>Foggy | Not assessed |  |
-| <a id="content-root-1-0-1-1"></a>Forest Fire | Not assessed |  |
-| <a id="content-root-1-0-1-2"></a>Frigate Overcast | Not assessed |  |
+| <a id="content-root-1-0-1-0"></a>Foggy | Present | Raids under the Close Scrutiny condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-0-1-1"></a>Forest Fire | Present | Raids under the Harvester condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-0-1-2"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-3"></a>Grey Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-0-1-4"></a>Hazy Day | Not assessed |  |
-| <a id="content-root-1-0-1-5"></a>Night | Not assessed |  |
+| <a id="content-root-1-0-1-4"></a>Hazy Day | Not implemented | No raid draws it. |
+| <a id="content-root-1-0-1-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-6"></a>Pink Sunrise | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-7"></a>Rainstorm | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-0-1-8"></a>Thunderstorm | Not assessed |  |
-| <a id="content-root-1-0-1-9"></a>Windy Storm | Not assessed |  |
-| <a id="content-root-1-0-1-10"></a>Winter Snow Dam 01 | Not assessed |  |
+| <a id="content-root-1-0-1-8"></a>Thunderstorm | Present | Raids under the Electromagnetic Storm condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-0-1-9"></a>Windy Storm | Present | Raids under the Hurricane condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-0-1-10"></a>Winter Snow Dam 01 | Present | Raids under the Cold Snap condition draw it; not yet checked in a live run. |
 
 <a id="content-root-1-0-2"></a>
 
@@ -62,15 +62,15 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-1-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-1-1-1"></a>Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-1-1-2"></a>Golden Overcast | Not assessed |  |
+| <a id="content-root-1-1-1-1"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-1-1-2"></a>Golden Overcast | Not implemented | No raid draws it. |
 | <a id="content-root-1-1-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-1-1-4"></a>Night | Not assessed |  |
+| <a id="content-root-1-1-1-4"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-5"></a>Red Dawn | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-6"></a>Sand Storm | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-1-1-7"></a>Thunderstorm | Not assessed |  |
-| <a id="content-root-1-1-1-8"></a>Windy Storm | Not assessed |  |
-| <a id="content-root-1-1-1-9"></a>Winter Snow BC 01 | Not assessed |  |
+| <a id="content-root-1-1-1-7"></a>Thunderstorm | Not implemented | No raid draws it. |
+| <a id="content-root-1-1-1-8"></a>Windy Storm | Present | Raids under the Hurricane condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-1-1-9"></a>Winter Snow BC 01 | Present | Raids under the Cold Snap condition draw it; not yet checked in a live run. |
 
 <a id="content-root-1-1-2"></a>
 
@@ -79,7 +79,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-1-2-0"></a>Collapsed Store | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
-| <a id="content-root-1-1-2-1"></a>East | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-1-2-1"></a>East | Done |  |
 | <a id="content-root-1-1-2-2"></a>Highway Overpass | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 | <a id="content-root-1-1-2-3"></a>North | Present | The metro comes when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-1-2-4"></a>Old Town | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
@@ -103,13 +103,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-1-2-1-0"></a>Bright Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-1"></a>Bright Overcast | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-2-1-2"></a>Frigate Overcast | Not assessed |  |
-| <a id="content-root-1-2-1-3"></a>Night | Not assessed |  |
+| <a id="content-root-1-2-1-2"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-2-1-3"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-4"></a>Orange Sunset | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-2-1-5"></a>Pink Morning | Not assessed |  |
+| <a id="content-root-1-2-1-5"></a>Pink Morning | Not implemented | No raid draws it. |
 | <a id="content-root-1-2-1-6"></a>Thunderstorm | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-2-1-7"></a>Windy Storm | Not assessed |  |
-| <a id="content-root-1-2-1-8"></a>Winter Snow 01 | Not assessed |  |
+| <a id="content-root-1-2-1-7"></a>Windy Storm | Present | Raids under the Hurricane condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-2-1-8"></a>Winter Snow 01 | Present | Raids under the Cold Snap condition draw it; not yet checked in a live run. |
 
 <a id="content-root-1-2-2"></a>
 
@@ -121,7 +121,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-2-2-1"></a>Departure | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 | <a id="content-root-1-2-2-2"></a>Elevator Central | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-2-2-3"></a>Elevator East | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
-| <a id="content-root-1-2-2-4"></a>Elevator South | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-2-2-4"></a>Elevator South | Done |  |
 | <a id="content-root-1-2-2-5"></a>Elevator West | Present | The elevator comes when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-2-2-6"></a>Trench East | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 | <a id="content-root-1-2-2-7"></a>Trench West | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
@@ -142,13 +142,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-1-3-1-0"></a>Blue Hour | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-3-1-1"></a>Cold Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-3-1-2"></a>Frigate Overcast | Not assessed |  |
+| <a id="content-root-1-3-1-2"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-3-1-3"></a>Frosty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-3-1-4"></a>Heavy Rain | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-3-1-5"></a>Night | Not assessed |  |
-| <a id="content-root-1-3-1-6"></a>Snowy | Not assessed |  |
-| <a id="content-root-1-3-1-7"></a>Thunderstorm | Not assessed |  |
-| <a id="content-root-1-3-1-8"></a>Windy Storm | Not assessed |  |
+| <a id="content-root-1-3-1-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-3-1-6"></a>Snowy | Present | Raids under the Cold Snap condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-3-1-7"></a>Thunderstorm | Present | Raids under the Electromagnetic Storm condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-3-1-8"></a>Windy Storm | Present | Raids under the Hurricane condition draw it; not yet checked in a live run. |
 
 <a id="content-root-1-3-2"></a>
 
@@ -180,11 +180,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-4-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Not assessed |  |
+| <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Not implemented | No raid draws it: the ARC Frigate condition doesn't come to this map. |
 | <a id="content-root-1-4-1-2"></a>Golden Overcast | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-4-1-4"></a>Night | Not assessed |  |
-| <a id="content-root-1-4-1-5"></a>Red Dawn | Not assessed |  |
+| <a id="content-root-1-4-1-4"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-4-1-5"></a>Red Dawn | Not implemented | No raid draws it. |
 | <a id="content-root-1-4-1-6"></a>Sand Storm | Present | Regular raids draw it; not yet checked in a live run. |
 
 <a id="content-root-1-4-2"></a>
@@ -214,14 +214,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-2-0"></a>Blizzard Day | Not assessed |  |
+| <a id="content-root-1-5-2-0"></a>Blizzard Day | Present | Raids under the Snowblind condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-2-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-2"></a>Default Day | Not assessed |  |
-| <a id="content-root-1-5-2-3"></a>Frigate Overcast | Not assessed |  |
+| <a id="content-root-1-5-2-2"></a>Default Day | Not implemented | No raid draws it. |
+| <a id="content-root-1-5-2-3"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-2-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-5"></a>Night | Not assessed |  |
-| <a id="content-root-1-5-2-6"></a>Redirection | Not assessed |  |
-| <a id="content-root-1-5-2-7"></a>Thunderstorm | Not assessed |  |
+| <a id="content-root-1-5-2-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-2-6"></a>Redirection | Present | Raids under the Redirection condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-2-7"></a>Thunderstorm | Not implemented | No raid draws it. |
 
 <a id="content-root-1-5-3"></a>
 
@@ -248,7 +248,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-6-1-0"></a>Default Day | Not assessed |  |
+| <a id="content-root-1-6-1-0"></a>Default Day | Not implemented | No raid draws it. |
 | <a id="content-root-1-6-1-1"></a>Emergency Eve | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-6-1-2"></a>Night SM | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-6-1-3"></a>Snowy Day | Present | Regular raids draw it; not yet checked in a live run. |
@@ -280,7 +280,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-8-0"></a>Practice Range | Not assessed |  |
+| <a id="content-root-1-8-0"></a>Practice Range | Not implemented | It can't be entered: only the seven raid maps can be picked. |
 
 <a id="content-root-1-9"></a>
 
