@@ -481,6 +481,28 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void A_box_that_brings_ARCs_stands_on_each_launch_tower()
+    {
+        MapData[] maps = [.. Data.Maps.Where(map => map.LaunchTowerBoxes is not null)];
+        Assert.SkipWhen(maps.Length == 0, "The game data was extracted before it held the boxes on the launch towers, or without their map.");
+
+        MapData map = Assert.Single(maps);
+        LaunchTowerBoxes boxes = map.LaunchTowerBoxes!;
+        Assert.Equal((StandardInteractionType.Hold, 5.0, 60.0), (boxes.Unlock.Type, boxes.Unlock.HoldSeconds, boxes.WaitSeconds));
+        Assert.Equal((3, 20.0), (boxes.Waves.Count, boxes.Waves.DelaySeconds));
+        Assert.Contains(boxes.Waves.EnemyTable, Data.EnemyTables.Keys);
+        Assert.Equal(LaunchTowerBoxClasses.LootType, boxes.Container.LootType);
+        Assert.InRange(boxes.Container.SlotCount, 1, 64);
+        Assert.InRange(Distance(boxes.UnlockLocation, default), 50, 300);
+        Assert.InRange(Distance(boxes.Container.Location, default), 0, 300);
+
+        // One box to a tower, above the generator that opens it.
+        Assert.Equal(map.PowerGenerators.Length, boxes.Spots.Length);
+        Assert.All(map.PowerGenerators, generator => Assert.Single(boxes.Spots, spot =>
+            spot.Location.Z > generator.SwitchLocation.Z && Distance(spot.Location with { Z = generator.SwitchLocation.Z }, generator.SwitchLocation) < 2200));
+    }
+
+    [RealDataFact]
     public void An_Emperor_Beacon_calls_a_drop_with_debris()
     {
         Assert.SkipWhen(Data.Items.EmperorBeacons.IsEmpty, "The game data was extracted before it held the Emperor Beacons.");

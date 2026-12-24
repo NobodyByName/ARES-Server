@@ -66,6 +66,7 @@ public sealed class MapData
         Harvesters = content.Harvesters;
         LandedExtractors = content.LandedExtractors;
         BeaconPanels = content.BeaconPanels;
+        LaunchTowerBoxes = content.LaunchTowerBoxes;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -266,6 +267,9 @@ public sealed class MapData
 
     /// <summary>The panels that hold an Emperor Beacon in rounds with the Redirection condition; null on a map without any.</summary>
     public BeaconPanels? BeaconPanels { get; }
+
+    /// <summary>The boxes on the launch towers in rounds with the Launch Tower Loot condition; null on a map without any, and in game data older than them.</summary>
+    public LaunchTowerBoxes? LaunchTowerBoxes { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

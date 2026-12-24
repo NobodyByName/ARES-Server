@@ -193,6 +193,7 @@ internal static class GameDataReader
                 ? directory.ReadTable(MapTables.LandedExtractors(map), s_json.ExtractorLandings)
                 : [],
             BeaconPanels = directory.Contains(MapTables.BeaconPanels(map)) ? Single(directory, MapTables.BeaconPanels(map), s_json.BeaconPanels) : null,
+            LaunchTowerBoxes = directory.Contains(MapTables.LaunchTowerBoxes(map)) ? Single(directory, MapTables.LaunchTowerBoxes(map), s_json.LaunchTowerBoxes) : null,
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

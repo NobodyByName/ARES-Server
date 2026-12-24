@@ -126,6 +126,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string BeaconPanels(string mapName) => GameDataFiles.MapFile(mapName, "beacon-panels.json");
 
+    /// <summary>The boxes on the map's launch towers (<see cref="Structs.Game.World.LaunchTowerBoxes"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string LaunchTowerBoxes(string mapName) => GameDataFiles.MapFile(mapName, "launch-tower-boxes.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");

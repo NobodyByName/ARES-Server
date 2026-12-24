@@ -25,16 +25,17 @@ internal sealed class BeaconContainerReader(MapRuleSources sources, SceneResolve
     /// <summary>The container of the Blueprint in <paramref name="blueprint"/>.</summary>
     /// <param name="blueprint">The Blueprint's package.</param>
     /// <param name="quests">Name of the component that says what a search counts as.</param>
+    /// <param name="searchName">Name of the interaction that searches it.</param>
     /// <exception cref="InvalidDataException">The Blueprint has no such container, or it does not decode as expected.</exception>
-    public BeaconContainer Read(CookedPackage blueprint, string quests)
+    public BeaconContainer Read(CookedPackage blueprint, string quests, string searchName = B.InteractionComponent)
     {
-        ExportRef search = Component(blueprint, B.InteractionComponent);
+        ExportRef search = Component(blueprint, searchName);
         BunkerInteraction interaction = BunkerInteractionReader.Read(sources, search);
         PropertyBag settings = sources.Members(search, ExtractorClasses.PersistHoldProgress, B.EquipRaiderTool, ScriptTypeSchemas.RelativeLocation);
         PropertyBag container = sources.Members(Component(blueprint, B.ItemContainerComponent), ItemContainerComponentMembers.LootType, ItemContainerComponentMembers.ItemLimit);
         bool breach = interaction.Type == StandardInteractionType.Hold;
         return new BeaconContainer(
-            B.InteractionComponent,
+            searchName,
             B.ItemContainerComponent,
             settings.Get(ScriptTypeSchemas.RelativeLocation, default(Vector3D)),
             interaction.AlignmentSeconds,

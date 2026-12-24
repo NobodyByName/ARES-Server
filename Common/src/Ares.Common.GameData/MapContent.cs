@@ -137,6 +137,9 @@ public sealed record MapContent
     /// <summary>The one row of <see cref="MapTables.BeaconPanels"/>, or null when the table is missing.</summary>
     public BeaconPanels? BeaconPanels { get; init; }
 
+    /// <summary>The one row of <see cref="MapTables.LaunchTowerBoxes"/>, or null when the table is missing.</summary>
+    public LaunchTowerBoxes? LaunchTowerBoxes { get; init; }
+
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
     public MultiProbeModel? MultiProbeModel { get; init; }
 
