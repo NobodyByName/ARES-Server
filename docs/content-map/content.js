@@ -149,7 +149,7 @@ globalThis.AresContent = {
             {
               "name": "Snowblind",
               "status": "present",
-              "note": "The cold of the storm, the sight and sound of its wind, and the Storm Huts with their loot, which open with their key. The snow piles can be searched and sometimes hold that key; what they hold is a guess. The wind's push on raiders and the Queen are missing."
+              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The Storm Huts are there with their loot but stay closed: raiders can't carry their key yet. The wind's push on raiders and the Queen are missing."
             },
             {
               "name": "Lush Blooms",
