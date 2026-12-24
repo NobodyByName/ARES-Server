@@ -81,7 +81,13 @@ internal sealed class PlayerBunkerDownloads : ITimedFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog }
         && catalog.Find(target) is { } found && !_failed.Contains(found.Console) && _consoles.GetValueOrDefault(found.Console).State == ConsoleChannel.Open
-        && downloads.Usable(found.Console, found.Role, player.Member.Party[0]) && PlayerBunkerInteractions.InReach(player, downloads.Point(found.Console).InteractionLocation);
+        && downloads.Usable(found.Console, found.Role, player.Member.Party[0]);
+
+    /// <inheritdoc />
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target) =>
+        player.Raid is { Downloads: { } downloads, DownloadCatalog: { } catalog } && catalog.Find(target) is { } found
+            ? PromptReach.Of(downloads.Point(found.Console).InteractionLocation, InteractionMovementParameters.StationaryPromptDistance)
+            : null;
 
     /// <inheritdoc />
     public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid is { Downloads: not null, DownloadCatalog: { } catalog } && catalog.Find(target) is not null;

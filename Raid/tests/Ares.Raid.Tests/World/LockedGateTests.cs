@@ -138,6 +138,17 @@ public sealed class LockedGateTests
     }
 
     [Fact]
+    public void A_button_held_while_walking_up_to_a_console_holds_it()
+    {
+        ScriptedRaiders raid = new(Player(codes: true));
+        ScriptedPlayer player = raid.First;
+        PowerCircuitStates circuits = player.Raid.Circuits!;
+        ulong console = AtConsole(raid, player, 0);
+        raid.HoldWhileWalkingUp(player, console, circuits.Switch(0).InteractionLocation);
+        Assert.Equal(player.Member.Id, circuits.Get(0).Hold?.Player);
+    }
+
+    [Fact]
     public void Four_codes_open_the_gate_for_everyone()
     {
         ScriptedRaiders raid = new(Player(codes: true));

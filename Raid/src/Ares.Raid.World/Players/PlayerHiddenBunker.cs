@@ -90,8 +90,13 @@ internal sealed class PlayerHiddenBunker : ITimedFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is { } found
         && !_failed.Contains(found.Antenna) && _antennas.GetValueOrDefault(found.Antenna).State == AntennaChannel.Open
-        && player.Raid.Bunker!.Antennas[found.Antenna] is { Spot: var spot } antenna && antenna.Interaction(found.Role) == CurrentInteractionState.Idle
-        && PlayerBunkerInteractions.InReach(player, spot.Place(spot.Interaction));
+        && player.Raid.Bunker!.Antennas[found.Antenna].Interaction(found.Role) == CurrentInteractionState.Idle;
+
+    /// <inheritdoc />
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target) =>
+        HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is { } found && player.Raid.Bunker!.Antennas[found.Antenna] is { Spot: var spot }
+            ? PromptReach.Of(spot.Place(spot.Interaction), InteractionMovementParameters.StationaryPromptDistance)
+            : null;
 
     /// <inheritdoc />
     public bool Knows(IPlayerChannelsContext player, ulong target) => HiddenBunkerCatalog.Find(target, player.Raid.Bunker) is not null;

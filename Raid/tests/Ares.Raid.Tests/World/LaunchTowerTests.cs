@@ -50,6 +50,19 @@ public sealed class LaunchTowerTests
     }
 
     [Fact]
+    public void A_button_held_while_walking_up_to_the_box_fills_it()
+    {
+        ScriptedRaiders raid = new(Player());
+        ScriptedPlayer player = raid.First;
+        GiveCell(player);
+        ulong box = At(raid, player, 0, GeneratorUse.Box);
+        raid.HoldWhileWalkingUp(player, box, player.Raid.Generators!.Design(0).Location(GeneratorUse.Box));
+        Assert.Equal(player.Member.Id, player.Raid.Generators.Get(0).Hold?.Player);
+        raid.Run(3);
+        Assert.True(player.Raid.Generators.Get(0).Full);
+    }
+
+    [Fact]
     public void A_fuel_cell_and_the_switch_open_the_doors_of_the_tower()
     {
         ScriptedRaiders raid = new(Player());

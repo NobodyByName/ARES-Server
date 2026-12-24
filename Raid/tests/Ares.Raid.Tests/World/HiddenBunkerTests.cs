@@ -124,22 +124,44 @@ public sealed class HiddenBunkerTests
         Raiders raid = new();
         ScriptedPlayer player = raid.First;
         RaidWorld world = player.Raid;
-        Vector3D antenna = world.Bunker!.Antennas[0].Spot.Location;
+        BunkerAntennaSpot spot = world.Bunker!.Antennas[0].Spot;
+        Vector3D antenna = spot.Place(spot.Interaction);
         raid.StandAt(player, antenna with { X = antenna.X + 400 });
         raid.Press(player, HiddenBunkerCatalog.Interaction(0, BunkerAntennaRole.Request));
         raid.Run(1);
         Assert.Null(world.Bunker.Antennas[0].Hold);
 
         // Near enough for a download to go on, but not to start one.
-        Vector3D console = AtConsole(raid, player).Points[0].Location;
+        Vector3D console = AtConsole(raid, player).Points[0].InteractionLocation;
         raid.StandAt(player, console with { X = console.X + 400 });
         raid.Press(player, world.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start));
         raid.Run(1);
         Assert.Null(world.Downloads!.Consoles[0].Hold);
+        Assert.Equal(2, player.Channels.RefusedInteractionRequests.Count);
         raid.StandAt(player, console);
         raid.Press(player, world.DownloadCatalog.Interaction(0, BunkerDownloadRole.Start));
         raid.Run(1);
         Assert.NotNull(world.Downloads.Consoles[0].Hold);
+    }
+
+    [Fact]
+    public void A_button_held_while_walking_up_to_an_antenna_holds_it()
+    {
+        Raiders raid = new();
+        ScriptedPlayer player = raid.First;
+        BunkerAntennaSpot spot = player.Raid.Bunker!.Antennas[0].Spot;
+        raid.HoldWhileWalkingUp(player, HiddenBunkerCatalog.Interaction(0, BunkerAntennaRole.Request), spot.Place(spot.Interaction));
+        Assert.Equal(player.Member.Id, player.Raid.Bunker.Antennas[0].Hold?.Player);
+    }
+
+    [Fact]
+    public void A_button_held_while_walking_up_to_a_console_holds_it()
+    {
+        Raiders raid = new();
+        ScriptedPlayer player = raid.First;
+        Vector3D console = AtConsole(raid, player).Points[0].InteractionLocation;
+        raid.HoldWhileWalkingUp(player, player.Raid.DownloadCatalog!.Interaction(0, BunkerDownloadRole.Start), console);
+        Assert.Equal(player.Member.Id, player.Raid.Downloads!.Consoles[0].Hold?.Player);
     }
 
     [Theory]

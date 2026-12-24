@@ -74,8 +74,13 @@ internal sealed class PlayerPowerCircuits : ITimedFamily
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Circuits: { } circuits, CircuitCatalog: { } catalog }
-        && catalog.Find(target) is { } device && _devices.Has(device)
-        && circuits.Get(device).Interaction == CurrentInteractionState.Idle && PlayerBunkerInteractions.InReach(player, circuits.Switch(device).InteractionLocation);
+        && catalog.Find(target) is { } device && _devices.Has(device) && circuits.Get(device).Interaction == CurrentInteractionState.Idle;
+
+    /// <inheritdoc />
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target) =>
+        player.Raid is { Circuits: { } circuits, CircuitCatalog: { } catalog } && catalog.Find(target) is { } device
+            ? PromptReach.Of(circuits.Switch(device).InteractionLocation, InteractionMovementParameters.StationaryPromptDistance)
+            : null;
 
     /// <inheritdoc />
     public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid is { Circuits: not null, CircuitCatalog: { } catalog } && catalog.Find(target) is not null;

@@ -78,8 +78,13 @@ internal sealed class PlayerPowerGenerators : ITimedFamily
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
         player.Phase == DeliveryPhase.Possessed && _hold is null && player.Raid is { Generators: { } generators, GeneratorCatalog: { } catalog }
         && catalog.Find(target) is { } found && _generators.Has(found.Generator) && generators.Get(found.Generator) is { Hold: null } state
-        && state.Interaction(found.Use) == CurrentInteractionState.Idle
-        && PlayerBunkerInteractions.InReach(player, generators.Design(found.Generator).Location(found.Use));
+        && state.Interaction(found.Use) == CurrentInteractionState.Idle;
+
+    /// <inheritdoc />
+    public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target) =>
+        player.Raid is { Generators: { } generators, GeneratorCatalog: { } catalog } && catalog.Find(target) is { } found
+            ? PromptReach.Of(generators.Design(found.Generator).Location(found.Use), InteractionMovementParameters.StationaryPromptDistance)
+            : null;
 
     /// <inheritdoc />
     public bool Knows(IPlayerChannelsContext player, ulong target) => player.Raid is { Generators: not null, GeneratorCatalog: { } catalog } && catalog.Find(target) is not null;

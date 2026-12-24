@@ -1,6 +1,7 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World;
@@ -12,6 +13,10 @@ internal class ScriptedRaiders
 
     // What a client takes to get what is always there, tick by tick.
     private const double DeliverySeconds = 2;
+
+    // The game's own client starts an interaction that keeps its character in place from up to this far of its prompt.
+    private const double ClientReach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
+    private const double OutOfReach = 500;
 
     private readonly Dictionary<ScriptedPlayer, uint> _frames = [];
     private readonly Dictionary<ScriptedPlayer, Vector3D> _places = [];
@@ -43,6 +48,22 @@ internal class ScriptedRaiders
         player.Input(frame, frame + 3, target, focus: target, position: _places[player]);
         player.Input(frame, frame + 6, position: _places[player]);
         _frames[player] = frame + 6;
+    }
+
+    /// <summary>The player presses a button from out of reach of its prompt and holds it while they walk up to it.</summary>
+    public void HoldWhileWalkingUp(ScriptedPlayer player, ulong target, Vector3D prompt)
+    {
+        foreach (double distance in (double[])[OutOfReach, OutOfReach, ClientReach, ClientReach])
+        {
+            uint frame = _frames[player];
+            _places[player] = prompt with { X = prompt.X + distance };
+            player.Input(frame, frame + 1, target, focus: target, position: _places[player]);
+            _frames[player] = frame + 1;
+            _now += Tick;
+            player.Service(_now);
+        }
+
+        Assert.Contains($"0x{target:x} ", Assert.Single(player.Channels.RefusedInteractionRequests), StringComparison.Ordinal);
     }
 
     /// <summary>The player closes the loot screen they have open.</summary>

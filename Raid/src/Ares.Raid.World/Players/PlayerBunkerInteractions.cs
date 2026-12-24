@@ -1,6 +1,4 @@
-using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
@@ -9,16 +7,6 @@ namespace Ares.Raid.World.Players;
 /// <summary>What a player's character does while they use a device of the Hidden Bunker.</summary>
 internal static class PlayerBunkerInteractions
 {
-    // An interaction that holds the character in place can be started from this far, with the server's leeway.
-    private const double Reach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
-
-    /// <summary>Whether the player is near enough to a device to use it; a position not known yet counts as near.</summary>
-    /// <param name="player">The player's channels.</param>
-    /// <param name="interaction">Where the device's interactions are, in world centimetres.</param>
-    /// <returns>False when the player is out of reach.</returns>
-    public static bool InReach(IPlayerChannelsContext player, Vector3D interaction) =>
-        player.InputPosition is not { } position || (Double3.From(position) - Double3.From(interaction)).Length() <= Reach;
-
     /// <summary>
     /// Starts an interaction of the character from its press. One without a hold runs to its end by itself; one with a hold goes
     /// on until the device's channels end it.
