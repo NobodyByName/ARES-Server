@@ -66,7 +66,8 @@ internal sealed class ArcRollerGround(ArcRollingProfile profile, CollisionWorld?
 
     /// <summary>
     /// How far it can roll straight on: up to a wall, a step too high for it, ground too steep or a ledge too deep. It looks
-    /// at the way in pieces, following the ground, with the ball lifted over what it can climb.
+    /// at the way in pieces, following the ground, with the ball lifted over what it can climb. A ball that is inside
+    /// something, as when a door closed on it, can roll out of it.
     /// </summary>
     /// <param name="center">The ball's centre, in world centimetres.</param>
     /// <param name="way">The way it rolls (level, unit length).</param>
@@ -94,7 +95,7 @@ internal sealed class ArcRollerGround(ArcRollingProfile profile, CollisionWorld?
 
             next = next with { Z = floor + radius };
             Double3 lifted = center with { Z = Math.Max(center.Z, next.Z) + profile.StepHeight };
-            if (Sweep(lifted, way * piece) is { } hit)
+            if ((gone > 0 ? Sweep(lifted, way * piece) : SweepOut(lifted, way * piece)) is { } hit)
             {
                 return gone + hit.Distance;
             }
@@ -104,5 +105,12 @@ internal sealed class ArcRollerGround(ArcRollingProfile profile, CollisionWorld?
         }
 
         return length;
+    }
+
+    // The first surface it meets on a move that may start inside something: that is in its way only deeper into it.
+    private CollisionHit? SweepOut(Double3 from, Double3 move)
+    {
+        Queries++;
+        return collision?.SweepSphereOut(from.ToVector3D(), (from + move).ToVector3D(), profile.BodyRadius, Channel, CollisionComplexity.Simple);
     }
 }

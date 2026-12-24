@@ -5,16 +5,20 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 using static Ares.Raid.Tests.World.Collision.SyntheticMaps;
 
 namespace Ares.Raid.Tests.World.Collision;
 
-/// <summary>A player who stands in a doorway as its leaf comes back into it: a shutter 10 cm thick, across X at the origin, on level ground.</summary>
+/// <summary>What stands in a doorway as its leaf comes back into it: a shutter 10 cm thick, across X at the origin, on level ground.</summary>
 public sealed class DoorwayTests
 {
     private const string Cell = "/Game/Cell";
+
+    private static readonly PlacementFlags s_solid = PlacementFlags.BlocksPawn | CollisionChannelMask.Of(GameCollisionChannels.Minion);
 
     /// <summary>The client knows where its character is while the leaf passes it: the server takes that over and neither holds nor throws it.</summary>
     [Fact]
@@ -54,13 +58,48 @@ public sealed class DoorwayTests
             : new ScriptedFrame(new Vector3D((frame - Leaves) * 200 * PawnBlackboard.TickSeconds, 0, 0), Forward: 60);
     }
 
+    /// <summary>A Fireball that rests in the doorway is not thrown out by the leaf, and rolls on out of it when it next wants to.</summary>
+    [Fact]
+    public void A_ball_rolls_on_out_of_the_leaf()
+    {
+        const double Seconds = 20;
+        const double Step = 1.0 / 30;
+        const double Clear = 100;
+        const double MostPerTick = 60;
+        (CollisionWorld world, DoorStates states) = Doorway();
+        WorldArcs arcs = new ArcYard { Collision = world }.Build();
+        WorldArc ball = arcs.Spawn(Arcs.Fireball, new Vector3D(0, 0, 40), default)!;
+        Assert.True(states.Press(0, 0));
+        Vector3D before = arcs.Pose(ball).Location;
+        double farthest = 0;
+        for (double now = Step; now < Seconds; now += Step)
+        {
+            bool open = states.IsOpen(0);
+            states.Advance(now);
+            arcs.Advance(now);
+            Vector3D after = arcs.Pose(ball).Location;
+            if (open && !states.IsOpen(0))
+            {
+                Assert.InRange(before.X, -10, 10);
+            }
+
+            Assert.InRange(ArcRoutes.Distance(before, after), 0, MostPerTick);
+            before = after;
+            farthest = Math.Max(farthest, Math.Abs(after.X));
+        }
+
+        Assert.False(states.IsOpen(0));
+        Assert.InRange(farthest, Clear, double.MaxValue);
+        Assert.False(arcs.IsWreck(ball) || arcs.All[ball.Index].Destroyed);
+    }
+
     // A doorway whose door starts open and takes two seconds to close.
     private static (CollisionWorld World, DoorStates States) Doorway()
     {
         MapCollisionBuilder builder = Builder();
         int cell = builder.AddCell(Cell, []);
-        builder.AddPlacement(builder.AddBody(Body("ground", boxes: [Box(new Vector3(5000, 5000, 50))])), cell, At(0, 0, -50), PlacementFlags.BlocksPawn);
-        builder.AddPlacement(builder.AddBody(Body("shutter", boxes: [Box(new Vector3(5, 300, 200))])), cell, At(0, 0, 200), PlacementFlags.BlocksPawn);
+        builder.AddPlacement(builder.AddBody(Body("ground", boxes: [Box(new Vector3(5000, 5000, 50))])), cell, At(0, 0, -50), s_solid);
+        builder.AddPlacement(builder.AddBody(Body("shutter", boxes: [Box(new Vector3(5, 300, 200))])), cell, At(0, 0, 200), s_solid);
         builder.MakeDoorPart("Shutter", DoorPartKind.ClosedLeaf);
         MapCollision map = builder.Build();
         DoorPlacement[] doors = [new(Cell, "Shutter") { StartAsOpened = true }];
