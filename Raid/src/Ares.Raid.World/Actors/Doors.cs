@@ -297,6 +297,9 @@ public sealed class DoorStates
 
     // When the hold of a door that is held open ends.
     private readonly Dictionary<int, double> _holds = [];
+
+    // The doors of a Harvester whose core vents.
+    private readonly HashSet<int> _vented = [];
     private readonly HashSet<int> _guarded = [];
     private readonly HashSet<int> _raised = [];
 
@@ -544,6 +547,30 @@ public sealed class DoorStates
     }
 
     /// <summary>
+    /// The core of a Harvester starts or stops venting: a door of its shell opens by itself and stays open until the venting is
+    /// over. Someone who holds it at the start has done enough.
+    /// </summary>
+    /// <param name="index">Door index.</param>
+    /// <param name="venting">Whether the core vents now.</param>
+    public void Vent(int index, bool venting)
+    {
+        if (venting ? !_vented.Add(index) : !_vented.Remove(index))
+        {
+            return;
+        }
+
+        if (venting)
+        {
+            _holds.Remove(index);
+        }
+        else if (Get(index) is { State.Open: DoorOpenState.Open } open)
+        {
+            // Its time open is over at the next Advance.
+            _states[index] = open with { Until = 0 };
+        }
+    }
+
+    /// <summary>
     /// Whether a door's room is still locked: false once a door that started locked is unlocked (the unlock cleans up
     /// the room's exploit prevention).
     /// </summary>
@@ -729,6 +756,11 @@ public sealed class DoorStates
             }
         }
 
+        foreach (int index in _vented)
+        {
+            _opening.Enqueue(index);
+        }
+
         while (_opening.TryDequeue(out int index))
         {
             if (_states[index].State.Open == DoorOpenState.Closed)
@@ -747,7 +779,11 @@ public sealed class DoorStates
             if (state.Open == DoorOpenState.Open)
             {
                 // Its time open is over.
-                Move(index, now);
+                if (!_vented.Contains(index))
+                {
+                    Move(index, now);
+                }
+
                 continue;
             }
 
