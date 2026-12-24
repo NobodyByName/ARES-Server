@@ -131,15 +131,18 @@ internal sealed class PlayerMines : ITimedFamily, IHeldDevices<int>
         return true;
     }
 
-    bool IHeldDevices<int>.Holds(IPlayerChannelsContext player, int device) => _followed < _done && player.Raid.Mines.All[device].Phase == MinePhase.Standing;
+    // Until the mine is disarmed, by them or somebody else, or goes off.
+    bool IHeldDevices<int>.Holds(IPlayerChannelsContext player, int device) => player.Raid.Mines.All[device].Phase == MinePhase.Standing;
+
+    bool IHeldDevices<int>.Lasted(IPlayerChannelsContext player, int device) => _followed >= _done;
 
     void IHeldDevices<int>.LetGo(IPlayerChannelsContext player, int device)
     {
         // Only this player knows of it.
     }
 
-    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame) =>
-        _followed >= _done && player.Raid.Mines.Disarm(device, player.Member.Id, _followed);
+    // Fails for a mine that is not standing any more.
+    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame) => player.Raid.Mines.Disarm(device, player.Member.Id, _followed);
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

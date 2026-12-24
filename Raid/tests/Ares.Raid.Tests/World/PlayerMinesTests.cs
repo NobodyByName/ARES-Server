@@ -98,6 +98,30 @@ public sealed class PlayerMinesTests
         Assert.Equal(LastInteractionEvent.Failed, session.Member.Motion!.Interaction?.Event);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Input_that_arrives_only_after_the_hold_disarms_the_mine_unless_the_player_moved(bool moved)
+    {
+        ScriptedPlayer session = Ready(out uint frame, out double at);
+        RaidMine mine = Place(session, at, Self);
+        Run(session, ref frame, ref at, 8);
+        Press(session, ref frame, MineBunches.DisarmInteraction(mine.Index));
+        Run(session, ref frame, ref at, Holding);
+
+        // Nothing arrives until the hold would be over.
+        for (int step = Holding; step < Disarmed; step++)
+        {
+            session.Service(at += 0.05);
+        }
+
+        Assert.Equal(MinePhase.Standing, session.Raid.Mines.All[mine.Index].Phase);
+        session.Input(frame, ++frame, position: session.Member.Spawn.Location, forward: moved ? PendulumInput.MovementAxisMaximum : null);
+        Run(session, ref frame, ref at, 1);
+        Assert.Equal(moved ? MinePhase.Standing : MinePhase.Disarmed, session.Raid.Mines.All[mine.Index].Phase);
+        Assert.Equal(moved ? LastInteractionEvent.Failed : LastInteractionEvent.Succeeded, session.Member.Motion!.Interaction?.Event);
+    }
+
     [Fact]
     public void A_mine_somebody_disarmed_before_shows_that_from_the_start()
     {

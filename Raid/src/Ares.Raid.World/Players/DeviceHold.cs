@@ -28,6 +28,15 @@ internal interface IHeldDevices<TDevice>
     /// <returns>True while it goes on.</returns>
     bool Holds(IPlayerChannelsContext player, TDevice device);
 
+    /// <summary>
+    /// Whether a use that the raid does not end itself has lasted long enough to end now. It ends only with the player's input,
+    /// so a player who moved before then has not done it.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="device">The device.</param>
+    /// <returns>Always false for devices whose uses the raid ends.</returns>
+    bool Lasted(IPlayerChannelsContext player, TDevice device) => false;
+
     /// <summary>The player lets go of a device before their use of it succeeded: others can use it.</summary>
     /// <param name="player">The player.</param>
     /// <param name="device">The device.</param>
@@ -100,8 +109,15 @@ internal sealed class DeviceHold<TDevice>
             return;
         }
 
+        // What the raid ended has happened, whatever the player did since. Anything else a movement still stops, even one that
+        // arrives late: after the use has lasted long enough.
         bool press = devices.Interaction(player, hold.Device).HoldSeconds <= 0;
-        if (!devices.Holds(player, hold.Device))
+        bool goesOn = devices.Holds(player, hold.Device);
+        if (goesOn && !press && player.MovedSince(hold.Checked))
+        {
+            LetGo(player, devices);
+        }
+        else if (!goesOn || devices.Lasted(player, hold.Device))
         {
             _hold = null;
             if (!devices.Ended(player, hold.Device, hold.Checked))
@@ -114,10 +130,6 @@ internal sealed class DeviceHold<TDevice>
                 player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
                 player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
             }
-        }
-        else if (!press && player.MovedSince(hold.Checked))
-        {
-            LetGo(player, devices);
         }
         else
         {
