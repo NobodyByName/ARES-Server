@@ -43,6 +43,7 @@ public sealed partial class RaidWeapons
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
+    private readonly Dictionary<int, HandItemUse?> _itemUses = [];
     private ItemNode? _using;
     private Guid? _cancelRequested;
     private (Guid Item, NodeUse Use)? _latestUse;
@@ -114,6 +115,11 @@ public sealed partial class RaidWeapons
     /// <summary>The client cancelled the use of an item (<c>Server_CancelUse</c>): a running use of it ends with the next input frame.</summary>
     /// <param name="item">Inventory identity of the item.</param>
     public void CancelUse(Guid item) => _cancelRequested = item;
+
+    /// <summary>Whether the item in hand is a mine the raider can put down, so that <see cref="Apply"/> needs to know where.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>True when it is.</returns>
+    public bool MineInHand(uint frame) => UseInHand(State(frame)) is { Mine: not null };
 
     /// <summary>The healing item uses that completed since the last call, oldest first.</summary>
     /// <returns>The completed uses.</returns>
@@ -263,7 +269,17 @@ public sealed partial class RaidWeapons
     /// <summary>How the healing item or mine in hand is used, or null when the item in hand is neither.</summary>
     private HandItemUse? UseInHand(HandState hand) => hand.Current.Node is { } node ? UseOf(node) : null;
 
-    private HandItemUse? UseOf(ItemNode node) => HandItemUse.Of(_items.Traits.Of(node.Asset));
+    // Asked for on every input frame, so each kind of item says it once.
+    private HandItemUse? UseOf(ItemNode node)
+    {
+        if (!_itemUses.TryGetValue(node.Asset, out HandItemUse? use))
+        {
+            use = HandItemUse.Of(_items.Traits.Of(node.Asset));
+            _itemUses.Add(node.Asset, use);
+        }
+
+        return use;
+    }
 
     /// <summary>A quick-use item node's durability: the item's own, or full for an item that does not wear.</summary>
     private ulong NodeDurability(ItemNode node) =>

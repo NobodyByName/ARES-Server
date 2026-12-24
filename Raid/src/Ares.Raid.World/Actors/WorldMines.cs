@@ -132,7 +132,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
             return;
         }
 
-        IReadOnlyList<MineVisitor> near = visitors();
+        IReadOnlyList<MineVisitor> near = _live.Any(index => Looks(_mines[index], world)) ? visitors() : [];
         foreach (int index in _live.ToArray())
         {
             Watch(_mines[index], near, world);
@@ -192,9 +192,14 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         return true;
     }
 
+    // Whether it matters to a mine who is near it: it watches, or flies, maybe from this tick on.
+    private static bool Looks(RaidMine mine, double world) => Armed(mine, world) || mine.Phase is MinePhase.Triggered or MinePhase.Flying;
+
+    private static bool Armed(RaidMine mine, double world) => mine.Phase == MinePhase.Standing && world >= mine.PlacedAt + mine.Mine.Trigger.ArmDelay;
+
     private void Watch(RaidMine mine, IReadOnlyList<MineVisitor> near, double world)
     {
-        if (mine.Phase != MinePhase.Standing || world < mine.PlacedAt + mine.Mine.Trigger.ArmDelay)
+        if (!Armed(mine, world))
         {
             return;
         }
