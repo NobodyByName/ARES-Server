@@ -258,6 +258,25 @@ public sealed class GameDataRealTests
         Assert.All(Data.Maps.SelectMany(map => map.Doors).Where(door => door.Bunker is not null), entrance => Assert.Equal(10, entrance.OpeningSeconds));
     }
 
+    /// <summary>The boxes stand in the doorways, so close to the buttons; ARCs do not stop the doors of the bunker.</summary>
+    [RealDataFact]
+    public void Some_doors_do_not_close_on_anyone()
+    {
+        DoorPlacement[] stopping = [.. Data.Maps.SelectMany(map => map.Doors).Where(door => door.StopsClosing is not null)];
+
+        Assert.Contains(stopping, door => door.StopsClosing!.Arcs);
+        Assert.Contains(stopping, door => door.Bunker is not null);
+        Assert.All(stopping, door =>
+        {
+            (TriggerBox box, bool arcs) = door.StopsClosing!;
+            Assert.False(arcs && door.Bunker is not null);
+            Assert.All([box.HalfExtent.X, box.HalfExtent.Y, box.HalfExtent.Z], half => Assert.InRange(half, 5, 400));
+            Vector3D button = Assert.NotNull(door.ButtonPlaces?.Exterior);
+            Assert.InRange(Math.Max(Math.Abs(button.X - box.Center.X), Math.Abs(button.Y - box.Center.Y)), 0, 450);
+        });
+        Assert.All(Data.Maps.SelectMany(map => map.Doors).Where(door => door.MetroTag is not null), barrier => Assert.Null(barrier.StopsClosing));
+    }
+
     [RealDataFact]
     public void The_hidden_bunker_has_one_entrance_for_its_condition_and_one_that_takes_a_key()
     {

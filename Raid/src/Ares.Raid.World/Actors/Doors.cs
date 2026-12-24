@@ -288,6 +288,9 @@ public sealed class DoorStates
     private readonly List<(double At, int Door, bool Open)> _swings = [];
     private readonly List<(int Door, DoorPartKind Part)> _gone = [];
 
+    // The closing doors that do not close on anyone: since when they close, and when they open again because of someone.
+    private readonly Dictionary<int, (double Since, double? Reopens)> _watched = [];
+
     // The doors of a data layer the raid does not use: no client has them.
     private readonly HashSet<int> _absent = [];
 
@@ -330,6 +333,9 @@ public sealed class DoorStates
         _entrances = BunkerDoors.All(placements).ToDictionary(entrance => entrance.Main);
         _bunker = [.. _entrances.Values.SelectMany(entrance => entrance.Secondary.Append(entrance.Main))];
     }
+
+    /// <summary>Whether anyone is in the way of a closing door (<see cref="DoorPlacement.StopsClosing"/>); without it nobody is.</summary>
+    public Predicate<DoorStop> InTheWay { get; init; } = _ => false;
 
     /// <summary>Whether a door is in this raid: the map always has it, or its data layer is active.</summary>
     /// <param name="index">Door index.</param>
@@ -612,10 +618,27 @@ public sealed class DoorStates
         _states[index] = (state, revision + 1, until);
     }
 
-    /// <summary>Completes the animations and breaches that ended.</summary>
+    // Stops the closing doors that someone is in the way of: each opens again a moment later.
+    private void Stop(double now)
+    {
+        foreach ((int index, (double since, double? reopens)) in _watched.ToArray())
+        {
+            if (reopens is null && _placements[index].StopsClosing is { } stop && InTheWay(stop))
+            {
+                _watched[index] = (since, now + DoorClasses.ReopeningDelaySeconds);
+            }
+        }
+    }
+
+    /// <summary>Completes the animations and breaches that ended, and opens the doors again that would close on someone.</summary>
     /// <param name="now">Current time in seconds.</param>
     public void Advance(double now)
     {
+        if (_watched.Count > 0)
+        {
+            Stop(now);
+        }
+
         foreach ((int index, double end) in _breaches.ToArray())
         {
             if (now < end)
@@ -653,9 +676,56 @@ public sealed class DoorStates
             _states[index] = (state with { Open = final }, revision + 1, null);
         }
 
+        if (_watched.Count > 0)
+        {
+            Reopen(now);
+        }
+
         if (_swings.Count > 0)
         {
             Swing(now);
+        }
+    }
+
+    // Opens the doors again that someone kept from closing, and forgets those that closed.
+    private void Reopen(double now)
+    {
+        foreach ((int index, (double since, double? reopens)) in _watched.ToArray())
+        {
+            DoorOpenState open = _states[index].State.Open;
+            if (reopens is { } at ? now < at : open == DoorOpenState.Closing)
+            {
+                continue;
+            }
+
+            _watched.Remove(index);
+            if (reopens is null)
+            {
+                continue;
+            }
+
+            switch (open)
+            {
+                case DoorOpenState.Closing:
+                    TurnBack(index, since, now);
+                    break;
+                case DoorOpenState.Closed:
+                    Move(index, now);
+                    break;
+            }
+        }
+    }
+
+    // Lets a closing door open again from where it is, which takes as long as it has been closing.
+    private void TurnBack(int index, double since, double now)
+    {
+        (DoorState state, int revision, double? until) = Get(index);
+        double end = now + (now - since);
+        _states[index] = (state with { Open = DoorOpenState.Opening }, revision + 1, end);
+        _swings.RemoveAll(swing => swing.Door == index);
+        if (!IsOpen(index) && until is { } closed)
+        {
+            _swings.Add((end - ((closed - since) / 2), index, true));
         }
     }
 
@@ -696,6 +766,10 @@ public sealed class DoorStates
         }
 
         _swings.Add(((now + end) / 2, index, next == DoorOpenState.Opening));
+        if (next == DoorOpenState.Closing && _placements[index].StopsClosing is not null)
+        {
+            _watched[index] = (now, null);
+        }
     }
 
     private bool IsBarrier(int index) => _placements[index].MetroTag is not null;

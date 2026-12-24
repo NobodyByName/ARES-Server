@@ -116,7 +116,7 @@ public sealed class DoorReaderTests
         };
         Dictionary<PackageObjectIndex, string> scripts = s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath);
         PackageCache cache = new(packages.GetValueOrDefault, scripts.GetValueOrDefault);
-        DoorReader reader = new(new MapRuleSources(cache, ScriptLayouts.Current), new ComponentReader(cache).Scenes);
+        DoorReader reader = new(new MapRuleSources(cache, ScriptLayouts.Current), new ComponentReader(cache));
         foreach (CookedPackage level in levels)
         {
             reader.ReadLevel(new MapCell(level.Name, level.Name == LayeredCell ? [Layer] : []), level);

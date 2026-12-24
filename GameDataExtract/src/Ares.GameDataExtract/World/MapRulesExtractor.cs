@@ -80,7 +80,7 @@ internal static class MapRulesExtractor
         ComponentReader components = new(packages);
         SceneResolver scenes = components.Scenes;
         (MapGameMode gameMode, ExportRef lighting, ExportRef roundLighting) = MapGameModeReader.Read(sources, mapPackage, world);
-        DoorReader doors = new(sources, scenes);
+        DoorReader doors = new(sources, components);
         ExploitPreventionAreaReader areas = new(sources, components);
         SplinePathReader paths = new(sources, scenes);
         PlayableAreaReader playable = new(sources);

@@ -68,7 +68,19 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? OpeningSeconds { get; init; }
+
+    /// <summary>
+    /// What keeps it from closing on someone; <see langword="null"/> (left out of the table) for a door that closes on anyone,
+    /// and in game data older than this.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DoorStop? StopsClosing { get; init; }
 }
+
+/// <summary>The box in a doorway that makes a closing door open again when someone touches it.</summary>
+/// <param name="Box">The box.</param>
+/// <param name="Arcs">Whether ARCs do that too, or only players.</param>
+public sealed record DoorStop(TriggerBox Box, bool Arcs);
 
 /// <summary>Where the buttons of a door are, which is where the client shows their prompts, in world centimetres.</summary>
 /// <param name="Exterior">The open/close button outside.</param>

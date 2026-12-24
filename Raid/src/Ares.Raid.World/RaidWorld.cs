@@ -67,7 +67,7 @@ public sealed partial class RaidWorld
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
-        DoorStates = new DoorStates(map.Doors, ActiveDataLayers);
+        DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
         Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
         BunkerCatalog = worlds.HiddenBunker;
         Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
@@ -519,6 +519,11 @@ public sealed partial class RaidWorld
     /// <returns>Their last reported locations.</returns>
     private IEnumerable<Vector3D> PlayerLocations() =>
         Players.Where(player => player is { Left: false, Departed: false, Motion: not null }).Select(player => player.Motion!.Motion.Position);
+
+    // Whether a living player, or an ARC where those count, keeps a door from closing.
+    private bool InTheWay(DoorStop stop) =>
+        Players.Any(player => player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: { } motion } && stop.Box.Touches(motion.Motion.Position, PlayerStartCapsule.Group))
+        || (stop.Arcs && Arcs.Bodies.Any(body => stop.Box.Touches(body.Centre, body.Radius)));
 
     /// <summary>Door state of this raid.</summary>
     public DoorStates DoorStates { get; }

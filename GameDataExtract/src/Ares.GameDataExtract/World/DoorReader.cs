@@ -33,21 +33,21 @@ internal sealed class DoorReader
     private static readonly Dictionary<string, bool> s_defaults = DoorStartFlagMembers.Defaults.ToDictionary(flag => flag.Member, flag => flag.Default, StringComparer.Ordinal);
 
     private readonly MapRuleSources _sources;
-    private readonly SceneResolver _scenes;
+    private readonly ComponentReader _components;
     private readonly Dictionary<string, string?> _scriptClasses = new(StringComparer.Ordinal);
     private readonly List<DoorPlacement> _doors = [];
 
-    /// <summary>A reader over <paramref name="sources"/> that reads where the buttons are with <paramref name="scenes"/>.</summary>
+    /// <summary>A reader over <paramref name="sources"/> that resolves components with <paramref name="components"/>.</summary>
     /// <exception cref="InvalidDataException">The door script's interaction-state enum differs.</exception>
-    public DoorReader(MapRuleSources sources, SceneResolver scenes)
+    public DoorReader(MapRuleSources sources, ComponentReader components)
     {
         _sources = sources;
-        _scenes = scenes;
+        _components = components;
         sources.CheckEnum(DoorClasses.InteractionState);
     }
 
     /// <summary>Reads the regular doors placed in the level <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">A door lacks a button, or its start flags, unlock items, area or animation do not decode.</exception>
+    /// <exception cref="InvalidDataException">A door lacks a button, or its start flags, unlock items, area, animation or the box that stops it do not decode.</exception>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
@@ -73,8 +73,10 @@ internal sealed class DoorReader
             BunkerEntrance? entrance;
             DoorButtonPlaces places;
             double? seconds;
+            DoorStop? stopsClosing;
             try
             {
+                stopsClosing = package.Child(actor.Index, DoorClasses.StopClosingComponent) is { } trigger ? Stop(package, trigger) : null;
                 seconds = DoorPartReader.OpeningSeconds(_sources, package, actor);
                 places = ButtonPlaces(package, actor);
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
@@ -103,6 +105,7 @@ internal sealed class DoorReader
                 Bunker = entrance,
                 ButtonPlaces = places,
                 OpeningSeconds = seconds is { } known ? DecimalRounding.Round(known, SecondsDigits) : null,
+                StopsClosing = stopsClosing,
             });
         }
     }
@@ -134,8 +137,21 @@ internal sealed class DoorReader
         Vector3D Place(string name)
         {
             ZenExport button = package.Child(actor.Index, name) ?? throw new InvalidDataException($"The door has no {name}");
-            return DecimalRounding.Round(_scenes.WorldTransform(package, button).Translation, PlaceDigits);
+            return DecimalRounding.Round(_components.Scenes.WorldTransform(package, button).Translation, PlaceDigits);
         }
+    }
+
+    /// <summary>The box <paramref name="trigger"/> that keeps a door from closing, and who touches it.</summary>
+    /// <exception cref="InvalidDataException">The box does not decode, or its collision profile is another one.</exception>
+    private DoorStop Stop(CookedPackage package, ZenExport trigger)
+    {
+        string? profile = _components.Collision(package, trigger).ProfileName;
+        return new DoorStop(TriggerBoxReader.Read(_components, package, trigger), profile switch
+        {
+            DoorClasses.PlayersAndArcsProfile => true,
+            DoorClasses.PlayersProfile => false,
+            _ => throw new InvalidDataException($"The box that keeps the door from closing has the collision profile {profile}"),
+        });
     }
 
     /// <summary>

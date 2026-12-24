@@ -71,6 +71,21 @@ public static class DoorClasses
     /// <summary>Seconds the character aligns with the breach button before the hold starts.</summary>
     public const double BreachAlignmentSeconds = 1.0;
 
+    /// <summary>Name of the box component that keeps a door from closing on someone, on the doors that have one.</summary>
+    public const string StopClosingComponent = "StopClosingDoorTrigger";
+
+    /// <summary>Collision profile of such a box that players and ARCs touch.</summary>
+    public const string PlayersAndArcsProfile = "Trigger_PawnAndMinion";
+
+    /// <summary>Collision profile of such a box that only players touch.</summary>
+    public const string PlayersProfile = "Trigger_Pawn";
+
+    /// <summary>
+    /// Seconds from the moment someone stops a closing door until it opens again: the door script's default
+    /// (<c>DelayedOpeningFromClosingTime</c>), which no Blueprint changes.
+    /// </summary>
+    public const double ReopeningDelaySeconds = 0.2;
+
     /// <summary>Class whose replication layout the locked rooms' exploit prevention areas use.</summary>
     public const string ExploitPreventionAreaClass = "/Script/Angelscript.LockedRoomExploitPreventionArea";
 
