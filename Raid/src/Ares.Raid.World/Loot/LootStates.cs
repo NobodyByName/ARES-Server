@@ -42,8 +42,7 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
     public IReadOnlyList<string> Events => _events;
 
     /// <summary>
-    /// A container's slots: its drawn stacks from the first slot on, or one placeholder rubber duck when it drew none.
-    /// Its items come from a loot box (<see cref="ItemSource.PickupLootBox"/>) and keep that source wherever they go.
+    /// A container's slots, filled from what it drew until players change them (<see cref="LootSlots.Of"/>).
     /// </summary>
     /// <param name="index">Container index.</param>
     /// <returns>Its slots.</returns>
@@ -57,24 +56,7 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
         }
 
         LootContainer container = catalog.Containers[index];
-        ContainerItem?[] slots = new ContainerItem?[container.Class.SlotCount];
-        IReadOnlyList<LootStack> stacks = container.Contents.Stacks;
-        if (stacks.Count == 0)
-        {
-            slots[0] = new ContainerItem(raidItems.RubberDuckIndex, Guid.NewGuid(), 1, 1) { Source = ItemSource.PickupLootBox };
-        }
-
-        for (int slot = 0; slot < stacks.Count && slot < slots.Length; slot++)
-        {
-            ushort asset = checked((ushort)stacks[slot].Item.UsableIndex);
-            slots[slot] = new ContainerItem(asset, Guid.NewGuid(), stacks[slot].Amount, stacks[slot].Durability)
-            {
-                Quality = raidItems.LowestQuality(asset),
-                Source = ItemSource.PickupLootBox,
-            };
-        }
-
-        return _items[index] = Array.AsReadOnly(slots);
+        return _items[index] = LootSlots.Of(container.Contents.Stacks, container.Class.SlotCount, raidItems);
     }
 
     /// <summary>Describes a container and what it holds now: class, tag, loot value, pool and items.</summary>

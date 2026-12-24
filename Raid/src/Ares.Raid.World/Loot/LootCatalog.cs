@@ -2,7 +2,6 @@ using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -448,46 +447,11 @@ public sealed class LootCatalog
     public ChannelBunch StateBunch(LootContainer container, int channel, LootView view, LootView? shown = null)
     {
         ArgumentNullException.ThrowIfNull(container);
-        Dictionary<string, object?> values = new()
-        {
-            [PropertyNames.CurrentInteractionState] = (ulong)view.State,
-            [PropertyNames.InteractionServerHoldStartedTime] = view.HoldStartedAt ?? LootInteractions.NoHoldStartedTime,
-        };
-
-        if (view.OpenedAt is { } opened)
-        {
-            Opened(values, opened, container.Class.HoldsEverySearch);
-        }
-
-        // A container that was filled again closes on a client that has it open.
-        bool closes = view.OpenedAt is null && shown is { OpenedAt: not null };
-        if (closes)
-        {
-            values[PropertyNames.HasBeenOpened] = false;
-            values[PropertyNames.FirstOpenedServerTime] = LootInteractions.NotOpenedTime;
-        }
-
-        ActorContentBlock search = _replication.Encode(container.InteractionClass, values);
-        ActorContentBlock? actor = view.OpenedAt is not null || closes
+        ActorContentBlock search = _replication.Encode(container.InteractionClass, LootSearchValues.Interaction(view, shown, container.Class.HoldsEverySearch));
+        ActorContentBlock? actor = view.OpenedAt is not null || LootSearchValues.Closes(view, shown)
             ? _replication.Encode(container.Class.ActorClass, new Dictionary<string, object?> { [PropertyNames.CurrentOpenTime] = view.OpenedAt ?? LootInteractions.NotOpenedTime })
             : null;
-        Dictionary<string, object?> itemValues = [];
-        if (view.ItemContainer is { } id)
-        {
-            itemValues[$"{PropertyNames.Content}.{PropertyNames.Id}"] = id;
-            itemValues[$"{PropertyNames.Content}.{PropertyNames.Revision}"] = (ushort)0;
-        }
-
-        if (view.Sound != ItemContainerSoundState.None || shown is { Sound: not ItemContainerSoundState.None })
-        {
-            itemValues[$"{PropertyNames.SoundData}.{PropertyNames.SoundState}"] = (ulong)view.Sound;
-        }
-
-        if (!view.Volume.Equals(shown?.Volume ?? 1))
-        {
-            itemValues[$"{PropertyNames.SoundData}.{PropertyNames.VolumeMultiplier}"] = view.Volume;
-        }
-
+        Dictionary<string, object?> itemValues = LootSearchValues.ItemContainer(view, shown);
         ActorContentBlock? items = itemValues.Count > 0 ? _replication.Encode(container.ItemContainerClass, itemValues) : null;
         return Bunches.Actor(channel, writer =>
         {
@@ -498,24 +462,6 @@ public sealed class LootCatalog
                 new StableSubobjectContent(container.ItemContainer, items).Write(writer);
             }
         });
-    }
-
-    // What changes on a search interaction once its container has been opened: the breach is over for the whole
-    // raid, so the next search needs no raider tool, no hold and no breach animation (the prompt becomes "Search"). A
-    // container that holds every search keeps its hold and animation.
-    private static void Opened(Dictionary<string, object?> values, double firstOpenedAt, bool holdsEverySearch)
-    {
-        values[PropertyNames.HasBeenOpened] = true;
-        values[PropertyNames.FirstOpenedServerTime] = firstOpenedAt;
-        if (holdsEverySearch)
-        {
-            return;
-        }
-
-        values[PropertyNames.EquipRaiderToolDuringInitialization] = false;
-        values[PropertyNames.HoldDuration] = LootInteractions.OpenedHoldSeconds;
-        values[PropertyNames.UseAnimationContainer] = false;
-        values[PropertyNames.UseWaitDelayForAnimationNonLocal] = false;
     }
 
     // Gives a container the next ids, draws its contents (from the operator rule that sets them, else the default roll)
