@@ -128,3 +128,8 @@ ARES's guesses:
 - A power cell put into a box gives 200 experience, set in `experience.json`.
 
 The core's shockwave is missing. The Queen is there and walks, but fires nothing yet.
+
+## Redirection
+
+Panels on Pendola Pass open one after another, each with an Emperor Beacon inside. Set down under open sky, a beacon calls a drop
+with loot. How that works, what is a guess and what is missing: [Emperor Beacons](emperor-beacons.md).
