@@ -15,7 +15,7 @@
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
-Skulkers, Bastions and Bombardiers shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
+Skulkers, Bastions, Bombardiers and Bullies shoot. The others don't: Fireflies and Fireballs [burn](#flamethrower), a Pop [blows itself up](#self-destruct),
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
 [calls others in](#calling-others-in), a Spotter alerts them, and a Queen [tramples](#trampling) whoever is near her feet. Her
@@ -76,6 +76,10 @@ near the edge. It stops as soon as it sees its target in range and has a way for
 until the target is out of sight or too far away. Its head turns ahead of a target that runs. It doesn't fire at anyone
 nearer than `start.minDistance`, which is a guess, and so are its first delay and how fast it notices players. Anyone near
 it is pushed away by its [shockwave](#shockwaves-and-long-jumps) instead.
+
+A Bully lobs one shell at a time as well, which bursts in the air into eight small grenades. They bounce and roll before they
+go off. How far away its target has to be, how long it waits between two shells and how its grenades bounce come from the
+game. That it stands still to fire, its first delay and how fast it notices players are guesses.
 
 Bullets take time to arrive and drop on the way, so a slow one can be dodged. They hit the first player in their path, not
 only the one they were fired at. A Hornet's bolt also stuns: 1 second without shooting, reloading, jumping or using items,

@@ -1461,7 +1461,8 @@ globalThis.AresContent = {
             {
               "name": "Bully",
               "technical": "DA_EnemyType_Tarragon_01",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. It doesn't use its shotgun, charge, burn players near it or blow itself up yet."
             },
             {
               "name": "Bastion",

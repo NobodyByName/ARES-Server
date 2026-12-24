@@ -32,14 +32,15 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
         // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
-        // Bastion and the Bombardier walk and shoot. The Queen only walks so far.
+        // Bastion, the Bombardier and the Bully walk and shoot. The Queen only walks so far.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier], With(arc => arc.Shooting));
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully],
+            With(arc => arc.Shooting));
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion,
-                Arcs.Bombardier, Arcs.Queen],
+                Arcs.Bombardier, Arcs.Queen, Arcs.Bully],
             With(arc => arc.Flight is null ? arc.Movement : null));
         Assert.Equal([Arcs.Bombardier], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));

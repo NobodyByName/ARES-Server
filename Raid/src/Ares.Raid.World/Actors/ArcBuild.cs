@@ -86,20 +86,23 @@ public sealed record ArcBuild
         }.Armed(arc, data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons ?? []);
     }
 
-    /// <summary>The same ARC with other weapons: it fires the first with a muzzle that fires single shots or a procedural activation pattern.</summary>
+    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots or a procedural activation pattern.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="weapons">Its weapons.</param>
     /// <returns>The ARC with <see cref="Weapon"/> or <see cref="UnknownWeapon"/> set, or neither when it has no such weapon.</returns>
     internal ArcBuild Armed(ArcClass arc, IReadOnlyList<ArcWeapon> weapons)
     {
-        ArcWeapon? weapon = weapons.FirstOrDefault(static candidate => candidate is
-        {
-            Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Procedural,
-            Muzzles.Count: > 0,
-        });
-        bool known = weapon is not null && arc.TurretStates.ContainsKey(weapon.StateMachineClass)
-            && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null);
-        return this with { Weapon = known ? weapon : null, UnknownWeapon = known ? null : weapon };
+        ArcWeapon[] candidates =
+        [
+            .. weapons.Where(static candidate => candidate is
+            {
+                Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Procedural,
+                Muzzles.Count: > 0,
+            }),
+        ];
+        ArcWeapon? known = candidates.FirstOrDefault(weapon => arc.TurretStates.ContainsKey(weapon.StateMachineClass)
+            && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null));
+        return this with { Weapon = known, UnknownWeapon = known is null ? candidates.FirstOrDefault() : null };
     }
 
     /// <summary>The gameplay cue of its flame: the tags of the part it leaves, then the flamethrower's.</summary>

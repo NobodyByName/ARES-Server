@@ -89,4 +89,27 @@ public sealed class WalkerBodyTests
         Assert.Equal(model.Parts.Where(part => part.Tags.Contains("Part.Decorator.Group.Scavenge")).Select(part => part.PartId),
             [QueenArc.CorePartId, .. QueenArc.Class.OtherSearchedParts]);
     }
+
+    [RealDataFact]
+    public void The_Bully_stands_on_four_legs_and_carries_a_grenade_launcher_on_its_head()
+    {
+        if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(BullyArc.Class.Class.Class, out ArcWalker? bully))
+        {
+            Assert.Skip("The game data was extracted before it had the Bully");
+        }
+
+        Assert.Equal(["LowerLeg_01_L", "LowerLeg_01_R", "LowerLeg_02_L", "LowerLeg_02_R"], bully.Bodies.Where(body => body.Foot is not null).Select(body => body.Bone));
+        Assert.Equal(BullyArc.HeadPivotPartId, bully.Bodies.Single(body => body.PartId == BullyArc.HeadPartId).Joint!.ParentPartId);
+        ArcWeapon launcher = RealGameData.Data.ArcWeapons.ByClass[BullyArc.Class.Class.Class].Weapons.First(weapon => weapon.CapabilityId == BullyLauncher.CapabilityId);
+        Assert.NotNull(launcher.Mortar?.Scatter);
+        Assert.Equal((BullyLauncher.StateMachineClass, BullyLauncher.PartId), (launcher.StateMachineClass, Assert.Single(launcher.PartIds)));
+
+        // It is searched part by part: its body, its head, and both parts of every leg.
+        ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[BullyArc.Class.Class.Class];
+        Assert.Equal(["Part.Decorator.ID.Head"], model.Parts[BullyArc.Class.SearchedPart!.Value.PartId].Tags.Where(tag => tag.StartsWith("Part.Decorator.ID.", StringComparison.Ordinal)));
+        Assert.Equal(Searched("Part.Decorator.ID.Frame", "Frame").Concat(Searched("Part.Decorator.ID.Leg", "Legs")),
+            BullyArc.Class.OtherSearchedParts.Select(part => (part, BullyArc.Class.OtherSearchedKinds[part])));
+
+        IEnumerable<(int, string)> Searched(string tag, string kind) => model.Parts.Where(part => part.Tags.Contains(tag)).Select(part => (part.PartId, kind));
+    }
 }

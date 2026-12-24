@@ -30,7 +30,7 @@ public sealed class WalkerFightTests
 
     // Each of them and the lower part of one of its legs.
     private static readonly (ArcClass Type, string LowerLeg)[] s_walkers = [(Arcs.Leaper, "LowerLeg_L_01"), (Arcs.Bastion, "LowerLeg_01_L_01"),
-        (Arcs.Bombardier, "LowerLeg_01_L_01"), (Arcs.Queen, "LowerLeg_01_L_01")];
+        (Arcs.Bombardier, "LowerLeg_01_L_01"), (Arcs.Queen, "LowerLeg_01_L_01"), (Arcs.Bully, "LowerLeg_01_L")];
 
     // Those that only hurt who is at their feet yet.
     private static readonly ArcClass[] s_harmless = [Arcs.Queen];

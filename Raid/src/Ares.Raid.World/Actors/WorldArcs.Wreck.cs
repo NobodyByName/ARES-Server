@@ -164,6 +164,6 @@ public sealed partial class WorldArcs
 
     private string InteractionName(WorldArc arc, int index) =>
         arc.Class.SearchedPart is { } part
-        ? Arcs.PartInteractionName(arc.Class, part.Kind, SearchedPartId(arc, index))
+        ? Arcs.PartInteractionName(arc.Class, arc.Class.OtherSearchedKinds.GetValueOrDefault(SearchedPartId(arc, index), part.Kind), SearchedPartId(arc, index))
         : Arcs.PartInteractionName(arc.Class, Arcs.FramePartKind, _motions[arc.Index].Health?.Model.FramePartId ?? 0);
 }

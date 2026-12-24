@@ -55,8 +55,11 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The part of its wreck that is searched and that part's kind, or null for the frame.</summary>
     public (string Kind, int PartId)? SearchedPart { get; init; }
 
-    /// <summary>The other parts of its wreck that are searched, each on its own and of the kind of the first; none for most ARCs.</summary>
+    /// <summary>The other parts of its wreck that are searched, each on its own; none for most ARCs.</summary>
     public IReadOnlyList<int> OtherSearchedParts { get; init; } = [];
+
+    /// <summary>The kinds of its other searched parts by part id; one that is not in it is of the kind of the first.</summary>
+    public IReadOnlyDictionary<int, string> OtherSearchedKinds { get; init; } = new Dictionary<int, string>();
 
     /// <summary>The parts besides its frame that its debris list names once they came off, in the list's order; none for an ARC that stays whole.</summary>
     public IReadOnlyList<ArcPiece> Pieces { get; init; } = [];
@@ -159,9 +162,12 @@ public static class Arcs
     /// <summary>The Queen, a giant on six legs with a laser on its turning head.</summary>
     public static ArcClass Queen => QueenArc.Class;
 
+    /// <summary>The Bully, a body on four high legs with a grenade launcher and a shotgun.</summary>
+    public static ArcClass Bully => BullyArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen];
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

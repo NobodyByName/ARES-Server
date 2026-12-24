@@ -6,7 +6,7 @@
 - [Movement](#movement): how they fly
 - [Rolling](#rolling): how Pops, Fireballs, Comets and Surveyors roll
 - [Crawling](#crawling): how Ticks walk and climb, and how Shredders and Skulkers hover over the ground
-- [Walking](#walking): how Leapers, Bastions, Bombardiers and Queens walk on their legs
+- [Walking](#walking): how Leapers, Bastions, Bombardiers, Queens and Bullies walk on their legs
 - [Standing](#standing): how Turrets and Sentinels look around
 
 ## Spawners
@@ -387,17 +387,19 @@ for a place to shoot from again.
 
 ## Walking
 
-`walking` in `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json` and `arcs/queen.json`: how an ARC walks on its
-legs. Each foot stands on the ground, then steps to where the body will need it, and the body follows the ground under its
-feet. It roams along its spawner's `routes`, without the parts of them that it can't reach, and turns back where a long part is
-missing. A Queen's spawners have no routes: she wanders from place to place around hers. The slower an ARC turns, the more it
-slows down before a corner.
+`walking` in `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/queen.json` and `arcs/bully.json`: how an
+ARC walks on its legs. Each foot stands on the ground, then steps to where the body will need it, and the body follows the
+ground under its feet. It roams along its spawner's `routes`, without the parts of them that it can't reach, and turns back
+where a long part is missing. A Queen's spawners have no routes: she wanders from place to place around hers. The slower an ARC
+turns, the more it slows down before a corner.
 
-How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts its
-feet, slopes over 30 degrees and how it limps are guesses. The size of the Bastion's
-legs comes from the game. Its speed, its steps, how fast its head turns and how near it comes are measured on the original game's;
-how it walks up slopes and how it limps are guesses. The Bombardier's speed, steps, slopes up to 30 degrees and how fast its
-head turns are measured on the original game's while it roamed. That it is no faster in a fight, and how it limps, are guesses.
+How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts
+its feet, slopes over 30 degrees and how it limps are guesses. The size of the Bastion's legs comes from the game. Its speed,
+its steps, how fast its head turns and how near it comes are measured on the original game's; how it walks up slopes and how
+it limps are guesses. The Bombardier's speed, steps, slopes up to 30 degrees and how fast its head turns are measured on the
+original game's while it roamed. That it is no faster in a fight, and how it limps, are guesses. The size of the Bully's legs
+and its two speeds, a walk and a run once it noticed someone, come from the game. How it steps, turns, takes slopes and limps
+are guesses.
 
 The Queen's size and legs come from the game. Her walking speed, her steps at that speed, where her feet stand and how fast she
 turns are measured on the original game's while she was calm. The speed of her steps in a fight follows from the game's own

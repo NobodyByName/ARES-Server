@@ -1,0 +1,111 @@
+{
+  "walking": {
+    "bodyRadius": 200,
+    "mass": 2000,
+    "height": 295,
+    "idleSpeed": 350,
+    "alertSpeed": 1700,
+    "chaseSpeed": 1700,
+    "acceleration": 800,
+    "turnRate": 90,
+    "stopDistance": 2000,
+    "replanSeconds": 1,
+    "stance": [
+      { "bone": "LowerLeg_01_L", "forward": 220, "right": -215, "phase": 0 },
+      { "bone": "LowerLeg_01_R", "forward": 220, "right": 215, "phase": 0.5 },
+      { "bone": "LowerLeg_02_L", "forward": -280, "right": -144, "phase": 0.55 },
+      { "bone": "LowerLeg_02_R", "forward": -280, "right": 144, "phase": 0.05 }
+    ],
+    "strides": [
+      { "speed": 175, "seconds": 1.4, "standing": 0.6, "lift": 20, "bob": 4, "sway": 1 },
+      { "speed": 350, "seconds": 1.1, "standing": 0.55, "lift": 25, "bob": 6, "sway": 2 },
+      { "speed": 900, "seconds": 0.525, "standing": 0.38, "lift": 30, "bob": 8, "sway": 2 },
+      { "speed": 1700, "seconds": 0.375, "standing": 0.29, "lift": 35, "bob": 20, "sway": 2 }
+    ],
+    "climbs": [
+      { "slope": 0, "share": 1 },
+      { "slope": 10, "share": 0.9 },
+      { "slope": 20, "share": 0.7 },
+      { "slope": 30, "share": 0.5 },
+      { "slope": 45, "share": 0.15 }
+    ],
+    "limps": [
+      { "speed": 0.5, "height": 0.95, "sag": 50 },
+      { "speed": 0.2, "height": 0.75, "sag": 50 },
+      { "speed": 0.05, "height": 0.55, "sag": 40 },
+      { "speed": 0, "height": 0.4, "sag": 0 }
+    ],
+    "head": { "bone": "Head_01", "turnRate": 120, "gunTilt": 90 }
+  },
+  "shooting": {
+    "start": {
+      "firstDelaySeconds": { "min": 0.5, "max": 1.5 },
+      "reengageSeconds": 0.1,
+      "sightRequired": true,
+      "minDistance": 2500,
+      "maxDistance": 12000,
+      "maxTiltDegrees": 45,
+      "holdsPosition": true
+    },
+    "timing": { "windUpExtraSeconds": 0, "windDownExtraSeconds": 0 },
+    "interrupt": { "onSightLossInWindUp": true, "onSightLossInBurst": true, "sightLossGraceSeconds": 4 },
+    "aim": { "height": 100, "spreadDegrees": 0, "trackInBurst": true, "stampPerSecond": 32 },
+    "target": { "radius": 35, "halfHeight": 90 },
+    "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 },
+    "grenades": { "radius": 10, "bounciness": 0.25, "friction": 10 }
+  },
+  "awareness": {
+    "sightRange": 1022,
+    "combatSightRange": 1916,
+    "sightHalfAngles": { "idle": 102, "alert": 105, "combat": 110 },
+    "sight": {
+      "interval": 0.1,
+      "gains": [
+        { "within": 2000, "perSecond": 85 },
+        { "within": 8000, "perSecond": 40 }
+      ],
+      "frontHalfAngle": 35,
+      "peripheralFactor": 0.25,
+      "visibility": {
+        "still": 0.85,
+        "moving": 3.0,
+        "stillSpeed": 50,
+        "speedRange": 500,
+        "crouchedStill": 0.6,
+        "crouchedMoving": 0.8,
+        "spawnRampSeconds": 45
+      },
+      "concealmentLength": 200,
+      "targetHeights": { "standing": 150, "crouched": 90 },
+      "instantIdentifyRadius": 500,
+      "trackRange": 12000
+    },
+    "hearing": {
+      "ranges": { "crouchWalk": 800, "walk": 1500, "run": 2200, "sprint": 3000, "slide": 2200, "landing": 2200, "gunshot": 20000 },
+      "nearMissRadius": 1000,
+      "gunshotTargetRange": 6000,
+      "stepInterval": 0.5,
+      "bump": 15,
+      "maxAwareness": 128,
+      "investigateRange": 6000,
+      "shotAwareness": 53,
+      "worldNoises": { "elevatorCall": 10000, "elevatorDeparture": 10000, "doorBreach": 4300 }
+    },
+    "alertness": {
+      "alertAwareness": 25,
+      "holdSeconds": 10,
+      "decayPerSecond": 11,
+      "targetClearSeconds": 4,
+      "targetInterval": 0.5,
+      "targetStickiness": 1.42
+    },
+    "groupShare": { "interval": 1, "range": 8000, "fillPerSecond": 80, "maxAge": 5 },
+    "distress": { "range": 5000, "awareness": 53 },
+    "dormantDistance": 20000
+  },
+  "damage": {
+    "collisionDamage": { "verySmall": 0, "small": 0, "medium": 0, "heavy": 0, "veryHeavy": 0 },
+    "stuckSelfDestructSeconds": 5,
+    "upsideDownSelfDestructSeconds": 15
+  }
+}

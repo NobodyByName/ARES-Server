@@ -36,6 +36,10 @@ public sealed class WalkerMapTests
     // Where a walker is too wide for a part of its route it walks the rest: at least this much, in centimetres.
     private const double LeastPatrol = 5000;
 
+    // The least share of its time it is near its route. The Bully is the widest, and its ways around what is on a route lead farther away from it.
+    private const double LeastNear = 0.8;
+    private const double LeastNearOfBully = 0.7;
+
     // How soon it stands still after a walk, in seconds.
     private const double RestSeconds = 10;
 
@@ -147,7 +151,7 @@ public sealed class WalkerMapTests
                 double most = Math.Min(route.Length, 60 * Minutes * profile.IdleSpeed);
                 string line = string.Create(CultureInfo.InvariantCulture, $"{type.Name} {spawner.Label}: started {moved / 100:f0} m from its spawner, walked {walked / 100:f0} m and saw {visited.Count * 3} m of its route's {route.Length / 100:f0}, near it {(double)near / Steps:p0} of the time");
                 lines.Add(line);
-                if (walked < 60 * Minutes * profile.IdleSpeed / 2 || visited.Count * 300 < Math.Min(most * 0.5, LeastPatrol) || near < Steps * 0.8)
+                if (walked < 60 * Minutes * profile.IdleSpeed / 2 || visited.Count * 300 < Math.Min(most * 0.5, LeastPatrol) || near < Steps * (type == Arcs.Bully ? LeastNearOfBully : LeastNear))
                 {
                     wrong.Add(line);
                 }

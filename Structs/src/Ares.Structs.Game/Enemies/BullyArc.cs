@@ -1,0 +1,65 @@
+using Ares.Structs.Game.World;
+
+namespace Ares.Structs.Game.Enemies;
+
+/// <summary>
+/// What the Bully is: a body on four high legs of two parts each, whose head turns on a neck and carries a grenade launcher
+/// and a shotgun. No blackboard of one was seen: it has the <see cref="BombardierArc"/>'s components in the same order, so its slots are taken to be the same.
+/// </summary>
+public static class BullyArc
+{
+    /// <summary>The body, which holds the Bully's life.</summary>
+    public const int FramePartId = 0;
+
+    /// <summary>What the head turns on: it stays level while the body tilts. Clients are told nothing about it.</summary>
+    public const int HeadPivotPartId = 19;
+
+    /// <summary>The head, which is searched once the Bully is dead.</summary>
+    public const int HeadPartId = 20;
+
+    // Both parts of every leg.
+    private static readonly int[] s_legParts = [32, 33, 39, 40, 46, 47, 53, 54];
+
+    /// <summary>The Bully. It has no debris list (-1): its parts are in the slot of its legs.</summary>
+    public static ArcClass Class { get; } = new(
+        "bully",
+        new ArchetypeClass("/Game/Pioneer/Enemies/Tarragon/C_Tarragon_01.C_Tarragon_01_C", "/Game/Pioneer/Enemies/Tarragon/C_Tarragon_01.Default__C_Tarragon_01_C"),
+        "DA_EnemyType_Tarragon_01",
+        BombardierArc.Class.Blackboard,
+        ArcAttributeSets.TwoPartSets,
+        30000,
+        new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [BullyLauncher.StateMachineClass] = BullyLauncher.States })
+    {
+        GroundAgent = GroundAgents.Medium,
+        PartPosesSlot = BombardierArc.PartPosesSlot,
+        HeadPartId = HeadPartId,
+        TurretAimKind = 2,
+        SearchedPart = ("Head", HeadPartId),
+        OtherSearchedParts = [FramePartId, .. s_legParts],
+        OtherSearchedKinds = new Dictionary<int, string>(s_legParts.Select(part => KeyValuePair.Create(part, "Legs"))) { [FramePartId] = Arcs.FramePartKind },
+    };
+}
+
+/// <summary>The Bully's grenade launcher, which lobs a shell that bursts into small grenades in the air.</summary>
+public static class BullyLauncher
+{
+    /// <summary>The launcher's capability id. Its next one is the same launcher once more, for the Bully's main target.</summary>
+    public const byte CapabilityId = 2;
+
+    /// <summary>The part with the launcher, which the head carries.</summary>
+    public const int PartId = 29;
+
+    /// <summary>Class path of its state machine.</summary>
+    public const string StateMachineClass = "/Game/Pioneer/Enemies/Tarragon/Capabilities/GrenadeLauncher/CSM_Tarragon_GrenadeLauncher.CSM_Tarragon_GrenadeLauncher_C";
+
+    /// <summary>The states it fires with. Its state machine holds the same turret as the <see cref="SkulkerGun"/>'s, whose states follow each other like this.</summary>
+    public static TurretStates States { get; } = new(
+        Windup: new CapabilityStatePath([0, 16]),
+        Ready: new CapabilityStatePath([0, 25]),
+        Shot: new CapabilityStatePath([0, 17]),
+        Wait: new CapabilityStatePath([0, 12]),
+        PatternEnd: new CapabilityStatePath([0, 15]),
+        Cooldown: new CapabilityStatePath([0, 29]),
+        Idle: new CapabilityStatePath([0, 19]),
+        Interrupted: new CapabilityStatePath([0, 29]));
+}
