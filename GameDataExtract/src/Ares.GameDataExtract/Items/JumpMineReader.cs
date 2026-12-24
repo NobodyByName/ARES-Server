@@ -20,13 +20,8 @@ namespace Ares.GameDataExtract.Items;
 /// <param name="classes">The item classes.</param>
 internal sealed class JumpMineReader(ItemSources sources, ItemClasses classes)
 {
-    private const string ItemScript = "UDeployableItem";
-    private const string DataAssetScript = "UItemDataAsset";
-    private const string StrategyScript = "UDeployableItemDefaultPlacementStrategy";
     private const string SpeedCheck = "SpeedCheckTargetingWorldItemComponent";
     private const string Jump = "DirectionalForceWorldItemComponent";
-    private const string ActorClassMember = "DeployableActorClass";
-    private const string StrategyMember = "PlacementStrategy";
     private const string TargetType = "Server_TargetType";
     private const string OwnDamage = "Server_AttributeInitEffect";
     private const string Effect = "Server_ModifierEffect";
@@ -43,6 +38,7 @@ internal sealed class JumpMineReader(ItemSources sources, ItemClasses classes)
     // A component that waits for no trigger never runs.
     private const string NoTrigger = "None";
 
+    private readonly DeployableItemReader _deployables = new(sources, classes);
     private readonly ArcBlueprints _blueprints = new(sources);
     private readonly ArcExplosionReader _explosions = new(sources);
     private readonly DamageEffectReader _effects = new(sources);
@@ -54,43 +50,26 @@ internal sealed class JumpMineReader(ItemSources sources, ItemClasses classes)
     /// <exception cref="InvalidDataException">A mine does not decode as expected.</exception>
     public ImmutableArray<JumpMineDefinition> Read(IEnumerable<ItemAsset> items) =>
     [
-        .. items.Where(item => sources.Derives(item.Class.ScriptClass, ItemScript))
-            .OrderBy(item => item.Row.TechnicalName, StringComparer.Ordinal)
-            .Select(item => (Item: item, Mine: Class(item.Class.DefaultObject, ActorClassMember)))
-            .Where(entry => entry.Mine is { } mine && Template(mine, SpeedCheck) is not null && Template(mine, Jump) is not null)
-            .Select(entry => Definition(entry.Item, entry.Mine!.Value)),
+        .. _deployables.Items(items)
+            .Where(entry => Template(entry.Actor, SpeedCheck) is not null && Template(entry.Actor, Jump) is not null)
+            .Select(entry => Definition(entry.Item, entry.Actor)),
     ];
 
     private JumpMineDefinition Definition(ItemAsset item, ExportRef mine)
     {
-        PropertyBag values = classes.Defaults(item.Class);
-        double range = sources.Number(values, ItemScript, "DeployRange", JumpMineDefaults.DeployRange);
+        DeployableUse use = _deployables.Use(item);
         return new JumpMineDefinition(
             item.Row.TechnicalName,
             item.Class.Path,
             mine.Path,
-            sources.Flag(values, ItemScript, "bUseDeploymentTime", false) ? sources.Number(values, ItemScript, "DeploymentTime", 0) : 0,
-            sources.Number(values, ItemScript, "CooldownAfterDeploy", JumpMineDefaults.Cooldown),
-            sources.Flag(item.Values, DataAssetScript, "bConsumedOnUse", HealingItemDefaults.ConsumedOnUse),
-            sources.Flag(values, ItemScript, "bWalkOnPrimaryUse", HealingItemDefaults.WalkOnPrimaryUse),
-            sources.Flag(values, ItemScript, "bBlockSprintDuringPrimaryUse", HealingItemDefaults.BlockSprintDuringPrimaryUse),
-            Placement(Class(item.Class.DefaultObject, StrategyMember) ?? throw new InvalidDataException($"{item.Class.Path} has no placement strategy of its own"), range),
+            use.HoldDuration,
+            use.Cooldown,
+            use.ConsumedOnUse,
+            use.WalkOnPrimaryUse,
+            use.BlockSprintDuringPrimaryUse,
+            _deployables.Placement(_deployables.Values(_deployables.Strategy(item)), new DeployPlacementRules(use.Range)),
             Trigger(mine),
             new JumpMineBurst(Blast(mine), Push(mine), Leaves(mine)));
-    }
-
-    private DeployPlacementRules Placement(ExportRef strategy, double range)
-    {
-        PropertyBag values = sources.Defaults.Resolve(ArcBlueprints.ClassDefault(strategy));
-        DeployPlacementRules usual = new(range);
-        return new DeployPlacementRules(
-            range,
-            sources.Flag(values, StrategyScript, "bAlignToSurface", usual.AlignToSurface),
-            sources.Flag(values, StrategyScript, "bAlignForwardWithCamera", usual.AlignWithAim),
-            sources.Flag(values, StrategyScript, "bLevelSurfacesOnly", usual.LevelOnly),
-            sources.Number(values, StrategyScript, "LevelSurfaceMaxAngleDegrees", usual.MostSlope),
-            sources.Number(values, StrategyScript, "GroundTraceDistance", usual.GroundTrace),
-            sources.Number(values, StrategyScript, "SurfaceOffset", usual.SurfaceOffset));
     }
 
     private JumpMineTrigger Trigger(ExportRef mine)
