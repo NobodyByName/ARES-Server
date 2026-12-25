@@ -219,8 +219,8 @@ public sealed class CometTests
     [RealDataFact]
     public void At_its_spawners_on_the_dam_it_gets_to_a_player_and_goes_off_there()
     {
-        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = TestGameData.Raid;
+        CollisionWorld world = new(RealMaps.Trees(game.Map.WorldName));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> blasts = [];

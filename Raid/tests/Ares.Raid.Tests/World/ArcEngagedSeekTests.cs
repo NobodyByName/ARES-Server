@@ -240,7 +240,7 @@ public sealed class ArcEngagedSeekTests
         // Eight wasps fight a player who walks a 20 m circle on the ground around a point 15 m off their route, then lose
         // them and search: through the Dam's whole collision, trees and shrubs included, with its air navigation and bushes.
         MapData dam = RealGameData.Dam;
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out string? problem) ?? throw new InvalidOperationException(problem))
+        CollisionWorld world = new(RealMaps.Trees(dam.WorldName))
         {
             Air = new AirNavigation(dam.AirNavigation),
             Blockers = new VisibilityBlockerIndex(dam.VisibilityBlockers, ShippedContent.Value.VisibilityBlockers(RealGameData.Data)),

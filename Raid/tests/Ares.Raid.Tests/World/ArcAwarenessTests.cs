@@ -358,7 +358,7 @@ public sealed partial class ArcAwarenessTests
         // A Wasp 3 m above each Wasp spawner, four players standing 10 to 50 m around it in every direction, all in sight
         // range: every look traces a sight line to each player through the Dam's collision and bushes.
         MapData dam = TestGameData.Dam;
-        CollisionWorld collision = new(MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        CollisionWorld collision = new(RealMaps.Trees(dam.WorldName));
         SightLines lines = new(collision, new VisibilityBlockerIndex(dam.VisibilityBlockers, ShippedContent.Value.VisibilityBlockers(RealGameData.Data)));
         Random random = new(3);
         List<(ArcAwareness Wasp, ArcPose Pose, ArcSensedPlayer[] Players)> scenes = [.. TestGameData.Raid.ArcSpawners.Where(item => item.EnemyTypes.Contains(Arcs.Wasp.EnemyType)).Select(spawner =>

@@ -1,6 +1,5 @@
 using Ares.Common.Game.Players;
 using Ares.Common.Game.Raids;
-using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -334,9 +333,5 @@ public sealed class MapConditionTests
         raid.Extraction.Points.Count(point => raid.ExtractionStates.Get(point.Index).State != ExtractionState.Disabled)
         + Enumerable.Range(0, raid.MultiProbeStates.Count).Count(point => raid.MultiProbeStates.Get(point).State != ExtractionState.Disabled);
 
-    private static RaidGameData Load(string name)
-    {
-        GameDataSet data = RealGameData.Require();
-        return new RaidGameData(data, data.Map(name), ShippedContent.Value);
-    }
+    private static RaidGameData Load(string name) => RealMaps.Game(name);
 }

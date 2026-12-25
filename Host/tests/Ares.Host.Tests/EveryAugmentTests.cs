@@ -35,7 +35,7 @@ public sealed class EveryAugmentTests : IDisposable
             }
 
             // Every place of the frame is served, the Auxiliary grenade place of the tiers above 1 included.
-            InventoryItem selected = store.Snapshot.Items.Single(item => item.InstanceId == SelectedFrameId(store));
+            InventoryItem selected = SelectedFrameItem(store);
             Assert.Equal(((StructuralItemSlots)TestCatalog.Definitions.ByAsset[frame].SlotConfig!).SlotAssetIds.Count, selected.Slots.Count);
 
             Assert.True(PutAway(store, augment.InstanceId) == 200, name);
@@ -111,9 +111,15 @@ public sealed class EveryAugmentTests : IDisposable
         _ => TestCatalog.Branches.SafePockets,
     };
 
-    private static string SelectedFrameId(InventoryStore store) => store.Snapshot.Items.Single(item => item.GameAssetId == TestCatalog.FrameSlot).Slots[0];
+    private static InventoryItem SelectedFrameItem(InventoryStore store)
+    {
+        // The store builds a new snapshot at every read, so one is read for both lookups.
+        IReadOnlyList<InventoryItem> items = store.Snapshot.Items;
+        string frameId = items.Single(item => item.GameAssetId == TestCatalog.FrameSlot).Slots[0];
+        return items.Single(item => item.InstanceId == frameId);
+    }
 
-    private static long SelectedFrame(InventoryStore store) => store.Snapshot.Items.Single(item => item.InstanceId == SelectedFrameId(store)).GameAssetId;
+    private static long SelectedFrame(InventoryStore store) => SelectedFrameItem(store).GameAssetId;
 
     private static int Equip(InventoryStore store, string augment) => Move(store, augment,
         store.Snapshot.Items.Single(item => item.GameAssetId == TestCatalog.AugmentContentSlot).InstanceId);

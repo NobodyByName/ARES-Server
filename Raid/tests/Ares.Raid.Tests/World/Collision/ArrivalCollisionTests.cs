@@ -96,7 +96,7 @@ public sealed class ArrivalCollisionTests
         GameDataSet data = RealGameData.Require();
         MapData dam = data.Map(GameNames.Maps.Dam);
         MapCollision shapes = MapCollisionLoader.LoadArrivals(RealGameData.Directory!, out string? problem) ?? throw new InvalidOperationException(problem);
-        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = RealMaps.Collision(dam.WorldName);
         string ship = data.MapConditions["Frigate"].Frigate!.Level;
         Assert.Null(MapCollisionLoader.MissingShip(shapes, ship));
         CollisionTrees trees = new(map, shapes);

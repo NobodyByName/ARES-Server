@@ -197,8 +197,8 @@ public sealed class SkulkerTests
     [RealDataFact]
     public void On_the_dam_it_roams_and_shoots_from_places_it_can_reach()
     {
-        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = TestGameData.Raid;
+        CollisionWorld world = new(RealMaps.Trees(game.Map.WorldName));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
         List<ArcSensedPlayer> players = [];
         WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players }.Build();
