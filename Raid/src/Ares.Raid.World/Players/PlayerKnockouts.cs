@@ -119,14 +119,16 @@ internal sealed class PlayerKnockouts : ITimedFamily
         RaidWorld raid = player.Raid;
         foreach (RaidPlayer other in raid.Players)
         {
-            if (other.Vitals.Status != PlayerStateStatus.Alive && raid.State.FindPlayer(other.Id) is { } actors
-                && (other.Id == player.Member.Id || player.Mapped(actors.Pawn)))
+            if (other.Vitals.Status == PlayerStateStatus.Alive || raid.State.FindPlayer(other.Id) is not { } actors
+                || (other.Id != player.Member.Id && !player.Mapped(actors.Pawn)))
             {
-                DownedInteractions interactions = raid.State.DownedInteractionsOf(actors);
-                if (interactions.Knockout == target || interactions.Revive == target)
-                {
-                    return true;
-                }
+                continue;
+            }
+
+            DownedInteractions interactions = raid.State.DownedInteractionsOf(actors);
+            if (interactions.Knockout == target || interactions.Revive == target)
+            {
+                return true;
             }
         }
 
@@ -236,7 +238,7 @@ internal sealed class PlayerKnockouts : ITimedFamily
             }
 
             _hold = (victimId, interactions.Revive, true, frame, player.Member.Hits.End);
-            player.ShowInteraction(new PawnInteraction(interactions.Revive, LastInteractionEvent.AlignmentStarted, started, started, started, 0, Immobilizes: true), null, null);
+            player.ShowInteraction(new PawnInteraction(interactions.Revive, LastInteractionEvent.AlignmentStarted, started, started, started, 0, Immobilizes: true), null);
             return;
         }
 
