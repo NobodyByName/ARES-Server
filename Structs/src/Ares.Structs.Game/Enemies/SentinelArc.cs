@@ -11,6 +11,9 @@ public static class SentinelArc
     /// <summary>The head part, which comes off its wreck.</summary>
     public const int HeadPartId = 4;
 
+    /// <summary>The canister on its arm, its weak point.</summary>
+    public const int CanisterPartId = 6;
+
     /// <summary>Kind of the body part in the name of its search interaction (<see cref="Arcs.PartInteractionName"/>).</summary>
     public const string BodyPartKind = "Scavengeable Part";
 
@@ -29,6 +32,8 @@ public static class SentinelArc
         30000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [SentinelRifle.StateMachineClass] = SentinelRifle.States })
     {
+        // It does not live on once its canister blew up.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [CanisterPartId] = [BodyPartId] },
         SearchedPart = (BodyPartKind, BodyPartId),
         Pieces = [new ArcPiece(HeadPartId, null)],
     };

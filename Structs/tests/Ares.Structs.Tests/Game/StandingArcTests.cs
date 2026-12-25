@@ -36,10 +36,11 @@ public sealed class StandingArcTests
     }
 
     [Fact]
-    public void A_turret_dies_with_its_arm_and_a_broken_head_takes_the_arm_along()
+    public void A_turret_dies_with_its_arm_a_broken_head_takes_the_arm_along_and_a_sentinel_dies_with_its_canister()
     {
         Assert.Equal([TurretArc.BodyPartId], Arcs.Turret.ChainedParts[TurretArc.ArmPartId]);
         Assert.Equal([TurretArc.BodyPartId, TurretArc.ArmPartId], Arcs.Turret.ChainedParts[TurretArc.HeadPartId]);
+        Assert.Equal([SentinelArc.BodyPartId], Arcs.Sentinel.ChainedParts[SentinelArc.CanisterPartId]);
         Assert.NotNull(Arcs.Turret.WreckBody);
         Assert.Null(Arcs.Sentinel.WreckBody);
     }
