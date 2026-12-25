@@ -221,7 +221,7 @@ public sealed partial class InventoryStore
 
     private (IReadOnlyList<PlayerQuestState> Updated, int Completed) ApplyQuestEvents(
         IReadOnlyList<PlayerQuestState> current,
-        IReadOnlyList<QuestProgressEvent> events,
+        List<QuestProgressEvent> events,
         long timestamp)
     {
         if (events.Count == 0 || current.Count == 0)
@@ -249,13 +249,8 @@ public sealed partial class InventoryStore
             foreach (QuestObjectiveDefinition objective in definition.Objectives)
             {
                 long value = progressById.GetValueOrDefault(objective.Id, 0);
-                foreach (QuestProgressEvent progress in events)
+                foreach (QuestProgressEvent progress in events.Where(progress => progress.Amount > 0 && Matches(objective, progress)))
                 {
-                    if (progress.Amount <= 0 || !Matches(objective, progress))
-                    {
-                        continue;
-                    }
-
                     long clamped = value >= objective.Target ? objective.Target : Math.Min(objective.Target, value + Math.Min(progress.Amount, objective.Target - value));
                     if (clamped == value)
                     {
