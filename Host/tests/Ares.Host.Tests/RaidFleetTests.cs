@@ -212,7 +212,7 @@ public sealed class RaidFleetTests : IAsyncLifetime
     {
         _starter.SetMaxPlayers(3);
         using RaidFleet fleet = new(_starter, 2, 3, _time);
-        Allocation first = (await fleet.ReserveAsync(Request(Ticket, 42), TestContext.Current.CancellationToken))!;
+        Allocation first = (await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken))!;
 
         // A 3-player squad does not fit into the remaining 2 slots, so it starts a second raid.
         AllocationRequest largeSquad = new(OtherTicket, "TheDam", [43, 44, 45]);

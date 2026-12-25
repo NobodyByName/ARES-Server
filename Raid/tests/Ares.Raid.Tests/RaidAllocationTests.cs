@@ -374,7 +374,7 @@ public sealed class RaidAllocationTests
     public void A_player_who_left_frees_their_slot_while_the_fill_window_is_open()
     {
         RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2, fillWindow: 60);
-        Allocation first = allocations.Reserve(Request(Ticket, player: 42)).Allocation!;
+        Allocation first = allocations.Reserve(Request()).Allocation!;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
         Assert.Equal(first.MatchId, second.MatchId);
         Assert.Equal("session_capacity_reached", allocations.Reserve(Request(ThirdTicket, player: 44)).Error);
@@ -391,7 +391,7 @@ public sealed class RaidAllocationTests
     public void Late_join_is_refused_after_the_fill_window_closes()
     {
         RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2, fillWindow: 60);
-        Assert.Equal(200, allocations.Reserve(Request(Ticket, player: 42)).StatusCode);
+        Assert.Equal(200, allocations.Reserve(Request()).StatusCode);
 
         _now[0] = 60;
         Assert.Equal((409, "session_capacity_reached"), (allocations.Reserve(Request(OtherTicket, player: 43)).StatusCode,

@@ -327,7 +327,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private AllocationResult Join(string matchId, AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
         IReadOnlyList<PlayerAppearance>? appearances)
     {
-        int activePlayers = _parties.Sum(item => item.Finished is not null ? 0 : item.Seats.Count(seat => !seat.Expired && !seat.Left));
+        int activePlayers = _parties.Sum(item => item.Finished is not null ? 0 : item.Seats.Count(seat => seat is { Expired: false, Left: false }));
         if (_clock() >= _fillDeadline || activePlayers + request.PartyMemberIds.Count > _maxPlayers
             || _parties.TrueForAll(item => item.Finished is not null) || !_worlds.AcceptingPlayers(matchId))
         {

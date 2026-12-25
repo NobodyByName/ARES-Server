@@ -21,15 +21,15 @@ public sealed class ReconnectTests
     [Fact]
     public void Reconnecting_restores_the_players_last_position_rotation_and_reuses_their_actors()
     {
-        double now = 10;
-        RaidWorlds worlds = new(TestGameData.Raid, () => now, "Lighting.GreyMorning", () => 123456789);
+        const double Now = 10;
+        RaidWorlds worlds = new(TestGameData.Raid, () => Now, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare(MatchId, [42], [InventoryTests.StandardLoadout()]);
         RaidWorld raid = worlds.Current!;
         RaidPlayer member = raid.Player(42)!;
         SessionPrincipal principal = new(42, MatchId);
         PlayerLogin login = new(1, 0, new UniqueNetId(5, "42", "", false, false));
 
-        ChannelIo firstIo = new(new ReliableSender(0, 1.0), new ReliableReceiver(0));
+        ChannelIo firstIo = new(new ReliableSender(0), new ReliableReceiver(0));
         IPlayerChannels first = worlds.StartPlayer(principal, login, firstIo);
         WorldPlayer firstWorldPlayer = raid.State.Player(principal);
         Assert.True(member.Connected);
@@ -37,8 +37,8 @@ public sealed class ReconnectTests
 
         // Simulate the player moving elsewhere in the raid, turning, and taking damage before disconnecting.
         Vector3D movedFeet = new(1234.5, -567.25, 300.0);
-        double movedYaw = 1.25;
-        member.Publish(new PlayerMotion(10, new PawnMotion(movedFeet, default, movedYaw), [], 0, 0) { Client = 1 });
+        const double MovedYaw = 1.25;
+        member.Publish(new PlayerMotion(10, new PawnMotion(movedFeet, default, MovedYaw), [], 0, 0) { Client = 1 });
         double healthBefore = member.Vitals.Health;
         member.Vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 20, ArmorZone.Body));
         Assert.True(member.Vitals.Health < healthBefore);
@@ -50,7 +50,7 @@ public sealed class ReconnectTests
         Assert.NotNull(worlds.WelcomeFor(principal));
 
         // Reconnect with a new connection.
-        ChannelIo secondIo = new(new ReliableSender(0, 1.0), new ReliableReceiver(0));
+        ChannelIo secondIo = new(new ReliableSender(0), new ReliableReceiver(0));
         worlds.StartPlayer(principal, login, secondIo);
         WorldPlayer reconnectedPlayer = raid.State.Player(principal);
 
@@ -65,64 +65,64 @@ public sealed class ReconnectTests
         WorldActor pawn = raid.State.Actor(reconnectedPlayer.Pawn);
         WorldActor controller = raid.State.Actor(reconnectedPlayer.Controller);
         Assert.Equal(expectedCentre, pawn.Location);
-        Assert.Equal(movedYaw, pawn.Rotation.Yaw);
+        Assert.Equal(MovedYaw, pawn.Rotation.Yaw);
         Assert.Equal(expectedCentre, controller.Properties[PropertyNames.SpawnLocation]);
     }
 
     [Fact]
     public void A_dead_player_cannot_reconnect()
     {
-        double now = 10;
-        RaidWorlds worlds = new(TestGameData.Raid, () => now, "Lighting.GreyMorning", () => 123456789);
+        const double Now = 10;
+        RaidWorlds worlds = new(TestGameData.Raid, () => Now, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare(MatchId, [42], [InventoryTests.StandardLoadout()]);
         RaidPlayer member = worlds.Current!.Player(42)!;
         SessionPrincipal principal = new(42, MatchId);
         PlayerLogin login = new(1, 0, new UniqueNetId(5, "42", "", false, false));
 
-        ChannelIo io = new(new ReliableSender(0, 1.0), new ReliableReceiver(0));
+        ChannelIo io = new(new ReliableSender(0), new ReliableReceiver(0));
         worlds.StartPlayer(principal, login, io);
         member.Vitals.Kill(PlayerDeathCause.Fall);
 
         Assert.True(member.Vitals.IsDead);
         Assert.Null(worlds.WelcomeFor(principal));
-        Assert.Throws<InvalidPacketException>(() => worlds.StartPlayer(principal, login, new ChannelIo(new ReliableSender(0, 1.0), new ReliableReceiver(0))));
+        Assert.Throws<InvalidPacketException>(() => worlds.StartPlayer(principal, login, new ChannelIo(new ReliableSender(0), new ReliableReceiver(0))));
     }
 
     [Fact]
     public void An_extracted_player_cannot_reconnect()
     {
-        double now = 10;
-        RaidWorlds worlds = new(TestGameData.Raid, () => now, "Lighting.GreyMorning", () => 123456789);
+        const double Now = 10;
+        RaidWorlds worlds = new(TestGameData.Raid, () => Now, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare(MatchId, [42], [InventoryTests.StandardLoadout()]);
         RaidPlayer member = worlds.Current!.Player(42)!;
         SessionPrincipal principal = new(42, MatchId);
         PlayerLogin login = new(1, 0, new UniqueNetId(5, "42", "", false, false));
 
-        ChannelIo io = new(new ReliableSender(0, 1.0), new ReliableReceiver(0));
+        ChannelIo io = new(new ReliableSender(0), new ReliableReceiver(0));
         worlds.StartPlayer(principal, login, io);
         member.Depart();
 
         Assert.True(member.Departed);
         Assert.Null(worlds.WelcomeFor(principal));
-        Assert.Throws<InvalidPacketException>(() => worlds.StartPlayer(principal, login, new ChannelIo(new ReliableSender(0, 1.0), new ReliableReceiver(0))));
+        Assert.Throws<InvalidPacketException>(() => worlds.StartPlayer(principal, login, new ChannelIo(new ReliableSender(0), new ReliableReceiver(0))));
     }
 
     [Fact]
     public void A_left_player_cannot_reconnect()
     {
-        double now = 10;
-        RaidWorlds worlds = new(TestGameData.Raid, () => now, "Lighting.GreyMorning", () => 123456789);
+        const double Now = 10;
+        RaidWorlds worlds = new(TestGameData.Raid, () => Now, "Lighting.GreyMorning", () => 123456789);
         worlds.Prepare(MatchId, [42], [InventoryTests.StandardLoadout()]);
         RaidPlayer member = worlds.Current!.Player(42)!;
         SessionPrincipal principal = new(42, MatchId);
         PlayerLogin login = new(1, 0, new UniqueNetId(5, "42", "", false, false));
 
-        ChannelIo io = new(new ReliableSender(0, 1.0), new ReliableReceiver(0));
+        ChannelIo io = new(new ReliableSender(0), new ReliableReceiver(0));
         worlds.StartPlayer(principal, login, io);
         member.Leave();
 
         Assert.True(member.Left);
         Assert.Null(worlds.WelcomeFor(principal));
-        Assert.Throws<InvalidPacketException>(() => worlds.StartPlayer(principal, login, new ChannelIo(new ReliableSender(0, 1.0), new ReliableReceiver(0))));
+        Assert.Throws<InvalidPacketException>(() => worlds.StartPlayer(principal, login, new ChannelIo(new ReliableSender(0), new ReliableReceiver(0))));
     }
 }

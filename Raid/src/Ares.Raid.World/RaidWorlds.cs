@@ -304,8 +304,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         SpawnPlacement spawn = member.Spawn;
         Vector3D location = spawn.Location;
         Rotator rotation = new(0, spawn.Yaw, 0);
-        bool reconnecting = member.Connected && member.Motion is not null;
-        if (member.Connected && member.Motion is { } lastMotion)
+        bool reconnecting = member is { Connected: true, Motion: not null };
+        if (member is { Connected: true, Motion: { } lastMotion })
         {
             // Motion reports feet; the pawn actor spawns at the capsule centre.
             location = lastMotion.Motion.Position with { Z = lastMotion.Motion.Position.Z + PlayerStartCapsule.Group.HalfHeight };
