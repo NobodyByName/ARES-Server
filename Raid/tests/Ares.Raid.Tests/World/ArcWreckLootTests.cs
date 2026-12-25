@@ -13,7 +13,6 @@ using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -497,7 +496,7 @@ public sealed class ArcWreckLootTests
     }
 
     [Fact]
-    public void A_refused_wreck_press_emits_failed_and_logs_the_reason()
+    public void A_refused_wreck_press_shows_nothing_and_logs_the_reason()
     {
         Scene scene = new(Arcs.Wasp);
         ScriptedPlayer first = scene.First;
@@ -506,7 +505,7 @@ public sealed class ArcWreckLootTests
 
         scene.Press(first);
 
-        Assert.Equal(LastInteractionEvent.Failed, first.Member.Motion!.Interaction?.Event);
+        Assert.Null(first.Member.Motion!.Interaction);
         ArcDamageLogEntry entry = Assert.Single(scene.Arcs.DamageEvents.Take(), e => e.Name == WorldArcs.WreckPressRejectedEventName);
         Assert.Contains(scene.Arc.Class.EnemyType, entry.Entry, StringComparison.Ordinal);
         Assert.Contains($"#{scene.Arc.Index}", entry.Entry, StringComparison.Ordinal);
@@ -515,7 +514,7 @@ public sealed class ArcWreckLootTests
     }
 
     [Fact]
-    public void A_wreck_press_refused_while_another_player_holds_the_part_emits_failed_and_logs_hold_refused()
+    public void A_wreck_press_refused_while_another_player_holds_the_part_shows_nothing_and_logs_hold_refused()
     {
         Scene scene = new(Arcs.Wasp);
         scene.Press(scene.First);
@@ -523,7 +522,7 @@ public sealed class ArcWreckLootTests
 
         scene.Press(scene.Second);
 
-        Assert.Equal(LastInteractionEvent.Failed, scene.Second.Member.Motion!.Interaction?.Event);
+        Assert.Null(scene.Second.Member.Motion!.Interaction);
         ArcDamageLogEntry entry = Assert.Single(scene.Arcs.DamageEvents.Take(), e => e.Name == WorldArcs.WreckPressRejectedEventName);
         Assert.Contains("reason hold_refused", entry.Entry, StringComparison.Ordinal);
     }

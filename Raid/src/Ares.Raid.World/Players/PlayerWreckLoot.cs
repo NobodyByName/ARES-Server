@@ -121,7 +121,6 @@ internal sealed class PlayerWreckLoot
             {
                 raid.Arcs.DamageEvents.Add(new ArcDamageLogEntry(WorldArcs.WreckPressRejectedEventName, string.Create(CultureInfo.InvariantCulture,
                     $"player {player.Member.Id} arc {press.Wreck.Arc.Class.EnemyType}#{press.Wreck.Arc.Index} part {press.Wreck.Index} distance {distance:0} reason {reason} (clock {now:0.00})")));
-                player.ShownInteractionEvent(LastInteractionEvent.Failed);
             }
         }
 
