@@ -196,7 +196,9 @@ public sealed class AresContent
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
         LandedExtractors = LandedExtractorContent.Rules(Read<LandedExtractorDocument>(LandedExtractorsFile), problem => Invalid(LandedExtractorsFile, problem));
         EmperorBeacons = EmperorBeaconContent.Rules(Read<EmperorBeaconDocument>(EmperorBeaconsFile), problem => Invalid(EmperorBeaconsFile, problem));
-        MapConditions = MapConditionContent.Schedule(Read<MapConditionDocument>(MapConditionsFile), problem => Invalid(MapConditionsFile, problem));
+        MapConditionDocument mapConditions = Read<MapConditionDocument>(MapConditionsFile);
+        MapConditions = MapConditionContent.Schedule(mapConditions, problem => Invalid(MapConditionsFile, problem));
+        StormSenses = MapConditionContent.Senses(mapConditions, problem => Invalid(MapConditionsFile, problem));
         Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
@@ -464,6 +466,9 @@ public sealed class AresContent
 
     /// <summary>Which map conditions each map offers, and when.</summary>
     public MapConditionSchedule MapConditions { get; }
+
+    /// <summary>What the strong wind of a storm leaves ARCs of their senses.</summary>
+    public StormSenses StormSenses { get; }
 
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public ExperienceRules Experience { get; }
