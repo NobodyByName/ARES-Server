@@ -29,8 +29,9 @@ public sealed record QuickItemNodeLayout(int Descriptor, int Pages, int NodeData
 }
 
 /// <summary>
-/// The node layouts of quick-use items in hand: the Snap Hook's (<see cref="QuickItemProtocol"/>) and the plain item node
-/// (<c>UPendulumItemNode</c>) every other quick-use item has. Both use node data <see cref="QuickItemProtocol.ItemNodeDataId"/>.
+/// The node layouts of quick-use items in hand: the Snap Hook's (<see cref="QuickItemProtocol"/>), the Grappling Hook's
+/// (<see cref="GrapplingHookNodeFields"/>) and the plain item node (<c>UPendulumItemNode</c>) every other quick-use item has.
+/// All use node data <see cref="QuickItemProtocol.ItemNodeDataId"/>.
 /// </summary>
 public static class QuickItemNodes
 {
@@ -83,6 +84,14 @@ public static class QuickItemNodes
     public static QuickItemNodeLayout SnapHookNode { get; } = new(QuickItemProtocol.ItemNodeDescriptor, QuickItemProtocol.ItemNodePages,
         QuickItemProtocol.ItemNodeDataField, QuickItemProtocol.ItemNodeAssetField, QuickItemProtocol.ItemNodeDurabilityField,
         QuickItemProtocol.ItemNodeItemInstanceField);
+
+    /// <summary>The Grappling Hook's item node; its hook fields are in <see cref="GrapplingHookNodeFields"/>.</summary>
+    public static QuickItemNodeLayout GrapplingHookNode { get; } = new(GrapplingHookNodeFields.Descriptor, GrapplingHookNodeFields.Pages,
+        GrapplingHookNodeFields.NodeDataField, GrapplingHookNodeFields.AssetField, GrapplingHookNodeFields.DurabilityField,
+        GrapplingHookNodeFields.ItemInstanceField)
+    {
+        ItemCountField = GrapplingHookNodeFields.ItemCountField,
+    };
 
     /// <summary>The item node of any other quick-use item.</summary>
     public static QuickItemNodeLayout PlainItemNode { get; } = new(PlainItemNodeDescriptor, PlainItemNodePages, PlainItemNodeDataField,

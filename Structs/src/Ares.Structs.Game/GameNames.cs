@@ -58,6 +58,9 @@ public static partial class GameNames
         /// <summary>The Snap Hook mobility gadget.</summary>
         public const string SnapHook = "DA_Item_SnapHook";
 
+        /// <summary>The Grappling Hook, the mobility gadget with a rope to climb and swing on.</summary>
+        public const string GrapplingHook = "DA_Item_GrapplingHook";
+
         /// <summary>The Light Shield.</summary>
         public const string LightShield = "DA_Item_Armor_LightBody";
 
