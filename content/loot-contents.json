@@ -826,6 +826,106 @@
       ]
     },
     {
+      "name": "Rocketeer husk",
+      "tags": [
+        "Loot.Activity.Husk.Rocketeer"
+      ],
+      "stacks": {
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Category.Activity.Husk",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Metal",
+          "amount": {
+            "min": 1,
+            "max": 3
+          },
+          "weight": 2
+        },
+        {
+          "dropTag": "Item.Drop.Enemy.Rocketeer",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Wasp husk",
+      "tags": [
+        "Loot.Activity.Husk.Wasp"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Category.Activity.Husk",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Metal",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 2
+        },
+        {
+          "dropTag": "Item.Drop.Enemy.Wasp",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "Baron husk",
+      "tags": [
+        "Loot.Activity.Husk"
+      ],
+      "stacks": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Category.Activity.Husk",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Metal",
+          "amount": {
+            "min": 2,
+            "max": 4
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
       "name": "Harvester locker",
       "tags": [
         "Loot.Activity.Harvester.SimpleLootContainer_01"

@@ -35,16 +35,31 @@ internal static class SyntheticHarvester
 
     private static RaidGameData Create()
     {
-        GameDataSet data = RealGameData.Data;
-        MapData dam = RealGameData.Dam;
-        Vector3D place = dam.PlayerStarts.First(start => start.ClassName == PlayerStartClassNames.Group).RootLocation;
-        string animation = data.Movement.InteractNodeContainers.First(container => container.Path.EndsWith(PryAnimation, StringComparison.Ordinal)).Path;
+        Vector3D place = Start;
+        string animation = Animation(PryAnimation);
         HarvesterLocker[] lockers = [.. s_hatchHeights.Select((height, index) => Locker($"Locker_{index}", new Vector3D(place.X + (500 * index), place.Y + 1000, place.Z), height, animation))];
         HarvesterCore core = HarvesterCoreStatesTests.MadeUpCore with
         {
             Containers = [.. HarvesterCoreClasses.Containers.Select(names => new HarvesterCoreContainer(names.Interaction, names.Container, place, default, 0.2, "Loot.Activity.Harvester.Core.02", 4))],
         };
-        MapData map = new SyntheticGameData().WithMap(content => content with
+        return EmptyMap(Cell, content => content with
+        {
+            Doors = [.. content.Doors, Door(place)],
+            Harvesters = [new Harvester(null, Cell, [.. lockers], core)],
+        });
+    }
+
+    /// <summary>Where a group starts on such a map.</summary>
+    internal static Vector3D Start => RealGameData.Dam.PlayerStarts.First(start => start.ClassName == PlayerStartClassNames.Group).RootLocation;
+
+    /// <summary>Path of the animation set whose name ends with <paramref name="name"/>.</summary>
+    internal static string Animation(string name) => RealGameData.Data.Movement.InteractNodeContainers.First(container => container.Path.EndsWith(name, StringComparison.Ordinal)).Path;
+
+    /// <summary>The raid rules of a map with nothing on it but what <paramref name="add"/> puts there, in the level <paramref name="cell"/>.</summary>
+    internal static RaidGameData EmptyMap(string cell, Func<MapContent, MapContent> add)
+    {
+        MapData dam = RealGameData.Dam;
+        MapData map = new SyntheticGameData().WithMap(content => add(content with
         {
             World = dam.World,
             GameMode = dam.GameMode,
@@ -55,16 +70,14 @@ internal static class SyntheticHarvester
             LightingScenarios = dam.LightingScenarios,
             RoundLightingGroups = [.. dam.RoundLightingGroups.Select(group => new RoundLightingGroup(group.Key, group.Value))],
             ExtractionHatch = dam.ExtractionHatch,
-            StreamingCells = [.. content.StreamingCells, Cell],
+            StreamingCells = [.. content.StreamingCells, cell],
             LootSocketMeshes = [],
             LootSockets = [],
             LooseItemSockets = [],
             PlacedLoot = [],
             Ladders = [],
-            Doors = [.. content.Doors, Door(place)],
-            Harvesters = [new Harvester(null, Cell, [.. lockers], core)],
-        }).Build().Maps[0];
-        return new RaidGameData(data, map, ShippedContent.Value);
+        })).Build().Maps[0];
+        return new RaidGameData(RealGameData.Data, map, ShippedContent.Value);
     }
 
     private static DoorPlacement Door(Vector3D place) => new(Cell, "HarvesterDoor")

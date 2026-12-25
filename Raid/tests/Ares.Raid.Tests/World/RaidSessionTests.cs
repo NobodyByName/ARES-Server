@@ -28,8 +28,9 @@ public sealed class RaidSessionTests
     // electrified, carried load, shield speed, burning, grabbed, Jolt Mine, gas, giant's stun and extraction seat effects among the ability exports, the
     // character opening with its properties and controller, the active playable area with the character's registration to it,
     // the raider hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at
-    // rest, the gun's spread and recoil, which start from nothing, and the character's crafting and repair components.
-    private const string ReferenceTrace = "076ec3604bd137c13a3968e19ada6c6523d1dd168ac74324152ba8f613982a7c";
+    // rest, the gun's spread and recoil, which start from nothing, the character's crafting and repair components, and the two
+    // wrecks of ARCs by the first door.
+    private const string ReferenceTrace = "28964bef4f16b9b6e16e88c409bd1dbb80cfb7597b4c38116063f30e0a7ea074";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -206,7 +207,7 @@ public sealed class RaidSessionTests
         session.ReportVisible((session.Door.Cell, false, false));
         session.Flush("hidden");
         session.Service(123.0);
-        Assert.Equal(open.Order(), session.Sent.Where(bunch => bunch.CloseReason == Bunches.LevelUnloaded).Select(bunch => bunch.Channel).Order());
+        Assert.Equal(open.Order(), session.Sent.Where(bunch => bunch.CloseReason == Bunches.LevelUnloaded && bunch.Channel < ladders).Select(bunch => bunch.Channel).Order());
 
         session.Sent.Clear();
         session.ReportVisible((session.Door.Cell, true, false));

@@ -101,6 +101,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
+        Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -162,6 +163,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the boxes on the launch towers, or null on a map without any.</summary>
     internal LaunchTowerBoxCatalog? TowerBoxes { get; }
+
+    /// <summary>How clients get the wrecks of ARCs the map places, or null on a map without any.</summary>
+    internal HuskCatalog? Husks { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

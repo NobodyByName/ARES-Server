@@ -466,6 +466,19 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The wrecks of ARCs the map places: those this client has, the hatches this player breached, the containers they were the
+    /// first to look into, and the breaches and searches they broke off; empty in a raid without any.
+    /// </summary>
+    public string Husks
+    {
+        get
+        {
+            PlayerHusks own = _families.Of<PlayerHusks>();
+            return _raid.Husks is null ? "" : $"ready={own.Ready} breached={own.Breached} opened={own.Opened} cancelled={own.Cancelled}";
+        }
+    }
+
+    /// <summary>
     /// The Emperor Beacons raiders set down and their drops: those this client has, the drops this player breached, and the
     /// breaches and searches they broke off; empty in a raid where nobody set one down.
     /// </summary>
