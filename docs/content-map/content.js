@@ -1516,7 +1516,7 @@ globalThis.AresContent = {
               "name": "Skulker",
               "technical": "DA_EnemyType_Meerkat",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it."
+              "note": "Built, but not yet seen in a live run: shoots from a distance, hides and comes back, and its body tilts with the ground and leans to the side whose thrusters are shot off. How far it leans is a guess. Of the maps, only Pendola Pass spawns it."
             },
             {
               "name": "Bully",
@@ -1592,7 +1592,7 @@ globalThis.AresContent = {
               "name": "Sentinel",
               "technical": "DA_EnemyType_Sniper",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: guards its post and snipes at players from afar. How fast it turns in combat is a guess."
+              "note": "Built, but not yet seen in a live run: guards its post and snipes at players from afar. Destroyed, it lets go of the wall or ceiling and falls. How fast it turns in combat is a guess."
             },
             {
               "name": "Hydra",
