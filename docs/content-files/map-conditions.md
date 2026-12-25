@@ -83,7 +83,6 @@ plain raid:
 | `ProbeHeist` | The ARC probes that land during the raid. | Placeholder |
 | `HuskusPocus` | The husks that shock whoever searches them. | No |
 | `BuriedTreasure` | The dig spots, mines and detectors. | No |
-| `Ceasefire` | Raids without fights between players. | Placeholder |
 
 What works of the others is in the [content map](../content-map/README.md).
 
@@ -181,6 +180,12 @@ game data extracted with this version of ARES. With older game data, shots and A
 
 A flying ARC climbs over what is in its way, by up to 50 metres. In the few places where the hull is nearer than that above it, it
 may be held up below the ship for a moment.
+
+## Ceasefire
+
+A raid where players cannot hurt, burn or knock out each other. ARCs, falls and a player's own explosions still hurt them.
+The game files hold its round tag (`RoundConfiguration.Ceasefire`), loot tag (`RoundConfiguration.Loot.Ceasefire`) and ARC
+budget factor (`1.2`). The rest of its rules are from ARES and not yet seen in a live run.
 
 ## Redirection
 

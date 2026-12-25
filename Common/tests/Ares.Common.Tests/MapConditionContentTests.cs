@@ -40,13 +40,13 @@ public sealed class MapConditionContentTests : IDisposable
     // Hours of the European servers. The rotation starts an hour later each day, so the hours around midnight, 22:00 UTC, are the same.
     [Theory]
     [InlineData("2026-12-24T14:30Z", "Spaceport", null, "Frigate")]
-    [InlineData("2026-12-24T14:30Z", "TheBlueGate", "Spearmint", null)]
+    [InlineData("2026-12-24T14:30Z", "TheBlueGate", "Spearmint", "Ceasefire")]
     [InlineData("2026-12-24T14:59Z", "TheDam", null, null)]
     [InlineData("2026-12-24T15:00Z", "TheDam", "Harvester", "NightRaid")]
     [InlineData("2026-12-24T16:00Z", "BuriedCity", null, "Frigate")]
     [InlineData("2026-12-25T21:59Z", "TheDam", "HarvestSeason", null)]
     [InlineData("2026-12-25T22:00Z", "TheDam", "HarvestSeason", null)]
-    [InlineData("2026-12-25T23:00Z", "TheDam", "Harvester", null)]
+    [InlineData("2026-12-25T23:00Z", "TheDam", "Harvester", "Ceasefire")]
     public void The_shipped_schedule_follows_the_hours_of_the_game(string time, string map, string? regular, string? optional)
     {
         MapConditionSchedule schedule = ShippedContent.Value.MapConditions;
@@ -63,11 +63,11 @@ public sealed class MapConditionContentTests : IDisposable
     public void A_condition_off_the_placeholders_takes_its_turns()
     {
         Assert.DoesNotContain("ProbeHeist", ShippedContent.Value.MapConditions.Maps["TheDam"].Names);
+        Assert.Contains("Ceasefire", ShippedContent.Value.MapConditions.Maps["TheDam"].Optional);
 
-        MapConditionSchedule schedule = Changed("[\"Ceasefire\", \"ProbeHeist\"]", "[\"Ceasefire\"]").MapConditions;
+        MapConditionSchedule schedule = Changed("[\"ProbeHeist\"]", "[]").MapConditions;
 
         Assert.Equal("ProbeHeist", schedule.Maps["TheDam"].Regular[13]);
-        Assert.DoesNotContain("Ceasefire", schedule.Maps.Values.SelectMany(rotations => rotations.Names));
     }
 
     [Fact]

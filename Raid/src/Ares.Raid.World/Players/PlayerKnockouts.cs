@@ -227,9 +227,10 @@ internal sealed class PlayerKnockouts : ITimedFamily
     }
 
     // Whether this player may knock out a downed character now: it is downed with nobody else knocking it out, it is not
-    // in this player's squad (the knockout's access is for players outside the squad), and this player is within reach.
+    // in this player's squad (the knockout's access is for players outside the squad), the raid is not a ceasefire, and
+    // this player is within reach.
     private static bool MayKnockOut(IPlayerChannelsContext player, RaidPlayer victim) =>
-        victim.Vitals is { IsDbno: true, Knockout: null } && player.Raid.State.FindPlayer(victim.Id) is { } actors
+        !player.Raid.Ceasefire && victim.Vitals is { IsDbno: true, Knockout: null } && player.Raid.State.FindPlayer(victim.Id) is { } actors
         && actors.Squad != player.Player.Squad && InReach(player, victim);
 
     // Whether this player is within the knockout's prompt distance (with the server's leeway) of the downed character; a

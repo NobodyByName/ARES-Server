@@ -8,7 +8,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>The damage the raid's players took: one log line per hit with damage, whatever its source.</summary>
 /// <param name="experience">Credits the players who dealt damage.</param>
-public sealed class PlayerDamageLog(RaidExperience experience)
+/// <param name="ceasefire">Whether hits from other players are ignored.</param>
+public sealed class PlayerDamageLog(RaidExperience experience, bool ceasefire = false)
 {
     /// <summary>Name of the log line of each hit.</summary>
     public const string EventName = "raid_player_damage";
@@ -22,7 +23,7 @@ public sealed class PlayerDamageLog(RaidExperience experience)
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
     /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
-    /// <see cref="RaidPlayer.Sheltered"/> player takes none.
+    /// <see cref="RaidPlayer.Sheltered"/> player takes none, and during a ceasefire hits from other players deal none.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
@@ -39,7 +40,7 @@ public sealed class PlayerDamageLog(RaidExperience experience)
         ArgumentNullException.ThrowIfNull(hit);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(shown);
-        if (player.Sheltered)
+        if (player.Sheltered || (ceasefire && attacker is { } byPlayer && byPlayer != player.Id))
         {
             return player.Vitals.Unhurt(hit);
         }

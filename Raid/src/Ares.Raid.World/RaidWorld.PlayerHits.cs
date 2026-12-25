@@ -86,7 +86,7 @@ public sealed partial class RaidWorld
     // Sets a player on fire when the shot that hit them does.
     private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
     {
-        if (shot.Burn is not { } burn)
+        if (Ceasefire || shot.Burn is not { } burn)
         {
             return;
         }
