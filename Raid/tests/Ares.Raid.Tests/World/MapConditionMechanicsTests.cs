@@ -17,6 +17,7 @@ namespace Ares.Raid.Tests.World;
 public sealed class MapConditionMechanicsTests
 {
     private const ulong Player = 7;
+    private const double Reduced = 0.5;
     private static readonly ArcPose s_wasp = new(new Vector3D(0, 0, 500), default, 0, 0, true);
 
     [Fact]
@@ -50,7 +51,7 @@ public sealed class MapConditionMechanicsTests
         Assert.Equal(ArcAiState.Combat, calm.Alertness);
 
         ArcAwareness windy = new(profile);
-        windy.Look(s_wasp, [player], null, 1.0, StormWind.ArcSightScale);
+        windy.Look(s_wasp, [player], null, 1.0, Reduced);
         Assert.NotEqual(ArcAiState.Combat, windy.Alertness);
     }
 
@@ -67,7 +68,7 @@ public sealed class MapConditionMechanicsTests
         Assert.True(calm.Awareness > 0);
 
         ArcAwareness windy = new(profile);
-        windy.Look(s_wasp, [sprinter], null, 1.0, hearingScale: StormWind.ArcHearingScale);
+        windy.Look(s_wasp, [sprinter], null, 1.0, hearingScale: Reduced);
         Assert.Equal(0, windy.Awareness);
 
         double worldRange = profile.Hearing.WorldNoises.Of(ArcWorldNoise.DoorBreach);
@@ -77,14 +78,14 @@ public sealed class MapConditionMechanicsTests
         Assert.Equal(ArcAiState.Alert, calmWorld.Alertness);
 
         ArcAwareness windyWorld = new(profile);
-        windyWorld.HearWorld(ArcWorldNoise.DoorBreach, noiseAt, s_wasp, 1.0, StormWind.ArcHearingScale);
+        windyWorld.HearWorld(ArcWorldNoise.DoorBreach, noiseAt, s_wasp, 1.0, Reduced);
         Assert.Equal(ArcAiState.Idle, windyWorld.Alertness);
     }
 
     [Fact]
     public void Lightning_strike_stuns_nearby_arcs_and_leaves_far_arcs_alone()
     {
-        WorldArcs arcs = new ArcYard { Moves = false }.Build();
+        WorldArcs arcs = new ArcYard().Build();
         WorldArc near = arcs.Spawn(Arcs.Wasp, new Vector3D(200, 0, 100), default)!;
         WorldArc far = arcs.Spawn(Arcs.Wasp, new Vector3D(1000, 0, 100), default)!;
         ArcStunRules stun = new(7, 0.3);
@@ -104,11 +105,11 @@ public sealed class MapConditionMechanicsTests
         WorldArcs calm = new ArcYard { Moves = false }.Build();
         WorldArc calmArc = calm.Spawn(Arcs.Wasp, new Vector3D(0, 0, 500), default)!;
         calm.HearShot(Player, shotAt, 1.0, 1.0);
-        Assert.True(calm.AiState(calmArc).Awareness > 0);
+        Assert.Equal(shotAt, calm.Perception(calmArc).Stimulus);
 
-        WorldArcs windy = new ArcYard { Moves = false, HearingScale = _ => StormWind.ArcHearingScale }.Build();
+        WorldArcs windy = new ArcYard { Moves = false, HearingScale = _ => Reduced }.Build();
         WorldArc windyArc = windy.Spawn(Arcs.Wasp, new Vector3D(0, 0, 500), default)!;
         windy.HearShot(Player, shotAt, 1.0, 1.0);
-        Assert.Equal(0, windy.AiState(windyArc).Awareness);
+        Assert.Null(windy.Perception(windyArc).Stimulus);
     }
 }

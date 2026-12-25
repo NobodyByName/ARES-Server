@@ -67,6 +67,7 @@ public sealed class RaidGameData
         content.CheckCarrying(data);
         Carrying = content.Carrying;
         Mines = content.Mines;
+        StormSenses = content.StormSenses;
         BullRush = content.BullRush;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
@@ -190,6 +191,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the mines raiders put down (operator content).</summary>
     public MineRules Mines { get; }
+
+    /// <summary>What the strong wind of a storm leaves ARCs of their senses (operator content).</summary>
+    public StormSenses StormSenses { get; }
 
     /// <summary>How hard the Bull Rush skill pushes (operator content).</summary>
     public BullRushRules BullRush { get; }

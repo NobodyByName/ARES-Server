@@ -186,12 +186,12 @@ globalThis.AresContent = {
             {
               "name": "Hurricane",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid, and the wind, which comes and goes, pushes raiders outdoors and wears down their shields. ARCs do not see or hear less in it, and it does not push what is thrown."
+              "note": "Its ARCs, with the loot of a regular raid, and the wind, which comes and goes, pushes raiders outdoors and wears down their shields. ARCs see and hear less in it, by how much is a guess and not yet shown in a live run. It does not push what is thrown."
             },
             {
               "name": "Electromagnetic Storm",
               "status": "present",
-              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. Lightning strikes raiders and ARCs and leaves Fossilized Lightning, whose glow is missing. ARCs are not stunned by a strike near them. Where a storm stands and whom its strikes go for are partly guesses."
+              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. Lightning strikes raiders and ARCs and leaves Fossilized Lightning, whose glow is missing. ARCs near a strike are stunned, for how long is a guess and not yet shown in a live run. Where a storm stands and whom its strikes go for are partly guesses."
             },
             {
               "name": "Launch Tower Loot",

@@ -85,6 +85,8 @@ public sealed class MapConditionContentTests : IDisposable
     [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 7", "dailyShift")]
     [InlineData("\"dailyShift\": 1", "\"dailyShift\": -1", "dailyShift")]
     [InlineData("\"utcOffsetHours\": 2", "\"utcOffsetHours\": 15", "utcOffsetHours")]
+    [InlineData("\"stormArcSight\": 0.5", "\"stormArcSight\": 1.5", "stormArcSight")]
+    [InlineData("\"stormArcHearing\": 0.5", "\"stormArcHearing\": -1", "stormArcHearing")]
     [InlineData("\"regular\": [null],", "\"regular\": [\" \"],", "MountainCompound")]
     [InlineData("\"offRotation\": [\"NightRaid\"]", "\"offRotation\": [\" \"]", "FrozenTrail")]
     [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 60, \"extra\": 1", "")]

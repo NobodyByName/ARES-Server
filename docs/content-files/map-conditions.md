@@ -15,6 +15,7 @@ The game files hold the conditions and their rules. Which map has which one, and
 | `turnMinutes` | How long each entry of a list lasts, from 1 minute to a week. |
 | `dailyShift` | How many turns later the lists start each day. Needs a `turnMinutes` that divides a day evenly. Default: 0. |
 | `utcOffsetHours` | Time zone of the clock the turns follow, in hours ahead of UTC. Its midnight starts a day. Default: 0. |
+| `stormArcSight`, `stormArcHearing` | What strong wind leaves ARCs of their [senses](#storms), as shares from 0 to 1. Default: 1, all of them. |
 | `placeholders` | Conditions the lists name but ARES can't run yet. Their turns are like `null`. |
 | `maps.<map>.regular` | What the map's normal raid is, turn after turn. `null` is a plain raid; a condition replaces it for that turn. |
 | `maps.<map>.optional` | A second raid the map offers next to the normal one, turn after turn. `null` offers none for that turn. |
@@ -181,6 +182,14 @@ game data extracted with this version of ARES. With older game data, shots and A
 
 A flying ARC climbs over what is in its way, by up to 50 metres. In the few places where the hull is nearer than that above it, it
 may be held up below the ship for a moment.
+
+## Storms
+
+Strong wind dulls the senses of ARCs. `stormArcSight` and `stormArcHearing` are the shares of their sight and hearing range
+they keep in it, from 0 to 1. How much the game takes is not known, so half is a guess.
+
+A lightning strike stuns the ARCs near it. How near is in the game files; how long is not, so ARES takes the time of a
+[Jolt Mine](players.md#mines).
 
 ## Redirection
 

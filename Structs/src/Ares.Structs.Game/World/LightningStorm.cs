@@ -92,7 +92,7 @@ public sealed record LightningStorm(LightningImpact Impact)
 
     /// <summary>
     /// How far from a strike players get its effect (<c>LightningStrikeStunRadius</c>), which for them is only shown; by the
-    /// member's name ARCs are stunned there, which ARES does not do.
+    /// member's name ARCs are stunned there.
     /// </summary>
     public double ShockRadius { get; init; } = 400;
 

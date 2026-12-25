@@ -22,12 +22,6 @@ public readonly record struct CharacterWind(bool Indoors, Vector3D Push)
 /// </summary>
 public sealed class StormWind
 {
-    /// <summary>Share of their normal sight range ARCs keep while the wind is strong (server default; the game data holds no value).</summary>
-    public const double ArcSightScale = 0.5;
-
-    /// <summary>Share of their normal hearing range ARCs keep while the wind is strong (server default; the game data holds no value).</summary>
-    public const double ArcHearingScale = 0.5;
-
     private const double FullTurn = 360;
 
     private readonly WindExposure _exposure;
