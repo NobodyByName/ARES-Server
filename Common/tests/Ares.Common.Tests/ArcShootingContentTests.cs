@@ -27,6 +27,8 @@ public sealed class ArcShootingContentTests : IDisposable
         Assert.Equal((false, false, 0.5), (wasp.InterruptOnSightLossInWindUp, wasp.InterruptOnSightLossInBurst, wasp.SightLossGraceSeconds));
         Assert.Equal((100.0, 1.0, true, 32.0), (wasp.AimHeight, wasp.SpreadDegrees, wasp.TrackInBurst, wasp.AimStampPerSecond));
         Assert.Equal((35.0, 90.0, 13000.0, 5000.0), (wasp.TargetRadius, wasp.TargetHalfHeight, wasp.BulletEffectRange, wasp.ImpactEffectRange));
+        Assert.Equal(45.0, wasp.MaxFacingDegrees);
+        Assert.Equal(ArcShootingProfile.AnyFacingDegrees, ShippedContent.Value.ArcProfiles[Arcs.Turret].Shooting!.MaxFacingDegrees);
     }
 
     [Theory]
@@ -57,6 +59,8 @@ public sealed class ArcShootingContentTests : IDisposable
         Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
         File.WriteAllText(path, text.Replace("\"spreadDegrees\": 1", "\"spreadDegrees\": 200", StringComparison.Ordinal));
         Assert.Contains("spreadDegrees", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"maxFacingDegrees\": 45", "\"maxFacingDegrees\": 181", StringComparison.Ordinal));
+        Assert.Contains("maxFacingDegrees", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"aim\": {", "\"aim\": { \"extra\": 1,", StringComparison.Ordinal));
         Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
         File.WriteAllText(path, text.Replace("\"maxDistance\": 80000,", "\"maxDistance\": 80000, \"minDistance\": 80001,", StringComparison.Ordinal));

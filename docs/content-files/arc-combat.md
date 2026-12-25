@@ -39,6 +39,7 @@ speed and range) comes from the game data. To change how much damage players tak
 | `start.reengageSeconds` | Wait between bursts. |
 | `start.sightRequired` | `true`: only starts a burst while it sees its target. |
 | `start.maxTiltDegrees` | Doesn't start a burst while tilted more than this. |
+| `start.maxFacingDegrees` | Only for a Wasp, a Hornet or a Rocketeer: doesn't fire while it faces further away from its target than this, to either side. 180, any direction, when left out. |
 | `start.minDistance`, `start.maxDistance` | Only starts a burst on a target in this range. The nearest is 0 when left out. |
 | `start.holdsPosition` | `true`: stops where it can fire at its target and stays there until it no longer can, instead of going nearer between its bursts. `false` when left out. |
 | `timing.windUpExtraSeconds` | Added to the weapon's wind-up. |
