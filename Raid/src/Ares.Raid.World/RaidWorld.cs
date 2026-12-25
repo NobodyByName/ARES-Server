@@ -61,6 +61,7 @@ public sealed partial class RaidWorld
         GameData = worlds.GameData;
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
+        Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
@@ -156,7 +157,7 @@ public sealed partial class RaidWorld
         // spawn on the game loop.
         _ = Collision?.WithoutFoliage;
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
-        PlayerDamage = new PlayerDamageLog(Experience);
+        PlayerDamage = new PlayerDamageLog(Experience, Ceasefire);
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
@@ -344,6 +345,9 @@ public sealed partial class RaidWorld
 
     /// <summary>Session seed.</summary>
     public int Seed { get; }
+
+    /// <summary>Whether players cannot hurt or knock out each other in this raid.</summary>
+    public bool Ceasefire { get; }
 
     /// <summary>Lighting tag.</summary>
     public string Lighting { get; }

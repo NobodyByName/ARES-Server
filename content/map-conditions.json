@@ -2,7 +2,7 @@
   "turnMinutes": 60,
   "dailyShift": 1,
   "utcOffsetHours": 2,
-  "placeholders": ["Ceasefire", "ProbeHeist"],
+  "placeholders": ["ProbeHeist"],
   "maps": {
     "TheDam": {
       "regular": [
