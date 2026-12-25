@@ -47,7 +47,7 @@ public static class KnockbackMovement
 
     /// <summary>
     /// Starts the knockback of a push: the level nearest to its strength, and the animation of the side it goes to, seen from
-    /// the character's heading. The animation plays along the push, turned back by the side's own angle.
+    /// the character's heading. The animation plays along the push, turned back by the side's own angle. A throw plays none.
     /// </summary>
     /// <param name="data">The game data: the knockback levels.</param>
     /// <param name="push">The push.</param>
@@ -58,9 +58,14 @@ public static class KnockbackMovement
     {
         ArgumentNullException.ThrowIfNull(data);
         IReadOnlyList<KnockbackLevel> levels = data.Movement.KnockbackLevels;
-        if (levels.Count == 0 || !push.HasLevel)
+        if (!push.Counts || (levels.Count == 0 && !push.Throws))
         {
             return null;
+        }
+
+        if (push.Throws)
+        {
+            return new KnockbackState(0, KnockbackSide.Forward, heading, push, frame);
         }
 
         (KnockbackSide side, double turn) = SideOf(push.Direction, heading);
@@ -135,5 +140,15 @@ public static class KnockbackMovement
     {
         ArgumentNullException.ThrowIfNull(level);
         return RootMotion.Velocity(level.Clips[(int)knockback.Side], knockback.Heading, step, seconds);
+    }
+
+    /// <summary>The velocity a throw gives.</summary>
+    /// <param name="push">The throw (<see cref="Push.Throws"/>).</param>
+    /// <returns>The world velocity.</returns>
+    public static Vector3D Launch(Push push)
+    {
+        Vector3D way = push.Direction;
+        double scale = push.Speed / Math.Sqrt((way.X * way.X) + (way.Y * way.Y) + (way.Z * way.Z));
+        return new Vector3D(way.X * scale, way.Y * scale, way.Z * scale);
     }
 }

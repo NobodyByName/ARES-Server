@@ -165,7 +165,7 @@ public sealed class ShredderTests
         yard.Player(new Vector3D(s_place.X + 100, s_place.Y, FloorHeight));
         yard.Fight();
         yard.Until(() => yard.Shockwaves.Count == 8, 12);
-        Assert.Equal([true, false, false, false, true, false, false, false], yard.Shockwaves.Select(wave => wave.Player.Push.HasLevel));
+        Assert.Equal([true, false, false, false, true, false, false, false], yard.Shockwaves.Select(wave => wave.Player.Push.Counts));
     }
 
     [Fact]

@@ -408,7 +408,7 @@ public sealed partial class PlayerMovement
     /// <param name="push">The push.</param>
     public void KnockBack(uint frame, Push push)
     {
-        if (!push.HasLevel)
+        if (!push.Counts)
         {
             return;
         }

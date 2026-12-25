@@ -1,5 +1,4 @@
 using Ares.Common.GameData;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
@@ -13,6 +12,9 @@ internal static class KnockbackNodeValues
 
     private static readonly PendulumQuaternionField s_clipOrientation =
         (PendulumQuaternionField)PendulumRegistry.Descriptors[PawnDeathClipState.DescriptorId].Fields[PawnDeathClipState.OrientationField];
+
+    /// <summary>How the node holds the speed of a throw.</summary>
+    public static PendulumRange CustomSpeed { get; } = new(0, KnockbackParameters.CustomSpeedMaximum, KnockbackParameters.CustomSpeedBits);
 
     /// <summary>
     /// The variable of a knockback's node slot: the transition into or out of it, the knockback node or its clip node.
@@ -50,16 +52,18 @@ internal static class KnockbackNodeValues
             ]);
         }
 
-        Vector3D direction = knockback.Knockback.Push.Direction;
+        Push push = knockback.Knockback.Push;
         return node != knockback.Node
             ? null
             : Variable(PawnKnockbackState.DescriptorId,
             [
-                new PendulumQuaternionValue(PawnKnockbackState.DirectionField, PendulumRotations.FromDirection(direction.X, direction.Y, direction.Z, s_direction)),
+                new PendulumQuaternionValue(PawnKnockbackState.DirectionField, PendulumRotations.FromDirection(push.Direction.X, push.Direction.Y, push.Direction.Z, s_direction)),
                 new PendulumIntegerValue(PawnKnockbackState.NodeIdField, PawnKnockbackState.NodeId),
                 new PendulumIntegerValue(PawnKnockbackState.StartTimeField, Time(knockback.Start)),
-                new PendulumIntegerValue(PawnKnockbackState.ClipSlotField, (ulong)nodeSlots.Slot(knockback.Clip)),
-                new PendulumIntegerValue(PawnKnockbackState.StrengthField, (ulong)knockback.Knockback.Push.Strength),
+                push.Throws
+                    ? new PendulumIntegerValue(PawnKnockbackState.CustomSpeedField, CustomSpeed.Quantize(push.Speed))
+                    : new PendulumIntegerValue(PawnKnockbackState.ClipSlotField, (ulong)nodeSlots.Slot(knockback.Clip)),
+                new PendulumIntegerValue(PawnKnockbackState.StrengthField, (ulong)push.Strength),
             ]);
 
         PendulumSlot Transition(CharacterGraphTransitionKind kind, uint start, int from, int to) => Variable(PawnTransitionState.DescriptorId,

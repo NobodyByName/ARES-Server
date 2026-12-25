@@ -27,8 +27,9 @@ public sealed partial class CharacterSimulation
 
     /// <summary>
     /// A tick of a pushed character: the animation's root motion along its heading moves it, taking over from the movement it
-    /// leaves during the first ticks, and the movement input does nothing. A push ends every other move, also a jump that was
-    /// pressed but has not taken off: only the character's ordinary movement takes off.
+    /// leaves during the first ticks, and the movement input does nothing. A throw launches it into the air instead, where it
+    /// falls until it lands. A push ends every other move, also a jump that was pressed but has not taken off: only the
+    /// character's ordinary movement takes off.
     /// </summary>
     /// <param name="input">Character button claims.</param>
     /// <param name="yaw">Control heading in radians.</param>
@@ -40,23 +41,35 @@ public sealed partial class CharacterSimulation
     public CharacterState StepKnockback(CharacterInput input, double yaw, double seconds, KnockbackState knockback, Vector3D? position = null, bool electrified = false)
     {
         bool starts = knockback.Ticks == 0;
-        KnockbackLevel level = _data.Movement.KnockbackLevels[knockback.Level];
         int step = knockback.Ticks + 1;
         BodyState? body = _world is not null && State.Body is { } standing ? BodyMotion.Begin(standing with { JumpRequestedAt = null }, input.Frame, false) : null;
-        bool airborne = body is { Airborne: true };
-        double? groundHeight = starts ? ReportedGround() : knockback.GroundHeight;
-        Vector3D velocity = Blend(State.Velocity, KnockbackMovement.Velocity(level, knockback, step, seconds),
-            Math.Min(1, knockback.Ticks / (double)KnockbackParameters.EntryTicks));
-        if (_world is not null && body is { } begun)
+        bool airborne = knockback.Push.Throws || body is { Airborne: true };
+        double? groundHeight = knockback.Push.Throws ? null : starts ? ReportedGround() : knockback.GroundHeight;
+        Vector3D velocity;
+        bool finished;
+        if (knockback.Push.Throws)
         {
-            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds);
-            groundHeight = moved.Airborne || BodyMotion.Supported(moved) ? null : groundHeight;
-            moved = groundHeight is { } height ? BodyMotion.StandAt(moved, moved.Position with { Z = height }) : moved;
-            (body, position, velocity) = (moved, moved.Position, moved.Velocity);
+            (body, velocity) = Thrown(knockback, body, seconds);
+            position = body?.Position ?? position;
+            finished = step > KnockbackParameters.MostThrownTicks || (step > KnockbackParameters.LeastThrownTicks && body is { } flown && BodyMotion.Supported(flown));
+        }
+        else
+        {
+            KnockbackLevel level = _data.Movement.KnockbackLevels[knockback.Level];
+            finished = step >= KnockbackMovement.FinishStep(level, knockback.Side);
+            velocity = Blend(State.Velocity, KnockbackMovement.Velocity(level, knockback, step, seconds),
+                Math.Min(1, knockback.Ticks / (double)KnockbackParameters.EntryTicks));
+            if (_world is not null && body is { } begun)
+            {
+                BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds);
+                groundHeight = moved.Airborne || BodyMotion.Supported(moved) ? null : groundHeight;
+                moved = groundHeight is { } height ? BodyMotion.StandAt(moved, moved.Position with { Z = height }) : moved;
+                (body, position, velocity) = (moved, moved.Position, moved.Velocity);
+            }
         }
 
         KnockbackNode? started = starts
-            ? new KnockbackNode(_data.Movement.KnockbackClipId(knockback.Level, knockback.Side) ?? 0, knockback.Heading, knockback.Push)
+            ? new KnockbackNode(knockback.Push.Throws ? 0 : _data.Movement.KnockbackClipId(knockback.Level, knockback.Side) ?? 0, knockback.Heading, knockback.Push)
             : null;
         NodeLayout nodes = State.Nodes.NextKnockback(input.Frame, started, State is { Ladder: not null } or { LadderFollowedTicks: > 0 },
             State.Zipline is not null, State.SnapHook.Pull is not null, DeathNodeStep.Of(State));
@@ -68,7 +81,7 @@ public sealed partial class CharacterSimulation
             Velocity = velocity,
             Yaw = yaw,
             SimulationSeconds = State.SimulationSeconds + seconds,
-            Knockback = knockback with { Ticks = step, Finished = step >= KnockbackMovement.FinishStep(level, knockback.Side), GroundHeight = groundHeight },
+            Knockback = knockback with { Ticks = step, Finished = finished, GroundHeight = groundHeight },
             MovementStartedAt = null,
             Stance = airborne ? CharacterStance.InAir : CharacterStance.Uncontrolled,
             Locomotion = LocoMode.Still,
@@ -125,6 +138,27 @@ public sealed partial class CharacterSimulation
     /// <summary>The character's body strayed too far from the client's reports to set them aside any longer.</summary>
     public void Stray() => State = State with { Knockback = State.Knockback is { } strayed ? strayed with { Strayed = true } : null };
 
+    // A tick of a thrown character: launched at the throw's velocity, also from ground that still holds it shortly after, it
+    // falls; on the ground it slides on. Whether the game gives it less than the full speed while it blends in is not known.
+    private (BodyState? Body, Vector3D Velocity) Thrown(KnockbackState knockback, BodyState? begun, double seconds)
+    {
+        Vector3D launch = KnockbackMovement.Launch(knockback.Push);
+        if (_world is null || begun is not { } body)
+        {
+            return (begun, launch);
+        }
+
+        if (knockback.Ticks == 0 || (!body.Airborne && knockback.Ticks < KnockbackParameters.LaunchTicks))
+        {
+            // The first tick moves at the launch speed; the fall's share of it is taken off again.
+            Vector3D velocity = launch with { Z = launch.Z + (AirMovementParameters.FallAcceleration * seconds) };
+            body = body with { Airborne = true, Jumping = false, Landing = false, LandingTicks = 0, Velocity = velocity };
+        }
+
+        BodyState moved = BodyMotion.Move(_world, body, body.Velocity, seconds);
+        return (moved, moved.Velocity);
+    }
+
     // Height of the ground the body stands on when the level's collision holds none there (something the raid spawned, such as a
     // raider hatch). The reports showed it, and they are set aside while the push starts.
     private double? ReportedGround() =>
@@ -146,7 +180,9 @@ public sealed partial class CharacterSimulation
         }
 
         int since = (int)(frame - left);
-        Vector3D animated = KnockbackMovement.Velocity(_data.Movement.KnockbackLevels[knockback.Level], knockback, knockback.Ticks + 1 + since, seconds);
+        Vector3D animated = knockback.Push.Throws
+            ? KnockbackMovement.Launch(knockback.Push) with { Z = 0 }
+            : KnockbackMovement.Velocity(_data.Movement.KnockbackLevels[knockback.Level], knockback, knockback.Ticks + 1 + since, seconds);
         return Blend(animated, velocity, since / (double)KnockbackParameters.ExitTicks);
     }
 }
