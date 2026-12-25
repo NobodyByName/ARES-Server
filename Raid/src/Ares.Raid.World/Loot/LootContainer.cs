@@ -119,4 +119,8 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
 /// <param name="Sound">The container's sound, the same for every player.</param>
 /// <param name="Volume">The volume of that sound.</param>
 public readonly record struct LootView(CurrentInteractionState State, double? HoldStartedAt, double? OpenedAt, int? ItemContainer,
-    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1);
+    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1)
+{
+    /// <summary>Whether the container is gone: a plant that was harvested.</summary>
+    public bool Hidden { get; init; }
+}

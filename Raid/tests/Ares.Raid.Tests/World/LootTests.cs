@@ -424,27 +424,7 @@ public sealed class LootTests
         Assert.Equal(opened, session.Raid.LootStates.OpenedAt(container.Index));
 
         // A container spawned after its first opening shows open.
-        ChannelBunch spawn = session.Raid.Loot.OpenBunch(container, 300, 1, openedAt: opened);
-        BitReader reader = new(spawn.Payload, spawn.PayloadBits);
-        MustMapGuids.Read(reader);
-        ulong[] ids = [NetGuid.Read(reader), NetGuid.Read(reader), NetGuid.Read(reader)];
-        Assert.Equal(container.Guid, ids[0]);
-        reader.ReadBit();
-        reader.ReadBit();
-        reader.ReadBitArray(64 * 3);
-        reader.ReadBit();
-        for (int axis = 0; axis < 3; axis++)
-        {
-            if (reader.ReadBit())
-            {
-                reader.ReadBits(16);
-            }
-        }
-
-        reader.ReadBits(2);
-        Dictionary<string, object?> content = new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole]))
-            .Decode(new PropertyLayout(GameReplication.Catalog, container.Class.ActorClass), ActorContentBlock.Read(reader), swapActorRoles: false);
-        Assert.Equal(opened, content[PropertyNames.CurrentOpenTime]);
+        Assert.Equal(opened, Spawned(container, session.Raid.Loot.OpenBunch(container, 300, 1, openedAt: opened))[PropertyNames.CurrentOpenTime]);
     }
 
     [Fact]
@@ -606,6 +586,41 @@ public sealed class LootTests
         return new PropertyCodec(new ValueCodec(GameReplication.Catalog, [DoorClasses.InteractionState]))
             .Decode(new PropertyLayout(GameReplication.Catalog, container.InteractionClass), component.Content);
     }
+
+    // The actor's own values in the bunch that spawns a container.
+    internal static Dictionary<string, object?> Spawned(LootContainer container, ChannelBunch bunch)
+    {
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        MustMapGuids.Read(reader);
+        ulong[] ids = [NetGuid.Read(reader), NetGuid.Read(reader), NetGuid.Read(reader)];
+        Assert.Equal(container.Guid, ids[0]);
+        reader.ReadBit();
+        reader.ReadBit();
+        reader.ReadBitArray(64 * 3);
+        reader.ReadBit();
+        for (int axis = 0; axis < 3; axis++)
+        {
+            if (reader.ReadBit())
+            {
+                reader.ReadBits(16);
+            }
+        }
+
+        reader.ReadBits(2);
+        return Actor(container, reader);
+    }
+
+    // The actor's own values in a container's state bunch; none when it has none.
+    internal static Dictionary<string, object?> State(LootContainer container, ChannelBunch bunch)
+    {
+        BitReader probe = new(bunch.Payload, bunch.PayloadBits);
+        probe.ReadBit();
+        return probe.ReadBit() ? Actor(container, new BitReader(bunch.Payload, bunch.PayloadBits)) : [];
+    }
+
+    private static Dictionary<string, object?> Actor(LootContainer container, BitReader reader) =>
+        new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole]))
+            .Decode(new PropertyLayout(GameReplication.Catalog, container.Class.ActorClass), ActorContentBlock.Read(reader), swapActorRoles: false);
 
     private static double Distance(Vector3D a, Vector3D b) =>
         Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));
