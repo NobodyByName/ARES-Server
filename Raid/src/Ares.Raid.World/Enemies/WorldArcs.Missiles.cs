@@ -112,8 +112,19 @@ public sealed class WorldMissile(int number, WorldArc arc, ArcWeapon weapon, Vec
         Math.Atan2(velocity.Y, velocity.X) * 180 / Math.PI,
         0);
 
-    /// <summary>Someone shot it, which only one that finds its target by itself minds: it explodes where it is, on its next move.</summary>
-    internal void Shoot() => (flight as ArcHomingFlight)?.Shoot();
+    /// <summary>Someone shot it, which a homing missile or a mortar's shell minds: it explodes where it is, on its next move.</summary>
+    internal void Shoot()
+    {
+        switch (flight)
+        {
+            case ArcHomingFlight homing:
+                homing.Shoot();
+                break;
+            case ArcMissileFlight missile when Kind == MissileKind.Shell:
+                missile.Shoot();
+                break;
+        }
+    }
 
     /// <summary>Flies it on.</summary>
     /// <param name="now">Raid clock.</param>
@@ -191,7 +202,7 @@ public sealed partial class WorldArcs
     /// <param name="guid">The actor's network id.</param>
     /// <returns>The missile.</returns>
     internal WorldMissile? ShootableMissile(ulong guid) =>
-        _missiles.Find(missile => missile.Guid == guid && missile is { Kind: MissileKind.Homing, EndedAt: null });
+        _missiles.Find(missile => missile.Guid == guid && missile is { Kind: MissileKind.Homing or MissileKind.Shell, EndedAt: null });
 
     /// <summary>Fires a missile.</summary>
     /// <param name="arc">The ARC that fires it.</param>
