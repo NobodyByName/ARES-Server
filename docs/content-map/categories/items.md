@@ -105,7 +105,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-4-7"></a>Recorder | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-8"></a>Harmonica | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-9"></a>Shaker | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
-| <a id="content-root-4-4-10"></a>Grappling Hook | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
+| <a id="content-root-4-4-10"></a>Grappling Hook | Present | Can be drawn, aimed, thrown, climbed and swung on, and others see the hook and its rope; not yet shown in a live run. The server does not wrap the rope around edges, and others don't see the swing's pose. The wear per hook is a guess. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
 | <a id="content-root-4-4-11"></a>Integrated Binoculars | Present | Part of an augment; it cannot be used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10), [Augment skills](core-mechanics.md#content-root-0-3-14). |
 | <a id="content-root-4-4-12"></a>Dockmaster's Detector | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-13"></a>Mountaineer’s Detector | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |

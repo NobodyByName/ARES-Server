@@ -322,7 +322,7 @@ globalThis.AresContent = {
               "name": "Gadgets",
               "id": "gadgets",
               "status": "working",
-              "note": "Snap Hook only."
+              "note": "The Snap Hook works. The Grappling Hook can be used too, not yet shown in a live run. The others are missing."
             },
             {
               "name": "Healing and shield recharging",
@@ -3632,9 +3632,9 @@ globalThis.AresContent = {
               "name": "Grappling Hook",
               "technical": "DA_Item_GrapplingHook",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Can be drawn, aimed, thrown, climbed and swung on, and others see the hook and its rope; not yet shown in a live run. The server does not wrap the rope around edges, and others don't see the swing's pose. The wear per hook is a guess.",
               "waitingOn": [
-                "gadgets"
+                "durability"
               ]
             },
             {
