@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
@@ -57,6 +58,12 @@ public sealed class LootContentRolls
     private readonly Dictionary<string, PoolItem[]> _typeCandidates;
 
     private readonly Dictionary<LootTypeEntry, ItemDefinition[]> _typeItems;
+
+    // What a raid's thousands of containers would each work out again: the profile and the table pool items of each kind
+    // of container (tag and class), and the items that never share a container with an item. Filled as they are needed.
+    private readonly ConcurrentDictionary<(string? Tag, string Class), MergedLootProfile> _profiles = new();
+    private readonly ConcurrentDictionary<(string Tag, string Class), PoolItem[]> _profileCandidates = new();
+    private readonly ConcurrentDictionary<ItemDefinition, HashSet<ItemDefinition>> _avoided = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Prepares the pools from the game data and the loot settings.</summary>
     /// <param name="definitions">The shared item definitions: their loot items are the items a container may hold.</param>
@@ -146,7 +153,7 @@ public sealed class LootContentRolls
     public MergedLootProfile Profile(string? containerTag, string containerClass)
     {
         ArgumentNullException.ThrowIfNull(containerClass);
-        return MergedLootProfile.Resolve(_settings.Profiles, containerTag, containerClass);
+        return _profiles.GetOrAdd((containerTag, containerClass), kind => MergedLootProfile.Resolve(_settings.Profiles, kind.Tag, kind.Class));
     }
 
     /// <summary>
@@ -214,7 +221,7 @@ public sealed class LootContentRolls
             return new LootContents(null, []);
         }
 
-        List<PoolItem> available = ProfileCandidates(containerTag, profile);
+        List<PoolItem> available = [.. _profileCandidates.GetOrAdd((containerTag, containerClass), kind => ProfileCandidates(kind.Tag, profile))];
         if (available.Count == 0)
         {
             return new LootContents(pool.Pool.Name, []);
@@ -379,7 +386,11 @@ public sealed class LootContentRolls
     // Whether an item may join a container's stacks: not there yet, and no avoid group of either item covers another.
     private bool Fits(ItemDefinition item, List<LootStack> present) => present.TrueForAll(stack => Fits(item, stack.Item));
 
-    private bool Fits(ItemDefinition item, ItemDefinition other) => !ReferenceEquals(item, other) && !Avoids(item, other) && !Avoids(other, item);
+    private bool Fits(ItemDefinition item, ItemDefinition other) => !ReferenceEquals(item, other) && !Avoided(other).Contains(item);
+
+    // The items that an avoid group keeps apart from an item, whichever of the two has the group.
+    private HashSet<ItemDefinition> Avoided(ItemDefinition other) => _avoided.GetOrAdd(other, picked =>
+        new HashSet<ItemDefinition>(_plainItems.Where(item => Avoids(item, picked) || Avoids(picked, item)), ReferenceEqualityComparer.Instance));
 
     private bool Avoids(ItemDefinition item, ItemDefinition other)
     {
@@ -407,7 +418,7 @@ public sealed class LootContentRolls
 
     // The pool's candidates with the profile's added items (the first add bringing an item sets its amount and tier, and
     // replaces the item's pool entry), then only those the profile keeps, each with its multiplier.
-    private List<PoolItem> ProfileCandidates(string containerTag, MergedLootProfile profile)
+    private PoolItem[] ProfileCandidates(string containerTag, MergedLootProfile profile)
     {
         List<PoolItem> candidates = [.. PoolCandidates(containerTag)];
         HashSet<ItemDefinition> added = new(ReferenceEqualityComparer.Instance);
