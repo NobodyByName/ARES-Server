@@ -2866,7 +2866,8 @@ globalThis.AresContent = {
             {
               "name": "Free Loadout Augment",
               "technical": "DA_Item_Augment_Looting_FreeLoadout",
-              "status": "almost",
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
               "waitingOn": [
                 "encumbrance"
               ]
@@ -2896,7 +2897,8 @@ globalThis.AresContent = {
             {
               "name": "Looting Mk. 3 (Cautious)",
               "technical": "DA_Item_Augment_Looting_T3_Cautious",
-              "status": "almost",
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2915,7 +2917,8 @@ globalThis.AresContent = {
             {
               "name": "Tactical Mk. 3 (Revival)",
               "technical": "DA_Item_Augment_Raider_T4_Revival",
-              "status": "almost",
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2956,7 +2959,8 @@ globalThis.AresContent = {
             {
               "name": "Tactical Mk. 3 (Defensive)",
               "technical": "DA_Item_Augment_Utility_T3_Defensive",
-              "status": "almost",
+              "status": "present",
+              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
