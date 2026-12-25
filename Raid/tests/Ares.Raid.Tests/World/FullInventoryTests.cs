@@ -30,6 +30,22 @@ public sealed class FullInventoryTests
         Assert.Equal(Slots(inventory), Slots(state));
     }
 
+    /// <summary>The frame of every augment has room in a raid for a backpack full of guns with their mods.</summary>
+    [Fact]
+    public void Every_augment_goes_into_a_raid_with_a_backpack_full_of_guns()
+    {
+        long[] augments = [.. TestGameData.Data.Items.Augments.Select(augment => augment.AssetId)];
+        Assert.NotEmpty(augments);
+        Assert.All(augments, augment =>
+        {
+            RaidInventory inventory = new(TestGameData.Items, WithFullBackpack(InventoryTests.StandardLoadout(augment), TestGameData.Items.FerroI.AssetId));
+            Assert.Equal(augment, inventory.AugmentAssetId);
+            Assert.Equal(TestGameData.Data.Menu.Augments.FrameAssetIds[augment], inventory.FrameAssetId);
+            Assert.All(inventory.Containers[inventory.Backpack].Items, Assert.NotNull);
+            Assert.True(ItemContainerState.Fit(inventory.Containers));
+        });
+    }
+
     /// <summary>A player whose backpack is full can still open another one full of guns.</summary>
     [Fact]
     public void A_player_with_a_full_backpack_who_opens_one_full_of_guns_gets_all_of_it()
