@@ -100,6 +100,7 @@ public sealed partial class CharacterSimulation
             WallRun = null,
             WallRunExitTicks = 0,
             SnapHook = SnapHookUse.None,
+            GrapplingHook = State.GrapplingHook.End(),
             Unsettled = true,
             Downed = null,
             Nodes = nodes,

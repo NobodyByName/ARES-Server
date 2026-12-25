@@ -166,6 +166,7 @@ public sealed partial class CharacterSimulation
             WallRunExitTicks = 0,
             Unsettled = body is { Airborne: true },
             SnapHook = SnapHookUse.None,
+            GrapplingHook = State.GrapplingHook.End(),
             Downed = down,
             Nodes = State.Nodes.NextDowned(frame, nodeStep),
         };

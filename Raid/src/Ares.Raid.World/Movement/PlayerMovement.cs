@@ -152,6 +152,7 @@ public sealed partial class PlayerMovement
             Yaw = yaw,
             ShoulderSwapped = _simulation.State.ShoulderSwapped,
             Stamina = (State(frame) ?? _simulation.State).Stamina,
+            GrapplingHook = _simulation.State.GrapplingHook.End(),
         }, _collision, _skills);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
@@ -647,9 +648,13 @@ public sealed partial class PlayerMovement
                 (((double)frame * PawnBlackboard.TimePerTick) + TimeOffset) / PawnBlackboard.TimePerSecond));
         }
 
-        // The Snap Hook item ticks before the movement node; its move target may start a pull this tick.
+        // The Snap Hook item ticks before the movement node; its move target may start a pull this tick. The Grappling Hook's
+        // rope may start a swing the same way.
         _simulation.StepSnapHookItem(SnapHookControls.From(heldItem?.SnapHookReady ?? false, input.Weapon(frame), _yaw, input.Pitch(frame) ?? 0,
             input.CameraOffset(frame)), frame);
+        bool fireDown = input.Weapon(frame)?.FireDown ?? false;
+        _simulation.StepGrapplingHookItem(GrapplingHookControls.From(heldItem?.GrapplingHook, input.Weapon(frame), FlatGroundMovement.Direction(_movement, _yaw), _yaw,
+            input.Pitch(frame) ?? 0), frame);
         bool locked = _air.Unsettled || (input.Weapon(frame + 1)?.FireBlocked ?? false);
         VitalInput vitals = VitalsAt(frame);
         bool down = vitals.Status != VitalStatus.Alive || previous.Downed is { Exited: false };
@@ -692,6 +697,8 @@ public sealed partial class PlayerMovement
             false when start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)) => _simulation.StepPulled(_claims, _movement,
                 _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
                 _air.Unsettled, modifiers.RunScale),
+            false when start is null && _simulation.Swings(fireDown) => _simulation.StepSwinging(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, fireDown,
+                input.Position(frame + 1), input.Position(frame), _air.Unsettled, modifiers.RunScale),
             false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
                 _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified,
                 modifiers.RunScale),
@@ -782,7 +789,7 @@ public sealed partial class PlayerMovement
             if (state is
                 {
                     Body: { } unsupported, Vault: null, VaultFollowedTicks: 0, Ladder: null, LadderFollowedTicks: 0, WallRun: null, WallRunExitTicks: 0,
-                    Landing: null, Zipline: null, SnapHook.Busy: false, Pushed: false,
+                    Landing: null, Zipline: null, SnapHook.Busy: false, GrapplingHook.Hook.Attached: false, Pushed: false,
                 }
                 && !BodyMotion.Supported(unsupported) && StandsByReports(input, frame))
             {
