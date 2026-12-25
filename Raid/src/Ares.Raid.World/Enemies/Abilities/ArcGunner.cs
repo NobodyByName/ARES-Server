@@ -92,12 +92,8 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
 
         ArcProjectileAbility ability = control.Weapon.Ability;
         Vector3D start = Muzzle();
-        double targetSpeed = (control.Forced || _perception.TargetVisible) && (Live(target)?.Velocity ?? _perception.LastSeenVelocity) is { } moving
-            ? Math.Sqrt((moving.X * moving.X) + (moving.Y * moving.Y) + (moving.Z * moving.Z))
-            : 0;
-        double spreadDegrees = ArcGunnery.EffectiveSpreadDegrees(control.Profile.SpreadDegrees, targetSpeed, control.Shots);
         Vector3D direction = ArcGunnery.Spread(ArcGunnery.Direction(start, aimPoint, world.Pose(arc), ability.MuzzleSpeed, ability.GravityScale),
-            spreadDegrees, control.Random);
+            control.Profile.SpreadDegrees, control.Random);
         Vector3 velocity = new((float)(direction.X * ability.MuzzleSpeed), (float)(direction.Y * ability.MuzzleSpeed), (float)(direction.Z * ability.MuzzleSpeed));
         float range = (float)ability.Range;
         float gravity = (float)ability.GravityScale;

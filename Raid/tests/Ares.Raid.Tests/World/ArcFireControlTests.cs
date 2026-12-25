@@ -234,8 +234,7 @@ public sealed class ArcFireControlTests
         ArcShotMessage blind = Shots(arcs, arc)[^1];
         double heading = arcs.Pose(arc).Yaw;
         double flight = Math.Atan2(blind.Velocity.Y, blind.Velocity.X);
-        double expectedSpread = ArcGunnery.EffectiveSpreadDegrees(Profile.SpreadDegrees, 0, Shots(arcs, arc).Count - 1);
-        Assert.InRange(Math.Abs(Math.IEEERemainder(flight - heading, 2 * Math.PI)) * 180 / Math.PI, 0, expectedSpread + 0.5);
+        Assert.InRange(Math.Abs(Math.IEEERemainder(flight - heading, 2 * Math.PI)) * 180 / Math.PI, 0, Profile.SpreadDegrees + 0.5);
     }
 
     [Fact]
@@ -350,7 +349,7 @@ public sealed class ArcFireControlTests
         Vector3D toward = new(aim.X - bullet.Start.X, aim.Y - bullet.Start.Y, aim.Z - bullet.Start.Z);
         double cosine = ((toward.X * bullet.Velocity.X) + (toward.Y * bullet.Velocity.Y) + (toward.Z * bullet.Velocity.Z))
             / (Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y) + (toward.Z * toward.Z)) * bullet.Velocity.Length());
-        Assert.InRange(Math.Acos(Math.Min(cosine, 1)) * 180 / Math.PI, 0, ArcGunnery.EffectiveSpreadDegrees(Profile.SpreadDegrees, 0, 0) + 0.01);
+        Assert.InRange(Math.Acos(Math.Min(cosine, 1)) * 180 / Math.PI, 0, Profile.SpreadDegrees + 0.01);
 
         // None once stopped.
         clock.Until(() => Entries(arcs.FireLog(arc)).Any(entry => entry.Label == "Stop"), 10);
