@@ -367,7 +367,7 @@ internal sealed partial class PlayerPawnFrames
             exhaustedShown = character.Exhausted;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
-            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)) with { Cold = cold }, focus, member.Inventory.Blackboard,
+            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(InSeat(member, character, frame, raid.WorldSeconds(now)), position, before, yaw, input.ActionRotation(frame)) with { Cold = cold }, focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame), member.Skills.InFrames);
@@ -769,6 +769,20 @@ internal sealed partial class PlayerPawnFrames
         }
 
         return held;
+    }
+
+    // A character in the seat of a capsule with the interact node that holds it there, as other players see it: a frame
+    // without the node puts the client's character back on its feet.
+    private CharacterState InSeat(RaidPlayer member, CharacterState character, uint tick, double world)
+    {
+        if (!member.Seated || _shown is not { } shown)
+        {
+            return character;
+        }
+
+        return tick <= _observedNodes.Tick
+            ? _observedNodes.Layout is { } layout ? character with { Nodes = layout } : character
+            : _observedNodes.Apply(character, tick, OnCharacterClock(shown.At(world)), shown.Node, world >= shown.Interaction.AlignedAt).Character;
     }
 
     // A server-run interaction with its times moved from world time to the character's clock.

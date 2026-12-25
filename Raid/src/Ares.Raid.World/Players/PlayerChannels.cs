@@ -246,6 +246,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceGrabbed(io.Sender, now);
+        ServiceSeated(io.Sender, now);
         ServiceCarrying(io.Sender);
         ServiceGassed(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
@@ -838,7 +839,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
             .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. JoltMineEffectClasses, .. GassedEffectClasses,
-            .. GiantStunEffectClasses,
+            .. GiantStunEffectClasses, .. SeatedEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
             .Concat(statuses.Select(WorldState.EffectClass)))

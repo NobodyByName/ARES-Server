@@ -1,7 +1,9 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.Tests.World.Movement;
 
@@ -9,6 +11,11 @@ public sealed class InteractNodeLayoutTests
 {
     private const uint Start = 12219;
     private const string PryFromBelow = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_PryFromBelow";
+
+    // How a character gets into the seat of a capsule, up and downed, and out of it.
+    private const string Seat = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Extract_SkyBucket_00";
+    private const string SeatDowned = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Extract_SkyBucketDBNO_00";
+    private const string SeatExit = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Exit_SkyBucket_00";
 
     [Fact]
     public void A_pry_plays_its_way_in_its_loop_and_its_way_out_on_the_ticks_the_official_client_did()
@@ -118,6 +125,110 @@ public sealed class InteractNodeLayoutTests
     }
 
     [Fact]
+    public void The_seat_of_a_capsule_holds_the_character_in_the_pose_its_way_out_ends_with()
+    {
+        GameDataSet data = TestGameData.Data;
+        InteractNodeSource source = InteractNodeSource.Of(data, Seat, null, 0, 0.8, 5, restages: false)!;
+        Assert.Equal((true, false), (source.Unending, Source(data, PryFromBelow).Unending));
+
+        NodeLayout layout = NodeLayout.Initial.StepInteract(Start, new InteractNodeStep(LastInteractionEvent.AlignmentStarted, Node(source)));
+        layout = Run(layout, Start + 1, Start + 180, LastInteractionEvent.Started);
+        layout = Run(layout, Start + 181, Start + 181, LastInteractionEvent.Succeeded);
+        int pose = layout.Interact!.Value.Clip!.Value.Index;
+        Assert.Equal((true, InteractionAnimationType.DetachmentSuccess), (layout.Interact.Value.Exiting, source.Container.Animations[pose].Type));
+
+        // Far longer than the clip.
+        layout = Run(layout, Start + 182, Start + 3000, LastInteractionEvent.Succeeded);
+        Assert.Equal((true, pose), (layout.InteractRunning, layout.Interact!.Value.Clip!.Value.Index));
+    }
+
+    [Fact]
+    public void A_downed_character_leaves_its_downed_node_for_the_interaction()
+    {
+        GameDataSet data = TestGameData.Data;
+        InteractNodeSource source = InteractNodeSource.Of(data, SeatDowned, null, 0, 0.8, 5, restages: false)!;
+        NodeLayout lying = NodeLayout.Initial.NextDowned(Start - 200, new DeathNodeStep(DeathNodeAction.Downed, CharacterGraphTransitionKind.DeathToDowned, Duration: 2));
+        for (uint tick = Start - 199; tick < Start; tick++)
+        {
+            lying = lying.NextDowned(tick, default);
+        }
+
+        int downed = lying.Death!.Value.Downed;
+        Assert.Equal(downed, lying.ActiveSlot);
+
+        // The transition into the interaction blends out of the downed node, which ends with it.
+        NodeLayout layout = lying.StepInteract(Start, new InteractNodeStep(LastInteractionEvent.AlignmentStarted, Node(source)));
+        Assert.Equal((downed, true, layout.Interact!.Value.Entry), (layout.Interact.Value.EntryFrom, layout.Interact.Value.EnteredDowned, layout.ActiveSlot));
+        ObservedNodes.AllHaveValues([ObservedNodes.With(layout)]);
+        layout = Run(layout, Start + 1, Start + PawnInteractNodeState.EntryTicks, LastInteractionEvent.AlignmentStarted);
+        Assert.Equal((null, layout.Interact!.Value.NodeSlot), (layout.Death, layout.ActiveSlot));
+        Assert.Equal(PawnInteractNodeState.EnteredDownedFlag, Flags(layout));
+
+        layout = Run(layout, Start + PawnInteractNodeState.EntryTicks + 1, Start + 180, LastInteractionEvent.Started);
+        layout = Run(layout, Start + 181, Start + 3000, LastInteractionEvent.Succeeded);
+        ObservedNodes.AllHaveValues([ObservedNodes.With(layout)]);
+        Assert.Equal((layout.Interact!.Value.NodeSlot, PawnInteractNodeState.EnteredDownedFlag | PawnInteractNodeState.PlayingExitFlag), (layout.ActiveSlot, Flags(layout)));
+    }
+
+    [Fact]
+    public void A_cancelled_way_into_a_seat_no_longer_names_what_it_played()
+    {
+        InteractNodeSource source = InteractNodeSource.Of(TestGameData.Data, Seat, null, 0, 0.8, 5, restages: false)!;
+        NodeLayout layout = NodeLayout.Initial.StepInteract(Start, new InteractNodeStep(LastInteractionEvent.AlignmentStarted, Node(source)));
+        layout = Run(layout, Start + 1, Start + 60, LastInteractionEvent.Started);
+        layout = Run(layout, Start + 61, Start + 61, LastInteractionEvent.Failed);
+        Assert.False(layout.InteractRunning);
+        PendulumSlot node = ObservedNodes.Only(ObservedNodes.Seen(ObservedNodes.With(layout)), PawnInteractNodeState.DescriptorId);
+        Assert.Equal((PawnInteractNodeState.NoContainer, 0UL), (Value(node, PawnInteractNodeState.ContainerField), Value(node, PawnInteractNodeState.FlagsField)));
+        Assert.Null(Run(layout, Start + 62, Start + 62 + PawnInteractNodeState.FailedExitTicks, LastInteractionEvent.Failed).Interact);
+    }
+
+    [Theory]
+    [InlineData(Seat, true)]
+    [InlineData(PryFromBelow, false)]
+    public void Only_a_seat_outlasts_a_client_that_was_silent_for_long(string container, bool stays)
+    {
+        InteractNodeSource source = Source(TestGameData.Data, container);
+        CharacterState still = ObservedNodes.With(NodeLayout.Initial);
+        PawnInteraction shown = new(7, LastInteractionEvent.Started, 0, 0, 0, 1);
+        (ObservedInteractNodes nodes, _) = default(ObservedInteractNodes).Apply(still, Start, shown, source, aligning: true);
+        (nodes, CharacterState seen) = nodes.Apply(still, Start + 20, shown, source, aligning: true);
+        Assert.True(seen.Nodes.InteractRunning);
+
+        (_, seen) = nodes.Apply(still, Start + 20 + InputHistory.MostSkippedFrames + 1000, shown with { Event = LastInteractionEvent.Succeeded }, source, aligning: true);
+        Assert.Equal(stays, seen.Nodes.InteractRunning);
+    }
+
+    [Fact]
+    public void A_character_who_dies_in_a_seat_is_seen_dying()
+    {
+        InteractNodeSource source = Source(TestGameData.Data, Seat);
+        CharacterState still = ObservedNodes.With(NodeLayout.Initial);
+        PawnInteraction shown = new(7, LastInteractionEvent.Started, 0, 0, 0, 1);
+        (ObservedInteractNodes nodes, _) = default(ObservedInteractNodes).Apply(still, Start, shown, source, aligning: true);
+        shown = shown with { Event = LastInteractionEvent.Succeeded };
+        (nodes, _) = nodes.Apply(still, Start + 20, shown, source, aligning: true);
+
+        CharacterState dead = ObservedNodes.With(still.Nodes.NextDowned(Start + 21,
+            new DeathNodeStep(DeathNodeAction.Death, CharacterGraphTransitionKind.GroundToDeath, new DeathNode(CharacterGraphLayout.IdBias + 2, 0, 128), DeathMovementParameters.EntryTicks)));
+        (nodes, CharacterState seen) = nodes.Apply(dead, Start + 21, shown, source, aligning: true);
+        Assert.Equal((null, dead.Nodes), (nodes.Layout, seen.Nodes));
+        (nodes, _) = nodes.Apply(dead, Start + 22, shown, source, aligning: true);
+        Assert.Null(nodes.Layout);
+    }
+
+    [Fact]
+    public void An_exit_clip_without_a_known_length_lets_the_character_go()
+    {
+        InteractNodeSource source = InteractNodeSource.Of(TestGameData.Data, SeatExit, null, 0, 0.2, 1, restages: false)!;
+        Assert.Null(source.Container.Animations.Single(animation => animation.Type == InteractionAnimationType.DetachmentSuccess).Length);
+        NodeLayout layout = NodeLayout.Initial.StepInteract(Start, new InteractNodeStep(LastInteractionEvent.AlignmentStarted, Node(source)));
+        layout = Run(layout, Start + 1, Start + 60, LastInteractionEvent.Started);
+        layout = Run(layout, Start + 61, Start + 62 + PawnInteractNodeState.ExitTicks, LastInteractionEvent.Succeeded);
+        Assert.Null(layout.Interact);
+    }
+
+    [Fact]
     public void Validations_pick_the_way_in_for_where_the_interaction_is()
     {
         InteractNodeSource low = InteractNodeSource.Of(TestGameData.Data, PryFromBelow, new Vector3D(0, 0, -70), 0, 1, 3.5, restages: true)!;
@@ -137,6 +248,12 @@ public sealed class InteractNodeLayoutTests
     // A clip's position in the graph's interaction clip run.
     private static int Id(InteractNodeSource source, InteractClip clip) =>
         (int)(source.FirstClip + (ulong)clip.Index - TestGameData.Data.Movement.Graph.FirstClip(CharacterGraphClips.Interact));
+
+    // The flags of the interact node others see.
+    private static ulong Flags(NodeLayout layout) =>
+        Value(ObservedNodes.Only(ObservedNodes.Seen(ObservedNodes.With(layout)), PawnInteractNodeState.DescriptorId), PawnInteractNodeState.FlagsField);
+
+    private static ulong Value(PendulumSlot node, int field) => PendulumCodec.Integer(PendulumRegistry.Descriptors[PawnInteractNodeState.DescriptorId].Fields[field], node.Value);
 
     private static NodeLayout Run(NodeLayout layout, uint from, uint to, LastInteractionEvent @event)
     {

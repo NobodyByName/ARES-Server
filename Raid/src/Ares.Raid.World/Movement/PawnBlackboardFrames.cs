@@ -458,7 +458,8 @@ public static class PawnBlackboardFrames
     }
 
     // While an immobilizing interaction lines up or runs, the persistent action layer holds the interaction tags; while the
-    // interact node holds the character, the node's own tags.
+    // interact node holds the character, the node's own tags. A character that was down gives up the downed node's once the
+    // interact node has taken over.
     private static void HoldInteractionTags(List<PendulumValue> values, GameDataSet data, PawnInteraction? interaction, NodeLayout? nodes)
     {
         GraphStateFlags graphFlags = data.Names.GraphFlags;
@@ -470,7 +471,8 @@ public static class PawnBlackboardFrames
         }
 
         ulong flags = IntegerOf(values, PawnBlackboard.GraphTagsField) ?? 0;
-        Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, flags | nodeTags | (immobilized ? graphFlags.InteractionTags : 0)));
+        ulong ended = nodes is { Interact: { EnteredDowned: true, Entry: < 0, Exit: < 0 } } ? graphFlags.DownedNodeTags | graphFlags.DownedKnockbackBlock : 0;
+        Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, (flags & ~ended) | nodeTags | (immobilized ? graphFlags.InteractionTags : 0)));
         if (!immobilized)
         {
             return;

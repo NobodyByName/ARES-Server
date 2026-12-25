@@ -19,6 +19,12 @@ namespace Ares.Raid.World.Movement;
 public sealed record InteractNodeSource(int Index, InteractNodeContainer Container, ulong FirstClip, Vector3D? Point, double ComponentYaw, double AlignmentSeconds,
     double HoldSeconds, bool Restages)
 {
+    /// <summary>
+    /// Whether the node keeps the character once the interaction succeeded, in the pose its way out ends with, until another
+    /// interaction starts (<c>bUnendingInteraction</c>: the seat of an extraction capsule).
+    /// </summary>
+    public bool Unending { get; private init; }
+
     /// <summary>The interact node's source of an interaction, or null when its container does not enter the node.</summary>
     /// <param name="data">The game data.</param>
     /// <param name="container">Object or package path of the interaction's animation container, or null for none.</param>
@@ -39,7 +45,10 @@ public sealed record InteractNodeSource(int Index, InteractNodeContainer Contain
         }
 
         ulong first = data.Movement.InteractClipId(index);
-        return new InteractNodeSource(index, supported, first, point, componentYaw, alignmentSeconds, holdSeconds, restages);
+        return new InteractNodeSource(index, supported, first, point, componentYaw, alignmentSeconds, holdSeconds, restages)
+        {
+            Unending = data.Movement.FindInteractionAnimation(supported.Path)?.Unending == true,
+        };
     }
 }
 

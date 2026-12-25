@@ -117,8 +117,9 @@ internal sealed class PlayerMultiProbes : ITimedFamily
 
     /// <inheritdoc />
     /// <remarks>
-    /// A frame would end the client's own climb into the pod, its pose in it or its climb out. A player who may get out and
-    /// whose client focuses that interaction gets one, since the client only starts an interaction a frame said it may use.
+    /// A frame would end the client's own climb into the pod or its climb out. A player who may get out and whose client focuses
+    /// that interaction gets one, since the client only starts an interaction a frame said it may use; the frame carries the
+    /// pose in the seat, or the client would stand up and walk out.
     /// Guess 13 (docs/content-files/extraction-capsules.md).
     /// </remarks>
     public bool HoldsFrames(IPlayerChannelsContext player) => _ride is { } ride && !(ride is { Stage: RideStage.Seated, MayLeave: true } && player.InputFocus == ride.AbortInteraction);
@@ -251,7 +252,7 @@ internal sealed class PlayerMultiProbes : ITimedFamily
         }
 
         player.Raid.MultiProbeStates.Vacate(player.Member.Id, player.Raid.WorldSeconds(now));
-        player.Member.Sheltered = false;
+        Seat(player, false);
         _ride = null;
     }
 
@@ -323,7 +324,7 @@ internal sealed class PlayerMultiProbes : ITimedFamily
         {
             case RideStage.Entering when pod is { Occupied: true }:
                 Boardings++;
-                player.Member.Sheltered = raid.GameData.ExtractionCapsules.PodProtection;
+                Seat(player, true);
                 ride = ride with { Stage = RideStage.Seated };
                 Succeed(player, sender, now, ride.Target.Role, ride);
                 break;
@@ -333,7 +334,7 @@ internal sealed class PlayerMultiProbes : ITimedFamily
                 return;
             case RideStage.Exiting when pod is null:
                 Exits++;
-                player.Member.Sheltered = false;
+                Seat(player, false);
                 Succeed(player, sender, now, MultiProbeRole.Abort, ride);
                 Allow(player, sender, null);
                 _ride = null;
@@ -353,6 +354,15 @@ internal sealed class PlayerMultiProbes : ITimedFamily
         }
 
         _ride = ride;
+    }
+
+    // The character sits down in its pod or is out of it, which the game does in PreparePlayerForExtract and AbortPrepareForExtract:
+    // the seat holds it (PlayerChannels.ServiceSeated), stops its bleeding and hides it from ARCs, and nothing hurts it there.
+    private static void Seat(IPlayerChannelsContext player, bool seated)
+    {
+        player.Member.Seated = seated;
+        player.Member.Sheltered = seated && player.Raid.GameData.ExtractionCapsules.PodProtection;
+        player.Member.Vitals.HoldBleed(seated);
     }
 
     // The interaction ended successfully: the character's interactor gets it with its animation set and its end, and no pawn

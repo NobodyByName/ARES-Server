@@ -313,7 +313,7 @@ public sealed partial class RaidWorld
         Players.FirstOrDefault(player => State.FindPlayer(player.Id) is { } world && world.AiTarget == target) is { Left: false, Departed: false, Vanished: false } found ? found : null;
 
     // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not
-    // vanished, with their life state (ARCs drop downed and dead ones).
+    // vanished, with their life state (ARCs drop downed and dead ones) and whether a capsule's seat hides them.
     internal List<ArcSensedPlayer> SensedPlayers()
     {
         List<ArcSensedPlayer> sensed = [];
@@ -328,7 +328,7 @@ public sealed partial class RaidWorld
             bool crouched = character is { } state && (state.Stance == CharacterStance.Crouch || state.MovementStance == CharacterStance.Crouch);
             ArcSensedPlayer sensedPlayer = new(world.AiTarget, position, velocity, character?.Stance ?? CharacterStance.Stand, crouched,
                 character?.MovementLocomotion ?? LocoMode.Still, player.SpawnedAt);
-            sensed.Add(sensedPlayer with { Status = player.Vitals.Status });
+            sensed.Add(sensedPlayer with { Status = player.Vitals.Status, Covered = player.Seated });
         }
 
         return sensed;

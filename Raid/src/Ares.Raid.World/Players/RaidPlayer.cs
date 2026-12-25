@@ -254,6 +254,16 @@ public sealed class RaidPlayer
         internal set => Volatile.Write(ref field, value);
     }
 
+    /// <summary>
+    /// The character is in the seat of a MultiProbe capsule's pod (<see cref="Ares.Structs.Game.Characters.ExtractingEffects.Immobilized"/>):
+    /// it cannot move or act, and ARCs do not perceive it.
+    /// </summary>
+    public bool Seated
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    }
+
     /// <summary>Raid clock at which the character was first spawned for the player's client; null before that.</summary>
     public double? SpawnedAt => Volatile.Read(ref _spawnedAt) is var at && double.IsFinite(at) ? at : null;
 

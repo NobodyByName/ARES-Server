@@ -54,6 +54,7 @@ public sealed partial class PlayerVitals
     private readonly DownedModifiers _downedModifiers;
     private readonly Func<double>? _clock;
     private PlayerDownedState? _downed;
+    private bool _bleedHeld;
 
     /// <summary>Raised when the character's life state changed (it went down, died or was revived), after the change.</summary>
     public event Action<PlayerStateStatus>? StatusChanged;
@@ -130,6 +131,33 @@ public sealed partial class PlayerVitals
         if (IsDbno && _downed is { } downed)
         {
             downed.SetCrawling(crawling, now);
+        }
+    }
+
+    /// <summary>Holds the bleed of the character from now on while it is downed, also when it only goes down later, or lets it run again.</summary>
+    /// <param name="held">Whether the bleed is held.</param>
+    public void HoldBleed(bool held)
+    {
+        double now = Now();
+        Advance(now);
+        if (held == _bleedHeld)
+        {
+            return;
+        }
+
+        _bleedHeld = held;
+        if (!IsDbno || _downed is not { } downed)
+        {
+            return;
+        }
+
+        if (held)
+        {
+            downed.AddBleedBlock(now);
+        }
+        else
+        {
+            downed.RemoveBleedBlock(now);
         }
     }
 
@@ -249,6 +277,11 @@ public sealed partial class PlayerVitals
     private void GoDown(double at, double dbnoHealth, PlayerDeathCause cause, long? attacker = null)
     {
         _downed = new PlayerDownedState(_downedData!, _downedSettings, at, dbnoHealth, _downedModifiers.BleedRate);
+        if (_bleedHeld)
+        {
+            _downed.AddBleedBlock(at);
+        }
+
         DbnoHealth = _downed.DbnoHealth;
         DownedAt = at;
         DownedCause = cause;

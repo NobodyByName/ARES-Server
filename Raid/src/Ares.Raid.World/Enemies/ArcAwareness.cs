@@ -24,11 +24,14 @@ public readonly record struct ArcSensedPlayer(ulong Target, Vector3D Location, V
     /// <summary>Its life state: up, downed or dead.</summary>
     public PlayerStateStatus Status { get; init; }
 
+    /// <summary>Whether something hides it from ARCs: it is in the seat of an extraction capsule.</summary>
+    public bool Covered { get; init; }
+
     /// <summary>
-    /// Whether ARCs can perceive it: only while it is up (it has health left). A downed or dead character is out of the
-    /// fight at once: ARCs neither see, hear nor shoot it, and forget it.
+    /// Whether ARCs can perceive it: only while it is up (it has health left) and nothing hides it. A downed, dead or hidden
+    /// character is out of the fight at once: ARCs neither see, hear nor shoot it, and forget it.
     /// </summary>
-    public bool Perceivable => Status == PlayerStateStatus.Alive;
+    public bool Perceivable => Status == PlayerStateStatus.Alive && !Covered;
 }
 
 /// <summary>An alert an ARC passes to the other ARCs of its spawner.</summary>
