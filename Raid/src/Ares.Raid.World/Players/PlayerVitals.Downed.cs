@@ -129,16 +129,18 @@ public sealed partial class PlayerVitals
     {
         double now = Now();
         Advance(now);
-        if (IsDbno && _downed is { } downed)
+        if (!IsDbno || _downed is not { } downed)
         {
-            if (crawling && _dbnoBleedBlocked)
-            {
-                downed.RemoveBleedBlock(now);
-                _dbnoBleedBlocked = false;
-            }
-
-            downed.SetCrawling(crawling, now);
+            return;
         }
+
+        if (crawling && _dbnoBleedBlocked)
+        {
+            downed.RemoveBleedBlock(now);
+            _dbnoBleedBlocked = false;
+        }
+
+        downed.SetCrawling(crawling, now);
     }
 
     /// <summary>Holds the bleed of the character from now on while it is downed, also when it only goes down later, or lets it run again.</summary>
@@ -174,19 +176,17 @@ public sealed partial class PlayerVitals
     /// </summary>
     /// <param name="amount">Downed health to restore.</param>
     /// <param name="ceiling">Maximum downed health this heal may reach.</param>
-    /// <returns>The downed health actually restored.</returns>
-    public double HealDbno(double amount, double ceiling)
+    public void HealDbno(double amount, double ceiling)
     {
         double now = Now();
         Advance(now);
         if (Status != PlayerStateStatus.Dbno || _downed is not { } downed || DbnoHealth <= 0)
         {
-            return 0;
+            return;
         }
 
-        double healed = downed.Heal(amount, ceiling, now);
+        _ = downed.Heal(amount, ceiling, now);
         DbnoHealth = downed.DbnoHealth;
-        return healed;
     }
 
     /// <summary>Pauses or resumes downed bleed-out (for example while Emergency Tourniquet stabilizes a stationary character).</summary>
