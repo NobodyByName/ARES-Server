@@ -115,5 +115,14 @@
     "aim": { "height": 100, "spreadDegrees": 1.5, "trackInBurst": true, "stampPerSecond": 32 },
     "target": { "radius": 35, "halfHeight": 90 },
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
+  },
+  "throwOff": {
+    "onTopSeconds": 15,
+    "onTopDamage": 1,
+    "forgetSeconds": 2,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 100,
+    "push": "heavy"
   }
 }

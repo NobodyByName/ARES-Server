@@ -67,6 +67,15 @@
   "bodyHits": {
     "touchDistance": 5
   },
+  "throwOff": {
+    "onTopSeconds": 120,
+    "onTopDamage": 80,
+    "forgetSeconds": 2,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 350,
+    "push": "heavy"
+  },
   "awareness": {
     "sightRange": 1022,
     "combatSightRange": 1916,

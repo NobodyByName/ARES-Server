@@ -422,6 +422,9 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 {
     /// <summary>Number of the player's client the tick belongs to: each one that connects to the raid counts its ticks anew.</summary>
     public int Client { get; init; }
+
+    /// <summary>Whether the client says that the character stands on something that can move (<see cref="ReportedGround"/>).</summary>
+    public bool OnMovingObject { get; init; }
 }
 
 /// <summary>How a player's raid ended and what they carry home.</summary>

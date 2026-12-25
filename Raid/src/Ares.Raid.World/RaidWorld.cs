@@ -182,6 +182,7 @@ public sealed partial class RaidWorld
             RamLanded = hit => ApplyArcRam(hit),
             BumpLanded = hit => ApplyArcBump(hit),
             BurnLanded = ApplyArcBurn,
+            ThrowLanded = hit => PlayerOf(hit.Target)?.Shove(hit.Push),
             Grabs = new ArcGrabs(this),
             WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
             Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
@@ -337,7 +338,7 @@ public sealed partial class RaidWorld
             bool crouched = character is { } state && (state.Stance == CharacterStance.Crouch || state.MovementStance == CharacterStance.Crouch);
             ArcSensedPlayer sensedPlayer = new(world.AiTarget, position, velocity, character?.Stance ?? CharacterStance.Stand, crouched,
                 character?.MovementLocomotion ?? LocoMode.Still, player.SpawnedAt);
-            sensed.Add(sensedPlayer with { Status = player.Vitals.Status, Covered = player.Seated });
+            sensed.Add(sensedPlayer with { Status = player.Vitals.Status, Covered = player.Seated, OnMovingObject = motion.OnMovingObject, Pawn = checked((uint)world.Pawn) });
         }
 
         return sensed;

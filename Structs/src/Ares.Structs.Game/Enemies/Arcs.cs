@@ -46,6 +46,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The shrapnel it throws around itself, or null for an ARC that throws none.</summary>
     public ArcAbility? Shrapnel { get; init; }
 
+    /// <summary>How it throws players off who stand on it, or null for an ARC that does not.</summary>
+    public ArcThrowOff? ThrowOff { get; init; }
+
     /// <summary>Its scanner and its signals to other ARCs, or null for an ARC without them.</summary>
     public ArcSignals? Signals { get; init; }
 

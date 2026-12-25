@@ -36,6 +36,7 @@ internal static class ArcProfileContent
             Jump = document.Jump is { } jump ? ArcAttackContent.Jump(arc.Name, jump, invalid) : null,
             Stomp = document.Stomp is { } stomp ? ArcAttackContent.Stomp(arc.Name, stomp, invalid) : null,
             Trample = document.Trample is { } trample ? ArcAttackContent.Trample(arc.Name, trample, invalid) : null,
+            ThrowOff = document.ThrowOff is { } throwOff ? ArcThrowOffContent.Profile(arc, throwOff, invalid) : null,
             Awareness = ArcAwarenessContent.Profile(arc.Name, document.Awareness, invalid),
             Damage = ArcDamageContent.Profile(arc.Name, document.Damage, invalid),
         };

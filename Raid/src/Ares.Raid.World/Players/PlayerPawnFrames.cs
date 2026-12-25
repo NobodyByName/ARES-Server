@@ -712,6 +712,7 @@ internal sealed partial class PlayerPawnFrames
             [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
         {
             Client = member.Client,
+            OnMovingObject = input.Ground(latest) is { PoseTime: > 0 },
         };
         member.Publish(_published);
     }

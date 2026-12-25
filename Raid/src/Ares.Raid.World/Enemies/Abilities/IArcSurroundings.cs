@@ -164,6 +164,10 @@ internal interface IArcSurroundings
     /// <param name="landing">The ARC and the player.</param>
     void Land(ArcBurnLanding landing);
 
+    /// <summary>An ARC throws a player off who stands on it.</summary>
+    /// <param name="landing">The ARC, the player and the push.</param>
+    void Land(ArcThrowLanding landing);
+
     /// <summary>An ARC alerts the others around its target to it.</summary>
     /// <param name="sender">The ARC.</param>
     /// <param name="target">The target component.</param>

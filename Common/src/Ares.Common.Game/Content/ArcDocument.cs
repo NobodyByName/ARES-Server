@@ -27,6 +27,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="Shotgun">When it fires the shotgun it has next to its gun, for an ARC with one.</param>
 /// <param name="BodyHits">That its body hurts players it runs into, for a walking ARC whose does.</param>
 /// <param name="Stomp">When it stomps, for a giant that walks.</param>
+/// <param name="ThrowOff">When it throws players off who stand on it, for an ARC that does.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -48,7 +49,8 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("trample")] ArcTrampleDocument? Trample = null,
     [property: JsonPropertyName("shotgun")] ArcShotgunDocument? Shotgun = null,
     [property: JsonPropertyName("bodyHits")] ArcBodyHitDocument? BodyHits = null,
-    [property: JsonPropertyName("stomp")] ArcStompDocument? Stomp = null)
+    [property: JsonPropertyName("stomp")] ArcStompDocument? Stomp = null,
+    [property: JsonPropertyName("throwOff")] ArcThrowOffDocument? ThrowOff = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]

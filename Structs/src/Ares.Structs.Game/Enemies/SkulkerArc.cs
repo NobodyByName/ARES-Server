@@ -19,6 +19,9 @@ public static class SkulkerArc
     /// <summary>The part with the gatling gun.</summary>
     public const int GunPartId = 4;
 
+    /// <summary>Capability id with which it throws players off its back.</summary>
+    public const byte ThrowOffCapabilityId = 4;
+
     /// <summary>Slot of its transform, whose descriptor (<see cref="ShredderArc.TransformDescriptorId"/>) has the fields of <see cref="ArcTransform"/>.</summary>
     public const int TransformSlot = 6;
 
@@ -68,6 +71,7 @@ public static class SkulkerArc
     {
         GroundAgent = GroundAgents.Small,
         LegAnglesSlot = LegAnglesSlot,
+        ThrowOff = new ArcThrowOff(ThrowOffCapabilityId, FramePartId),
         ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [ArmPartId] = [2, 3], [2] = [3] },
         SearchedPart = (Arcs.FramePartKind, FramePartId),
         WreckBody = new ArcPieceBody(default, Quaternion.Identity, new Vector3D(0, 0, 25), 22),

@@ -47,6 +47,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
         Assert.Equal([Arcs.Queen, Arcs.Matriarch], With(arc => arc.Stomp));
+        Assert.Equal([Arcs.Skulker, Arcs.Bully], With(arc => arc.ThrowOff));
 
         // The Queen and the Matriarch hurt players with their feet instead.
         Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen, Arcs.Matriarch]), With(arc => arc.BodyHits));
@@ -313,6 +314,23 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"onTopSeconds\": 120", "\"onTopSeconds\": 0")]
+    [InlineData("\"onTopDamage\": 80", "\"onTopDamage\": -1")]
+    [InlineData("\"windDownSeconds\": 2", "\"windDownSeconds\": -2")]
+    [InlineData("\"push\": \"heavy\"", "\"push\": \"none\"")]
+    [InlineData("\"push\": \"heavy\"", "\"push\": \"hard\"")]
+    public void Throwing_players_off_out_of_range_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bully));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains("bully throwOff", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("tick", null, "bully", "throwOff", "has throwOff, but it throws no one off")]
     [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp or trample")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]

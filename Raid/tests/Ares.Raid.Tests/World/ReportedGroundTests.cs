@@ -15,6 +15,7 @@ public sealed class ReportedGroundTests
         Vector3D place = session.Member.Spawn.Location;
         Stand(5, _ => null);
         Assert.Empty(session.Channels.TakeDescribedGround());
+        Assert.False(Assert.Single(session.Raid.SensedPlayers()).OnMovingObject);
 
         // The pose's time goes on with every frame.
         Stand(30, _ => new ReportedGround(at - 100.1, 90, 0), rise: 10);
@@ -22,6 +23,7 @@ public sealed class ReportedGroundTests
         Assert.StartsWith($"player {session.Member.Id}, frame ", on, StringComparison.Ordinal);
         Assert.Contains(": stands on an object it does not name, its pose at ", on, StringComparison.Ordinal);
         Assert.EndsWith(" s ago), yaw 90.0", on, StringComparison.Ordinal);
+        Assert.True(Assert.Single(session.Raid.SensedPlayers()).OnMovingObject);
 
         Stand(5, _ => new ReportedGround(at - 100.1, 90, 0x1a2));
         Assert.Contains("stands on object 0x1a2, its pose at ", Assert.Single(session.Channels.TakeDescribedGround()), StringComparison.Ordinal);

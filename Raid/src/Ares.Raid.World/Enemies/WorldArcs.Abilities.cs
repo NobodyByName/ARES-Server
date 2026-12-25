@@ -36,6 +36,9 @@ public sealed partial class WorldArcs : IArcSurroundings
     /// <summary>Called in every tick for each player a charging ARC burns.</summary>
     public Action<ArcBurnLanding>? BurnLanded { get; init; }
 
+    /// <summary>Called for each player an ARC throws off its back.</summary>
+    public Action<ArcThrowLanding>? ThrowLanded { get; init; }
+
     /// <summary>The players ARCs can hold on to; without, they hold on to no one.</summary>
     public IArcGrabs? Grabs { get; init; }
 
@@ -105,6 +108,10 @@ public sealed partial class WorldArcs : IArcSurroundings
     // The feet of a new ARC that hurt; none for one whose feet do not.
     private ArcTrampling? TramplingOf(ArcClass arc, ArcGround? ground) =>
         ground is ArcWalking walking && _builds[arc] is { Walker.Trample: { } trample, Profile.Trample: { } profile } ? new ArcTrampling(trample, profile, walking.Stride) : null;
+
+    // What throws players off a new ARC they stand on; none for one that does not.
+    private ArcThrowingOff? ThrowingOffOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.ThrowOff is { } ability && _builds[arc].Profile.ThrowOff is { } profile ? new ArcThrowingOff(ability, profile, sequence, log) : null;
 
     // The pounce of a new ARC; none for one that does not crawl.
     private ArcPounce? PounceOf(ArcClass arc, ArcGround? ground, IArcMovement? movement, ArcFireLog log) =>
@@ -222,6 +229,8 @@ public sealed partial class WorldArcs : IArcSurroundings
     void IArcSurroundings.Land(ArcBumpLanding landing) => BumpLanded?.Invoke(landing);
 
     void IArcSurroundings.Land(ArcBurnLanding landing) => BurnLanded?.Invoke(landing);
+
+    void IArcSurroundings.Land(ArcThrowLanding landing) => ThrowLanded?.Invoke(landing);
 
     void IArcSurroundings.Log(string name, WorldArc arc, string what, double now) =>
         DamageEvents.Add(new ArcDamageLogEntry(name, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));

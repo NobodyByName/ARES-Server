@@ -278,10 +278,12 @@ public sealed partial class WorldArcs
         ArcPounce? pounce = PounceOf(arc.Class, ground, movement, log);
         ArcBackup? backup = BackupOf(arc.Class, sequence, log);
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
+        ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, sequence, log);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
+            throwingOff,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
@@ -296,6 +298,7 @@ public sealed partial class WorldArcs
             Pounce = pounce,
             Caller = caller,
             Backup = backup,
+            ThrowingOff = throwingOff,
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision, seed),
@@ -770,6 +773,9 @@ public sealed partial class WorldArcs
         public ArcBackup? Backup { get; init; }
 
         public int? Leader { get; set; }
+
+        // What throws players off who stand on it, which counts how much they hurt it; none for an ARC that does not.
+        public ArcThrowingOff? ThrowingOff { get; init; }
 
         public (Vector3D From, double Since)? Left { get; set; }
     }

@@ -27,6 +27,12 @@ public readonly record struct ArcSensedPlayer(ulong Target, Vector3D Location, V
     /// <summary>Whether something hides it from ARCs: it is in the seat of an extraction capsule.</summary>
     public bool Covered { get; init; }
 
+    /// <summary>Whether it stands on something that can move, such as an ARC, as its client says.</summary>
+    public bool OnMovingObject { get; init; }
+
+    /// <summary>Network id of the character, which damage names; 0 when unknown.</summary>
+    public uint Pawn { get; init; }
+
     /// <summary>
     /// Whether ARCs can perceive it: only while it is up (it has health left) and nothing hides it. A downed, dead or hidden
     /// character is out of the fight at once: ARCs neither see, hear nor shoot it, and forget it.
