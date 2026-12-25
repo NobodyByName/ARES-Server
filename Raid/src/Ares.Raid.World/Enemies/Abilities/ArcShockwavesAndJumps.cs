@@ -47,7 +47,7 @@ internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? ju
         double shockwaveAt = double.NegativeInfinity;
         foreach (ArcShockwave wave in waves)
         {
-            if (wave.ShakeOff && wave.Idle && wave.Cooled(now) && walking is not null && !situation.Dead && !situation.Held && !Jumps && !LetsOut
+            if (wave is { ShakeOff: true, Idle: true } && wave.Cooled(now) && walking is not null && situation is { Dead: false, Held: false } && !Jumps && !LetsOut
                 && HasRider(walking, wave.MaxDistance, world.Players))
             {
                 wave.Order();

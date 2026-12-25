@@ -28,7 +28,7 @@ public sealed class QueenShakeOffTests
     {
         WalkerYard yard = new(QueenArc.Class, shutIn: false);
         Vector3D at = yard.Pose.Location;
-        yard.Players.Add(Rider(new Vector3D(at.X, at.Y, at.Z + RiderHeight), PlayerStateStatus.Alive));
+        yard.Players.Add(Rider(at with { Z = at.Z + RiderHeight }, PlayerStateStatus.Alive));
 
         yard.Until(() => yard.Started().Contains(QueenArc.SmartObjectShockwaveCapabilityId), 10);
 
@@ -42,7 +42,7 @@ public sealed class QueenShakeOffTests
     {
         WalkerYard yard = new(QueenArc.Class, shutIn: false);
         Vector3D at = yard.Pose.Location;
-        yard.Players.Add(Rider(new Vector3D(at.X, at.Y, at.Z + RiderHeight), PlayerStateStatus.Dbno));
+        yard.Players.Add(Rider(at with { Z = at.Z + RiderHeight }, PlayerStateStatus.Dbno));
 
         yard.Until(() => yard.Started().Contains(QueenArc.SmartObjectShockwaveCapabilityId), 10);
 
@@ -66,7 +66,7 @@ public sealed class QueenShakeOffTests
     {
         WalkerYard yard = new(QueenArc.Class, shutIn: false);
         Vector3D at = yard.Pose.Location;
-        yard.Players.Add(Rider(new Vector3D(at.X, at.Y, at.Z + RiderHeight), PlayerStateStatus.Alive));
+        yard.Players.Add(Rider(at with { Z = at.Z + RiderHeight }, PlayerStateStatus.Alive));
 
         yard.Until(() => yard.Arcs.DamageEvents.Any(static entry => entry.Name == ArcShockwavesAndJumps.ShockwaveEventName), 10);
         int afterFirst = yard.Started().Count(static id => id == QueenArc.SmartObjectShockwaveCapabilityId);
