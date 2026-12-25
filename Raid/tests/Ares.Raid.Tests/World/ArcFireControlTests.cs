@@ -234,7 +234,8 @@ public sealed class ArcFireControlTests
         ArcShotMessage blind = Shots(arcs, arc)[^1];
         double heading = arcs.Pose(arc).Yaw;
         double flight = Math.Atan2(blind.Velocity.Y, blind.Velocity.X);
-        Assert.InRange(Math.Abs(Math.IEEERemainder(flight - heading, 2 * Math.PI)) * 180 / Math.PI, 0, Profile.SpreadDegrees + 0.5);
+        double expectedSpread = ArcGunnery.EffectiveSpreadDegrees(Profile.SpreadDegrees, 0, Shots(arcs, arc).Count - 1);
+        Assert.InRange(Math.Abs(Math.IEEERemainder(flight - heading, 2 * Math.PI)) * 180 / Math.PI, 0, expectedSpread + 0.5);
     }
 
     [Fact]
@@ -349,7 +350,7 @@ public sealed class ArcFireControlTests
         Vector3D toward = new(aim.X - bullet.Start.X, aim.Y - bullet.Start.Y, aim.Z - bullet.Start.Z);
         double cosine = ((toward.X * bullet.Velocity.X) + (toward.Y * bullet.Velocity.Y) + (toward.Z * bullet.Velocity.Z))
             / (Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y) + (toward.Z * toward.Z)) * bullet.Velocity.Length());
-        Assert.InRange(Math.Acos(Math.Min(cosine, 1)) * 180 / Math.PI, 0, Profile.SpreadDegrees + 0.01);
+        Assert.InRange(Math.Acos(Math.Min(cosine, 1)) * 180 / Math.PI, 0, ArcGunnery.EffectiveSpreadDegrees(Profile.SpreadDegrees, 0, 0) + 0.01);
 
         // None once stopped.
         clock.Until(() => Entries(arcs.FireLog(arc)).Any(entry => entry.Label == "Stop"), 10);
@@ -559,6 +560,19 @@ public sealed class ArcFireControlTests
         }
 
         Assert.False(arcs.ForceFire(broken, Player));
+    }
+
+    [Fact]
+    public void A_flying_wasp_facing_away_from_its_target_does_not_fire()
+    {
+        (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players) = Raid();
+        // Place the player directly behind the wasp (which faces +X).
+        players.Add(Standing(s_wasp with { X = s_wasp.X - 400, Z = s_wasp.Z - 150 }));
+        Clock clock = new(arcs);
+        clock.Run(1);
+        Assert.Equal(ArcAiState.Combat, arcs.AiState(arc).Alertness);
+        clock.Run(8);
+        Assert.Equal(0, arcs.FireLog(arc).End);
     }
 
     private sealed record Entry(double Time, string Label, ProceduralActivationCall? Activation);

@@ -22,6 +22,9 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
     // Nearest a blind shot is aimed ahead of the muzzle, in centimetres, so the guns never fold onto the muzzle.
     private const double MinBlindAimDistance = 1000;
 
+    // Widest horizontal angle (degrees) a flying ARC's heading may be off its target when starting or continuing gun fire.
+    private const double MaxFlyingYawOffDegrees = 45;
+
     // What the ARC knows of its target, in combat or not.
     private readonly ArcPerception _perception = world.HeldIdle(arc) ? ArcPerception.None : world.Perception(arc);
 
@@ -41,11 +44,13 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
         }
 
         bool steady = world.Tilt(arc) <= control.Profile.MaxTiltDegrees
-            && (feet is not { } at || ground?.PointsAt(at with { Z = at.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != false);
+            && (feet is not { } at || (ground?.PointsAt(at with { Z = at.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != false
+                && FacesTarget(at)));
 
         // Missiles that find their target by themselves need no aim: they leave upward anyway.
-        bool points = dead || control.Weapon.Missile?.Homing is not null || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
-            || ground?.HoldsFire(Muzzle(), ground.Aim ?? aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true;
+        bool points = dead || control.Forced || control.Weapon.Missile?.Homing is not null || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
+            || (ground?.HoldsFire(Muzzle(), ground.Aim ?? aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true
+                && FacesTarget(aimed));
         bool armed = !dead && ArcGun.IntactPart(control.Weapon, situation.Health) is not null;
         return new ArcFireSituation(armed, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady) { Points = points, Held = situation.Held };
     }
@@ -87,8 +92,12 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
 
         ArcProjectileAbility ability = control.Weapon.Ability;
         Vector3D start = Muzzle();
+        double targetSpeed = (control.Forced || _perception.TargetVisible) && (Live(target)?.Velocity ?? _perception.LastSeenVelocity) is { } moving
+            ? Math.Sqrt((moving.X * moving.X) + (moving.Y * moving.Y) + (moving.Z * moving.Z))
+            : 0;
+        double spreadDegrees = ArcGunnery.EffectiveSpreadDegrees(control.Profile.SpreadDegrees, targetSpeed, control.Shots);
         Vector3D direction = ArcGunnery.Spread(ArcGunnery.Direction(start, aimPoint, world.Pose(arc), ability.MuzzleSpeed, ability.GravityScale),
-            control.Profile.SpreadDegrees, control.Random);
+            spreadDegrees, control.Random);
         Vector3 velocity = new((float)(direction.X * ability.MuzzleSpeed), (float)(direction.Y * ability.MuzzleSpeed), (float)(direction.Z * ability.MuzzleSpeed));
         float range = (float)ability.Range;
         float gravity = (float)ability.GravityScale;
@@ -250,6 +259,27 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
 
     // Where the muzzle of the first intact gun part is, by the ARC's pose.
     private Vector3D Muzzle() => ArcGunnery.Muzzle(GunPose, GunMuzzle().Transform);
+
+    // Whether a flying ARC's horizontal heading faces close enough to its target to open or continue gun fire.
+    private bool FacesTarget(Vector3D feet)
+    {
+        if (ground is not null || control.Forced || control.ForcePending || control.Weapon.Missile?.Homing is not null || control.Weapon.Mortar is not null)
+        {
+            return true;
+        }
+
+        Vector3D muzzle = Muzzle();
+        double dx = feet.X - muzzle.X;
+        double dy = feet.Y - muzzle.Y;
+        if ((dx * dx) + (dy * dy) <= 1e-4)
+        {
+            return true;
+        }
+
+        double wantedYaw = Math.Atan2(dy, dx);
+        double offDegrees = Math.Abs(Math.IEEERemainder(world.Pose(arc).Yaw - wantedYaw, 2 * Math.PI)) * (180 / Math.PI);
+        return offDegrees <= MaxFlyingYawOffDegrees;
+    }
 
     private ArcMuzzle GunMuzzle()
     {

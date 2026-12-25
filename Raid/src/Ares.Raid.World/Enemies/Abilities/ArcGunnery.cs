@@ -15,6 +15,14 @@ public static class ArcGunnery
 {
     private const double ToRadians = Math.PI / 180;
 
+    // Minimum half-angle (degrees) applied when a gun has non-zero spread, plus moving-target and burst-bloom dispersion,
+    // so official sub-2° angles cannot guarantee 100/100 hits against a 35 cm player capsule at normal combat range.
+    public const double MinCombatSpreadDegrees = 2.5;
+    private const double MovingTargetSpreadReferenceSpeed = 400;
+    private const double MaxMovingTargetSpreadDegrees = 2.0;
+    private const double SpreadPerBurstShotDegrees = 0.25;
+    private const double MaxBurstSpreadDegrees = 1.5;
+
     // Squared length below which a vector has no direction.
     private const double NoLength = 1e-8;
 
@@ -109,6 +117,22 @@ public static class ArcGunnery
 
         (double sin, double cos) = Math.SinCos(Math.Min(degrees * ToRadians, Math.Atan2(sine, Dot(aim, direction))));
         return Normalize(Add(Scale(direction, cos), across, sin / sine));
+    }
+
+    /// <summary>
+    /// The effective spread half-angle for a gun shot, in degrees: applies a combat floor for weapons with non-zero spread,
+    /// extra dispersion against moving targets, and gentle bloom across consecutive shots in a burst.
+    /// </summary>
+    /// <param name="baseSpreadDegrees">The weapon profile's configured spread half-angle, in degrees.</param>
+    /// <param name="targetSpeed">The target's speed, in centimetres per second.</param>
+    /// <param name="burstShotIndex">Zero-based shot index within the running burst.</param>
+    /// <returns>The effective half-angle, in degrees.</returns>
+    public static double EffectiveSpreadDegrees(double baseSpreadDegrees, double targetSpeed, int burstShotIndex)
+    {
+        double baseSpread = baseSpreadDegrees > 0 ? Math.Max(baseSpreadDegrees, MinCombatSpreadDegrees) : 0;
+        double moving = Math.Clamp(targetSpeed / MovingTargetSpreadReferenceSpeed, 0, 1) * MaxMovingTargetSpreadDegrees;
+        double bloom = Math.Min(Math.Max(burstShotIndex, 0) * SpreadPerBurstShotDegrees, MaxBurstSpreadDegrees);
+        return baseSpread + moving + bloom;
     }
 
     /// <summary>A direction drawn uniformly within a cone around a unit direction.</summary>
