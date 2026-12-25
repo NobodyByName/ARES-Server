@@ -66,6 +66,7 @@ internal enum ScriptToken : byte
     SkipOffsetConstant = 0x5B,
     Tracepoint = 0x5E,
     LetObject = 0x5F,
+    LetValueOnPersistentFrame = 0x64,
     ArrayConstant = 0x65,
     EndArrayConstant = 0x66,
     CallMath = 0x68,

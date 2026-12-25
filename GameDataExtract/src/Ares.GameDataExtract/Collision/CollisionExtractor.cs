@@ -39,14 +39,16 @@ internal sealed partial class CollisionExtractor
     private readonly MapCollisionBuilder _builder;
     private readonly CollisionSummary _summary = new();
     private readonly string _mapPackage;
+    private readonly IReadOnlyList<LevelInstance> _placedLevels;
 
-    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage)
+    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage, IReadOnlyList<LevelInstance> placedLevels)
     {
+        _placedLevels = placedLevels;
         _mapPackage = mapPackage;
         _builder = new MapCollisionBuilder(GameBuild.GameDataBuildId, mapPackage[(mapPackage.LastIndexOf('/') + 1)..]);
         _packages = packages;
         _profiles = profiles;
-        _components = new ComponentReader(packages);
+        _components = new ComponentReader(packages, placedLevels);
         _doors = new DoorPartReader(new MapRuleSources(packages, layouts), _components.Scenes);
         _bodies = new BodyLibrary(packages, profiles.DefaultShapeComplexity);
         _surfaces = new SurfaceLibrary(packages);
@@ -55,13 +57,14 @@ internal sealed partial class CollisionExtractor
     /// <summary>
     /// Extracts a map's collision from its package <paramref name="mapPackage"/> and its cells <paramref name="cellPackages"/>
     /// of <paramref name="packages"/>, which belong to the data layers <paramref name="dataLayers"/>, reading the animations of
-    /// doors by <paramref name="layouts"/>; the map is named after the last segment of its package.
+    /// doors by <paramref name="layouts"/>; the map is named after the last segment of its package. The levels
+    /// <paramref name="placedLevels"/> are cells of the base map after the others.
     /// </summary>
     /// <exception cref="InvalidDataException">The map, its cell list or its landscape cannot be read.</exception>
     public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage,
-        IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers)
+        IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers, IReadOnlyList<LevelInstance> placedLevels)
     {
-        CollisionExtractor extractor = new(packages, profiles, layouts, mapPackage);
+        CollisionExtractor extractor = new(packages, profiles, layouts, mapPackage, placedLevels);
         extractor.Run([mapPackage, .. cellPackages], dataLayers);
         MapCollision map = extractor._builder.Build();
         extractor._summary.ComplexMeshBodies = map.Bodies.Count(body => !body.ComplexMeshes.IsEmpty);
@@ -74,7 +77,7 @@ internal sealed partial class CollisionExtractor
     {
         CookedPackage level = _packages.Load(_mapPackage)
             ?? throw new InvalidDataException($"The map package {_mapPackage} is not in the game archives");
-        IReadOnlyList<MapCell> cells = MapCellReader.ReadCells(level, cellPackages, dataLayers);
+        IReadOnlyList<MapCell> cells = [.. MapCellReader.ReadCells(level, cellPackages, dataLayers), .. _placedLevels.Select(placed => placed.Cell)];
         LandscapeReader landscape = new(_components.Scenes, _surfaces);
         foreach (MapCell cell in cells)
         {

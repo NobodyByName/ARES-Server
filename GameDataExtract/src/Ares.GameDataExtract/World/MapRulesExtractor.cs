@@ -75,6 +75,7 @@ internal static class MapRulesExtractor
     /// <param name="world">The map's persistent world objects.</param>
     /// <param name="cellPackages">The map's generated cell packages.</param>
     /// <param name="dataLayers">The map's data layers; every layer a cell names must be one of them.</param>
+    /// <param name="placedLevels">The levels the map places as a whole: their doors, exploit prevention areas and indoor volumes are read like those of the cells.</param>
     /// <param name="rounds">The map's round configuration packages, in table order.</param>
     /// <exception cref="InvalidDataException">An object the tables need does not decode.</exception>
     public static MapRulesData Extract(
@@ -84,10 +85,11 @@ internal static class MapRulesExtractor
         MapWorldObjects world,
         IReadOnlyList<string> cellPackages,
         IReadOnlyList<DataLayer> dataLayers,
+        IReadOnlyList<LevelInstance> placedLevels,
         IReadOnlyList<string> rounds)
     {
         MapRuleSources sources = new(packages, layouts);
-        ComponentReader components = new(packages);
+        ComponentReader components = new(packages, placedLevels);
         SceneResolver scenes = components.Scenes;
         (MapGameMode gameMode, ExportRef lighting, ExportRef roundLighting) = MapGameModeReader.Read(sources, mapPackage, world);
         DoorReader doors = new(sources, components);
@@ -111,6 +113,14 @@ internal static class MapRulesExtractor
         HatchReader hatches = new(sources, scenes);
         MultiProbeReader multiProbes = new(sources, components);
         CookedPackage persistent = sources.Load(mapPackage);
+        foreach (LevelInstance level in placedLevels)
+        {
+            CookedPackage package = sources.Load(level.Cell.PackageName);
+            doors.ReadLevel(level.Cell, package);
+            areas.ReadCell(level.Cell, package);
+            indoor.ReadLevel(level.Cell, package);
+        }
+
         foreach (MapCell cell in MapCellReader.ReadCells(persistent, [mapPackage, .. cellPackages], dataLayers))
         {
             CookedPackage package = sources.Load(cell.PackageName);

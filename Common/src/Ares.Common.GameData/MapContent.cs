@@ -20,6 +20,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.StreamingCells"/>.</summary>
     public ImmutableArray<string> StreamingCells { get; init; } = [];
 
+    /// <summary><see cref="MapTables.PlacedLevels"/>, empty when the table is missing.</summary>
+    public ImmutableArray<PlacedLevel> PlacedLevels { get; init; } = [];
+
     /// <summary><see cref="MapTables.DataLayers"/>.</summary>
     public ImmutableArray<DataLayer> DataLayers { get; init; } = [];
 

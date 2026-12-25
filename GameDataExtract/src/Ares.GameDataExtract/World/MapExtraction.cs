@@ -40,6 +40,9 @@ internal sealed record MapExtraction
     // Null when only the tables a synthetic game can give are extracted.
     private MapRulesData? Rules { get; init; }
 
+    /// <summary>The levels the map places as a whole.</summary>
+    public required ImmutableArray<PlacedLevel> PlacedLevels { get; init; }
+
     public required MapCollision Collision { get; init; }
 
     public required CollisionSummary Summary { get; init; }
@@ -77,7 +80,8 @@ internal sealed record MapExtraction
         CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
         ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
         long collisionStart = Stopwatch.GetTimestamp();
-        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, mapPackage, cells, dataLayers);
+        ImmutableArray<LevelInstance> placedLevels = PlacedLevelReader.Read(packages, persistent);
+        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, mapPackage, cells, dataLayers, placedLevels);
         TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
         MapWorldData world = MapWorldExtractor.Extract(packages, layouts, mapPackage, cells, dataLayers);
         return new MapExtraction
@@ -92,7 +96,8 @@ internal sealed record MapExtraction
                 [.. Arcs.All.Select(arc => arc.GroundAgent).OfType<string>().Distinct(StringComparer.Ordinal)]),
             Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
             LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
-            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, RoundConfigurationAssets.Regular) : null,
+            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, placedLevels, RoundConfigurationAssets.Regular) : null,
+            PlacedLevels = [.. placedLevels.Select(level => level.Level)],
             CollisionTime = collisionTime,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };
@@ -144,6 +149,11 @@ internal sealed record MapExtraction
         GameDataJsonContext json = GameDataJsonContext.Default;
         writer.WriteTable(MapTables.World(Name), [World.World], json.MapWorldObjects);
         writer.WriteTable(MapTables.StreamingCells(Name), World.StreamingCells, json.String);
+        if (!PlacedLevels.IsEmpty)
+        {
+            writer.WriteTable(MapTables.PlacedLevels(Name), PlacedLevels, json.PlacedLevel);
+        }
+
         writer.WriteTable(MapTables.DataLayers(Name), World.DataLayers, json.DataLayer);
         writer.WriteTable(MapTables.LootSocketMeshes(Name), World.LootSocketMeshes, json.LootSocketMesh);
         writer.WriteTable(MapTables.LootSockets(Name), World.LootSockets, json.LootSocket);

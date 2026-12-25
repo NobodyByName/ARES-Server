@@ -101,7 +101,7 @@ internal sealed class BlueprintFunction
             ScriptToken.SetArray => new ScriptExpression(token, offset, null, [Next(), .. Until(ScriptToken.EndArray)]),
             ScriptToken.ArrayConstant => Array(),
             ScriptToken.Cast => Of((int)Byte(), Next()),
-            ScriptToken.StructMember => Of(Field(), Next()),
+            ScriptToken.StructMember or ScriptToken.LetValueOnPersistentFrame => Of(Field(), Next()),
             ScriptToken.SwitchValue => Switch(),
             ScriptToken.Self or ScriptToken.Nothing or ScriptToken.NoObject or ScriptToken.PopExecutionFlow or ScriptToken.EndOfScript or ScriptToken.WireTracepoint
                 or ScriptToken.Tracepoint or ScriptToken.EndFunctionParameters or ScriptToken.EndStructConstant or ScriptToken.EndArray

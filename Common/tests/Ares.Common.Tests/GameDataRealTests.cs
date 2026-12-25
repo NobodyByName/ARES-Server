@@ -755,6 +755,13 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Everything_of_a_door_is_in_a_level_its_clients_load()
+    {
+        Assert.All(Data.Maps, map => Assert.All(map.Doors.Select(door => door.Cell).Concat(map.ExploitPreventionAreas.Select(area => area.Cell)).Distinct(),
+            cell => Assert.True(cell == map.MapPackage || map.StreamingCells.Contains(cell) || map.PlacedLevels.ContainsKey(cell), cell)));
+    }
+
+    [RealDataFact]
     public void The_dam_spline_paths_have_unique_names_and_world_points()
     {
         MapData dam = Data.Map(GameNames.Maps.Dam);

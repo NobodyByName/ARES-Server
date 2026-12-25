@@ -19,6 +19,7 @@ public sealed class MapData
             : throw Malformed($"its level script class '{levelScriptClass}' is not an object path");
         GameMode = content.GameMode;
         StreamingCells = content.StreamingCells;
+        PlacedLevels = GameDataIndex.Unique(content.PlacedLevels.Select(level => (level.Package, level)), $"placed level of {WorldName}");
         DataLayers = content.DataLayers;
         LootSocketMeshes = content.LootSocketMeshes;
         LootSockets = content.LootSockets;
@@ -131,6 +132,9 @@ public sealed class MapData
 
     /// <summary>The generated World Partition cell packages, in ordinal order.</summary>
     public ImmutableArray<string> StreamingCells { get; }
+
+    /// <summary>The levels the map places as a whole, by package: each client has one under a package name of its own. Empty on most maps.</summary>
+    public IReadOnlyDictionary<string, PlacedLevel> PlacedLevels { get; }
 
     /// <summary>The runtime data layers: the parts of the map a raid turns on, by its lighting and its round.</summary>
     public ImmutableArray<DataLayer> DataLayers { get; }
