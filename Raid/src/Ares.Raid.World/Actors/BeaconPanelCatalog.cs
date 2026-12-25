@@ -21,7 +21,8 @@ public readonly record struct BeaconPanelShown(BeaconPanelView Panel, int? ItemC
 
 /// <summary>
 /// The panels with an Emperor Beacon as clients get them. The map only says where they stand, so each is spawned from its class
-/// default with its state. Then its search and its item container are named and get their state.
+/// default with its state. Then its search, its item container and its markers on the map and the compass are named and get
+/// their state.
 /// </summary>
 public sealed class BeaconPanelCatalog : ISpawnedActors<BeaconPanelShown>
 {
@@ -29,9 +30,11 @@ public sealed class BeaconPanelCatalog : ISpawnedActors<BeaconPanelShown>
     // components take the ids after its own.
     private const ulong FirstExportGuid = 0x3BF001;
     private const ulong FirstGuid = 0x374000;
-    private const ulong GuidStride = 8;
+    private const ulong GuidStride = 16;
     private const ulong SearchOffset = 2;
     private const ulong ContainerOffset = 4;
+    private const ulong MapMarkerOffset = 6;
+    private const ulong CompassMarkerOffset = 8;
 
     private readonly ReplicationContext _replication;
     private readonly BeaconPanels _panels;
@@ -103,6 +106,8 @@ public sealed class BeaconPanelCatalog : ISpawnedActors<BeaconPanelShown>
         [
             new(Interaction(actor), Guid(actor), _panels.Container.Interaction, 0),
             new(Container(actor), Guid(actor), _panels.Container.Container, 0),
+            new(MapMarker(actor), Guid(actor), BeaconPanelClasses.MapMarker, 0),
+            new(CompassMarker(actor), Guid(actor), BeaconPanelClasses.CompassMarker, 0),
         ];
         return Bunches.Exports(new ObjectExports([new DynamicActorExport(Guid(actor)), .. components]), [.. components.Select(component => component.Guid)]);
     }
@@ -120,7 +125,7 @@ public sealed class BeaconPanelCatalog : ISpawnedActors<BeaconPanelShown>
         ActorContentBlock? panel = (shown.Panel.State, shown.Panel.OpenedAt) == (state.Panel.State, state.Panel.OpenedAt)
             ? null
             : _replication.Encode(BeaconPanelClasses.PanelClass, Values(state.Panel));
-        List<StableSubobjectContent> components = Components(actor, shown.Search, state);
+        List<StableSubobjectContent> components = Components(actor, shown, state);
         return panel is null && components.Count == 0 ? null : Bunches.Actor(channel, writer =>
         {
             panel?.Write(writer);
@@ -132,30 +137,45 @@ public sealed class BeaconPanelCatalog : ISpawnedActors<BeaconPanelShown>
 
     private static ulong Container(int panel) => Guid(panel) + ContainerOffset;
 
+    private static ulong MapMarker(int panel) => Guid(panel) + MapMarkerOffset;
+
+    private static ulong CompassMarker(int panel) => Guid(panel) + CompassMarkerOffset;
+
     private static Dictionary<string, object?> Values(BeaconPanelView panel) => new()
     {
         [PropertyNames.State] = (ulong)panel.State,
         [PropertyNames.OpenedTimestamp] = panel.OpenedAt ?? BeaconPanelClasses.NotOpenedTimestamp,
     };
 
-    // The search and the item container of a panel, as far as they differ from what a client shows.
-    private List<StableSubobjectContent> Components(int panel, LootView? shown, BeaconPanelShown state)
+    // The search, the item container and the markers of a panel, as far as they differ from what a client shows.
+    private List<StableSubobjectContent> Components(int panel, BeaconPanelShown? shown, BeaconPanelShown state) =>
+    [
+        .. Search(panel, shown?.Search, state.Search),
+        .. Marker(MapMarker(panel), shown?.Panel.OnMap ?? false, state.Panel.OnMap),
+        .. Marker(CompassMarker(panel), shown?.Panel.OnCompass ?? false, state.Panel.OnCompass),
+    ];
+
+    private IEnumerable<StableSubobjectContent> Search(int panel, LootView? shown, LootView now)
     {
-        LootView now = state.Search;
         if (now == shown)
         {
-            return [];
+            yield break;
         }
 
-        List<StableSubobjectContent> contents =
-        [
-            new(Interaction(panel), _replication.Encode(LootContainerBlueprintMembers.InteractionClassPath, LootSearchValues.Interaction(now, shown, holdsEverySearch: false))),
-        ];
+        yield return new StableSubobjectContent(Interaction(panel),
+            _replication.Encode(LootContainerBlueprintMembers.InteractionClassPath, LootSearchValues.Interaction(now, shown, holdsEverySearch: false)));
         if (LootSearchValues.ItemContainer(now, shown) is { Count: > 0 } items)
         {
-            contents.Add(new StableSubobjectContent(Container(panel), _replication.Encode(LootContainerBlueprintMembers.ItemContainerClassPath, items)));
+            yield return new StableSubobjectContent(Container(panel), _replication.Encode(LootContainerBlueprintMembers.ItemContainerClassPath, items));
         }
+    }
 
-        return contents;
+    private IEnumerable<StableSubobjectContent> Marker(ulong marker, bool shown, bool visible)
+    {
+        if (visible != shown)
+        {
+            yield return new StableSubobjectContent(marker,
+                _replication.Encode(BeaconPanelClasses.MarkerClass, new Dictionary<string, object?> { [PropertyNames.IsVisible] = visible }));
+        }
     }
 }

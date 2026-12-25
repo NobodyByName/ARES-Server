@@ -4,8 +4,12 @@ using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
+using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
 
@@ -30,6 +34,7 @@ public sealed class BeaconPanelTests
         raid.Run(LongestWait);
         BeaconPanelStates panels = player.Raid.BeaconPanels!;
         Assert.Equal($"ready={panels.Count} opened=0 cancelled=0 open=", player.Channels.BeaconPanels);
+        Assert.All(Enumerable.Range(0, panels.Count), panel => Assert.Empty(Markers(player, panel)));
 
         raid.StandAt(player, panels.Design.Panels[0].SearchLocation);
         raid.Press(player, BeaconPanelCatalog.Interaction(0));
@@ -181,6 +186,33 @@ public sealed class BeaconPanelTests
     }
 
     [Fact]
+    public void The_map_shows_every_panel_and_the_compass_those_that_are_open()
+    {
+        ScriptedRaiders raid = new(Player());
+        ScriptedPlayer player = raid.First;
+        BeaconPanelStates panels = player.Raid.BeaconPanels!;
+        Assert.All(Enumerable.Range(0, panels.Count), panel => Assert.Equal([(BeaconPanelClasses.MapMarker, true)], Markers(player, panel)));
+
+        int panel = AtOpenPanel(raid, player);
+        ScriptedPlayer late = raid.Join(43);
+        late.Member.Vanished = true;
+        raid.Run(0.5);
+        (string, bool)[] open = [(BeaconPanelClasses.MapMarker, true), (BeaconPanelClasses.CompassMarker, true)];
+        Assert.Equal(open, Markers(player, panel));
+        Assert.Equal(open, Markers(late, panel));
+
+        // It shuts once its beacon is taken: the map keeps it with its other icon.
+        raid.Press(player, BeaconPanelCatalog.Interaction(panel));
+        raid.Run(1.5);
+        Take(player.Member.Inventory);
+        raid.CloseMenu(player);
+        raid.Run(0.5);
+        Assert.Equal(BeaconPanelState.Closed, panels.Get(panel).State);
+        Assert.Equal([.. open, (BeaconPanelClasses.CompassMarker, false)], Markers(player, panel));
+        Assert.Equal([.. open, (BeaconPanelClasses.CompassMarker, false)], Markers(late, panel));
+    }
+
+    [Fact]
     public void An_opening_panel_calls_the_nearest_ARCs_to_it()
     {
         ScriptedRaiders raid = new(Player());
@@ -235,6 +267,41 @@ public sealed class BeaconPanelTests
         raid.StandAt(player, player.Raid.BeaconPanels!.Design.Panels[panel].SearchLocation);
         return panel;
     }
+
+    // What a client was told about a panel's markers, in order: which one, and whether it shows.
+    private static List<(string Marker, bool Visible)> Markers(ScriptedPlayer player, int panel)
+    {
+        int channel = player.Raid.Channels.BeaconPanels.Channel(panel);
+        ObjectExports exports = ObjectExports.Read(Reader(player.Raid.BeaconPanelCatalog!.ComponentExportBunch(panel))).Exports;
+        Dictionary<ulong, string> names = exports.Records.Values.OfType<StableSubobjectExport>().ToDictionary(component => component.Guid, component => component.Path);
+        PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, []));
+        PropertyLayout layout = new(GameReplication.Catalog, BeaconPanelClasses.MarkerClass);
+        List<(string Marker, bool Visible)> markers = [];
+        foreach (ChannelBunch bunch in player.Sent.Where(bunch => bunch.Channel == channel && bunch is { Opened: false, CloseReason: null, PackageExports: false }))
+        {
+            // The panel's own state comes first when it changed. The second bit tells it from a component's.
+            BitReader reader = Reader(bunch);
+            BitReader first = Reader(bunch);
+            first.ReadBit();
+            if (first.ReadBit())
+            {
+                ActorContentBlock.Read(reader);
+            }
+
+            while (reader.Remaining > 0)
+            {
+                StableSubobjectContent content = StableSubobjectContent.Read(reader);
+                if (names[content.Guid] is BeaconPanelClasses.MapMarker or BeaconPanelClasses.CompassMarker)
+                {
+                    markers.Add((names[content.Guid], (bool)codec.Decode(layout, content.Content, swapActorRoles: false)[PropertyNames.IsVisible]!));
+                }
+            }
+        }
+
+        return markers;
+    }
+
+    private static BitReader Reader(ChannelBunch bunch) => new(bunch.Payload, bunch.PayloadBits);
 
     // Moves the only item of the open container into the backpack.
     private static void Take(RaidInventory inventory)

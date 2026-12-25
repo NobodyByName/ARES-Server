@@ -7,7 +7,8 @@ Each has an Emperor Beacon inside, which calls a drop out of the sky.
 
 **The panels.** There are ten, in two groups. Each group has at most one panel open. It opens one after 80 to 100 seconds and
 leaves it open for 230 seconds. One raider at a time can search it and take the beacon. An opening panel calls up to five ARCs
-within 300 metres. A lid that shuts pushes away whoever is in its way.
+within 300 metres. A lid that shuts pushes away whoever is in its way. The map shows all ten for the whole raid, with one icon for
+an open panel and one for a shut panel, and the compass shows an open one from 500 metres on.
 
 **The beacon.** A raider holds the button for 2.5 seconds to set it down, on ground that slopes 30 degrees at most, under open
 sky and at least 40 metres from another beacon. That uses it up. A place that doesn't fit ends the hold. A raid takes 32 beacons;
@@ -57,6 +58,7 @@ guesses:
 
 - Which panel of a group opens next: any but the one before.
 - That an emptied panel shuts at once.
+- That the map shows shut panels too, and the compass only open ones.
 - What the ARCs do that are called, how long they stay on their way, and that a drop calls them when it lands.
 - That the drop appears when it starts to fall, and faces the way the beacon does.
 - What is in a drop. The files only say that it holds four to six stacks, mostly four; ARES draws the number evenly.
@@ -68,7 +70,7 @@ guesses:
 
 - The dust and the bang where a piece of debris hits, and debris that falls elsewhere on the map without a beacon.
 - The beacon itself doesn't draw ARCs, and nothing flies over before the drop.
-- The panels don't show on the map, and the ARCs that walk to them don't sound their alarm.
+- The ARCs that walk to the panels don't sound their alarm.
 - Only the game itself keeps a raider from setting a beacon down on something that moves, such as an ARC. ARES doesn't check.
 - Raiders, bullets and ARCs go through a drop and debris as far as the server knows, and a beacon can be set down right beside
   them.

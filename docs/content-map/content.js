@@ -222,7 +222,7 @@ globalThis.AresContent = {
             {
               "name": "Redirection",
               "status": "present",
-              "note": "Its ARCs. Panels open one after another and give an Emperor Beacon each, which calls a drop with loot. Which panel comes next, what the called ARCs do and what is in a drop are guesses. Debris comes down before a drop, and its large pieces hold loot. The debris that falls elsewhere on the map and the panels' place on the map are missing. The beacons are not yet shown in a live run."
+              "note": "Its ARCs. Panels open one after another and give an Emperor Beacon each, which calls a drop with loot. Which panel comes next, what the called ARCs do and what is in a drop are guesses. Debris comes down before a drop, and its large pieces hold loot. The map shows the panels, and the compass those that are open; that the compass shows only those is a guess. The debris that falls elsewhere on the map is missing. The beacons and the panels' markers are not yet shown in a live run."
             },
             {
               "name": "Uncovered Caches",

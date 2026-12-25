@@ -10,7 +10,16 @@ namespace Ares.Raid.World.Actors;
 /// <param name="OpenedAt">Server world time it opened, or null while it is shut.</param>
 /// <param name="Container">What is inside.</param>
 /// <param name="Opens">Whether the raid opens the panels at all.</param>
-public readonly record struct BeaconPanelView(BeaconPanelState State, double? OpenedAt, SharedContainerState Container, bool Opens);
+public readonly record struct BeaconPanelView(BeaconPanelState State, double? OpenedAt, SharedContainerState Container, bool Opens)
+{
+    /// <summary>
+    /// Whether the map shows it: in a raid that opens the panels, also while it is shut, for which clients have another icon.
+    /// </summary>
+    public bool OnMap => Opens;
+
+    /// <summary>Whether the compass shows it to raiders near it: from the moment its lid moves up until it is shut.</summary>
+    public bool OnCompass => State is BeaconPanelState.Opening or BeaconPanelState.Open;
+}
 
 /// <summary>
 /// The panels with an Emperor Beacon of one raid, shared by its connections. Under their condition each group opens one of its

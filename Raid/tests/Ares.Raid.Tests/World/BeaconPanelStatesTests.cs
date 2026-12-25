@@ -32,6 +32,21 @@ public sealed class BeaconPanelStatesTests
 
         Assert.All(States(others), state => Assert.Equal(BeaconPanelState.Closed, state));
         Assert.False(others.TryTakeOpening(out _));
+        Assert.All(Enumerable.Range(0, others.Count), panel => Assert.Equal((false, false), (others.Get(panel).OnMap, others.Get(panel).OnCompass)));
+    }
+
+    [Fact]
+    public void The_compass_shows_a_panel_from_the_moment_it_opens_until_it_shuts_and_the_map_always()
+    {
+        BeaconPanelStates panels = Raid();
+        HashSet<(BeaconPanelState State, bool OnMap, bool OnCompass)> seen = [];
+        while (_now < Start + 1000)
+        {
+            Step(panels);
+            seen.UnionWith(Enumerable.Range(0, panels.Count).Select(panels.Get).Select(panel => (panel.State, panel.OnMap, panel.OnCompass)));
+        }
+
+        Assert.Equal([(BeaconPanelState.Closed, true, false), (BeaconPanelState.Opening, true, true), (BeaconPanelState.Open, true, true)], seen);
     }
 
     [Fact]
