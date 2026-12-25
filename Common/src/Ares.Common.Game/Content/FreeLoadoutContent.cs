@@ -115,13 +115,13 @@ internal static class FreeLoadoutContent
             throw invalid("shield must be set");
         }
 
-        if (document.QuickUse is null || document.QuickUse.Any(item => item is null || string.IsNullOrWhiteSpace(item.Item) || item.Quantity <= 0))
+        if (document.QuickUse.Any(item => string.IsNullOrWhiteSpace(item.Item) || item.Quantity <= 0))
         {
             throw invalid("quickUse entries must have valid item names and positive quantities");
         }
 
         if (document.Weapons is not { Count: > 0 } weapons
-            || weapons.Any(w => w is null || string.IsNullOrWhiteSpace(w.Item) || string.IsNullOrWhiteSpace(w.AmmoItem) || w.Weight <= 0 || w.AmmoQuantity <= 0))
+            || weapons.Any(w => string.IsNullOrWhiteSpace(w.Item) || string.IsNullOrWhiteSpace(w.AmmoItem) || w.Weight <= 0 || w.AmmoQuantity <= 0))
         {
             throw invalid("weapons must contain valid entries with positive weight and ammo quantity");
         }
@@ -130,7 +130,7 @@ internal static class FreeLoadoutContent
         foreach (FreeLoadoutWeaponDocument weapon in weapons)
         {
             IReadOnlyList<FreeLoadoutWeaponReplacementDocument> rawReplacements = weapon.RareReplacements ?? [];
-            if (rawReplacements.Any(r => r is null || string.IsNullOrWhiteSpace(r.Item) || string.IsNullOrWhiteSpace(r.AmmoItem) || r.Weight <= 0 || r.OutOf <= 0 || r.AmmoQuantity <= 0))
+            if (rawReplacements.Any(r => string.IsNullOrWhiteSpace(r.Item) || string.IsNullOrWhiteSpace(r.AmmoItem) || r.Weight <= 0 || r.OutOf <= 0 || r.AmmoQuantity <= 0))
             {
                 throw invalid($"rareReplacements for {weapon.Item} must have valid item names and positive weight, outOf, and ammoQuantity");
             }
@@ -178,6 +178,8 @@ internal static class FreeLoadoutContent
                 CheckItem(replacement.AmmoItem, "rareReplacements ammoItem");
             }
         }
+
+        return;
 
         void CheckItem(string technicalName, string field)
         {

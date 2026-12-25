@@ -27,6 +27,7 @@ change your server.
 | What Scrappy finds and eats, and his upgrades | `scrappy.json` | [Workshop](workshop.md#scrappy) |
 | Stash size and upgrades | `stash.json` | [Stash and traders](stash-and-traders.md#stash) |
 | Loadout slots | `loadout.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
+| What a free loadout holds | `free-loadout.json` | [Stash and traders](stash-and-traders.md#free-loadout) |
 | What recycling an item gives | `item-recycling.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Item quality levels in menus | `item-quality-levels.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Damage to players, going down, dying | `player-damage.json` | [Players](players.md#damage-and-death) |

@@ -128,7 +128,7 @@ public sealed partial class InventoryStore
 
     // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.
     // On death/loss/returned, the main stash is also left untouched.
-    // Guess: on extraction, carried items are moved into the stash up to remaining stash capacity.
+    // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost.
     private RaidSettlement SettleFreeLoadout(RaidResult result, DateTimeOffset now)
     {
         long revision = checked(_state.Revision + 1);

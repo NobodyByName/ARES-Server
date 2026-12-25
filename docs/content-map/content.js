@@ -61,6 +61,12 @@ globalThis.AresContent = {
               "note": "The Dam, Buried City and Spaceport were played in live runs so far."
             },
             {
+              "name": "Free loadout",
+              "id": "free-loadout",
+              "status": "present",
+              "note": "A raid with a free kit instead of the own loadout, which stays as it is. What the kit holds is a guess, and so is that extracted items which don't fit in the stash are lost. Not yet shown in a live run."
+            },
+            {
               "name": "Spawning in",
               "id": "spawning",
               "status": "working",

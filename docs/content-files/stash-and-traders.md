@@ -73,6 +73,23 @@ recipes.
 Officially, player levels, quests and other progress grant them. In ARES every account owns them all, and gets any missing ones at sign-in. Each must
 be unique, not stackable, have a `maxAmount` of 1, and not be an item the game data already has.
 
+## Free loadout
+
+`free-loadout.json` sets what a raider gets who goes into a raid with a free loadout. Items appear by technical name, not
+by asset id.
+
+| Setting | What it does |
+| --- | --- |
+| `augment`, `shield` | The augment and the shield. |
+| `quickUse` | The items in the quick use slots, each with a `quantity`. |
+| `weapons` | The weapons to choose from; each raid gets one. A higher `weight` makes a weapon more likely. |
+| `ammoItem`, `ammoQuantity` | The ammo that comes with the weapon, in the backpack. |
+| `rareReplacements` | Better weapons that sometimes take the weapon's place: `weight` in `outOf` times. All of one weapon need the same `outOf`. |
+
+- The raider's own loadout stays as it is.
+- What the raider extracts with goes to the stash. What doesn't fit there is lost, which is a guess.
+- The items, their amounts and the odds are guesses too.
+
 ## Other item files
 
 | File | What it holds |

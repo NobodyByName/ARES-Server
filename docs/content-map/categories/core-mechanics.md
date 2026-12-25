@@ -27,18 +27,19 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | The Dam, Buried City and Spaceport were played in live runs so far. |
-| <a id="content-root-0-1-1"></a>Spawning in | Working | Party spawns need more testing. |
-| <a id="content-root-0-1-2"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
-| <a id="content-root-0-1-3"></a>Extraction | Working | Elevators, Raider Hatches and metros. Airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing. |
-| <a id="content-root-0-1-4"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
-| <a id="content-root-0-1-5"></a>Disconnects | Working | Other players still see the leaver's animations running. A player dropped by an error in the server's own update of them (not in handling a packet they sent, nor for something that cannot be sent to them) keeps what they still carry of the items they brought in and everything in the Safe Pocket, unless they are downed; not yet shown in a live run. A second client of a player who is in the raid is refused until the first one has been silent for 5 seconds. |
-| <a id="content-root-0-1-6"></a>Rejoining a raid | Present | A player whose connection broke gets back into the raid as long as it still holds their place, by queueing for the same raid again. The game's own offer to rejoin is missing. Not yet shown in a live run. |
-| <a id="content-root-0-1-7"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run. |
-| <a id="content-root-0-1-8"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
-| <a id="content-root-0-1-9"></a>End-of-raid results | Present | Sent at the end of a raid, with the experience it gave. In the last live run the screen didn't appear after one of two raids. The quest progress and the summary of the journey stay empty, and after a death the loadout is missing. |
-| <a id="content-root-0-1-10"></a>Raid timer | Working | Counts the raid down with its voice lines, shuts the ways out down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value. |
-| <a id="content-root-0-1-11"></a>Distant landings | Working | The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run. |
-| <a id="content-root-0-1-12"></a>Weather | Present | Raids draw one of their map's weathers; not yet checked in a live run. |
+| <a id="content-root-0-1-1"></a>Free loadout | Present | A raid with a free kit instead of the own loadout, which stays as it is. What the kit holds is a guess, and so is that extracted items which don't fit in the stash are lost. Not yet shown in a live run. |
+| <a id="content-root-0-1-2"></a>Spawning in | Working | Party spawns need more testing. |
+| <a id="content-root-0-1-3"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
+| <a id="content-root-0-1-4"></a>Extraction | Working | Elevators, Raider Hatches and metros. Airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing. |
+| <a id="content-root-0-1-5"></a>Surrender | Working | The character is killed where it stands and leaves a body. |
+| <a id="content-root-0-1-6"></a>Disconnects | Working | Other players still see the leaver's animations running. A player dropped by an error in the server's own update of them (not in handling a packet they sent, nor for something that cannot be sent to them) keeps what they still carry of the items they brought in and everything in the Safe Pocket, unless they are downed; not yet shown in a live run. A second client of a player who is in the raid is refused until the first one has been silent for 5 seconds. |
+| <a id="content-root-0-1-7"></a>Rejoining a raid | Present | A player whose connection broke gets back into the raid as long as it still holds their place, by queueing for the same raid again. The game's own offer to rejoin is missing. Not yet shown in a live run. |
+| <a id="content-root-0-1-8"></a>Downed state and revives | Working | Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run. |
+| <a id="content-root-0-1-9"></a>Death | Working | The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet. |
+| <a id="content-root-0-1-10"></a>End-of-raid results | Present | Sent at the end of a raid, with the experience it gave. In the last live run the screen didn't appear after one of two raids. The quest progress and the summary of the journey stay empty, and after a death the loadout is missing. |
+| <a id="content-root-0-1-11"></a>Raid timer | Working | Counts the raid down with its voice lines, shuts the ways out down one by one and ends the raid. How long a called elevator holds off the end is a setting, not the game's own value. |
+| <a id="content-root-0-1-12"></a>Distant landings | Working | The three big ARC landings of the last minutes and the smoke column on the horizon. The lights that cross the sky at the start and a few minutes later are in but not yet seen in a live run. |
+| <a id="content-root-0-1-13"></a>Weather | Present | Raids draw one of their map's weathers; not yet checked in a live run. |
 
 <a id="content-root-0-2"></a>
 
@@ -85,7 +86,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-3-8"></a>Throwables | Not implemented | Grenades and other throwables can be carried into a raid, but not thrown. |
 | <a id="content-root-0-3-9"></a>Deployables and traps | Present | Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when a foe or an ARC comes near and can be disarmed by their owner, or by others with a skill; not yet shown in a live run. Barricades, traps and placed ziplines are missing. |
 | <a id="content-root-0-3-10"></a>Gadgets | Working | Snap Hook only. |
-| <a id="content-root-0-3-11"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
+| <a id="content-root-0-3-11"></a>Healing and shield recharging | Almost complete | Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-8). |
 | <a id="content-root-0-3-12"></a>Fitting weapon mods | Present | Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground. |
 | <a id="content-root-0-3-13"></a>Durability and repair | Present | Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids; none of it is shown in a live run yet. |
 | <a id="content-root-0-3-14"></a>Augment skills | Not implemented |  |
