@@ -80,7 +80,7 @@ internal sealed class BlueprintFunction
         {
             ScriptToken.LocalVariable or ScriptToken.InstanceVariable or ScriptToken.DefaultVariable or ScriptToken.LocalOutVariable => Of(Field()),
             ScriptToken.Return or ScriptToken.ComputedJump or ScriptToken.PopExecutionFlowIfNot => Of(null, Next()),
-            ScriptToken.Jump or ScriptToken.PushExecutionFlow or ScriptToken.IntConstant => Of(Int32()),
+            ScriptToken.Jump or ScriptToken.PushExecutionFlow or ScriptToken.IntConstant or ScriptToken.SkipOffsetConstant => Of(Int32()),
             ScriptToken.JumpIfNot => Of(Int32(), Next()),
             ScriptToken.Let => Of(Field(), Next(), Next()),
             ScriptToken.LetBool or ScriptToken.LetObject or ScriptToken.ArrayElement => Of(null, Next(), Next()),

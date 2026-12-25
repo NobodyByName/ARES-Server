@@ -20,8 +20,20 @@ public static class LootContainerBlueprintMembers
     /// <summary>Name prefixes of container Blueprint packages. The card reader is the printer of the Locked Gate's security codes.</summary>
     public static IReadOnlyList<string> BlueprintPrefixes { get; } = ["BP_SalvageContainer_", "BP_SocketContainer_", "BP_CardReader"];
 
-    /// <summary>Variable of a container Blueprint: seconds until an emptied container can be searched like new. Few Blueprints have it.</summary>
-    public const string InteractionReset = "Interaction Reset";
+    /// <summary>Prefix of the name of a Blueprint's event graph function, before the Blueprint's own name.</summary>
+    public const string EventGraphPrefix = "ExecuteUbergraph_";
+
+    /// <summary>
+    /// The function a container's event graph calls to draw new contents. The few Blueprints that do so give the container
+    /// back after a wait (<see cref="Delay"/>).
+    /// </summary>
+    public const string SpawnLoot = "SpawnDynamicLoot_Server";
+
+    /// <summary>Name of the engine function that makes an event graph wait; its second argument is the seconds.</summary>
+    public const string Delay = "Delay";
+
+    /// <summary><c>ASalvageContainerSingle.bInstantLoot</c>: whether the container disappears once a raider has collected it, as plants do.</summary>
+    public const string InstantLoot = "bInstantLoot";
 
     /// <summary><c>ALootContainer.bPlayersCanDepositItems</c>.</summary>
     public const string PlayersCanDepositItems = "bPlayersCanDepositItems";

@@ -43,7 +43,7 @@ internal static class SyntheticLootScripts
         Class(types, "UBaseInteractionComponent", "USceneComponent", (B.ForceImmobilize, ScriptMemberType.Bool), (B.PromptDistancePreset, ScriptMemberType.Int32));
         Enum(enums, B.InteractionTypeEnum, "Press", "Hold", B.ContinuousInteraction);
         Enum(enums, B.PromptDistancePresetEnum, B.StandardPreset, "Custom");
-        Class(types, B.ScriptActor, "ALootContainerSingle", ("Unused", ScriptMemberType.Bool));
+        Class(types, B.ScriptActor, "ALootContainerSingle", (B.InstantLoot, ScriptMemberType.Bool));
         Class(types, "ALootContainerSingle", "ALootContainer",
             ("ReplicatedState", ScriptMemberType.Int32),
             (B.UseLidAnimationForOpenDelay, ScriptMemberType.Bool),

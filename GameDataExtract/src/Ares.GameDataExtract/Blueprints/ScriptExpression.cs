@@ -63,6 +63,7 @@ internal enum ScriptToken : byte
     PopExecutionFlowIfNot = 0x4F,
     EndOfScript = 0x53,
     WireTracepoint = 0x5A,
+    SkipOffsetConstant = 0x5B,
     Tracepoint = 0x5E,
     LetObject = 0x5F,
     ArrayConstant = 0x65,

@@ -115,7 +115,8 @@ internal sealed class LootContainerClassReader
             Merge(templates.Interaction, package, PropertyReader.ReadExport(package, parts[B.InteractionComponent], _interaction, B.ScriptComponentTrailer));
             Merge(templates.Container, package, PropertyReader.ReadExport(package, parts[B.ItemContainerComponent], _container, B.ScriptComponentTrailer));
             MergeInteractions(templates, package, PropertyReader.ReadExport(package, parts[B.QuestComponent], _quest, B.ScriptComponentTrailer));
-            MergeActor(templates.Actor, package, ClassDefault(package, type));
+            templates.Restock = LootRestockScript.Wait(_packages, package, type) ?? templates.Restock;
+            MergeActor(templates, package, ClassDefault(package, type));
             if (parts.GetValueOrDefault(B.AnimationComponent) is { } animation)
             {
                 MergeLid(templates, package, animation);
@@ -224,7 +225,13 @@ internal sealed class LootContainerClassReader
         {
             Acquisition = Acquisition(classPath, interaction),
             HoldsEverySearch = !Value(interaction, B.DisableHoldAfterFirstOpen, LootInteractionDefaults.DisablesHoldAfterFirstOpen),
-            ResetSeconds = templates.Actor.GetValueOrDefault(B.InteractionReset) is { } reset ? Convert.ToDouble(reset, CultureInfo.InvariantCulture) : null,
+            ResetSeconds = templates.Restock switch
+            {
+                null => null,
+                string variable => Convert.ToDouble(templates.Actor.GetValueOrDefault(variable) ?? throw new InvalidDataException($"{classPath}: no value of {variable}"), CultureInfo.InvariantCulture),
+                { } seconds => Convert.ToDouble(seconds, CultureInfo.InvariantCulture),
+            },
+            HiddenOnceCollected = Value(templates.Actor, B.InstantLoot, false),
             TakeOnly = !Value(templates.Actor, B.PlayersCanDepositItems, LootInteractionDefaults.PlayersCanDepositItems),
         };
     }
@@ -296,15 +303,15 @@ internal sealed class LootContainerClassReader
             ?? throw new InvalidDataException($"{package.Name}: no class default {name}");
     }
 
-    /// <summary>Applies the lid settings, the reset time and whether players can put items in, as a Blueprint's class default stores them.</summary>
-    private void MergeActor(Dictionary<string, object?> values, CookedPackage package, ZenExport archetype)
+    /// <summary>
+    /// Applies the lid settings, whether players can put items in, whether the container disappears and the variable that
+    /// holds its reset time, as a Blueprint's class default stores them.
+    /// </summary>
+    private void MergeActor(Templates templates, CookedPackage package, ZenExport archetype)
     {
-        StructSchema schema = _classes.ForObject(new ExportRef(package, archetype));
-
-        // Only a few Blueprints declare the reset time.
-        string[] names = [.. new[] { B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.PlayersCanDepositItems, B.InteractionReset }
-            .Where(name => name != B.InteractionReset || schema.Declares(name))];
-        PropertyBag own = SchemaPrefix.Read(package, archetype, schema, names);
+        Dictionary<string, object?> values = templates.Actor;
+        string[] names = [B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.PlayersCanDepositItems, B.InstantLoot, .. templates.Restock is string variable ? [variable] : Array.Empty<string>()];
+        PropertyBag own = SchemaPrefix.Read(package, archetype, _classes.ForObject(new ExportRef(package, archetype)), names);
         foreach (string name in names)
         {
             if (own.Contains(name))
@@ -488,8 +495,11 @@ internal sealed class LootContainerClassReader
 
         public Dictionary<string, object?> Container { get; } = new(StringComparer.Ordinal);
 
-        /// <summary>The lid settings of the class defaults.</summary>
+        /// <summary>The settings of the class defaults.</summary>
         public Dictionary<string, object?> Actor { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The wait before the container is given back (<see cref="LootRestockScript.Wait"/>).</summary>
+        public object? Restock { get; set; }
 
         /// <summary>The curve asset of the first lid animation track, or <see langword="null"/> without tracks.</summary>
         public ExportRef? LidCurve { get; set; }
