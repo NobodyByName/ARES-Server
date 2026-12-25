@@ -17,7 +17,7 @@ public static class ArcGunnery
 
     // Minimum half-angle (degrees) applied when a gun has non-zero spread, plus moving-target and burst-bloom dispersion,
     // so official sub-2° angles cannot guarantee 100/100 hits against a 35 cm player capsule at normal combat range.
-    public const double MinCombatSpreadDegrees = 2.5;
+    private const double MinCombatSpreadDegrees = 2.5;
     private const double MovingTargetSpreadReferenceSpeed = 400;
     private const double MaxMovingTargetSpreadDegrees = 2.0;
     private const double SpreadPerBurstShotDegrees = 0.25;
