@@ -109,14 +109,14 @@ public sealed class FreeLoadoutTests
         Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_Augment_Looting_FreeLoadout"));
         Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_SMG_01"));
         Assert.Equal(before.Stash.Items.Select(i => i.InstanceId), store.Inventory.Stash.Items.Select(i => i.InstanceId));
-        Assert.Equal(before.Loadout, store.Inventory.Loadout);
+        AssertSameLoadout(before.Loadout, store.Inventory.Loadout);
 
         RaidResult died = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Lost, []) { Experience = 100, Seconds = 180 };
         Assert.Equal(RaidSettlement.Saved, store.Settle(died, s_now.AddMinutes(3)));
 
         Assert.Null(store.ReservedTicketId);
         Assert.Equal(before.Stash.Items.Select(i => i.InstanceId), store.Inventory.Stash.Items.Select(i => i.InstanceId));
-        Assert.Equal(before.Loadout, store.Inventory.Loadout);
+        AssertSameLoadout(before.Loadout, store.Inventory.Loadout);
         Assert.Equal(before.Experience + 100, store.Inventory.Experience);
         Assert.Equal(before.KnownRaidsPlayed + 1, store.Inventory.RaidsPlayed);
     }
@@ -148,7 +148,7 @@ public sealed class FreeLoadoutTests
         Assert.Equal(RaidSettlement.Saved, store.Settle(extracted, s_now.AddMinutes(5)));
 
         Assert.Null(store.ReservedTicketId);
-        Assert.Equal(before.Loadout, store.Inventory.Loadout);
+        AssertSameLoadout(before.Loadout, store.Inventory.Loadout);
         Assert.Contains(store.Inventory.Stash.Items, item => item.InstanceId == extractedId && item.Quantity == 25);
         Assert.Equal(before.Experience + 250, store.Inventory.Experience);
         Assert.Equal(before.KnownRaidsPlayed + 1, store.Inventory.RaidsPlayed);
@@ -170,6 +170,17 @@ public sealed class FreeLoadoutTests
         Assert.Equal(ticket, store.ReservedTicketId);
         store.Release(ticket);
         Assert.Null(store.ReservedTicketId);
+    }
+
+    private static void AssertSameLoadout(PlayerLoadoutState expected, PlayerLoadoutState actual)
+    {
+        Assert.Equal(expected.Augment, actual.Augment);
+        Assert.Equal(expected.Shield, actual.Shield);
+        Assert.Equal(expected.MainWeapon, actual.MainWeapon);
+        Assert.Equal(expected.SecondaryWeapon, actual.SecondaryWeapon);
+        Assert.Equal(expected.Backpack.Items, actual.Backpack.Items);
+        Assert.Equal(expected.QuickUse.Items, actual.QuickUse.Items);
+        Assert.Equal(expected.SafePockets.Items, actual.SafePockets.Items);
     }
 
     private static string FindContentDirectory()
