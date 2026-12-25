@@ -170,7 +170,8 @@ public sealed partial class InventoryStore
     public InventoryOperationsRequest OfferOperations(AcceptOfferRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return new InventoryOperationsRequest([new AcceptOffer(request.OfferId, request.Amount, Payment(request.OfferId, request.Amount, request.ItemsToConsume), [])], null);
+        return new InventoryOperationsRequest([new AcceptOffer(request.OfferId, request.Amount, Payment(request.OfferId, request.Amount, request.ItemsToConsume), [])],
+            request.RequestId);
     }
 
     /// <summary>The operation batch that buys a workshop station and places it in the slot the player clicked.</summary>

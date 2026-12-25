@@ -316,6 +316,25 @@ public sealed class OfferTests : IDisposable
     }
 
     [Fact]
+    public void A_retried_direct_offer_purchase_is_counted_once_and_distinct_requests_both_succeed()
+    {
+        InventoryStore store = Create();
+        OfferDescription offer = Limited("Simple Gun Parts");
+        Seeds(store, 3 * Price(offer));
+        InventoryOperationsRequest retry = store.OfferOperations(new AcceptOfferRequest(offer.OfferId, [], 1, "direct-offer-retry"));
+
+        ServiceReply first = store.Commit(retry, s_day);
+        ServiceReply retried = store.Commit(retry, s_day.AddMinutes(1));
+        ServiceReply second = store.Commit(store.OfferOperations(new AcceptOfferRequest(offer.OfferId, [], 1, "direct-offer-second")), s_day.AddMinutes(2));
+
+        Assert.Equal((200, 200, 200), (first.StatusCode, retried.StatusCode, second.StatusCode));
+        Assert.Equal(Assert.Single(Offers(first).TransactionsCreated), Assert.Single(Offers(retried).TransactionsUpdated));
+        Assert.Equal(2, Assert.Single(Offers(second).TransactionsUpdated).Amount);
+        Assert.Equal(2, Assert.Single(store.Inventory.OfferTransactions).Amount);
+        Assert.Equal(Price(offer), Owned(store, ItemTechnicalNames.AssortedSeeds));
+    }
+
+    [Fact]
     public void Unlimited_offers_record_no_transaction_and_offers_of_one_trader_share_an_owner()
     {
         InventoryStore store = Create();
