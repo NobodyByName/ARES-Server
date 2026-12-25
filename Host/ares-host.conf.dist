@@ -51,8 +51,9 @@ session-control-token-file =
 # Most players in one raid, across every party: at least 1. A new party joins a running raid
 # on its map that has room, else Host starts another raid.
 raid-players = 16
-# Seconds after a raid's first party during which other parties may join it (0 to 600).
-raid-fill-seconds = 60
+# Seconds after a raid's first party during which other parties may join it (0 to 1800). Empty: as long
+# as the game lets them, which is 12 minutes in a regular raid. A longer time than that has no effect.
+raid-fill-seconds =
 # When a ticket's raid fails to start this many times in a row (ARES-Raid exits or does not answer
 # before its raid exists), matchmaking fails for that ticket and its players get their loadout back
 # (1 to 100). Queueing again starts afresh.

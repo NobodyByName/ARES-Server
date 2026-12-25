@@ -326,6 +326,26 @@ public sealed partial class WorldState
         }
     }
 
+    /// <summary>Updates a reconnecting player's pawn transform and controller spawn location.</summary>
+    /// <param name="player">The player's existing world actors.</param>
+    /// <param name="location">The capsule centre where the character spawns on reconnect.</param>
+    /// <param name="rotation">The facing rotation to restore.</param>
+    internal void UpdatePawnSpawn(WorldPlayer player, Vector3D location, Rotator rotation)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        lock (_lock)
+        {
+            WorldActor pawn = _actors[player.Pawn];
+            _actors[player.Pawn] = pawn with { Location = location, Rotation = rotation };
+            WorldActor controller = _actors[player.Controller];
+            Dictionary<string, object?> properties = new(controller.Properties)
+            {
+                [PropertyNames.SpawnLocation] = location,
+            };
+            _actors[player.Controller] = controller with { Properties = properties };
+        }
+    }
+
     /// <summary>The player whose character an ARC targets.</summary>
     /// <param name="target">The character's <see cref="ArcAiState.TargetComponentName"/> component.</param>
     /// <returns>The player, or null.</returns>

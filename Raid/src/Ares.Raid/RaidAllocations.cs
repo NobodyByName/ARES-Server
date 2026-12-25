@@ -8,6 +8,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid;
@@ -25,7 +26,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private const double DefaultInitializationTimeout = 120;
 
     /// <summary>Seconds after the first reservation during which other parties may join.</summary>
-    private const double DefaultFillWindow = 60;
+    private const double DefaultFillWindow = RoundSessionDefaults.LateJoinSeconds;
 
     /// <summary>Seconds a finished party waits for Host to settle its results before they are dropped.</summary>
     private const double DefaultSettleTimeout = 600;
@@ -59,7 +60,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     /// <param name="clock">Monotonic clock in seconds.</param>
     /// <param name="maxPlayers">Most players in the raid, across every party.</param>
     /// <param name="initializationTimeout">Seconds a reservation lives without activity, and the first one may take to arrive (up to 600).</param>
-    /// <param name="fillWindow">Seconds after the first reservation during which other parties may join (0 to 600).</param>
+    /// <param name="fillWindow">Seconds after the first reservation during which other parties may join (0 or more; by default as long as the game lets parties join a regular raid).</param>
     /// <param name="settleTimeout">Seconds a finished party waits for Host to settle its results (more than 0).</param>
     /// <param name="log">Where results dropped unsettled are reported, or null.</param>
     /// <param name="mapCondition">Key of the map condition the raid is under, or null for a regular raid; parties that queued for another are refused.</param>
@@ -77,7 +78,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             throw new ArgumentOutOfRangeException(nameof(initializationTimeout));
         }
 
-        if (fillWindow is < 0 or > 600)
+        if (fillWindow < 0 || !double.IsFinite(fillWindow))
         {
             throw new ArgumentOutOfRangeException(nameof(fillWindow));
         }
@@ -327,7 +328,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private AllocationResult Join(string matchId, AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
         IReadOnlyList<PlayerAppearance>? appearances)
     {
-        if (_clock() >= _fillDeadline || _parties.Sum(item => item.Players.Length) + request.PartyMemberIds.Count > _maxPlayers
+        int activePlayers = _parties.Sum(item => item.Finished is not null ? 0 : item.Seats.Count(seat => seat is { Expired: false, Left: false }));
+        if (_clock() >= _fillDeadline || activePlayers + request.PartyMemberIds.Count > _maxPlayers
             || _parties.TrueForAll(item => item.Finished is not null) || !_worlds.AcceptingPlayers(matchId))
         {
             return AllocationResult.Failure(StatusCodes.Status409Conflict, "session_capacity_reached");

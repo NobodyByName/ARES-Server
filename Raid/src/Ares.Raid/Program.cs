@@ -123,7 +123,8 @@ if (arrivals is not null && MapCollisionLoader.MissingShip(arrivals, raidData.Ma
 
 LoopProfile profile = new();
 RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition, arrivals: arrivals);
-double fillSeconds = Math.Min(configuration.FillSeconds, condition?.LateJoinSeconds ?? RoundSessionDefaults.LateJoinSeconds);
+double lateJoinSeconds = condition?.LateJoinSeconds ?? RoundSessionDefaults.LateJoinSeconds;
+double fillSeconds = Math.Min(configuration.FillSeconds ?? lateJoinSeconds, lateJoinSeconds);
 RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), configuration.Scenario, worlds, Clock,
     configuration.MaxPlayers, fillWindow: fillSeconds, log: log, mapCondition: condition?.Key);
 HandshakeServer handshake = new(GameBuild.NetworkChecksum, 0, clock: Clock);
