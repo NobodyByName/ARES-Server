@@ -72,6 +72,36 @@ public sealed record PlayerStation(long AssetId, int Slot);
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Skip)]
 public sealed record PlayerWorkshop(IReadOnlyList<PlayerStation> Stations);
 
+/// <summary>
+/// Persistent lifetime raid counters tracked by Host until the client's player-stats endpoint format is decoded.
+/// </summary>
+public sealed record PlayerStats
+{
+    /// <summary>Raids settled with <c>EXTRACTED</c>.</summary>
+    public long RaidsExtracted { get; init; }
+
+    /// <summary>Raids settled as lost (death, surrender, disconnect, or an over-returned loadout).</summary>
+    public long RaidsLost { get; init; }
+
+    /// <summary>Raids settled with <c>RETURNED</c> after a server error.</summary>
+    public long RaidsReturned { get; init; }
+
+    /// <summary>Cumulative seconds spent in settled raids.</summary>
+    public double SecondsInRaids { get; init; }
+
+    /// <summary>Cumulative experience earned across settled raids.</summary>
+    public long ExperienceEarned { get; init; }
+
+    /// <summary>Number of new item stacks (including mods) kept from settled raids that were not in the brought loadout.</summary>
+    public long ItemsLooted { get; init; }
+
+    /// <summary>Total quantity of new items (including mods) kept from settled raids that were not in the brought loadout.</summary>
+    public long ItemQuantityLooted { get; init; }
+
+    /// <summary>Zeroed counters for a fresh account or a save written before stats were tracked.</summary>
+    public static PlayerStats Empty { get; } = new();
+}
+
 /// <summary>Persistent stash, equipped items and carried contents.</summary>
 public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoadoutState Loadout)
 {
@@ -115,6 +145,14 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     [JsonIgnore]
     public long KnownRaidsPlayed => RaidsPlayed ?? (Experience > 0 ? LevelTracks.FewRaids : 0);
 
+    /// <summary>Lifetime raid counters; null when saved before Host tracked them (<see cref="KnownStats"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerStats? Stats { get; init; }
+
+    /// <summary><see cref="Stats"/>, defaulting to <see cref="PlayerStats.Empty"/> for saves written before stats were tracked.</summary>
+    [JsonIgnore]
+    public PlayerStats KnownStats => Stats ?? PlayerStats.Empty;
+
     /// <summary>
     /// The unlocked skills, in the order they were unlocked. The points left to spend follow from them and the
     /// experience (<see cref="SkillTree.PointsEarned"/>) and are not stored.
@@ -131,6 +169,7 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
         new PlayerLoadoutState(null, null, null, null, new PlayerItemContainer([]), new PlayerItemContainer([]), new PlayerItemContainer([])))
     {
         RaidsPlayed = 0,
+        Stats = PlayerStats.Empty,
     };
 }
 
