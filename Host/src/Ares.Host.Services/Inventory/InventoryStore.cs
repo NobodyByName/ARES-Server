@@ -446,15 +446,19 @@ public sealed partial class InventoryStore
         }
     }
 
-    private void Save(PlayerInventory candidate, InventoryReservation? reservation = null)
+    private void Save(PlayerInventory candidate, InventoryReservation? reservation = null) =>
+        Save(candidate, InventoryProjection.Create(Catalog, _userId, candidate), reservation);
+
+    private void Save(PlayerInventory candidate, InventoryProjection projection, InventoryReservation? reservation = null)
     {
-        InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, candidate);
-        if (JsonSerializer.SerializeToUtf8Bytes(candidate, SerializationOptions).Length > 1048576)
+        byte[] serialized = JsonSerializer.SerializeToUtf8Bytes(candidate, SerializationOptions);
+        if (serialized.Length > 1048576)
         {
             throw new InvalidDataException("Inventory save is too large");
         }
 
-        _database.SaveInventory(Catalog, _userId, candidate, _version, reservation, _state.RaidTicketId);
+        using JsonDocument document = JsonDocument.Parse(serialized);
+        _database.SaveInventory(Catalog, _userId, candidate, _version, reservation, _state.RaidTicketId, document.RootElement);
         _version = checked(_version + 1);
         _state = candidate;
         _projection = projection;
