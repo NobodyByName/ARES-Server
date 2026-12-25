@@ -130,6 +130,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string LaunchTowerBoxes(string mapName) => GameDataFiles.MapFile(mapName, "launch-tower-boxes.json");
 
+    /// <summary>The wrecks of ARCs the map places (<see cref="Structs.Game.World.Husks"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Husks(string mapName) => GameDataFiles.MapFile(mapName, "husks.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");

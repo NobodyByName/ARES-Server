@@ -503,6 +503,60 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_wrecks_a_map_places_are_searched_with_a_hold_and_a_Baron_after_its_breach()
+    {
+        MapData[] maps = [.. Data.Maps.Where(map => map.Husks is not null)];
+        Assert.SkipWhen(maps.Length == 0, "The game data was extracted before it held the wrecks, or without their maps.");
+
+        Assert.All(maps, map =>
+        {
+            Husks husks = map.Husks!;
+            Assert.Equal(husks.Models.Length, husks.Placed.Select(husk => husk.Model).Distinct().Count());
+            Assert.All(husks.Placed, husk =>
+            {
+                HuskModel model = husks.Models[husk.Model];
+                Assert.Equal((model.Breach is null, model.Containers.Length), (husk.Breach is null, husk.Searches.Length));
+
+                // Its own container replaces the one its mesh has a socket for.
+                Assert.DoesNotContain(map.LootSockets, socket => socket.Cell == husk.Cell && socket.Actor == husk.Actor);
+            });
+        });
+
+        Dictionary<string, HuskModel> models = maps.SelectMany(map => map.Husks!.Models).DistinctBy(model => model.Class).ToDictionary(model => HuskClasses.Blueprints.Single(blueprint =>
+            model.Class.StartsWith($"{blueprint}.", StringComparison.Ordinal)).Split('/')[^1], StringComparer.Ordinal);
+        Assert.All(models, entry => Assert.All(entry.Value.Containers, container => Assert.Contains(container.Container.LootType, HuskClasses.LootTypes)));
+        if (Data.OtherMaps.IsEmpty)
+        {
+            Assert.Equal(HuskClasses.Blueprints.Count, models.Count);
+        }
+
+        AssertHold("BP_ARCHusk_Medium_WA", 1, 4.5);
+        AssertHold("BP_ARCHusk_Small_WA", 1, 2.5);
+        AssertHold("BP_HuskPile", 6, 5);
+        AssertHold("BP_Husk_BaronHead_WA", 1, 0);
+        if (!models.TryGetValue("BP_Husk_BaronHead_WA", out HuskModel? baron))
+        {
+            return;
+        }
+
+        Assert.Equal((8.0, true), (baron.Breach!.Interaction.HoldSeconds, baron.Breach.KeepsProgress));
+        Assert.NotNull(Data.Loot.FindBreachItemList(baron.Breach.BreachItems!));
+        return;
+
+        void AssertHold(string name, int containers, double seconds)
+        {
+            if (!models.TryGetValue(name, out HuskModel? model))
+            {
+                return;
+            }
+
+            Assert.Equal((containers, name == "BP_Husk_BaronHead_WA"), (model.Containers.Length, model.Breach is not null));
+            Assert.All(model.Containers, container => Assert.Equal((seconds, seconds > 0), (container.Container.HoldSeconds, container.Container.EquipsRaiderTool)));
+            Assert.Equal(containers, model.Containers.Select(container => container.Container.Container).Distinct(StringComparer.Ordinal).Count());
+        }
+    }
+
+    [RealDataFact]
     public void An_Emperor_Beacon_calls_a_drop_with_debris()
     {
         Assert.SkipWhen(Data.Items.EmperorBeacons.IsEmpty, "The game data was extracted before it held the Emperor Beacons.");

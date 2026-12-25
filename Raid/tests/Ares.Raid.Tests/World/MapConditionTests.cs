@@ -216,6 +216,7 @@ public sealed class MapConditionTests
             string[] own = Layers(data, condition.DataLayers.Except(regular.DataLayers));
             return data.Map.LootSockets.Select(socket => socket.DataLayer).Concat(data.Map.LooseItemSockets.Select(socket => socket.DataLayer))
                 .Concat(data.Map.PlacedLoot.Select(container => container.DataLayer)).Concat(data.Map.DynamicLootSpawners.Select(spawner => spawner.DataLayer))
+                .Concat(data.Map.Husks?.Placed.Select(husk => husk.DataLayer) ?? [])
                 .Any(layer => own.Contains(layer));
         }
     }

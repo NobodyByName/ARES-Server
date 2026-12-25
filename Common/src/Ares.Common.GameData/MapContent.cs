@@ -140,6 +140,9 @@ public sealed record MapContent
     /// <summary>The one row of <see cref="MapTables.LaunchTowerBoxes"/>, or null when the table is missing.</summary>
     public LaunchTowerBoxes? LaunchTowerBoxes { get; init; }
 
+    /// <summary>The one row of <see cref="MapTables.Husks"/>, or null when the table is missing.</summary>
+    public Husks? Husks { get; init; }
+
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
     public MultiProbeModel? MultiProbeModel { get; init; }
 

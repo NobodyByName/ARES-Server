@@ -245,8 +245,9 @@ public static class LootTags
     /// <summary>
     /// The tags a loot container can have: those of the container types, the loot types the maps give the containers they
     /// place, those of the hatches of the extractors that land on them, those of the lockers and the cores of the Harvesters,
-    /// those of the panels with an Emperor Beacon and of the drops it calls, and that of the boxes on the launch towers. A map
-    /// with the towers' generators knows it even when its data is older than the boxes.
+    /// those of the panels with an Emperor Beacon and of the drops it calls, that of the boxes on the launch towers, and those
+    /// of the wrecks of ARCs. A map with the towers' generators knows theirs even when its data is older than the boxes, and
+    /// those of the wrecks are always known, also with data older than them.
     /// </summary>
     /// <param name="data">The game data.</param>
     /// <returns>The tags, each once.</returns>
@@ -261,6 +262,7 @@ public static class LootTags
                 .Concat(data.Maps.SelectMany(map => map.Harvesters).SelectMany(harvester =>
                     harvester.Lockers.Select(locker => locker.LootType).Concat(harvester.Core.Containers.Select(container => container.LootType))))
                 .Concat(data.Maps.Select(map => map.BeaconPanels?.Container.LootType).OfType<string>())
+                .Concat(HuskClasses.LootTypes)
                 .Concat(data.Maps.Where(map => !map.PowerGenerators.IsDefaultOrEmpty).Select(_ => LaunchTowerBoxClasses.LootType))
                 .Concat(data.Items.EmperorBeacons.SelectMany(beacon => beacon.Drop.Debris.Large.Select(piece => piece.Container!.LootType).Prepend(beacon.Drop.Container.LootType)))
                 .Distinct(StringComparer.OrdinalIgnoreCase),

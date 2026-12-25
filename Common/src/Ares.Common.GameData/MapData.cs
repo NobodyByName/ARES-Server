@@ -67,6 +67,7 @@ public sealed class MapData
         LandedExtractors = content.LandedExtractors;
         BeaconPanels = content.BeaconPanels;
         LaunchTowerBoxes = content.LaunchTowerBoxes;
+        Husks = content.Husks;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -270,6 +271,9 @@ public sealed class MapData
 
     /// <summary>The boxes on the launch towers in rounds with the Launch Tower Loot condition; null on a map without any, and in game data older than them.</summary>
     public LaunchTowerBoxes? LaunchTowerBoxes { get; }
+
+    /// <summary>The wrecks of ARCs the map places; null on a map without any, and in game data older than them.</summary>
+    public Husks? Husks { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

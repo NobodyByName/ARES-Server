@@ -26,26 +26,32 @@ internal sealed class BeaconContainerReader(MapRuleSources sources, SceneResolve
     /// <param name="blueprint">The Blueprint's package.</param>
     /// <param name="quests">Name of the component that says what a search counts as.</param>
     /// <param name="searchName">Name of the interaction that searches it.</param>
+    /// <param name="containerName">Name of the item container.</param>
+    /// <param name="alignedApart">Whether the character lines up with a component of its own for a breach, not with the interaction itself.</param>
     /// <exception cref="InvalidDataException">The Blueprint has no such container, or it does not decode as expected.</exception>
-    public BeaconContainer Read(CookedPackage blueprint, string quests, string searchName = B.InteractionComponent)
+    public BeaconContainer Read(CookedPackage blueprint, string quests, string searchName = B.InteractionComponent, string containerName = B.ItemContainerComponent, bool alignedApart = true)
     {
         ExportRef search = Component(blueprint, searchName);
         BunkerInteraction interaction = BunkerInteractionReader.Read(sources, search);
         PropertyBag settings = sources.Members(search, ExtractorClasses.PersistHoldProgress, B.EquipRaiderTool, ScriptTypeSchemas.RelativeLocation);
-        PropertyBag container = sources.Members(Component(blueprint, B.ItemContainerComponent), ItemContainerComponentMembers.LootType, ItemContainerComponentMembers.ItemLimit);
-        bool breach = interaction.Type == StandardInteractionType.Hold;
+        PropertyBag container = sources.Members(Component(blueprint, containerName), ItemContainerComponentMembers.LootType, ItemContainerComponentMembers.ItemLimit);
+
+        // The game holds whatever has a hold time, also when its type says that it is pressed.
+        bool breach = interaction.HoldSeconds > 0;
         return new BeaconContainer(
             searchName,
-            B.ItemContainerComponent,
+            containerName,
             settings.Get(ScriptTypeSchemas.RelativeLocation, default(Vector3D)),
             interaction.AlignmentSeconds,
-            breach ? Alignment(blueprint) : null,
+            breach && alignedApart ? Alignment(blueprint) : null,
             breach ? interaction.HoldSeconds : 0,
             settings.Get(ExtractorClasses.PersistHoldProgress, false),
             settings.Get(B.EquipRaiderTool, LootInteractionDefaults.EquipsRaiderTool),
             breach ? Asset(search, B.BreachItems)?.Export.Name : null,
             Asset(search, B.AnimationContainer)?.Path,
-            MapRuleSources.Tag(container.Get<PropertyBag>(ItemContainerComponentMembers.LootType)),
+            MapRuleSources.Tag(container.Contains(ItemContainerComponentMembers.LootType)
+                ? container.Get<PropertyBag>(ItemContainerComponentMembers.LootType)
+                : sources.Members(Component(blueprint, HuskClasses.Loot), HuskClasses.LootType).Get<PropertyBag>(HuskClasses.LootType)),
             container.Get(ItemContainerComponentMembers.ItemLimit, LootInteractionDefaults.SlotCount),
             Interactions(Component(blueprint, quests)));
     }

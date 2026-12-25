@@ -203,6 +203,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.LaunchTowerBoxes(Name), [towerBoxes], json.LaunchTowerBoxes);
         }
 
+        if (rules.Husks is { } husks)
+        {
+            writer.WriteTable(MapTables.Husks(Name), [husks], json.Husks);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);

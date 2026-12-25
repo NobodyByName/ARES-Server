@@ -103,6 +103,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ExtractorLandings))]
 [JsonSerializable(typeof(BeaconPanels))]
 [JsonSerializable(typeof(LaunchTowerBoxes))]
+[JsonSerializable(typeof(Husks))]
 [JsonSerializable(typeof(MultiProbeModel))]
 [JsonSerializable(typeof(MultiProbePlacement))]
 [JsonSerializable(typeof(ZiplineLineDefaults))]
