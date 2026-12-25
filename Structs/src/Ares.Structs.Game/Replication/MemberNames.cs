@@ -287,6 +287,8 @@ public static class PropertyNames
     public const string DynamicAbilityTags = "DynamicAbilityTags";
     public const string DynamicAssetTags = "DynamicAssetTags";
     public const string DynamicGrantedTags = "DynamicGrantedTags";
+    public const string DynamicThreat = "DynamicThreat";
+    public const string DynamicThreatInner = "DynamicThreat_Inner";
     public const string Eta = "ETA";
     public const string Effect = "Effect";
     public const string EffectActorToSpawn = "EffectActorToSpawn";

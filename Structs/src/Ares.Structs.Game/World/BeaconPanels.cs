@@ -75,6 +75,15 @@ public static class BeaconPanelClasses
     /// <summary>The panel's box that says whom the closing lid pushes away.</summary>
     public const string LidBox = "Box";
 
+    /// <summary>The panel's marker on the map (<see cref="MarkerClass"/>), hidden until told otherwise. Its icon follows the panel's state.</summary>
+    public const string MapMarker = "MapMarker";
+
+    /// <summary>The panel's marker on the compass (<see cref="MarkerClass"/>), hidden until told otherwise.</summary>
+    public const string CompassMarker = "CompassMarker";
+
+    /// <summary>Class of both markers.</summary>
+    public const string MarkerClass = ClassPaths.MapMarkerComponent;
+
     /// <summary><c>ACollectorPanelHandler.MinOpenInterval</c>, in seconds.</summary>
     public const string ShortestWait = "MinOpenInterval";
 

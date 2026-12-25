@@ -31,6 +31,7 @@ public static class ClassPaths
     public const string CarryableBase = "/Script/Angelscript.CarryableBase";
     public const string CarryableComponent = "/Script/Angelscript.CarryableComponent";
     public const string CharacterCustomizationComponent = "/Script/Angelscript.CharacterCustomizationComponent";
+    public const string ClientMapMarkerComponent = "/Script/Angelscript.ClientMapMarkerComponent";
     public const string ClimbableLadder = "/Script/Angelscript.ClimbableLadder";
     public const string ColdSnapActor = "/Script/Angelscript.ColdSnapActor";
     public const string ColdSnapCharacterComponent = "/Script/Angelscript.ColdSnapCharacterComponent";
@@ -47,6 +48,7 @@ public static class ClassPaths
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";
     public const string DropzoneComponent = "/Script/Angelscript.DropzoneComponent";
+    public const string DynamicThreatLevelReplicator = "/Script/Angelscript.DynamicThreatLevelReplicator";
     public const string ElectromagneticLightningStorm = "/Script/Angelscript.ElectromagneticLightningStorm";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";
@@ -88,9 +90,12 @@ public static class ClassPaths
     public const string LootContainerSingle = "/Script/Angelscript.LootContainerSingle";
     public const string LootInteractionComponent = "/Script/Angelscript.LootInteractionComponent";
     public const string LootStateMachineComponent = "/Script/Angelscript.LootStateMachineComponent";
+    public const string MapMarkerComponent = "/Script/Angelscript.MapMarkerComponent";
+    public const string MapMarkerComponentInterface = "/Script/Angelscript.MapMarkerComponentInterface";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
+    public const string PoiMapMarkerComponent = "/Script/Angelscript.POIMapMarkerComponent";
     public const string PhysicsSpreadEffectWorldItem = "/Script/Angelscript.PhysicsSpreadEffectWorldItem";
     public const string Pickup = "/Script/Angelscript.Pickup";
     public const string PingManager = "/Script/Angelscript.PingManager";
@@ -277,6 +282,7 @@ public static class StructPaths
     public const string DistantLightsData = "/Script/Angelscript.DistantLightsData";
     public const string DropZoneAcceptedCarryableInfo = "/Script/Angelscript.DropZoneAcceptedCarryableInfo";
     public const string DropZoneAcceptedItemInfo = "/Script/Angelscript.DropZoneAcceptedItemInfo";
+    public const string DynamicThreatRepData = "/Script/Angelscript.DynamicThreatRepData";
     public const string EmoteActionAssetIdArray = "/Script/Angelscript.EmoteActionAssetIdArray";
     public const string EmoteAnimationData = "/Script/Angelscript.EmoteAnimationData";
     public const string EmoteDialogueData = "/Script/Angelscript.EmoteDialogueData";
