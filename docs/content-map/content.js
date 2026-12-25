@@ -100,7 +100,7 @@ globalThis.AresContent = {
               "name": "Downed state and revives",
               "id": "downed-revive",
               "status": "working",
-              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing."
+              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run."
             },
             {
               "name": "Death",
@@ -3066,7 +3066,7 @@ globalThis.AresContent = {
               "name": "Defibrillator",
               "technical": "DA_Item_Defibrillator",
               "status": "present",
-              "note": "Reviving others is missing, so it does nothing yet.",
+              "note": "Revives the nearest downed raider within reach. Not yet shown in a live run.",
               "waitingOn": [
                 "downed-revive"
               ]
@@ -3126,7 +3126,7 @@ globalThis.AresContent = {
               "name": "Integrated Defibrillator",
               "technical": "DA_Item_IntegratedDefibrillator",
               "status": "present",
-              "note": "Part of an augment. Reviving others is missing, so it does nothing yet.",
+              "note": "Part of an augment. Revives the nearest downed raider within reach. Not yet shown in a live run.",
               "waitingOn": [
                 "downed-revive",
                 "augment-skills"

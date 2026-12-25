@@ -191,7 +191,10 @@ public sealed partial class PlayerVitals
 
     /// <summary>Revives the downed character now: it gets up with <see cref="PlayerDowning.ReviveHealth"/> and its bleed ends.</summary>
     /// <returns>False when the character is not downed.</returns>
-    public bool Revive()
+    public bool Revive() => ReviveAt(PlayerDowning.ReviveHealth(MaxHealth));
+
+    // Revives the downed character now with `health` clamped to [0, MaxHealth] and ends its bleed.
+    private bool ReviveAt(double health)
     {
         Advance(Now());
         if (Status != PlayerStateStatus.Dbno)
@@ -200,7 +203,7 @@ public sealed partial class PlayerVitals
         }
 
         _downed = null;
-        Health = PlayerDowning.ReviveHealth(MaxHealth);
+        Health = Math.Min(MaxHealth, Math.Max(0, health));
         SetStatus(PlayerStateStatus.Alive);
         return true;
     }

@@ -112,6 +112,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _effects = new ShownEffects(raid.State, player);
         _families = new PlayerFamilies(raid);
         _popupsSent = member.Experience.PopupsEnd;
+        member.Weapons.DefibTargetVitals = item => DefibTarget(item)?.Healing.Vitals ?? new RaiderVitals(1, 1, false, 0, 0, false, false);
     }
 
     /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
@@ -410,7 +411,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // frame its weapons reached.
             foreach (CompletedUse use in _member.Weapons.TakeCompletedUses())
             {
-                _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+                if (use.Item.Kind == HealingEffectKind.Revive && DefibTarget(use.Item) is { } target)
+                {
+                    _member.Healing.CompleteDefib(use, target.Id, target.Vitals);
+                }
+                else
+                {
+                    _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+                }
             }
 
             foreach (PlacedMine placed in _member.Weapons.TakePlacedMines())
@@ -766,6 +774,48 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
             _healingEffects[run.Id] = _effects.Add(sender, new SelfEffect(effect, (float)run.Heal.Duration, (float)HealingRules.HealOverTimePeriod), run.StartedAt);
         }
+    }
+
+    // The nearest downed player within a defibrillator's reach that is not being knocked out; null when the user is not
+    // standing or no such player is in range.
+    private RaidPlayer? DefibTarget(HealingItemDefinition item)
+    {
+        if (_member.Vitals.Status != PlayerStateStatus.Alive)
+        {
+            return null;
+        }
+
+        Vector3D? from = _member.Motion?.Motion.Position;
+        double reach = item.UseDistance + InteractionMovementParameters.DistanceLeeway;
+        RaidPlayer? nearest = null;
+        double bestDistance = double.PositiveInfinity;
+        foreach (RaidPlayer other in _raid.Players)
+        {
+            if (other.Id == _member.Id || other.Vitals is not { IsDbno: true, Knockout: null })
+            {
+                continue;
+            }
+
+            double distance = 0;
+            if (from is { } a && other.Motion?.Motion.Position is { } b)
+            {
+                distance = Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));
+                if (distance > reach)
+                {
+                    continue;
+                }
+            }
+
+            if (distance >= bestDistance)
+            {
+                continue;
+            }
+
+            bestDistance = distance;
+            nearest = other;
+        }
+
+        return nearest;
     }
 
     // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
