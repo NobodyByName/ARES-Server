@@ -22,6 +22,9 @@ public sealed partial class WorldArcs
     // The item container component takes the last id of an ARC's range, past its part interactions.
     internal const ulong ItemContainerOffset = GuidStride - 2;
 
+    /// <summary>Event name logged when a wreck search press is dropped or refused.</summary>
+    public const string WreckPressRejectedEventName = "raid_arc_wreck_press_rejected";
+
     /// <summary>What the wrecks hold; without it, wrecks cannot be searched.</summary>
     public ArcWreckLoot? WreckLoot { get; init; }
 
@@ -60,6 +63,28 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         return WreckLoot?.Emptied(arc.Index) == true;
+    }
+
+    /// <summary>Whether an object id belongs to an ARC's wreck search interaction (even if not currently searchable).</summary>
+    /// <param name="interaction">Object id of the interaction.</param>
+    /// <returns>True when the id matches a part interaction of a spawned ARC.</returns>
+    public bool IsWreckInteraction(ulong interaction)
+    {
+        if (interaction < FirstGuid || (interaction - FirstGuid) / GuidStride is var index && index >= (ulong)_arcs.Count)
+        {
+            return false;
+        }
+
+        WorldArc arc = _arcs[(int)index];
+        for (int part = 0; part < SearchedParts(arc); part++)
+        {
+            if (arc.PartInteraction(part) == interaction)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The wreck and its part whose search interaction this is.</summary>

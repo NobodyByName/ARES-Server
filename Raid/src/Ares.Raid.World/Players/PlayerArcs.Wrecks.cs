@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Loot;
@@ -47,10 +48,36 @@ internal sealed partial class PlayerArcs
     }
 
     // The wreck's part whose search interaction this client has, when there is something inside.
-    private (WorldArc Arc, int Part)? Wreck(IPlayerChannelsContext player, ulong interaction) =>
-        player.Raid.Arcs.ByWreckInteraction(interaction) is { } wreck && _links.TryGet(wreck.Arc.Index, out ArcLink link) && link is { Stage: ActorChannelStage.Open, DeathSent: true }
-            ? wreck
-            : null;
+    private (WorldArc Arc, int Part)? Wreck(IPlayerChannelsContext player, ulong interaction, bool logIgnored = false)
+    {
+        if (player.Raid.Arcs.ByWreckInteraction(interaction) is not { } wreck)
+        {
+            if (logIgnored && player.Raid.Arcs.IsWreckInteraction(interaction))
+            {
+                player.Raid.Arcs.DamageEvents.Add(new ArcDamageLogEntry(WorldArcs.WreckPressRejectedEventName, string.Create(CultureInfo.InvariantCulture,
+                    $"player {player.Member.Id} interaction {interaction} ignored: not_searchable")));
+            }
+
+            return null;
+        }
+
+        if (_links.TryGet(wreck.Arc.Index, out ArcLink link) && link is { Stage: ActorChannelStage.Open, DeathSent: true })
+        {
+            return wreck;
+        }
+
+        if (!logIgnored)
+        {
+            return null;
+        }
+
+        string detail = _links.TryGet(wreck.Arc.Index, out ArcLink found)
+            ? string.Create(CultureInfo.InvariantCulture, $"stage={found.Stage} death_sent={found.DeathSent}")
+            : "no_link";
+        player.Raid.Arcs.DamageEvents.Add(new ArcDamageLogEntry(WorldArcs.WreckPressRejectedEventName, string.Create(CultureInfo.InvariantCulture,
+            $"player {player.Member.Id} arc {wreck.Arc.Class.EnemyType}#{wreck.Arc.Index} part {wreck.Part} ignored: {detail}")));
+        return null;
+    }
 
     private void ServiceWrecks(IPlayerChannelsContext player, ReliableSender sender, double now) =>
         _wrecks.Service(player, sender, now, arc =>

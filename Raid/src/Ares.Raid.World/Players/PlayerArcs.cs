@@ -107,7 +107,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        if (Wreck(player, request.Target) is not { } wreck)
+        if (Wreck(player, request.Target, logIgnored: !repeated && (request.Request & PendulumInput.PressRequest) != 0) is not { } wreck)
         {
             return false;
         }

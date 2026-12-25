@@ -13,6 +13,7 @@ using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -493,6 +494,53 @@ public sealed class ArcWreckLootTests
         Assert.Null(arcs.ByWreckInteraction(arc.FrameInteraction));
         Assert.False(loot.TryHold(new WreckPart(arc.Index, 0), 42));
         Assert.Empty(Service(arcs, arc).Containers);
+    }
+
+    [Fact]
+    public void A_refused_wreck_press_emits_failed_and_logs_the_reason()
+    {
+        Scene scene = new(Arcs.Wasp);
+        ScriptedPlayer first = scene.First;
+        scene.Arcs.DamageEvents.Take();
+        scene.Offset = new Vector3D(1000, 0, 0);
+
+        scene.Press(first);
+
+        Assert.Equal(LastInteractionEvent.Failed, first.Member.Motion!.Interaction?.Event);
+        ArcDamageLogEntry entry = Assert.Single(scene.Arcs.DamageEvents.Take(), e => e.Name == WorldArcs.WreckPressRejectedEventName);
+        Assert.Contains(scene.Arc.Class.EnemyType, entry.Entry, StringComparison.Ordinal);
+        Assert.Contains($"#{scene.Arc.Index}", entry.Entry, StringComparison.Ordinal);
+        Assert.Contains("part 0", entry.Entry, StringComparison.Ordinal);
+        Assert.Contains("reason too_far", entry.Entry, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_wreck_press_refused_while_another_player_holds_the_part_emits_failed_and_logs_hold_refused()
+    {
+        Scene scene = new(Arcs.Wasp);
+        scene.Press(scene.First);
+        scene.Arcs.DamageEvents.Take();
+
+        scene.Press(scene.Second);
+
+        Assert.Equal(LastInteractionEvent.Failed, scene.Second.Member.Motion!.Interaction?.Event);
+        ArcDamageLogEntry entry = Assert.Single(scene.Arcs.DamageEvents.Take(), e => e.Name == WorldArcs.WreckPressRejectedEventName);
+        Assert.Contains("reason hold_refused", entry.Entry, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Death_bunch_omits_part_interaction_when_wreck_is_not_searchable()
+    {
+        ArcWreckLoot loot = new(Settings with { Enabled = false }, 7);
+        WorldArcs arcs = new ArcYard { Moves = false, WreckLoot = loot }.Build();
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 1000), default)!;
+        ArcMeetings.Kill(arcs, arc);
+        Assert.False(arcs.WreckSearchable(arc));
+
+        ChannelBunch bunch = arcs.DeathBunch(arc, 5, new ActorContentBlock([], 0, false));
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        ActorContentBlock.Read(reader);
+        Assert.Equal(0, reader.Remaining);
     }
 
     private static ArcDebrisContainers Service(WorldArcs arcs, WorldArc arc) => ArcDebrisContainersOf(arcs.State(arc), arc);
