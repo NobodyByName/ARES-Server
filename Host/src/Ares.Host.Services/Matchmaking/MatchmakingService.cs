@@ -534,7 +534,9 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         Allocation? allocation;
         try
         {
-            PlayerLoadoutState? generated = _freeLoadout ? (freeLoadout ?? FreeLoadoutConfig.Default).BuildLoadoutState(time.GetUtcNow(), freeLoadoutRng) : null;
+            PlayerLoadoutState? generated = _freeLoadout
+                ? (freeLoadout ?? throw new InvalidOperationException("Free loadout configuration is required when free loadout is selected.")).BuildLoadoutState(time.GetUtcNow(), freeLoadoutRng)
+                : null;
             PlayerLoadout loadout = inventory.Reserve(_ticket.TicketId, generated);
             EmbarkProfile profile = profiles.Create();
             CompactPlayerProfile compact = new(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,

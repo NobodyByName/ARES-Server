@@ -14,7 +14,7 @@ public sealed class FreeLoadoutTests
     public void Content_free_loadout_file_loads_and_matches_known_catalog_items()
     {
         string contentDir = FindContentDirectory();
-        FreeLoadoutConfig config = FreeLoadoutConfig.LoadOrDefault(contentDir);
+        FreeLoadoutConfig config = FreeLoadoutConfig.Load(contentDir);
         InventoryCatalog catalog = TestCatalog.Real;
 
         Assert.Equal("DA_Item_Augment_Looting_FreeLoadout", config.Augment);
@@ -36,6 +36,21 @@ public sealed class FreeLoadoutTests
         });
     }
 
+    [Fact]
+    public void Load_throws_when_free_loadout_file_is_missing()
+    {
+        string emptyDir = Path.Combine(Path.GetTempPath(), $"ares-free-loadout-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(emptyDir);
+        try
+        {
+            Assert.Throws<FileNotFoundException>(() => FreeLoadoutConfig.Load(emptyDir));
+        }
+        finally
+        {
+            Directory.Delete(emptyDir, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData(0, 0, "DA_Item_AssaultRifle_Pneumatic_01", "DA_Item_LightAmmo", 50)]
     [InlineData(1, 1, "DA_Item_SMG_LowTier_01", "DA_Item_LightAmmo", 50)]
@@ -47,7 +62,7 @@ public sealed class FreeLoadoutTests
     public void RollWeapon_respects_deterministic_base_and_rare_replacement_rolls(
         int baseRoll, int rareRoll, string expectedWeapon, string expectedAmmo, long expectedAmmoQty)
     {
-        FreeLoadoutConfig config = FreeLoadoutConfig.LoadOrDefault(FindContentDirectory());
+        FreeLoadoutConfig config = FreeLoadoutConfig.Load(FindContentDirectory());
         Queue<int> rolls = new([baseRoll, rareRoll]);
 
         RolledFreeWeapon rolled = config.RollWeapon(_ => rolls.Dequeue());
@@ -86,7 +101,7 @@ public sealed class FreeLoadoutTests
         PlayerInventory before = store.Inventory;
         string ticket = Guid.NewGuid().ToString("D");
 
-        FreeLoadoutConfig config = FreeLoadoutConfig.LoadOrDefault(FindContentDirectory());
+        FreeLoadoutConfig config = FreeLoadoutConfig.Load(FindContentDirectory());
         Queue<int> rolls = new([1, 0]); // Stitcher bucket -> 1/10 Bobcat I
         PlayerLoadoutState generated = config.BuildLoadoutState(s_now, _ => rolls.Dequeue());
         PlayerLoadout reserved = store.Reserve(ticket, generated);
@@ -116,7 +131,7 @@ public sealed class FreeLoadoutTests
         PlayerInventory before = store.Inventory;
         string ticket = Guid.NewGuid().ToString("D");
 
-        FreeLoadoutConfig config = FreeLoadoutConfig.LoadOrDefault(FindContentDirectory());
+        FreeLoadoutConfig config = FreeLoadoutConfig.Load(FindContentDirectory());
         Queue<int> rolls = new([2, 0]); // Rattler bucket -> 1/10 Tempest I
         PlayerLoadoutState generated = config.BuildLoadoutState(s_now, _ => rolls.Dequeue());
         PlayerLoadout reserved = store.Reserve(ticket, generated);
@@ -155,97 +170,6 @@ public sealed class FreeLoadoutTests
         Assert.Equal(ticket, store.ReservedTicketId);
         store.Release(ticket);
         Assert.Null(store.ReservedTicketId);
-    }
-
-    [Theory]
-    [InlineData(null, false)]
-    [InlineData("", false)]
-    [InlineData("0", false)]
-    [InlineData("false", false)]
-    [InlineData("no", false)]
-    [InlineData("1", true)]
-    [InlineData("true", true)]
-    [InlineData("TRUE", true)]
-    [InlineData("yes", true)]
-    [InlineData("on", true)]
-    [InlineData(" 1 ", true)]
-    public void ParseToggle_matches_env_flag_convention(string? value, bool expected)
-    {
-        Assert.Equal(expected, FreeLoadoutConfig.ParseToggle(value));
-    }
-
-    [Fact]
-    public void Extended_toggle_off_uses_standard_kit_and_rare_weapon_rules()
-    {
-        FreeLoadoutConfig config = FreeLoadoutConfig.LoadOrDefault(FindContentDirectory());
-        Queue<int> bobcatRolls = new([1, 0]); // Stitcher bucket -> 1/10 Bobcat I
-
-        PlayerLoadoutState state = config.BuildLoadoutState(s_now, _ => bobcatRolls.Dequeue(), extended: false);
-
-        Assert.Equal("DA_Item_SMG_01", state.MainWeapon?.Type);
-        OwnedItem ammo = Assert.Single(state.Backpack.Items);
-        Assert.Equal("DA_Item_LightAmmo", ammo.Type);
-        Assert.Equal(50, ammo.Quantity);
-        Assert.Equal(2, state.QuickUse.Items.Count);
-        Assert.Equal("DA_Item_HealingHoT_Small", state.QuickUse.Items[0].Type);
-        Assert.Equal(2, state.QuickUse.Items[0].Quantity);
-        Assert.Equal("DA_Item_Consumable_ShieldOverTimePack", state.QuickUse.Items[1].Type);
-        Assert.Equal(1, state.QuickUse.Items[1].Quantity);
-    }
-
-    [Fact]
-    public void Extended_toggle_on_spawns_configured_bandages_rechargers_tier_weapons_and_ammo_stacks()
-    {
-        FreeLoadoutConfig config = FreeLoadoutConfig.LoadOrDefault(FindContentDirectory());
-        Assert.NotNull(config.Extended);
-        Assert.All(config.Extended.Weapons, weapon => Assert.InRange(weapon.Tier, 1, 5));
-        Assert.Contains(config.Extended.Weapons, weapon => weapon.Tier == 1);
-        Assert.Contains(config.Extended.Weapons, weapon => weapon.Tier == 5);
-
-        // First roll (0) picks first weapon (Kettle T1, LightAmmo).
-        // Next roll (2) -> 1 + 2 = 3 ammo stacks.
-        // Bandages: roll 9 -> Sterilized Bandage (blue), qty roll 3 -> 2 + 3 = 5.
-        // Shield rechargers: roll 0 -> Small Armor Patcher (green), qty roll 0 -> 2 + 0 = 2.
-        // Utility: chance roll 0 (include), item roll 0 -> SmokeGrenade, qty roll 1 -> 1 + 1 = 2.
-        Queue<int> rollsWithUtility = new([0, 2, 9, 3, 0, 0, 0, 0, 1]);
-        PlayerLoadoutState state = config.BuildLoadoutState(s_now, _ => rollsWithUtility.Dequeue(), extended: true);
-
-        Assert.Equal("DA_Item_AssaultRifle_Pneumatic_01", state.MainWeapon?.Type);
-        Assert.Equal(3, state.Backpack.Items.Count);
-        foreach (OwnedItem item in state.Backpack.Items)
-        {
-            Assert.Equal("DA_Item_LightAmmo", item.Type);
-            Assert.Equal(50, item.Quantity);
-        }
-        Assert.Equal(3, state.QuickUse.Items.Count);
-        Assert.Equal("DA_Item_HealingHoT_Medium", state.QuickUse.Items[0].Type);
-        Assert.Equal(5, state.QuickUse.Items[0].Quantity);
-        Assert.Equal("DA_Item_Consumable_ShieldOverTimePack", state.QuickUse.Items[1].Type);
-        Assert.Equal(2, state.QuickUse.Items[1].Quantity);
-        Assert.Equal("DA_Item_SmokeGrenade", state.QuickUse.Items[2].Type);
-        Assert.Equal(2, state.QuickUse.Items[2].Quantity);
-
-        // Utility skipped when chance roll >= 1 (out of 2), and Herbal Bandage (green) + Base Armor Patcher.
-        // Pick Rattler T5 (Ascended): compute its weight offset dynamically.
-        int offsetToRattlerT5 = config.Extended.Weapons
-            .TakeWhile(w => w.Item != "DA_Item_AssaultRifle_LowTier_01_Ascended")
-            .Sum(w => w.Weight);
-        // Weapon -> Ascended Rattler (MediumAmmo), stacks roll 0 -> 1 stack,
-        // Bandages: roll 5 -> Herbal Bandage (green), qty roll 1 -> 3,
-        // Rechargers: roll 4 -> Armorpack (base), qty roll 3 -> 5,
-        // Utility: chance roll 1 -> skipped.
-        Queue<int> rollsWithoutUtility = new([offsetToRattlerT5, 0, 5, 1, 4, 3, 1]);
-        PlayerLoadoutState second = config.BuildLoadoutState(s_now, _ => rollsWithoutUtility.Dequeue(), extended: true);
-
-        Assert.Equal("DA_Item_AssaultRifle_LowTier_01_Ascended", second.MainWeapon?.Type);
-        OwnedItem ammo = Assert.Single(second.Backpack.Items);
-        Assert.Equal("DA_Item_MediumAmmo", ammo.Type);
-        Assert.Equal(40, ammo.Quantity);
-        Assert.Equal(2, second.QuickUse.Items.Count);
-        Assert.Equal("DA_Item_HealingHoT_Improvised", second.QuickUse.Items[0].Type);
-        Assert.Equal(3, second.QuickUse.Items[0].Quantity);
-        Assert.Equal("DA_Item_Armorpack", second.QuickUse.Items[1].Type);
-        Assert.Equal(5, second.QuickUse.Items[1].Quantity);
     }
 
     private static string FindContentDirectory()

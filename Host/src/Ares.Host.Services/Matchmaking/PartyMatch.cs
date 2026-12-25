@@ -36,7 +36,8 @@ public sealed record MatchMember(long UserId, InventoryStore Inventory, ProfileF
 /// <param name="log">Event log.</param>
 /// <param name="maxPartySize">Most players in one party.</param>
 /// <param name="confirmTimeout">How long members have to confirm a started ticket before it is cancelled.</param>
-public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPartySize, TimeSpan confirmTimeout)
+/// <param name="time">Clock used for generated loadouts.</param>
+public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPartySize, TimeSpan confirmTimeout, TimeProvider? time = null)
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<long, MatchMember> _members = [];
@@ -103,7 +104,7 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
                 members.Add(loaded);
             }
 
-            match = new PartyMatch(ticketId, scenarioName, mapCondition, region, roster.PartyId, members, now, log);
+            match = new PartyMatch(ticketId, scenarioName, mapCondition, region, roster.PartyId, members, now, log, time ?? TimeProvider.System);
             _waiting[ticketId] = match;
         }
 
@@ -182,7 +183,7 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
 
 /// <summary>One party ticket. Its state has its own lock; one reservation attempt runs at a time.</summary>
 internal sealed class PartyMatch(string ticketId, string scenarioName, string? mapCondition, string region, string partyId, IReadOnlyList<MatchMember> members,
-    DateTimeOffset started, JsonEventLog log)
+    DateTimeOffset started, JsonEventLog log, TimeProvider time)
 {
     private readonly Lock _lock = new();
     private readonly HashSet<long> _confirmed = [members[0].UserId];
@@ -352,7 +353,7 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string? m
             foreach (MatchMember member in members)
             {
                 PlayerLoadoutState? generated = member.Settings?.IsFreeLoadoutSelected() == true
-                    ? (member.FreeLoadout ?? FreeLoadoutConfig.Default).BuildLoadoutState(DateTimeOffset.UtcNow, member.FreeLoadoutRng)
+                    ? (member.FreeLoadout ?? throw new InvalidOperationException("Free loadout configuration is required when free loadout is selected.")).BuildLoadoutState(time.GetUtcNow(), member.FreeLoadoutRng)
                     : null;
                 loadouts.Add(member.Inventory.Reserve(ticketId, generated));
                 reserved.Add(member);

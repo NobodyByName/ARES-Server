@@ -69,7 +69,7 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
 {
     private readonly Dictionary<long, PlayerServices> _players = [];
     private readonly Lock _lock = new();
-    private readonly (PartyDirectory Parties, PartyMatches Matches) _social = Social(raids, log, maxPartySize, partyConfirmSeconds);
+    private readonly (PartyDirectory Parties, PartyMatches Matches) _social = Social(raids, log, maxPartySize, partyConfirmSeconds, time);
 
     /// <summary>Raised with a player's user id when their client stopped polling notifications (it went offline).</summary>
     public event Action<long>? WentOffline;
@@ -244,10 +244,10 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     }
 
     // The party directory and the party tickets it cancels when a queued party changes.
-    private static (PartyDirectory Parties, PartyMatches Matches) Social(RaidFleet? raids, JsonEventLog log, int maxPartySize, int partyConfirmSeconds)
+    private static (PartyDirectory Parties, PartyMatches Matches) Social(RaidFleet? raids, JsonEventLog log, int maxPartySize, int partyConfirmSeconds, TimeProvider time)
     {
         PartyDirectory parties = new(maxPartySize, log);
-        PartyMatches matches = new(raids, log, maxPartySize, TimeSpan.FromSeconds(partyConfirmSeconds));
+        PartyMatches matches = new(raids, log, maxPartySize, TimeSpan.FromSeconds(partyConfirmSeconds), time);
         parties.Changed += matches.OnPartyChanged;
         return (parties, matches);
     }
