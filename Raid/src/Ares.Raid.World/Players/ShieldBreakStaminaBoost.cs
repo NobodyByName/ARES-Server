@@ -19,9 +19,6 @@ public sealed class ShieldBreakStaminaBoost
     /// <summary>Default cooldown in seconds before another shield break may grant the boost.</summary>
     public const double DefaultCooldownSeconds = StaminaParameters.DamageBoostCooldownSeconds;
 
-    private readonly double _amount;
-    private readonly double _cooldownSeconds;
-    private readonly Func<bool>? _blocked;
     private double _readyAt = double.NegativeInfinity;
     private float _waiting;
 
@@ -34,18 +31,15 @@ public sealed class ShieldBreakStaminaBoost
         double cooldownSeconds = DefaultCooldownSeconds, Func<bool>? blocked = null)
     {
         ArgumentNullException.ThrowIfNull(vitals);
-        _amount = amount;
-        _cooldownSeconds = cooldownSeconds;
-        _blocked = blocked;
         vitals.Damaged += outcome =>
         {
-            if (!outcome.ShieldBroke || vitals.Time < _readyAt || _blocked?.Invoke() == true)
+            if (!outcome.ShieldBroke || vitals.Time < _readyAt || blocked?.Invoke() == true)
             {
                 return;
             }
 
-            _waiting += (float)_amount;
-            _readyAt = vitals.Time + _cooldownSeconds;
+            _waiting += (float)amount;
+            _readyAt = vitals.Time + cooldownSeconds;
         };
     }
 

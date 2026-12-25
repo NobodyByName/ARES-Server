@@ -257,12 +257,12 @@ public sealed class AugmentSkillTests
         grabs.Advance(Start + PlayerGrabs.AntiTickDetachDelaySeconds - 0.01);
         Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + PlayerGrabs.AntiTickDetachDelaySeconds - 0.01));
 
-        double detachAt = Start + PlayerGrabs.AntiTickDetachDelaySeconds;
-        grabs.Advance(detachAt);
-        Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(detachAt));
+        const double DetachAt = Start + PlayerGrabs.AntiTickDetachDelaySeconds;
+        grabs.Advance(DetachAt);
+        Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(DetachAt));
         Assert.False(grabs.HeldBy(1));
         Assert.False(grabs.HeldBy(2));
-        Assert.False(grabs.Grab(3, detachAt + 0.1));
+        Assert.False(grabs.Grab(3, DetachAt + 0.1));
     }
 
     [Fact]
@@ -350,17 +350,17 @@ public sealed class AugmentSkillTests
     public void Shield_break_boost_is_skipped_and_stays_ready_when_blocked()
     {
         double[] clock = [Start];
-        bool fumes = true;
+        bool[] fumes = [true];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        ShieldBreakStaminaBoost boost = new(vitals, blocked: () => fumes);
+        ShieldBreakStaminaBoost boost = new(vitals, blocked: () => fumes[0]);
 
         double fullShield = vitals.Shield.MaxHealth;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
         Assert.Equal(0, boost.Take());
 
         // Once unblocked, the very next break fires immediately without cooldown.
-        fumes = false;
+        fumes[0] = false;
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
         clock[0] = Start + 1;
