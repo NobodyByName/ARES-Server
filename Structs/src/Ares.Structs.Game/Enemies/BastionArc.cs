@@ -26,6 +26,9 @@ public static class BastionArc
     /// <summary>Slot of its combat record.</summary>
     public const int CombatRecordSlot = 7;
 
+    /// <summary>Capability id with which it shakes players off its back.</summary>
+    public const byte ThrowOffCapabilityId = 1;
+
     /// <summary>The Bastion. It has no debris list (-1): its parts are in the slot of its legs.</summary>
     public static ArcClass Class { get; } = new(
         "bastion",
@@ -53,6 +56,7 @@ public static class BastionArc
         TurretAimKind = 2,
         SearchedPart = ("Scavengeable Part", HeadPartId),
         OtherSearchedParts = [4, 5, 6, 7, 16, 17, 22, 23, 28, 29, 34, 35, 40, 41, 46, 47],
+        ThrowOff = new ArcThrowOff(ThrowOffCapabilityId, HeadPivotPartId),
     };
 }
 

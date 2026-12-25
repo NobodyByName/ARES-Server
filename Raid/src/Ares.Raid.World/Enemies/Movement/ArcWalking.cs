@@ -340,6 +340,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     public override bool Hit(Vector3D direction, ForceMagnitude magnitude) => false;
 
     /// <inheritdoc/>
+    public override void ShakeHead(double degrees, double seconds) => _head?.Shake(degrees, seconds);
+
+    /// <inheritdoc/>
     public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
 
     /// <inheritdoc/>

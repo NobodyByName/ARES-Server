@@ -110,8 +110,8 @@ public sealed partial class WorldArcs : IArcSurroundings
         ground is ArcWalking walking && _builds[arc] is { Walker.Trample: { } trample, Profile.Trample: { } profile } ? new ArcTrampling(trample, profile, walking.Stride) : null;
 
     // What throws players off a new ARC they stand on; none for one that does not.
-    private ArcThrowingOff? ThrowingOffOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
-        arc.ThrowOff is { } ability && _builds[arc].Profile.ThrowOff is { } profile ? new ArcThrowingOff(ability, profile, sequence, log) : null;
+    private ArcThrowingOff? ThrowingOffOf(ArcClass arc, ArcGround? ground, ArcGun? gun, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.ThrowOff is { } ability && _builds[arc].Profile.ThrowOff is { } profile ? new ArcThrowingOff(ability, profile, ground, gun, sequence, log) : null;
 
     // The pounce of a new ARC; none for one that does not crawl.
     private ArcPounce? PounceOf(ArcClass arc, ArcGround? ground, IArcMovement? movement, ArcFireLog log) =>

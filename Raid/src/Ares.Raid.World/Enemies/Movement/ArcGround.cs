@@ -95,6 +95,13 @@ internal abstract class ArcGround
     /// <returns>Whether that moved it.</returns>
     public abstract bool Hit(Vector3D direction, ForceMagnitude magnitude);
 
+    /// <summary>Makes it shake its head from side to side: once to its left, once to its right. An ARC whose head does not turn on its body does nothing.</summary>
+    /// <param name="degrees">How far the head leans to each side.</param>
+    /// <param name="seconds">How long that takes.</param>
+    public virtual void ShakeHead(double degrees, double seconds)
+    {
+    }
+
     /// <summary>Tells it which of its thrusters still push, after a part of it broke.</summary>
     /// <param name="working">Whether each of them does, in the order of their parts.</param>
     /// <returns>Whether that slows it down; false for an ARC that does not hover.</returns>

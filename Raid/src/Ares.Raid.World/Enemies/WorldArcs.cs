@@ -278,7 +278,7 @@ public sealed partial class WorldArcs
         ArcPounce? pounce = PounceOf(arc.Class, ground, movement, log);
         ArcBackup? backup = BackupOf(arc.Class, sequence, log);
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
-        ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, sequence, log);
+        ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, ground, gun, sequence, log);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,

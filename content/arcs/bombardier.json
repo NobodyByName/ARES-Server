@@ -81,6 +81,16 @@
   "bodyHits": {
     "touchDistance": 5
   },
+  "throwOff": {
+    "onTopSeconds": 5,
+    "forgetSeconds": 0.5,
+    "combatOnly": true,
+    "waitsForGun": true,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 300,
+    "shake": { "delaySeconds": 0.5, "seconds": 2, "degrees": 25, "throwSpeed": 500, "throwRise": 500 }
+  },
   "awareness": {
     "sightRange": 4971,
     "combatSightRange": 16569,
