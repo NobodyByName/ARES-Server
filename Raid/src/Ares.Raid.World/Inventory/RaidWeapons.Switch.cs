@@ -304,6 +304,52 @@ public sealed partial class RaidWeapons
         Version++;
     }
 
+    /// <summary>
+    /// A firearm that left the loadout's two weapon slots ends whatever named it: a queued switch to it is cleared, and a
+    /// hand state or running switch that names it settles to the remaining carried firearm or empty hands from this frame.
+    /// </summary>
+    private void DropFirearmsOutsideTheLoadout(uint frame)
+    {
+        if (_queued is { } queued && IsDroppedFirearm(queued))
+        {
+            _queued = null;
+        }
+
+        HandState now = State(frame);
+        bool currentGone = now.Current.Node is null && IsDroppedFirearm(now.Current.Item);
+        bool targetGone = now.Target is { Node: null } target && IsDroppedFirearm(target.Item);
+        bool putAwayGone = now.PutAway.Node is null && IsDroppedFirearm(now.PutAway.Item);
+        bool offhandGone = IsDroppedFirearm(now.Offhand);
+        bool lastWantedGone = IsDroppedFirearm(now.LastWanted);
+        bool legGone = Latest.Legs.Any(leg => leg.Start <= frame && frame < leg.End
+            && ((leg.From.Node is null && IsDroppedFirearm(leg.From.Item))
+                || (leg.To.Node is null && IsDroppedFirearm(leg.To.Item))
+                || (leg.Target.Node is null && IsDroppedFirearm(leg.Target.Item))
+                || IsDroppedFirearm(leg.OffhandPuttingAway)
+                || IsDroppedFirearm(leg.OffhandAfter)
+                || IsDroppedFirearm(leg.LastWanted)));
+        if (!currentGone && !targetGone && !putAwayGone && !offhandGone && !lastWantedGone && !legGone)
+        {
+            return;
+        }
+
+        Guid fallback = DefaultItem();
+        Held current = currentGone ? new Held(fallback) : now.Current;
+        Held putAway = putAwayGone ? current : now.PutAway;
+        Guid? offhand = offhandGone ? (current.Node is null ? null : fallback) : now.Offhand;
+        Guid? lastWanted = lastWantedGone ? current.Item : now.LastWanted;
+        HandState settled = new(current, null, putAway, offhand, lastWanted, WeaponProtocol.EquipPhaseIdle, 0);
+        AddEra(new Era(frame, settled, []));
+        Version++;
+    }
+
+    private bool IsDroppedFirearm(Guid? item) =>
+        item is { } id
+        && InSlot(id) is null
+        && Hand(InventoryBlackboard.MeleeSlot)?.Id != id
+        && Hand(InventoryBlackboard.UnarmedSlot)?.Id != id
+        && _nodes.All(node => node.Item != id);
+
     /// <summary>A request that arrived during a switch starts the frame after that switch is over.</summary>
     private void StartQueuedSwitch(uint frame)
     {
