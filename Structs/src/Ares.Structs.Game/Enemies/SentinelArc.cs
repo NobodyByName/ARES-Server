@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
 namespace Ares.Structs.Game.Enemies;
@@ -5,7 +6,7 @@ namespace Ares.Structs.Game.Enemies;
 /// <summary>What the Sentinel is: a long-range gun that stands where it spawned and fires single heavy shots.</summary>
 public static class SentinelArc
 {
-    /// <summary>The body part, its frame. It stays where the Sentinel stood, and it is searched there.</summary>
+    /// <summary>The body part, its frame. Dead, it lets go of what the Sentinel stood on and falls, and it is searched where it is.</summary>
     public const int BodyPartId = 0;
 
     /// <summary>The head part, which comes off its wreck.</summary>
@@ -35,7 +36,10 @@ public static class SentinelArc
         // It does not live on once its canister blew up.
         ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [CanisterPartId] = [BodyPartId] },
         SearchedPart = (BodyPartKind, BodyPartId),
-        Pieces = [new ArcPiece(HeadPartId, null)],
+        WreckBody = new ArcPieceBody(default, Quaternion.Identity, new Vector3D(4.7, 0, 23), 23),
+
+        // Its head is the server's only for the moment it comes off in: its place stays where that was.
+        Pieces = [new ArcPiece(HeadPartId, new ArcPieceBody(new Vector3D(-39.7, -1.1, 118.6), Quaternion.Identity, new Vector3D(8.9, 0, 4.4), 22)) { Held = new ArcPieceHold(1, 1, 0, 0) }],
     };
 }
 
