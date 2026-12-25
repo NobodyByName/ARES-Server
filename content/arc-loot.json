@@ -339,7 +339,6 @@
     "DA_EnemyType_Meerkat": {
       "guaranteed": [
         { "item": "DA_Item_Salvage_Mat_ARC_Core" },
-        { "item": "DA_Item_Salvage_Meerkat_Part" },
         { "item": "DA_Item_Salvage_Meerkat_Part_Turret" }
       ],
       "extraStacks": { "min": 1, "max": 3 },
