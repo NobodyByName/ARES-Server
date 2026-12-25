@@ -16,7 +16,7 @@ public sealed class WeaponDropTests
     [Fact]
     public void Dropping_the_only_held_firearm_settles_to_empty_hands()
     {
-        (RaidInventory inventory, RaidWeapons weapons, _, Dictionary<Guid, ulong> objects) = OneGun();
+        (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects) = OneGun();
         weapons.Apply(new WeaponInput(Drawn, 0, FirstObject, 1), objects);
         Assert.Equal((ulong)WeaponProtocol.FirstWeaponSlot, Field(weapons, Drawn, WeaponProtocol.InventoryCurrentField));
 
@@ -64,7 +64,7 @@ public sealed class WeaponDropTests
     [Fact]
     public void Switching_away_from_empty_hands_after_dropping_the_offhand_does_not_fail()
     {
-        (RaidInventory inventory, RaidWeapons weapons, _, Dictionary<Guid, ulong> objects) = OneGun();
+        (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects) = OneGun();
         Guid unarmed = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.UnarmedSlot]!.Id;
         objects[unarmed] = UnarmedObject;
         weapons.Apply(new WeaponInput(Drawn, 0, FirstObject, 1), objects);
@@ -76,12 +76,12 @@ public sealed class WeaponDropTests
         Assert.Equal((ulong)WeaponProtocol.UnarmedHandle, Field(weapons, Drawn + 2, WeaponProtocol.InventoryCurrentField));
     }
 
-    private static (RaidInventory Inventory, RaidWeapons Weapons, Guid Gun, Dictionary<Guid, ulong> Objects) OneGun()
+    private static (RaidInventory Inventory, RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) OneGun()
     {
         RaidInventory inventory = new(TestGameData.Items, WeaponTests.WithWeapons());
         Guid gun = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!.Id;
         inventory.SetChamber(gun, 1);
-        return (inventory, new RaidWeapons(inventory, TestGameData.Data), gun, new Dictionary<Guid, ulong> { [gun] = FirstObject });
+        return (inventory, new RaidWeapons(inventory, TestGameData.Data), new Dictionary<Guid, ulong> { [gun] = FirstObject });
     }
 
     private static (RaidInventory Inventory, RaidWeapons Weapons, Guid First, Guid Second, Dictionary<Guid, ulong> Objects) TwoGuns()
