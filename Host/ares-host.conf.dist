@@ -40,6 +40,14 @@ archive-keys-file = "archive-keys.txt"
 # Optional identity signing key file (32-4096 bytes). Empty: Host makes a new random key at each start, so sign-ins from
 # before a restart are no longer valid.
 auth-key-file =
+# Optional Xbox / Microsoft Store license verification (disabled by default). When enabled, all settings below and the
+# client secret file are required at startup; Host fails closed if any are missing or unreadable.
+xbox-auth-enabled = false
+xbox-relying-party =
+xbox-product-id =
+xbox-tenant-id =
+xbox-client-id =
+xbox-client-secret-file =
 
 # RAIDS
 # Host starts one ARES-Raid process per raid during matchmaking; it exits when its raid ends.

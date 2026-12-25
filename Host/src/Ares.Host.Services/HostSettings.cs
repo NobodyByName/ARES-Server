@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Archives;
+using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using SupportedGame = Ares.Structs.Core.GameBuild;
 
@@ -49,6 +50,9 @@ public sealed record HostSettings
 
     /// <summary>Operator key that signs and checks identity tokens; null to use a random key for this run only.</summary>
     public byte[]? IdentityKey { get; init; }
+
+    /// <summary>Optional Xbox / Microsoft Store license verification settings; null when disabled.</summary>
+    public XboxAuthOptions? XboxAuth { get; init; }
 
     /// <summary>Game archive keys served to ARES-Launcher, supplied by the operator.</summary>
     public required ArchiveKeys ArchiveKeys { get; init; }

@@ -27,6 +27,12 @@ public static class ExternalProviders
 
     /// <summary>Steam, as named in party member data.</summary>
     public const string SteamName = "steam";
+
+    /// <summary>Xbox / Microsoft Store.</summary>
+    public const int Xbox = 4;
+
+    /// <summary>Xbox / Microsoft Store, as named in party member data.</summary>
+    public const string XboxName = "xbox";
 }
 
 /// <summary>Form fields of <c>POST /oauth2/token</c>.</summary>

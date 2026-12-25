@@ -63,7 +63,7 @@ public sealed class BackendRoutes
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
         Open(Get, ArchiveKeysEndpoint.Path, (_, _) => Task.FromResult(ServiceReply.Ok(settings.ArchiveKeys.ToDocument(settings.GameBuild))));
         Open(Post, SignInService.StartPath, (request, _) => Task.FromResult(signIn.Start(request.Read<SignInStartRequest>())));
-        Open(Post, SignInService.FinishPath, (request, _) => Task.FromResult(signIn.Finish(request.Read<SignInFinishRequest>())));
+        Open(Post, SignInService.FinishPath, (request, cancellationToken) => signIn.FinishAsync(request.Read<SignInFinishRequest>(), cancellationToken));
         Launcher(Get, SocialService.LauncherFriendsPath, launcherTokens, (_, account) => ServiceReply.Ok(social.LauncherFriends(account)));
         Launcher(Post, SocialService.LauncherRequestPath, launcherTokens, (request, account) => social.LauncherRequest(account, request.Read<LauncherFriendRequest>()));
         Launcher(Post, SocialService.LauncherRemovePath, launcherTokens, (request, account) => social.LauncherRemove(account, request.Read<LauncherFriendRequest>()));

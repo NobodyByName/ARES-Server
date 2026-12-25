@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Ares.Common.Logging;
 using Ares.Host.Services.Identity;
+using Ares.Structs.Backend.Identity;
 
 namespace Ares.Host.Services.Accounts;
 
@@ -21,13 +22,16 @@ public sealed record SignInStartResponse(
     [property: JsonPropertyName("b")] string ServerPublic);
 
 /// <summary>
-/// Body of <c>POST /ares/v1/sign-in/finish</c>: the client proof M1 (base64) and what the sign-in is for
-/// (<see cref="SignInService.PlayPurpose"/> when missing).
+/// Body of <c>POST /ares/v1/sign-in/finish</c>: the client proof M1 (base64), what the sign-in is for
+/// (<see cref="SignInService.PlayPurpose"/> when missing), and optional Xbox / Microsoft Store verification tokens
+/// required when <c>xbox-auth-enabled = true</c>.
 /// </summary>
 public sealed record SignInFinishRequest(
     [property: JsonPropertyName("session")] string? Session,
     [property: JsonPropertyName("proof")] string? Proof,
-    [property: JsonPropertyName("purpose")] string? Purpose = null);
+    [property: JsonPropertyName("purpose")] string? Purpose = null,
+    [property: JsonPropertyName("xsts_token")] string? XstsToken = null,
+    [property: JsonPropertyName("collections_id")] string? CollectionsId = null);
 
 /// <summary>
 /// Reply of <c>POST /ares/v1/sign-in/finish</c>: the server proof M2 (base64), the account name, a fresh launch key
@@ -47,7 +51,8 @@ public sealed record SignInFinishResponse(
 /// launcher's own endpoints. A sign-in for <see cref="LauncherPurpose"/> issues only the token. Protocol 1;
 /// ARES-Launcher keeps its own copy of this contract.
 /// </summary>
-public sealed class SignInService(AccountDirectory accounts, LauncherTokens launcherTokens, JsonEventLog log, TimeProvider time)
+public sealed class SignInService(AccountDirectory accounts, LauncherTokens launcherTokens, JsonEventLog log, TimeProvider time,
+    IXboxAuthVerifier? xboxAuth = null)
 {
     /// <summary>Path of the first step.</summary>
     public const string StartPath = "/ares/v1/sign-in/start";
@@ -122,7 +127,13 @@ public sealed class SignInService(AccountDirectory accounts, LauncherTokens laun
     }
 
     /// <summary>Checks the client's proof and issues a launch key and a launcher token. Each handshake allows one attempt.</summary>
-    public ServiceReply Finish(SignInFinishRequest request)
+    public ServiceReply Finish(SignInFinishRequest request) => FinishAsync(request).GetAwaiter().GetResult();
+
+    /// <summary>
+    /// Checks the client's proof, verifies Xbox / Microsoft Store ownership when configured for play sign-ins, and
+    /// issues a launch key and a launcher token. Each handshake allows one attempt.
+    /// </summary>
+    public async Task<ServiceReply> FinishAsync(SignInFinishRequest request, CancellationToken cancellationToken = default)
     {
         Handshake? handshake;
         lock (_lock)
@@ -149,6 +160,36 @@ public sealed class SignInService(AccountDirectory accounts, LauncherTokens laun
         }
 
         bool play = request.Purpose != LauncherPurpose;
+        if (play && xboxAuth is not null)
+        {
+            XboxVerificationResult verification = await xboxAuth.VerifyAsync(request.XstsToken, request.CollectionsId, cancellationToken)
+                .ConfigureAwait(false);
+            if (!verification.Verified)
+            {
+                log.Write("launcher_sign_in", new JsonObject
+                {
+                    ["name"] = account.Name,
+                    ["result"] = "xbox_rejected",
+                    ["error"] = verification.Error ?? "xbox_verification_failed",
+                });
+                return ServiceReply.Error(403, verification.Error ?? "xbox_verification_failed");
+            }
+
+            if (verification.ExternalUserId is { Length: > 0 } externalUserId
+                && account.Record.ExternalProvider is null
+                && accounts.SetExternalIdentity(userId, ExternalProviders.Xbox, externalUserId))
+            {
+                account = account with
+                {
+                    Record = account.Record with
+                    {
+                        ExternalProvider = ExternalProviders.Xbox,
+                        ExternalUserId = externalUserId,
+                    },
+                };
+            }
+        }
+
         string? launchKey = play ? accounts.IssueLaunchKey(userId) : null;
         log.Write("launcher_sign_in", new JsonObject { ["name"] = account.Name, ["result"] = "signed_in", ["purpose"] = play ? PlayPurpose : LauncherPurpose });
         return ServiceReply.Ok(new SignInFinishResponse(Convert.ToBase64String(serverProof), account.Name, launchKey,

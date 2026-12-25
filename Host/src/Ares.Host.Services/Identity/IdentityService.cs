@@ -181,7 +181,7 @@ public sealed class IdentityService(HostSettings settings, AccountDirectory acco
             TenancyName: PlayerDefaults.Tenancy,
             Extension: new IdentityTokenExtension(EmbarkIdentity.Audience, EmbarkIdentity.Company,
                 account.Record.EmbarkUserId.ToString(CultureInfo.InvariantCulture), PlayerDefaults.Tenancy, PlayerDefaults.Tenancy,
-                PlayerDefaults.ExternalProvider, "", UnknownNxgu: false, UnknownNxgb: false, ""));
+                account.Record.ExternalProvider ?? PlayerDefaults.ExternalProvider, "", UnknownNxgu: false, UnknownNxgb: false, ""));
     }
 
     private static string? BasicAuthClientId(string? authorization)

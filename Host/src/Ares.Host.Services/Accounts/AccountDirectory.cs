@@ -223,11 +223,26 @@ public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
         return new Account(entry.UserId, entry.Account);
     }
 
+    /// <summary>Updates an account's external identity provider and verified external user id.</summary>
+    public bool SetExternalIdentity(long userId, int externalProvider, string externalUserId)
+    {
+        if (externalProvider <= 0 || string.IsNullOrWhiteSpace(externalUserId))
+        {
+            return false;
+        }
+
+        bool providerUpdated = database.UpdateAccount<int?>(userId, "externalProvider", externalProvider);
+        bool userUpdated = database.UpdateAccount<string?>(userId, "externalUserId", externalUserId);
+        return providerUpdated && userUpdated;
+    }
+
     internal static AccountRecord Validate(AccountRecord record)
     {
         if (!IsValidName(record.Name) || record.NameKey != NameKey(record.Name) || record.EmbarkUserId <= 0 || record.CreatedAt < 0
             || record.Srp is not { Salt.Length: > 0, Verifier.Length: > 0, Iterations: > 0 }
-            || record.LaunchKey is { Hash.Length: 0 } or { IssuedAt: < 0 })
+            || record.LaunchKey is { Hash.Length: 0 } or { IssuedAt: < 0 }
+            || record.ExternalProvider is <= 0
+            || record.ExternalUserId is { Length: 0 })
         {
             throw new InvalidDataException("Invalid account record");
         }
@@ -256,6 +271,8 @@ public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
 /// <param name="Banned">A banned account cannot sign in.</param>
 /// <param name="Srp">Password verifier.</param>
 /// <param name="LaunchKey">The current launch key, if any.</param>
+/// <param name="ExternalProvider">Optional external identity provider id (<c>ext_provider_id</c>); null defaults to Steam.</param>
+/// <param name="ExternalUserId">Optional verified external user id; null falls back to the default profile id.</param>
 public sealed record AccountRecord(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("nameKey")] string NameKey,
@@ -263,7 +280,9 @@ public sealed record AccountRecord(
     [property: JsonPropertyName("createdAt")] long CreatedAt,
     [property: JsonPropertyName("banned")] bool Banned,
     [property: JsonPropertyName("srp")] SrpVerifierRecord Srp,
-    [property: JsonPropertyName("launchKey"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LaunchKeyRecord? LaunchKey = null);
+    [property: JsonPropertyName("launchKey"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LaunchKeyRecord? LaunchKey = null,
+    [property: JsonPropertyName("externalProvider"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ExternalProvider = null,
+    [property: JsonPropertyName("externalUserId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ExternalUserId = null);
 
 /// <summary>An SRP-6a salt and verifier (base64) and the PBKDF2 iterations they used.</summary>
 public sealed record SrpVerifierRecord(

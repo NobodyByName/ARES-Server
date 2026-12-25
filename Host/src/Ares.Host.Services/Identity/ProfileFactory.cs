@@ -25,7 +25,7 @@ public sealed class ProfileFactory(Func<Account> current, TimeProvider time)
             Email: PlayerDefaults.Email,
             EmailIsVerified: PlayerDefaults.EmailIsVerified,
             EmailVerifiedAt: account.Record.CreatedAt,
-            ThirdPartyUserId: PlayerDefaults.ThirdPartyUserId,
+            ThirdPartyUserId: account.Record.ExternalUserId ?? PlayerDefaults.ThirdPartyUserId,
             ThirdPartyLastSeenAccountName: displayName,
             TosVersionSeen: PlayerDefaults.TosVersionSeen,
             DateOfBirth: PlayerDefaults.DateOfBirth,

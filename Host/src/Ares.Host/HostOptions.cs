@@ -107,6 +107,12 @@ internal static class HostOptions
     internal static HostOption MaxBlockedPlayers { get; } = new("max-blocked-players", "<n>", "Most players one player can block",
         Text(HostSettings.DefaultMaxBlockedPlayers));
     internal static HostOption AuthKeyFile { get; } = new("auth-key-file", "<f>", "Identity signing key, 32-4096 bytes", DefaultNote: "none; a new random key at each start");
+    internal static HostOption XboxAuthEnabled { get; } = new("xbox-auth-enabled", "", "Verify Xbox / Microsoft Store ownership before issuing launch keys");
+    internal static HostOption XboxRelyingParty { get; } = new("xbox-relying-party", "<uri>", "Xbox Live relying party URI from Partner Center");
+    internal static HostOption XboxProductId { get; } = new("xbox-product-id", "<id>", "Microsoft Store product ID to verify ownership against");
+    internal static HostOption XboxTenantId { get; } = new("xbox-tenant-id", "<id>", "Microsoft Entra ID tenant ID for Store Collections B2B token exchange");
+    internal static HostOption XboxClientId { get; } = new("xbox-client-id", "<id>", "Microsoft Entra ID application (client) ID");
+    internal static HostOption XboxClientSecretFile { get; } = new("xbox-client-secret-file", "<f>", "Private file holding the Microsoft Entra ID client secret");
     internal static HostOption ArchiveKeysFile { get; } = new("archive-keys-file", "<list>",
         "Game archive keys for ARES-Launcher, required: keys files, URLs or ipfs://<cid>, comma-separated, first usable wins", "archive-keys.txt");
     internal static HostOption ServerName { get; } = new("server-name", "<text>", "Shown in launcher server lists", HostSettings.DefaultServerName);
@@ -126,6 +132,7 @@ internal static class HostOptions
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
         RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidMaps, MapConditions, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, ShieldSkillSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
+        XboxAuthEnabled, XboxRelyingParty, XboxProductId, XboxTenantId, XboxClientId, XboxClientSecretFile,
     ];
 
     /// <summary>Options that take no argument.</summary>

@@ -8,6 +8,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Ipfs;
 using Ares.Common.Security;
 using Ares.Host.Services;
+using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Persistence;
 using Ares.Structs.Core;
@@ -114,6 +115,12 @@ public sealed record HostConfiguration
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
+        bool xboxAuthEnabled = file.GetBoolean(HostOptions.XboxAuthEnabled);
+        string? xboxRelyingParty = EmptyToNull(file.GetString(HostOptions.XboxRelyingParty));
+        string? xboxProductId = EmptyToNull(file.GetString(HostOptions.XboxProductId));
+        string? xboxTenantId = EmptyToNull(file.GetString(HostOptions.XboxTenantId));
+        string? xboxClientId = EmptyToNull(file.GetString(HostOptions.XboxClientId));
+        string? xboxClientSecretFile = file.GetPath(HostOptions.XboxClientSecretFile);
         IReadOnlyList<string> archiveKeySources = file.GetSources(HostOptions.ArchiveKeysFile) is { Count: > 0 } sources
             ? sources
             : throw new CommandLineException("archive-keys-file must not be empty");
@@ -252,6 +259,7 @@ public sealed record HostConfiguration
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
         EnvoyRotation envoyRotation = ReadEnvoyRotation(envoyRotationStart, envoyRotationDays);
         byte[]? identityKey = authKeyFile is null ? null : ReadIdentityKey(authKeyFile);
+        XboxAuthOptions? xboxAuth = ReadXboxAuth(xboxAuthEnabled, xboxRelyingParty, xboxProductId, xboxTenantId, xboxClientId, xboxClientSecretFile);
         ArchiveKeys archiveKeys = ReadArchiveKeys(archiveKeySources, archiveKeysSha256);
 
         return new HostConfiguration
@@ -267,6 +275,7 @@ public sealed record HostConfiguration
                 RaidStartAttempts = raidStartAttempts,
                 PublicOrigin = origin.TrimEnd('/'),
                 IdentityKey = identityKey,
+                XboxAuth = xboxAuth,
                 ArchiveKeys = archiveKeys,
                 MongoDbUri = mongoUri,
                 MongoDbDatabase = mongoDatabase,
@@ -497,5 +506,37 @@ public sealed record HostConfiguration
         {
             throw new CommandLineException(error.Message);
         }
+    }
+
+    private static XboxAuthOptions? ReadXboxAuth(bool enabled, string? relyingParty, string? productId, string? tenantId, string? clientId, string? clientSecretFile)
+    {
+        if (!enabled)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(relyingParty)
+            || string.IsNullOrWhiteSpace(productId)
+            || string.IsNullOrWhiteSpace(tenantId)
+            || string.IsNullOrWhiteSpace(clientId)
+            || string.IsNullOrWhiteSpace(clientSecretFile))
+        {
+            throw new CommandLineException(
+                "xbox-auth-enabled = true requires xbox-relying-party, xbox-product-id, xbox-tenant-id, xbox-client-id and xbox-client-secret-file");
+        }
+
+        string clientSecret;
+        try
+        {
+            clientSecret = File.ReadAllText(clientSecretFile).Trim();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            throw new CommandLineException("Cannot read xbox-client-secret-file");
+        }
+
+        return string.IsNullOrWhiteSpace(clientSecret)
+            ? throw new CommandLineException("xbox-client-secret-file must not be empty")
+            : new XboxAuthOptions(Enabled: true, relyingParty.Trim(), productId.Trim(), tenantId.Trim(), clientId.Trim(), clientSecret);
     }
 }

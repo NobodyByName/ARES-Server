@@ -143,13 +143,15 @@ public static class HostApplication
         builder.Services.AddHostedService(_ => new InventoryReservationRecovery(players, time));
         IdentityService identity = new(settings, accounts, time);
         LauncherTokens launcherTokens = new(settings.IdentityKey ?? RandomNumberGenerator.GetBytes(32), settings.Issuer, accounts, time);
-        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, launcherTokens, log, time), launcherTokens, scenarios, log, time, voice);
+        XboxAuthVerifier? xboxAuth = settings.XboxAuth is { Enabled: true } xboxOptions ? new XboxAuthVerifier(xboxOptions, time: time) : null;
+        BackendRoutes routes = new(settings, identity, players, social, new SignInService(accounts, launcherTokens, log, time, xboxAuth), launcherTokens, scenarios, log, time, voice);
         RequestDispatcher dispatcher = new(settings, routes, identity, players, log, time);
 
         WebApplication app = builder.Build();
         _ = app.Services.GetRequiredService<HostDatabase>();
         app.Lifetime.ApplicationStopped.Register(() =>
         {
+            xboxAuth?.Dispose();
             voice?.Dispose();
             raids?.Dispose();
             players.Dispose();
