@@ -101,10 +101,12 @@ public sealed record UpgradePayment([property: JsonPropertyName("items")] IReadO
 /// <param name="OfferId">The offer bought.</param>
 /// <param name="ItemsToConsume">Owned stacks to pay with, as the client holds them; when empty, the server chooses them.</param>
 /// <param name="Amount">How many times the offer is bought.</param>
+/// <param name="RequestId">Optional idempotency key so a retried offer call returns the prior result instead of buying twice.</param>
 public sealed record AcceptOfferRequest(
     [property: JsonPropertyName("offerId")] long OfferId,
     [property: JsonPropertyName("itemsToConsume")] IReadOnlyList<InventoryItem>? ItemsToConsume,
-    [property: JsonPropertyName("amount")] long Amount);
+    [property: JsonPropertyName("amount")] long Amount,
+    [property: JsonPropertyName("requestId")] string? RequestId = null);
 
 /// <summary>Request of the call that buys a workshop station into the slot the player clicked.</summary>
 /// <param name="OfferId">The station's offer.</param>
