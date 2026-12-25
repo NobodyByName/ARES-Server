@@ -806,11 +806,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 }
             }
 
-            if (distance < bestDistance)
+            if (distance >= bestDistance)
             {
-                bestDistance = distance;
-                nearest = other;
+                continue;
             }
+
+            bestDistance = distance;
+            nearest = other;
         }
 
         return nearest;
