@@ -59,7 +59,7 @@
     "sensedSeconds": 0.5
   },
   "ram": {
-    "minDistance": 1000,
+    "minDistance": 1500,
     "maxDistance": 8000,
     "repeats": true,
     "restSeconds": 12
