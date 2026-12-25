@@ -26,7 +26,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private const double DefaultInitializationTimeout = 120;
 
     /// <summary>Seconds before the end of a raid when backfill/late-join closes.</summary>
-    public const double DefaultFillCutoffSeconds = 600;
+    private const double DefaultFillCutoffSeconds = 600;
 
     /// <summary>Default seconds after the first reservation during which other parties may join (30 min raid minus 10 min cutoff).</summary>
     private const double DefaultFillWindow = RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod - DefaultFillCutoffSeconds;
