@@ -93,7 +93,7 @@ public sealed partial class WorldArcs : IArcSurroundings
         ArcJumping? jumping = ground is ArcWalking walking && arc.Jumps.Count > 0 && _builds[arc] is { Jumps: { Count: > 0 } jumps, Profile.Jump: { } profile }
             ? new ArcJumping(jumps, arc.Jumps, profile, walking, collision, sequence, log, seed)
             : null;
-        return waves.Length == 0 && jumping is null ? null : new ArcShockwavesAndJumps(waves, jumping);
+        return waves.Length == 0 && jumping is null ? null : new ArcShockwavesAndJumps(waves, jumping, ground as ArcWalking);
     }
 
     // The stomp of a new ARC; none for one that does not stomp.

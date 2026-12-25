@@ -24,6 +24,12 @@ internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcSho
     /// <summary>Whether it blows the ARC itself up.</summary>
     public bool Destroys => wave.DestroyedPartIds.Count > 0;
 
+    /// <summary>Whether it starts only while a player stands on top of the ARC.</summary>
+    public bool ShakeOff => profile?.ShakeOff == true;
+
+    /// <summary>Farthest level distance from the ARC at which a shake-off starts, in centimetres.</summary>
+    public double MaxDistance => profile?.MaxDistance ?? 0;
+
     /// <summary>Whether it runs and is not winding down: the ARC keeps its place and does nothing else.</summary>
     public bool Busy => _run.Busy;
 
@@ -32,6 +38,9 @@ internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcSho
 
     /// <summary>Raid clock at which it last went off, in seconds.</summary>
     public double WentOffAt { get; private set; } = double.NegativeInfinity;
+
+    /// <summary>Whether enough time has passed since it last went off for it to start again.</summary>
+    public bool Cooled(double now) => profile is null || now - WentOffAt >= profile.AgainSeconds;
 
     /// <summary>Has it start as soon as it can, whether there is a target or not.</summary>
     public void Order() => _ordered = true;
@@ -51,7 +60,7 @@ internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcSho
 
         if (_run.Idle)
         {
-            bool near = profile is not null && situation.Target != 0 && situation.LevelDistance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds
+            bool near = profile is { ShakeOff: false } && situation.Target != 0 && situation.LevelDistance <= profile.MaxDistance && now - situation.SensedAt <= profile.SensedSeconds
                 && now - WentOffAt >= profile.AgainSeconds;
             if (situation.Held || (!_ordered && !near))
             {

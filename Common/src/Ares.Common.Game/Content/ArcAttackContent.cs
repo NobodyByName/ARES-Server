@@ -8,7 +8,8 @@ internal sealed record ArcShockwaveDocument(
     [property: JsonPropertyName("capability")] int Capability,
     [property: JsonPropertyName("maxDistance")] double MaxDistance,
     [property: JsonPropertyName("sensedSeconds")] double SensedSeconds,
-    [property: JsonPropertyName("againSeconds")] double AgainSeconds = 0);
+    [property: JsonPropertyName("againSeconds")] double AgainSeconds = 0,
+    [property: JsonPropertyName("shakeOff")] bool ShakeOff = false);
 
 /// <summary>The <c>jump</c> of an ARC's file (see <see cref="ArcJumpProfile"/>).</summary>
 internal sealed record ArcJumpDocument(
@@ -54,7 +55,7 @@ internal static class ArcAttackContent
     {
         return rows.Count > 0 && rows.All(row => row.Capability is >= 0 and <= byte.MaxValue && Positive(row.MaxDistance) && ZeroOrMore(row.SensedSeconds) && ZeroOrMore(row.AgainSeconds))
             && rows.Select(row => row.Capability).Distinct().Count() == rows.Count
-                ? [.. rows.OrderBy(row => row.Capability).Select(row => new ArcShockwaveProfile(row.Capability, row.MaxDistance, row.SensedSeconds, row.AgainSeconds))]
+                ? [.. rows.OrderBy(row => row.Capability).Select(row => new ArcShockwaveProfile(row.Capability, row.MaxDistance, row.SensedSeconds, row.AgainSeconds, row.ShakeOff))]
                 : throw invalid($"{name} shockwaves: needs one or more with distinct capabilities, a positive maxDistance, and sensedSeconds and againSeconds of zero or more");
     }
 

@@ -1,6 +1,9 @@
 using System.Globalization;
 using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 
 namespace Ares.Raid.World.Enemies.Abilities;
 
@@ -12,7 +15,8 @@ namespace Ares.Raid.World.Enemies.Abilities;
 /// </summary>
 /// <param name="waves">Its shockwaves.</param>
 /// <param name="jumping">Its jumps, or null.</param>
-internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? jumping) : IArcAbility
+/// <param name="walking">What moves a walking ARC, used to detect players standing on top of it for shake-off shockwaves.</param>
+internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? jumping, ArcWalking? walking = null) : IArcAbility
 {
     /// <summary>Name of the log line of each shockwave of an ARC.</summary>
     public const string ShockwaveEventName = "raid_arc_shockwave";
@@ -43,6 +47,12 @@ internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? ju
         double shockwaveAt = double.NegativeInfinity;
         foreach (ArcShockwave wave in waves)
         {
+            if (wave.ShakeOff && wave.Idle && wave.Cooled(now) && walking is not null && !situation.Dead && !situation.Held && !Jumps && !LetsOut
+                && HasRider(walking, wave.MaxDistance, world.Players))
+            {
+                wave.Order();
+            }
+
             // One that runs itself is not held by that: it only matters for one that could start.
             if (wave.Update(now, situation with { Held = situation.Held || Jumps || LetsOut }))
             {
@@ -101,4 +111,30 @@ internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? ju
     {
         Push = jump.Push,
     };
+
+    // Whether a living or downed player stands above the walking ARC within the given horizontal distance.
+    private static bool HasRider(ArcWalking walking, double maxDistance, IReadOnlyList<ArcSensedPlayer> players)
+    {
+        if (walking.Stride.Airborne)
+        {
+            return false;
+        }
+
+        double maxSquared = maxDistance * maxDistance;
+        foreach (ArcSensedPlayer player in players)
+        {
+            if (player.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
+            {
+                continue;
+            }
+
+            Double3 local = ArcHoverMath.RotateInverse(walking.Stride.Turn, Double3.From(player.Location) - walking.Stride.Location);
+            if (local.Z > 0 && (local.X * local.X) + (local.Y * local.Y) <= maxSquared)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
