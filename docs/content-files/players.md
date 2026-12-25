@@ -10,6 +10,7 @@
 - [Carried objects](#carried-objects)
 - [Mines](#mines)
 - [Bull Rush](#bull-rush)
+- [Grappling Hook](#grappling-hook)
 
 ## Damage and death
 
@@ -245,3 +246,16 @@ no damage, and an ARC turns on the raider who rushed it.
 | `weak` | The force of a rush that starts with less than 40 stamina, or right at the start of a sprint. |
 
 All four values are guesses, and so is that an ARC gets the same push as a raider and turns on whoever rushed it.
+
+## Grappling Hook
+
+`grappling-hook.json` sets what using the Grappling Hook costs. How far it flies, how fast it reels in and how a raider swings
+on its rope are the game's own rules, which players' games run themselves, so they can't be changed here.
+
+| Field | Meaning |
+| --- | --- |
+| `durabilityPerHook` | Durability lost for each hook that held on to something, once it is back in hand, as a share of a new item's durability: from `0` (never wears) to `1` (gone after one). |
+
+A throw that catches nothing costs nothing. At no durability the hook can't be thrown any more.
+
+The value is a guess: the game gives a wear of 0.02 for a use of this item, but not what counts as a use.

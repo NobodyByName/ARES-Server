@@ -38,6 +38,7 @@ change your server.
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
 | The mines players put down | `mines.json` | [Players](players.md#mines) |
 | How hard the Bull Rush skill pushes | `bull-rush.json` | [Players](players.md#bull-rush) |
+| What using the Grappling Hook costs | `grappling-hook.json` | [Players](players.md#grappling-hook) |
 | Where ARCs spawn on a map | `maps/<map>/arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
 | Which map conditions (Night Raid…) a map offers, and when | `map-conditions.json` | [Map conditions](map-conditions.md) |
@@ -103,7 +104,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 68 must be there, the 21 in `arcs/` and the seven in `maps/` included.
+- A file is missing: all 69 must be there, the 21 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

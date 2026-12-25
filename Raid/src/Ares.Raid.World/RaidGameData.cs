@@ -69,6 +69,7 @@ public sealed class RaidGameData
         Mines = content.Mines;
         StormSenses = content.StormSenses;
         BullRush = content.BullRush;
+        GrapplingHook = content.GrapplingHook;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
@@ -201,6 +202,9 @@ public sealed class RaidGameData
 
     /// <summary>How hard the Bull Rush skill pushes (operator content).</summary>
     public BullRushRules BullRush { get; }
+
+    /// <summary>What using the Grappling Hook costs (operator content).</summary>
+    public GrapplingHookRules GrapplingHook { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }
