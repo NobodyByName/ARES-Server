@@ -259,13 +259,11 @@ public sealed class PlayerHealing
     /// <param name="use">The completed revive item use.</param>
     /// <param name="targetId">The downed target's player id.</param>
     /// <param name="target">The downed target's vitals.</param>
-    /// <param name="startedAt">Raid world time of the completion, in seconds.</param>
     /// <returns>True when the target was revived; false when they were not downed or were being knocked out.</returns>
-    public bool CompleteDefib(CompletedUse use, long targetId, PlayerVitals target, double startedAt)
+    public bool CompleteDefib(CompletedUse use, long targetId, PlayerVitals target)
     {
         ArgumentNullException.ThrowIfNull(use);
         ArgumentNullException.ThrowIfNull(target);
-        _ = startedAt;
         HealingItemDefinition item = use.Item;
         if (item.Kind != HealingEffectKind.Revive)
         {
@@ -274,7 +272,7 @@ public sealed class PlayerHealing
 
         GoOnFrom(use.Frame);
         double health = HealingRules.HealthAfterRevive(item, 0, target.MaxHealth);
-        if (!target.DefibRevive(_player, health))
+        if (!target.DefibRevive(health))
         {
             _log.Add($"player {_player} used {item.TechnicalName} on player {targetId} (revive failed)");
             return false;

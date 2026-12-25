@@ -41,7 +41,7 @@ public sealed class DefibrillatorTests
         (PlayerHealing healing, PlayerHealingLog log) = ReviverHealing();
         PlayerVitals target = DownedTarget();
 
-        bool revived = healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 99, target, 12.5);
+        bool revived = healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 99, target);
 
         Assert.True(revived);
         Assert.Equal(PlayerStateStatus.Alive, target.Status);
@@ -60,9 +60,9 @@ public sealed class DefibrillatorTests
         PlayerVitals dead = DownedTarget();
         Assert.True(dead.Kill(PlayerDeathCause.Damage));
 
-        Assert.False(healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 10, alive, 1));
+        Assert.False(healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 10, alive));
         Assert.Equal(PlayerStateStatus.Alive, alive.Status);
-        Assert.False(healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 101), 11, dead, 2));
+        Assert.False(healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 101), 11, dead));
         Assert.Equal(PlayerStateStatus.Dead, dead.Status);
         Assert.Empty(healing.TakeFinishEffects());
         Assert.Equal(2, log.Events.Count(entry => entry.Contains("revive failed", StringComparison.Ordinal)));
@@ -76,7 +76,7 @@ public sealed class DefibrillatorTests
         PlayerVitals target = DownedTarget();
         Assert.True(target.StartKnockout(42));
 
-        bool revived = healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 99, target, 12.5);
+        bool revived = healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 99, target);
 
         Assert.False(revived);
         Assert.Equal(PlayerStateStatus.Dbno, target.Status);
@@ -92,7 +92,7 @@ public sealed class DefibrillatorTests
         PlayerVitals target = DownedTarget();
         Assert.True(target.StartRevive(42, 10));
 
-        bool revived = healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 99, target, 12.5);
+        bool revived = healing.CompleteDefib(new CompletedUse(defib, Guid.NewGuid(), 100), 99, target);
 
         Assert.True(revived);
         Assert.Equal(PlayerStateStatus.Alive, target.Status);
@@ -105,11 +105,11 @@ public sealed class DefibrillatorTests
     {
         PlayerVitals target = DownedTarget();
 
-        Assert.False(target.DefibRevive(7, 0));
-        Assert.False(target.DefibRevive(7, -10));
+        Assert.False(target.DefibRevive(0));
+        Assert.False(target.DefibRevive(-10));
         Assert.Equal(PlayerStateStatus.Dbno, target.Status);
 
-        Assert.True(target.DefibRevive(7, target.MaxHealth + 250));
+        Assert.True(target.DefibRevive(target.MaxHealth + 250));
         Assert.Equal(PlayerStateStatus.Alive, target.Status);
         Assert.Equal(target.MaxHealth, target.Health, Precision);
     }
@@ -143,7 +143,7 @@ public sealed class DefibrillatorTests
 
         healing.Complete(new CompletedUse(defib, Guid.NewGuid(), 10), 1.0, DateTime.UnixEpoch);
         Assert.Contains(log.Events, entry => entry.Contains("no downed target in range", StringComparison.Ordinal));
-        Assert.Throws<ArgumentException>(() => healing.CompleteDefib(new CompletedUse(bandage, Guid.NewGuid(), 11), 99, target, 2.0));
+        Assert.Throws<ArgumentException>(() => healing.CompleteDefib(new CompletedUse(bandage, Guid.NewGuid(), 11), 99, target));
     }
 
     private static HealingItemDefinition Defib() => TestGameData.Data.Items.HealingItemsByTechnicalName["DA_Item_Defibrillator"];

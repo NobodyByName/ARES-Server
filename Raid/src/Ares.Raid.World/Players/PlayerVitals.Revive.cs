@@ -66,12 +66,10 @@ public sealed partial class PlayerVitals
     }
 
     /// <summary>A player revived the downed character with a defibrillator: it gets up now with <paramref name="health"/>.</summary>
-    /// <param name="reviver">The player using the defibrillator.</param>
     /// <param name="health">Health the character gets up with, clamped to <see cref="MaxHealth"/>.</param>
     /// <returns>False when the character is not downed, is being knocked out, or <paramref name="health"/> is not positive.</returns>
-    public bool DefibRevive(long reviver, double health)
+    public bool DefibRevive(double health)
     {
-        _ = reviver;
         double now = Now();
         Advance(now);
         if (Status != PlayerStateStatus.Dbno || Knockout is not null || health <= 0)
