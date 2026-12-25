@@ -135,6 +135,9 @@ public sealed class AresContent
     /// <summary>How the panels with an Emperor Beacon work.</summary>
     public const string EmperorBeaconsFile = "emperor-beacons.json";
 
+    /// <summary>Whether raids on Pendola Pass get flash freezes, and how long before one its shelters open.</summary>
+    public const string FlashFreezesFile = "flash-freezes.json";
+
     /// <summary>Which map conditions each map offers, and when.</summary>
     public const string MapConditionsFile = "map-conditions.json";
 
@@ -199,6 +202,7 @@ public sealed class AresContent
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
         LandedExtractors = LandedExtractorContent.Rules(Read<LandedExtractorDocument>(LandedExtractorsFile), problem => Invalid(LandedExtractorsFile, problem));
         EmperorBeacons = EmperorBeaconContent.Rules(Read<EmperorBeaconDocument>(EmperorBeaconsFile), problem => Invalid(EmperorBeaconsFile, problem));
+        FlashFreezes = FlashFreezeContent.Rules(Read<FlashFreezeDocument>(FlashFreezesFile), problem => Invalid(FlashFreezesFile, problem));
         MapConditionDocument mapConditions = Read<MapConditionDocument>(MapConditionsFile);
         MapConditions = MapConditionContent.Schedule(mapConditions, problem => Invalid(MapConditionsFile, problem));
         StormSenses = MapConditionContent.Senses(mapConditions, problem => Invalid(MapConditionsFile, problem));
@@ -344,7 +348,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, FlashFreezesFile, MapConditionsFile,VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -470,6 +474,9 @@ public sealed class AresContent
 
     /// <summary>The rules of the Emperor Beacons and their panels that the game files do not hold.</summary>
     public EmperorBeaconRules EmperorBeacons { get; }
+
+    /// <summary>The rules of the flash freezes of Pendola Pass that the game files do not hold.</summary>
+    public FlashFreezeRules FlashFreezes { get; }
 
     /// <summary>Which map conditions each map offers, and when.</summary>
     public MapConditionSchedule MapConditions { get; }
