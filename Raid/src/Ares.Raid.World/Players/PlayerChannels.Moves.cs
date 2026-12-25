@@ -152,6 +152,7 @@ public sealed partial class PlayerChannels
         { Pushed: true } => "knockback",
         { Zipline: not null } => "zipline",
         { SnapHook.Busy: true } => "Snap Hook",
+        { GrapplingHook.Hook.Attached: true } => "Grappling Hook",
         { OnLadder: true } => "ladder",
         { Vaulting: true } => "vault",
         { WallRun: not null } => "wall run",

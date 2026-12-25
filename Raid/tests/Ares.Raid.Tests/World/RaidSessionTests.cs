@@ -28,9 +28,9 @@ public sealed class RaidSessionTests
     // electrified, carried load, shield speed, burning, grabbed, Jolt Mine, gas, giant's stun and extraction seat effects among the ability exports, the
     // character opening with its properties and controller, the active playable area with the character's registration to it,
     // the raider hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at
-    // rest, the gun's spread and recoil, which start from nothing, the character's crafting and repair components, and the two
-    // wrecks of ARCs by the first door.
-    private const string ReferenceTrace = "28964bef4f16b9b6e16e88c409bd1dbb80cfb7597b4c38116063f30e0a7ea074";
+    // rest, the gun's spread and recoil, which start from nothing, the character's crafting and repair components, the two
+    // wrecks of ARCs by the first door, and the classes of the items a character can hold, the Grappling Hook's among them.
+    private const string ReferenceTrace = "a22d4494f9bd902300a210f8c3fdba3508b965bfeaebe9fe9cc73f7583fe5733";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

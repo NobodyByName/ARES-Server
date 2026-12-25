@@ -354,11 +354,12 @@ internal sealed partial class PlayerPawnFrames
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Ram is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
-                || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy)
+                || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy
+                || (character.GrapplingHook.Busy && !fatalLanding))
             {
-                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing and Snap Hook nodes: it would
-                // end a slide, a roll, a ram, a vault, a wall run, a landing recovery or a hook's flight and pull, and drop a jumping or
-                // falling character to the ground. Wait until the character is back in ordinary ground movement.
+                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, Snap Hook and Grappling Hook
+                // nodes: it would end a slide, a roll, a ram, a vault, a wall run, a landing recovery, a hook's flight and pull, an aim or
+                // a swing, and drop a jumping or falling character to the ground. Wait until the character is back in ordinary ground movement.
                 return false;
             }
 
@@ -701,7 +702,7 @@ internal sealed partial class PlayerPawnFrames
             return;
         }
 
-        IReadOnlyList<PendulumVariable> weapons = member.Weapons.ObservedVariables(tick, character.SnapHook);
+        IReadOnlyList<PendulumVariable> weapons = member.Weapons.ObservedVariables(tick, character.SnapHook, character.GrapplingHook);
         long timeOffset = TimeOffsetAt(player.Raid, tick, now);
         double world = player.Raid.WorldSeconds(now);
         member.Grabs.Moves(character.Rolling, world);

@@ -50,19 +50,20 @@ public sealed partial class RaidWeapons
     public IReadOnlyList<PendulumVariable> Variables(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects = null) =>
         HoldsFrames(frame)
             ? throw new InvalidOperationException("The inventory node would name an item without its node in the character state")
-            : Nodes(frame, itemObjects, null);
+            : Nodes(frame, itemObjects, null, null);
 
     /// <summary>
-    /// Weapon and item nodes as other clients see them: without item links, and with the Snap Hook's node carrying the
-    /// hook's state (thrown, holding on, its target), which other clients draw the hook and its cable from. Unlike the
-    /// owner's frames, these go out while a hook is out.
+    /// Weapon and item nodes as other clients see them: without item links, and with the node of a Snap Hook or a Grappling
+    /// Hook carrying the hook's state (thrown, holding on, its target), which other clients draw the hook and its cable or
+    /// rope from. Unlike the owner's frames, these go out while a hook is out.
     /// </summary>
     /// <param name="frame">The frame's tick.</param>
     /// <param name="hook">The character's Snap Hook use after the tick.</param>
+    /// <param name="grapplingHook">The character's Grappling Hook use after the tick, or null for none.</param>
     /// <exception cref="InvalidOperationException">No frame may describe this tick (<see cref="Describable"/>).</exception>
-    public IReadOnlyList<PendulumVariable> ObservedVariables(uint frame, SnapHookUse hook) =>
+    public IReadOnlyList<PendulumVariable> ObservedVariables(uint frame, SnapHookUse hook, GrapplingHookUse? grapplingHook = null) =>
         Describable(frame)
-            ? Nodes(frame, null, hook)
+            ? Nodes(frame, null, hook, grapplingHook)
             : throw new InvalidOperationException("The inventory node would name an item without its node in the character state");
 
     /// <summary>
@@ -71,7 +72,7 @@ public sealed partial class RaidWeapons
     /// </summary>
     public IReadOnlyList<PendulumSlot> EmptyItemSlots(uint frame) => Slots().Empty(frame, slot => _nodes.Any(node => node.Slot == slot && node.Live(frame)));
 
-    private List<PendulumVariable> Nodes(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects, SnapHookUse? hook)
+    private List<PendulumVariable> Nodes(uint frame, IReadOnlyDictionary<Guid, ulong>? itemObjects, SnapHookUse? hook, GrapplingHookUse? grapplingHook)
     {
         ContainerItem?[] equipped = Equipped();
         List<PendulumVariable> result = [InventoryNode(frame, equipped, itemObjects, owned: hook is null)];
@@ -116,6 +117,7 @@ public sealed partial class RaidWeapons
                 new PendulumIntegerValue(node.Layout.DurabilityField, NodeDurability(node)),
                 new PendulumIntegerValue(node.Layout.ItemInstanceField, itemObjects?.GetValueOrDefault(node.Item) ?? 0),
                 .. hook is { } use && node.Asset == _items.SnapHookIndex ? use.ItemNodeValues(node.From) : [],
+                .. grapplingHook is { } rope && node.Asset == _items.GrapplingHookIndex ? rope.ItemNodeValues(node.From) : [],
                 .. UseValues(node, frame),
             ])));
         return result;

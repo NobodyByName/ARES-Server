@@ -14,7 +14,7 @@ public sealed class ItemTraitsTests
     private static readonly long[] s_branches = [TestGameData.Loadout.Branches.Backpack, TestGameData.Loadout.Branches.MainWeapon, TestGameData.Loadout.Branches.Shield];
 
     [Fact]
-    public void Held_item_classes_are_the_firearms_hand_items_snap_hook_healing_items_and_mines()
+    public void Held_item_classes_are_the_firearms_hand_items_hooks_healing_items_and_mines()
     {
         // The firearms of the kinds the raid fires are held.
         Dictionary<ushort, string> expected = TestGameData.Items.Firearms
@@ -26,6 +26,7 @@ public sealed class ItemTraitsTests
             [TestGameData.Items.RaiderToolIndex] = TestGameData.Items.RaiderTool.ItemClass,
             [TestGameData.Items.UnarmedIndex] = TestGameData.Items.Unarmed.ItemClass,
             [TestGameData.Items.SnapHookIndex] = TestGameData.Items.SnapHook.ItemClass,
+            [TestGameData.Items.GrapplingHookIndex] = TestGameData.Items.Carried[TestGameData.Items.GrapplingHookIndex].ItemClass,
         })
         {
             expected[index] = itemClass;
@@ -179,7 +180,7 @@ public sealed class ItemTraitsTests
         }
 
         Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Select(item => item.UsableIndex)
-            .Where(index => index == TestGameData.Items.SnapHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index))
+            .Where(index => index == TestGameData.Items.SnapHookIndex || index == TestGameData.Items.GrapplingHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index))
                 || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)) || TestGameData.Items.Traits.Of(index).Beacon is not null)], quick);
     }
 

@@ -263,7 +263,9 @@ public sealed partial class RaidWeapons
     /// <summary>A new node for a quick-use item, in a slot no other node holds (<see cref="InventorySlots.Allocate"/>).</summary>
     private ItemNode Allocate(Guid item, int asset, uint frame)
     {
-        QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode : QuickItemNodes.PlainItemNode;
+        QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode
+            : asset == _items.GrapplingHookIndex ? QuickItemNodes.GrapplingHookNode
+            : QuickItemNodes.PlainItemNode;
         int slot = Slots().Allocate(layout.Pages, frame, slot => _nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))));
         _nodes.RemoveAll(node => node.To is { } end && end + 64 < frame);
         ItemNode created = new(item, asset, layout, slot, frame);

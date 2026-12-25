@@ -911,7 +911,7 @@ public sealed class MultiplayerTests
     }
 
     // The actor a dynamic actor's open spawns, or 0 for other bunches.
-    private static ulong OpenedActor(ChannelBunch bunch)
+    internal static ulong OpenedActor(ChannelBunch bunch)
     {
         if (!bunch.Opened || !bunch.MustBeMapped)
         {

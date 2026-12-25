@@ -516,12 +516,15 @@ public sealed class GadgetTests
 
     private static PlayerLoadout WithSnapHook(long? augment, int slot) => AddSnapHook(InventoryTests.StandardLoadout(augment), slot);
 
-    internal static PlayerLoadout AddSnapHook(PlayerLoadout loadout, int slot, long durability = 50)
+    internal static PlayerLoadout AddSnapHook(PlayerLoadout loadout, int slot, long durability = 50) =>
+        AddGadget(loadout, TestGameData.Items.SnapHook.AssetId, slot, durability);
+
+    internal static PlayerLoadout AddGadget(PlayerLoadout loadout, long asset, int slot, long durability = 50)
     {
         InventoryItem branch = loadout.Items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == TestGameData.Loadout.Branches.QuickUse);
         InventoryItem container = loadout.Items.Single(item => item.InstanceId == branch.Slots[0]);
         string target = container.Slots[slot];
-        InventoryItem hook = new(Guid.NewGuid().ToString("D"), TestGameData.Items.SnapHook.AssetId, 1, [], durability, 100, "", "hook", 0);
+        InventoryItem hook = new(Guid.NewGuid().ToString("D"), asset, 1, [], durability, 100, "", "hook", 0);
         return loadout with { Items = [.. loadout.Items.Select(item => item.InstanceId == target ? item with { Slots = [hook.InstanceId] } : item), hook] };
     }
 }

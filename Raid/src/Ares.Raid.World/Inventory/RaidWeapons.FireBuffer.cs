@@ -62,10 +62,13 @@ public sealed partial class RaidWeapons
     {
         bool plainItem = hand.Current.Node is { } node ? UseOf(node) is null
             : !ToolInHand(hand) && Active(Equipped(), hand.Current.Item) is null;
-        if (_buffer.Buffered && plainItem && ItemUpdates(frame, hand) && input is { AllowPrimary: true, FireBlocked: false })
+        if (!_buffer.Buffered || !plainItem || !ItemUpdates(frame, hand) || input is not { AllowPrimary: true, FireBlocked: false })
         {
-            TakeBufferedFire();
+            return;
         }
+
+        StartGrapplingHookUse(frame, hand);
+        TakeBufferedFire();
     }
 
     /// <summary>

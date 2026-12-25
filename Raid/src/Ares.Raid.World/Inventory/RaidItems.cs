@@ -45,6 +45,7 @@ public sealed class RaidItems
         FerroIIndex = checked((ushort)FerroI.UsableIndex);
         HeavyAmmoIndex = checked((ushort)HeavyAmmo.UsableIndex);
         SnapHookIndex = checked((ushort)SnapHook.UsableIndex);
+        GrapplingHookIndex = checked((ushort)names.GrapplingHook.UsableIndex);
         RubberDuckIndex = checked((ushort)Definitions.UsableIndex(Definitions.AssetIds[ItemTechnicalNames.RubberDuck]));
         HeldItemClasses = Traits.All.Where(traits => traits.HeldClass is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.HeldClass!);
@@ -129,6 +130,9 @@ public sealed class RaidItems
 
     /// <summary>Usable index of the Snap Hook.</summary>
     public ushort SnapHookIndex { get; }
+
+    /// <summary>Usable index of the Grappling Hook.</summary>
+    public ushort GrapplingHookIndex { get; }
 
     /// <summary>Usable index of the rubber duck, the placeholder of a container that drew nothing.</summary>
     public ushort RubberDuckIndex { get; }
