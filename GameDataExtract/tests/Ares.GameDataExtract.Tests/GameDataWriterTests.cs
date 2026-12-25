@@ -143,7 +143,7 @@ public sealed class GameDataWriterTests : IDisposable
     {
         string output = Path.Combine(_directory, "out");
         GameDataWriter writer = new(output);
-        PointOfInterest plain = new("Plain", null, null, PointOfInterestLootValue.Low, [], []);
+        PointOfInterest plain = new("/Game/Cell", "Plain", null, null, PointOfInterestLootValue.Low, [], []);
         PointOfInterest dynamic = plain with { Actor = "Dynamic", DynamicLootValue = true };
 
         writer.WriteTable(Table, [plain, dynamic], GameDataJsonContext.Default.PointOfInterest);
