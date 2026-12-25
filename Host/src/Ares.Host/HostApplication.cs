@@ -93,7 +93,7 @@ public static class HostApplication
         RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time,
             settings.RaidStartAttempts);
         AccountDirectory accounts = new(database, time);
-        FreeLoadoutConfig freeLoadout = FreeLoadoutConfig.Load(configuration.Content.Directory);
+        FreeLoadoutConfig freeLoadout = new(configuration.Content.FreeLoadout);
         PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, PartyMaxSize(settings, scenarios, log), settings.PartyConfirmSeconds, freeLoadout);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
         players.WentOffline += social.ReportOffline;

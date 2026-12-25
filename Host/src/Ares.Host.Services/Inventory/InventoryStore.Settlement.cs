@@ -128,7 +128,7 @@ public sealed partial class InventoryStore
 
     // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.
     // On death/loss/returned, the main stash is also left untouched.
-    // Assumption (pending live client capture): on extraction, carried items are moved into the stash.
+    // Guess: on extraction, carried items are moved into the stash up to remaining stash capacity.
     private RaidSettlement SettleFreeLoadout(RaidResult result, DateTimeOffset now)
     {
         long revision = checked(_state.Revision + 1);
@@ -139,12 +139,18 @@ public sealed partial class InventoryStore
         if (result is { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
         {
             HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
+            int remaining = Math.Max(0, Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count);
             List<OwnedItem> added = [];
             foreach (CarriedItem carried in result.Items)
             {
                 if (stashIds.Contains(carried.Item.InstanceId))
                 {
                     throw new InvalidDataException("A carried item has the id of a stash item");
+                }
+
+                if (added.Count >= remaining)
+                {
+                    continue;
                 }
 
                 OwnedItem item = new OwnedItem(carried.Item.InstanceId, Catalog.TechnicalName(carried.Item.GameAssetId),

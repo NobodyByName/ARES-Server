@@ -230,6 +230,16 @@ internal static class SyntheticHost
         Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
         Write(directory, AresContent.ItemRepairsFile, Array.Empty<ItemRepairRow>());
         Write(directory, AresContent.QualityLevelsFile, new Dictionary<string, long> { [ItemTechnicalNames.RubberDuck] = 1 });
+        Write(directory, AresContent.FreeLoadoutFile, new
+        {
+            augment = ItemTechnicalNames.RubberDuck,
+            shield = ItemTechnicalNames.Wires,
+            quickUse = new[] { new { item = ItemTechnicalNames.MetalParts, quantity = 1 } },
+            weapons = new[]
+            {
+                new { item = ItemTechnicalNames.MetalParts, ammoItem = ItemTechnicalNames.Wires, ammoQuantity = 10, weight = 1 },
+            },
+        });
         Write(directory, AresContent.LootSpawnFile, new
         {
             chances = new Dictionary<string, double>(),
