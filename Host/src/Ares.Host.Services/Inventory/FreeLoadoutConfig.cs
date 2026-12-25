@@ -9,11 +9,13 @@ public sealed record FreeLoadoutItem(
     [property: JsonPropertyName("quantity")] long Quantity = 1);
 
 /// <summary>A weighted item option inside an extended free-loadout quick-use pool.</summary>
+// ReSharper disable once ClassNeverInstantiated.Global -- deserialized from content/free-loadout.json
 public sealed record FreeLoadoutItemOption(
     [property: JsonPropertyName("item")] string Item,
     [property: JsonPropertyName("weight")] int Weight = 1);
 
 /// <summary>A configurable quick-use roll pool for extended free loadout.</summary>
+// ReSharper disable once ClassNeverInstantiated.Global -- deserialized from content/free-loadout.json
 public sealed record FreeLoadoutQuickUsePool(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("minQuantity")] int MinQuantity,
@@ -42,6 +44,7 @@ public sealed record FreeLoadoutWeapon(
     [property: JsonPropertyName("rareReplacements")] IReadOnlyList<FreeLoadoutWeaponReplacement>? RareReplacements = null);
 
 /// <summary>A weapon choice for extended free loadout with explicit tier and ammo stack range.</summary>
+// ReSharper disable once ClassNeverInstantiated.Global -- deserialized from content/free-loadout.json
 public sealed record FreeLoadoutExtendedWeapon(
     [property: JsonPropertyName("item")] string Item,
     [property: JsonPropertyName("tier")] int Tier,
@@ -52,6 +55,7 @@ public sealed record FreeLoadoutExtendedWeapon(
     [property: JsonPropertyName("weight")] int Weight = 1);
 
 /// <summary>Extended free loadout pools loaded from <c>content/free-loadout.json</c>.</summary>
+// ReSharper disable once ClassNeverInstantiated.Global -- deserialized from content/free-loadout.json
 public sealed record FreeLoadoutExtendedConfig(
     [property: JsonPropertyName("quickUsePools")] IReadOnlyList<FreeLoadoutQuickUsePool> QuickUsePools,
     [property: JsonPropertyName("weapons")] IReadOnlyList<FreeLoadoutExtendedWeapon> Weapons);
@@ -82,10 +86,19 @@ public sealed record FreeLoadoutConfig(
     public static bool IsExtendedEnabled() => ParseToggle(Environment.GetEnvironmentVariable(ExtendedEnvVar));
 
     /// <summary>Parses a boolean toggle value matching the <c>ARES_WEAPON_WEAR=0</c> / <c>1</c> pattern.</summary>
-    public static bool ParseToggle(string? value) =>
-        value is not null && (value.Trim() is "1" || value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase)
-            || value.Trim().Equals("yes", StringComparison.OrdinalIgnoreCase)
-            || value.Trim().Equals("on", StringComparison.OrdinalIgnoreCase));
+    public static bool ParseToggle(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        string trimmed = value.Trim();
+        return trimmed is "1"
+            || trimmed.Equals("true", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("yes", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Equals("on", StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>Default free loadout configuration matching <c>content/free-loadout.json</c>.</summary>
     public static FreeLoadoutConfig Default { get; } = new(
@@ -93,7 +106,7 @@ public sealed record FreeLoadoutConfig(
         "DA_Item_Armor_LightBody",
         [
             new FreeLoadoutItem("DA_Item_HealingHoT_Small", 2),
-            new FreeLoadoutItem("DA_Item_Consumable_ShieldOverTimePack", 1),
+            new FreeLoadoutItem("DA_Item_Consumable_ShieldOverTimePack"),
         ],
         [
             new FreeLoadoutWeapon("DA_Item_AssaultRifle_Pneumatic_01", "DA_Item_LightAmmo", 50),
@@ -188,14 +201,12 @@ public sealed record FreeLoadoutConfig(
             throw new InvalidDataException($"{FileName}: extended.weapons must contain valid tier 1-5 entries with positive weights, quantities, and stack ranges.");
         }
 
-        foreach (FreeLoadoutQuickUsePool pool in extended.QuickUsePools)
-        {
-            if (pool.Items.Count == 0 || pool.MinQuantity <= 0 || pool.MaxQuantity < pool.MinQuantity
+        if (extended.QuickUsePools.FirstOrDefault(pool =>
+                pool.Items.Count == 0 || pool.MinQuantity <= 0 || pool.MaxQuantity < pool.MinQuantity
                 || pool.Chance < 0 || pool.OutOf <= 0 || pool.Chance > pool.OutOf
-                || pool.Items.Any(i => string.IsNullOrWhiteSpace(i.Item) || i.Weight <= 0))
-            {
-                throw new InvalidDataException($"{FileName}: extended.quickUsePools '{pool.Name}' has invalid items, chance, or quantity range.");
-            }
+                || pool.Items.Any(i => string.IsNullOrWhiteSpace(i.Item) || i.Weight <= 0)) is { } invalidPool)
+        {
+            throw new InvalidDataException($"{FileName}: extended.quickUsePools '{invalidPool.Name}' has invalid items, chance, or quantity range.");
         }
     }
 
@@ -206,18 +217,20 @@ public sealed record FreeLoadoutConfig(
         Func<int, int> rng = nextInt ?? Random.Shared.Next;
 
         FreeLoadoutWeapon selected = PickWeighted(Weapons, w => w.Weight, rng);
-        if (selected.RareReplacements is { Count: > 0 } replacements)
+        if (selected.RareReplacements is not { Count: > 0 } replacements)
         {
-            int outOf = replacements[0].OutOf;
-            int rareRoll = rng(outOf);
-            int rareCursor = 0;
-            foreach (FreeLoadoutWeaponReplacement replacement in replacements)
+            return new RolledFreeWeapon(selected.Item, selected.AmmoItem, selected.AmmoQuantity);
+        }
+
+        int outOf = replacements[0].OutOf;
+        int rareRoll = rng(outOf);
+        int rareCursor = 0;
+        foreach (FreeLoadoutWeaponReplacement replacement in replacements)
+        {
+            rareCursor += replacement.Weight;
+            if (rareRoll < rareCursor)
             {
-                rareCursor += replacement.Weight;
-                if (rareRoll < rareCursor)
-                {
-                    return new RolledFreeWeapon(replacement.Item, replacement.AmmoItem, replacement.AmmoQuantity);
-                }
+                return new RolledFreeWeapon(replacement.Item, replacement.AmmoItem, replacement.AmmoQuantity);
             }
         }
 
@@ -240,18 +253,6 @@ public sealed record FreeLoadoutConfig(
         const string ETag = "ares-free-loadout";
 
         RolledFreeWeapon rolled = RollWeapon(nextInt);
-        OwnedItem CreateItem(string type, long quantity, int? slot = null) => new(
-            Guid.NewGuid().ToString("D"),
-            type,
-            quantity,
-            OwnedItem.FullDurability,
-            OwnedItem.FullDurability,
-            ETag,
-            updatedAt)
-        {
-            Slot = slot,
-        };
-
         OwnedItem[] quickUse = [.. QuickUse.Select((entry, index) => CreateItem(entry.Item, entry.Quantity, index))];
         OwnedItem[] backpack = [CreateItem(rolled.AmmoItem, rolled.AmmoQuantity, 0)];
 
@@ -263,12 +264,6 @@ public sealed record FreeLoadoutConfig(
             Backpack: new PlayerItemContainer(backpack),
             QuickUse: new PlayerItemContainer(quickUse),
             SafePockets: new PlayerItemContainer([]));
-    }
-
-    private PlayerLoadoutState BuildExtendedLoadoutState(DateTimeOffset now, FreeLoadoutExtendedConfig extended, Func<int, int> rng)
-    {
-        long updatedAt = now.ToUnixTimeMilliseconds();
-        const string ETag = "ares-free-loadout-extended";
 
         OwnedItem CreateItem(string type, long quantity, int? slot = null) => new(
             Guid.NewGuid().ToString("D"),
@@ -281,6 +276,12 @@ public sealed record FreeLoadoutConfig(
         {
             Slot = slot,
         };
+    }
+
+    private PlayerLoadoutState BuildExtendedLoadoutState(DateTimeOffset now, FreeLoadoutExtendedConfig extended, Func<int, int> rng)
+    {
+        long updatedAt = now.ToUnixTimeMilliseconds();
+        const string ETag = "ares-free-loadout-extended";
 
         FreeLoadoutExtendedWeapon weapon = PickWeighted(extended.Weapons, w => w.Weight, rng);
         int stacks = weapon.MinAmmoStacks + rng(weapon.MaxAmmoStacks - weapon.MinAmmoStacks + 1);
@@ -308,6 +309,18 @@ public sealed record FreeLoadoutConfig(
             Backpack: new PlayerItemContainer(backpack),
             QuickUse: new PlayerItemContainer(quickUse),
             SafePockets: new PlayerItemContainer([]));
+
+        OwnedItem CreateItem(string type, long quantity, int? slot = null) => new(
+            Guid.NewGuid().ToString("D"),
+            type,
+            quantity,
+            OwnedItem.FullDurability,
+            OwnedItem.FullDurability,
+            ETag,
+            updatedAt)
+        {
+            Slot = slot,
+        };
     }
 
     private static T PickWeighted<T>(IReadOnlyList<T> items, Func<T, int> weight, Func<int, int> rng)

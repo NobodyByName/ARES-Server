@@ -20,17 +20,17 @@ public sealed class FreeLoadoutTests
         Assert.Equal("DA_Item_Augment_Looting_FreeLoadout", config.Augment);
         Assert.Equal(1369416424, catalog.AssetId(config.Augment));
         Assert.Equal(1505999062, catalog.AssetId(config.Shield));
-        Assert.All(config.QuickUse, item => Assert.True(catalog.AssetId(item.Item) != 0));
+        Assert.All(config.QuickUse, item => Assert.NotEqual(0, catalog.AssetId(item.Item)));
         Assert.All(config.Weapons, weapon =>
         {
-            Assert.True(catalog.AssetId(weapon.Item) != 0);
-            Assert.True(catalog.AssetId(weapon.AmmoItem) != 0);
+            Assert.NotEqual(0, catalog.AssetId(weapon.Item));
+            Assert.NotEqual(0, catalog.AssetId(weapon.AmmoItem));
             if (weapon.RareReplacements is { } replacements)
             {
                 Assert.All(replacements, replacement =>
                 {
-                    Assert.True(catalog.AssetId(replacement.Item) != 0);
-                    Assert.True(catalog.AssetId(replacement.AmmoItem) != 0);
+                    Assert.NotEqual(0, catalog.AssetId(replacement.Item));
+                    Assert.NotEqual(0, catalog.AssetId(replacement.AmmoItem));
                 });
             }
         });
@@ -183,9 +183,9 @@ public sealed class FreeLoadoutTests
         PlayerLoadoutState state = config.BuildLoadoutState(s_now, _ => bobcatRolls.Dequeue(), extended: false);
 
         Assert.Equal("DA_Item_SMG_01", state.MainWeapon?.Type);
-        Assert.Single(state.Backpack.Items);
-        Assert.Equal("DA_Item_LightAmmo", state.Backpack.Items[0].Type);
-        Assert.Equal(50, state.Backpack.Items[0].Quantity);
+        OwnedItem ammo = Assert.Single(state.Backpack.Items);
+        Assert.Equal("DA_Item_LightAmmo", ammo.Type);
+        Assert.Equal(50, ammo.Quantity);
         Assert.Equal(2, state.QuickUse.Items.Count);
         Assert.Equal("DA_Item_HealingHoT_Small", state.QuickUse.Items[0].Type);
         Assert.Equal(2, state.QuickUse.Items[0].Quantity);
@@ -238,9 +238,9 @@ public sealed class FreeLoadoutTests
         PlayerLoadoutState second = config.BuildLoadoutState(s_now, _ => rollsWithoutUtility.Dequeue(), extended: true);
 
         Assert.Equal("DA_Item_AssaultRifle_LowTier_01_Ascended", second.MainWeapon?.Type);
-        Assert.Single(second.Backpack.Items);
-        Assert.Equal("DA_Item_MediumAmmo", second.Backpack.Items[0].Type);
-        Assert.Equal(40, second.Backpack.Items[0].Quantity);
+        OwnedItem ammo = Assert.Single(second.Backpack.Items);
+        Assert.Equal("DA_Item_MediumAmmo", ammo.Type);
+        Assert.Equal(40, ammo.Quantity);
         Assert.Equal(2, second.QuickUse.Items.Count);
         Assert.Equal("DA_Item_HealingHoT_Improvised", second.QuickUse.Items[0].Type);
         Assert.Equal(3, second.QuickUse.Items[0].Quantity);
