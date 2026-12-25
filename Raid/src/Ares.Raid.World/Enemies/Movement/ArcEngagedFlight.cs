@@ -180,6 +180,12 @@ public sealed class ArcEngagedFlight : IArcPilot
     public bool Shooting { get; set; }
 
     /// <summary>
+    /// Whether its weapon only cools down any more: an ARC that need not wait for that
+    /// (<see cref="ArcEngagementProfile.MovesInCoolDown"/>) moves on.
+    /// </summary>
+    public bool CoolingDown { get; set; }
+
+    /// <summary>
     /// The height an ARC that leaves the raid flies straight up to, whatever it perceives, as fast as its hover controller
     /// takes it, and that controller's speed (an index of <see cref="ArcPhysicsProfile.Speeds"/>); null while it stays.
     /// </summary>
@@ -458,7 +464,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     // flies to a new bearing around its target.
     private ArcEngagedLeg Fighting(Double3 location, double yaw, double clock)
     {
-        if (Shooting && _settings.StopToShoot)
+        if (Shooting && _settings.StopToShoot && !(CoolingDown && _settings.MovesInCoolDown))
         {
             _stopped = true;
             return new ArcEngagedLeg(null, FacingFocus(location), 0);

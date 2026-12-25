@@ -107,6 +107,9 @@ public sealed record ArcEngagementProfile(
     bool StopToShoot,
     double ShotMoveAngle)
 {
+    /// <summary>Whether an ARC that stops to shoot moves on as soon as its weapon cools down, not only once it has.</summary>
+    public bool MovesInCoolDown { get; init; }
+
     /// <summary>The shipped Wasp values, for profiles made in code.</summary>
     public static ArcEngagementProfile Default { get; } = new(
         NoticeSeconds: 1,
@@ -154,6 +157,9 @@ public sealed record ArcEngagementProfile(
         LeashDistance: 12000,
         ReturnDistance: 300,
         SightClearness: 0.8,
-        StopToShoot: false,
-        ShotMoveAngle: 0);
+        StopToShoot: true,
+        ShotMoveAngle: 0)
+    {
+        MovesInCoolDown = true,
+    };
 }

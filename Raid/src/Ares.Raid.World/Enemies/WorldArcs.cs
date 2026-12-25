@@ -399,6 +399,7 @@ public sealed partial class WorldArcs
         if (Engage(arc, motion, perception) is { } engaged)
         {
             engaged.Shooting = AbilityHoldsStill(motion);
+            engaged.CoolingDown = motion.Gun is { Control.Phase: ArcFirePhase.CoolingDown or ArcFirePhase.WindingDown };
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)

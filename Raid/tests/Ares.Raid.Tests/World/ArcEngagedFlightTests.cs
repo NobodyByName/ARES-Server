@@ -83,6 +83,39 @@ public sealed class ArcEngagedFlightTests
     }
 
     [Fact]
+    public void It_hovers_while_it_winds_up_and_fires_and_moves_on_as_its_gun_cools_down()
+    {
+        Assert.Equal((true, true), (Settings.StopToShoot, Settings.MovesInCoolDown));
+        Vector3D start = new(-1500, -300, 600);
+        ArcEngagedFlight flight = Engage(new ArcPose(start, default, 0, 0, true), start, null, 5);
+        double time = 0;
+        Travel(10);
+
+        // Its target walks on, but it stays where it braked.
+        flight.Shooting = true;
+        Travel(2);
+        Assert.InRange(Travel(3), 0, 60);
+
+        flight.CoolingDown = true;
+        Assert.True(Travel(3) > 300);
+        return;
+
+        // How far it gets in a while.
+        double Travel(double seconds)
+        {
+            Vector3D from = flight.Body.Pose.Location;
+            for (double end = time + seconds; time < end - 1e-9;)
+            {
+                time += Tick;
+                Vector3D target = new(300 * time, 0, 100);
+                flight.Advance(time, new ArcPerception(ArcAiState.Combat, Player, target, true, target, time, null, false));
+            }
+
+            return Distance(from, flight.Body.Pose.Location);
+        }
+    }
+
+    [Fact]
     public void Behind_a_wall_it_flies_around_it_to_a_stand_off_point_that_sees_its_target()
     {
         // A wall 12 m wide and 20 m tall between the wasp and its target; it blocks movement and AI sight.

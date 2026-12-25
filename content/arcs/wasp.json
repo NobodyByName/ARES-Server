@@ -131,7 +131,8 @@
       "leashDistance": 12000,
       "returnDistance": 300,
       "sightClearness": 0.8,
-      "stopToShoot": false,
+      "stopToShoot": true,
+      "moveInCoolDown": true,
       "shotMoveAngle": 0
     }
   },
