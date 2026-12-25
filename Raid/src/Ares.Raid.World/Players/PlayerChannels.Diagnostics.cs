@@ -189,6 +189,12 @@ public sealed partial class PlayerChannels
     /// <summary>Knockouts this player started that stopped before completing.</summary>
     public int InterruptedKnockouts => _families.Of<PlayerKnockouts>().Interrupted;
 
+    /// <summary>Downed squadmates this player revived.</summary>
+    public int Revives => _families.Of<PlayerKnockouts>().RevivesCompleted;
+
+    /// <summary>Revives this player started that stopped before completing.</summary>
+    public int InterruptedRevives => _families.Of<PlayerKnockouts>().InterruptedRevives;
+
     /// <summary>Presses on downed characters' knockout or revive interactions this player was refused.</summary>
     public int RefusedDownedInteractions => _families.Of<PlayerKnockouts>().Refused;
 

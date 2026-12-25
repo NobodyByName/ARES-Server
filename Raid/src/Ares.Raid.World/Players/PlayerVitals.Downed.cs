@@ -264,10 +264,11 @@ public sealed partial class PlayerVitals
         Died?.Invoke(Death);
     }
 
-    // A change of the life state ends a knockout in progress: the character died or got up.
+    // A change of the life state ends any knockout or revive in progress: the character died or got up.
     private void SetStatus(PlayerStateStatus status)
     {
         Knockout = null;
+        Reviving = null;
         Status = status;
         StatusVersion++;
         StatusChanged?.Invoke(status);

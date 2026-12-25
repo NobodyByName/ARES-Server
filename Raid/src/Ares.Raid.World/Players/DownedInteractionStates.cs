@@ -5,7 +5,7 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The states of a character's knockout, revive and loot interactions for its life state: a downed character's knockout
-/// and revive are usable (the knockout ongoing while another player holds it), a dead character's loot is.
+/// and revive are usable (ongoing while another player holds them), a dead character's loot is.
 /// </summary>
 /// <param name="Knockout">The knockout interaction's state.</param>
 /// <param name="Revive">The revive interaction's state.</param>
@@ -21,7 +21,7 @@ internal readonly record struct DownedInteractionStates(CurrentInteractionState 
     public static DownedInteractionStates Of(PlayerVitals vitals) => vitals.Status switch
     {
         PlayerStateStatus.Dbno => new DownedInteractionStates(vitals.Knockout is null ? CurrentInteractionState.Idle : CurrentInteractionState.Ongoing,
-            CurrentInteractionState.Idle, CurrentInteractionState.Disabled),
+            vitals.Reviving is null ? CurrentInteractionState.Idle : CurrentInteractionState.Ongoing, CurrentInteractionState.Disabled),
         PlayerStateStatus.Dead => Disabled with { Loot = CurrentInteractionState.Idle },
         _ => Disabled,
     };
