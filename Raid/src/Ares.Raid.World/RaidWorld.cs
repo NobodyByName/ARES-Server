@@ -163,6 +163,8 @@ public sealed partial class RaidWorld
             Players = SensedPlayers,
             Dormancy = true,
             SightBlockers = SightBlockers,
+            SightScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? StormWind.ArcSightScale : 1,
+            HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? StormWind.ArcHearingScale : 1,
             GroundPaths = GameData.GroundPaths(),
             BulletLanded = hit => ApplyArcBullet(hit),
             FlameLanded = ApplyArcFlame,

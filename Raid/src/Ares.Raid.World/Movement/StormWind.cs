@@ -22,6 +22,12 @@ public readonly record struct CharacterWind(bool Indoors, Vector3D Push)
 /// </summary>
 public sealed class StormWind
 {
+    /// <summary>Share of their normal sight range ARCs keep while the wind is strong (server default; the game data holds no value).</summary>
+    public const double ArcSightScale = 0.5;
+
+    /// <summary>Share of their normal hearing range ARCs keep while the wind is strong (server default; the game data holds no value).</summary>
+    public const double ArcHearingScale = 0.5;
+
     private const double FullTurn = 360;
 
     private readonly WindExposure _exposure;
@@ -43,7 +49,7 @@ public sealed class StormWind
     /// <summary>Whether the wind is strong at a time.</summary>
     /// <param name="time">World time, in seconds.</param>
     /// <returns>True when it is.</returns>
-    private bool StrongAt(double time)
+    public bool StrongAt(double time)
     {
         double at = _exposure.Length > 0 ? Math.Max(time, 0) % _exposure.Length : 0;
         return FloatCurve.Evaluate(_exposure.Intensity, at, 1) > WindExposure.StrongAbove;

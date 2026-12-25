@@ -1,6 +1,8 @@
 using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -91,10 +93,33 @@ public sealed class RoundLightning
             }
         }
 
+        // Nearby live ARCs are stunned by the strike's shock wave using the same stun rules as electrical mines.
+        StunArcs(_raid.Arcs, _raid.GameData.Mines.ArcStun, origin, _rules.ShockRadius, !_rules.Impact.Area.Occluded, now);
+
         if (strike.LeavesFossil && _fossil is { } item)
         {
             _raid.Pickups.Place(new ContainerItem(item, Guid.NewGuid(), 1, 1) { Source = ItemSource.PickupEnvironment }, strike.Place, default,
                 world + _rules.FossilSeconds);
+        }
+    }
+
+    /// <summary>Stuns every live ARC within the shock radius of a lightning strike.</summary>
+    /// <param name="arcs">The raid's ARCs.</param>
+    /// <param name="stun">How long and how strongly electrical shocks stun ARCs.</param>
+    /// <param name="origin">Where the strike's shock starts, in world centimetres.</param>
+    /// <param name="shockRadius">How far the shock reaches, in centimetres.</param>
+    /// <param name="throughWalls">Whether the shock reaches through walls.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    internal static void StunArcs(WorldArcs arcs, ArcStunRules stun, Vector3D origin, double shockRadius, bool throughWalls, double now)
+    {
+        if (stun.Seconds <= 0 || arcs.Around(origin, shockRadius, throughWalls) is not { Arcs.Count: > 0 } reach)
+        {
+            return;
+        }
+
+        foreach (ReachedArc reached in reach.Arcs)
+        {
+            _ = arcs.Stun(arcs.All[reached.Index], now + stun.Seconds, stun.Thrust);
         }
     }
 
