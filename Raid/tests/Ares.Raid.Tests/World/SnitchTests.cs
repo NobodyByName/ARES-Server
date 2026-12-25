@@ -2,7 +2,6 @@ using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
-using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
@@ -220,7 +219,7 @@ public sealed class SnitchTests
     public void On_the_dam_a_snitch_notices_a_player_standing_under_open_sky_and_its_group_arrives_near_them()
     {
         MapData dam = TestGameData.Dam;
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out string? problem) ?? throw new InvalidOperationException(problem))
+        CollisionWorld world = new(RealMaps.Trees(dam.WorldName))
         {
             Air = new AirNavigation(dam.AirNavigation),
         };

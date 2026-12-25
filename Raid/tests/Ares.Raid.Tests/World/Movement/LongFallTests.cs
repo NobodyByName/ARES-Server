@@ -86,8 +86,7 @@ public sealed class LongFallTests
     [RealDataFact]
     public void Sprinting_off_the_dam_control_tower_falls_the_whole_way_and_lands_with_a_fatal_fall()
     {
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, TestGameData.Dam.WorldName, out string? problem)
-            ?? throw new InvalidOperationException(problem));
+        CollisionWorld world = new(RealMaps.Trees(TestGameData.Dam.WorldName));
 
         // The top of the control tower, sprinted off towards the west, about 76 m above the ground below.
         Vector3D top = new(478300, 566370, -26800);

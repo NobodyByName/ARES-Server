@@ -34,7 +34,7 @@ public sealed class MapRaidTests
     public void A_player_starts_on_the_ground_inside_the_playable_area(string name)
     {
         RaidGameData data = Load(name);
-        MapCollision collision = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision collision = RealMaps.Collision(name);
 
         // The raid's own world: many starts stand in tunnels of a data layer.
         RaidWorld raid = new ScriptedPlayer(gameData: data, collision: collision).Raid;
@@ -360,9 +360,5 @@ public sealed class MapRaidTests
         return inside;
     }
 
-    private static RaidGameData Load(string name)
-    {
-        GameDataSet data = RealGameData.Require();
-        return new RaidGameData(data, data.Map(name), ShippedContent.Value);
-    }
+    private static RaidGameData Load(string name) => RealMaps.Game(name);
 }

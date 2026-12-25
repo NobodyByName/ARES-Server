@@ -561,6 +561,20 @@ public sealed class ArcFireControlTests
         Assert.False(arcs.ForceFire(broken, Player));
     }
 
+    [Fact]
+    public void A_flying_wasp_facing_away_from_its_target_does_not_fire()
+    {
+        (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players) = Raid();
+        // Enter combat with the player in front, then move the player directly behind the wasp (which faces +X).
+        players.Add(Standing(s_near));
+        Clock clock = new(arcs);
+        clock.Until(() => arcs.AiState(arc).Alertness == ArcAiState.Combat, 5);
+        int shotsBefore = Shots(arcs, arc).Count;
+        players[0] = Standing(s_wasp with { X = s_wasp.X - 400, Z = s_wasp.Z - 150 });
+        clock.Run(8);
+        Assert.Equal(shotsBefore, Shots(arcs, arc).Count);
+    }
+
     private sealed record Entry(double Time, string Label, ProceduralActivationCall? Activation);
 
     // Compares pairs of times to a microsecond.

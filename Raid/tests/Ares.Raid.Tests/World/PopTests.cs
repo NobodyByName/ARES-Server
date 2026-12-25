@@ -382,8 +382,8 @@ public sealed class PopTests
     [RealDataFact]
     public void On_a_hillside_of_the_dam_it_leaps_as_high_from_every_side()
     {
-        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = TestGameData.Raid;
+        CollisionWorld world = new(RealMaps.Trees(game.Map.WorldName));
         PlacementFlags ground = CollisionChannelMask.Of(GameCollisionChannels.Minion);
         Vector3D feet = Floor(0, 0);
         for (int degrees = 0; degrees < 360; degrees += 30)
@@ -428,8 +428,8 @@ public sealed class PopTests
     [RealDataFact]
     public void A_raid_on_the_dam_spawns_them_and_they_chase_players_down()
     {
-        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = TestGameData.Raid;
+        CollisionWorld world = new(RealMaps.Trees(game.Map.WorldName));
         List<ArcSensedPlayer> players = [];
         List<ArcBlastLanding> blasts = [];
         WorldArcs arcs = new ArcYard { Game = game, Collision = world, Ways = game.GroundPaths(), Players = () => players, BlastLanded = blasts.Add }.Build();

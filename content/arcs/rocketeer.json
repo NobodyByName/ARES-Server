@@ -222,7 +222,8 @@
       "reengageSeconds": 2.5,
       "sightRequired": true,
       "maxDistance": 8000,
-      "maxTiltDegrees": 45
+      "maxTiltDegrees": 45,
+      "maxFacingDegrees": 45
     },
     "timing": {
       "windUpExtraSeconds": 0.23,
