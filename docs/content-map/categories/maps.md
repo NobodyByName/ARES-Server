@@ -206,33 +206,34 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-5-0"></a>Pendola Pass | Present | Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. Not yet played in a live run. |
-| <a id="content-root-1-5-1"></a>Ice blockers | Not implemented | Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server. |
+| <a id="content-root-1-5-1"></a>Flash freezes | Present | Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Ice doesn't come back on doorways. Not yet shown in a live run. |
+| <a id="content-root-1-5-2"></a>Ice blockers | Not implemented | Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server. |
 
-<a id="content-root-1-5-2"></a>
+<a id="content-root-1-5-3"></a>
 
 ### Lighting scenes
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-2-0"></a>Blizzard Day | Present | Raids under the Snowblind condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-2"></a>Default Day | Not implemented | No raid draws it. |
-| <a id="content-root-1-5-2-3"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-6"></a>Redirection | Present | Raids under the Redirection condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-2-7"></a>Thunderstorm | Not implemented | No raid draws it. |
+| <a id="content-root-1-5-3-0"></a>Blizzard Day | Present | Raids under the Snowblind condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-3-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-3-2"></a>Default Day | Not implemented | No raid draws it. |
+| <a id="content-root-1-5-3-3"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-3-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-3-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-3-6"></a>Redirection | Present | Raids under the Redirection condition draw it; not yet checked in a live run. |
+| <a id="content-root-1-5-3-7"></a>Thunderstorm | Not implemented | No raid draws it. |
 
-<a id="content-root-1-5-3"></a>
+<a id="content-root-1-5-4"></a>
 
 ### Extraction points
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-3-0"></a>River | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-3-1"></a>Supermarket | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-3-2"></a>Tracks | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-3-3"></a>Village | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-4-0"></a>River | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-4-1"></a>Supermarket | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-4-2"></a>Tracks | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-4-3"></a>Village | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
 
 <a id="content-root-1-6"></a>
 

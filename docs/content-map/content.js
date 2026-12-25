@@ -1211,6 +1211,13 @@ globalThis.AresContent = {
               "id": "pendola-pass"
             },
             {
+              "name": "Flash freezes",
+              "technical": "FlashFreeze",
+              "status": "present",
+              "note": "Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Ice doesn't come back on doorways. Not yet shown in a live run.",
+              "id": "flash-freezes"
+            },
+            {
               "name": "Ice blockers",
               "technical": "IceBlockerActor",
               "status": "missing",
