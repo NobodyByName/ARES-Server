@@ -133,6 +133,11 @@ public sealed partial class WorldArcs
         return Bunches.Actor(channel, writer =>
         {
             actor.Write(writer);
+            if (!WreckSearchable(arc))
+            {
+                return;
+            }
+
             for (int index = 0; index < SearchedParts(arc); index++)
             {
                 Dictionary<string, object?> search = SearchValues(views?[index] ?? ArcWreckView.Untouched);

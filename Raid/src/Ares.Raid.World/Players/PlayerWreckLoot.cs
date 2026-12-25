@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
@@ -102,13 +103,24 @@ internal sealed class PlayerWreckLoot
         if (_press is { } press)
         {
             _press = null;
-            if (!player.InteractionRunning && DistanceTo(player, press.Wreck) <= MaxPressDistance && raid.Arcs.WreckSearchable(press.Wreck.Arc)
-                && player.Member.Inventory.CanOpen(loot.Items(press.Wreck.Part)) && loot.TryHold(press.Wreck.Part, player.Member.Id, player.Member.LootReveal.Volume))
+            double distance = DistanceTo(player, press.Wreck);
+            string? reason = player.InteractionRunning ? "interaction_running"
+                : distance > MaxPressDistance ? "too_far"
+                : !raid.Arcs.WreckSearchable(press.Wreck.Arc) ? "not_searchable"
+                : !player.Member.Inventory.CanOpen(loot.Items(press.Wreck.Part)) ? "inventory_cannot_open"
+                : !loot.TryHold(press.Wreck.Part, player.Member.Id, player.Member.LootReveal.Volume) ? "hold_refused"
+                : null;
+            if (reason is null)
             {
                 double requested = raid.WorldSeconds(now);
                 _search = (press.Wreck, press.Frame, requested, now + loot.Settings.OpenSeconds);
                 show(press.Wreck.Arc);
                 player.ShowInteraction(Interaction(player, press.Wreck, LastInteractionEvent.AlignmentStarted, requested, loot) with { Immobilizes = true }, null);
+            }
+            else
+            {
+                raid.Arcs.DamageEvents.Add(new ArcDamageLogEntry(WorldArcs.WreckPressRejectedEventName, string.Create(CultureInfo.InvariantCulture,
+                    $"player {player.Member.Id} arc {press.Wreck.Arc.Class.EnemyType}#{press.Wreck.Arc.Index} part {press.Wreck.Index} distance {distance:0} reason {reason} (clock {now:0.00})")));
             }
         }
 
