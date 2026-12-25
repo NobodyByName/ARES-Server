@@ -269,7 +269,7 @@ public sealed class MapConditionTests
         ScriptedPlayer victim = new();
         RaidPlayer member = victim.Member;
         PlayerDamageLog log = new(victim.Raid.Experience, ceasefire: true);
-        PlayerHit hit = new([new PlayerDamagePart(ArcDamageType.Blunt, 25)], ArmorZone.Body, 1);
+        PlayerHit hit = new([new PlayerDamagePart(ArcDamageType.Blunt, 25)], ArmorZone.Body);
         PlayerHitSource shown = new(0, null, null, new Vector3D(0, 0, 0), new Vector3D(0, 0, 0), new Vector3D(0, 0, 0), default);
 
         PlayerDamageOutcome blocked = log.Apply(member, hit, "player 99", shown, attacker: member.Id + 1);

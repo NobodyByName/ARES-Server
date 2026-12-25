@@ -46,7 +46,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-2-0"></a>Raids under a map condition | Present | A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Ceasefire and Prospecting Probes are plain raids until ARES has them. |
+| <a id="content-root-0-2-0"></a>Raids under a map condition | Present | A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Prospecting Probes are plain raids until ARES has it. |
 | <a id="content-root-0-2-1"></a>Night Raid | Present | A raid at night with two extraction points, no Raider Hatches and its own ARCs. The loot is that of a regular raid, a little less on Blue Gate. Bringing a free loadout is not refused. |
 | <a id="content-root-0-2-2"></a>Cold Snap | Present | Raiders cool outdoors, lose health below a certain temperature and warm up indoors. There are more fruit baskets, snow piles to search and candleberries to pick. What the snow piles hold, how many bushes there are and when exactly the damage stops indoors are guesses. |
 | <a id="content-root-0-2-3"></a>Snowblind | Present | The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The Storm Huts are there with their loot but stay closed: raiders can't carry their key yet. The wind's push on raiders and the Queen are missing. |
@@ -66,7 +66,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-17"></a>Prospecting Probes | Not implemented | Not in the menu: the ARC probes that land during the raid are missing, and without them it is a plain raid. |
 | <a id="content-root-0-2-18"></a>Husk Graveyard | Not implemented | Not in the menu: the husks that shock whoever searches them are missing, and without them it is a plain raid. |
 | <a id="content-root-0-2-19"></a>Beachcombing | Not implemented | Not in the menu: the dig spots, mines and detectors are missing. |
-| <a id="content-root-0-2-20"></a>Ceasefire | Not implemented | Not in the menu: raids without fights between players are missing. |
+| <a id="content-root-0-2-20"></a>Ceasefire | Almost complete | In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run. Waiting on: [Raids under a map condition](core-mechanics.md#content-root-0-2-0), [PvP damage](core-mechanics.md#content-root-0-3-5). |
 
 <a id="content-root-0-3"></a>
 

@@ -141,7 +141,7 @@ globalThis.AresContent = {
               "name": "Raids under a map condition",
               "id": "map-conditions",
               "status": "present",
-              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Ceasefire and Prospecting Probes are plain raids until ARES has them."
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Prospecting Probes are plain raids until ARES has it."
             },
             {
               "name": "Night Raid",
@@ -240,8 +240,12 @@ globalThis.AresContent = {
             },
             {
               "name": "Ceasefire",
-              "status": "missing",
-              "note": "Not in the menu: raids without fights between players are missing."
+              "status": "almost",
+              "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run.",
+              "waitingOn": [
+                "map-conditions",
+                "pvp"
+              ]
             }
           ]
         },
