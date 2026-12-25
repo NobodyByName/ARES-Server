@@ -13,7 +13,7 @@ namespace Ares.Raid.World.Players;
 /// The panels with an Emperor Beacon as one player sees them, wherever they are, and the player's search of an open one
 /// (<see cref="ContainerSearch{TTarget}"/>). A panel that shuts ends the search.
 /// </summary>
-/// <param name="channels">The panels' channels; none in a raid that opens none.</param>
+/// <param name="channels">The panels' channels; none on a map without any.</param>
 internal sealed class PlayerBeaconPanels(ChannelRange channels) : ILootingFamily, ISearchedContainers<int>
 {
     private SpawnedActorChannels<BeaconPanelShown> _panels = new(channels);

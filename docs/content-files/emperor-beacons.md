@@ -47,7 +47,7 @@ says which file is missing.
 ## In other raids
 
 A beacon a raider keeps can be carried into any raid, but it can only be set down in one that opens the panels: Pendola Pass
-under Redirection. Anywhere else the hold ends at once and the raider keeps the beacon. That, the limit of 32 beacons and the
+under Redirection. In Pendola Pass's other raids the panels are there but stay shut. Anywhere else the hold ends at once and the raider keeps the beacon. That, the limit of 32 beacons and the
 limit of 128 pieces of debris are choices of ARES, not rules from the game files.
 
 ## What is a guess

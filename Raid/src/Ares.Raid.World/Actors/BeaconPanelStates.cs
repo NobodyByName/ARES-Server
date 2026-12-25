@@ -9,11 +9,13 @@ namespace Ares.Raid.World.Actors;
 /// <param name="State">What it is doing.</param>
 /// <param name="OpenedAt">Server world time it opened, or null while it is shut.</param>
 /// <param name="Container">What is inside.</param>
-public readonly record struct BeaconPanelView(BeaconPanelState State, double? OpenedAt, SharedContainerState Container);
+/// <param name="Opens">Whether the raid opens the panels at all.</param>
+public readonly record struct BeaconPanelView(BeaconPanelState State, double? OpenedAt, SharedContainerState Container, bool Opens);
 
 /// <summary>
-/// The panels with an Emperor Beacon of one raid, shared by its connections. Each group opens one of its panels after a while,
-/// a beacon inside, and shuts it again once its time is over or it is empty. Then the group waits for the next one.
+/// The panels with an Emperor Beacon of one raid, shared by its connections. Under their condition each group opens one of its
+/// panels after a while, a beacon inside, and shuts it again once its time is over or it is empty. Then the group waits for the
+/// next one. In any other raid all of them stay shut.
 /// </summary>
 public sealed class BeaconPanelStates
 {
@@ -28,9 +30,10 @@ public sealed class BeaconPanelStates
     private readonly Queue<BeaconPanel> _opening = [];
     private readonly Queue<BeaconPanel> _closing = [];
 
-    private BeaconPanelStates(BeaconPanels design, bool shutsWhenEmptied, int seed, Func<BeaconContainer, Vector3D, Random, IReadOnlyList<ContainerItem?>> fill)
+    private BeaconPanelStates(BeaconPanels design, bool opens, bool shutsWhenEmptied, int seed, Func<BeaconContainer, Vector3D, Random, IReadOnlyList<ContainerItem?>> fill)
     {
         Design = design;
+        Opens = opens;
         _shutsWhenEmptied = shutsWhenEmptied;
         _fill = fill;
         _random = new Random(seed ^ Salt);
@@ -41,6 +44,9 @@ public sealed class BeaconPanelStates
     /// <summary>What the map says about the panels.</summary>
     public BeaconPanels Design { get; }
 
+    /// <summary>Whether the raid opens them, one after another; in any other raid they stay shut.</summary>
+    public bool Opens { get; }
+
     /// <summary>Number of panels.</summary>
     public int Count => _panels.Length;
 
@@ -50,19 +56,19 @@ public sealed class BeaconPanelStates
     /// <param name="shutsWhenEmptied">Whether a panel shuts as soon as it is empty and nobody is at it.</param>
     /// <param name="seed">The raid's seed.</param>
     /// <param name="fill">Draws what is in a panel at a place.</param>
-    /// <returns>The panels, or null in a raid that opens none.</returns>
+    /// <returns>The panels, which stay shut without their data layer; null on a map that has none.</returns>
     public static BeaconPanelStates? Of(BeaconPanels? panels, IReadOnlyCollection<string> activeDataLayers, bool shutsWhenEmptied, int seed,
         Func<BeaconContainer, Vector3D, Random, IReadOnlyList<ContainerItem?>> fill)
     {
         ArgumentNullException.ThrowIfNull(activeDataLayers);
         ArgumentNullException.ThrowIfNull(fill);
-        return panels is not null && (panels.DataLayer is not { } layer || activeDataLayers.Contains(layer)) ? new BeaconPanelStates(panels, shutsWhenEmptied, seed, fill) : null;
+        return panels is null ? null : new BeaconPanelStates(panels, panels.DataLayer is not { } layer || activeDataLayers.Contains(layer), shutsWhenEmptied, seed, fill);
     }
 
     /// <summary>A panel as it is now.</summary>
     /// <param name="panel">Panel index.</param>
     /// <returns>The panel.</returns>
-    public BeaconPanelView Get(int panel) => new(_panels[panel].State, _panels[panel].OpenedAt, _panels[panel].Container.State);
+    public BeaconPanelView Get(int panel) => new(_panels[panel].State, _panels[panel].OpenedAt, _panels[panel].Container.State, Opens);
 
     /// <summary>What is in a panel.</summary>
     /// <param name="panel">Panel index.</param>
@@ -73,6 +79,11 @@ public sealed class BeaconPanelStates
     /// <param name="world">Server world time.</param>
     public void Advance(double world)
     {
+        if (!Opens)
+        {
+            return;
+        }
+
         foreach (Group group in _groups)
         {
             group.NextAt ??= world + Wait();

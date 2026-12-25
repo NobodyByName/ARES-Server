@@ -27,7 +27,7 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the debris.</summary>
     internal DebrisBunches DebrisBunches { get; }
 
-    /// <summary>The panels with an Emperor Beacon, or null in a raid that opens none.</summary>
+    /// <summary>The panels with an Emperor Beacon, or null on a map without any.</summary>
     public BeaconPanelStates? BeaconPanels { get; }
 
     /// <summary>How clients get the panels, or null on a map without any.</summary>

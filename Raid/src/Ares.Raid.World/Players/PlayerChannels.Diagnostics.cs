@@ -435,7 +435,7 @@ public sealed partial class PlayerChannels
 
     /// <summary>
     /// The panels with an Emperor Beacon: those this client has, those this player looked into, the searches they broke off, and
-    /// the panels that are not shut; empty in a raid that opens none.
+    /// the panels that are not shut; empty on a map without any.
     /// </summary>
     public string BeaconPanels
     {

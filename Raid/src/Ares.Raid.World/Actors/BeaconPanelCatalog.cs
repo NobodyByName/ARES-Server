@@ -82,7 +82,12 @@ public sealed class BeaconPanelCatalog : ISpawnedActors<BeaconPanelShown>
         values[PropertyNames.Role] = (ulong)NetRole.Authority;
         values[PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy;
         values[PropertyNames.OpenDuration] = _panels.OpenSeconds;
-        values[PropertyNames.CanBeOpenedInRound] = true;
+        if (state.Panel.Opens)
+        {
+            // Clients have it false until told otherwise.
+            values[PropertyNames.CanBeOpenedInRound] = true;
+        }
+
         return new SpawnedWorldActor(channel, Guid(actor), _archetype, [], [_replication.Encode(BeaconPanelClasses.PanelClass, values)])
         {
             Location = panel.Location,

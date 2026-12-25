@@ -23,11 +23,18 @@ public sealed class BeaconPanelTests
         : null, LazyThreadSafetyMode.ExecutionAndPublication);
 
     [Fact]
-    public void A_raid_without_the_condition_has_none()
+    public void In_a_raid_without_the_condition_they_stay_shut()
     {
-        ScriptedPlayer player = Player(condition: false);
-        Assert.Null(player.Raid.BeaconPanels);
-        Assert.Equal((0, ""), (player.Raid.Channels.BeaconPanels.Count, player.Channels.BeaconPanels));
+        ScriptedRaiders raid = new(Player(condition: false));
+        ScriptedPlayer player = raid.First;
+        raid.Run(LongestWait);
+        BeaconPanelStates panels = player.Raid.BeaconPanels!;
+        Assert.Equal($"ready={panels.Count} opened=0 cancelled=0 open=", player.Channels.BeaconPanels);
+
+        raid.StandAt(player, panels.Design.Panels[0].SearchLocation);
+        raid.Press(player, BeaconPanelCatalog.Interaction(0));
+        raid.Run(1.5);
+        Assert.Null(player.Member.Inventory.OpenLoot);
     }
 
     [Fact]

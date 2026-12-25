@@ -18,10 +18,20 @@ public sealed class BeaconPanelStatesTests
     [Fact]
     public void Only_a_raid_with_the_panels_layer_opens_them()
     {
-        Assert.Null(BeaconPanelStates.Of(Design(), ["Other"], true, 1, Fill));
         Assert.Null(BeaconPanelStates.Of(null, [Layer], true, 1, Fill));
-        Assert.NotNull(BeaconPanelStates.Of(Design() with { DataLayer = null }, [], true, 1, Fill));
-        Assert.Equal(4, Raid().Count);
+        Assert.True(BeaconPanelStates.Of(Design() with { DataLayer = null }, [], true, 1, Fill)!.Opens);
+        Assert.Equal((true, 4), (Raid().Opens, Raid().Count));
+
+        BeaconPanelStates others = BeaconPanelStates.Of(Design(), ["Other"], true, 1, Fill)!;
+        Assert.Equal((false, 4), (others.Opens, others.Count));
+        Assert.Equal((true, false), (Raid().Get(0).Opens, others.Get(0).Opens));
+        for (int step = 0; step < 4000; step++)
+        {
+            Step(others);
+        }
+
+        Assert.All(States(others), state => Assert.Equal(BeaconPanelState.Closed, state));
+        Assert.False(others.TryTakeOpening(out _));
     }
 
     [Fact]
