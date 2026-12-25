@@ -113,14 +113,15 @@ public sealed partial class InventoryStore
             IReadOnlyList<string> deleted;
             try
             {
-                HashSet<string> remaining = InventoryProjection.Create(Catalog, _userId, candidate).Snapshot.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
+                InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, candidate);
+                HashSet<string> remaining = projection.Snapshot.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
                 deleted = [.. before.Keys.Where(id => !remaining.Contains(id))];
                 candidate = candidate with
                 {
                     OperationReceipts = string.IsNullOrEmpty(request.RequestId) ? _state.OperationReceipts
                         : [.. _state.OperationReceipts.TakeLast(MaximumReceipts - 1), new InventoryOperationReceipt(request.RequestId, digest) { DeletedItemIds = deleted }],
                 };
-                Save(candidate);
+                Save(candidate, projection);
                 look = ReservedLookChange(saved.Cosmetics);
             }
             catch (InvalidDataException)

@@ -272,6 +272,33 @@ public sealed class OfferTests : IDisposable
     }
 
     [Fact]
+    public void A_limited_offer_purchase_count_persists_across_reloads_until_utc_midnight()
+    {
+        InventoryStore store = Create();
+        OfferDescription offer = Limited("Simple Gun Parts");
+        long stock = offer.Limited.MaxAmount;
+        Assert.True(stock >= 2);
+        Seeds(store, (stock + 1) * Price(offer));
+
+        Assert.Equal(200, store.Commit(Buy(offer, 2), s_day).StatusCode);
+
+        // Reload a fresh InventoryStore from MongoDB to simulate a Host restart.
+        InventoryStore reloaded = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
+        OfferTransaction persisted = Assert.Single(reloaded.TimedOfferTransactions(s_day.AddHours(1)).TimedOfferTransactions);
+        Assert.Equal((offer.OfferId, 2L, s_day.ToUnixTimeSeconds()), (persisted.OfferId, persisted.Amount, persisted.StartTime));
+        Assert.Equal(2L, Assert.Single(reloaded.BoughtOffers(s_day.AddHours(1))).Bought);
+        ServiceReply over = reloaded.Commit(Buy(offer, stock - 1), s_day.AddHours(2));
+        Assert.Equal((400, "offer_limit_reached"), (over.StatusCode, Assert.IsType<ErrorResponse>(over.Body).Error));
+
+        // After UTC midnight, the next purchase starts a new period with full stock.
+        DateTimeOffset nextDay = s_day.AddDays(1);
+        ServiceReply afterReset = reloaded.Commit(Buy(offer, 1), nextDay);
+        Assert.Equal(200, afterReset.StatusCode);
+        OfferTransaction reset = Assert.Single(Offers(afterReset).TransactionsUpdated);
+        Assert.Equal((offer.OfferId, 1L, nextDay.ToUnixTimeSeconds()), (reset.OfferId, reset.Amount, reset.StartTime));
+    }
+
+    [Fact]
     public void A_retried_purchase_is_counted_once()
     {
         InventoryStore store = Create();

@@ -221,11 +221,13 @@ public sealed partial class HostDatabase : IDisposable
         return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot, skills, unlocks);
     }
 
-    internal void SaveInventory(InventoryCatalog catalog, long userId, PlayerInventory inventory, long version, InventoryReservation? reservation, string? previousTicket)
+    internal void SaveInventory(InventoryCatalog catalog, long userId, PlayerInventory inventory, long version, InventoryReservation? reservation, string? previousTicket,
+        JsonElement? encodedInventory = null)
     {
+        BsonDocument document = encodedInventory is { } element ? EncodeValue(element).AsBsonDocument : Encode(inventory, InventoryStore.SerializationOptions);
         if (inventory.RaidTicketId == previousTicket)
         {
-            Save(userId, "inventory", inventory, version, InventoryStore.SerializationOptions);
+            SaveDocument(userId, "inventory", document, version);
             return;
         }
 
@@ -242,7 +244,7 @@ public sealed partial class HostDatabase : IDisposable
 
                 FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", playerId)
                     & Builders<BsonDocument>.Filter.Eq("inventoryVersion", version);
-                UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set("inventory", Encode(inventory, InventoryStore.SerializationOptions))
+                UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set("inventory", document)
                     .Set("inventoryVersion", checked(version + 1));
                 if (_accounts.UpdateOne(transaction, filter, update, cancellationToken: cancellationToken).MatchedCount != 1)
                 {
@@ -301,9 +303,10 @@ public sealed partial class HostDatabase : IDisposable
 
     internal (T State, long Version) Read<T>(long userId, string section, JsonSerializerOptions options)
     {
-        BsonDocument document = Execute(() => _accounts.Find(new BsonDocument("_id", PlayerId(userId))).FirstOrDefault())
+        ProjectionDefinition<BsonDocument, BsonDocument> projection = Builders<BsonDocument>.Projection.Include(section).Include(section + "Version");
+        BsonDocument document = Execute(() => _accounts.Find(new BsonDocument("_id", PlayerId(userId))).Project(projection).FirstOrDefault())
             ?? throw new InvalidDataException("Account document is missing");
-        ValidateEnvelope(document);
+        ValidateSection(document, section);
         BsonValue value = document[section];
         return (Decode<T>(value, options), document[section + "Version"].AsInt64);
     }
@@ -326,9 +329,11 @@ public sealed partial class HostDatabase : IDisposable
         }
     }
 
-    internal void Save<T>(long userId, string section, T state, long expectedVersion, JsonSerializerOptions options)
+    internal void Save<T>(long userId, string section, T state, long expectedVersion, JsonSerializerOptions options) =>
+        SaveDocument(userId, section, Encode(state, options), expectedVersion);
+
+    private void SaveDocument(long userId, string section, BsonDocument encoded, long expectedVersion)
     {
-        BsonDocument encoded = Encode(state, options);
         FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", PlayerId(userId))
             & Builders<BsonDocument>.Filter.Eq(section + "Version", expectedVersion);
         UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set(section, encoded)
@@ -381,11 +386,10 @@ public sealed partial class HostDatabase : IDisposable
 
     private static string PlayerId(long userId) => userId.ToString(CultureInfo.InvariantCulture);
 
-    private static void ValidateEnvelope(BsonDocument document)
+    private static void ValidateSection(BsonDocument document, string section)
     {
-        if (!document.TryGetValue("settingsVersion", out BsonValue? settings) || !settings.IsInt64 || settings.AsInt64 < 0
-            || !document.TryGetValue("inventoryVersion", out BsonValue? inventory) || !inventory.IsInt64 || inventory.AsInt64 < 0
-            || !document.Contains("settings") || !document.Contains("inventory"))
+        if (!document.TryGetValue(section + "Version", out BsonValue? version) || !version.IsInt64 || version.AsInt64 < 0
+            || !document.Contains(section))
         {
             throw new InvalidDataException("Unsupported or malformed Host database schema");
         }
