@@ -420,7 +420,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         bool assigned = ticket?.MatchState == MatchStates.Completed;
         string state = assigned ? PlayerActivityStates.InMatch : ticket is not null ? PlayerActivityStates.Matchmaking : PlayerActivityStates.Idle;
         return new PlayerActivityResponse(1, state, $"ares-host-activity-{_revision}", ticket?.TicketId ?? "",
-            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: false));
+            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: assigned));
     }
 
     private async Task RefreshAssignmentLockedAsync(CancellationToken cancellationToken)

@@ -371,6 +371,34 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void A_player_who_left_frees_their_slot_while_the_fill_window_is_open()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2, fillWindow: 60);
+        Allocation first = allocations.Reserve(Request(Ticket, player: 42)).Allocation!;
+        Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
+        Assert.Equal(first.MatchId, second.MatchId);
+        Assert.Equal("session_capacity_reached", allocations.Reserve(Request(ThirdTicket, player: 44)).Error);
+
+        // Player 42 leaves while player 43 stays and the fill window is still open.
+        _worlds.Leave(first.MatchId, [42]);
+        _now[0] = 30;
+        Allocation third = allocations.Reserve(Request(ThirdTicket, player: 44)).Allocation!;
+        Assert.Equal(first.MatchId, third.MatchId);
+        Assert.Equal("session_capacity_reached", allocations.Reserve(Request("3b7f6c3e-9d0a-4c1b-8e2f-3a4b5c6d7e8f", player: 45)).Error);
+    }
+
+    [Fact]
+    public void Late_join_is_refused_after_the_fill_window_closes()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2, fillWindow: 60);
+        Assert.Equal(200, allocations.Reserve(Request(Ticket, player: 42)).StatusCode);
+
+        _now[0] = 60;
+        Assert.Equal((409, "session_capacity_reached"), (allocations.Reserve(Request(OtherTicket, player: 43)).StatusCode,
+            allocations.Reserve(Request(OtherTicket, player: 43)).Error));
+    }
+
+    [Fact]
     public void A_skill_the_games_data_does_not_have_is_refused()
     {
         PlayerLoadout loadout = World.InventoryTests.StandardLoadout();

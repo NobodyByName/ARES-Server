@@ -38,6 +38,7 @@ public sealed class MatchmakingFlowTests : IAsyncLifetime
         Assert.Equal("AVAILABLE", gameServer.GetProperty("state").GetString());
         Assert.Equal(7777, gameServer.GetProperty("gameserver").GetProperty("port").GetInt32());
         Assert.Equal("IN_MATCH", activity.GetProperty("currentState").GetString());
+        Assert.True(activity.GetProperty("scenarioMetadata").GetProperty("allowReconnects").GetBoolean());
         Assert.Equal(1, publicStatus.GetProperty("raids").GetProperty("active").GetInt32());
         Assert.Equal([1000000000000000000L], _host.Raid.LastRequest!.PartyMemberIds);
     }

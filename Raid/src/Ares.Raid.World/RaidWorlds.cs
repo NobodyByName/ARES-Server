@@ -302,7 +302,23 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         ArgumentNullException.ThrowIfNull(login);
         (RaidWorld raid, RaidPlayer member) = Raid(principal) ?? throw new InvalidPacketException("The player has left the raid");
         SpawnPlacement spawn = member.Spawn;
-        PlayerChannels channels = new(raid, member, raid.State.PlayerFor(principal, login.UniqueId, spawn.Location, new Rotator(0, spawn.Yaw, 0), member.Inventory, member.Party), login);
+        Vector3D location = spawn.Location;
+        Rotator rotation = new(0, spawn.Yaw, 0);
+        bool reconnecting = member.Connected && member.Motion is not null;
+        if (member.Connected && member.Motion is { } lastMotion)
+        {
+            // Motion reports feet; the pawn actor spawns at the capsule centre.
+            location = lastMotion.Motion.Position with { Z = lastMotion.Motion.Position.Z + PlayerStartCapsule.Group.HalfHeight };
+            rotation = new Rotator(0, lastMotion.Motion.Yaw ?? spawn.Yaw, 0);
+        }
+
+        WorldPlayer worldPlayer = raid.State.PlayerFor(principal, login.UniqueId, location, rotation, member.Inventory, member.Party);
+        if (reconnecting)
+        {
+            raid.State.UpdatePawnSpawn(worldPlayer, location, rotation);
+        }
+
+        PlayerChannels channels = new(raid, member, worldPlayer, login);
         member.NewClient();
         channels.Start(io);
         member.Connect();
@@ -343,7 +359,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         RaidPlayer member = raid.MatchId == principal.MatchId && raid.Player(principal.UserId) is { } player
             ? player
             : throw new InvalidPacketException("Player does not own this raid");
-        return member.Left ? null : (raid, member);
+        return member.Left || member.Departed || member.Vitals.IsDead ? null : (raid, member);
     }
 
     // The levels of the Frigates that never come to the raids of this server: their shapes are large.

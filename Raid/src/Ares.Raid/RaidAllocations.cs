@@ -327,7 +327,8 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     private AllocationResult Join(string matchId, AllocationRequest request, IReadOnlyList<PlayerLoadout> loadouts, IReadOnlyList<CompactPlayerProfile> profiles,
         IReadOnlyList<PlayerAppearance>? appearances)
     {
-        if (_clock() >= _fillDeadline || _parties.Sum(item => item.Players.Length) + request.PartyMemberIds.Count > _maxPlayers
+        int activePlayers = _parties.Sum(item => item.Finished is not null ? 0 : item.Seats.Count(seat => !seat.Expired && !seat.Left));
+        if (_clock() >= _fillDeadline || activePlayers + request.PartyMemberIds.Count > _maxPlayers
             || _parties.TrueForAll(item => item.Finished is not null) || !_worlds.AcceptingPlayers(matchId))
         {
             return AllocationResult.Failure(StatusCodes.Status409Conflict, "session_capacity_reached");
