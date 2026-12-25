@@ -75,22 +75,12 @@ public sealed class WorldDeployablesTests
         DeployableSpec barricade = DeployableCatalog.Get(DeployableKind.Barricade);
         DeployableSpec blocker = DeployableCatalog.Get(DeployableKind.DoorBlocker);
         Guid id = Guid.NewGuid();
-        int remaining = 1;
-        bool Consume(Guid item)
-        {
-            if (item != id || remaining <= 0)
-            {
-                return false;
-            }
-
-            remaining--;
-            return true;
-        }
+        int[] remaining = [1];
 
         RaidDeployable? placed = deployables.PlaceAndConsume(Consume, id, Shooter(Owner), barricade, default, default, 0);
         Assert.NotNull(placed);
         Assert.Equal(DeployableKind.Barricade, placed.Spec.Kind);
-        Assert.Equal(0, remaining);
+        Assert.Equal(0, remaining[0]);
         Assert.Single(deployables.Live);
 
         // Second attempt fails because stack is now empty.
@@ -98,10 +88,22 @@ public sealed class WorldDeployablesTests
         Assert.Single(deployables.Live);
 
         // Blocked door does not consume the item.
-        remaining = 1;
+        remaining[0] = 1;
         Assert.NotNull(deployables.TryBlockDoor(3, Shooter(Owner), default, default, 2));
         Assert.Null(deployables.PlaceAndConsume(Consume, id, Shooter(Owner), blocker, default, default, 3, targetDoorIndex: 3));
-        Assert.Equal(1, remaining);
+        Assert.Equal(1, remaining[0]);
+        return;
+
+        bool Consume(Guid item)
+        {
+            if (item != id || remaining[0] <= 0)
+            {
+                return false;
+            }
+
+            remaining[0]--;
+            return true;
+        }
     }
 
     [Theory]

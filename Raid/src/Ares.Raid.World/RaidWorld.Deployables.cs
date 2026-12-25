@@ -13,7 +13,7 @@ public sealed partial class RaidWorld
     private const string GasMineSpreadClass = "/Game/Pioneer/Items/Deployables/JumpMine_StaminaDoT/BP_WItem_Spread_JumpMine_StaminaDoT.BP_WItem_Spread_JumpMine_StaminaDoT_C";
 
     /// <summary>The deployables and grenade traps raiders put down. Used on the game loop only.</summary>
-    public WorldDeployables Deployables { get; }
+    private WorldDeployables Deployables { get; }
 
     // Applies the server-side effect when a deployable trap or emitter activates (or pulses).
     // Client actor spawn/FX replication for these uncaptured blueprint classes is deferred.

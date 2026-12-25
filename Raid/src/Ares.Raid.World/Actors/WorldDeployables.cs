@@ -1,5 +1,4 @@
 using Ares.Raid.World.Enemies.Movement;
-using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Actors;
@@ -379,23 +378,6 @@ public sealed class WorldDeployables(
         return deployable;
     }
 
-    /// <summary>Consumes one unit from the player's inventory stack and places the deployable if successful.</summary>
-    /// <returns>The placed deployable, or null if the stack did not have an item to consume.</returns>
-    public RaidDeployable? PlaceAndConsume(
-        RaidInventory inventory,
-        Guid itemId,
-        RoundShooter owner,
-        DeployableSpec spec,
-        Vector3D location,
-        Rotator rotation,
-        double world,
-        int? targetDoorIndex = null,
-        Vector3D? endLocation = null)
-    {
-        ArgumentNullException.ThrowIfNull(inventory);
-        return PlaceAndConsume(id => inventory.TakeFrom(id, 1), itemId, owner, spec, location, rotation, world, targetDoorIndex, endLocation);
-    }
-
     /// <summary>Consumes one unit using <paramref name="consume"/> and places the deployable if successful.</summary>
     /// <returns>The placed deployable, or null if the item could not be consumed or the target door is already blocked.</returns>
     public RaidDeployable? PlaceAndConsume(
@@ -538,23 +520,21 @@ public sealed class WorldDeployables(
         return true;
     }
 
-    /// <summary>Removes a deployable from the live set.</summary>
-    public bool Remove(int index, double world)
+    private void Remove(int index, double world)
     {
         if (index < 0 || index >= _items.Count)
         {
-            return false;
+            return;
         }
 
         RaidDeployable item = _items[index];
         if (item.Gone)
         {
-            return false;
+            return;
         }
 
         _items[index] = item with { Phase = DeployablePhase.Removed, Since = world };
         _live.Remove(index);
-        return true;
     }
 
     private void AdvanceStanding(RaidDeployable item, IReadOnlyList<MineVisitor> near, double world)
@@ -564,11 +544,8 @@ public sealed class WorldDeployables(
             return;
         }
 
-        if (item.Spec.Kind == DeployableKind.Deadline)
-        {
-            BeginTrigger(item, world);
-        }
-        else if (item.Spec.TriggerRadius > 0 && near.Any(visitor => Notices(item, visitor)))
+        if (item.Spec.Kind == DeployableKind.Deadline
+            || (item.Spec.TriggerRadius > 0 && near.Any(visitor => Notices(item, visitor))))
         {
             BeginTrigger(item, world);
         }
@@ -576,7 +553,7 @@ public sealed class WorldDeployables(
 
     private void AdvanceActive(RaidDeployable item, double world)
     {
-        if (item.Spec.PulseIntervalSeconds is { } interval && interval > 0)
+        if (item.Spec.PulseIntervalSeconds is { } interval and > 0)
         {
             int due = (int)Math.Floor(((world - item.Since) / interval) + Tolerance) + 1;
             if (due > item.PulsesFired && (item.Spec.DurationSeconds is not { } maxDuration || world < item.Since + maxDuration))
