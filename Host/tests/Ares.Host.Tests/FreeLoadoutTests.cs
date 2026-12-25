@@ -212,11 +212,11 @@ public sealed class FreeLoadoutTests
 
         Assert.Equal("DA_Item_AssaultRifle_Pneumatic_01", state.MainWeapon?.Type);
         Assert.Equal(3, state.Backpack.Items.Count);
-        Assert.All(state.Backpack.Items, item =>
+        foreach (OwnedItem item in state.Backpack.Items)
         {
             Assert.Equal("DA_Item_LightAmmo", item.Type);
             Assert.Equal(50, item.Quantity);
-        });
+        }
         Assert.Equal(3, state.QuickUse.Items.Count);
         Assert.Equal("DA_Item_HealingHoT_Medium", state.QuickUse.Items[0].Type);
         Assert.Equal(5, state.QuickUse.Items[0].Quantity);

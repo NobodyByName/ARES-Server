@@ -287,19 +287,14 @@ public sealed record FreeLoadoutConfig(
         int stacks = weapon.MinAmmoStacks + rng(weapon.MaxAmmoStacks - weapon.MinAmmoStacks + 1);
         OwnedItem[] backpack = [.. Enumerable.Range(0, stacks).Select(slot => CreateItem(weapon.AmmoItem, weapon.AmmoQuantity, slot))];
 
-        List<OwnedItem> quickUse = [];
-        int quickSlot = 0;
-        foreach (FreeLoadoutQuickUsePool pool in extended.QuickUsePools)
-        {
-            if (pool.Chance < pool.OutOf && rng(pool.OutOf) >= pool.Chance)
+        OwnedItem[] quickUse = [.. extended.QuickUsePools
+            .Where(pool => pool.Chance >= pool.OutOf || rng(pool.OutOf) < pool.Chance)
+            .Select((pool, slot) =>
             {
-                continue;
-            }
-
-            FreeLoadoutItemOption chosen = PickWeighted(pool.Items, i => i.Weight, rng);
-            int quantity = pool.MinQuantity + rng(pool.MaxQuantity - pool.MinQuantity + 1);
-            quickUse.Add(CreateItem(chosen.Item, quantity, quickSlot++));
-        }
+                FreeLoadoutItemOption chosen = PickWeighted(pool.Items, i => i.Weight, rng);
+                int quantity = pool.MinQuantity + rng(pool.MaxQuantity - pool.MinQuantity + 1);
+                return CreateItem(chosen.Item, quantity, slot);
+            })];
 
         return new PlayerLoadoutState(
             Augment: CreateItem(Augment, 1),

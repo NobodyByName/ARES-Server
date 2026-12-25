@@ -136,7 +136,7 @@ public sealed partial class InventoryStore
         long updatedAt = now.ToUnixTimeMilliseconds();
         PlayerStash stash = _state.Stash;
 
-        if (result.Outcome == RaidOutcomes.Extracted && result.Items.Count > 0)
+        if (result is { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
         {
             HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
             List<OwnedItem> added = [];
