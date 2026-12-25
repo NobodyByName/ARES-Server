@@ -5,6 +5,7 @@ using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Raids;
 using Ares.Common.Game.Skills;
 using Ares.Common.GameData;
@@ -159,6 +160,9 @@ public sealed class AresContent
     /// <summary>The skill tree, and the skill points a player level gives.</summary>
     public const string SkillTreeFile = "skill-tree.json";
 
+    /// <summary>The configured quests, their objectives and their rewards.</summary>
+    public const string QuestsFile = "quests.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -191,6 +195,7 @@ public sealed class AresContent
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
         _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
+        Quests = QuestContent.Resolve(Read<QuestsDocument>(QuestsFile), problem => Invalid(QuestsFile, problem));
         BreachItems = BreachItemsContent.Settings(Read<BreachItemsDocument>(BreachItemsFile), problem => Invalid(BreachItemsFile, problem));
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
@@ -358,7 +363,7 @@ public sealed class AresContent
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, .. Arcs.All.Select(ArcFile),
+        SkillTreeFile, QuestsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -501,6 +506,9 @@ public sealed class AresContent
 
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public ExperienceRules Experience { get; }
+
+    /// <summary>The configured quests, in serving order.</summary>
+    public IReadOnlyList<QuestDefinition> Quests { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

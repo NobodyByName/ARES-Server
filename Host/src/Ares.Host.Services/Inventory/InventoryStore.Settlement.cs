@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
 
@@ -74,6 +75,12 @@ public sealed partial class InventoryStore
             string etag = ItemETag(revision);
             long updatedAt = now.ToUnixTimeMilliseconds();
             Dictionary<InventoryArea, List<OwnedItem>> placed = [];
+            List<QuestProgressEvent> questEvents = [new(QuestObjectiveKinds.CompleteRaid)];
+            if (result.Outcome == RaidOutcomes.Extracted)
+            {
+                questEvents.Add(new QuestProgressEvent(QuestObjectiveKinds.ExtractRaid));
+            }
+
             foreach (CarriedItem carried in result.Items.Where(item => !lost || item.Place == CarriedPlaces.SafePockets))
             {
                 if (stashIds.Contains(carried.Item.InstanceId))
@@ -83,6 +90,12 @@ public sealed partial class InventoryStore
 
                 InventoryArea area = CarriedArea(carried.Place);
                 bool known = brought.TryGetValue(carried.Item.InstanceId, out (InventoryArea Area, OwnedItem Item) previous);
+                string technicalName = Catalog.TechnicalName(carried.Item.GameAssetId);
+                if (!known && carried.Item.Amount > 0)
+                {
+                    questEvents.Add(new QuestProgressEvent(QuestObjectiveKinds.CollectItem, carried.Item.Amount, TargetItem: technicalName));
+                }
+
                 IReadOnlyList<OwnedItem> broughtMods = known && previous.Item.Mods is { } mods ? mods : [];
                 OwnedItem item = Settled(carried.Item, InventoryAreas.UsesSlots(area) ? carried.Slot : null, known && previous.Area == area ? previous.Item : null)
                     .WithMods(carried.Mods.Select(mod =>
@@ -95,6 +108,7 @@ public sealed partial class InventoryStore
                 items.Add(item);
             }
 
+            (IReadOnlyList<PlayerQuestState> nextQuests, _) = ApplyQuestEvents(_state.Quests, questEvents, updatedAt);
             PlayerInventory candidate = _state with
             {
                 Revision = revision,
@@ -103,6 +117,7 @@ public sealed partial class InventoryStore
                 Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
                 RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
                 Scrappy = _state.Scrappy is { } scrappy ? _rules.AfterRaid(scrappy, result.Seconds, result.Outcome == RaidOutcomes.Extracted, now.ToUnixTimeSeconds()) : null,
+                Quests = nextQuests,
             };
             foreach ((InventoryArea area, List<OwnedItem> items) in placed)
             {

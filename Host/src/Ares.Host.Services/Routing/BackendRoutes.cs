@@ -171,7 +171,7 @@ public sealed class BackendRoutes
             key.Key == PersistentPlayerKeyNames.FirstStartupExtracted && string.Equals(key.Value, "true", StringComparison.OrdinalIgnoreCase))));
         Add(Get, ProgressionPaths.PcCafeList, _ => new PcCafeEventResponse([], [], new PcCafeAttendance(0, []),
             new PcCafeMission(0, []), time.GetUtcNow().ToUnixTimeSeconds(), StartAt: 0, EndAt: 0));
-        Add(Get, ProgressionPaths.Quests, new QuestsResponse([]));
+        Player(Get, ProgressionPaths.Quests, (_, player) => player.Inventory.QuestsResponse());
         Player(Get, ProgressionPaths.Inventory, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.InventoryAsync(token).ConfigureAwait(false)));
         Player(Post, ProgressionPaths.BatchOperation, async (request, player, token) =>
         {
@@ -221,7 +221,11 @@ public sealed class BackendRoutes
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
-        Add(Post, ProgressionPaths.ReconcileQuests, new ReconcileResponse(Changeset.Empty), TimeSpan.FromSeconds(20));
+        Player(Post, ProgressionPaths.ReconcileQuests, (_, player) => player.Inventory.ReconcileQuests(time.GetUtcNow()), TimeSpan.FromSeconds(20));
+        Player(Post, ProgressionPaths.AcceptQuest, (request, player, _) =>
+            Task.FromResult(player.Inventory.AcceptQuest(request.Read<QuestActionRequest>().GameAssetId, time.GetUtcNow())));
+        Player(Post, ProgressionPaths.ClaimQuest, (request, player, _) =>
+            Task.FromResult(player.Inventory.ClaimQuest(request.Read<QuestActionRequest>().GameAssetId, time.GetUtcNow())));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
