@@ -621,7 +621,7 @@ public sealed partial class WorldArcs
         }.ToBunch(channel, sequence, setClasses);
     }
 
-    /// <summary>Names the ARC's ability system component.</summary>
+    /// <summary>Names the ARC's ability system component and its capability service.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
     public static ChannelBunch ComponentExportBunch(WorldArc arc)
@@ -630,8 +630,9 @@ public sealed partial class WorldArcs
         ObjectExports exports = new([
             new DynamicActorExport(arc.Guid),
             new StableSubobjectExport(arc.AbilitySystem, arc.Guid, Arcs.AbilitySystemComponent, Arcs.AbilitySystemExportChecksum),
+            ArcCapabilityService.Export(arc),
         ]);
-        return Bunches.Exports(exports, [arc.AbilitySystem]);
+        return Bunches.Exports(exports, [arc.AbilitySystem, ArcCapabilityService.Guid(arc)]);
     }
 
     /// <summary>Sends the ability system's actor info and the attribute sets it spawned.</summary>

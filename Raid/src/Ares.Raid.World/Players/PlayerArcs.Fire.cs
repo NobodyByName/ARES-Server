@@ -8,8 +8,8 @@ namespace Ares.Raid.World.Players;
 internal sealed partial class PlayerArcs
 {
     // The ARC's capability calls the client lacks, as reliable bunches, one per moment of fire with its calls in order.
-    // Before the first call the service is named; calls wait until the client has the name, and a call that names a
-    // target waits until the client can resolve it. Shots go as bullet effects (ServiceShots) and are passed over here.
+    // A call that names a target waits until the client can resolve it; the service itself was named while the channel
+    // opened. Shots go as bullet effects (ServiceShots) and are passed over here.
     private ArcLink SendFire(IPlayerChannelsContext player, ReliableSender sender, WorldArc arc, ArcLink link)
     {
         ArcFireLog log = player.Raid.Arcs.FireLog(arc);
@@ -34,11 +34,7 @@ internal sealed partial class PlayerArcs
             ArcFireMessage[] calls = [.. pending[index..end].Where(ArcCapabilityService.IsCall)];
             if (calls.Length > 0)
             {
-                // Both are asked for, so that the service's name and the target's names travel together.
-                bool named = ServiceNamed(sender, arc, ref link);
-                bool resolvable = calls.OfType<ArcCapabilityEventMessage>().Aggregate(true, (all, call) => all & TargetNamed(player, sender, call.Event.Target));
-
-                if (!named || !resolvable)
+                if (!calls.OfType<ArcCapabilityEventMessage>().Aggregate(true, (all, call) => all & TargetNamed(player, sender, call.Event.Target)))
                 {
                     break;
                 }
@@ -51,17 +47,5 @@ internal sealed partial class PlayerArcs
         }
 
         return link with { FireCursor = cursor };
-    }
-
-    // Whether the client has the ARC's capability service named; the first time, the name is queued.
-    private static bool ServiceNamed(ReliableSender sender, WorldArc arc, ref ArcLink link)
-    {
-        if (link.ServiceKey is { } key)
-        {
-            return !sender.Pending(key);
-        }
-
-        link = link with { ServiceKey = sender.Queue(ArcCapabilityService.ExportBunch(arc)) };
-        return false;
     }
 }

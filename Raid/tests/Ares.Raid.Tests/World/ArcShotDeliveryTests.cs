@@ -26,7 +26,7 @@ public sealed class ArcShotDeliveryTests
     private static string Projectile => TestGameData.Arc(Arcs.Wasp).Weapon!.Ability.ProjectileClass;
 
     [Fact]
-    public void An_arc_s_capability_service_is_named_before_its_first_call_and_each_moment_of_fire_goes_as_one_reliable_bunch_in_order()
+    public void An_arc_s_capability_service_is_named_as_its_channel_opens_and_each_moment_of_fire_goes_at_once_as_one_reliable_bunch_in_order()
     {
         ScriptedPlayer session = new();
         Vector3D at = session.Member.Spawn.Location;
@@ -37,22 +37,22 @@ public sealed class ArcShotDeliveryTests
         ArcFireLog log = session.Raid.Arcs.FireLog(arc);
         ulong service = ArcCapabilityService.Guid(arc);
 
-        // The first call: the service is named first, and the call waits for the client to have the name.
-        session.Sent.Clear();
-        session.HoldAcknowledgements = true;
-        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifle.CapabilityId, 1)));
-        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifle.States.Windup, 2)]));
-        session.Input(frame, frame + 3, position: at);
-        session.Service(time);
+        // The client has the service's name before the ARC ever fires.
         ChannelBunch naming = Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(service));
-        (ObjectExports exports, IReadOnlyList<ulong> roots) = Exports(naming);
-        Assert.Equal([service], roots);
+        ObjectExports exports = Exports(naming).Exports;
         StableSubobjectExport component = Assert.IsType<StableSubobjectExport>(exports.Records[service]);
         Assert.Equal((arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum), (component.OuterGuid, component.Path, component.Checksum));
         Assert.IsType<DynamicActorExport>(exports.Records[arc.Guid]);
-        Assert.Empty(Calls(session, channel, arc));
 
-        // Once named, each moment goes as one reliable bunch, its calls in the order of the log; shots are not calls.
+        // So the first call goes at once, and the wind-up after it on its own.
+        session.HoldAcknowledgements = true;
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifle.CapabilityId, 1)));
+        session.Input(frame, frame + 3, position: at);
+        session.Service(time);
+        Assert.Equal([CapabilityService.EventsField], Assert.Single(Calls(session, channel, arc)).Calls.Select(call => call.Index));
+        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifle.States.Windup, 2)]));
+
+        // Each moment goes as one reliable bunch, its calls in the order of the log; shots are not calls.
         session.HoldAcknowledgements = false;
         session.AcknowledgeSent();
         double shotAt = time + 0.3;
@@ -93,8 +93,7 @@ public sealed class ArcShotDeliveryTests
         session.HoldAcknowledgements = true;
         session.Raid.Arcs.FireLog(arc).Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, target, at, WaspRifle.CapabilityId, 1)));
         (frame, time) = Stand(session, frame, time, at, 0.6);
-        // The service's name and the target's names go together; the start waits for both.
-        Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(ArcCapabilityService.Guid(arc)));
+        // The start waits for the target's names.
         Assert.Single(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(target));
         Assert.Empty(Calls(session, channel, arc));
 
@@ -118,11 +117,37 @@ public sealed class ArcShotDeliveryTests
         (frame, time) = Stand(session, frame, time, at, 3);
         int channel = ArcChannel(session, arc);
         Assert.Empty(Calls(session, channel, arc));
-        Assert.DoesNotContain(session.Sent, bunch => bunch.PackageExports && Exports(bunch).Roots.Contains(ArcCapabilityService.Guid(arc)));
 
         log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Ready, 3)]));
         Stand(session, frame, time, at, 0.6);
         Assert.Equal([State(WaspRifle.States.Ready, 3)], CapabilityService.ReadStates(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
+    }
+
+    [Fact]
+    public void What_an_arc_fires_while_its_channel_still_opens_reaches_the_client_once_it_is_ready()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        ArcFireLog log = session.Raid.Arcs.FireLog(arc);
+
+        // Its actor is on the way to the client, but not confirmed.
+        for (int step = 0; step < 20 && !session.Sent.Any(bunch => bunch is { Opened: true, MustBeMapped: true } && Spawned(bunch) == arc.Guid); step++)
+        {
+            (frame, time) = Stand(session, frame, time, at, 0.1);
+        }
+
+        session.HoldAcknowledgements = true;
+        Assert.False(session.Channels.HasArc(arc.Index));
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifle.CapabilityId, 1)));
+        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifle.States.Windup, 2)]));
+        session.HoldAcknowledgements = false;
+        session.AcknowledgeSent();
+        Stand(session, frame, time, at, 3);
+
+        Assert.Equal([CapabilityService.EventsField, CapabilityService.StatesField],
+            Calls(session, ArcChannel(session, arc), arc).Select(bunch => Assert.Single(bunch.Calls).Index));
     }
 
     [Fact]
@@ -153,7 +178,8 @@ public sealed class ArcShotDeliveryTests
         ProjectileClasses projectiles = session.Raid.ArcProjectiles;
         ulong[] names = [player.BulletProxy, .. projectiles.Classes, .. projectiles.Defaults];
         (ObjectExports Exports, IReadOnlyList<ulong> Roots)[] naming = [.. session.Sent.Where(bunch => bunch.PackageExports).Select(Exports).Where(sent => sent.Roots.Any(names.Contains))];
-        Assert.Equal(names, naming.SelectMany(sent => sent.Roots));
+        // Each once, in any order: a small name may go ahead of a longer one that does not fit into the packet any more.
+        Assert.Equal(names.Order(), naming.SelectMany(sent => sent.Roots).Order());
         ObjectExports exports = new(naming.SelectMany(sent => sent.Exports.Records.Values).DistinctBy(record => record.Guid));
         StableSubobjectExport proxy = Assert.IsType<StableSubobjectExport>(exports.Records[player.BulletProxy]);
         Assert.Equal((player.Controller, BulletProxyCall.ComponentName), (proxy.OuterGuid, proxy.Path));
