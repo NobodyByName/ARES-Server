@@ -13261,7 +13261,7 @@ globalThis.AresContent = {
               "name": "Candle Berries",
               "technical": "DA_LootContainer_CandleBerries",
               "status": "present",
-              "note": "The berries go straight into the backpack. How many bushes there are is a guess."
+              "note": "The berries go straight into the backpack and disappear from the bush for everyone, which is not yet shown in a live run. How many bushes there are is a guess."
             },
             {
               "name": "Rover 01",
@@ -13399,7 +13399,7 @@ globalThis.AresContent = {
               "name": "Enemy Wreck 02 A",
               "technical": "DA_LootContainer_EnemyWreck_02_A",
               "status": "present",
-              "note": "Can be searched on Pendola Pass, and in ARC Frigate raids also on the Dam and Buried City; not yet shown in a live run. Drop rates are provisional."
+              "note": "The maps have places for it only on the ARC husks, which are searched themselves, so ARES puts none there."
             },
             {
               "name": "Fruit Basket 01",
@@ -14249,7 +14249,13 @@ globalThis.AresContent = {
               "name": "Snow piles",
               "technical": "BP_SalvageContainer_Snowpile",
               "status": "present",
-              "note": "Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. What they hold is a guess; not yet shown in a live run."
+              "note": "Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. They fill up again a few seconds after they were emptied. What they hold is a guess; not yet shown in a live run."
+            },
+            {
+              "name": "ARC husks",
+              "technical": "BP_ARCHusk_Medium_WA",
+              "status": "present",
+              "note": "The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run."
             },
             {
               "name": "Weapon racks",
