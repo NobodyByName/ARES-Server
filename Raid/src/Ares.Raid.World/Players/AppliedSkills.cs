@@ -99,11 +99,15 @@ public sealed class AppliedSkills
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,
         GameNames.SkillTags.ArmorBreakAdrenalineShot,
+        GameNames.SkillTags.EmergencySmoke,
+        GameNames.SkillTags.MobileRepair,
+        GameNames.SkillTags.RevivalTopUp,
         GameNames.SkillTags.HealthRegeneration,
         GameNames.SkillTags.HealthRegenerationBasic,
         GameNames.SkillTags.HealthRegenerationAdvanced,
 
-        // Melee attacks.
+        // Weapons and melee attacks.
+        GameNames.SkillTags.Quickdraw,
         GameNames.SkillTags.MeleeDamageToDrones,
         GameNames.SkillTags.MeleeStaminaCost,
         GameNames.SkillTags.FirearmBash,

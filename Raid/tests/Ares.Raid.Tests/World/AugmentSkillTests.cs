@@ -32,18 +32,19 @@ public sealed class AugmentSkillTests
     }
 
     [Theory]
-    [InlineData("DA_CharacterSkill_Quickdraw", -1803869487L, "CharacterSkillEffect.Quickdraw")]
-    [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, "CharacterSkillEffect.EmergencySmoke")]
-    [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, "CharacterSkillEffect.MobileRepair")]
-    [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, "CharacterSkillEffect.RevivalTopUp")]
-    public void Switched_augment_skills_load_with_expected_tags_and_remain_unapplied(string name, long assetId, string grantedTag)
+    [InlineData("DA_CharacterSkill_Quickdraw", -1803869487L, GameNames.SkillTags.Quickdraw)]
+    [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, GameNames.SkillTags.EmergencySmoke)]
+    [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, GameNames.SkillTags.MobileRepair)]
+    [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, GameNames.SkillTags.RevivalTopUp)]
+    public void Switched_augment_skills_load_with_expected_tags_and_are_applied(string name, long assetId, string grantedTag)
     {
         CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(assetId);
         Assert.NotNull(skill);
         Assert.Equal(name, skill.Name);
         Assert.Null(skill.LevelTag);
         Assert.Equal([grantedTag], skill.Effect.GrantedTags);
-        Assert.False(TestGameData.Raid.Skills.Contains(skill));
+        Assert.Contains(grantedTag, AppliedSkills.Tags);
+        Assert.True(TestGameData.Raid.Skills.Contains(skill));
     }
 
     [Fact]
@@ -379,5 +380,107 @@ public sealed class AugmentSkillTests
         ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
         withSkill.Possess();
         Assert.NotNull(withSkill.Member.ShieldBreakBoost);
+    }
+
+    [Fact]
+    public void Quickdraw_applies_equip_time_multiplier_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: WeaponTests.WithWeapons());
+        withoutSkill.Possess();
+        Assert.Equal(1.0, withoutSkill.Member.Weapons.EquipTimeMultiplier);
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.Quickdraw))];
+        ScriptedPlayer withSkill = new(loadout: WeaponTests.WithWeapons() with { Skills = skills });
+        withSkill.Possess();
+        Assert.Equal(RaidWeapons.DefaultQuickdrawEquipMultiplier, withSkill.Member.Weapons.EquipTimeMultiplier);
+    }
+
+    [Fact]
+    public void Mobile_repair_prevents_movement_cancel_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: ShieldTests.WithShield());
+        withoutSkill.Possess();
+        Assert.False(withoutSkill.Member.Healing.AllowMobileRepair);
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.MobileRepair))];
+        ScriptedPlayer withSkill = new(loadout: ShieldTests.WithShield() with { Skills = skills });
+        withSkill.Possess();
+        Assert.True(withSkill.Member.Healing.AllowMobileRepair);
+        Assert.False(withSkill.Member.Healing.CancelShieldRepairOnMovement());
+    }
+
+    [Fact]
+    public void Emergency_smoke_triggers_on_shield_break_with_cooldown()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        EmergencySmoke smoke = new(vitals);
+
+        double fullShield = vitals.Shield.MaxHealth;
+        Assert.False(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 10, ArmorZone.Body)).ShieldBroke);
+        Assert.False(smoke.Take());
+
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.True(smoke.Take());
+        Assert.False(smoke.Take());
+
+        // Still on cooldown.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + EmergencySmoke.DefaultCooldownSeconds - 1;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.False(smoke.Take());
+
+        // Off cooldown.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + EmergencySmoke.DefaultCooldownSeconds;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.True(smoke.Take());
+    }
+
+    [Fact]
+    public void Raid_applies_emergency_smoke_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: InventoryTests.StandardLoadout());
+        withoutSkill.Possess();
+        Assert.Null(withoutSkill.Member.EmergencySmoke);
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.EmergencySmoke))];
+        ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+        withSkill.Possess();
+        Assert.NotNull(withSkill.Member.EmergencySmoke);
+    }
+
+    [Fact]
+    public void Revival_top_up_heals_and_triggers_when_revived()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        RevivalTopUp topUp = new(vitals);
+
+        Assert.False(vitals.Revive());
+        Assert.False(topUp.Take());
+
+        vitals.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, vitals.MaxHealth, ArmorZone.Body));
+        Assert.True(vitals.IsDbno);
+        Assert.True(vitals.Revive());
+        Assert.True(topUp.Take());
+        Assert.Equal(Math.Min(vitals.MaxHealth, PlayerDowning.ReviveHealth(vitals.MaxHealth) + RevivalTopUp.DefaultTopUpHealth), vitals.Health, 6);
+    }
+
+    [Fact]
+    public void Raid_applies_revival_top_up_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: InventoryTests.StandardLoadout());
+        withoutSkill.Possess();
+        Assert.Null(withoutSkill.Member.RevivalTopUp);
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.RevivalTopUp))];
+        ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+        withSkill.Possess();
+        Assert.NotNull(withSkill.Member.RevivalTopUp);
     }
 }

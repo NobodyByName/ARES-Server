@@ -341,6 +341,18 @@ public static partial class GameNames
         /// <summary>The augment skill that grants a burst of stamina when the shield breaks (Emergency Adrenaline).</summary>
         public const string ArmorBreakAdrenalineShot = "CharacterSkillEffect.ArmorBreakAdrenalineShot";
 
+        /// <summary>The augment skill that speeds up equipping firearms (Quickdraw).</summary>
+        public const string Quickdraw = "CharacterSkillEffect.Quickdraw";
+
+        /// <summary>The augment skill that triggers a smoke cloud when the shield breaks (Emergency Smoke).</summary>
+        public const string EmergencySmoke = "CharacterSkillEffect.EmergencySmoke";
+
+        /// <summary>The augment skill that allows repairing a shield while moving (Running Repair).</summary>
+        public const string MobileRepair = "CharacterSkillEffect.MobileRepair";
+
+        /// <summary>The augment skill that triggers a healing cloud/top-up on revive (Cloud of Renewal).</summary>
+        public const string RevivalTopUp = "CharacterSkillEffect.RevivalTopUp";
+
         /// <summary>The skill that makes melee hits stronger against flying ARCs (Sky-Clearing Swing).</summary>
         public const string MeleeDamageToDrones = "CharacterSkillData.MeleeDamageToDronesMultiplier";
 

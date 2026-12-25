@@ -43,6 +43,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     public int ShotsFired { get; private set; }
     public int ReloadsCompleted { get; private set; }
 
+    /// <summary>Default equip-speed multiplier applied when a character has Quickdraw (<c>DA_CharacterSkill_Quickdraw</c>).</summary>
+    public const double DefaultQuickdrawEquipMultiplier = 0.75;
+
+    /// <summary>Multiplier applied to firearm equip and re-equip durations (lower is faster; 1 for no change).</summary>
+    public double EquipTimeMultiplier { get; init; } = 1;
+
     /// <summary>Accepted requests to draw a quick-use item.</summary>
     public int QuickItemRequests { get; private set; }
 

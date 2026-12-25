@@ -207,9 +207,9 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.PlayFiringEffectsMask
                 | (stats.BlocksSprint ? (ulong)WeaponProtocol.BlockSprintMask : 0) | (gun.WantExitReload ? FirearmProtocol.WantExitReloadMask : 0)
                 | gun.Firing.NodeFlags),
-            new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(stats.EquipSeconds(row.EquipSeconds))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponEquipTimeField, Units(stats.EquipSeconds(row.EquipSeconds) * EquipTimeMultiplier)),
             new PendulumIntegerValue(WeaponProtocol.WeaponUnequipTimeField, Units(stats.UnequipSeconds(row.UnequipSeconds))),
-            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(stats.EquipSeconds(row.ReEquipFromItemSeconds))),
+            new PendulumIntegerValue(WeaponProtocol.WeaponOffhandEquipTimeField, Units(stats.EquipSeconds(row.ReEquipFromItemSeconds) * EquipTimeMultiplier)),
             new PendulumIntegerValue(WeaponProtocol.WeaponOffhandUnequipTimeField, Units(stats.UnequipSeconds(row.UnequipToItemsSeconds))),
             new PendulumIntegerValue(WeaponProtocol.WeaponReloadTimeField, Units(stats.ReloadSeconds)),
             new PendulumIntegerValue(WeaponProtocol.WeaponZoomTimeField, Units(stats.ZoomSeconds)),

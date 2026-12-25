@@ -55,6 +55,8 @@ public sealed class RaidPlayer
         ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
             ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
+        EmergencySmoke = Skills.Has(GameNames.SkillTags.EmergencySmoke) ? new EmergencySmoke(Vitals) : null;
+        RevivalTopUp = Skills.Has(GameNames.SkillTags.RevivalTopUp) ? new RevivalTopUp(Vitals) : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         double regenRate = Math.Max(
             Skills.Has(GameNames.SkillTags.HealthRegeneration) ? CriticalHealthRegeneration.HealthPerPeriod : 0,
@@ -63,12 +65,14 @@ public sealed class RaidPlayer
                 Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? 0));
         Regeneration = regenRate > 0 ? new HealthRegeneration(Vitals, regenRate) : null;
         DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
-        Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
+        Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog, Skills.Has(GameNames.SkillTags.MobileRepair));
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
-        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
+        double equipMultiplier = Skills.Has(GameNames.SkillTags.Quickdraw) ? RaidWeapons.DefaultQuickdrawEquipMultiplier : 1;
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash, EquipTimeMultiplier = equipMultiplier };
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
+            EquipTimeMultiplier = equipMultiplier,
             DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
             Struck = last.Struck,
@@ -194,6 +198,12 @@ public sealed class RaidPlayer
 
     /// <summary>The stamina a character gets when its shield breaks (Emergency Adrenaline); null without the skill for it.</summary>
     public ShieldBreakStaminaBoost? ShieldBreakBoost { get; }
+
+    /// <summary>The protective smoke cloud trigger when the shield breaks (Emergency Smoke); null without the skill for it.</summary>
+    public EmergencySmoke? EmergencySmoke { get; }
+
+    /// <summary>The healing cloud and bonus health applied on revive (Cloud of Renewal); null without the skill for it.</summary>
+    public RevivalTopUp? RevivalTopUp { get; }
 
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }
