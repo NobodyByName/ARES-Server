@@ -206,6 +206,15 @@ if (raidData.LacksTowerBoxes(condition))
     });
 }
 
+if (raidData.LacksFlashFreezes)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the map has no flash freezes: the game data does not hold them; extract the game data again",
+        ["file"] = MapTables.FlashFreezes(raidData.Map.WorldName),
+    });
+}
+
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);

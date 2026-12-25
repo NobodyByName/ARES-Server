@@ -76,6 +76,8 @@ public sealed partial class RaidWorld
         Circuits = PowerCircuitStates.Of(map.PowerCircuits, map.Doors, DoorStates, ActiveDataLayers, PayForSwitch);
         GeneratorCatalog = worlds.PowerGenerators;
         Generators = PowerGeneratorStates.Of(map.PowerGenerators, map.Doors, DoorStates, ActiveDataLayers, TakeForGenerator);
+        FlashFreezeCatalog = worlds.FlashFreezes;
+        FlashFreezes = BringsFlashFreezes(GameData, round) ? new FlashFreezeStates(map.FlashFreezes!, GameData.FlashFreezes.WarningSeconds, map.Doors, DoorStates, seed) : null;
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -163,7 +165,7 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
         PlayerDamage = new PlayerDamageLog(Experience, Ceasefire);
-        Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed);
+        Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
             Players = SensedPlayers,
@@ -209,7 +211,8 @@ public sealed partial class RaidWorld
             Hatches.Hatches.Count, MultiProbes.Consoles.Count, MultiProbes.Consoles.Count * MultiProbeStates.CapsulesPerPoint,
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
-            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0);
+            HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
+            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -758,6 +761,7 @@ public sealed partial class RaidWorld
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);
             Generators?.Advance(world);
+            FlashFreezes?.Advance(world, Timer.Elapsed(now));
             Lockers?.Advance(world);
             Husks?.Advance(world);
             HarvesterCore?.Advance(world);

@@ -479,6 +479,21 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The raid's flash freezes: whether this client has the actor that brings them, the lamps it has, the middle of the area
+    /// there is one over, and when the last one started and ended; empty in a raid without any.
+    /// </summary>
+    public string FlashFreezes
+    {
+        get
+        {
+            PlayerFlashFreezes own = _families.Of<PlayerFlashFreezes>();
+            return _raid.FlashFreezes is { View: var view } freezes
+                ? $"ready={own.Ready} lamps={own.Lamps} over={(view.Area is { } area ? freezes.Design.Areas[area].Center : "none")} started={view.StartedAt:F0} ended={view.EndedAt:F0}"
+                : "";
+        }
+    }
+
+    /// <summary>
     /// The Emperor Beacons raiders set down and their drops: those this client has, the drops this player breached, and the
     /// breaches and searches they broke off; empty in a raid where nobody set one down.
     /// </summary>

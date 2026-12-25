@@ -40,7 +40,8 @@ public sealed class WorldImports
     /// <param name="catalog">Replication schemas.</param>
     /// <param name="gameData">The game data: the map and the items a character can hold.</param>
     /// <param name="condition">The map condition of the raids, whose actors and character components are exported too; null for none.</param>
-    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null)
+    /// <param name="flashFreezes">Whether the raids have flash freezes, which show on characters with a component of theirs.</param>
+    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null, bool flashFreezes = false)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(gameData);
@@ -131,7 +132,9 @@ public sealed class WorldImports
         }
 
         // Components are created at runtime: their classes are imported, like the attribute sets'.
-        RoundComponents = WorldState.KnownComponents(condition);
+        RoundComponents = flashFreezes
+            ? [.. WorldState.KnownComponents(condition).Union([ClassPaths.ColdSnapCharacterComponent], StringComparer.Ordinal)]
+            : WorldState.KnownComponents(condition);
         foreach (string component in RoundComponents)
         {
             (string componentPackage, string componentName) = Split(component);
@@ -306,7 +309,7 @@ public sealed class WorldImports
     /// <summary>Class exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Classes => _classes;
 
-    /// <summary>Class paths of the components the raids' map condition grants every character (<see cref="WorldState.KnownComponents"/>).</summary>
+    /// <summary>Class paths of the components the raids' map condition (<see cref="WorldState.KnownComponents"/>) or their flash freezes grant every character.</summary>
     public IReadOnlyList<string> RoundComponents { get; }
 
     /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>

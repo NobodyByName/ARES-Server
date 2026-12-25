@@ -51,6 +51,7 @@ internal sealed class PlayerFamilies
             new PlayerGasClouds(raid.Channels.GasClouds),
             new PlayerLandings(),
             new PlayerAreaLootValues(),
+            new PlayerFlashFreezes(raid.Channels.FlashFreezes, raid.Channels.FlashFreezeLamps),
             new PlayerLightning(),
             new PlayerFrigate(),
         ])

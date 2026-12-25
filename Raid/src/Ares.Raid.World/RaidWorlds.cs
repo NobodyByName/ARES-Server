@@ -68,7 +68,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithMeshClass(WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)))), gameData.Map);
-        Imports = new WorldImports(catalog, gameData, condition);
+        Imports = new WorldImports(catalog, gameData, condition, RaidWorld.BringsFlashFreezes(gameData, condition ?? gameData.Map.Rounds[0]));
         Replication = new ReplicationContext(
             catalog,
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
@@ -98,6 +98,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
         BeaconPanels = BeaconPanelCatalog.Of(Replication, gameData.Map);
         TowerBoxes = LaunchTowerBoxCatalog.Of(Replication, gameData.Map);
+        FlashFreezes = FlashFreezeCatalog.Of(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
@@ -166,6 +167,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the wrecks of ARCs the map places, or null on a map without any.</summary>
     internal HuskCatalog? Husks { get; }
+
+    /// <summary>How clients get the map's flash freezes, or null on a map without any.</summary>
+    internal FlashFreezeCatalog? FlashFreezes { get; }
 
     internal ZiplineCatalog Ziplines { get; }
 

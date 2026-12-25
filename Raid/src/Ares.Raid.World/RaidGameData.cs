@@ -74,6 +74,7 @@ public sealed class RaidGameData
         HiddenBunker = content.HiddenBunker;
         LandedExtractors = content.LandedExtractors;
         EmperorBeacons = content.EmperorBeacons;
+        FlashFreezes = content.FlashFreezes;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -150,6 +151,9 @@ public sealed class RaidGameData
         && Map.DataLayers.Where(layer => condition.DataLayers.Any(brought => layer.Asset.StartsWith(brought.Package + '.', StringComparison.Ordinal)))
             .Any(layer => Map.PowerGenerators.Any(generator => generator.DataLayer == layer.Name));
 
+    /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
+    public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
+
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
     {
@@ -212,6 +216,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the Emperor Beacons and their panels (operator content).</summary>
     public EmperorBeaconRules EmperorBeacons { get; }
+
+    /// <summary>The rules of the flash freezes (operator content).</summary>
+    public FlashFreezeRules FlashFreezes { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }
