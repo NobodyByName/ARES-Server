@@ -67,8 +67,8 @@ public sealed class CommandLineTests
 
     [Theory]
     [InlineData("-1")]
-    [InlineData("601")]
-    public void Fill_seconds_must_be_from_zero_to_ten_minutes(string value)
+    [InlineData("1801")]
+    public void Fill_seconds_must_be_from_zero_to_thirty_minutes(string value)
     {
         Assert.Contains("--fill-seconds", Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse(["--fill-seconds", value])).Message,
             StringComparison.Ordinal);

@@ -399,6 +399,53 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void Default_fill_window_allows_backfill_until_ten_minutes_remain_in_the_raid()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);
+        Allocation first = allocations.Reserve(Request()).Allocation!;
+        byte[] firstToken = Convert.FromBase64String(first.Routes[0].RoutingToken);
+
+        // Keep the first player alive so their seat does not expire during the 20-minute window.
+        for (int t = 100; t < 1199; t += 100)
+        {
+            _now[0] = t;
+            Assert.NotNull(allocations.Route(firstToken, renew: true));
+        }
+
+        // Just over 10 minutes remaining (1199s elapsed out of 1800s): open slot accepts backfill.
+        _now[0] = 1199;
+        Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
+        Assert.Equal(first.MatchId, second.MatchId);
+
+        // Exactly 10 minutes remaining (1200s elapsed out of 1800s): exclusive cutoff denies backfill.
+        _now[0] = 1200;
+        AllocationResult late = allocations.Reserve(Request(ThirdTicket, player: 44));
+        Assert.Equal((409, "session_capacity_reached"), (late.StatusCode, late.Error));
+    }
+
+    [Fact]
+    public void Fill_window_for_duration_closes_with_ten_minutes_left_or_immediately_for_short_raids()
+    {
+        Assert.Equal(1200, RaidAllocations.FillWindowForDuration(1800));
+        Assert.Equal(300, RaidAllocations.FillWindowForDuration(900));
+        Assert.Equal(0, RaidAllocations.FillWindowForDuration(600));
+        Assert.Equal(0, RaidAllocations.FillWindowForDuration(300));
+    }
+
+    [Fact]
+    public void Backfill_is_denied_when_slots_are_full_even_with_more_than_ten_minutes_remaining()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
+        Allocation first = allocations.Reserve(Request()).Allocation!;
+        Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
+        Assert.Equal(first.MatchId, second.MatchId);
+
+        _now[0] = 600;
+        AllocationResult full = allocations.Reserve(Request(ThirdTicket, player: 44));
+        Assert.Equal((409, "session_capacity_reached"), (full.StatusCode, full.Error));
+    }
+
+    [Fact]
     public void A_skill_the_games_data_does_not_have_is_refused()
     {
         PlayerLoadout loadout = World.InventoryTests.StandardLoadout();

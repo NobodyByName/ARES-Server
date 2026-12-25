@@ -27,7 +27,8 @@ public sealed record RaidConfiguration
           --control-port <n>          Allocation API port, on loopback (required)
           --control-token-file <f>    Operator token shared with the Host (required)
           --max-players <n>           Most players in one raid, across every party (default 16)
-          --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to 600, default 60)
+          --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to {RaidSettings.MaxStartElapsedSeconds},
+                                      default: until 10 minutes remain in the raid)
           --stop-on-input-close       Stop when standard input closes (ARES-Host keeps it open while it runs)
           --map-condition <name>      Map condition of the raid, for example NightRaid (default: none, a regular raid)
           --lighting <tag>            Lighting of the raid (default: picked by weight; a map condition that has its own
@@ -84,8 +85,8 @@ public sealed record RaidConfiguration
     /// <summary>Most players in one raid, across every party.</summary>
     public int MaxPlayers { get; private init; } = 16;
 
-    /// <summary>Seconds after the first party during which other parties may join.</summary>
-    public int FillSeconds { get; private init; } = 60;
+    /// <summary>Seconds after the first party during which other parties may join, or null to keep joining open until 10 minutes remain in the raid.</summary>
+    public int? FillSeconds { get; private init; }
 
     /// <summary>Stop when standard input closes, so a Raid never outlives the Host that started it.</summary>
     public bool StopOnInputClose { get; private init; }
@@ -140,7 +141,7 @@ public sealed record RaidConfiguration
         string? gameDataDirectory = arguments.GetString("game-data-dir");
         string? contentDirectory = arguments.GetString("content-dir");
         int maxPlayers = arguments.GetInt32("max-players", 16);
-        int fillSeconds = arguments.GetInt32("fill-seconds", 60);
+        int? fillSeconds = arguments.GetString("fill-seconds") is null ? null : arguments.GetInt32("fill-seconds", 0);
         int lootCullDistance = arguments.GetInt32("loot-cull-distance", RaidSettings.DefaultLootCullDistance);
         int extractionSeconds = arguments.GetInt32("extraction-seconds", RaidSettings.DefaultExtractionSeconds);
         int extractionReadySeconds = arguments.GetInt32("extraction-ready-seconds", RaidSettings.DefaultExtractionReadySeconds);
@@ -163,9 +164,9 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--max-players must be at least 1");
         }
 
-        if (fillSeconds is < 0 or > 600)
+        if (fillSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
-            throw new CommandLineException("--fill-seconds must be from 0 to 600");
+            throw new CommandLineException($"--fill-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
         }
 
         if (lootCullDistance < 1)

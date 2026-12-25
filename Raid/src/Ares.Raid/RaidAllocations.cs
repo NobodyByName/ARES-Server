@@ -8,6 +8,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
 using Ares.Raid.World;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid;
@@ -24,8 +25,21 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     /// <summary>Seconds a reservation lives without activity.</summary>
     private const double DefaultInitializationTimeout = 120;
 
-    /// <summary>Seconds after the first reservation during which other parties may join.</summary>
-    private const double DefaultFillWindow = 60;
+    /// <summary>Seconds before the end of a raid when backfill/late-join closes.</summary>
+    public const double DefaultFillCutoffSeconds = 600;
+
+    /// <summary>Default seconds after the first reservation during which other parties may join (30 min raid minus 10 min cutoff).</summary>
+    private const double DefaultFillWindow = RoundSessionDefaults.MaxSessionLength - RoundSessionDefaults.GracePeriod - DefaultFillCutoffSeconds;
+
+    /// <summary>
+    /// Computes the fill window from the raid's playable duration so backfill stays open while at least
+    /// <paramref name="cutoffSeconds"/> remain before the end of the raid.
+    /// </summary>
+    /// <param name="raidDurationSeconds">Remaining playable duration of the raid, in seconds.</param>
+    /// <param name="cutoffSeconds">Seconds before the end of the raid when backfill closes.</param>
+    /// <returns>Seconds after the first reservation during which other parties may join.</returns>
+    public static double FillWindowForDuration(double raidDurationSeconds, double cutoffSeconds = DefaultFillCutoffSeconds) =>
+        Math.Max(0, raidDurationSeconds - cutoffSeconds);
 
     /// <summary>Seconds a finished party waits for Host to settle its results before they are dropped.</summary>
     private const double DefaultSettleTimeout = 600;
@@ -59,7 +73,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
     /// <param name="clock">Monotonic clock in seconds.</param>
     /// <param name="maxPlayers">Most players in the raid, across every party.</param>
     /// <param name="initializationTimeout">Seconds a reservation lives without activity, and the first one may take to arrive (up to 600).</param>
-    /// <param name="fillWindow">Seconds after the first reservation during which other parties may join (0 to 600).</param>
+    /// <param name="fillWindow">Seconds after the first reservation during which other parties may join (0 or more; default until 10 minutes remain in a standard raid).</param>
     /// <param name="settleTimeout">Seconds a finished party waits for Host to settle its results (more than 0).</param>
     /// <param name="log">Where results dropped unsettled are reported, or null.</param>
     /// <param name="mapCondition">Key of the map condition the raid is under, or null for a regular raid; parties that queued for another are refused.</param>
@@ -77,7 +91,7 @@ public sealed class RaidAllocations : IAllocationService, IRouteResolver
             throw new ArgumentOutOfRangeException(nameof(initializationTimeout));
         }
 
-        if (fillWindow is < 0 or > 600)
+        if (fillWindow < 0 || !double.IsFinite(fillWindow))
         {
             throw new ArgumentOutOfRangeException(nameof(fillWindow));
         }
