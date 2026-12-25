@@ -202,6 +202,8 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"slope\": -35", "\"slope\": 5", "walking.climbs")]
     [InlineData("\"share\": 0.79", "\"share\": -0.79", "walking.climbs")]
     [InlineData("\"height\": 0.42", "\"height\": 0", "walking.limps")]
+    [InlineData("\"height\": 145", "\"height\": 145, \"rise\": -1", "rise and lean")]
+    [InlineData("\"lean\": 0.06", "\"lean\": 0.7", "rise and lean")]
     [InlineData("\"maxDistance\": 400", "\"maxDistance\": 0", "leaper shockwaves")]
     [InlineData("\"minDistance\": 600", "\"minDistance\": 3400", "leaper jump")]
     [InlineData("\"gapDetour\": 1.3", "\"gapDetour\": 0.9", "leaper jump")]

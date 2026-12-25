@@ -8,6 +8,7 @@
     "chaseSpeed": 800,
     "acceleration": 300,
     "turnRate": 70,
+    "lean": 0.06,
     "stopDistance": 250,
     "replanSeconds": 1,
     "stance": [

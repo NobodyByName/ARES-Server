@@ -3,11 +3,13 @@
     "bodyRadius": 200,
     "mass": 2000,
     "height": 127,
+    "rise": 20,
     "idleSpeed": 220,
     "alertSpeed": 220,
     "chaseSpeed": 220,
     "acceleration": 300,
     "turnRate": 70,
+    "lean": 0.06,
     "stopDistance": 1600,
     "replanSeconds": 1,
     "stance": [
@@ -19,8 +21,8 @@
       { "bone": "LowerLeg_01_R_03", "forward": -307, "right": 152, "phase": 0.9 }
     ],
     "strides": [
-      { "speed": 100, "seconds": 1.4, "standing": 0.6, "lift": 35, "bob": 3, "sway": 1 },
-      { "speed": 220, "seconds": 1, "standing": 0.55, "lift": 45, "bob": 4, "sway": 1 }
+      { "speed": 100, "seconds": 1.4, "standing": 0.6, "lift": 35, "bob": 3, "sway": -2 },
+      { "speed": 220, "seconds": 1, "standing": 0.55, "lift": 45, "bob": 4, "sway": -3 }
     ],
     "climbs": [
       { "slope": -35, "share": 1.1 },

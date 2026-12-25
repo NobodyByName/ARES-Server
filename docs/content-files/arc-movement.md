@@ -410,6 +410,10 @@ original game's while it roamed. That it is no faster in a fight, and how it lim
 and its two speeds, a walk and a run once it noticed someone, come from the game. How it steps, turns, takes slopes and limps
 are guesses.
 
+How a Bastion and a Bombardier roll from side to side as they walk, how much taller they stand than they walk, and how far
+they lean to the outside of a turn are measured on the original game's. That a Bully and a Leaper lean as far as they do is a
+guess.
+
 The Queen's size and legs come from the game. Her walking speed, her steps at that speed, where her feet stand and how fast she
 turns and turns her head are measured on the original game's while she was calm. Her speed in a fight (`chaseSpeed`), how fast she
 gets there (`acceleration`) and the speed of her steps then follow from the game's own settings. How near she comes (`stopDistance`),
@@ -428,6 +432,8 @@ game's; the rest is the Queen's.
 | `stopDistance` | How near to its target it stops. |
 | `replanSeconds` | How often it looks for a new way to a moving target. |
 | `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is above the ground it stands on. |
+| `rise` | How much higher than `height` its middle is while it stands still, in centimetres. 0 if left out. |
+| `lean` | How far its body leans to the outside of a turn: degrees for each degree per second it turns. 0 if left out. Times `turnRate` it has to stay below 45. |
 | `belly` | How far its body reaches below its middle: it keeps that much room above the ground, and lies that high once it is dead. 60 if left out. |
 | `ankleHeight` | How high above the ground its legs end, for an ARC with feet of their own below them. 0 if left out. |
 | `wandering` | How it roams without a route. Leave it out for an ARC that stands then. |
@@ -438,7 +444,7 @@ game's; the rest is the Queen's.
 | `strides[].seconds` | How long a stride takes, in which each foot steps once. |
 | `strides[].standing` | Share of a stride that a foot stands. |
 | `strides[].lift` | How high a foot is lifted. |
-| `strides[].bob`, `strides[].sway` | How far its body goes up and down, and how many degrees it rolls from side to side. |
+| `strides[].bob`, `strides[].sway` | How far its body goes up and down, and how many degrees it rolls from side to side: to its right in the first half of a stride, or to its left when `sway` is negative. |
 | `climbs` | Its share of its speed (`share`) on some slopes in degrees (`slope`), from the steepest downhill, which is negative, to the steepest uphill. |
 | `limps` | How it goes on after it lost legs: the first entry is for one leg lost, the second for two, and so on. |
 | `limps[].speed` | Share of its speed and turn rate it keeps. 0: it stays where it is. |

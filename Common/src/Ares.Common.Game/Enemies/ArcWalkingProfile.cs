@@ -29,6 +29,12 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     /// <summary>How high its legs end above the ground a foot stands on, in centimetres; 0 where the foot is the end of the leg.</summary>
     public double AnkleHeight { get; init; }
 
+    /// <summary>How much higher than <see cref="Height"/> its middle is while it stands, in centimetres: it lowers itself to walk.</summary>
+    public double Rise { get; init; }
+
+    /// <summary>How far it leans to the outside of a turn, in degrees for each degree per second it turns.</summary>
+    public double Lean { get; init; }
+
     /// <summary>How it wanders about when it has no route to walk, or null for an ARC that stands then.</summary>
     public ArcWandering? Wandering { get; init; }
 
@@ -72,7 +78,7 @@ public sealed record ArcFootStance(string Bone, double Forward, double Right, do
 /// <param name="Standing">Share of a stride a foot stands.</param>
 /// <param name="Lift">How high a foot is lifted, in centimetres.</param>
 /// <param name="Bob">How far its body goes up and down, in centimetres to either side.</param>
-/// <param name="Sway">How far its body rolls, in degrees to either side.</param>
+/// <param name="Sway">How far its body rolls, in degrees to either side: to its right in the first half of a stride, or to its left when negative.</param>
 public sealed record ArcStrideStep(double Speed, double Seconds, double Standing, double Lift, double Bob, double Sway);
 
 /// <summary>How fast an ARC walks on a slope.</summary>
