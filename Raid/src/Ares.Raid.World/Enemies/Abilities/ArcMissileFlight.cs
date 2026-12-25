@@ -49,6 +49,8 @@ public interface IArcMissileFlight
 /// <param name="target">Where it was fired at, in world centimetres.</param>
 internal sealed class ArcMissileFlight(ArcBulletFlight flight, ArcScatter? scatter = null, Vector3D target = default) : IArcMissileFlight
 {
+    private bool _shot;
+
     /// <inheritdoc />
     public Vector3D Location => flight.Location;
 
@@ -57,9 +59,17 @@ internal sealed class ArcMissileFlight(ArcBulletFlight flight, ArcScatter? scatt
 
     private MissileEnding AtHit => scatter is null ? MissileEnding.Exploded : MissileEnding.Burst;
 
+    /// <summary>Someone shot it: it explodes where it is.</summary>
+    public void Shoot() => _shot = true;
+
     /// <inheritdoc />
     public MissileEnd? Advance(double seconds, IReadOnlyList<ArcSensedPlayer> players)
     {
+        if (_shot)
+        {
+            return new MissileEnd(seconds, flight.Location, ArcHoverMath.Up.ToVector3D(), MissileEnding.Exploded);
+        }
+
         if (flight.Advance(seconds, players) is { } met)
         {
             return new MissileEnd(met.Seconds, met.Entry.Point, met.Entry.Normal, AtHit);

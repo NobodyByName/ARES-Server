@@ -247,6 +247,27 @@ public sealed class BombardierTests
     }
 
     [Fact]
+    public void Shot_a_shell_explodes_where_it_is_and_hurts_no_one_far_away()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(6000);
+        yard.Fight();
+        yard.Until(() => Shells(yard) == 1, 10);
+        WorldMissile shell = Assert.Single(yard.Arcs.Missiles);
+        yard.Run(0.2);
+        Assert.Null(shell.EndedAt);
+        Assert.Null(yard.Arcs.ShootableMissile(shell.Guid + 1));
+        Vector3D there = shell.Location;
+        yard.Arcs.ShootableMissile(shell.Guid)!.Shoot();
+        yard.Run(1.0 / 30);
+        Assert.True(shell.Exploded);
+        Assert.InRange(ArcRoutes.Distance(there, shell.Location), 0, 1);
+        Assert.Null(yard.Arcs.ShootableMissile(shell.Guid));
+        Assert.Empty(yard.Blasts);
+    }
+
+    [Fact]
     public void No_spotter_comes_to_one_that_died_after_its_call()
     {
         WalkerYard yard = Yard();
