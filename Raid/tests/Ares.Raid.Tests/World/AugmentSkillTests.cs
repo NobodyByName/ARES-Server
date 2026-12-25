@@ -34,7 +34,6 @@ public sealed class AugmentSkillTests
     [InlineData("DA_CharacterSkill_Quickdraw", -1803869487L, "CharacterSkillEffect.Quickdraw")]
     [InlineData("DA_CharacterSkill_AntiTickField", 888005088L, "CharacterSkillEffect.AutomaticTickDetach")]
     [InlineData("DA_CharacterSkill_EmergencyADDS", 1105715491L, "CharacterSkillEffect.ArmorBreakAdrenalineShot")]
-    [InlineData("DA_CharacterSkill_FullBodyTourniquet", 1582749621L, "CharacterSkillEffect.FullBodyTourniquet")]
     [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, "CharacterSkillEffect.EmergencySmoke")]
     [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, "CharacterSkillEffect.MobileRepair")]
     [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, "CharacterSkillEffect.RevivalTopUp")]
@@ -89,5 +88,120 @@ public sealed class AugmentSkillTests
         Assert.Equal(20, session.Member.Vitals.Health, 6);
         session.Raid.Tick(at + Quiet + 0.01);
         Assert.Equal(20 + expectedRate, session.Member.Vitals.Health, 6);
+    }
+
+    [Fact]
+    public void Emergency_tourniquet_skill_loads_and_is_applied()
+    {
+        CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(1582749621L);
+        Assert.NotNull(skill);
+        Assert.Equal("DA_CharacterSkill_FullBodyTourniquet", skill.Name);
+        Assert.Null(skill.LevelTag);
+        Assert.Equal([GameNames.SkillTags.FullBodyTourniquet], skill.Effect.GrantedTags);
+        Assert.Contains(GameNames.SkillTags.FullBodyTourniquet, AppliedSkills.Tags);
+        Assert.True(TestGameData.Raid.Skills.Contains(skill));
+    }
+
+    [Fact]
+    public void Downed_regeneration_heals_stationary_player_to_75_percent_ceiling_without_reviving()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        DownedHealthRegeneration regen = new(vitals);
+        double ceiling = vitals.DbnoMaxHealth * DownedHealthRegeneration.CeilingFraction;
+
+        Assert.True(vitals.Down());
+        // Drop DBNO health well below 75% (past downing immunity).
+        clock[0] = Start + 10;
+        vitals.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, vitals.DbnoMaxHealth - 50, ArmorZone.Body));
+        double lowHp = vitals.DbnoHealth;
+        Assert.True(lowHp < ceiling);
+
+        regen.Advance(clock[0]);
+        Assert.True(regen.IsRunning);
+
+        // One period later: healed by 1 HP, bleed-out paused.
+        clock[0] += DownedHealthRegeneration.DefaultPeriodSeconds;
+        vitals.Advance(clock[0]);
+        regen.Advance(clock[0]);
+        Assert.Equal(lowHp + DownedHealthRegeneration.DefaultHealthPerPeriod, vitals.DbnoHealth, 6);
+        Assert.True(vitals.IsDbno);
+
+        // Advance far past the time needed to reach 75%.
+        clock[0] += 200;
+        vitals.Advance(clock[0]);
+        regen.Advance(clock[0]);
+        Assert.Equal(ceiling, vitals.DbnoHealth, 6);
+        Assert.True(vitals.IsDbno);
+        Assert.Equal(0, vitals.Health);
+        Assert.False(regen.IsRunning);
+    }
+
+    [Fact]
+    public void Downed_regeneration_pauses_while_crawling_and_resumes_when_stationary()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        DownedHealthRegeneration regen = new(vitals);
+
+        Assert.True(vitals.Down());
+        clock[0] = Start + 10;
+        vitals.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, vitals.DbnoMaxHealth - 60, ArmorZone.Body));
+        double startHp = vitals.DbnoHealth;
+
+        regen.Advance(clock[0]);
+        Assert.True(regen.IsRunning);
+
+        // Start crawling: regen stops and bleed resumes.
+        vitals.SetCrawling(true);
+        clock[0] += 2;
+        vitals.Advance(clock[0]);
+        regen.Advance(clock[0]);
+        Assert.False(regen.IsRunning);
+        Assert.True(vitals.DbnoHealth < startHp);
+
+        // Stop crawling: regen resumes and heals up.
+        double hpAfterCrawl = vitals.DbnoHealth;
+        vitals.SetCrawling(false);
+        regen.Advance(clock[0]);
+        Assert.True(regen.IsRunning);
+        clock[0] += 1;
+        vitals.Advance(clock[0]);
+        regen.Advance(clock[0]);
+        Assert.Equal(hpAfterCrawl + DownedHealthRegeneration.DefaultHealthPerPeriod, vitals.DbnoHealth, 6);
+    }
+
+    [Fact]
+    public void Downed_regeneration_does_not_trigger_when_alive_or_dead()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        DownedHealthRegeneration regen = new(vitals);
+
+        regen.Advance(clock[0]);
+        Assert.False(regen.IsRunning);
+
+        Assert.True(vitals.Kill());
+        clock[0] += 5;
+        regen.Advance(clock[0]);
+        Assert.False(regen.IsRunning);
+        Assert.True(vitals.IsDead);
+        Assert.Equal(0, vitals.DbnoHealth);
+    }
+
+    [Fact]
+    public void Raid_applies_downed_regeneration_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: InventoryTests.StandardLoadout());
+        withoutSkill.Possess();
+        Assert.Null(withoutSkill.Member.DownedRegeneration);
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.FullBodyTourniquet))];
+        ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+        withSkill.Possess();
+        Assert.NotNull(withSkill.Member.DownedRegeneration);
     }
 }

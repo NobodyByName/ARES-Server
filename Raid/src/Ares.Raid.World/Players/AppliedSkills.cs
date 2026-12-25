@@ -92,6 +92,7 @@ public sealed class AppliedSkills
         // Downed characters, and the carried weight.
         GameNames.SkillTags.DownedDamage,
         GameNames.SkillTags.DownedBleedRate,
+        GameNames.SkillTags.FullBodyTourniquet,
         GameNames.SkillTags.ReducedWeaponEncumbrance,
 
         // Hurt characters.

@@ -58,6 +58,7 @@ public sealed class RaidPlayer
                 Skills.Value(GameNames.SkillTags.HealthRegenerationBasic) ?? 0,
                 Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? 0));
         Regeneration = regenRate > 0 ? new HealthRegeneration(Vitals, regenRate) : null;
+        DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
         Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
@@ -189,6 +190,9 @@ public sealed class RaidPlayer
 
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }
+
+    /// <summary>The downed health that comes back while downed and stationary; null without the skill for it.</summary>
+    public DownedHealthRegeneration? DownedRegeneration { get; }
 
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }

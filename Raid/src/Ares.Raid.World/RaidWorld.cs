@@ -805,6 +805,7 @@ public sealed partial class RaidWorld
                     CoreFire?.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
                     player.Regeneration?.Advance(world);
+                    player.DownedRegeneration?.Advance(world);
                     Hazards.Advance(player, WorldSeconds(player.SpawnedAt ?? now), world);
                     break;
                 case { Left: true, LeavesBody: true, Vitals.IsDead: false }:

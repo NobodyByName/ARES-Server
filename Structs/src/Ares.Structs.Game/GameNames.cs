@@ -332,6 +332,9 @@ public static partial class GameNames
         /// <summary>The augment skill that brings back more health each period (Health Regen++).</summary>
         public const string HealthRegenerationAdvanced = "CharacterSkillData.HealthRegenMagnitudePerPeriodAdvanced";
 
+        /// <summary>The augment skill that regenerates downed health while stationary up to 75% (Emergency Tourniquet).</summary>
+        public const string FullBodyTourniquet = "CharacterSkillEffect.FullBodyTourniquet";
+
         /// <summary>The skill that makes melee hits stronger against flying ARCs (Sky-Clearing Swing).</summary>
         public const string MeleeDamageToDrones = "CharacterSkillData.MeleeDamageToDronesMultiplier";
 
