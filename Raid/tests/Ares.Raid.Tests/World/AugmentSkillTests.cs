@@ -33,8 +33,6 @@ public sealed class AugmentSkillTests
 
     [Theory]
     [InlineData("DA_CharacterSkill_Quickdraw", -1803869487L, "CharacterSkillEffect.Quickdraw")]
-    [InlineData("DA_CharacterSkill_AntiTickField", 888005088L, "CharacterSkillEffect.AutomaticTickDetach")]
-    [InlineData("DA_CharacterSkill_EmergencyADDS", 1105715491L, "CharacterSkillEffect.ArmorBreakAdrenalineShot")]
     [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, "CharacterSkillEffect.EmergencySmoke")]
     [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, "CharacterSkillEffect.MobileRepair")]
     [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, "CharacterSkillEffect.RevivalTopUp")]
@@ -230,5 +228,156 @@ public sealed class AugmentSkillTests
 
         PlayerLoadout noAugment = InventoryTests.StandardLoadout() with { Skills = [new SkillRank(existingId, 1)] };
         Assert.Same(noAugment.Skills, RaidPlayer.CombineSkills(noAugment, TestGameData.Items.Definitions, augments));
+    }
+
+    [Fact]
+    public void Anti_tick_field_skill_loads_and_is_applied()
+    {
+        CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(888005088L);
+        Assert.NotNull(skill);
+        Assert.Equal("DA_CharacterSkill_AntiTickField", skill.Name);
+        Assert.Null(skill.LevelTag);
+        Assert.Equal([GameNames.SkillTags.AutomaticTickDetach], skill.Effect.GrantedTags);
+        Assert.Contains(GameNames.SkillTags.AutomaticTickDetach, AppliedSkills.Tags);
+        Assert.True(TestGameData.Raid.Skills.Contains(skill));
+    }
+
+    [Fact]
+    public void Anti_tick_field_detaches_grabbers_after_delay_and_grants_release_immunity()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        PlayerGrabs grabs = new(vitals, PlayerGrabs.AntiTickDetachDelaySeconds);
+
+        Assert.True(grabs.Grab(1, Start));
+        Assert.True(grabs.Grab(2, Start + 0.1));
+        Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + 0.1));
+
+        grabs.Advance(Start + PlayerGrabs.AntiTickDetachDelaySeconds - 0.01);
+        Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + PlayerGrabs.AntiTickDetachDelaySeconds - 0.01));
+
+        double detachAt = Start + PlayerGrabs.AntiTickDetachDelaySeconds;
+        grabs.Advance(detachAt);
+        Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(detachAt));
+        Assert.False(grabs.HeldBy(1));
+        Assert.False(grabs.HeldBy(2));
+        Assert.False(grabs.Grab(3, detachAt + 0.1));
+    }
+
+    [Fact]
+    public void Grabs_do_not_auto_detach_without_anti_tick_field()
+    {
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => Start);
+        PlayerGrabs grabs = new(vitals);
+
+        Assert.True(grabs.Grab(1, Start));
+        grabs.Advance(Start + 10);
+        Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + 10));
+        Assert.True(grabs.HeldBy(1));
+    }
+
+    [Fact]
+    public void Raid_applies_anti_tick_field_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: InventoryTests.StandardLoadout());
+        withoutSkill.Possess();
+        (_, double atWithout) = withoutSkill.Settle(30, 100);
+        double worldAtWithout = withoutSkill.Raid.WorldSeconds(atWithout);
+        Assert.True(withoutSkill.Member.Grabs.Grab(1, worldAtWithout));
+        withoutSkill.Raid.Tick(atWithout + PlayerGrabs.AntiTickDetachDelaySeconds + 1);
+        Assert.Equal(GrabbedPhase.Held, withoutSkill.Member.Grabs.PhaseAt(withoutSkill.Raid.WorldSeconds(atWithout + PlayerGrabs.AntiTickDetachDelaySeconds + 1)));
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.AutomaticTickDetach))];
+        ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+        withSkill.Possess();
+        (_, double atWith) = withSkill.Settle(30, 100);
+        double worldAt = withSkill.Raid.WorldSeconds(atWith);
+        Assert.True(withSkill.Member.Grabs.Grab(1, worldAt));
+        withSkill.Raid.Tick(atWith + PlayerGrabs.AntiTickDetachDelaySeconds + 0.05);
+        Assert.NotEqual(GrabbedPhase.Held, withSkill.Member.Grabs.PhaseAt(withSkill.Raid.WorldSeconds(atWith + PlayerGrabs.AntiTickDetachDelaySeconds + 0.05)));
+    }
+
+    [Fact]
+    public void Emergency_adrenaline_skill_loads_and_is_applied()
+    {
+        CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(1105715491L);
+        Assert.NotNull(skill);
+        Assert.Equal("DA_CharacterSkill_EmergencyADDS", skill.Name);
+        Assert.Null(skill.LevelTag);
+        Assert.Equal([GameNames.SkillTags.ArmorBreakAdrenalineShot], skill.Effect.GrantedTags);
+        Assert.Contains(GameNames.SkillTags.ArmorBreakAdrenalineShot, AppliedSkills.Tags);
+        Assert.True(TestGameData.Raid.Skills.Contains(skill));
+    }
+
+    [Fact]
+    public void Shield_break_boost_triggers_on_break_and_respects_cooldown()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        ShieldBreakStaminaBoost boost = new(vitals);
+
+        // Non-breaking hit does not trigger.
+        PlayerDamageOutcome chip = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 1, ArmorZone.Body));
+        Assert.False(chip.ShieldBroke);
+        Assert.Equal(0, boost.Take());
+
+        // First shield break fires boost and Take drains it.
+        double fullShield = vitals.Shield.MaxHealth;
+        PlayerDamageOutcome firstBreak = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body));
+        Assert.True(firstBreak.ShieldBroke);
+        Assert.Equal((float)ShieldBreakStaminaBoost.DefaultStaminaBoost, boost.Take());
+        Assert.Equal(0, boost.Take());
+
+        // Second break during cooldown is ignored.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + ShieldBreakStaminaBoost.DefaultCooldownSeconds - 0.1;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal(0, boost.Take());
+
+        // Break after cooldown fires again.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + ShieldBreakStaminaBoost.DefaultCooldownSeconds;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal((float)ShieldBreakStaminaBoost.DefaultStaminaBoost, boost.Take());
+    }
+
+    [Fact]
+    public void Shield_break_boost_is_skipped_and_stays_ready_when_blocked()
+    {
+        double[] clock = [Start];
+        bool fumes = true;
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        ShieldBreakStaminaBoost boost = new(vitals, blocked: () => fumes);
+
+        double fullShield = vitals.Shield.MaxHealth;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal(0, boost.Take());
+
+        // Once unblocked, the very next break fires immediately without cooldown.
+        fumes = false;
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + 1;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal((float)ShieldBreakStaminaBoost.DefaultStaminaBoost, boost.Take());
+    }
+
+    [Fact]
+    public void Raid_applies_emergency_adrenaline_only_when_skill_is_equipped()
+    {
+        ScriptedPlayer withoutSkill = new(loadout: InventoryTests.StandardLoadout());
+        withoutSkill.Possess();
+        Assert.Null(withoutSkill.Member.ShieldBreakBoost);
+
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.ArmorBreakAdrenalineShot))];
+        ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+        withSkill.Possess();
+        Assert.NotNull(withSkill.Member.ShieldBreakBoost);
     }
 }

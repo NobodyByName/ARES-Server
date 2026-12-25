@@ -68,6 +68,12 @@ public readonly record struct GrabRemoval(long By, double CompletesAt, double Se
 /// </summary>
 public sealed class PlayerGrabs
 {
+    /// <summary>
+    /// Default seconds before Anti-Tick Field (<c>DA_CharacterSkill_AntiTickField</c>) automatically detaches grabbing Ticks.
+    /// Game data exports no duration modifier for this switched skill.
+    /// </summary>
+    public const double AntiTickDetachDelaySeconds = 0.5;
+
     private static readonly double s_releaseSeconds = GrabbedEffects.Release.Duration ?? throw new InvalidOperationException("The release has no duration");
 
     // Where an ARC holds on, with the heading the place faces relative to the character's, in radians.
@@ -75,6 +81,7 @@ public sealed class PlayerGrabs
 
     private readonly Lock _lock = new();
     private readonly PlayerVitals _vitals;
+    private readonly double? _autoDetachSeconds;
     private readonly Dictionary<int, GrabSides> _holders = [];
     private double _heldAt = double.NegativeInfinity;
     private double _releasedAt = double.NegativeInfinity;
@@ -84,9 +91,11 @@ public sealed class PlayerGrabs
 
     /// <summary>Creates the state of a character no ARC holds on to.</summary>
     /// <param name="vitals">The character's vitals: only one that is up can be held.</param>
-    public PlayerGrabs(PlayerVitals vitals)
+    /// <param name="autoDetachSeconds">When set, automatically detaches all holders after this many seconds (Anti-Tick Field).</param>
+    public PlayerGrabs(PlayerVitals vitals, double? autoDetachSeconds = null)
     {
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
+        _autoDetachSeconds = autoDetachSeconds;
         _vitals.StatusChanged += _ => End();
     }
 
@@ -134,6 +143,24 @@ public sealed class PlayerGrabs
             lock (_lock)
             {
                 return _removal?.Seconds ?? (_holders.Count > 0 ? GrabRemovalInteraction.HoldSecondsFor(_holders.Count) : null);
+            }
+        }
+    }
+
+    /// <summary>Releases any holders automatically once Anti-Tick Field's delay has elapsed.</summary>
+    /// <param name="now">World time in seconds.</param>
+    public void Advance(double now)
+    {
+        if (_autoDetachSeconds is not { } delay || !double.IsFinite(now))
+        {
+            return;
+        }
+
+        lock (_lock)
+        {
+            if (_holders.Count > 0 && now - _heldAt >= delay)
+            {
+                Free(now);
             }
         }
     }

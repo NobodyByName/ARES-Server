@@ -335,6 +335,12 @@ public static partial class GameNames
         /// <summary>The augment skill that regenerates downed health while stationary up to 75% (Emergency Tourniquet).</summary>
         public const string FullBodyTourniquet = "CharacterSkillEffect.FullBodyTourniquet";
 
+        /// <summary>The augment skill that automatically detaches grabbing Ticks (Anti-Tick Field).</summary>
+        public const string AutomaticTickDetach = "CharacterSkillEffect.AutomaticTickDetach";
+
+        /// <summary>The augment skill that grants a burst of stamina when the shield breaks (Emergency Adrenaline).</summary>
+        public const string ArmorBreakAdrenalineShot = "CharacterSkillEffect.ArmorBreakAdrenalineShot";
+
         /// <summary>The skill that makes melee hits stronger against flying ARCs (Sky-Clearing Swing).</summary>
         public const string MeleeDamageToDrones = "CharacterSkillData.MeleeDamageToDronesMultiplier";
 

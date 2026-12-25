@@ -93,10 +93,12 @@ public sealed class AppliedSkills
         GameNames.SkillTags.DownedDamage,
         GameNames.SkillTags.DownedBleedRate,
         GameNames.SkillTags.FullBodyTourniquet,
+        GameNames.SkillTags.AutomaticTickDetach,
         GameNames.SkillTags.ReducedWeaponEncumbrance,
 
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,
+        GameNames.SkillTags.ArmorBreakAdrenalineShot,
         GameNames.SkillTags.HealthRegeneration,
         GameNames.SkillTags.HealthRegenerationBasic,
         GameNames.SkillTags.HealthRegenerationAdvanced,
