@@ -3,6 +3,7 @@ using Ares.Common.Control;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Persistence;
@@ -19,7 +20,11 @@ namespace Ares.Host.Services.Matchmaking;
 /// <param name="Inventory">The loadout reserved for the raid.</param>
 /// <param name="Profiles">The profile sent to the raid and shown in the squad.</param>
 /// <param name="Notifications">The account's notification stream.</param>
-public sealed record MatchMember(long UserId, InventoryStore Inventory, ProfileFactory Profiles, NotificationStream Notifications);
+/// <param name="Settings">Optional account settings used to read free-loadout selection.</param>
+/// <param name="FreeLoadout">Optional free-loadout configuration.</param>
+/// <param name="FreeLoadoutRng">Optional RNG function for deterministic free-loadout weapon rolls.</param>
+public sealed record MatchMember(long UserId, InventoryStore Inventory, ProfileFactory Profiles, NotificationStream Notifications,
+    AccountStore? Settings = null, FreeLoadoutConfig? FreeLoadout = null, Func<int, int>? FreeLoadoutRng = null);
 
 /// <summary>
 /// The tickets of parties with several members, shared by every member: the leader starts one, each other member
@@ -346,7 +351,10 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string? m
             List<PlayerAppearance> appearances = [];
             foreach (MatchMember member in members)
             {
-                loadouts.Add(member.Inventory.Reserve(ticketId));
+                PlayerLoadoutState? generated = member.Settings?.IsFreeLoadoutSelected() == true
+                    ? (member.FreeLoadout ?? FreeLoadoutConfig.Default).BuildLoadoutState(DateTimeOffset.UtcNow, member.FreeLoadoutRng)
+                    : null;
+                loadouts.Add(member.Inventory.Reserve(ticketId, generated));
                 reserved.Add(member);
                 EmbarkProfile profile = member.Profiles.Create();
                 profiles.Add(new CompactPlayerProfile(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,

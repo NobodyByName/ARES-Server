@@ -14,7 +14,7 @@ namespace Ares.Host.Services.Players;
 public sealed class PlayerServices : IDisposable
 {
     internal PlayerServices(Account account, HostDatabase database, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids, JsonEventLog log,
-        TimeProvider time, PartyDirectory parties, PartyMatches matches, Action wentOffline)
+        TimeProvider time, PartyDirectory parties, PartyMatches matches, Action wentOffline, FreeLoadoutConfig? freeLoadout = null, Func<int, int>? freeLoadoutRng = null)
     {
         Account = account;
         Settings = new AccountStore(database, account.UserId);
@@ -24,8 +24,8 @@ public sealed class PlayerServices : IDisposable
         Gate = new BackendGate();
         Notifications = new NotificationStream(log, time, wentOffline);
         Party = new PartyService(Gate, Profiles, Notifications, parties);
-        Matchmaking = new MatchmakingService(Gate, Party, Profiles, scenarios, raids, log, Inventory, account.UserId, time, matches);
-        matches.Register(new MatchMember(account.UserId, Inventory, Profiles, Notifications));
+        Matchmaking = new MatchmakingService(Gate, Party, Profiles, scenarios, raids, log, Inventory, account.UserId, time, matches, Settings, freeLoadout, freeLoadoutRng);
+        matches.Register(new MatchMember(account.UserId, Inventory, Profiles, Notifications, Settings, freeLoadout, freeLoadoutRng));
         Inventory.ReservedLookChanged += Matchmaking.PushLook;
     }
 
@@ -64,7 +64,8 @@ public sealed class PlayerServices : IDisposable
 /// party ticket.
 /// </summary>
 public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accounts, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids,
-    JsonEventLog log, TimeProvider time, int maxPartySize = RaidScenarios.RegularSquad, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
+    JsonEventLog log, TimeProvider time, int maxPartySize = RaidScenarios.RegularSquad, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds,
+    FreeLoadoutConfig? freeLoadout = null, Func<int, int>? freeLoadoutRng = null) : IDisposable
 {
     private readonly Dictionary<long, PlayerServices> _players = [];
     private readonly Lock _lock = new();
@@ -270,7 +271,7 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
             {
                 _social.Parties.Disconnect(userId);
                 WentOffline?.Invoke(userId);
-            });
+            }, freeLoadout, freeLoadoutRng);
             _players.Add(userId, player);
             return player;
         }
