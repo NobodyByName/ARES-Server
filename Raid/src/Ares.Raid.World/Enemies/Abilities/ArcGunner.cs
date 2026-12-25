@@ -22,9 +22,6 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
     // Nearest a blind shot is aimed ahead of the muzzle, in centimetres, so the guns never fold onto the muzzle.
     private const double MinBlindAimDistance = 1000;
 
-    // Widest horizontal angle (degrees) a flying ARC's heading may be off its target when starting or continuing gun fire.
-    private const double MaxFlyingYawOffDegrees = 45;
-
     // What the ARC knows of its target, in combat or not.
     private readonly ArcPerception _perception = world.HeldIdle(arc) ? ArcPerception.None : world.Perception(arc);
 
@@ -48,7 +45,7 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
                 && FacesTarget(at)));
 
         // Missiles that find their target by themselves need no aim: they leave upward anyway.
-        bool points = dead || control.Forced || control.Weapon.Missile?.Homing is not null || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
+        bool points = dead || control.Weapon.Missile?.Homing is not null || target == 0 || _perception.Alertness != ArcAiState.Combat || feet is not { } aimed
             || (ground?.HoldsFire(Muzzle(), ground.Aim ?? aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true
                 && FacesTarget(aimed));
         bool armed = !dead && ArcGun.IntactPart(control.Weapon, situation.Health) is not null;
@@ -274,7 +271,7 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
 
         double wantedYaw = Math.Atan2(dy, dx);
         double offDegrees = Math.Abs(Math.IEEERemainder(world.Pose(arc).Yaw - wantedYaw, 2 * Math.PI)) * (180 / Math.PI);
-        return offDegrees <= MaxFlyingYawOffDegrees;
+        return offDegrees <= control.Profile.MaxFacingDegrees;
     }
 
     private ArcMuzzle GunMuzzle()
