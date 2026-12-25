@@ -168,7 +168,7 @@ public sealed class FullInventoryTests
         }
     }
 
-    /// <summary>A crafted item with mod slots goes through the same check as one picked up: past what the client holds, it is not made.</summary>
+    /// <summary>A crafted item with mod slots goes through the same check as one picked up: past what the client holds, it is dropped.</summary>
     [Fact]
     public void Crafting_never_passes_what_the_client_holds()
     {
@@ -183,19 +183,46 @@ public sealed class FullInventoryTests
         // An open container with as many items as there is room for leaves none for another gun's mod slots.
         ContainerItem?[] items = [.. Enumerable.Repeat<ContainerItem?>(null, 128)];
         inventory.OpenWorldContainer(items[..inventory.RoomFor(items)], new Dictionary<ushort, double>());
-        while (inventory.Craft(gun))
+        while (inventory.TryTakeDropped(out _))
         {
-            Assert.True(ItemContainerState.Fit(inventory.Containers));
         }
 
-        IReadOnlyList<ItemContainerState> before = inventory.Containers;
-        Assert.False(inventory.Craft(gun));
-        Assert.Same(before, inventory.Containers);
+        // The free slots take as many as the client can hold; the rest lands at the raider's feet, and nothing else moves.
+        int crafts = 0;
+        for (; !Crafted(); crafts++)
+        {
+            Assert.InRange(crafts, 0, 1);
+        }
+
+        int left = Free();
+        Assert.Equal(2 - crafts, left);
+        Assert.True(Crafted());
+        Assert.Equal(left, Free());
+
         inventory.CloseWorldContainer();
-        while (inventory.Containers[inventory.Backpack].Items.Contains(null))
+        for (; left > 0; left--)
+        {
+            Assert.False(Crafted());
+            Assert.Equal(left - 1, Free());
+        }
+
+        Assert.True(Crafted());
+        return;
+
+        int Free() => inventory.Containers[inventory.Backpack].Items.Count(item => item is null);
+
+        // Crafts one more gun: whether it was dropped.
+        bool Crafted()
         {
             Assert.True(inventory.Craft(gun));
             Assert.True(ItemContainerState.Fit(inventory.Containers));
+            if (!inventory.TryTakeDropped(out ContainerItem made))
+            {
+                return false;
+            }
+
+            Assert.Equal(TestGameData.Items.FerroI.AssetId, inventory.Items.AssetId(made));
+            return true;
         }
     }
 

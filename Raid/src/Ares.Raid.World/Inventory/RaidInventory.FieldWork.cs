@@ -5,8 +5,7 @@ namespace Ares.Raid.World.Inventory;
 
 /// <summary>
 /// Crafting, salvaging and repairing during a raid. Each is one change of the inventory: what it takes is gone in the same
-/// step as what it gives arrives, so nothing that ends the raid can come in between. A craft whose result finds no room is not
-/// done; what else finds none is dropped.
+/// step as what it gives arrives, so nothing that ends the raid can come in between. What finds no room is dropped.
 /// </summary>
 public sealed partial class RaidInventory
 {
@@ -41,19 +40,19 @@ public sealed partial class RaidInventory
             && slot.Index < container.Items.Count && container.Items[slot.Index]?.Id == item ? item : null;
     }
 
-    /// <summary>Pays for a recipe from the carried stacks and takes in what it gives, as a pickup would.</summary>
+    /// <summary>Pays for a recipe from the carried stacks and takes in what it gives, as a pickup would; what finds no room is dropped.</summary>
     /// <param name="recipe">The recipe.</param>
-    /// <returns>False, with nothing changed, when the player carries too little or has no room for all of what it gives.</returns>
+    /// <returns>False, with nothing changed, when the player carries too little.</returns>
     public bool Craft(FieldRecipe recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         List<ItemContainerState> updated = [.. Containers];
-        if (!Pay(updated, recipe.Cost) || New(recipe.Rewards, 1).Any(item => Give(updated, item) > 0))
+        if (!Pay(updated, recipe.Cost))
         {
             return false;
         }
 
-        Commit([.. updated]);
+        Finish(updated, New(recipe.Rewards, 1));
         return true;
     }
 

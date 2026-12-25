@@ -94,8 +94,7 @@ listed can't be repaired.
 - The materials come from the backpack, the quick-use slots and the safe pocket, and are taken when the craft is done. Letting
   go of the button, going down or losing the connection before that costs nothing.
 - Recipes and recycling can only use items a raider can carry, so no coins, and give at most 100 stacks at once.
-- A craft needs room in the inventory for all of what it gives, the slots its materials leave included. Without it, nothing is
-  made and nothing is used up.
+- What a craft gives goes into the inventory, the slots its materials leave included. What finds no room there is dropped.
 - Repairs in a raid need the skill Field Repair and cost what [`item-repairs.json`](#repairs) says. Adding
   `!field_repair` to `client-feature-flags` in `ares-host.conf` only hides them from the game's screens: a raid still accepts
   a repair from a player who has the skill.

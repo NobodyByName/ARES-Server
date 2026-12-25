@@ -420,7 +420,7 @@ globalThis.AresContent = {
               "name": "Crafting in raids",
               "id": "field-crafting",
               "status": "present",
-              "note": "Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and only if there is room for the item; not yet shown in a live run."
+              "note": "Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and an item without room in the inventory is dropped; not yet shown in a live run."
             },
             {
               "name": "Crafting",
