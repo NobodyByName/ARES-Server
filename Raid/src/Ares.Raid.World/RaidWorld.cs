@@ -120,6 +120,8 @@ public sealed partial class RaidWorld
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
         LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
         LootValueAreas lootValues = new(lootRules.Areas);
+        AreaLootValueCatalog = worlds.AreaLootValues;
+        AreaLootValues = new AreaLootValues([.. lootRules.Areas.Where(area => area.DynamicLootValue)]);
         ExtractorCatalog = worlds.LandedExtractors;
         Extractors = LandedExtractorStates.Of(map.LandedExtractors, ActiveDataLayers, GameData.LandedExtractors.ShutdownSeconds, seed,
             (hatch, place, random) => FillHatch(hatch.LootType, ExtractorClasses.Extractor.Class, hatch.SlotCount, lootValues.At(place), random));
@@ -433,6 +435,12 @@ public sealed partial class RaidWorld
 
     /// <summary>The big landings of this raid's last minutes.</summary>
     public DistantLandings Landings { get; }
+
+    /// <summary>The loot values this raid drew for areas of the map; no areas on a map whose loot values are the same in every raid.</summary>
+    public AreaLootValues AreaLootValues { get; }
+
+    /// <summary>How clients get those values, or null on such a map.</summary>
+    public AreaLootValueCatalog? AreaLootValueCatalog { get; }
 
     /// <summary>The locked rooms' exploit prevention areas of this raid.</summary>
     public ExploitAreaStates ExploitAreas { get; }

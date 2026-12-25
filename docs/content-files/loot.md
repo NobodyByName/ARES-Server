@@ -110,7 +110,7 @@ random. The shipped rules use this for server racks, locker racks, filing cabine
 | `chances` | Spawn chance per container tag. A tag that isn't listed uses its nearest parent's. |
 | `conditionChances` | Chances that replace those of `chances` in raids under a [map condition](map-conditions.md), by the condition's name. Optional. |
 | `looseChances` | The same as `chances` for loose item sockets. |
-| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
+| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Some areas of Pendola Pass draw their value in every raid; the players' map shows it. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
 | `groupCaps` | `true` applies the game's limit on containers per group. |
 | `maxPerGroup` | That limit for container types that don't set one. |
 | `limiters` | `true` applies the map's placement limiters, which cap the loot in a zone. |

@@ -160,6 +160,11 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
                     ["medium"] = loot.SpawnedByLootValue[PointOfInterestLootValue.Medium],
                     ["high"] = loot.SpawnedByLootValue[PointOfInterestLootValue.High],
                 },
+                ["area_loot_values"] = new JsonArray([.. raid.AreaLootValues.Areas.Select(area => new JsonObject
+                {
+                    ["area"] = area.Name ?? area.Actor,
+                    ["loot_value"] = area.LootValue.ToString(),
+                })]),
                 ["spawners"] = new JsonObject
                 {
                     ["spawners"] = loot.Spawners.Spawners,

@@ -1207,7 +1207,7 @@ globalThis.AresContent = {
               "name": "Pendola Pass",
               "technical": "DA_Level_FrozenTrail_01",
               "status": "present",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. Not yet played in a live run.",
               "id": "pendola-pass"
             },
             {

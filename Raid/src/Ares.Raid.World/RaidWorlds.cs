@@ -79,7 +79,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent, KnownEnums.WorldItemTrigger,
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
-                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum],
+                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
+                PointOfInterestClasses.LootValueEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -99,6 +100,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         TowerBoxes = LaunchTowerBoxCatalog.Of(Replication, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
+        AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -164,6 +166,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal ZiplineCatalog Ziplines { get; }
 
     internal DistantLandingCatalog? Landings { get; }
+
+    /// <summary>How clients get the loot values a raid draws for areas, or null on a map whose loot values are the same in every raid.</summary>
+    internal AreaLootValueCatalog? AreaLootValues { get; }
 
     internal ExtractionCatalog Extraction { get; }
 

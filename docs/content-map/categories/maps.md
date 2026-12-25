@@ -205,7 +205,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-0"></a>Pendola Pass | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
+| <a id="content-root-1-5-0"></a>Pendola Pass | Present | Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. Not yet played in a live run. |
 | <a id="content-root-1-5-1"></a>Ice blockers | Not implemented | Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server. |
 
 <a id="content-root-1-5-2"></a>

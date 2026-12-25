@@ -34,11 +34,14 @@ public sealed class ChannelLayout
     /// <summary>Channel of the map's distant ARC activity.</summary>
     public const int DistantLandings = 50;
 
+    /// <summary>Channel of the raid's loot values for the areas of the map.</summary>
+    public const int AreaLootValues = 51;
+
     /// <summary>Channels the loot containers share; a container holds one only while it is delivered or changes.</summary>
     public const int LootChannels = 32;
 
     private const int FirstGlobal = 8;
-    private const int FirstRoundActor = 51;
+    private const int FirstRoundActor = 52;
     private const int FirstDoor = 64;
 
     // Channels the pickups share; a pickup holds one only while it is delivered or changes.
