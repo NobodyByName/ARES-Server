@@ -16,7 +16,7 @@ public sealed class QueenShakeOffTests
     [Fact]
     public void Queen_registers_smart_object_shockwave_as_shake_off()
     {
-        Assert.Contains(QueenArc.Class.Shockwaves, static ability => ability.CapabilityId == QueenArc.SmartObjectShockwaveCapabilityId);
+        Assert.Contains(QueenArc.SmartObjectShockwaveCapabilityId, QueenArc.Class.Shockwaves.Select(static wave => wave.CapabilityId));
         ArcShockwaveProfile shakeOff = Assert.Single(TestGameData.Arc(QueenArc.Class).Profile.Shockwaves, static profile => profile.CapabilityId == QueenArc.SmartObjectShockwaveCapabilityId);
         Assert.True(shakeOff.ShakeOff);
         Assert.True(shakeOff.MaxDistance > 0);
