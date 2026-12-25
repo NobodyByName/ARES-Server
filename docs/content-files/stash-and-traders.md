@@ -80,15 +80,21 @@ by asset id.
 
 | Setting | What it does |
 | --- | --- |
-| `augment`, `shield` | The augment and the shield. |
-| `quickUse` | The items in the quick use slots, each with a `quantity`. |
-| `weapons` | The weapons to choose from; each raid gets one. A higher `weight` makes a weapon more likely. |
-| `ammoItem`, `ammoQuantity` | The ammo that comes with the weapon, in the backpack. |
-| `rareReplacements` | Better weapons that sometimes take the weapon's place: `weight` in `outOf` times. All of one weapon need the same `outOf`. |
+| `augment`, `shield` | The augment and the shield of every kit. |
+| `kits` | The kits to choose from; the raider gets one of them at random. |
 
+Each kit has:
+
+| Setting | What it does |
+| --- | --- |
+| `weapon` | The weapon. |
+| `backpack`, `quickUse` | The items in the backpack and in the quick use slots. Each entry fills one slot with `quantity` of its `item`, so more than a full stack needs several entries. |
+| `weight` | How likely the kit is, against the others. 1 when left out. |
+
+- The kits are those the [ARC Raiders Wiki](https://arcraiders.wiki/wiki/Loadout) lists. It doesn't say how likely each one is, so all
+  are equally likely, which is a guess.
 - The raider's own loadout stays as it is.
 - What the raider extracts with goes to the stash. What doesn't fit there is lost, which is a guess.
-- The items, their amounts and the odds are guesses too.
 
 ## Other item files
 

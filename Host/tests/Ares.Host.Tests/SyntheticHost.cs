@@ -234,10 +234,14 @@ internal static class SyntheticHost
         {
             augment = ItemTechnicalNames.RubberDuck,
             shield = ItemTechnicalNames.Wires,
-            quickUse = new[] { new { item = ItemTechnicalNames.MetalParts, quantity = 1 } },
-            weapons = new[]
+            kits = new[]
             {
-                new { item = ItemTechnicalNames.MetalParts, ammoItem = ItemTechnicalNames.Wires, ammoQuantity = 10, weight = 1 },
+                new
+                {
+                    weapon = ItemTechnicalNames.MetalParts,
+                    backpack = new[] { new { item = ItemTechnicalNames.Wires, quantity = 1 } },
+                    quickUse = new[] { new { item = ItemTechnicalNames.MetalParts, quantity = 1 } },
+                },
             },
         });
         Write(directory, AresContent.LootSpawnFile, new

@@ -12,25 +12,26 @@ public sealed class FreeLoadoutTests
     private static readonly DateTimeOffset s_now = new(2026, 12, 25, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void Content_free_loadout_file_loads_and_matches_known_catalog_items()
+    public void A_raid_accepts_every_shipped_kit()
     {
-        AresContent content = AresContent.Load(FindContentDirectory());
-        FreeLoadoutRules rules = content.FreeLoadout;
+        FreeLoadoutRules rules = AresContent.Load(FindContentDirectory()).FreeLoadout;
         InventoryCatalog catalog = TestCatalog.Real;
+        using TestDatabase database = new();
+        InventoryStore store = new(database.Store, TestDatabase.UserId, catalog);
+        store.InitializeLayout(s_now);
 
-        Assert.Equal("DA_Item_Augment_Looting_FreeLoadout", rules.Augment);
-        Assert.Equal(1369416424, catalog.AssetId(rules.Augment));
-        Assert.Equal(1505999062, catalog.AssetId(rules.Shield));
-        Assert.All(rules.QuickUse, item => Assert.NotEqual(0, catalog.AssetId(item.Item)));
-        Assert.All(rules.Weapons, weapon =>
+        Assert.Equal(8, rules.Kits.Count);
+        Assert.All(rules.Kits, kit =>
         {
-            Assert.NotEqual(0, catalog.AssetId(weapon.Item));
-            Assert.NotEqual(0, catalog.AssetId(weapon.AmmoItem));
-            Assert.All(weapon.RareReplacements, replacement =>
-            {
-                Assert.NotEqual(0, catalog.AssetId(replacement.Item));
-                Assert.NotEqual(0, catalog.AssetId(replacement.AmmoItem));
-            });
+            string ticket = Guid.NewGuid().ToString("D");
+            PlayerLoadout reserved = store.Reserve(ticket, new FreeLoadoutConfig(rules with { Kits = [kit] }).BuildLoadoutState(s_now));
+            store.Release(ticket);
+
+            Assert.Equal(catalog.AssetId(rules.Augment), LoadoutTree.Parse(catalog.Items, reserved).Augment?.GameAssetId);
+            Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId(rules.Shield));
+            Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId(kit.Weapon));
+            Assert.All(kit.Backpack.Concat(kit.QuickUse), expected =>
+                Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId(expected.Item) && item.Amount == expected.Quantity));
         });
     }
 
@@ -49,25 +50,28 @@ public sealed class FreeLoadoutTests
         }
     }
 
-    [Fact]
-    public void CheckItems_throws_when_free_loadout_names_unknown_item()
+    [Theory]
+    [InlineData("DA_Item_DoesNotExist", 1, "backpack names DA_Item_DoesNotExist")]
+    [InlineData(ItemTechnicalNames.Wires, 0, "backpack has 0 ")]
+    [InlineData(ItemTechnicalNames.Wires, 1001, "backpack has 1001 ")]
+    public void CheckItems_refuses_unknown_items_and_impossible_stacks(string item, long quantity, string problem)
     {
         string tempDir = Path.Combine(Path.GetTempPath(), $"ares-free-loadout-bad-{Guid.NewGuid():N}");
         try
         {
             _ = SyntheticHost.Content(tempDir);
-            File.WriteAllText(Path.Combine(tempDir, AresContent.FreeLoadoutFile), """
+            File.WriteAllText(Path.Combine(tempDir, AresContent.FreeLoadoutFile), $$"""
                 {
-                  "augment": "DA_Item_DoesNotExist",
-                  "shield": "Wires",
-                  "quickUse": [{ "item": "MetalParts", "quantity": 1 }],
-                  "weapons": [{ "item": "MetalParts", "ammoItem": "Wires", "ammoQuantity": 10, "weight": 1 }]
+                  "augment": "{{ItemTechnicalNames.RubberDuck}}",
+                  "shield": "{{ItemTechnicalNames.Wires}}",
+                  "kits": [{ "weapon": "{{ItemTechnicalNames.MetalParts}}", "backpack": [{ "item": "{{item}}", "quantity": {{quantity}} }], "quickUse": [] }]
                 }
                 """);
             AresContent content = AresContent.Load(tempDir);
             LoadoutDefinitions items = content.ItemDefinitions(SyntheticHost.Data);
 
-            Assert.Throws<AresContentException>(() => content.CheckItems(SyntheticHost.Data, items));
+            AresContentException error = Assert.Throws<AresContentException>(() => content.CheckItems(SyntheticHost.Data, items));
+            Assert.Contains(problem, error.Message, StringComparison.Ordinal);
         }
         finally
         {
@@ -79,24 +83,23 @@ public sealed class FreeLoadoutTests
     }
 
     [Theory]
-    [InlineData(0, 0, "DA_Item_AssaultRifle_Pneumatic_01", "DA_Item_LightAmmo", 50)]
-    [InlineData(1, 1, "DA_Item_SMG_LowTier_01", "DA_Item_LightAmmo", 50)]
-    [InlineData(1, 9, "DA_Item_SMG_LowTier_01", "DA_Item_LightAmmo", 50)]
-    [InlineData(1, 0, "DA_Item_SMG_01", "DA_Item_LightAmmo", 50)]
-    [InlineData(2, 1, "DA_Item_AssaultRifle_LowTier_01", "DA_Item_MediumAmmo", 40)]
-    [InlineData(2, 9, "DA_Item_AssaultRifle_LowTier_01", "DA_Item_MediumAmmo", 40)]
-    [InlineData(2, 0, "DA_Item_AssaultRifle_Bullpup_01", "DA_Item_MediumAmmo", 40)]
-    public void RollWeapon_respects_deterministic_base_and_rare_replacement_rolls(
-        int baseRoll, int rareRoll, string expectedWeapon, string expectedAmmo, long expectedAmmoQty)
+    [InlineData(0, "common")]
+    [InlineData(2, "common")]
+    [InlineData(3, "rare")]
+    public void Kits_are_picked_by_weight(int roll, string expected)
     {
-        FreeLoadoutConfig config = new(AresContent.Load(FindContentDirectory()).FreeLoadout);
-        Queue<int> rolls = new([baseRoll, rareRoll]);
+        FreeLoadoutRules rules = new("augment", "shield", [new FreeLoadoutKit("common", [], [], 3), new FreeLoadoutKit("rare", [], [], 1)]);
 
-        RolledFreeWeapon rolled = config.RollWeapon(_ => rolls.Dequeue());
+        int rolledBelow = 0;
 
-        Assert.Equal(expectedWeapon, rolled.WeaponItem);
-        Assert.Equal(expectedAmmo, rolled.AmmoItem);
-        Assert.Equal(expectedAmmoQty, rolled.AmmoQuantity);
+        FreeLoadoutKit kit = rules.RollKit(total =>
+        {
+            rolledBelow = total;
+            return roll;
+        });
+
+        Assert.Equal(4, rolledBelow);
+        Assert.Equal(expected, kit.Weapon);
     }
 
     [Fact]
@@ -129,12 +132,11 @@ public sealed class FreeLoadoutTests
         string ticket = Guid.NewGuid().ToString("D");
 
         FreeLoadoutConfig config = new(AresContent.Load(FindContentDirectory()).FreeLoadout);
-        Queue<int> rolls = new([1, 0]); // Stitcher bucket -> 1/10 Bobcat I
-        PlayerLoadoutState generated = config.BuildLoadoutState(s_now, _ => rolls.Dequeue());
+        PlayerLoadoutState generated = config.BuildLoadoutState(s_now, _ => 2); // The first Stitcher kit.
         PlayerLoadout reserved = store.Reserve(ticket, generated);
 
         Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_Augment_Looting_FreeLoadout"));
-        Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_SMG_01"));
+        Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_SMG_LowTier_01"));
         Assert.Equal(before.Stash.Items.Select(i => i.InstanceId), store.Inventory.Stash.Items.Select(i => i.InstanceId));
         AssertSameLoadout(before.Loadout, store.Inventory.Loadout);
 
@@ -159,11 +161,10 @@ public sealed class FreeLoadoutTests
         string ticket = Guid.NewGuid().ToString("D");
 
         FreeLoadoutConfig config = new(AresContent.Load(FindContentDirectory()).FreeLoadout);
-        Queue<int> rolls = new([2, 0]); // Rattler bucket -> 1/10 Tempest I
-        PlayerLoadoutState generated = config.BuildLoadoutState(s_now, _ => rolls.Dequeue());
+        PlayerLoadoutState generated = config.BuildLoadoutState(s_now, _ => 6); // The first Ferro kit.
         PlayerLoadout reserved = store.Reserve(ticket, generated);
 
-        Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_AssaultRifle_Bullpup_01"));
+        Assert.Contains(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_BattleRifle_BreachAction_01"));
 
         string extractedId = Guid.NewGuid().ToString("D");
         CarriedItem loot = new(
@@ -197,8 +198,7 @@ public sealed class FreeLoadoutTests
         PlayerInventory before = store.Inventory;
         string ticket = Guid.NewGuid().ToString("D");
         FreeLoadoutConfig config = new(AresContent.Load(FindContentDirectory()).FreeLoadout);
-        Queue<int> rolls = new([0, 0]);
-        PlayerLoadout reserved = store.Reserve(ticket, config.BuildLoadoutState(s_now, _ => rolls.Dequeue()));
+        PlayerLoadout reserved = store.Reserve(ticket, config.BuildLoadoutState(s_now));
 
         string overflowId = Guid.NewGuid().ToString("D");
         CarriedItem loot = new(
@@ -226,7 +226,7 @@ public sealed class FreeLoadoutTests
 
         PlayerLoadout reserved = store.Reserve(ticket);
 
-        Assert.DoesNotContain(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_SMG_01"));
+        Assert.DoesNotContain(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_Armor_LightBody"));
         Assert.DoesNotContain(reserved.Items, item => item.GameAssetId == catalog.AssetId("DA_Item_Augment_Looting_FreeLoadout"));
         Assert.Equal(ticket, store.ReservedTicketId);
         store.Release(ticket);

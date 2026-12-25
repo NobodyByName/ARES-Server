@@ -27,7 +27,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-0-1-0"></a>Matchmaking | Working | The Dam, Buried City and Spaceport were played in live runs so far. |
-| <a id="content-root-0-1-1"></a>Free loadout | Present | A raid with a free kit instead of the own loadout, which stays as it is. What the kit holds is a guess, and so is that extracted items which don't fit in the stash are lost. Not yet shown in a live run. |
+| <a id="content-root-0-1-1"></a>Free loadout | Present | A raid with a free kit instead of the own loadout, which stays as it is. The eight kits are those the wiki lists. That all are equally likely is a guess, and so is that extracted items which don't fit in the stash are lost. Map conditions that don't allow free loadouts don't refuse them yet. Not yet shown in a live run. |
 | <a id="content-root-0-1-2"></a>Spawning in | Working | Party spawns need more testing. |
 | <a id="content-root-0-1-3"></a>Map bounds | Working | The snap hook and ziplines at the edge are untested, and nothing happens to a player who gets past the walls. |
 | <a id="content-root-0-1-4"></a>Extraction | Working | Elevators, Raider Hatches and metros. Airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing. |

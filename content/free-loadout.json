@@ -1,51 +1,103 @@
 {
   "augment": "DA_Item_Augment_Looting_FreeLoadout",
   "shield": "DA_Item_Armor_LightBody",
-  "quickUse": [
+  "kits": [
     {
-      "item": "DA_Item_HealingHoT_Small",
-      "quantity": 2
-    },
-    {
-      "item": "DA_Item_Consumable_ShieldOverTimePack",
-      "quantity": 1
-    }
-  ],
-  "weapons": [
-    {
-      "item": "DA_Item_AssaultRifle_Pneumatic_01",
-      "ammoItem": "DA_Item_LightAmmo",
-      "ammoQuantity": 50,
-      "weight": 1
-    },
-    {
-      "item": "DA_Item_SMG_LowTier_01",
-      "ammoItem": "DA_Item_LightAmmo",
-      "ammoQuantity": 50,
-      "weight": 1,
-      "rareReplacements": [
-        {
-          "item": "DA_Item_SMG_01",
-          "ammoItem": "DA_Item_LightAmmo",
-          "ammoQuantity": 50,
-          "weight": 1,
-          "outOf": 10
-        }
+      "weapon": "DA_Item_AssaultRifle_Pneumatic_01",
+      "backpack": [
+        { "item": "DA_Item_LightAmmo", "quantity": 80 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_Throwable_StaminaDoTGrenade", "quantity": 1 },
+        { "item": "DA_Item_Throwable_ImpactGrenade_Small", "quantity": 3 }
       ]
     },
     {
-      "item": "DA_Item_AssaultRifle_LowTier_01",
-      "ammoItem": "DA_Item_MediumAmmo",
-      "ammoQuantity": 40,
-      "weight": 1,
-      "rareReplacements": [
-        {
-          "item": "DA_Item_AssaultRifle_Bullpup_01",
-          "ammoItem": "DA_Item_MediumAmmo",
-          "ammoQuantity": 40,
-          "weight": 1,
-          "outOf": 10
-        }
+      "weapon": "DA_Item_AssaultRifle_Pneumatic_01",
+      "backpack": [
+        { "item": "DA_Item_LightAmmo", "quantity": 80 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_JoltMine", "quantity": 1 },
+        { "item": "DA_Item_ThrowableDecoy", "quantity": 1 }
+      ]
+    },
+    {
+      "weapon": "DA_Item_SMG_LowTier_01",
+      "backpack": [
+        { "item": "DA_Item_LightAmmo", "quantity": 100 },
+        { "item": "DA_Item_LightAmmo", "quantity": 25 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_AdrenalinShot", "quantity": 1 },
+        { "item": "DA_Item_SmokeGrenade", "quantity": 1 }
+      ]
+    },
+    {
+      "weapon": "DA_Item_SMG_LowTier_01",
+      "backpack": [
+        { "item": "DA_Item_LightAmmo", "quantity": 100 },
+        { "item": "DA_Item_LightAmmo", "quantity": 25 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_Zipline", "quantity": 1 },
+        { "item": "DA_Item_DoTGrenade", "quantity": 1 }
+      ]
+    },
+    {
+      "weapon": "DA_Item_AssaultRifle_LowTier_01",
+      "backpack": [
+        { "item": "DA_Item_MediumAmmo", "quantity": 80 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_DoorBlocker", "quantity": 1 },
+        { "item": "DA_Item_BasicStickyGrenade", "quantity": 1 }
+      ]
+    },
+    {
+      "weapon": "DA_Item_AssaultRifle_LowTier_01",
+      "backpack": [
+        { "item": "DA_Item_MediumAmmo", "quantity": 80 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_Defibrillator", "quantity": 1 },
+        { "item": "DA_Item_SmokeGrenade", "quantity": 1 }
+      ]
+    },
+    {
+      "weapon": "DA_Item_BattleRifle_BreachAction_01",
+      "backpack": [
+        { "item": "DA_Item_HeavyAmmo", "quantity": 40 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_CommonBinoculars", "quantity": 1 },
+        { "item": "DA_Item_Throwable_TaggingGrenade", "quantity": 1 }
+      ]
+    },
+    {
+      "weapon": "DA_Item_BattleRifle_BreachAction_01",
+      "backpack": [
+        { "item": "DA_Item_HeavyAmmo", "quantity": 40 }
+      ],
+      "quickUse": [
+        { "item": "DA_Item_HealingHoT_Small", "quantity": 2 },
+        { "item": "DA_Item_Consumable_ShieldOverTimePack", "quantity": 1 },
+        { "item": "DA_Item_DeployableBarricade", "quantity": 1 },
+        { "item": "DA_Item_HEGrenade", "quantity": 1 }
       ]
     }
   ]

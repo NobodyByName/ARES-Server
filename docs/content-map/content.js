@@ -64,7 +64,7 @@ globalThis.AresContent = {
               "name": "Free loadout",
               "id": "free-loadout",
               "status": "present",
-              "note": "A raid with a free kit instead of the own loadout, which stays as it is. What the kit holds is a guess, and so is that extracted items which don't fit in the stash are lost. Not yet shown in a live run."
+              "note": "A raid with a free kit instead of the own loadout, which stays as it is. The eight kits are those the wiki lists. That all are equally likely is a guess, and so is that extracted items which don't fit in the stash are lost. Map conditions that don't allow free loadouts don't refuse them yet. Not yet shown in a live run."
             },
             {
               "name": "Spawning in",
