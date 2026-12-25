@@ -1528,25 +1528,25 @@ globalThis.AresContent = {
               "name": "Skulker",
               "technical": "DA_EnemyType_Meerkat",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: shoots from a distance, hides and comes back, and its body tilts with the ground and leans to the side whose thrusters are shot off. How far it leans is a guess. Of the maps, only Pendola Pass spawns it."
+              "note": "Built, but not yet seen in a live run: shoots from a distance, hides and comes back, and its body tilts with the ground and leans to the side whose thrusters are shot off. It throws off players who stand on it. How far it leans, and when a player counts as on it, are guesses. Of the maps, only Pendola Pass spawns it."
             },
             {
               "name": "Bully",
               "technical": "DA_EnemyType_Tarragon_01",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up, and it can't throw anyone off."
+              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, throws off players who stay on it or shoot it from there, leans in turns, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, leans and limps, when a player counts as on it and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up. Nothing but its own way moves its body: it doesn't stumble, slide or react to hits."
             },
             {
               "name": "Bastion",
               "technical": "DA_EnemyType_Chonk",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, and hardly hurts who it walks into."
+              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, shakes off players who stand on it, sways and leans as it walks, loses legs and falls apart. How it limps, how well it aims, how fast it notices players, when a player counts as on it and what its parts hold are estimates. It has no attack for players right under it, and hardly hurts who it walks into. The parts that fly off it when it dies are missing."
             },
             {
               "name": "Bombardier",
               "technical": "DA_EnemyType_ChonkPlatform_Mortar",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
+              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, shakes off players who stand on it, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps, when a player counts as on it and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
             },
             {
               "name": "Queen",

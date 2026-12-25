@@ -9,6 +9,7 @@
 - [Shrapnel](#shrapnel): when a Shredder throws its fragments
 - [Shotgun](#shotgun): when a Bully fires the shotgun it has next to its launcher
 - [Walking into players](#walking-into-players): what the bodies and legs of walking ARCs do to players in their way
+- [Throwing players off](#throwing-players-off): how some ARCs get rid of players who stand on them
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
@@ -235,6 +236,35 @@ hits nobody on its way is a guess, and so is that an ARC leaves a player who sta
 | Field | Meaning |
 | --- | --- |
 | `touchDistance` | How near a player counts as touched, in centimetres. A guess. |
+
+## Throwing players off
+
+`throwOff` in `arcs/bully.json`, `arcs/skulker.json`, `arcs/bastion.json` and `arcs/bombardier.json`: a player who stays on
+top of one of these for long enough is thrown off. A Bully and a Skulker push everyone on them away at once. A Bastion and a
+Bombardier shake their head and fling them off to its right halfway through; they only do so in a fight, and not while their
+gun cools down. It does no damage by itself, but the fall may. Players who are down stay where they are.
+
+The times, the push, the shake and how hard it flings come from the game data. How ARES knows that a player stands on an ARC,
+with `reach`, is a guess, so it may miss one or take one beside it for one on it. The Queen and the Matriarch don't throw
+players off yet.
+
+**To let players ride along:** leave `throwOff` out.
+
+| Field | Meaning |
+| --- | --- |
+| `onTopSeconds` | How long a player is on it before it throws them off. |
+| `onTopDamage` | Optional: it also does once a player on it did this much damage to its body. |
+| `forgetSeconds` | A player who is off it for this long starts anew. |
+| `combatOnly` | `true`: only while it fights a target. `false` when left out. |
+| `waitsForGun` | `true`: not while its gun cools down. `false` when left out. |
+| `windUpSeconds`, `windDownSeconds` | Time before it, and after. |
+| `reach` | How far from its middle a player can be, seen from above, and still be on it, in centimetres. A guess. |
+| `push` | How hard it pushes everyone on it away: `verySmall`, `small`, `medium`, `heavy` or `veryHeavy`. It needs either this or `shake`. |
+| `shake.delaySeconds`, `shake.seconds` | How long after its wind-up its head starts to shake, and for how long. |
+| `shake.degrees` | How far its head rolls to each side. |
+| `shake.throwSpeed`, `shake.throwRise` | How fast it flings players to the side and up, in centimetres per second. Together at most 2500. |
+
+Raid logs each time as a `raid_arc_throw_off` event.
 
 ## Jumping at players
 
