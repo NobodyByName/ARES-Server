@@ -298,7 +298,7 @@ public sealed partial class WorldArcs
             Backup = backup,
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
-            Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision),
+            Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision, seed),
         };
     }
 

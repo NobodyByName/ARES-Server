@@ -74,9 +74,9 @@ public static class ShredderArc
             new ArcPiece(2, null) { WithWreck = false },
             new ArcPiece(3, null) { WithWreck = false },
             new ArcPiece(4, null) { WithWreck = false },
-            new ArcPiece(5, null),
-            new ArcPiece(7, null),
-            new ArcPiece(9, null),
+            Hatch(5, new Vector3D(-16.9, 0, 9), new Quaternion(0.0258, 0, -0.9997, 0)),
+            Hatch(7, new Vector3D(8.4, -14.6, 9), new Quaternion(0.0129, 0.0223, -0.4998, 0.8657)),
+            Hatch(9, new Vector3D(8.4, 14.6, 9), new Quaternion(-0.0129, 0.0223, 0.4998, 0.8657)),
         ],
         Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount,
         [
@@ -98,4 +98,8 @@ public static class ShredderArc
             WindDownFailed: new CapabilityStatePath([25, 6]),
             Idle: new CapabilityStatePath([25, 28]))),
     };
+
+    // A hatch, all three alike but for where they sit; its hydraulics sit on it.
+    private static ArcPiece Hatch(int partId, Vector3D offset, Quaternion rotation) =>
+        new(partId, new ArcPieceBody(offset, rotation, new Vector3D(4.4, 0, 0.6), 15)) { Held = new ArcPieceHold(1, 0.5, 0.2, 3.3) };
 }

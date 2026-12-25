@@ -8,16 +8,22 @@ namespace Ares.Structs.Game.Enemies;
 /// the wreck of a destroyed ARC, is while it tumbles.
 /// </summary>
 /// <param name="Rotation">The piece's world rotation (build it with <see cref="PendulumRotations"/> and <see cref="RotationField"/>).</param>
-/// <param name="Location">The piece's world location (see <see cref="LocationRange"/>).</param>
+/// <param name="Location">
+/// The piece's world location (see <see cref="LocationRange"/>); for one the server no longer moves, where it last was, and
+/// zero when the server never moved it.
+/// </param>
 /// <param name="Id">The piece's id: <see cref="PartFlag"/> with the part id (see <see cref="OfPart"/>).</param>
-/// <param name="UnknownState">A state from 0 to 7; a destroyed ARC's wreck has 3.</param>
+/// <param name="UnknownState">A state from 0 to 7: 3 for a piece the server moves, 0 for one that is the client's.</param>
 public sealed record ArcDebrisEntry(PendulumQuaternion Rotation, Vector3D Location, uint Id, byte UnknownState)
 {
     /// <summary>The flag a piece's <see cref="Id"/> carries above the part id.</summary>
     public const uint PartFlag = 0x8000_0000;
 
-    /// <summary>The <see cref="UnknownState"/> of a destroyed ARC's wreck.</summary>
+    /// <summary>The <see cref="UnknownState"/> of a piece the server moves, such as a destroyed ARC's wreck.</summary>
     public const byte WreckState = 3;
+
+    /// <summary>The <see cref="UnknownState"/> of a piece the server does not move, or no longer.</summary>
+    public const byte ClientState = 0;
 
     /// <summary>Quantization of each location axis.</summary>
     public static PendulumRange LocationRange { get; } = new(-800000, 800000, 24);

@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Enemies;
 /// <summary>
 /// The parts of one ARC that came off it (<see cref="ArcClass.Pieces"/>): a part broken off while the ARC lives falls from
 /// where it sat, and when the ARC dies the others come off its wreck and fall apart from it. Each falls by itself until it
-/// lies still, and the ARC's debris list says where it is.
+/// lies still or is the clients' to move (<see cref="ArcPiece.Held"/>), and the ARC's debris list says where it is.
 /// </summary>
 internal sealed class ArcPieces
 {
@@ -20,13 +20,15 @@ internal sealed class ArcPieces
 
     private readonly IReadOnlyList<ArcPiece> _pieces;
     private readonly CollisionWorld? _collision;
-    private readonly List<(ArcPiece Piece, ArcFallingPiece? Body)> _brokenOff = [];
-    private readonly List<(ArcPiece Piece, ArcFallingPiece? Body)> _fromWreck = [];
+    private readonly Random _random;
+    private readonly List<LoosePart> _brokenOff = [];
+    private readonly List<LoosePart> _fromWreck = [];
 
     /// <summary>The pieces of an ARC still whole.</summary>
     /// <param name="pieces">The parts that can come off it.</param>
     /// <param name="collision">The map's collision, or null to fall through everything.</param>
-    public ArcPieces(IReadOnlyList<ArcPiece> pieces, CollisionWorld? collision) => (_pieces, _collision) = (pieces, collision);
+    /// <param name="seed">Seed of how long its parts are held.</param>
+    public ArcPieces(IReadOnlyList<ArcPiece> pieces, CollisionWorld? collision, int seed) => (_pieces, _collision, _random) = (pieces, collision, new Random(seed));
 
     /// <summary>The debris entries of the parts broken off before the ARC died, in the order they broke.</summary>
     public IReadOnlyList<ArcDebrisEntry> BrokenOff => Entries(_brokenOff);
@@ -34,8 +36,8 @@ internal sealed class ArcPieces
     /// <summary>The debris entries of the parts that came off its wreck.</summary>
     public IReadOnlyList<ArcDebrisEntry> FromWreck => Entries(_fromWreck);
 
-    /// <summary>Whether any of the parts that came off is still falling.</summary>
-    public bool Moving => _brokenOff.Exists(static piece => piece.Body is { AtRest: false }) || _fromWreck.Exists(static piece => piece.Body is { AtRest: false });
+    /// <summary>Whether any of the parts that came off is still falling or held.</summary>
+    public bool Moving => _brokenOff.Exists(static part => part.Moving) || _fromWreck.Exists(static part => part.Moving);
 
     /// <summary>Breaks a part off a living ARC: it drops from where it sits.</summary>
     /// <param name="partId">The part.</param>
@@ -45,7 +47,7 @@ internal sealed class ArcPieces
     {
         if (_pieces.FirstOrDefault(part => part.PartId == partId) is { } piece && !Off(partId))
         {
-            _brokenOff.Add((piece, piece.Body is { } body ? new ArcFallingPiece(body, pose, default, default, _collision, now) : null));
+            _brokenOff.Add(Loosen(piece, pose, thrown: false, now));
         }
     }
 
@@ -54,57 +56,72 @@ internal sealed class ArcPieces
     /// <param name="now">Raid clock, in seconds.</param>
     public void FallApart(ArcPose pose, double now)
     {
-        Quaternion frame = ArcFallingPiece.Orientation(pose);
         foreach (ArcPiece piece in _pieces.Where(piece => piece.WithWreck && !Off(piece.PartId) && !(piece.Carries is { } carried && Off(carried))))
         {
-            if (piece.Body is not { } body)
-            {
-                _fromWreck.Add((piece, null));
-                continue;
-            }
-
-            Double3 outward = ArcHoverMath.SafeNormal2D(ArcHoverMath.Rotate(frame, Double3.From(body.Offset)));
-            Double3 thrown = (outward * ThrownOut) + new Double3(0, 0, ThrownUp);
-            Double3 spin = Double3.Cross(ArcHoverMath.Up, outward) * ThrownSpin;
-            _fromWreck.Add((piece, new ArcFallingPiece(body, pose, thrown, spin, _collision, now)));
+            _fromWreck.Add(Loosen(piece, pose, thrown: piece.Held is null, now));
         }
     }
 
     /// <summary>Moves the pieces on to a time.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
-    /// <returns>Whether any of them was still falling.</returns>
-    public bool Advance(double now)
-    {
-        bool moved = false;
-        foreach ((_, ArcFallingPiece? body) in _brokenOff.Concat(_fromWreck))
-        {
-            moved |= body?.Advance(now) == true;
-        }
-
-        return moved;
-    }
+    /// <returns>Whether any of them was still falling, or held until now.</returns>
+    public bool Advance(double now) => _brokenOff.Concat(_fromWreck).Aggregate(false, (moved, part) => part.Advance(now) | moved);
 
     /// <summary>Lets the pieces fall again that lay on placed bodies that are gone.</summary>
     /// <param name="gone">The bodies, by index in the map's placements.</param>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <returns>Whether any of them falls.</returns>
-    public bool DropFrom(IReadOnlyList<int> gone, double now)
+    public bool DropFrom(IReadOnlyList<int> gone, double now) => _brokenOff.Concat(_fromWreck).Aggregate(false, (falls, part) => part.DropFrom(gone, now) | falls);
+
+    private bool Off(int partId) => _brokenOff.Concat(_fromWreck).Any(part => part.Piece.PartId == partId);
+
+    // Lets a part go: the server moves one with a body, unless nothing holds a part that would have to be held.
+    private LoosePart Loosen(ArcPiece piece, ArcPose pose, bool thrown, double now)
     {
-        bool falls = false;
-        foreach ((_, ArcFallingPiece? body) in _brokenOff.Concat(_fromWreck))
+        double? held = piece.Held?.Draw(_random);
+        if (piece.Body is not { } body || (piece.Held is not null && held is null))
         {
-            falls |= body?.DropFrom(gone, now) == true;
+            return new LoosePart(piece, null, null);
         }
 
-        return falls;
+        Double3 outward = thrown ? ArcHoverMath.SafeNormal2D(ArcHoverMath.Rotate(ArcFallingPiece.Orientation(pose), Double3.From(body.Offset))) : default;
+        Double3 velocity = thrown ? (outward * ThrownOut) + new Double3(0, 0, ThrownUp) : default;
+        Double3 spin = Double3.Cross(ArcHoverMath.Up, outward) * ThrownSpin;
+        return new LoosePart(piece, new ArcFallingPiece(body, pose, velocity, spin, _collision, now), held is { } seconds ? now + seconds : null);
     }
 
-    private bool Off(int partId) => _brokenOff.Concat(_fromWreck).Any(piece => piece.Piece.PartId == partId);
+    private static ArcDebrisEntry[] Entries(List<LoosePart> parts) => [.. parts.Select(static part => part.Entry)];
 
-    // A part without a body is named with no place, no turn and no state.
-    private static ArcDebrisEntry[] Entries(List<(ArcPiece Piece, ArcFallingPiece? Body)> pieces) =>
-        [.. pieces.Select(piece => piece.Body?.Entry(piece.Piece.PartId)
-            ?? new ArcDebrisEntry(ArcDebrisEntry.RotationField.Default, default, ArcDebrisEntry.OfPart(piece.Piece.PartId), 0))];
+    // A part that came off: its fall (none for a part the server never moves), and until when the server moves it, or null for
+    // as long as it falls.
+    private sealed class LoosePart(ArcPiece piece, ArcFallingPiece? fall, double? until)
+    {
+        private bool _left = fall is null;
+
+        public ArcPiece Piece => piece;
+
+        public bool Moving => !_left && (until is not null || fall is { AtRest: false });
+
+        // A part the server never moved is named with no place and no turn, one it no longer moves with its last ones.
+        public ArcDebrisEntry Entry =>
+            fall?.Entry(piece.PartId) is not { } entry
+            ? new ArcDebrisEntry(ArcDebrisEntry.RotationField.Default, default, ArcDebrisEntry.OfPart(piece.PartId), ArcDebrisEntry.ClientState)
+            : _left ? entry with { UnknownState = ArcDebrisEntry.ClientState } : entry;
+
+        public bool Advance(double now)
+        {
+            if (_left || fall is null)
+            {
+                return false;
+            }
+
+            bool moved = fall.Advance(Math.Min(now, until ?? now));
+            _left = now > until;
+            return moved || _left;
+        }
+
+        public bool DropFrom(IReadOnlyList<int> gone, double now) => !_left && fall?.DropFrom(gone, now) == true;
+    }
 }
 
 /// <summary>
@@ -144,9 +161,9 @@ internal sealed class ArcFallingPiece
     {
         Quaternion frame = Orientation(pose);
         Quaternion orientation = ArcHoverMath.Normalize(ArcHoverMath.Multiply(frame, part.Rotation));
-        (_center, _radius, _collision, _clock) = (Double3.From(part.Center), part.Radius, collision, now);
+        (_center, _radius, _collision, _clock) = (Double3.From(part.Center), part.Radius, part.Radius > 0 ? collision : null, now);
         Double3 at = Double3.From(pose.Location) + ArcHoverMath.Rotate(frame, Double3.From(part.Offset)) + ArcHoverMath.Rotate(orientation, _center);
-        double inertia = 0.4 * _radius * _radius;
+        double inertia = _radius > 0 ? 0.4 * _radius * _radius : 1;
         _body = new ArcRigidBody(1, new Vector3D(inertia, inertia, inertia), 0, 0, ArcHoverTuning.GravityZ, at.ToVector3D(), orientation)
         {
             Velocity = (Double3.From(pose.Velocity) + thrown).ToVector3D(),
