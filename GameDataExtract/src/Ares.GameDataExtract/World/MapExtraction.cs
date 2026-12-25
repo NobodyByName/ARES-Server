@@ -208,6 +208,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.Husks(Name), [husks], json.Husks);
         }
 
+        if (rules.FlashFreezes is { } freezes)
+        {
+            writer.WriteTable(MapTables.FlashFreezes(Name), [freezes], json.FlashFreezes);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);

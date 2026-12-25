@@ -26,6 +26,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="BeaconPanels">The panels that hold an Emperor Beacon, or null on a map without any.</param>
 /// <param name="LaunchTowerBoxes">The boxes on the launch towers, or null on a map without any.</param>
 /// <param name="Husks">The wrecks of ARCs placed in the persistent level and the cells, or null on a map without any.</param>
+/// <param name="FlashFreezes">The flash freezes, or null on a map without any.</param>
 /// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
 /// <param name="Rounds">The map's round configurations.</param>
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
@@ -51,6 +52,7 @@ internal sealed record MapRulesData(
     BeaconPanels? BeaconPanels,
     LaunchTowerBoxes? LaunchTowerBoxes,
     Husks? Husks,
+    FlashFreezes? FlashFreezes,
     ImmutableArray<DistantLandingsPlacement> DistantLandings,
     ImmutableArray<RoundConfiguration> Rounds,
     ImmutableArray<LightingScenario> LightingScenarios,
@@ -62,7 +64,7 @@ internal sealed record MapRulesData(
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
 /// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the generators, the Harvesters, the landed extractors, the panels with an Emperor Beacon,
-/// the boxes on the launch towers, the wrecks of ARCs, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
+/// the boxes on the launch towers, the wrecks of ARCs, the flash freezes, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
 {
@@ -103,6 +105,7 @@ internal static class MapRulesExtractor
         BeaconPanelReader beaconPanels = new(sources, components);
         LaunchTowerBoxReader towerBoxes = new(sources, scenes);
         HuskReader husks = new(sources, scenes);
+        FlashFreezeReader freezes = new(sources, components);
         DistantLandingsReader landings = new(sources, scenes);
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
@@ -126,6 +129,7 @@ internal static class MapRulesExtractor
             beaconPanels.ReadLevel(cell, package);
             towerBoxes.ReadLevel(cell, package);
             husks.ReadLevel(cell, package);
+            freezes.ReadLevel(cell, package);
             landings.ReadLevel(cell.PackageName, package);
             extraction.ReadLevel(cell.PackageName, package);
             hatches.ReadLevel(cell.PackageName, package);
@@ -151,6 +155,7 @@ internal static class MapRulesExtractor
             beaconPanels.Build(),
             towerBoxes.Build(),
             husks.Build(),
+            freezes.Build(),
             landings.Build(),
             [.. rounds.Select(round => RoundReader.Read(sources, round))],
             LightingReader.Scenarios(sources, lighting),

@@ -42,8 +42,9 @@ internal sealed class PoweredActors(MapRuleSources sources)
     private ExportRef Referred(CookedPackage package, ObjectReference reference) =>
         sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException($"{package.Name}: a power component powers nothing by one of its references");
 
-    // The placed actor a path names.
-    private ExportRef Placed(SoftObjectPath path) => path.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)
+    /// <summary>The placed actor a path names.</summary>
+    /// <exception cref="InvalidDataException">It names no actor of a level.</exception>
+    public ExportRef Placed(SoftObjectPath path) => path.SubPath.StartsWith(LevelPrefix, StringComparison.Ordinal)
         ? sources.Export(path.PackageName, ":" + path.SubPath)
         : throw new InvalidDataException($"{path.Path} is not an actor of a level");
 }

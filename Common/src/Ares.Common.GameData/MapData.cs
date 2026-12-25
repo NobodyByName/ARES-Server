@@ -68,6 +68,7 @@ public sealed class MapData
         BeaconPanels = content.BeaconPanels;
         LaunchTowerBoxes = content.LaunchTowerBoxes;
         Husks = content.Husks;
+        FlashFreezes = content.FlashFreezes;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -274,6 +275,9 @@ public sealed class MapData
 
     /// <summary>The wrecks of ARCs the map places; null on a map without any, and in game data older than them.</summary>
     public Husks? Husks { get; }
+
+    /// <summary>The blizzards that come and go in raids on the map; null on a map without any, and in game data older than them.</summary>
+    public FlashFreezes? FlashFreezes { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

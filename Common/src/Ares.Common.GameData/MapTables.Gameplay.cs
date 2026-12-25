@@ -134,6 +134,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string Husks(string mapName) => GameDataFiles.MapFile(mapName, "husks.json");
 
+    /// <summary>The map's flash freezes (<see cref="Structs.Game.World.FlashFreezes"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string FlashFreezes(string mapName) => GameDataFiles.MapFile(mapName, "flash-freezes.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");

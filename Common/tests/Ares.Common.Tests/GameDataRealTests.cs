@@ -685,6 +685,33 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Pendola_Pass_has_its_flash_freezes_and_three_conditions_leave_them_out()
+    {
+        MapData pendola = Data.Map(GameNames.Maps.PendolaPass);
+        Assert.SkipWhen(pendola.FlashFreezes is null, "The game data was extracted before it held the flash freezes.");
+        FlashFreezes freezes = pendola.FlashFreezes!;
+        Assert.All(Data.Maps.Where(map => map != pendola), map => Assert.Null(map.FlashFreezes));
+        Assert.Equal((new NumberRange(110, 130), new NumberRange(170, 190), new NumberRange(50, 70), 4, 4),
+            (freezes.StartSeconds, freezes.StormSeconds, freezes.WaitSeconds, freezes.FewestStorms, freezes.MostStorms));
+        Assert.Equal(new ColdExposure(30, 45, 20, 45, 0.5, 60, 0.1), freezes.Cold);
+
+        // Nine areas of 200 metres around, each with the door of a shelter, which opens with the power, and a lamp.
+        Assert.Equal(9, freezes.Areas.Length);
+        Assert.All(freezes.Areas, area => Assert.Equal((20000, 20000, 1, 1), (area.Radius, area.HalfHeight, area.Shelters.Length, area.Lamps.Length)));
+        Assert.All(freezes.Areas.SelectMany(area => area.Shelters), shelter =>
+        {
+            Assert.True(shelter.OpensWithPower);
+            Assert.False(Assert.Single(pendola.Doors, door => door.Cell == shelter.Cell && door.Actor == shelter.Actor).StartAsPowered);
+        });
+
+        DataLayer layer = pendola.DataLayers.Single(candidate => candidate.Name == freezes.DataLayer);
+        Assert.Equal(DataLayerRuntimeState.Activated, layer.InitialRuntimeState);
+        Assert.Equal(["Blizzard", "Frigate", "Redirection"], Data.MapConditions.Values
+            .Where(condition => condition.ExcludedDataLayers?.Any(excluded => layer.Asset.StartsWith($"{excluded.Package}.", StringComparison.Ordinal)) == true)
+            .Select(condition => condition.Key).Order(StringComparer.Ordinal));
+    }
+
+    [RealDataFact]
     public void The_electromagnetic_storm_has_its_lightning_and_its_storm_points()
     {
         LightningStorm storm = Data.MapConditions["ElectromagneticStorm"].Lightning!;
