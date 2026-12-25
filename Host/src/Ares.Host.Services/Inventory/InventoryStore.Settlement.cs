@@ -52,9 +52,15 @@ public sealed partial class InventoryStore
                 throw new InvalidDataException("The raid result belongs to another player");
             }
 
-            if (result.Revision != _database.ReadReservation(Catalog, _userId, result.TicketId)!.Loadout.Revision)
+            InventoryReservation reservation = _database.ReadReservation(Catalog, _userId, result.TicketId)!;
+            if (result.Revision != reservation.Loadout.Revision)
             {
                 throw new InvalidDataException("The raid result does not match the reserved loadout revision");
+            }
+
+            if (reservation.IsFreeLoadout)
+            {
+                return SettleFreeLoadout(result, now);
             }
 
             HashSet<string> stashIds = _state.Stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
@@ -118,6 +124,60 @@ public sealed partial class InventoryStore
                     ? unchanged : settled;
             }
         }
+    }
+
+    // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.
+    // On death/loss/returned, the main stash is also left untouched.
+    // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost.
+    private RaidSettlement SettleFreeLoadout(RaidResult result, DateTimeOffset now)
+    {
+        long revision = checked(_state.Revision + 1);
+        string etag = ItemETag(revision);
+        long updatedAt = now.ToUnixTimeMilliseconds();
+        PlayerStash stash = _state.Stash;
+
+        if (result is { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
+        {
+            HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
+            int remaining = Math.Max(0, Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count);
+            List<OwnedItem> added = [];
+            foreach (CarriedItem carried in result.Items)
+            {
+                if (stashIds.Contains(carried.Item.InstanceId))
+                {
+                    throw new InvalidDataException("A carried item has the id of a stash item");
+                }
+
+                if (added.Count >= remaining)
+                {
+                    continue;
+                }
+
+                OwnedItem item = new OwnedItem(carried.Item.InstanceId, Catalog.TechnicalName(carried.Item.GameAssetId),
+                        carried.Item.Amount, carried.Item.Durability, carried.Item.MaxDurability, etag, updatedAt)
+                    .WithMods(carried.Mods.Select(mod =>
+                        new OwnedItem(mod.Item.InstanceId, Catalog.TechnicalName(mod.Item.GameAssetId),
+                            mod.Item.Amount, mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
+                        {
+                            Slot = mod.Slot,
+                        }));
+                added.Add(item);
+            }
+
+            stash = stash with { Items = [.. stash.Items, .. added] };
+        }
+
+        PlayerInventory candidate = _state with
+        {
+            Revision = revision,
+            Stash = stash,
+            RaidTicketId = null,
+            Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
+            RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
+            Scrappy = _state.Scrappy is { } scrappy ? _rules.AfterRaid(scrappy, result.Seconds, result.Outcome == RaidOutcomes.Extracted, now.ToUnixTimeSeconds()) : null,
+        };
+        Save(candidate);
+        return RaidSettlement.Saved;
     }
 
     // Whether carried items hold more of any item type than the brought ones, mods included on both sides: a mod may have

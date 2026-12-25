@@ -203,7 +203,8 @@ public sealed partial class HostDatabase : IDisposable
 
         BsonDocument record = Execute(() => _reservations.Find(new BsonDocument("_id", ReservationId(ticketId, userId))).FirstOrDefault())
             ?? throw new InvalidDataException("Referenced raid reservation is missing");
-        return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record));
+        bool isFreeLoadout = record.TryGetValue("isFreeLoadout", out BsonValue? flag) && flag.IsBoolean && flag.AsBoolean;
+        return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record), isFreeLoadout);
     }
 
     private static PlayerLoadout ReservationLoadout(InventoryCatalog catalog, long userId, BsonDocument record)
@@ -283,8 +284,12 @@ public sealed partial class HostDatabase : IDisposable
             ["ticketId"] = reservation.TicketId,
             ["playerId"] = playerId,
             ["inventoryRevision"] = inventory.Revision,
-            ["loadout"] = Encode(inventory.Loadout, InventoryStore.SerializationOptions),
+            ["loadout"] = Encode(reservation.FreeLoadoutState ?? inventory.Loadout, InventoryStore.SerializationOptions),
         };
+        if (reservation.IsFreeLoadout)
+        {
+            document["isFreeLoadout"] = true;
+        }
         if (reservation.Loadout.Skills is [_, ..] skills)
         {
             document["skills"] = Encode(new ReservedSkills(skills), InventoryStore.SerializationOptions);

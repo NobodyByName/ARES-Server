@@ -1,0 +1,52 @@
+{
+  "augment": "DA_Item_Augment_Looting_FreeLoadout",
+  "shield": "DA_Item_Armor_LightBody",
+  "quickUse": [
+    {
+      "item": "DA_Item_HealingHoT_Small",
+      "quantity": 2
+    },
+    {
+      "item": "DA_Item_Consumable_ShieldOverTimePack",
+      "quantity": 1
+    }
+  ],
+  "weapons": [
+    {
+      "item": "DA_Item_AssaultRifle_Pneumatic_01",
+      "ammoItem": "DA_Item_LightAmmo",
+      "ammoQuantity": 50,
+      "weight": 1
+    },
+    {
+      "item": "DA_Item_SMG_LowTier_01",
+      "ammoItem": "DA_Item_LightAmmo",
+      "ammoQuantity": 50,
+      "weight": 1,
+      "rareReplacements": [
+        {
+          "item": "DA_Item_SMG_01",
+          "ammoItem": "DA_Item_LightAmmo",
+          "ammoQuantity": 50,
+          "weight": 1,
+          "outOf": 10
+        }
+      ]
+    },
+    {
+      "item": "DA_Item_AssaultRifle_LowTier_01",
+      "ammoItem": "DA_Item_MediumAmmo",
+      "ammoQuantity": 40,
+      "weight": 1,
+      "rareReplacements": [
+        {
+          "item": "DA_Item_AssaultRifle_Bullpup_01",
+          "ammoItem": "DA_Item_MediumAmmo",
+          "ammoQuantity": 40,
+          "weight": 1,
+          "outOf": 10
+        }
+      ]
+    }
+  ]
+}

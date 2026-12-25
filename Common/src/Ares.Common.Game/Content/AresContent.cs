@@ -33,6 +33,9 @@ public sealed class AresContent
     /// <summary>The loadout structure and its carried places.</summary>
     public const string LoadoutFile = "loadout.json";
 
+    /// <summary>The server-side free loadout configuration.</summary>
+    public const string FreeLoadoutFile = "free-loadout.json";
+
     /// <summary>What recycling each item gives.</summary>
     public const string RecyclingFile = "item-recycling.json";
 
@@ -202,6 +205,7 @@ public sealed class AresContent
         Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
+        FreeLoadout = FreeLoadoutContent.Rules(Read<FreeLoadoutDocument>(FreeLoadoutFile), problem => Invalid(FreeLoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
         {
             throw Invalid(LoadoutFile, $"defines {shared.Key}, which {StashFile} defines too");
@@ -338,7 +342,7 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
@@ -400,6 +404,9 @@ public sealed class AresContent
 
     /// <summary>Scrappy: his levels, what he gathers and what he eats.</summary>
     public ScrappyContent Scrappy { get; }
+
+    /// <summary>Starter kit rules for free-loadout raids.</summary>
+    public FreeLoadoutRules FreeLoadout { get; }
 
     /// <summary>What a raider can craft and salvage during a raid, and how repairs work there.</summary>
     public FieldCraftingContent FieldCrafting { get; }
@@ -610,6 +617,8 @@ public sealed class AresContent
                 throw AresContentReader.Invalid(Directory, RecyclingFile, $"item {recycled} gives item {unknown.GameAssetId}, which is no item players can own");
             }
         }
+
+        FreeLoadoutContent.Check(FreeLoadout, data, items, problem => AresContentReader.Invalid(Directory, FreeLoadoutFile, problem));
     }
 
     /// <summary>Checks that the game has the carried objects <see cref="CarryingFile"/> leaves out.</summary>
