@@ -59,7 +59,7 @@ internal sealed class ReportedMoves
     public int Corrections { get; private set; }
 
     /// <summary>Last position accepted as within movement limits, used for pullbacks in <see cref="ValidationMode.Enforce"/> mode.</summary>
-    public Vector3D? LastAcceptedPosition { get; private set; }
+    private Vector3D? LastAcceptedPosition { get; set; }
 
     /// <summary>For operators, the seconds over the limit by the way the character moved, and the farthest one; null without any.</summary>
     public string? OverLimit => _worst is { } worst

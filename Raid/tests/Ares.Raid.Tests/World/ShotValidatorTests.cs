@@ -57,11 +57,13 @@ public sealed class ShotValidatorTests
         Assert.Equal(expectedAccepted, result.Accepted);
         Assert.Equal(expectedFlagged, validator.FlaggedCount);
         Assert.Equal(expectedRejected, validator.RejectedCount);
-        if (mode != ValidationMode.Off)
+        if (mode == ValidationMode.Off)
         {
-            Assert.Equal(ShotRejectionReason.WallObstruction, result.Reason);
-            Assert.NotEmpty(validator.Events.Take());
+            return;
         }
+
+        Assert.Equal(ShotRejectionReason.WallObstruction, result.Reason);
+        Assert.NotEmpty(validator.Events.Take());
     }
 
     [Theory]

@@ -136,14 +136,16 @@ public sealed partial class PlayerChannels
             }
         }
 
-        if (moves.Mode == ValidationMode.Enforce && moves.TakeCorrection() is { } pullback)
+        if (moves.Mode != ValidationMode.Enforce || moves.TakeCorrection() is not { } pullback)
         {
-            AdminRefusal result = Teleport(pullback);
-            if (result == AdminRefusal.None && moves.DescribesMore)
-            {
-                moves.Describe(string.Create(CultureInfo.InvariantCulture,
-                    $"player {_member.Id} [enforced]: pulled back to {pullback.X:F0},{pullback.Y:F0},{pullback.Z:F0}"));
-            }
+            return;
+        }
+
+        AdminRefusal result = Teleport(pullback);
+        if (result == AdminRefusal.None && moves.DescribesMore)
+        {
+            moves.Describe(string.Create(CultureInfo.InvariantCulture,
+                $"player {_member.Id} [enforced]: pulled back to {pullback.X:F0},{pullback.Y:F0},{pullback.Z:F0}"));
         }
     }
 

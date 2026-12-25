@@ -48,13 +48,13 @@ public readonly record struct ShotValidationResult(bool Accepted, ShotRejectionR
 public sealed class ShotValidator
 {
     /// <summary>Hard world cap on bullet travel distance, in centimetres (2 km).</summary>
-    public const double MaxWorldShotDistance = 200000;
+    private const double MaxWorldShotDistance = 200000;
 
     /// <summary>Base maximum offset between shooter character position and reported trace start, in centimetres.</summary>
-    public const double BaseOriginTolerance = 500;
+    private const double BaseOriginTolerance = 500;
 
     /// <summary>Gap stopped short of the impact point during line-of-sight wall checks, in centimetres.</summary>
-    public const double WallCheckGap = 25;
+    private const double WallCheckGap = 25;
 
     private readonly CollisionWorld? _collision;
     private readonly Dictionary<(long Shooter, Guid Gun), (int ShotNumber, double At)> _lastShots = [];
@@ -73,16 +73,16 @@ public sealed class ShotValidator
     }
 
     /// <summary>Current enforcement mode.</summary>
-    public ValidationMode Mode { get; set; }
+    private ValidationMode Mode { get; }
 
     /// <summary>Multiplier applied to allowed range and origin offset.</summary>
-    public double RangeToleranceMultiplier { get; set; }
+    private double RangeToleranceMultiplier { get; }
 
     /// <summary>Maximum allowed angle in degrees between trace/expected direction and impact direction.</summary>
-    public double AimConeToleranceDegrees { get; set; }
+    private double AimConeToleranceDegrees { get; }
 
     /// <summary>Fraction subtracted from the firearm's minimum shot interval for jitter leeway.</summary>
-    public double CadenceToleranceRatio { get; set; }
+    private double CadenceToleranceRatio { get; }
 
     /// <summary>Total hits flagged as anomalous across all checks.</summary>
     public int FlaggedCount { get; private set; }
@@ -127,8 +127,8 @@ public sealed class ShotValidator
         // 2. Distance / range check
         double distance = (impact - start).Length();
         double reportedMax = hit.RangeLeft >= 0 ? (distance + hit.RangeLeft) * rangeMultiplier : MaxWorldShotDistance;
-        double effectiveMax = maxWeaponRange is { } weaponRange && weaponRange > 0
-            ? Math.Min(MaxWorldShotDistance, weaponRange * rangeMultiplier)
+        double effectiveMax = maxWeaponRange is > 0
+            ? Math.Min(MaxWorldShotDistance, maxWeaponRange.Value * rangeMultiplier)
             : Math.Min(MaxWorldShotDistance, reportedMax);
         if (distance > effectiveMax)
         {
@@ -182,21 +182,20 @@ public sealed class ShotValidator
         }
 
         // 5. Line-of-sight / wall obstruction check against static world collision
-        if (_collision is not null && distance > WallCheckGap)
+        if (_collision is null || distance <= WallCheckGap)
         {
-            Double3 toImpact = impact - start;
-            Vector3 direction = new((float)toImpact.X, (float)toImpact.Y, (float)toImpact.Z);
-            double checkDistance = distance - WallCheckGap;
-            CollisionHit? blocker = _collision.Raycast(hit.TraceStart, direction, checkDistance,
-                GameCollisionChannels.PlayerTraceProjectile, CollisionComplexity.Simple);
-            if (blocker is not null)
-            {
-                return Handle(hit, ShotRejectionReason.WallObstruction,
-                    string.Create(CultureInfo.InvariantCulture, $"blocked by {_collision.HitName(blocker.Value)} at {blocker.Value.Distance:F0} cm (target {distance:F0} cm)"));
-            }
+            return ShotValidationResult.Valid;
         }
 
-        return ShotValidationResult.Valid;
+        Double3 toImpact = impact - start;
+        Vector3 direction = new((float)toImpact.X, (float)toImpact.Y, (float)toImpact.Z);
+        double checkDistance = distance - WallCheckGap;
+        CollisionHit? blocker = _collision.Raycast(hit.TraceStart, direction, checkDistance,
+            GameCollisionChannels.PlayerTraceProjectile, CollisionComplexity.Simple);
+        return blocker is not null
+            ? Handle(hit, ShotRejectionReason.WallObstruction,
+                string.Create(CultureInfo.InvariantCulture, $"blocked by {_collision.HitName(blocker.Value)} at {blocker.Value.Distance:F0} cm (target {distance:F0} cm)"))
+            : ShotValidationResult.Valid;
     }
 
     private ShotValidationResult Handle(BulletHit hit, ShotRejectionReason reason, string detail)
