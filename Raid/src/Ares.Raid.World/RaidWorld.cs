@@ -61,6 +61,7 @@ public sealed partial class RaidWorld
         GameData = worlds.GameData;
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
+        ConditionFeatures = RoundConditionFeatures.Of(round);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
@@ -344,6 +345,9 @@ public sealed partial class RaidWorld
 
     /// <summary>Session seed.</summary>
     public int Seed { get; }
+
+    /// <summary>Map-condition rule flags derived from the raid's round configuration.</summary>
+    public RoundConditionFeatures ConditionFeatures { get; }
 
     /// <summary>Lighting tag.</summary>
     public string Lighting { get; }

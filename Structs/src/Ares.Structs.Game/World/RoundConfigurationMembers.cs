@@ -11,6 +11,18 @@ public static class RoundConfigurationAssets
     /// </summary>
     public const string ContentTagFamily = "RoundConfiguration.";
 
+    /// <summary>The content tag that marks an Uncovered Caches round (<c>CacheThemAll</c>).</summary>
+    public const string CacheThemAllContentTag = ContentTagFamily + "CacheThemAll";
+
+    /// <summary>The content tag that marks a Prospecting Probes round (<c>ProbeHeist</c>).</summary>
+    public const string ProbeHeistContentTag = ContentTagFamily + "ProbeHeist";
+
+    /// <summary>The content tag that marks a Husk Graveyard round (<c>HuskusPocus</c>).</summary>
+    public const string HuskusPocusContentTag = ContentTagFamily + "HuskusPocus";
+
+    /// <summary>The content tag that marks a Beachcombing round (<c>BuriedTreasure</c>).</summary>
+    public const string BuriedTreasureContentTag = ContentTagFamily + "BuriedTreasure";
+
     /// <summary>
     /// The default round configuration: what a map runs when no other configuration of the default type names it, which none
     /// does for a raid map. The remaining configurations are map conditions.
