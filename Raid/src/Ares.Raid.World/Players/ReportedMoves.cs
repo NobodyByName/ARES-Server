@@ -51,7 +51,6 @@ internal sealed class ReportedMoves
     /// <summary>Multiplier on <see cref="MoveLimit"/> bounds (at least 1.0) for latency and jitter leeway.</summary>
     public double ToleranceMultiplier
     {
-        get => _toleranceMultiplier;
         set => _toleranceMultiplier = Math.Max(1.0, value);
     }
 
