@@ -112,6 +112,9 @@ internal sealed class ArcCrawling : ArcGround
     }
 
     /// <inheritdoc/>
+    public override ArcLegAngles? LegAngles => Crawler.Tilt?.Legs;
+
+    /// <inheritdoc/>
     public override IArcPushable? Body => null;
 
     /// <inheritdoc/>
@@ -194,6 +197,7 @@ internal sealed class ArcCrawling : ArcGround
         ArcCrawlingMultipliers drive = slower.Count == 0 ? ArcCrawlingMultipliers.Unbroken : slower[Math.Min(broken, slower.Count) - 1];
         bool slowed = drive != Crawler.Drive;
         Crawler.Drive = drive;
+        Crawler.Tilt?.Keep(working);
         return slowed;
     }
 

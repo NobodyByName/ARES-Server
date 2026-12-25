@@ -25,6 +25,9 @@ public static class SkulkerArc
     /// <summary>Slot of its animations (<see cref="ArcAnimations"/>), by the indexes below.</summary>
     public const int AnimationsSlot = 8;
 
+    /// <summary>Slot of the angles of its legs (<see cref="ArcLegAngles"/>).</summary>
+    public const int LegAnglesSlot = 10;
+
     /// <summary>The animation that raises its gun for a burst; played backward afterwards.</summary>
     public const int RaiseWeaponAnimation = 0;
 
@@ -38,8 +41,8 @@ public static class SkulkerArc
     private static readonly int[] s_loose = [5, 6, 7, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20];
 
     /// <summary>
-    /// The Skulker. It has no <see cref="ArcBlackboard.CombatRecordSlot"/> (-1). Slot 7 holds how it lands, slot 9 its gun's
-    /// dispersion and slot 10 the angles of its legs, all left at their defaults.
+    /// The Skulker. It has no <see cref="ArcBlackboard.CombatRecordSlot"/> (-1). Slot 7 holds how it lands and slot 9 its gun's
+    /// dispersion, both left at their defaults.
     /// </summary>
     public static ArcClass Class { get; } = new(
         "skulker",
@@ -57,13 +60,14 @@ public static class SkulkerArc
             new PendulumVariable(7, 21, 1, 20, []),
             new PendulumVariable(AnimationsSlot, 22, 1, ArcAnimations.DescriptorId, ArcAnimations.Unplayed(AnimationCount).Values()),
             new PendulumVariable(9, 23, 1, 33, []),
-            new PendulumVariable(10, 24, 1, 115, []),
+            new PendulumVariable(LegAnglesSlot, 24, 1, ArcLegAngles.DescriptorId, []),
         ]),
         ArcAttributeSets.OnePartSet,
         30000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [SkulkerGun.StateMachineClass] = SkulkerGun.States })
     {
         GroundAgent = GroundAgents.Small,
+        LegAnglesSlot = LegAnglesSlot,
         ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [ArmPartId] = [2, 3], [2] = [3] },
         SearchedPart = (Arcs.FramePartKind, FramePartId),
         WreckBody = new ArcPieceBody(default, Quaternion.Identity, new Vector3D(0, 0, 25), 22),

@@ -339,7 +339,8 @@ these values are guesses.
   [jumps at its target](arc-combat.md#jumping-at-players), or runs after it when it can't.
 - A **Shredder** hovers. It roams, and in combat it goes straight up to its target to
   [throw shrapnel](arc-combat.md#shrapnel).
-- A **Skulker** hovers too, but keeps its distance: it [shoots and hides](#shooting-and-hiding) by turns.
+- A **Skulker** hovers too, but keeps its distance: it [shoots and hides](#shooting-and-hiding) by turns. Its body tilts with
+  the ground, and leans to the side whose thrusters are shot off.
 
 | Field | Meaning |
 | --- | --- |
@@ -362,10 +363,17 @@ these values are guesses.
 | `uprightSeconds` | How long it takes to turn upright in the air. |
 | `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is from the surface it moves on. |
 | `eyeHeight` | Optional: how far above its middle it sees from. |
-| `hovers` | Optional, `true`: it hovers and stays upright on slopes instead of walking on legs. |
+| `hovers` | Optional, `true`: it hovers instead of walking on legs, and stays upright on slopes unless it has `tilt`. |
 | `brokenThrusterMultipliers` | Optional, with `hovers`: slows it down as its thrusters are shot off, or a leg with thrusters. The first entry is for one thruster lost, the second for two, and so on. |
 | `brokenThrusterMultipliers[].speed` | Multiplies its top speeds and `acceleration`, 0 to 1. 0: it stays where it is. |
 | `brokenThrusterMultipliers[].turnRate` | Multiplies its `turnRate`, 0 to 1. |
+| `tilt` | Optional, with `hovers`: its body tilts with the ground, and to the side whose thrusters are shot off. Only the Skulker has it. |
+| `tilt.thrusters` | Where each thruster is: `ahead` of its middle and to the `right`, at least one at each corner. The order is that of the ARC's parts; don't change it. |
+| `tilt.reach` | How far above or below the slope it stands on the ground under a thruster may be to count. |
+| `tilt.settleSeconds`, `tilt.rate` | How long the last bit of a tilt takes, and its fastest tilt in degrees per second. |
+| `tilt.play` | How far off the ground's slope it may be before its thrusters push it back at once, in degrees. |
+| `tilt.lostThrusterLeans` | How far it leans over with one thruster lost, with two, and so on, in degrees, 0 to 45. It doesn't lean with two lost at opposite corners, or with all lost. These are guesses. |
+| `tilt.groundedHeight` | How far its middle is above the ground once all its thrusters are lost. A guess. |
 
 ### Shooting and hiding
 

@@ -297,6 +297,22 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"right\": -4", "\"right\": 4")]
+    [InlineData("\"ahead\": -41, \"right\": 41", "\"ahead\": 41, \"right\": 41")]
+    [InlineData("\"settleSeconds\": 0.1", "\"settleSeconds\": 0")]
+    [InlineData("[1.8, 20, 20]", "[1.8, 50]")]
+    [InlineData("\"groundedHeight\": -3", "\"groundedHeight\": 21")]
+    public void A_tilt_that_does_not_fit_the_arc_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Skulker));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains("skulker tilt", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp or trample")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]

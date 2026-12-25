@@ -30,10 +30,13 @@ public sealed record ArcCrawlingProfile(double BodyRadius, double Mass, double H
     public ArcContactProfile Contact { get; } = ArcContactProfile.For(BodyRadius);
 
     /// <summary>
-    /// Whether it hovers above the ground on thrusters: it stays upright whatever the slope, and rises and sinks smoothly
-    /// where the ground does so in steps.
+    /// Whether it hovers above the ground on thrusters: it rises and sinks smoothly where the ground does so in steps, and
+    /// stays upright whatever the slope unless it tilts (<see cref="Tilt"/>).
     /// </summary>
     public bool Hovers { get; init; }
+
+    /// <summary>How its body tilts, or null for one that stays upright, or that does not hover.</summary>
+    public ArcHoverTiltProfile? Tilt { get; init; }
 
     /// <summary>
     /// How it slows down as it loses thrusters: the first entry with one broken, the second with two, and so on; the last

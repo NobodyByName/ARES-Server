@@ -194,6 +194,23 @@ public sealed class SkulkerTests
         Assert.False(yard.Arcs.IsWreck(yard.Arc));
     }
 
+    [Fact]
+    public void Without_its_front_thrusters_its_nose_goes_down_and_its_legs_stay_level()
+    {
+        Yard yard = new();
+        yard.Run(0.1);
+        Assert.Equal((0.0, 0.0, ArcLegAngles.AtRest), (yard.Pose.Pitch, yard.Pose.Roll, Legs()));
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "Thruster_L_01"));
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "Thruster_R_01"));
+        yard.Run(2);
+        Assert.Equal(-20, yard.Pose.Pitch * 180 / Math.PI, 0.1);
+        Assert.InRange(yard.Pose.Location.Z, FloorHeight, FloorHeight + 10);
+        Assert.Equal((20.0, 20.0), (Math.Round(Legs().LeftPitch), Math.Round(Legs().RightPitch)));
+        return;
+
+        ArcLegAngles Legs() => ArcLegAngles.FromValue(yard.Arcs.State(yard.Arc)[SkulkerArc.LegAnglesSlot].Value);
+    }
+
     [RealDataFact]
     public void On_the_dam_it_roams_and_shoots_from_places_it_can_reach()
     {

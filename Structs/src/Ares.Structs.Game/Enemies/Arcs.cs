@@ -100,6 +100,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// </summary>
     public ArcFeetSlots? Feet { get; init; }
 
+    /// <summary>Slot of the angles of its legs (<see cref="ArcLegAngles"/>), for a hovering ARC whose legs turn to the ground; null for any other.</summary>
+    public int? LegAnglesSlot { get; init; }
+
     /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
     public string? GroundAgent { get; init; }
 }

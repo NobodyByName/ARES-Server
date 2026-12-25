@@ -204,6 +204,26 @@ internal static class ArcHoverMath
     /// <summary>The horizontal part of a vector scaled to unit length, or zero (the engine's <c>GetSafeNormal2D</c>).</summary>
     public static Double3 SafeNormal2D(Double3 value) => SafeNormal(value with { Z = 0 });
 
+    /// <summary>The angle between two unit vectors, in degrees.</summary>
+    public static double Angle(Double3 from, Double3 to) => Math.Acos(Math.Clamp(Double3.Dot(from, to), -1, 1)) * 180 / Math.PI;
+
+    /// <summary>A unit vector turned toward another by at most some degrees.</summary>
+    /// <param name="from">The vector.</param>
+    /// <param name="to">The other one.</param>
+    /// <param name="most">How far it turns at most, in degrees.</param>
+    /// <param name="around">The axis it turns around when the two are opposite.</param>
+    /// <returns>The turned vector.</returns>
+    public static Double3 Toward(Double3 from, Double3 to, double most, Double3 around)
+    {
+        if (Angle(from, to) <= most)
+        {
+            return to;
+        }
+
+        Double3 axis = Double3.Cross(from, to);
+        return RotateAngleAxis(from, most, axis.LengthSquared() > 1e-9 ? axis.Normalized() : around).Normalized();
+    }
+
     /// <summary>A random unit vector, uniform over the sphere (the engine's <c>FMath::VRand</c>).</summary>
     public static Double3 RandomUnit(Random random)
     {

@@ -26,6 +26,9 @@ internal abstract class ArcGround
     /// <summary>Where its feet are and how it steps, for an ARC whose legs clients work out from that (<see cref="ArcClass.Feet"/>); null for any other.</summary>
     public virtual (ArcFeet Feet, ArcStepCycle Cycle)? Steps => null;
 
+    /// <summary>How the legs of a hovering ARC are turned to the ground (<see cref="ArcClass.LegAnglesSlot"/>); null for any other.</summary>
+    public virtual ArcLegAngles? LegAngles => null;
+
     /// <summary>Where one of its parts is, when the server knows it apart from the body.</summary>
     /// <param name="partId">The part.</param>
     /// <returns>The place, or null.</returns>
