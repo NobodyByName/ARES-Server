@@ -149,10 +149,9 @@ public sealed partial class InventoryStore
                 Experience = _state.Experience + Math.Min(definition.Reward.Experience, LevelTracks.MaximumAmount - _state.Experience),
             };
 
-            foreach (QuestRewardItem reward in definition.Reward.Items)
-            {
-                candidate = GrantQuestRewardItem(candidate, reward.Item, reward.Amount, etag, timestamp);
-            }
+            candidate = definition.Reward.Items.Aggregate(
+                candidate,
+                (current, reward) => GrantQuestRewardItem(current, reward.Item, reward.Amount, etag, timestamp));
 
             PlayerQuestState claimed = existing with
             {
@@ -258,11 +257,13 @@ public sealed partial class InventoryStore
                     }
 
                     long clamped = value >= objective.Target ? objective.Target : Math.Min(objective.Target, value + Math.Min(progress.Amount, objective.Target - value));
-                    if (clamped != value)
+                    if (clamped == value)
                     {
-                        value = clamped;
-                        questChanged = true;
+                        continue;
                     }
+
+                    value = clamped;
+                    questChanged = true;
                 }
 
                 if (value < objective.Target)
@@ -311,12 +312,7 @@ public sealed partial class InventoryStore
             return false;
         }
 
-        if (objective.TargetTag is not null && !string.Equals(objective.TargetTag, progress.TargetTag, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return true;
+        return objective.TargetTag is null || string.Equals(objective.TargetTag, progress.TargetTag, StringComparison.Ordinal);
     }
 
     private static bool PrerequisitesMet(QuestDefinition definition, IReadOnlyList<PlayerQuestState> quests)

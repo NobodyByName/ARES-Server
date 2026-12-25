@@ -41,8 +41,8 @@ public sealed class QuestTests : IDisposable
         string firstJson = JsonSerializer.Serialize(first, BackendJson.Options);
         string secondJson = JsonSerializer.Serialize(second, BackendJson.Options);
         Assert.Equal(firstJson, secondJson);
-        Assert.Single(first.Changeset.Quests.Updated);
-        Assert.Equal(FirstFootholdId, first.Changeset.Quests.Updated[0].GameAssetId);
+        QuestState updated = Assert.Single(first.Changeset.Quests.Updated);
+        Assert.Equal(FirstFootholdId, updated.GameAssetId);
     }
 
     [Fact]
