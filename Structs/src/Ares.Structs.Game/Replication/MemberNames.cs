@@ -32,6 +32,7 @@ public static class PropertyNames
     public const string ActivationInfo = "ActivationInfo";
     public const string ActivationMode = "ActivationMode";
     public const string Activations = "Activations";
+    public const string ActiveArea = "ActiveArea";
     public const string ActiveCount = "ActiveCount";
     public const string ActiveGameplayCues = "ActiveGameplayCues";
     public const string ActiveGameplayEffects = "ActiveGameplayEffects";
@@ -1020,6 +1021,8 @@ public static class PropertyNames
     public const string StateChangeTimestamp = "StateChangeTimestamp";
     public const string StateData = "StateData";
     public const string StaticMesh = "StaticMesh";
+    public const string StormEndServerTime = "StormEndServerTime";
+    public const string StormStartServerTime = "StormStartServerTime";
     public const string Strings = "Strings";
     public const string SubItemContainer = "SubItemContainer";
     public const string SubItemContainerIndex = "SubItemContainerIndex";
@@ -1231,6 +1234,7 @@ public static class PropertyNames
     public const string IsLogging = "bIsLogging";
     public const string IsLootable = "bIsLootable";
     public const string IsOnboardingCharacter = "bIsOnboardingCharacter";
+    public const string IsOpen = "bIsOpen";
     public const string IsReply = "bIsReply";
     public const string IsServerInitiated = "bIsServerInitiated";
     public const string IsServerReady = "bIsServerReady";
@@ -1288,6 +1292,7 @@ public static class PropertyNames
     public const string Selected = "bSelected";
     public const string ServerHasBaseComponent = "bServerHasBaseComponent";
     public const string ServerHasVelocity = "bServerHasVelocity";
+    public const string ShouldBeActive = "bShouldBeActive";
     public const string ShouldBeAttached = "bShouldBeAttached";
     public const string ShouldShowPopup = "bShouldShowPopup";
     public const string ShouldSnapLocationWhenAttached = "bShouldSnapLocationWhenAttached";

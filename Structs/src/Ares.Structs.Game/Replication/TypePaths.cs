@@ -12,6 +12,7 @@ public static class ClassPaths
     public const string BpDbnoFlareLauncherC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareLauncher.BP_DBNO_FlareLauncher_C";
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
     public const string BpDistantArcActivityManagerC = "/Game/Pioneer/Effects/DistantActivity/BP_DistantArcActivityManager.BP_DistantArcActivityManager_C";
+    public const string BpFlashFreezeLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
@@ -62,6 +63,8 @@ public static class ClassPaths
     public const string FieldRepairComponent = "/Script/Angelscript.FieldRepairComponent";
     public const string FieldSalvagingComponent = "/Script/Angelscript.FieldSalvagingComponent";
     public const string FirearmItem = "/Script/Angelscript.FirearmItem";
+    public const string FlashFreeze = "/Script/Angelscript.FlashFreeze";
+    public const string FlashFreezeArea = "/Script/Angelscript.FlashFreezeArea";
     public const string FrigateRoundManager = "/Script/Angelscript.FrigateRoundManager";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
