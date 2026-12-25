@@ -369,13 +369,6 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         foreach (Slot slot in _slots.OrderBy(pair => pair.Key).Select(pair => pair.Value)
             .Where(item => item.MatchId is not null && !item.Full && item.Queue == queue))
         {
-            int currentPlayers = CurrentPlayers(slot);
-            if (currentPlayers + request.PartyMemberIds.Count > players)
-            {
-                // This party doesn't fit, but smaller parties might still backfill into the remaining slots.
-                continue;
-            }
-
             Allocation? allocation;
             try
             {
@@ -389,8 +382,8 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
             if (allocation?.MatchId != slot.MatchId)
             {
                 // Only close the slot permanently if a solo ticket was rejected (window closed or raid stopped taking
-                // players) or the slot is already at capacity. A larger squad rejection shouldn't block smaller backfills.
-                if (request.PartyMemberIds.Count == 1 || currentPlayers >= players)
+                // players). A larger squad rejection shouldn't block smaller backfills.
+                if (request.PartyMemberIds.Count == 1)
                 {
                     slot.Full = true;
                 }
@@ -407,14 +400,6 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
         }
 
         return null;
-    }
-
-    private int CurrentPlayers(Slot slot)
-    {
-        lock (_state)
-        {
-            return slot.Tickets.Values.Sum(ticketPlayers => ticketPlayers.Count);
-        }
     }
 
     private async Task<Allocation> ReservedAsync(string ticketId, Func<Slot, bool> match, Func<SessionAllocatorClient, Task<Allocation>> status,

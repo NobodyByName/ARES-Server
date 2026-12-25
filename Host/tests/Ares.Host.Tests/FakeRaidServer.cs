@@ -106,7 +106,7 @@ internal sealed class FakeRaidServer : IAllocationService, IAdminService, IAsync
                 return AllocationResult.Success(existing);
             }
 
-            if (_allocations.Count >= MaxPlayers)
+            if (_allocations.Values.Sum(existingAllocation => existingAllocation.PartyMemberIds.Count) > MaxPlayers - request.PartyMemberIds.Count)
             {
                 return AllocationResult.Failure(StatusCodes.Status409Conflict, "session_capacity_reached");
             }
