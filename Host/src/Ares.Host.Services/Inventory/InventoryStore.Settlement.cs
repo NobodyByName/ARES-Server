@@ -183,7 +183,7 @@ public sealed partial class InventoryStore
         bool isExtracted = !isLost && result.Outcome == RaidOutcomes.Extracted;
         bool isReturned = !isLost && result.Outcome == RaidOutcomes.Returned;
 
-        return current with
+        return new PlayerStats
         {
             RaidsExtracted = current.RaidsExtracted + (isExtracted ? 1 : 0),
             RaidsLost = current.RaidsLost + (isLost ? 1 : 0),
