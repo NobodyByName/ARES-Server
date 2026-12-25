@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Healing;
@@ -59,6 +60,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private HashSet<ulong> _mapped = [];
     private HashSet<string> _visibleLevels = new(StringComparer.Ordinal);
     private double? _visibleLevelsChangedAt;
+
+    // The placed levels the client reported, each with the package name the client gave it.
+    private ImmutableDictionary<string, string> _placedLevelNames = ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);
     private bool _surrenderToCommit;
     private bool _giveUpToCommit;
     private bool _readyToSpectateToCommit;
@@ -894,6 +898,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.LevelVisible(string level) => _visibleLevels.Contains(level) || level == _raid.GameData.Map.MapPackage;
+
+    /// <inheritdoc />
+    IReadOnlyDictionary<string, string> IPlayerChannelsContext.PlacedLevelNames => _placedLevelNames;
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.MovedSince(uint frame) => _input.MovedSince(frame);

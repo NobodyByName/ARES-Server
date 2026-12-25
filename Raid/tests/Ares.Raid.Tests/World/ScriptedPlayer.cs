@@ -447,10 +447,14 @@ internal sealed class ScriptedPlayer
     }
 
     public void ReportVisible(params (string Package, bool Visible, bool Client)[] levels) =>
-        Call(FunctionNames.ServerUpdateMultipleLevelsVisibility, new Dictionary<string, object?>
-        {
-            [PropertyNames.LevelVisibilities] = levels.Select(object? (level, index) => new LevelVisibility(level.Package, level.Package, level.Visible, false, new VisibilityTransaction(index == 0 ? 1 : 0, level.Client))).ToArray(),
-        });
+        Report(levels.Select((level, index) => new LevelVisibility(level.Package, level.Package, level.Visible, false, new VisibilityTransaction(index == 0 ? 1 : 0, level.Client))));
+
+    // A level the client loaded from a file under another package name.
+    public void ReportOwnCopy(string file, string package, bool visible = true) =>
+        Report([new LevelVisibility(package, file, visible, false, new VisibilityTransaction(1, true))]);
+
+    private void Report(IEnumerable<LevelVisibility> reports) =>
+        Call(FunctionNames.ServerUpdateMultipleLevelsVisibility, new Dictionary<string, object?> { [PropertyNames.LevelVisibilities] = reports.Cast<object?>().ToArray() });
 
     public void Input(uint baseline, uint latest, ulong? press = null, ulong focus = 0, Vector3D? position = null, InventoryCommand? inventory = null, ulong weaponFlags = 0, sbyte? forward = null, int request = PendulumInput.PressRequest,
         MovementButtons buttons = MovementButtons.None)

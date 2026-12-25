@@ -141,9 +141,12 @@ public sealed class FlashFreezeTests
         Assert.Single(witness.Sent, bunch => Same(bunch, Bunches.Actor(bunch.Channel, world.State.TagCountChange(player.Player, [], [tag]).Write)));
         player.Member.Vanished = true;
 
+        // Not a room that is still locked, such as the inside of the fallen Emperor: those burn who gets in.
         IndoorSpaces indoors = new(world.GameData.Map.IndoorVolumes, world.ActiveDataLayers);
+        TriggerBox[] locked = [.. world.GameData.Map.ExploitPreventionAreas.SelectMany(room => room.Triggers)];
         Vector3D shelter = world.GameData.Map.IndoorVolumes.Where(volume => volume.Kind == IndoorVolumeKind.Indoor).Select(volume => volume.Center)
-            .First(center => area.Contains(center) && indoors.IsIndoors(IndoorSpaces.BodyOf(center, false)));
+            .First(center => area.Contains(center) && indoors.IsIndoors(IndoorSpaces.BodyOf(center, false))
+                && !Array.Exists(locked, box => box.Touches(center, PlayerStartCapsule.Group)));
         raid.StandAt(player, shelter);
         Assert.Null(cold.FreezingSince);
         double temperature = cold.Levels.Temperature;

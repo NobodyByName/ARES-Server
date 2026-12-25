@@ -28,6 +28,7 @@ public sealed class PlayerChannelsCopyTests
         "_animationKeys",
         "_emoteKeys",
         "_groundLines",
+        "_placedLevelNames",
     ];
 
     // The pawn frames' collections, all replaced as a whole.

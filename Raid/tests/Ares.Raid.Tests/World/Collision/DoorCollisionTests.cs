@@ -255,7 +255,9 @@ public sealed class DoorCollisionTests
                 states.SetRaised(index, raised: false);
             }
 
-            bool shut = IsIn(world, middle) || (IsIn(walls, middle) && closed.All(leaf => IsIn(world, Middle([leaf]))));
+            // The hatch of a gate that opens for good fills its doorway alone; what holds it is far behind it, with air between them.
+            bool shut = IsIn(world, middle) || (IsIn(walls, middle) && closed.All(leaf => IsIn(world, Middle([leaf]))))
+                || (door.OpensForGood && closed.Any(leaf => IsIn(world, Middle([leaf]))));
             if (!shut)
             {
                 open.Add($"{door.Actor} in {door.Cell}");

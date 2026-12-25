@@ -28,6 +28,10 @@ public sealed partial class PlayerChannels
     // Most levels a connection's reports are remembered of that the raid does not know.
     private const int MostUnknownLevels = 32;
 
+    // A client names its copy of a placed level after the level's file, with the instance's id: longer than that is no such
+    // name, and would not fit in a packet with the objects of the level.
+    private const int LongestOwnSuffix = 64;
+
     private static readonly HashSet<string> s_startupCalls = new(StringComparer.Ordinal)
     {
         FunctionNames.ServerAcknowledgePossession,
@@ -292,7 +296,31 @@ public sealed partial class PlayerChannels
         [PropertyNames.Profiles] = profiles.Cast<object?>().ToArray(),
     };
 
-    // The Frigate's level is the only one a client loads under another name than its file's.
+    // The raid's name of the level a client reports, or null for one the raid does not know. The Frigate's level has the name
+    // the raid gave it; a placed level has the name the client first showed it under, which the raid names its objects by.
+    private string? KnownLevel(LevelVisibility report)
+    {
+        if (!_raid.GameData.Map.PlacedLevels.ContainsKey(report.File))
+        {
+            return _raid.LevelPackages.Contains(report.Package) && (report.File == report.Package || IsShip(report)) ? report.Package : null;
+        }
+
+        // The map places the level once, so its copy keeps its name. The ids of its objects stay with that name: under another
+        // one the client could not find them.
+        if (report.Package.Length > report.File.Length + LongestOwnSuffix
+            || (_placedLevelNames.TryGetValue(report.File, out string? name) && name != report.Package))
+        {
+            return null;
+        }
+
+        if (report.Visible)
+        {
+            _placedLevelNames = _placedLevelNames.SetItem(report.File, report.Package);
+        }
+
+        return report.File;
+    }
+
     private bool IsShip(LevelVisibility report) =>
         _raid.Frigate is { } frigate && report.Package == frigate.LevelPackage && report.File == frigate.LevelFile;
 
@@ -317,17 +345,17 @@ public sealed partial class PlayerChannels
                 }));
             }
 
-            if (!_raid.LevelPackages.Contains(report.Package) || (report.File != report.Package && !IsShip(report)))
+            if (KnownLevel(report) is not { } level)
             {
                 NoteUnknownLevel(report);
             }
             else if (report.Visible)
             {
-                visible.Add(report.Package);
+                visible.Add(level);
             }
             else
             {
-                visible.Remove(report.Package);
+                visible.Remove(level);
             }
         }
 

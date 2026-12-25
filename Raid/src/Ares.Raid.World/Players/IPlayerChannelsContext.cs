@@ -3,6 +3,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
@@ -50,6 +51,12 @@ internal interface IPlayerChannelsContext
     /// <param name="level">Level (cell) name; the map package for the persistent level.</param>
     /// <returns>True while it does.</returns>
     bool LevelVisible(string level);
+
+    /// <summary>
+    /// The placed levels the client reported (<see cref="PlacedLevel"/>), by package, each with the package name the client
+    /// has it under: objects in it are exported under that name.
+    /// </summary>
+    IReadOnlyDictionary<string, string> PlacedLevelNames { get; }
 
     /// <summary>Whether the player gave movement input after an input frame.</summary>
     /// <param name="frame">Input frame.</param>

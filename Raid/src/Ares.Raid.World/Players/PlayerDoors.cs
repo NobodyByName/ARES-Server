@@ -320,7 +320,7 @@ internal sealed class PlayerDoors : ITimedFamily
             switch (state)
             {
                 case DoorChannel.Closed when wanted && inFlight < MaxDoorsInFlight:
-                    (state, keys) = (DoorChannel.Exporting, [.. raid.Doors.ExportBunches(door).Select(sender.Queue)]);
+                    (state, keys) = (DoorChannel.Exporting, [.. raid.Doors.ExportBunches(door, player.PlacedLevelNames).Select(sender.Queue)]);
                     inFlight++;
                     break;
                 case DoorChannel.Open when !wanted:
