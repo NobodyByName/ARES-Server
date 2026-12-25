@@ -240,7 +240,7 @@ globalThis.AresContent = {
             },
             {
               "name": "Ceasefire",
-              "status": "almost",
+              "status": "present",
               "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run.",
               "waitingOn": [
                 "map-conditions",

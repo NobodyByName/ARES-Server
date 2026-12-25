@@ -163,7 +163,7 @@ public sealed class MapConditionTests
         },
         { Structs.Game.GameNames.Maps.StellaMontis, [], ["NightRaid"], [] },
         { Structs.Game.GameNames.Maps.RivenTides, ["Frostbite", "HarvestSeason"], ["NightRaid"], [] },
-        { Structs.Game.GameNames.Maps.PendolaPass, [], ["NightRaid", "Redirection"], [] },
+        { Structs.Game.GameNames.Maps.PendolaPass, [], ["Ceasefire", "NightRaid", "Redirection"], [] },
     };
 
     [RealDataTheory]

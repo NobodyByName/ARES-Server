@@ -66,7 +66,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-2-17"></a>Prospecting Probes | Not implemented | Not in the menu: the ARC probes that land during the raid are missing, and without them it is a plain raid. |
 | <a id="content-root-0-2-18"></a>Husk Graveyard | Not implemented | Not in the menu: the husks that shock whoever searches them are missing, and without them it is a plain raid. |
 | <a id="content-root-0-2-19"></a>Beachcombing | Not implemented | Not in the menu: the dig spots, mines and detectors are missing. |
-| <a id="content-root-0-2-20"></a>Ceasefire | Almost complete | In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run. Waiting on: [Raids under a map condition](core-mechanics.md#content-root-0-2-0), [PvP damage](core-mechanics.md#content-root-0-3-5). |
+| <a id="content-root-0-2-20"></a>Ceasefire | Present | In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run. Waiting on: [Raids under a map condition](core-mechanics.md#content-root-0-2-0), [PvP damage](core-mechanics.md#content-root-0-3-5). |
 
 <a id="content-root-0-3"></a>
 
