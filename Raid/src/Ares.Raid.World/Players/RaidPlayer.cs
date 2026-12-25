@@ -57,6 +57,7 @@ public sealed class RaidPlayer
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
         {
             CanBash = canBash,
+            DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
             Struck = last.Struck,
             Launched = last.Launched,

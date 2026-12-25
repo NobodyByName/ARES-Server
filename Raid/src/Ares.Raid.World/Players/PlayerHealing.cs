@@ -246,7 +246,52 @@ public sealed class PlayerHealing
                 LogUse(item, _vitals.Shield.Health - shield.Health, before);
                 break;
             }
+            case HealingEffectKind.Revive:
+                _log.Add($"player {_player} used {item.TechnicalName} (revive): no downed target in range");
+                break;
         }
+    }
+
+    /// <summary>
+    /// Applies a completed defibrillator use (<see cref="HealingEffectKind.Revive"/>) to a downed target: revives them
+    /// with <see cref="HealingRules.HealthAfterRevive"/>, plays the completion effect, and logs the outcome.
+    /// </summary>
+    /// <param name="use">The completed revive item use.</param>
+    /// <param name="targetId">The downed target's player id.</param>
+    /// <param name="target">The downed target's vitals.</param>
+    /// <param name="startedAt">Raid world time of the completion, in seconds.</param>
+    /// <returns>True when the target was revived; false when they were not downed or were being knocked out.</returns>
+    public bool CompleteDefib(CompletedUse use, long targetId, PlayerVitals target, double startedAt)
+    {
+        ArgumentNullException.ThrowIfNull(use);
+        ArgumentNullException.ThrowIfNull(target);
+        _ = startedAt;
+        HealingItemDefinition item = use.Item;
+        if (item.Kind != HealingEffectKind.Revive)
+        {
+            throw new ArgumentException($"{item.TechnicalName} is not a revive item.", nameof(use));
+        }
+
+        GoOnFrom(use.Frame);
+        double health = HealingRules.HealthAfterRevive(item, 0, target.MaxHealth);
+        if (!target.DefibRevive(_player, health))
+        {
+            _log.Add($"player {_player} used {item.TechnicalName} on player {targetId} (revive failed)");
+            return false;
+        }
+
+        if (item.FinishUseEffect is not null)
+        {
+            _finished.Enqueue(item);
+            if (_finished.Count > TickCapacity)
+            {
+                _finished.Dequeue();
+            }
+        }
+
+        _log.Add(string.Create(CultureInfo.InvariantCulture,
+            $"player {_player} revived player {targetId} with {item.TechnicalName}: health -> {target.Health:0.###}"));
+        return true;
     }
 
     /// <summary>Applies the heals and repair steps due by an input frame and ends what is finished.</summary>

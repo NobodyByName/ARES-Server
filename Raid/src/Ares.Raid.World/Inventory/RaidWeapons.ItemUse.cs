@@ -88,6 +88,12 @@ public sealed partial class RaidWeapons
     /// <summary>Item uses that ran to their end.</summary>
     public int CompletedItemUses { get; private set; }
 
+    /// <summary>
+    /// Supplies the vitals of the downed player a revive item targets (<see cref="HealingEffectKind.Revive"/>). When null,
+    /// <c>_healingVitals</c> is checked instead.
+    /// </summary>
+    public Func<HealingItemDefinition, RaiderVitals>? DefibTargetVitals { get; set; }
+
     /// <summary>The latest item use as the used item's object shares it, or null before any.</summary>
     public ItemUseState? UseState => _latestUse is { } latest
         ? new ItemUseState(latest.Item, latest.Use.End is null, latest.Use.End is null ? null : latest.Use.Reason)
@@ -209,7 +215,9 @@ public sealed partial class RaidWeapons
     }
 
     private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Healing is { } healing
-        ? HealingRules.CanUse(healing, _healingVitals(), SecondsSinceLastUse(id, frame)) == HealingRefusal.None
+        ? HealingRules.CanUse(healing,
+            healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),
+            SecondsSinceLastUse(id, frame)) == HealingRefusal.None
         : SecondsSinceLastUse(id, frame) >= item.Cooldown;
 
     // Whether what is being put down can still go where its place was found.
