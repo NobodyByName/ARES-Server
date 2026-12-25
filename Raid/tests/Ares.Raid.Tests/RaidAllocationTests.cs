@@ -11,6 +11,7 @@ using Ares.Raid.World.Players;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.Skills;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
 using ScenarioNames = Ares.Structs.Backend.Matchmaking.ScenarioNames;
@@ -399,41 +400,30 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
-    public void Default_fill_window_allows_backfill_until_ten_minutes_remain_in_the_raid()
+    public void Without_a_fill_window_parties_join_for_as_long_as_the_game_lets_them()
     {
         RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);
         Allocation first = allocations.Reserve(Request()).Allocation!;
         byte[] firstToken = Convert.FromBase64String(first.Routes[0].RoutingToken);
 
-        // Keep the first player alive so their seat does not expire during the 20-minute window.
-        for (int t = 100; t < 1199; t += 100)
+        // The first player stays in the raid, or their seat would expire.
+        for (int now = 100; now < RoundSessionDefaults.LateJoinSeconds; now += 100)
         {
-            _now[0] = t;
+            _now[0] = now;
             Assert.NotNull(allocations.Route(firstToken, renew: true));
         }
 
-        // Just over 10 minutes remaining (1199s elapsed out of 1800s): open slot accepts backfill.
-        _now[0] = 1199;
+        _now[0] = RoundSessionDefaults.LateJoinSeconds - 1;
         Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
         Assert.Equal(first.MatchId, second.MatchId);
 
-        // Exactly 10 minutes remaining (1200s elapsed out of 1800s): exclusive cutoff denies backfill.
-        _now[0] = 1200;
+        _now[0] = RoundSessionDefaults.LateJoinSeconds;
         AllocationResult late = allocations.Reserve(Request(ThirdTicket, player: 44));
         Assert.Equal((409, "session_capacity_reached"), (late.StatusCode, late.Error));
     }
 
     [Fact]
-    public void Fill_window_for_duration_closes_with_ten_minutes_left_or_immediately_for_short_raids()
-    {
-        Assert.Equal(1200, RaidAllocations.FillWindowForDuration(1800));
-        Assert.Equal(300, RaidAllocations.FillWindowForDuration(900));
-        Assert.Equal(0, RaidAllocations.FillWindowForDuration(600));
-        Assert.Equal(0, RaidAllocations.FillWindowForDuration(300));
-    }
-
-    [Fact]
-    public void Backfill_is_denied_when_slots_are_full_even_with_more_than_ten_minutes_remaining()
+    public void A_full_raid_takes_no_party_while_others_could_still_join()
     {
         RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation first = allocations.Reserve(Request()).Allocation!;

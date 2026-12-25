@@ -49,8 +49,8 @@ internal static class HostOptions
     internal static HostOption SessionControlTokenFile { get; } = new("session-control-token-file", "<f>", "Operator token Host shares with the Raid servers it starts");
     internal static HostOption RaidPlayers { get; } = new("raid-players", "<n>", "Most players in one raid, across every party", "16");
     internal static HostOption RaidFillSeconds { get; } = new("raid-fill-seconds", "<n>",
-        "Seconds after a raid's first party during which other parties may join, 0 to 1800",
-        DefaultNote: "until 10 minutes remain in the raid");
+        "Seconds after a raid's first party during which other parties may join, 0 to 1800; never longer than the game lets them",
+        DefaultNote: "as long as the game lets them");
     internal static HostOption RaidStartAttempts { get; } = new("raid-start-attempts", "<n>",
         "Failed starts in a row of a ticket's raid after which its matchmaking fails, 1 to 100", Text(HostSettings.DefaultRaidStartAttempts));
     internal static HostOption RaidPort { get; } = new("raid-port", "<n>", "UDP game port of the first raid; each further raid uses the next port", "7777");

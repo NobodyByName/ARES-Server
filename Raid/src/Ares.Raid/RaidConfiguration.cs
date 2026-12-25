@@ -28,7 +28,7 @@ public sealed record RaidConfiguration
           --control-token-file <f>    Operator token shared with the Host (required)
           --max-players <n>           Most players in one raid, across every party (default 16)
           --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to {RaidSettings.MaxStartElapsedSeconds},
-                                      default: until 10 minutes remain in the raid)
+                                      default and most: as long as the game lets parties join)
           --stop-on-input-close       Stop when standard input closes (ARES-Host keeps it open while it runs)
           --map-condition <name>      Map condition of the raid, for example NightRaid (default: none, a regular raid)
           --lighting <tag>            Lighting of the raid (default: picked by weight; a map condition that has its own
@@ -85,7 +85,7 @@ public sealed record RaidConfiguration
     /// <summary>Most players in one raid, across every party.</summary>
     public int MaxPlayers { get; private init; } = 16;
 
-    /// <summary>Seconds after the first party during which other parties may join, or null to keep joining open until 10 minutes remain in the raid.</summary>
+    /// <summary>Seconds after the first party during which other parties may join, or null for as long as the game lets them.</summary>
     public int? FillSeconds { get; private init; }
 
     /// <summary>Stop when standard input closes, so a Raid never outlives the Host that started it.</summary>
