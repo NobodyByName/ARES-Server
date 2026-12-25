@@ -130,7 +130,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-5-7"></a>Buried City JKV Employee Access Card | Almost complete | Waiting on: [Buried City](maps.md#content-root-1-1-0). |
 | <a id="content-root-4-5-8"></a>Buried City Town Hall Key | Almost complete | Waiting on: [Buried City](maps.md#content-root-1-1-0). |
 | <a id="content-root-4-5-9"></a>Buried City Residential Master Key | Almost complete | Waiting on: [Buried City](maps.md#content-root-1-1-0). |
-| <a id="content-root-4-5-10"></a>Emperor Gateway Conduit | Present | Can be crafted and carried, but there is nothing it opens yet. |
+| <a id="content-root-4-5-10"></a>Emperor Gateway Conduit | Present | It opens the gate of the fallen Emperor on Pendola Pass for everyone and is used up; not yet shown in a live run. |
 | <a id="content-root-4-5-11"></a>Hidden Bunker Key | Present | It opens the Hidden Bunker of the Spaceport for everyone and is used up. Not with the Hidden Bunker condition, whose antennas open it. That the doors open by themselves, all three together, is inferred. |
 | <a id="content-root-4-5-12"></a>Dam Controlled Access Zone Key | Done |  |
 | <a id="content-root-4-5-13"></a>Expired Security Code | Present | What a security code turns into when its raider extracts with it; not yet shown in a live run. |

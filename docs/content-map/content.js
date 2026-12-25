@@ -1218,6 +1218,11 @@ globalThis.AresContent = {
               "id": "flash-freezes"
             },
             {
+              "name": "Inside the fallen Emperor",
+              "technical": "LI_Walker_01_Int_04",
+              "status": "missing",
+              "note": "Its gate opens with an Emperor Gateway Conduit, but only the corridor behind it can be walked: the lift at its end, the rooms after it, their traps and their loot are missing."            },
+            {
               "name": "Ice blockers",
               "technical": "IceBlockerActor",
               "status": "missing",
@@ -3791,7 +3796,7 @@ globalThis.AresContent = {
               "name": "Emperor Gateway Conduit",
               "technical": "DA_Item_Salvage_CollectorKey_01",
               "status": "present",
-              "note": "Can be crafted and carried, but there is nothing it opens yet."
+              "note": "It opens the gate of the fallen Emperor on Pendola Pass for everyone and is used up; not yet shown in a live run."
             },
             {
               "name": "Hidden Bunker Key",
