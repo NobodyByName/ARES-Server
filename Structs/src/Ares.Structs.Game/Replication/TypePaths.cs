@@ -100,6 +100,7 @@ public static class ClassPaths
     public const string MapMarkerComponent = "/Script/Angelscript.MapMarkerComponent";
     public const string MapMarkerComponentInterface = "/Script/Angelscript.MapMarkerComponentInterface";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
+    public const string MineBase = "/Script/Angelscript.MineBase";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
     public const string MovablePlatform = "/Script/Angelscript.MovablePlatform";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
@@ -167,6 +168,7 @@ public static class ClassPaths
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
+    public const string StepOnMine = "/Script/Angelscript.StepOnMine";
     public const string SupplyStation = "/Script/Angelscript.SupplyStation";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
@@ -490,6 +492,7 @@ public static class EnumPaths
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
     public const string ESimpleLootActivityState = "/Script/Angelscript.ESimpleLootActivityState";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";
+    public const string EStepOnMineState = "/Script/Angelscript.EStepOnMineState";
     public const string ESupplyStationHatchState = "/Script/Angelscript.ESupplyStationHatchState";
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";
     public const string ETetherKnockBackStrengthBias = "/Script/Angelscript.ETetherKnockBackStrengthBias";

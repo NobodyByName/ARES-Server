@@ -612,6 +612,7 @@ public static class PropertyNames
     public const string MilestoneReached = "MilestoneReached";
     public const string MinRange = "MinRange";
     public const string MinVal = "MinVal";
+    public const string MineState = "MineState";
     public const string MinigameRunStart = "MinigameRunStart";
     public const string MinimalReplicationGameplayCues = "MinimalReplicationGameplayCues";
     public const string MinimalReplicationTags = "MinimalReplicationTags";
@@ -1474,6 +1475,7 @@ public static class FunctionNames
     public const string MulticastDestroyFromImpactWithHitResult = "MulticastDestroyFromImpactWithHitResult";
     public const string MulticastDestroyReason = "MulticastDestroyReason";
     public const string MulticastDestroyReasonWithLocation = "MulticastDestroyReasonWithLocation";
+    public const string MulticastDetonate = "MulticastDetonate";
     public const string MulticastItemContainerSound = "MulticastItemContainerSound";
     public const string MulticastLoadoutSlotSound = "MulticastLoadoutSlotSound";
     public const string MulticastPlayHealingCloudEffect = "MulticastPlayHealingCloudEffect";
