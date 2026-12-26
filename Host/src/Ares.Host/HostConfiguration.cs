@@ -110,6 +110,7 @@ public sealed record HostConfiguration
         int hatchOpenSeconds = file.GetInt32(HostOptions.HatchOpenSeconds);
         int overweightSlowdownPercent = file.GetInt32(HostOptions.OverweightSlowdownPercent);
         int shieldSkillSlowdownPercent = file.GetInt32(HostOptions.ShieldSkillSlowdownPercent);
+        double gearWearRate = file.GetDouble(HostOptions.GearWearRate);
         int raidStartElapsedSeconds = file.GetInt32(HostOptions.RaidStartElapsedSeconds);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
@@ -246,7 +247,7 @@ public sealed record HostConfiguration
 
         AresContent content = AresContent.Load(contentDirectory);
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
-            overweightSlowdownPercent, shieldSkillSlowdownPercent, raidStartElapsedSeconds);
+            overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
@@ -379,8 +380,13 @@ public sealed record HostConfiguration
     }
 
     private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds,
-        int hatchOpenSeconds, int overweightSlowdownPercent, int shieldSkillSlowdownPercent, int startElapsedSeconds)
+        int hatchOpenSeconds, int overweightSlowdownPercent, int shieldSkillSlowdownPercent, double gearWearRate, int startElapsedSeconds)
     {
+        if (gearWearRate is < 0 or > RaidSettings.MaxGearWearRate)
+        {
+            throw new CommandLineException($"--{HostOptions.GearWearRate.Key} must be from 0 to {RaidSettings.MaxGearWearRate}");
+        }
+
         if (startElapsedSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
             throw new CommandLineException($"--{HostOptions.RaidStartElapsedSeconds.Key} must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
@@ -416,6 +422,7 @@ public sealed record HostConfiguration
             {
                 OverweightSlowdownPercent = overweightSlowdownPercent,
                 ShieldSkillSlowdownPercent = shieldSkillSlowdownPercent,
+                GearWearRate = gearWearRate,
                 StartElapsedSeconds = startElapsedSeconds,
             }
             : throw new CommandLineException("--extraction-seconds and --extraction-ready-seconds must be 0 or more");

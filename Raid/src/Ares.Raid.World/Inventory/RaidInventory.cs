@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Ares.Common.Game;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Structs.Backend.Progression;
@@ -32,10 +33,12 @@ public sealed partial class RaidInventory
     /// <param name="items">The raid's item rules.</param>
     /// <param name="loadout">The frozen loadout accepted by this raid.</param>
     /// <param name="lighterWeapons">Whether the player has the skill that halves the weight of the weapons in hand.</param>
-    public RaidInventory(RaidItems items, PlayerLoadout loadout, bool lighterWeapons = false)
+    /// <param name="wearRate">How fast gear wears: 1 as on the official servers, 0 never.</param>
+    public RaidInventory(RaidItems items, PlayerLoadout loadout, bool lighterWeapons = false, double wearRate = RaidSettings.DefaultGearWearRate)
     {
         Items = items ?? throw new ArgumentNullException(nameof(items));
         _lighterWeapons = lighterWeapons;
+        _wearRate = wearRate;
         ArgumentNullException.ThrowIfNull(loadout);
         LoadoutDefinitions rules = items.Definitions;
         IReadOnlyDictionary<long, ItemDescription> definitions = rules.ByAsset;

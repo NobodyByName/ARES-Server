@@ -77,6 +77,9 @@ internal static class HostOptions
         "Speed lost from the carrying limit on, in percent; the slower stamina recharge there is the same from 1 to 90, 0 turns all effects of carrying too much off", Text(RaidSettings.DefaultOverweightSlowdownPercent));
     internal static HostOption ShieldSkillSlowdownPercent { get; } = new("shield-skill-slowdown-percent", "<n>",
         "Share of a shield's slowdown left with the skill Used To The Weight, in percent", Text(RaidSettings.DefaultShieldSkillSlowdownPercent));
+    internal static HostOption GearWearRate { get; } = new("gear-wear-rate", "<n>",
+        "How fast weapons, shields and tools wear in raids, 0 to 100: 1 is official, 0 never, 2 twice as fast",
+        RaidSettings.DefaultGearWearRate.ToString(CultureInfo.InvariantCulture));
     internal static HostOption RaidStartElapsedSeconds { get; } = new("raid-start-elapsed-seconds", "<n>",
         "Seconds every raid has already run when it starts, its sky and elevators included, 0 to 1800; for trying out the end of a raid", "0");
     internal static HostOption GameDataDirectory { get; } = new("game-data-dir", "<dir>",
@@ -125,7 +128,7 @@ internal static class HostOptions
     internal static IReadOnlyList<HostOption> Settings { get; } =
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
-        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidMaps, MapConditions, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, ShieldSkillSlowdownPercent, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
+        RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidMaps, MapConditions, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, ShieldSkillSlowdownPercent, GearWearRate, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, MaxBlockedPlayers, AuthKeyFile,
         ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
     ];
 

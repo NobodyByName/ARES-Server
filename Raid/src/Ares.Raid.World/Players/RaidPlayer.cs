@@ -37,7 +37,7 @@ public sealed class RaidPlayer
         Spawn = spawn;
         Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
         Observed = new ObservedStates(Skills.InFrames);
-        Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance));
+        Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance), gameData.Settings.GearWearRate);
         Stamina = SkilledCharacter.Stamina(Skills);
         LootReveal = SkilledCharacter.Searches(Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime,
