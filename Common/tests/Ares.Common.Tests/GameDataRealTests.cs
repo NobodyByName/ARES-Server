@@ -67,6 +67,7 @@ public sealed class GameDataRealTests
         Assert.Equal(["Health Regen++"], Skills("DA_Item_Augment_Combat_T3_Aggressive"));
         Assert.Equal(["Emergency Tourniquet"], Skills("DA_Item_Augment_Looting_T3_DBNO"));
         Assert.Empty(Skills(Names.CombatMk1.TechnicalName));
+        return;
 
         static string?[] Skills(string augment) =>
             [.. Data.Items.AugmentsByTechnicalName[augment].AttachedSkillAssetIds.Select(id => Data.Skills.Find(id)?.DisplayName)];

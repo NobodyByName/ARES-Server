@@ -212,25 +212,25 @@ public sealed class AugmentSkillTests
     public void CombineSkills_adds_attached_augment_skills_without_duplicating_tree_skills()
     {
         AugmentDefinition augment = TestGameData.Data.Items.Augments[0];
-        long attachedId = 1693686894L; // DA_CharacterSkill_HealthRegen1
-        long existingId = -468568924L; // DA_CharacterSkill_HealthRegen2
+        const long AttachedId = 1693686894L; // DA_CharacterSkill_HealthRegen1
+        const long ExistingId = -468568924L; // DA_CharacterSkill_HealthRegen2
 
         Dictionary<long, AugmentDefinition> augments = new()
         {
-            [augment.AssetId] = augment with { AttachedSkillAssetIds = [attachedId, existingId] },
+            [augment.AssetId] = augment with { AttachedSkillAssetIds = [AttachedId, ExistingId] },
         };
 
         PlayerLoadout loadout = InventoryTests.StandardLoadout(augmentAssetId: augment.AssetId) with
         {
-            Skills = [new SkillRank(existingId, 1)],
+            Skills = [new SkillRank(ExistingId, 1)],
         };
         IReadOnlyList<SkillRank> combined = RaidPlayer.CombineSkills(loadout, TestGameData.Items.Definitions, augments);
 
         Assert.Equal(2, combined.Count);
-        Assert.Contains(new SkillRank(existingId, 1), combined);
-        Assert.Contains(new SkillRank(attachedId, 1), combined);
+        Assert.Contains(new SkillRank(ExistingId, 1), combined);
+        Assert.Contains(new SkillRank(AttachedId, 1), combined);
 
-        PlayerLoadout noAugment = InventoryTests.StandardLoadout() with { Skills = [new SkillRank(existingId, 1)] };
+        PlayerLoadout noAugment = InventoryTests.StandardLoadout() with { Skills = [new SkillRank(ExistingId, 1)] };
         Assert.Same(noAugment.Skills, RaidPlayer.CombineSkills(noAugment, TestGameData.Items.Definitions, augments));
     }
 
