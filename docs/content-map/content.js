@@ -1450,7 +1450,7 @@ globalThis.AresContent = {
               "name": "Wasp",
               "technical": "DA_EnemyType_LightDrone_02",
               "status": "working",
-              "note": "Behaviour timings are close estimates."
+              "note": "Behaviour timings are close estimates. How it finds its way between the floors of a building isn't confirmed in a live run yet."
             },
             {
               "name": "Hornet",

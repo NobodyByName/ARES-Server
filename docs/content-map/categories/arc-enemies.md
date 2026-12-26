@@ -12,7 +12,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-0-0"></a>Wasp | Working | Behaviour timings are close estimates. |
+| <a id="content-root-2-0-0"></a>Wasp | Working | Behaviour timings are close estimates. How it finds its way between the floors of a building isn't confirmed in a live run yet. |
 | <a id="content-root-2-0-1"></a>Hornet | Working | Flies, fights and stuns with its taser. Bullets still push it too much. |
 | <a id="content-root-2-0-2"></a>Firefly | Working | Flies, closes in and burns with its flamethrower. Its lasting burn damage on shields and health is an estimate. |
 | <a id="content-root-2-0-3"></a>Snitch | Working | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps, which drop in from the sky. How a finished call looks is an estimate. |

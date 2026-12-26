@@ -8,7 +8,8 @@ namespace Ares.Raid.World.Enemies.Movement;
 /// points in free air around the spot, on rings of <see cref="ArcEngagementProfile.VantageRadii"/> at
 /// <see cref="ArcEngagementProfile.VantageHeights"/> above it and <see cref="ArcEngagementProfile.VantageBearings"/> bearings
 /// around it (the bearings turned by a random share of their spacing for each search), keeps those it may fly to (a spot of
-/// <see cref="ArcFlightSafety.IsSpot"/> within its leash, not under cover: <see cref="ArcFlightSafety.Covered"/>) that see
+/// <see cref="ArcFlightSafety.IsSpot"/> within its leash, and not under cover unless the ARC is itself:
+/// <see cref="ArcFlightSafety.Covered"/>) that see
 /// the spot clearly enough (a sight line to a standing player's height there at least
 /// <see cref="ArcEngagementProfile.SightClearness"/> clear, see <see cref="ArcEngagedSight"/>), and scores them: a clear
 /// sight is worth 1 (shared between a standing and a crouched player's height), each other spot it also sees adds its share
@@ -39,6 +40,7 @@ internal sealed class ArcVantageFinder
     private readonly List<Double3> _also = [];
     private (double Cost, Double3 Point)? _fallback;
     private Double3 _focus;
+    private bool _indoors;
     private int _next;
     private int _carried;
     private bool _stepped;
@@ -95,6 +97,7 @@ internal sealed class ArcVantageFinder
     public void Begin(Double3 focus, Double3 from, IEnumerable<Double3>? also = null)
     {
         (Focus, _focus, _next, _carried, _fallback, _stepped) = (focus, focus, 0, 0, null, false);
+        _indoors = _safety?.Covered(from) == true;
         _found.Clear();
         _also.Clear();
         if (also is not null)
@@ -182,7 +185,7 @@ internal sealed class ArcVantageFinder
             return 1;
         }
 
-        if (_safety is not null && (!_safety.IsSpot(point) || _safety.Covered(point)))
+        if (_safety is not null && (!_safety.IsSpot(point) || (!_indoors && _safety.Covered(point))))
         {
             return 3;
         }

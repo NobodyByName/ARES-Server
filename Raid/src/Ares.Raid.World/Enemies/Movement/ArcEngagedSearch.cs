@@ -26,9 +26,14 @@ internal sealed class ArcEngagedSearch
 {
     private const double ToDegrees = 180 / Math.PI;
 
-    // It counts as at a point it comes this close to (cm), and gives up on a point it has not reached in this many seconds.
+    /// <summary>How near (cm) to where it was lately, and for how long (seconds), it gets nowhere: it then gives up the point it flies to.</summary>
+    public const double NoProgressDistance = 400;
+
+    /// <summary><inheritdoc cref="NoProgressDistance"/></summary>
+    public const double NoProgressSeconds = 5;
+
+    // It counts as at a point it comes this close to (cm).
     private const double ArriveDistance = 150;
-    private const double PointSeconds = 15;
 
     // A noise or a last known location this far (cm) from the one before is a new one.
     private const double NewSpotDistance = 300;
@@ -48,10 +53,10 @@ internal sealed class ArcEngagedSearch
     private double? _lookingSince;
     private Double3? _looked;
 
-    // The spot it seeks, the point it sees it from, since when it flies there, and the end of its look there.
+    // The spot it seeks, the point it sees it from, whether it gets nowhere on its way there, and the end of its look there.
     private Double3? _spot;
     private Double3? _point;
-    private double _since;
+    private readonly ArcStuck _stuck = new(NoProgressDistance, NoProgressSeconds);
     private double? _dwellUntil;
 
     // The point it holds while it looks for the next one (the last it flew to), or null to brake where it is.
@@ -203,7 +208,7 @@ internal sealed class ArcEngagedSearch
 
             Double3 nearest = _next is { } prepared && _coverage.Unseen.Contains(prepared) ? prepared : Seek(location, null);
             _held = _point ?? _held;
-            (_spot, _point, _dwellUntil, _since, _next) = (nearest, null, null, clock, null);
+            (_spot, _point, _dwellUntil, _next) = (nearest, null, null, null);
         }
 
         Double3 target = _spot.Value;
@@ -260,7 +265,7 @@ internal sealed class ArcEngagedSearch
     // time; null while its finder searches or when it found none.
     private Double3? Vantage(Double3 location, double clock)
     {
-        if (_point is { } point && (_unreachable(point) || (clock - _since > PointSeconds && (point - location).Length() > ArriveDistance)))
+        if (_point is { } point && (_unreachable(point) || _stuck.Update(clock, location, (point - location).Length() > ArriveDistance)))
         {
             _finder.Reject(point);
             _point = null;
@@ -268,7 +273,7 @@ internal sealed class ArcEngagedSearch
 
         if (_point is null && _finder.Best is { } best)
         {
-            (_point, _since) = (best, clock);
+            _point = best;
         }
 
         return _point;

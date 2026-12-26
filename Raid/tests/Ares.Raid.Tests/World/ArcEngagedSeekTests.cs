@@ -178,6 +178,34 @@ public sealed class ArcEngagedSeekTests
     }
 
     [Fact]
+    public void Without_any_way_to_its_target_it_waits_clear_of_the_walls_between()
+    {
+        // A closed room 20 m wide and 8 m tall, and the player outside.
+        const double Room = 1000;
+        const double Ceiling = 800;
+        CollisionWorld world = World(
+        [
+            (new Vector3D(-Room, -Room - Wall, 0), new Vector3D(Room, -Room, Ceiling)),
+            (new Vector3D(-Room, Room, 0), new Vector3D(Room, Room + Wall, Ceiling)),
+            (new Vector3D(-Room - Wall, -Room, 0), new Vector3D(-Room, Room, Ceiling)),
+            (new Vector3D(Room, -Room, 0), new Vector3D(Room + Wall, Room, Ceiling)),
+            (new Vector3D(-Room - Wall, -Room - Wall, Ceiling), new Vector3D(Room + Wall, Room + Wall, Ceiling + Wall)),
+        ]);
+        ArcEngagedFlight flight = Engage(new Vector3D(0, 0, 400), world, 8);
+        ArcPerception lost = new(ArcAiState.Combat, Player, null, false, new Vector3D(3500, 0, 0), 0, null, false);
+        for (double time = Tick; time <= 30 + 1e-9; time += Tick)
+        {
+            flight.Advance(time, lost);
+            Assert.Empty(flight.Body.Impacts);
+            Assert.False(flight.Body.Touching);
+            Assert.Null(flight.BackingOut);
+        }
+
+        Vector3D at = flight.Body.Pose.Location;
+        Assert.InRange(Math.Max(Math.Abs(at.X), Math.Abs(at.Y)), 0, Room - Wasp.BodyRadius);
+    }
+
+    [Fact]
     public void Searching_it_first_looks_where_the_noise_came_from()
     {
         CollisionWorld world = World([]);

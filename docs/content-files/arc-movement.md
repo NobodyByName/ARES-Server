@@ -176,7 +176,7 @@ How it gets around trees, buildings and the ground (`pathing`).
 | `avoidBlockers` | `true`: also avoids [bushes and tree canopies](arc-awareness.md#bushes-and-tree-canopies). |
 | `blockerMargin`, `blockerCost` | Room it keeps from them, and how strongly it avoids flying through (1 to 100). |
 | `heuristicWeight` | 1 to 10. Higher finds paths faster, but less direct ones. |
-| `maxExpansions` | How much of the map one search may cover before giving up. |
+| `maxExpansions` | How much of the map one search may cover before giving up. Too low, and an ARC inside a large building finds no way to another floor and waits. |
 | `expansionsPerStep` | How much of that it does per 1/30 s. Higher is faster but costs more CPU. |
 
 Raid logs where an ARC is each time it backs out of a tight spot as a `raid_arc_back_out` event, and when it is inside

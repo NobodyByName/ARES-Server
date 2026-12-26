@@ -84,6 +84,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     private readonly ArcEngagedPilot _pilot;
     private readonly ArcVantageFinder _vantages;
     private readonly ArcEngagedSearch _search;
+    private readonly ArcStuck _stuck = new(ArcEngagedSearch.NoProgressDistance, ArcEngagedSearch.NoProgressSeconds);
     private readonly Random _random;
     private readonly Double3 _home;
     private readonly double _stepSeconds;
@@ -123,9 +124,8 @@ public sealed class ArcEngagedFlight : IArcPilot
     // Combat: whether it pursues a target it lost sight of (its search carries on once it is no longer in combat).
     private bool _pursuing;
 
-    // The vantage point it flies to (to investigate, or to see its target), since when.
+    // The vantage point it flies to (to investigate, or to see its target).
     private Double3? _vantage;
-    private double _vantageSince;
 
     /// <summary>Takes over the piloting of an ARC's body.</summary>
     /// <param name="profile">How it moves; its <see cref="ArcMovementProfile.Engagement"/> shapes this flight.</param>
@@ -381,7 +381,7 @@ public sealed class ArcEngagedFlight : IArcPilot
             return _pilot.Steer(location, state.Velocity, state.Yaw, location, 0, _goalVelocity, facing, cap);
         }
 
-        Double3? spot = _wayOut?.Toward(location, point, Body.StuckSeconds, state.Clock);
+        Double3? spot = _wayOut?.Toward(location, point, _pathing?.Failed(point) == true, Body.StuckSeconds, state.Clock);
         BackingOut = spot?.ToVector3D();
         _pilot.BacksOut = spot is not null;
         if (spot is { } open)
@@ -390,15 +390,16 @@ public sealed class ArcEngagedFlight : IArcPilot
             return _pilot.Steer(location, state.Velocity, state.Yaw, open, (open - location).Length(), default, facing, _settings.RepositionSpeed);
         }
 
-        Double3 aim = point;
-        double remaining = (point - location).Length();
-        double ahead = Math.Max(MinPathAhead, _pilot.Planned.Length() * PathAheadSeconds);
-        if (_pathing?.Toward(location, point, ahead) is { } way)
+        if (_pathing is null)
         {
-            (aim, remaining) = way;
+            return _pilot.Steer(location, state.Velocity, state.Yaw, point, (point - location).Length(), _goalVelocity, facing, cap);
         }
 
-        return _pilot.Steer(location, state.Velocity, state.Yaw, aim, remaining, _goalVelocity, facing, cap);
+        // Without a way there (yet) it stops where it is.
+        double ahead = Math.Max(MinPathAhead, _pilot.Planned.Length() * PathAheadSeconds);
+        return _pathing.Toward(location, point, ahead) is { } way
+            ? _pilot.Steer(location, state.Velocity, state.Yaw, way.Aim, way.Remaining, _goalVelocity, facing, cap)
+            : _pilot.Steer(location, state.Velocity, state.Yaw, null, 0, default, facing, cap);
     }
 
     // Watching: it faces its target while it senses it, else looks around toward what it heard, sweeping from the time of
@@ -600,8 +601,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     // null while its finder searches or when it found none.
     private Double3? Vantage(Double3 location, double clock)
     {
-        const double PointSeconds = 15;
-        if (_vantage is { } point && (_pathing?.Failed(point) == true || (clock - _vantageSince > PointSeconds && !At(point, location))))
+        if (_vantage is { } point && (_pathing?.Failed(point) == true || _stuck.Update(clock, location, !At(point, location))))
         {
             _vantages.Reject(point);
             _vantage = null;
@@ -609,7 +609,7 @@ public sealed class ArcEngagedFlight : IArcPilot
 
         if (_vantage is null && _vantages.Best is { } best)
         {
-            (_vantage, _vantageSince) = (best, clock);
+            _vantage = best;
         }
 
         return _vantage;

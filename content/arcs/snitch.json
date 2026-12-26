@@ -78,7 +78,7 @@
       "heuristicWeight": 1.2,
       "clearanceCost": 1.5,
       "clearance": 40,
-      "maxExpansions": 20000,
+      "maxExpansions": 60000,
       "expansionsPerStep": 500,
       "cornerSeconds": 1.25,
       "detourMargin": 400,
