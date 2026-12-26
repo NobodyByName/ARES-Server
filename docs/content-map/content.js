@@ -30,7 +30,7 @@ globalThis.AresContent = {
               "name": "Riding ziplines",
               "id": "ziplines",
               "status": "working",
-              "note": "Only the map's own ziplines. Players can't place ziplines yet, and the launchers on the maps that shoot out a zipline do nothing."
+              "note": "The map's own ziplines. The launchers on the maps have their zipline from the start or shoot it out once a raider activates them, and it stays for the rest of the raid; not yet shown in a live run. Players can't place ziplines yet."
             },
             {
               "name": "Slowdown when over the weight limit",
@@ -172,7 +172,7 @@ globalThis.AresContent = {
             {
               "name": "Bird City",
               "status": "present",
-              "note": "The additional ziplines of Buried City. There are more bird nests to search than in a regular raid; how many more is a guess. The birds are missing."
+              "note": "The additional ziplines of Buried City, shot out by launchers; not yet shown in a live run. There are more bird nests to search than in a regular raid; how many more is a guess. The birds are missing."
             },
             {
               "name": "Harvester",
