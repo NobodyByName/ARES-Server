@@ -498,7 +498,7 @@ public sealed class WeaponTests
     }
 
     [Fact]
-    public void A_ferro_has_its_own_empty_mod_container_which_follows_it_and_accepts_no_moves()
+    public void A_ferro_has_its_own_empty_mod_container_which_follows_it_and_takes_no_other_items()
     {
         RaidInventory inventory = new(TestGameData.Items, WithWeapons());
         ContainerItem gun = inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!;
