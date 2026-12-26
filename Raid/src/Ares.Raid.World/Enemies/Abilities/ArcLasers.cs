@@ -50,7 +50,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
     // How long a laser gives way to grenades that suit the target better but do not come.
     private const double GrenadePatience = 5;
 
-    // How far above and below its target the ground is looked for, in centimetres.
+    // How far below its target the ground is looked for, in centimetres.
     private const double GroundReach = 500;
 
     private readonly Random _random = new(seed);
@@ -104,7 +104,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         _foughtSince = situation is { InCombat: true, Dead: false } ? _foughtSince ?? now : null;
         if (_runs is { } running)
         {
-            if (situation.Dead || !running.Works(situation.Health))
+            if (situation.Dead || !running.Works(situation.Health) || world.HeldIdle(arc) || (running.Run.Prepares && !situation.InCombat))
             {
                 running.Run.Halt(now);
             }
@@ -258,7 +258,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
             return;
         }
 
-        _origin = Grounded(_feet, collision);
+        _place = _origin = Grounded(_feet, collision);
         _forward = ((_origin - muzzle) with { Z = 0 }).Normalized();
     }
 
@@ -309,7 +309,8 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
             left -= leg.Seconds;
         }
 
-        _place = Grounded(_origin + (_forward * offset), collision);
+        // Along the ground from where it was, not over a roof above it.
+        _place = Grounded((_origin + (_forward * offset)) with { Z = _place.Z }, collision);
     }
 
     private void Touch(double now, WorldArc arc, ArcLaserOption option, Double3 muzzle, IArcSurroundings world)
@@ -376,9 +377,9 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         return collision?.Raycast(muzzle.ToVector3D(), way.ToVector3(), way.Length(), GameCollisionChannels.AiTraceProjectile, CollisionComplexity.Simple) is null;
     }
 
-    // A place on the ground above or below; itself where there is none near.
-    private static Double3 Grounded(Double3 place, CollisionWorld? collision) =>
-        place with { Z = collision?.GroundHeight(place.X, place.Y, place.Z + GroundReach, 2 * GroundReach, CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile)) ?? place.Z };
+    // A place on the ground below, or above by no more than a player's height; itself where there is none near.
+    private Double3 Grounded(Double3 place, CollisionWorld? collision) =>
+        place with { Z = collision?.GroundHeight(place.X, place.Y, place.Z + (2 * body.HalfHeight), (2 * body.HalfHeight) + GroundReach, CollisionChannelMask.Of(GameCollisionChannels.AiTraceProjectile)) ?? place.Z };
 
     // How much of a span is over, from 0 to 1.
     private static double Share(double passed, double span) => span > 0 ? Math.Clamp(passed / span, 0, 1) : 1;

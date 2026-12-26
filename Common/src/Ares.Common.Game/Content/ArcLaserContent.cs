@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Enemies;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.Game.Content;
 
@@ -28,12 +29,18 @@ internal sealed record ArcAttackScoreDocument(
 internal static class ArcLaserContent
 {
     /// <summary>Checks when an ARC fires its lasers.</summary>
-    /// <param name="name">The ARC's name.</param>
+    /// <param name="arc">The ARC.</param>
     /// <param name="row">Its lasers block.</param>
     /// <param name="invalid">Makes the error for a problem.</param>
     /// <returns>The profile, its choices by capability.</returns>
-    public static ArcLaserProfile Profile(string name, ArcLaserDocument row, Func<string, AresContentException> invalid)
+    public static ArcLaserProfile Profile(ArcClass arc, ArcLaserDocument row, Func<string, AresContentException> invalid)
     {
+        string name = arc.Name;
+        if (row.Choices.Any(choice => arc.Lasers.All(laser => laser.CapabilityId != choice.Capability)))
+        {
+            throw invalid($"{name} lasers: has a choice whose capability is no laser of its");
+        }
+
         if (!(row.LeastScore is > 0 and <= 1 && ZeroOrMore(row.CombatSeconds) && ZeroOrMore(row.AgainSeconds) && row.AimDegrees is > 0 and <= 180 && row.SpreadDegrees is >= 0 and <= 45))
         {
             throw invalid($"{name} lasers: needs a leastScore above 0 and at most 1, combatSeconds and againSeconds of zero or more, aimDegrees up to 180 and spreadDegrees up to 45");

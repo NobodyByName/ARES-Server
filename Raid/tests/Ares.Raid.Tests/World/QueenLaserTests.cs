@@ -1,6 +1,7 @@
 using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
@@ -157,18 +158,65 @@ public sealed class QueenLaserTests
         ArcAnimationPlayMode Cover() => ArcAnimations.Read(yard.Arcs.State(yard.Arc)[set.Slot].Value).Animations[set.CoreCover!.Animation].PlayMode;
     }
 
-    [Fact]
-    public void A_laser_ends_with_its_part_and_with_her()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_laser_ends_when_she_is_stunned_or_staggers(bool stunned)
     {
         (WalkerYard yard, ArcLaser laser) = Yard(QueenLasers.TrackingCapabilityId);
         AbilityStates states = States(laser);
         yard.Until(() => yard.Lasers.Count > 0, 20);
-        Assert.True(yard.Arcs.Stun(yard.Arc, yard.Now + 5, 1));
+        Assert.True(stunned ? yard.Arcs.Stun(yard.Arc, yard.Now + 5, 1) : yard.Arcs.Break(yard.Arc, "LowerLeg_01_L_01") is not null);
         yard.Run(0.1);
         Assert.Equal([states.WindDown, states.Idle], yard.States().TakeLast(2));
         int hits = yard.Lasers.Count;
         yard.Run(3);
         Assert.Equal(hits, yard.Lasers.Count);
+    }
+
+    [Fact]
+    public void A_beam_that_touches_nobody_yet_hurts_nobody_after_one_that_ended_on_a_player()
+    {
+        ArcBuild queen = TestGameData.Arc(Arcs.Queen);
+        SkipWithout(queen);
+        ArcLaserBeam beam = new(queen.Lasers[0], new ArcTargetBody(90, 35, 90));
+        ArcSensedPlayer[] players = [new(WalkerYard.Target, new Vector3D(5000, 0, 0), default, default, false, default, null)];
+        Double3 muzzle = new(0, 0, 90);
+        beam.Start();
+        Assert.Equal(1, beam.Advance(1, muzzle, new Double3(5000, 0, 90), players, null).Doses);
+        beam.Start();
+        Assert.Equal((0UL, 0), (beam.Advance(60, muzzle, new Double3(0, 5000, 90), players, null) is var touch ? touch.Target : 0, touch.Doses));
+    }
+
+    [Fact]
+    public void The_swipe_goes_over_the_ground_under_a_roof()
+    {
+        // A roof three metres up over the player, whom she sees from the side.
+        (WalkerYard yard, ArcLaser laser) = Yard(QueenLasers.SwipeCapabilityId, null,
+            (new Vector3D(WalkerYard.Place.X + Distance, WalkerYard.Place.Y, WalkerYard.FloorHeight + 320), new Vector3(200, 200, 20)));
+        List<double> heights = [];
+        yard.Until(() =>
+        {
+            if (yard.States().Contains(States(laser).Active) && !yard.States().Contains(States(laser).Ending))
+            {
+                heights.Add(yard.Arcs.TurretAim(yard.Arc).Guns[^1].AimPoint.Z);
+            }
+
+            return Done(yard, laser);
+        }, 30);
+        Assert.NotEmpty(heights);
+        Assert.All(heights, height => Assert.InRange(height, WalkerYard.FloorHeight - 1, WalkerYard.FloorHeight + 1));
+    }
+
+    [Fact]
+    public void An_operator_who_holds_her_idle_ends_it()
+    {
+        (WalkerYard yard, ArcLaser laser) = Yard(QueenLasers.TrackingCapabilityId);
+        yard.Until(() => yard.States().Contains(States(laser).WindUp), 20);
+        Assert.True(yard.Arcs.ForceAlertness(yard.Arc, new ArcForcedAlertness(ArcAiState.Idle, 0)));
+        yard.Run(5);
+        Assert.Empty(yard.Lasers);
+        Assert.Contains(States(laser).Idle, yard.States());
     }
 
     private static AbilityStates States(ArcLaser laser) => Arcs.Queen.Lasers.Single(ability => ability.CapabilityId == laser.CapabilityId).States;

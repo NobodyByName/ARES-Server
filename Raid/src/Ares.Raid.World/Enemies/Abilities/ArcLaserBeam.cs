@@ -35,7 +35,7 @@ internal sealed class ArcLaserBeam(ArcLaser laser, ArcTargetBody body)
     /// <summary>Starts a new beam.</summary>
     public void Start()
     {
-        _target = 0;
+        (_target, _hurts) = (0, false);
         _touched.Clear();
     }
 

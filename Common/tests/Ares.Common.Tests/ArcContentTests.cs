@@ -328,6 +328,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"spreadDegrees\": 1.5", "\"spreadDegrees\": 46")]
     [InlineData("\"maxUpAngle\": 32", "\"maxUpAngle\": 0")]
     [InlineData("\"capability\": 5", "\"capability\": 3")]
+    [InlineData("\"capability\": 5", "\"capability\": 1")]
     [InlineData("{ \"distance\": 6000, \"score\": 1 }", "{ \"distance\": 6000, \"score\": 1.1 }")]
     [InlineData("{ \"distance\": 6000, \"score\": 1 }", "{ \"distance\": 24000, \"score\": 1 }")]
     public void Lasers_out_of_range_are_refused(string shipped, string replacement)
