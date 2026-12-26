@@ -89,6 +89,7 @@ public static class ClassPaths
     public const string ItemDataAsset = "/Script/Angelscript.ItemDataAsset";
     public const string ItemDataAssetBase = "/Script/Angelscript.ItemDataAssetBase";
     public const string LandedExtractor = "/Script/Angelscript.LandedExtractor";
+    public const string LandedProbe = "/Script/Angelscript.LandedProbe";
     public const string LaunchableSpawnOrchestrator = "/Script/Angelscript.LaunchableSpawnOrchestrator";
     public const string LockedRoomExploitPreventionArea = "/Script/Angelscript.LockedRoomExploitPreventionArea";
     public const string LootComponentBase = "/Script/Angelscript.LootComponentBase";
@@ -469,6 +470,7 @@ public static class EnumPaths
     public const string EItemEndUseReason = "/Script/Angelscript.EItemEndUseReason";
     public const string EItemUseEffectPositionSource = "/Script/Angelscript.EItemUseEffectPositionSource";
     public const string ELandedExtractorState = "/Script/Angelscript.ELandedExtractorState";
+    public const string ELandedProbeOperatingState = "/Script/Angelscript.ELandedProbeOperatingState";
     public const string ELatejoinState = "/Script/Angelscript.ELatejoinState";
     public const string ELoadoutSlot = "/Script/Angelscript.ELoadoutSlot";
     public const string ELockedRoomExploitPreventionAreaState = "/Script/Angelscript.ELockedRoomExploitPreventionAreaState";

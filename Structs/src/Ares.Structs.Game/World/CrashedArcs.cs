@@ -9,7 +9,11 @@ namespace Ares.Structs.Game.World;
 /// <param name="Husk">Its class, its breach and what can be searched on it, which work as on the wrecks the maps place.</param>
 /// <param name="Breach">Where its hatch is breached, seen from the wreck.</param>
 /// <param name="Searches">Where its containers are searched, seen from the wreck, in the order of <see cref="HuskModel.Containers"/>.</param>
-public sealed record CrashedArc(HuskModel Husk, HuskPlace Breach, ImmutableArray<HuskPlace> Searches);
+public sealed record CrashedArc(HuskModel Husk, HuskPlace Breach, ImmutableArray<HuskPlace> Searches)
+{
+    /// <summary>What a breach sets off around it, or null for one that stays quiet. Game data older than the alarms has none.</summary>
+    public ProbeAlarm? Alarm { get; init; }
+}
 
 /// <summary>The classes of the crashed ARCs and the tags of what is inside.</summary>
 public static class CrashedArcClasses

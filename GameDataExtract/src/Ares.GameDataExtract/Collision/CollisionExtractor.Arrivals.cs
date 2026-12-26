@@ -16,8 +16,8 @@ namespace Ares.GameDataExtract.Collision;
 /// relative to where the actor stands. A capsule's are the components of its class default. The ones its Blueprint adds hang on
 /// something only its construction script names, so they are left out: its doors, and the boxes above it that stop players. An
 /// extractor's are the bodies of its skeletal mesh, in the mesh's reference pose. A Frigate is a level of its own: a cell with
-/// everything it places, relative to the ship, with its doors and hatches as the level has them. A crashed ARC's are the meshes
-/// its Blueprint adds, without the parts its breach changes.
+/// everything it places, relative to the ship, with its doors and hatches as the level has them. A crashed ARC's, and those of
+/// an ARC Probe that lands, are the meshes its Blueprint adds, without the parts its breach changes.
 /// </content>
 internal sealed partial class CollisionExtractor
 {
@@ -30,7 +30,7 @@ internal sealed partial class CollisionExtractor
 
     private const string TemplateSuffix = "_GEN_VARIABLE";
 
-    /// <summary>Extracts the shapes of extractors, extraction capsules, crashed ARCs and Frigates.</summary>
+    /// <summary>Extracts the shapes of extractors, extraction capsules, crashed ARCs, the ARC Probes that land and Frigates.</summary>
     /// <param name="packages">The game's packages.</param>
     /// <param name="profiles">The collision profiles.</param>
     /// <param name="layouts">The script layouts cooked blocks are read by.</param>
@@ -44,7 +44,12 @@ internal sealed partial class CollisionExtractor
         extractor.AddExtractor();
         foreach (string wreck in CrashedArcClasses.Blueprints)
         {
-            extractor.AddCrashedArc(extractor.Blueprint(wreck));
+            extractor.AddBreachable(extractor.Blueprint(wreck), CrashedArcClasses.PartsOfBreach);
+        }
+
+        foreach (string probe in LandedProbeClasses.Blueprints)
+        {
+            extractor.AddBreachable(extractor.Blueprint(probe), LandedProbeClasses.PartsOfBreach);
         }
 
         foreach (string ship in ships)
@@ -62,7 +67,7 @@ internal sealed partial class CollisionExtractor
         MapCollision shapes = extractor._builder.Build();
         return shapes.Placements.Select(placement => placement.CellIndex).Distinct().Count() == shapes.Cells.Length
             ? shapes
-            : throw new InvalidDataException("An extractor, an extraction capsule, a crashed ARC or a Frigate has no shapes");
+            : throw new InvalidDataException("An extractor, an extraction capsule, a crashed ARC, an ARC Probe or a Frigate has no shapes");
     }
 
     private void AddCapsule()
@@ -77,7 +82,8 @@ internal sealed partial class CollisionExtractor
         }
     }
 
-    private void AddCrashedArc(CookedPackage package)
+    // A crashed ARC or a probe that lands, without the parts its breach changes.
+    private void AddBreachable(CookedPackage package, IReadOnlyList<string> partsOfBreach)
     {
         int cell = _builder.AddCell(package.Name, []);
         IReadOnlyDictionary<string, ComponentAttachment> attachments = ConstructionNodes.Attachments(package);
@@ -87,7 +93,7 @@ internal sealed partial class CollisionExtractor
             throw new InvalidDataException($"{failure.Path}: {failure.Reason}");
         }
 
-        foreach (PlacedComponent component in components.Placed.Where(component => !CrashedArcClasses.PartsOfBreach.Contains(NameOf(component))))
+        foreach (PlacedComponent component in components.Placed.Where(component => !partsOfBreach.Contains(NameOf(component))))
         {
             AddPlaced(package, component with { World = Seen(component, 0) }, cell, doorsMove: false);
         }

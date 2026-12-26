@@ -323,7 +323,7 @@ internal static class GameReplicationPropertiesPart0
     ];
 }
 
-/// <summary>Entries 249 to 469 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 249 to 468 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart1
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -526,6 +526,8 @@ internal static class GameReplicationPropertiesPart1
         new("/Script/Angelscript.LandedExtractor.RocketLaunchTimes.RocketLaunchTimes_Inner", PropertyKind.DoubleProperty, "double", PropertyFlags.None),
         new("/Script/Angelscript.LandedExtractor.ServerApproximateEndTimestamp", PropertyKind.FloatProperty, "float", (PropertyFlags)0x8001040000220UL) { LayoutIndex = 5 },
         new("/Script/Angelscript.LandedExtractor.ServerLandedTimestamp", PropertyKind.FloatProperty, "float", (PropertyFlags)0x8001040000220UL) { LayoutIndex = 4 },
+        new("/Script/Angelscript.LandedProbe.OperatingState", PropertyKind.EnumProperty, "ELandedProbeOperatingState", (PropertyFlags)0x8001140000220UL) { TypePath = "/Script/Angelscript.ELandedProbeOperatingState", Underlying = "/Script/Angelscript.LandedProbe.OperatingState.UnderlyingType" },
+        new("/Script/Angelscript.LandedProbe.OperatingState.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
         new("/Script/Angelscript.LaunchableSpawnOrchestrator.OrchestrationInfo", PropertyKind.StructProperty, "FLaunchableSpawnOrchestratorInfo", (PropertyFlags)0x8001140000220UL) { TypePath = "/Script/Angelscript.LaunchableSpawnOrchestratorInfo", StructFlags = (StructFlags)0x1000U, Children = ["/Script/Angelscript.LaunchableSpawnOrchestratorInfo.ActorOrchestratedAround", "/Script/Angelscript.LaunchableSpawnOrchestratorInfo.LandingStartTimestamp", "/Script/Angelscript.LaunchableSpawnOrchestratorInfo.SpawnRotation", "/Script/Angelscript.LaunchableSpawnOrchestratorInfo.LiftoffStartTimestamp"] },
         new("/Script/Angelscript.LaunchableSpawnOrchestratorInfo.ActorOrchestratedAround", PropertyKind.ObjectProperty, "AActor*", (PropertyFlags)0x8001040000200UL) { TypePath = "/Script/Engine.Actor" },
         new("/Script/Angelscript.LaunchableSpawnOrchestratorInfo.LandingStartTimestamp", PropertyKind.FloatProperty, "float", (PropertyFlags)0x8001040000200UL) { LayoutIndex = 1 },
@@ -546,17 +548,17 @@ internal static class GameReplicationPropertiesPart1
         new("/Script/Angelscript.MLLevelInstanceReplicatedData.LevelStreamLocation", PropertyKind.StructProperty, "FVector", (PropertyFlags)0x8001040000200UL) { TypePath = "/Script/CoreUObject.Vector", StructFlags = (StructFlags)0x48EC3BU, Children = ["/Script/CoreUObject.Vector.X", "/Script/CoreUObject.Vector.Y", "/Script/CoreUObject.Vector.Z"] },
         new("/Script/Angelscript.MLLevelInstanceReplicatedData.LevelStreamRotation", PropertyKind.StructProperty, "FRotator", (PropertyFlags)0x8001040000200UL) { LayoutIndex = 1, TypePath = "/Script/CoreUObject.Rotator", StructFlags = (StructFlags)0x48EC3BU, Children = ["/Script/CoreUObject.Rotator.pitch", "/Script/CoreUObject.Rotator.Yaw", "/Script/CoreUObject.Rotator.Roll"] },
         new("/Script/Angelscript.MainMissionAnnouncement.Text", PropertyKind.TextProperty, "FText", (PropertyFlags)0x5UL),
-        new("/Script/Angelscript.MapMarkerComponent.bIsVisible", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL),
-        new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.MilestoneReached", PropertyKind.IntProperty, "int32", (PropertyFlags)0x8001040002200UL) { LayoutIndex = 3 },
-        new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.ObjectiveLocalizationKey", PropertyKind.StrProperty, "FString", (PropertyFlags)0x8000000002200UL),
     ];
 }
 
-/// <summary>Entries 470 to 653 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 469 to 655 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart2
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
     [
+        new("/Script/Angelscript.MapMarkerComponent.bIsVisible", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL),
+        new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.MilestoneReached", PropertyKind.IntProperty, "int32", (PropertyFlags)0x8001040002200UL) { LayoutIndex = 3 },
+        new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.ObjectiveLocalizationKey", PropertyKind.StrProperty, "FString", (PropertyFlags)0x8000000002200UL),
         new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.PreviousHighscore", PropertyKind.IntProperty, "int32", (PropertyFlags)0x8001040002200UL) { LayoutIndex = 2 },
         new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.Type", PropertyKind.EnumProperty, "EMasteryObjectiveAnnouncementType", (PropertyFlags)0x8001040002200UL) { LayoutIndex = 1, TypePath = "/Script/Angelscript.EMasteryObjectiveAnnouncementType", Underlying = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.Type.UnderlyingType" },
         new("/Script/Angelscript.MasteryObjectiveAnnouncementInfoData.Type.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
@@ -744,7 +746,7 @@ internal static class GameReplicationPropertiesPart2
     ];
 }
 
-/// <summary>Entries 654 to 912 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 656 to 914 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart3
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1011,7 +1013,7 @@ internal static class GameReplicationPropertiesPart3
     ];
 }
 
-/// <summary>Entries 913 to 1182 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 915 to 1184 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart4
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1289,7 +1291,7 @@ internal static class GameReplicationPropertiesPart4
     ];
 }
 
-/// <summary>Entries 1183 to 1462 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1185 to 1464 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart5
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1577,7 +1579,7 @@ internal static class GameReplicationPropertiesPart5
     ];
 }
 
-/// <summary>Entries 1463 to 1650 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1465 to 1652 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart6
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1773,7 +1775,7 @@ internal static class GameReplicationPropertiesPart6
     ];
 }
 
-/// <summary>Entries 1651 to 1853 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1653 to 1855 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart7
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1984,7 +1986,7 @@ internal static class GameReplicationPropertiesPart7
     ];
 }
 
-/// <summary>Entries 1854 to 1901 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1856 to 1903 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart8
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -2040,7 +2042,7 @@ internal static class GameReplicationPropertiesPart8
     ];
 }
 
-/// <summary>Entries 0 to 126 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 127 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart0
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2200,6 +2202,7 @@ internal static class GameReplicationClassesPart0
         new("/Script/Angelscript.ItemContainerComponent", (ClassFlags)0xE40804U, "/Script/Angelscript.ItemContainerComponentBase", ["/Script/Angelscript.ItemContainerComponent.OpenTime", "/Script/Angelscript.ItemContainerComponent.Content"], [], 0x4A9FB690U),
         new("/Script/Angelscript.ItemContainerComponentBase", (ClassFlags)0xE40804U, "/Script/Angelscript.LootComponentBase", ["/Script/Angelscript.ItemContainerComponentBase.SoundData"], [], 0x46721129U),
         new("/Script/Angelscript.LandedExtractor", (ClassFlags)0xC40804U, "/Script/Angelscript.SimpleLootActivity", ["/Script/Angelscript.LandedExtractor.OperatingState", "/Script/Angelscript.LandedExtractor.RocketLaunchTimes", "/Script/Angelscript.LandedExtractor.RocketIsDisabledReplication", "/Script/Angelscript.LandedExtractor.RocketHatchIsExposed", "/Script/Angelscript.LandedExtractor.ServerLandedTimestamp", "/Script/Angelscript.LandedExtractor.ServerApproximateEndTimestamp"], [], 0x6C8D8A1FU),
+        new("/Script/Angelscript.LandedProbe", (ClassFlags)0xC40804U, "/Script/Angelscript.SimpleLootActivity", ["/Script/Angelscript.LandedProbe.OperatingState"], [], 0xA558A93BU),
         new("/Script/Angelscript.LaunchableSpawnOrchestrator", (ClassFlags)0xC40804U, "/Script/Angelscript.SpawnOrchestrator", ["/Script/Angelscript.LaunchableSpawnOrchestrator.OrchestrationInfo"], [], 0x98538101U),
         new("/Script/Angelscript.LockedRoomExploitPreventionArea", (ClassFlags)0xC40804U, "/Script/EmbarkGameplay.EmbarkActor", ["/Script/Angelscript.LockedRoomExploitPreventionArea.SystemState"], [], 0x6A35B2B1U),
         new("/Script/Angelscript.LootComponentBase", (ClassFlags)0xE40804U, "/Script/Engine.SceneComponent", [], [], 0x8318505BU),
@@ -2347,7 +2350,7 @@ internal static class GameReplicationClassesPart0
     ];
 }
 
-/// <summary>Entries 127 to 225 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 128 to 226 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2624,7 +2627,7 @@ internal static class GameReplicationClassesPart1
     ];
 }
 
-/// <summary>Entries 226 to 229 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 227 to 230 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart2
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =

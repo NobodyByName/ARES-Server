@@ -249,6 +249,11 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);
         writer.WriteTable(MapTables.LandedExtractors(Name), rules.LandedExtractors, json.ExtractorLandings);
+        if (!rules.ProbeLandings.IsEmpty)
+        {
+            writer.WriteTable(MapTables.ProbeLandings(Name), rules.ProbeLandings, json.ProbeLandings);
+        }
+
         writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);

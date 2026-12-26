@@ -97,6 +97,12 @@ public static class GameTables
     public const string CrashedArcs = "crashed-arcs.json";
 
     /// <summary>
+    /// The kinds of ARC Probes that land during raids (<see cref="Ares.Structs.Game.World.LandedProbe"/>), in the order of
+    /// <see cref="Ares.Structs.Game.World.LandedProbeClasses.Blueprints"/>.
+    /// </summary>
+    public const string LandedProbes = "landed-probes.json";
+
+    /// <summary>
     /// What a ping on an object of each class that has ping information shows (<see cref="Ares.Structs.Game.World.PingInfo"/>),
     /// ordered by class path (ordinal).
     /// </summary>

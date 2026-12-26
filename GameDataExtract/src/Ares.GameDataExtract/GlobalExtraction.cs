@@ -120,6 +120,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.CharacterSkills, assets.Skills, json.CharacterSkillDefinition);
         writer.WriteTable(GameTables.Carryables, assets.Carryables, json.CarryableDefinition);
         writer.WriteTable(GameTables.CrashedArcs, assets.CrashedArcs, json.CrashedArc);
+        writer.WriteTable(GameTables.LandedProbes, assets.LandedProbes, json.LandedProbe);
         writer.WriteTable(GameTables.PingInfos, assets.PingInfos, json.PingInfo);
         writer.WriteTable(GameTables.RaidMaps, assets.RaidMaps, json.RaidMap);
         writer.WriteTable(GameTables.MapConditions, assets.MapConditions, json.RoundConfiguration);
@@ -195,6 +196,7 @@ internal sealed record GlobalExtraction
             new CharacterSkillReader(sources).Read(),
             Table(GameTables.Carryables, () => new CarryableReader(sources).Read()),
             Table(GameTables.CrashedArcs, () => new CrashedArcReader(rules).Read()),
+            Table(GameTables.LandedProbes, () => new LandedProbeReader(rules).Read()),
             Table(GameTables.PingInfos, () => new PingInfoReader(sources).Read()),
             RaidMapReader.Read(sources, [.. maps.Select(map => map.World)], scenarios),
             [.. RoundConfigurationAssets.MapConditions.Select(conditions.Read)],
@@ -287,6 +289,7 @@ internal sealed record GlobalExtraction
         ImmutableArray<CharacterSkillDefinition> Skills,
         ImmutableArray<CarryableDefinition> Carryables,
         ImmutableArray<CrashedArc> CrashedArcs,
+        ImmutableArray<LandedProbe> LandedProbes,
         ImmutableArray<PingInfo> PingInfos,
         ImmutableArray<RaidMap> RaidMaps,
         ImmutableArray<RoundConfiguration> MapConditions,

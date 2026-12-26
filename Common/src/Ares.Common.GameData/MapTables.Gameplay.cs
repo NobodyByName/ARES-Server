@@ -122,6 +122,13 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string LandedExtractors(string mapName) => GameDataFiles.MapFile(mapName, "landed-extractors.json");
 
+    /// <summary>
+    /// When and where ARC Probes land on the map (<see cref="Structs.Game.World.ProbeLandings"/>), one row for each activity that
+    /// brings them, ordered by its id (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string ProbeLandings(string mapName) => GameDataFiles.MapFile(mapName, "probe-landings.json");
+
     /// <summary>The map's panels that hold an Emperor Beacon (<see cref="Structs.Game.World.BeaconPanels"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string BeaconPanels(string mapName) => GameDataFiles.MapFile(mapName, "beacon-panels.json");

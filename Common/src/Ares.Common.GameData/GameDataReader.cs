@@ -64,6 +64,11 @@ internal static class GameDataReader
             ? directory.ReadTable(GameTables.Carryables, s_json.CarryableDefinition)
             : [],
         CrashedArcs = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(GameTables.CrashedArcs, s_json.CrashedArc) : [],
+
+        // The same goes for these: Prospecting Probes would be a plain raid without them.
+        LandedProbes = directory.Contains(GameTables.LandedProbes) || directory.Contains(GameTables.MapConditions)
+            ? directory.ReadTable(GameTables.LandedProbes, s_json.LandedProbe)
+            : [],
         PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
         ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
@@ -200,6 +205,7 @@ internal static class GameDataReader
             LandedExtractors = directory.Contains(MapTables.LandedExtractors(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.LandedExtractors(map), s_json.ExtractorLandings)
                 : [],
+            ProbeLandings = directory.Contains(MapTables.ProbeLandings(map)) ? directory.ReadTable(MapTables.ProbeLandings(map), s_json.ProbeLandings) : [],
             BeaconPanels = directory.Contains(MapTables.BeaconPanels(map)) ? Single(directory, MapTables.BeaconPanels(map), s_json.BeaconPanels) : null,
             LaunchTowerBoxes = directory.Contains(MapTables.LaunchTowerBoxes(map)) ? Single(directory, MapTables.LaunchTowerBoxes(map), s_json.LaunchTowerBoxes) : null,
             Husks = directory.Contains(MapTables.Husks(map)) ? Single(directory, MapTables.Husks(map), s_json.Husks) : null,

@@ -45,6 +45,7 @@ public sealed class GameDataSet
         Skills = new CharacterSkillCatalog(content);
         Carryables = [.. GameDataIndex.Unique(content.Carryables.Select(carryable => (carryable.Class, carryable)), "class of carried objects", StringComparer.Ordinal).Values];
         CrashedArcs = GameDataIndex.Unique(content.CrashedArcs.Select(arc => (arc.Husk.Class, arc)), "class of crashed ARCs", StringComparer.Ordinal);
+        LandedProbes = GameDataIndex.Unique(content.LandedProbes.Select(probe => (probe.Probe.Husk.Class, probe)), "class of landed ARC Probes", StringComparer.Ordinal);
         PingInfos = GameDataIndex.Unique(content.PingInfos.Select(info => (info.Class, info)), "class with ping information", StringComparer.Ordinal);
         ItemPingInfos = GameDataIndex.Unique(content.ItemPingInfos.Select(info => (info.AssetId, info)), "item with ping information");
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
@@ -69,6 +70,9 @@ public sealed class GameDataSet
 
     /// <summary>The kinds of ARCs that lie crashed on the maps, by class; none in game data older than them.</summary>
     public IReadOnlyDictionary<string, CrashedArc> CrashedArcs { get; }
+
+    /// <summary>The kinds of ARC Probes that land during raids, by class; none in game data without map conditions that is older than them.</summary>
+    public IReadOnlyDictionary<string, LandedProbe> LandedProbes { get; }
 
     /// <summary>What a ping on an object shows, by the object's class.</summary>
     public IReadOnlyDictionary<string, PingInfo> PingInfos { get; }
