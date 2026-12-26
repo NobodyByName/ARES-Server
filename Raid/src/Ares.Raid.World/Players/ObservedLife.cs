@@ -15,7 +15,7 @@ namespace Ares.Raid.World.Players;
 /// attribute set is created on the client when the character shows up) and its knockout, revive and loot interactions'
 /// states (named to the client with the character's links).
 /// </summary>
-/// <param name="Status">The life state shown.</param>
+/// <param name="Status">The life state shown; one an ARC holds on to has its own (<see cref="PlayerStateStatus.Crabbed"/>).</param>
 /// <param name="Tags">The tags shown in the character's tag counts.</param>
 /// <param name="Health">The health attributes shown.</param>
 /// <param name="Weight">The carried weight and carrying limit shown; null while the client has the defaults.</param>
@@ -31,6 +31,9 @@ internal readonly record struct ObservedLife(
 {
     // The bunch that showed the last change: the next change waits until the client answered it.
     private ReliableKey? Sent { get; init; }
+
+    // The interaction that pulls ARCs off the character, as shown.
+    private GrabRemovalShown Removal { get; init; } = GrabRemovalShown.Disabled;
 
     // What the shown tags and speed come from; null until they were first worked out. While it stays the same, so do they.
     private Condition? Cause { get; init; }
@@ -58,7 +61,7 @@ internal readonly record struct ObservedLife(
     /// tag while the character crawls; the dead effect's tags; the tags of an electric shock's stun, then of its immunity;
     /// those of a load over the carrying limit; those of an ARC's hold, then of its release), then the
     /// knockout and revive interactions (usable on a downed character, the knockout ongoing while a player holds it) and,
-    /// on death, the loot interaction. While the client has not answered the last bunch nothing more is sent: what changes
+    /// on death, the loot interaction, and last the one that pulls ARCs off the character. While the client has not answered the last bunch nothing more is sent: what changes
     /// meanwhile goes as one bunch after the answer, from what the client was shown last to how the player is then, so that
     /// changes do not pile up for a client that is slow to answer.
     /// </summary>
@@ -89,7 +92,8 @@ internal readonly record struct ObservedLife(
         HealthAttributes health = HealthAttributes.Of(vitals);
         WeightAttributes? weight = WeightOf(member);
         DownedInteractionStates wanted = DownedInteractionStates.Of(vitals);
-        if (cause == life.Cause && health == life.Health && weight == life.Weight && wanted == life.Interactions)
+        GrabRemovalShown removal = GrabRemovalShown.Of(member.Grabs);
+        if (cause == life.Cause && health == life.Health && weight == life.Weight && wanted == life.Interactions && removal == life.Removal)
         {
             // Nearly always: this runs for every player on every other player's every update.
             return life;
@@ -97,7 +101,8 @@ internal readonly record struct ObservedLife(
 
         IReadOnlyList<string> tags = cause == life.Cause ? life.Tags : TagsOf(raid, cause);
         float maxSpeed = cause.Load.Input(cause.Shock == ElectrifiedPhase.Stunned).Attributes.MaxSpeed;
-        ObservedLife current = new(cause.Status, tags, health, weight, maxSpeed, wanted) { Cause = cause };
+        PlayerStateStatus status = cause is { Status: PlayerStateStatus.Alive, Grabbed: GrabbedPhase.Held } ? PlayerStateStatus.Crabbed : cause.Status;
+        ObservedLife current = new(status, tags, health, weight, maxSpeed, wanted) { Cause = cause, Removal = removal };
         return ShowChange(raid, sender, other, channel, life, current);
     }
 
@@ -109,7 +114,7 @@ internal readonly record struct ObservedLife(
         string[] added = [.. tags.Except(life.Tags, StringComparer.Ordinal)];
         DownedInteractionStates shown = life.Interactions;
         if (status == life.Status && removed.Length + added.Length == 0 && health == life.Health && weight == life.Weight && maxSpeed.Equals(life.MaxSpeed)
-            && wanted == shown)
+            && wanted == shown && current.Removal == life.Removal)
         {
             return life with { Cause = current.Cause };
         }
@@ -146,6 +151,11 @@ internal readonly record struct ObservedLife(
         if (wanted.Loot != shown.Loot)
         {
             blocks.Add(state.DownedInteractionContent(interactions.Loot, true, wanted.Loot).Write);
+        }
+
+        if (current.Removal != life.Removal)
+        {
+            blocks.Add(state.GrabRemovalContent(other, current.Removal, life.Removal).Write);
         }
 
         ReliableKey key = sender.Queue(Bunches.Actor(channel, writer => blocks.ForEach(block => block(writer))));

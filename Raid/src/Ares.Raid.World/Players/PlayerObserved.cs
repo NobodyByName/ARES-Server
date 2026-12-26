@@ -193,8 +193,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
-    // The character's appearance, emote, crafting and carrying components, ability system and knockout, revive and loot interactions are named
-    // with the links; the emotes' animation sequences once per client.
+    // The character's appearance, emote, crafting and carrying components, ability system and knockout, revive, loot and grab removal
+    // interactions are named with the links; the emotes' animation sequences once per client.
     private static ObservedPlayer LinkObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, int stateChannel, ObservedPlayer observed)
     {
         RaidWorld raid = player.Raid;
@@ -206,7 +206,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         (ObjectExports abilityExports, ulong abilitySystem) = WorldState.AbilityExports(other);
         (ObjectExports interactionExports, ulong[] interactions) = state.DownedInteractionExports(other);
         (ObjectExports courierExports, ulong courier) = state.CourierExports(other);
-        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, craftingExports, abilityExports, interactionExports, courierExports])
+        (ObjectExports grabRemovalExports, ulong grabRemoval) = state.GrabRemovalExports(other);
+        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, craftingExports, abilityExports, interactionExports, courierExports, grabRemovalExports])
             .SelectMany(group => group.Records.Values).DistinctBy(record => record.Guid)]);
         return observed with
         {
@@ -214,7 +215,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             Keys =
             [
                 sender.Queue(Bunches.Actor(stateChannel, state.ObservedPawnLinks(other))),
-                sender.Queue(Bunches.Exports(exports, [appearance, emote, crafting, abilitySystem, courier, .. interactions])),
+                sender.Queue(Bunches.Exports(exports, [appearance, emote, crafting, abilitySystem, courier, .. interactions, grabRemoval])),
                 .. player.ExportEmoteAnimations(sender),
             ],
         };

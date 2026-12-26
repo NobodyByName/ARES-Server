@@ -213,6 +213,12 @@ public sealed partial class PlayerChannels
     /// <summary>Presses on downed characters' knockout or revive interactions this player was refused.</summary>
     public int RefusedDownedInteractions => _families.Of<PlayerKnockouts>().Refused;
 
+    /// <summary>How often this player pulled ARCs off themselves or another player.</summary>
+    public int GrabRemovals => _families.Of<PlayerGrabRemovals>().Completed;
+
+    /// <summary>How often this player started to pull ARCs off and stopped before they were.</summary>
+    public int InterruptedGrabRemovals => _families.Of<PlayerGrabRemovals>().Interrupted;
+
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
     public IReadOnlyList<string> LootRequests => _families.Of<PlayerLoot>().Requests;
 

@@ -394,6 +394,8 @@ internal sealed class TrafficLog(JsonEventLog log, RaidConnections connections, 
             ["knockouts"] = channels.Knockouts,
             ["interrupted_knockouts"] = channels.InterruptedKnockouts,
             ["refused_downed_interactions"] = channels.RefusedDownedInteractions,
+            ["grab_removals"] = channels.GrabRemovals,
+            ["interrupted_grab_removals"] = channels.InterruptedGrabRemovals,
             ["unhandled_calls"] = calls,
         };
     }

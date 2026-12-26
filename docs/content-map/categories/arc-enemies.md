@@ -29,7 +29,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-2-1-0"></a>Tick | Working | Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off; pulling it off with the interact button isn't in yet. Many of its animations look wrong. |
+| <a id="content-root-2-1-0"></a>Tick | Working | Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off. Many of its animations look wrong. Not yet seen in a live run: pulling it off with the interact button, by the held raider or by one next to them, and shaking it off with a zipline, a ladder, a Snap Hook that catches or by running out of stamina. How long several of them take to pull off is a guess. |
 | <a id="content-root-2-1-1"></a>Leaper | Working | Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. How it runs and limps, when it attacks and what its core holds are estimates. |
 | <a id="content-root-2-1-2"></a>Shredder | Working | Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong. |
 | <a id="content-root-2-1-3"></a>Skulker | Working | Shoots from a distance, hides and comes back, and its body tilts with the ground and leans to the side whose thrusters are shot off. It throws off players who stand on it. How far it leans, and when a player counts as on it, are guesses. Of the maps, only Pendola Pass spawns it. |

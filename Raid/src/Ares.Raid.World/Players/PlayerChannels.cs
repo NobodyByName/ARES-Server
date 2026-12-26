@@ -261,6 +261,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceFreezing(io.Sender);
         ServiceLightningEffect(io.Sender, now);
         ServiceDowned(io.Sender, now);
+        ServiceCrabbed(io.Sender);
         ServiceEmote(io.Sender);
         ServiceFieldWork(io.Sender);
         ServicePlayableArea(io.Sender);

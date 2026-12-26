@@ -20,6 +20,9 @@ public readonly record struct PawnMotion(Vector3D Position, Vector3D Velocity = 
     /// <summary>How cold the character is under a round's cold, or null to keep the initial values.</summary>
     public ColdLevels? Cold { get; init; }
 
+    /// <summary>Where ARCs hold on to the character.</summary>
+    public GrabSides Grabbed { get; init; }
+
     /// <summary>The wind on the character under a round's storm, or null in a raid without one.</summary>
     public CharacterWind? Wind { get; init; } = Character?.Wind;
 }
@@ -227,6 +230,9 @@ public static class PawnBlackboardFrames
                         Replace(values, new PendulumIntegerValue(MoodStateParameters.AlertnessField, feeling.AlertnessValue));
                     }
 
+                    actionFlags |= (motion.Grabbed.HasFlag(GrabSides.Front) ? PawnBlackboard.TickFrontActionFlag : 0)
+                        | (motion.Grabbed.HasFlag(GrabSides.Left) ? PawnBlackboard.TickLeftActionFlag : 0)
+                        | (motion.Grabbed.HasFlag(GrabSides.Right) ? PawnBlackboard.TickRightActionFlag : 0);
                     Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionFlagsField, actionFlags));
 
                     break;

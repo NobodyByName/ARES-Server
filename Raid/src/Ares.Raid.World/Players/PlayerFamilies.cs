@@ -41,6 +41,7 @@ internal sealed class PlayerFamilies
             new PlayerObserved(),
             new PlayerBodyLoot(),
             new PlayerKnockouts(),
+            new PlayerGrabRemovals(),
             new PlayerSquad(),
 
             // After the other players, whose characters their launchers attach to.
