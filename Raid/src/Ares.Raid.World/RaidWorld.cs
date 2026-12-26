@@ -92,6 +92,8 @@ public sealed partial class RaidWorld
         Ziplines = worlds.Ziplines;
         LauncherCatalog = worlds.ZiplineLaunchers;
         Launchers = ZiplineLauncherStates.Of(map.ZiplineLaunchers, ActiveDataLayers);
+        BridgeCatalog = worlds.Bridges;
+        Bridges = BridgeStates.Of(map.Bridges, ActiveDataLayers, GameData.Bridges);
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(Extraction.Points, GameData.Settings);
         _barriers = [.. from door in Doors.Doors
@@ -153,7 +155,7 @@ public sealed partial class RaidWorld
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
-                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates),
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges),
             }
             : null;
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
@@ -176,7 +178,7 @@ public sealed partial class RaidWorld
             SightBlockers = SightBlockers,
             SightScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Sight : 1,
             HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Hearing : 1,
-            GroundPaths = GameData.GroundPaths(),
+            GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
             BulletLanded = hit => ApplyArcBullet(hit),
             FlameLanded = ApplyArcFlame,
             GroundFireLanded = ApplyGroundFire,
@@ -216,7 +218,8 @@ public sealed partial class RaidWorld
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
-            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0);
+            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
+            Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -283,6 +286,7 @@ public sealed partial class RaidWorld
         Circuits?.Release(player);
         Generators?.Release(player);
         Launchers?.Release(player);
+        Bridges?.Release(player);
         Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
         HarvesterCore?.Release(player);
         CoreLoot?.ReleaseAll(player);
@@ -768,6 +772,7 @@ public sealed partial class RaidWorld
             Circuits?.Advance(world);
             Generators?.Advance(world);
             Launchers?.Advance(world);
+            Bridges?.Advance(world);
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             Lockers?.Advance(world);
             Husks?.Advance(world);

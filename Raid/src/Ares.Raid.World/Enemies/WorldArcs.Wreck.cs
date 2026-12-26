@@ -30,7 +30,7 @@ public sealed partial class WorldArcs
     /// <param name="arc">The ARC.</param>
     public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index] is { Hit: not { AtRest: false }, Ground: not { AtRest: false } };
 
-    /// <summary>Lets the wrecks, the parts that came off ARCs and the sleeping balls fall that lay on placed bodies that are gone.</summary>
+    /// <summary>Lets the wrecks, the parts that came off ARCs, the sleeping balls and the crawling ARCs fall that were on placed bodies that are gone.</summary>
     /// <param name="gone">The bodies (<see cref="Collision.DoorCollision.TakeGone"/>).</param>
     /// <param name="now">Raid clock, in seconds.</param>
     public void DropFrom(IReadOnlyList<int> gone, double now)

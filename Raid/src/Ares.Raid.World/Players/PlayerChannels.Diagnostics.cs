@@ -152,6 +152,19 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>
+    /// The map's bridges that move: those and the levers this client has, the times they were moved in the raid, and the levers
+    /// this player pulled; empty in a raid without any.
+    /// </summary>
+    public string Bridges
+    {
+        get
+        {
+            PlayerBridges own = _families.Of<PlayerBridges>();
+            return _raid.Bridges is { } bridges ? $"ready={own.Ready} levers={own.Levers} moves={bridges.Moves} pulled={own.Pulled}" : "";
+        }
+    }
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _families.Of<PlayerLoot>().Ready;
 

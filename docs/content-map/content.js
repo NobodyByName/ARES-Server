@@ -48,6 +48,12 @@ globalThis.AresContent = {
               "name": "Being knocked back",
               "status": "present",
               "note": "Blasts, landings and rams of ARCs push raiders back, and a hard push makes them drop what they carry in both hands. Not yet shown in a live run."
+            },
+            {
+              "name": "Bridges that move",
+              "id": "bridges",
+              "status": "present",
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
             }
           ]
         },

@@ -161,7 +161,7 @@ internal sealed class ArcCrawling : ArcGround
     public override void Wake(double now) => _clock = now;
 
     /// <inheritdoc/>
-    public override bool DropFrom(IReadOnlyList<int> gone, double now) => _fall?.DropFrom(gone, now) == true;
+    public override bool DropFrom(IReadOnlyList<int> gone, double now) => Dead ? _fall?.DropFrom(gone, now) == true : Crawler.DropFrom(gone);
 
     /// <inheritdoc/>
     public override void Die(double now)

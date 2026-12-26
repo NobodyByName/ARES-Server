@@ -7,6 +7,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -80,7 +81,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
                 HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
-                PointOfInterestClasses.LootValueEnum],
+                PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -101,6 +102,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         FlashFreezes = FlashFreezeCatalog.Of(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
         ZiplineLaunchers = ZiplineLauncherCatalog.Of(Replication, paths, gameData.Map);
+        Bridges = BridgeCatalog.Of(Replication, paths, gameData.Map);
+        BridgeDecks = Bridges is null || Collision is null ? null : GroundDecks.Of(Collision.Map, new BridgeDevices(gameData.Map.Bridges), gameData.GroundMeshes);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
         Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
@@ -180,6 +183,12 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the map's zipline launchers, or null on a map without any.</summary>
     internal ZiplineLauncherCatalog? ZiplineLaunchers { get; }
+
+    /// <summary>How clients get the map's bridges that move and their levers, or null on a map without any.</summary>
+    internal BridgeCatalog? Bridges { get; }
+
+    /// <summary>Where those bridges lie on the ground of each body size, or null without them or without the map's collision.</summary>
+    internal IReadOnlyDictionary<string, GroundDecks>? BridgeDecks { get; }
 
     internal DistantLandingCatalog? Landings { get; }
 

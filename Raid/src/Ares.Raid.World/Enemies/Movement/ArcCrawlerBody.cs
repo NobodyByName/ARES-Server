@@ -263,6 +263,21 @@ internal sealed class ArcCrawlerBody(ArcCrawlingProfile profile, CollisionWorld?
         (Stance, Velocity, _speed, _flown) = (ArcCrawlerStance.Flying, velocity, 0, 0);
     }
 
+    /// <summary>Lets it fall when it stood on placed bodies that are gone and there is no other ground right below it.</summary>
+    /// <param name="gone">The bodies, by index in the map's placements.</param>
+    /// <returns>Whether it falls.</returns>
+    public bool DropFrom(IReadOnlyList<int> gone)
+    {
+        if (Stance != ArcCrawlerStance.Walking || !ArcSliding.LayOn(collision, gone, _foot, _foot, 0)
+            || Below(_foot with { Z = _foot.Z + LeastRise }, LeastRise + profile.StepHeight) is not null)
+        {
+            return false;
+        }
+
+        Launch(default);
+        return true;
+    }
+
     /// <summary>Holds on to someone.</summary>
     /// <param name="at">Where, by its middle.</param>
     /// <param name="up">Its up there.</param>
