@@ -188,8 +188,12 @@ public sealed class LootTests
         // Every loot channel opened by a spawn and closed dormant, inside the loot channel range.
         List<ChannelBunch> opens = [.. session.Sent.Where(bunch => bunch.Opened && bunch.Channel >= first && bunch.Channel < first + ChannelLayout.LootChannels)];
         Assert.Equal(relevant, opens.Count);
-        Assert.Equal(relevant, session.Sent.Count(bunch => bunch.CloseReason == Bunches.Dormancy));
-        Assert.DoesNotContain(session.Sent, bunch => bunch.CloseReason is { } reason && reason != Bunches.Dormancy && bunch.Channel >= first && bunch.Channel < first + ChannelLayout.LootChannels);
+        int[] closes =
+        [
+            .. session.Sent.Where(bunch => bunch.Channel >= first && bunch.Channel < first + ChannelLayout.LootChannels).Select(bunch => bunch.CloseReason).OfType<int>(),
+        ];
+        Assert.Equal(relevant, closes.Length);
+        Assert.All(closes, reason => Assert.Equal(Bunches.Dormancy, reason));
         List<ulong> spawned = [.. opens.Select(SpawnedGuid)];
         Assert.Equal(spawned.Count, spawned.Distinct().Count());
 

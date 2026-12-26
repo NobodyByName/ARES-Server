@@ -103,6 +103,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
         Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
+        QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -172,6 +173,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal FlashFreezeCatalog? FlashFreezes { get; }
 
     internal ZiplineCatalog Ziplines { get; }
+
+    /// <summary>How clients get the objects the map places for quests.</summary>
+    internal QuestObjectCatalog QuestObjects { get; }
 
     internal DistantLandingCatalog? Landings { get; }
 

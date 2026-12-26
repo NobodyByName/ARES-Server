@@ -362,6 +362,7 @@ public sealed partial class PlayerChannels
         if (!visible.SetEquals(_visibleLevels))
         {
             _visibleLevelsChangedAt = _raid.Clock();
+            _visibleLevelsRevision++;
         }
 
         _visibleLevels = visible;

@@ -494,6 +494,19 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The objects placed for quests in the levels this client shows: those whose prompts it has switched off, the channels in use
+    /// for others, and those it did not find; empty on a map without any.
+    /// </summary>
+    public string QuestObjects
+    {
+        get
+        {
+            PlayerQuestObjects own = _families.Of<PlayerQuestObjects>();
+            return _raid.QuestObjects.Count > 0 ? $"ready={own.Ready} channels={own.ChannelsInUse} failed={own.Failed}" : "";
+        }
+    }
+
+    /// <summary>
     /// The Emperor Beacons raiders set down and their drops: those this client has, the drops this player breached, and the
     /// breaches and searches they broke off; empty in a raid where nobody set one down.
     /// </summary>

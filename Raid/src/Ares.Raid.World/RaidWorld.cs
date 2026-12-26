@@ -134,6 +134,7 @@ public sealed partial class RaidWorld
         TowerBoxes = LaunchTowerBoxStates.Of(map.LaunchTowerBoxes, Generators is not null, seed,
             (container, place, random) => FillHatch(container.LootType, LaunchTowerBoxClasses.Box.Class, container.SlotCount, lootValues.At(place), random));
         HuskCatalog = worlds.Husks;
+        QuestObjects = worlds.QuestObjects;
         Husks = HuskStates.Of(map.Husks, ActiveDataLayers, seed,
             (husk, container, place, random) => FillHatch(container.LootType, husk.Class, container.SlotCount, lootValues.At(place), random));
         BeaconDrops = new BeaconDrops(Beacons, seed, (beacon, random) =>
@@ -213,7 +214,7 @@ public sealed partial class RaidWorld
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
-            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0);
+            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -378,6 +379,9 @@ public sealed partial class RaidWorld
 
     /// <summary>The map's rideable ziplines.</summary>
     public ZiplineCatalog Ziplines { get; }
+
+    /// <summary>The objects the map places for quests.</summary>
+    public QuestObjectCatalog QuestObjects { get; }
 
     /// <summary>The loot containers of this raid.</summary>
     public LootCatalog Loot { get; }

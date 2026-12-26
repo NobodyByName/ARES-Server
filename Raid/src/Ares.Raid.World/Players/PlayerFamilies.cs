@@ -54,6 +54,7 @@ internal sealed class PlayerFamilies
             new PlayerFlashFreezes(raid.Channels.FlashFreezes, raid.Channels.FlashFreezeLamps),
             new PlayerLightning(),
             new PlayerFrigate(),
+            new PlayerQuestObjects(raid.Channels.QuestObjects),
         ])
     {
     }

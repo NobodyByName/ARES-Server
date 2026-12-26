@@ -71,6 +71,9 @@ public sealed class ChannelLayout
     // Channels the objects raiders carry share; each holds one only while it is delivered, moves or changes.
     private const int CarryableChannels = 16;
 
+    // Most channels the objects placed for quests share; each holds one only while a client hears that it is not for everyone.
+    private const int QuestObjectChannels = 16;
+
     // Channels the mines raiders put down share; a mine holds one while the client has it, and the nearest get them.
     private const int MineChannels = 48;
 
@@ -110,10 +113,11 @@ public sealed class ChannelLayout
     /// <param name="husks">Number of wrecks the map places.</param>
     /// <param name="flashFreezes">Number of actors that bring flash freezes.</param>
     /// <param name="flashFreezeLamps">Number of lamps that show them.</param>
+    /// <param name="questObjects">Number of objects the map places for quests.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
-        int flashFreezes = 0, int flashFreezeLamps = 0)
+        int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -153,6 +157,7 @@ public sealed class ChannelLayout
         Husks = new ChannelRange(TowerBoxes.End, husks);
         FlashFreezes = new ChannelRange(Husks.End, flashFreezes);
         FlashFreezeLamps = new ChannelRange(FlashFreezes.End, flashFreezeLamps);
+        QuestObjects = new ChannelRange(FlashFreezeLamps.End, Math.Min(questObjects, QuestObjectChannels));
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -277,6 +282,9 @@ public sealed class ChannelLayout
 
     /// <summary>The lamps that show them, one channel each.</summary>
     public ChannelRange FlashFreezeLamps { get; }
+
+    /// <summary>The channels the objects placed for quests share; none in a raid on a map without any.</summary>
+    public ChannelRange QuestObjects { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

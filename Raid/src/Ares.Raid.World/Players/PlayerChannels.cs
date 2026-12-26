@@ -60,6 +60,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private HashSet<ulong> _mapped = [];
     private HashSet<string> _visibleLevels = new(StringComparer.Ordinal);
     private double? _visibleLevelsChangedAt;
+    private int _visibleLevelsRevision;
 
     // The placed levels the client reported, each with the package name the client gave it.
     private ImmutableDictionary<string, string> _placedLevelNames = ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);
@@ -896,6 +897,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     /// <inheritdoc />
     void IPlayerChannelsContext.InventoryChangedAt(uint frame) => _frames.InventoryChangedAt(frame);
+
+    /// <inheritdoc />
+    int IPlayerChannelsContext.LevelRevision => _visibleLevelsRevision;
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.LevelVisible(string level) => _visibleLevels.Contains(level) || level == _raid.GameData.Map.MapPackage;

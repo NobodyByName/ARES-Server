@@ -52,6 +52,9 @@ internal interface IPlayerChannelsContext
     /// <returns>True while it does.</returns>
     bool LevelVisible(string level);
 
+    /// <summary>Goes up whenever <see cref="LevelVisible"/> changes for a level, so that nobody has to ask for each again to notice.</summary>
+    int LevelRevision { get; }
+
     /// <summary>
     /// The placed levels the client reported (<see cref="PlacedLevel"/>), by package, each with the package name the client
     /// has it under: objects in it are exported under that name.
