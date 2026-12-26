@@ -71,6 +71,12 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.CarryableGroups"/>; their spawner indices index <see cref="CarryableSpawners"/>.</summary>
     public ImmutableArray<DynamicLootGroupEntry> CarryableGroups { get; init; } = [];
 
+    /// <summary><see cref="MapTables.CrashedArcSpawners"/>, empty when the table is missing. Data with crashed ARCs has to have it.</summary>
+    public ImmutableArray<DynamicLootSpawner> CrashedArcSpawners { get; init; } = [];
+
+    /// <summary><see cref="MapTables.CrashedArcGroups"/>; their spawner indices index <see cref="CrashedArcSpawners"/>.</summary>
+    public ImmutableArray<DynamicLootGroupEntry> CrashedArcGroups { get; init; } = [];
+
     /// <summary><see cref="MapTables.DynamicLootValues"/>.</summary>
     public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; init; } = [];
 

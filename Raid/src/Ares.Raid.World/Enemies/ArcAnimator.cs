@@ -6,7 +6,7 @@ namespace Ares.Raid.World.Enemies;
 /// <summary>
 /// The animations one ARC's clients are told to play (<see cref="ArcAnimationSet"/>): those its alertness plays, and the
 /// ball of a rolling ARC, which folds while it is alerted or for a moment then, and may open for an attack or, one side of
-/// it, while it rests.
+/// it, while it rests. The cover over a giant's core opens and closes too.
 /// </summary>
 /// <param name="set">The animations of its class.</param>
 public sealed class ArcAnimator(ArcAnimationSet set)
@@ -26,6 +26,9 @@ public sealed class ArcAnimator(ArcAnimationSet set)
 
     // The animation of the side that opened last.
     private int _side;
+
+    // When the shockwave that runs started, on the raid clock; null while none does.
+    private double? _shockwaveAt;
 
     /// <summary>The variable's slot in the ARC's blackboard.</summary>
     public int Slot => set.Slot;
@@ -58,12 +61,27 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         if (set.FoldedSeconds is { } folded)
         {
             // It closes the moment it is alerted, and opens again after a while.
-            Fold(fold, alertness != ArcAiState.Idle && now - _changedAt < folded);
+            PlayWhile(fold, alertness != ArcAiState.Idle && now - _changedAt < folded);
         }
         else if (now - _changedAt >= FoldDelaySeconds)
         {
-            Fold(fold, alertness != ArcAiState.Idle);
+            PlayWhile(fold, alertness != ArcAiState.Idle);
         }
+    }
+
+    /// <summary>Opens the cover over its core (<see cref="ArcAnimationSet.CoreCover"/>), and closes it again.</summary>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="shockwave">Whether a shockwave of its runs, from its wind-up until it has wound down.</param>
+    /// <param name="stunned">Whether it is stunned.</param>
+    public void CoverCore(double now, bool shockwave, bool stunned)
+    {
+        if (set.CoreCover is not { } cover)
+        {
+            return;
+        }
+
+        _shockwaveAt = shockwave ? _shockwaveAt ?? now : null;
+        PlayWhile(cover.Animation, (cover.WhileStunned && stunned) || now - _shockwaveAt < cover.ShockwaveSeconds);
     }
 
     /// <summary>Opens its ball for an attack, the half that faces its target; one already open stays as it is.</summary>
@@ -149,12 +167,12 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         }
     }
 
-    // A ball that never folded has nothing to unfold.
-    private void Fold(int index, bool closed)
+    // Plays an animation, and plays it back afterwards. One that never played, such as a ball's that never folded, stays so.
+    private void PlayWhile(int index, bool plays)
     {
-        if (closed || _animations[index].PlayMode != ArcAnimationPlayMode.Stopped)
+        if (plays || _animations[index].PlayMode != ArcAnimationPlayMode.Stopped)
         {
-            Play(index, closed ? ArcAnimationPlayMode.Forward : ArcAnimationPlayMode.Backward, false);
+            Play(index, plays ? ArcAnimationPlayMode.Forward : ArcAnimationPlayMode.Backward, false);
         }
     }
 

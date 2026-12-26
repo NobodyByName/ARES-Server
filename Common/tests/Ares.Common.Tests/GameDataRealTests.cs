@@ -60,6 +60,19 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Augments_bring_the_skills_of_their_tier()
+    {
+        Assert.SkipWhen(Data.Items.Augments.All(augment => augment.AttachedSkillAssetIds.Count == 0), "The game data was extracted before it held the skills of augments.");
+
+        Assert.Equal(["Health Regen++"], Skills("DA_Item_Augment_Combat_T3_Aggressive"));
+        Assert.Equal(["Emergency Tourniquet"], Skills("DA_Item_Augment_Looting_T3_DBNO"));
+        Assert.Empty(Skills(Names.CombatMk1.TechnicalName));
+
+        static string[] Skills(string augment) =>
+            [.. Data.Items.AugmentsByTechnicalName[augment].AttachedSkillAssetIds.Select(id => Data.Skills.Find(id)!.DisplayName)];
+    }
+
+    [RealDataFact]
     public void Every_firearm_holds_the_spread_and_the_recoil_of_its_profiles()
     {
         SpreadSettings shared = Data.Items.SpreadSettings;
@@ -276,6 +289,11 @@ public sealed class GameDataRealTests
             }
 
             Assert.True(model.EarlyDepartureSeconds < model.OpenSeconds && model.ExtractionDelaySeconds < model.DepartureSeconds);
+
+            // Three pods around the capsule, whose characters face its middle. It leans over by more than half a right angle until they are out.
+            Assert.Equal([-90, 140, 40], model.SeatYaws);
+            Assert.Equal(0, model.DepartureTilt.At(0).Roll);
+            Assert.InRange(model.DepartureTilt.At(model.ExtractionDelaySeconds).Roll, 45, 60);
             string?[] animations = [model.Enter.AnimationContainer, model.Enter.DownedAnimationContainer, model.Abort.AnimationContainer, model.Reenter.AnimationContainer];
             Assert.All(animations, animation => Assert.Contains(Data.Movement.InteractionAnimationContainers,
                 container => container.Path == $"{animation}.{animation!.Split('/')[^1]}"));

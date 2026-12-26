@@ -326,6 +326,19 @@ public sealed class ArcWreckLootTests
     }
 
     [Fact]
+    public void A_shot_down_spotter_does_not_explode_and_leaves_a_wreck_with_a_spotter_relay_in_it()
+    {
+        Scene scene = new(Arcs.Spotter);
+        int explosions = Arcs.Spotter.Blackboard.InitialState.Single(variable => variable.DescriptorId == ArcExplosions.DescriptorId).Slot;
+        Assert.Empty(ArcExplosions.Read(scene.Arcs.State(scene.Arc)[explosions].Value).Explosions);
+        Assert.True(scene.Arcs.IsWreck(scene.Arc));
+        Assert.Equal([new ArcDebrisContainer(ArcWreckLoot.ContainerId(scene.Arc.Index, 0), SpotterArc.FramePartId)], Service(scene.Arcs, scene.Arc).Containers);
+        scene.Press(scene.First);
+        scene.RunUntil(() => scene.First.Member.Inventory.OpenLoot is not null, 2);
+        Assert.Contains(scene.First.Member.Inventory.LootItems, item => item?.AssetIndex == TestGameData.Data.Items.ByTechnicalName["DA_Item_Salvage_PingerPart"].UsableIndex);
+    }
+
+    [Fact]
     public void Two_players_search_different_parts_of_a_bastion_s_wreck_and_an_emptied_part_leaves_the_others()
     {
         if (!TestGameData.Data.ArcWalkers.ByClass.ContainsKey(Arcs.Bastion.Class.Class))

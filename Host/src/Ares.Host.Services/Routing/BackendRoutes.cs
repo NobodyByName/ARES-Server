@@ -88,6 +88,7 @@ public sealed class BackendRoutes
             log.Write("game_sign_in", new JsonObject
             {
                 ["name"] = account?.Name,
+                ["user"] = account?.UserId,
                 ["grant"] = request.FormValue(OAuthTokenForm.GrantType),
                 ["result"] = signedIn is null ? "rejected" : "signed_in",
             });

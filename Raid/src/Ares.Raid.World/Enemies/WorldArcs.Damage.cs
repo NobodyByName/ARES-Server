@@ -285,7 +285,7 @@ public sealed partial class WorldArcs
             }
         }
 
-        motion.Ground?.Broke(part => Attached(health, part));
+        motion.Ground?.Broke(part => Attached(health, part), health.IsBroken);
         if (killed)
         {
             Die(arc, motion, health, cause, instigator);

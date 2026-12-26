@@ -66,6 +66,23 @@ public class ArcAnimatorTests
         Assert.Equal(ArcAnimationPlayMode.Backward, Modes(animator)[Combat]);
     }
 
+    [Fact]
+    public void A_core_is_open_for_as_long_as_a_shockwave_runs_and_at_most_its_time()
+    {
+        ArcAnimator animator = new(new ArcAnimationSet(0, 3, []) { CoreCover = new ArcCoreCover(Calm, ShockwaveSeconds: 3) });
+        animator.CoverCore(9, false, true);
+        Assert.Equal(ArcAnimationPlayMode.Stopped, Modes(animator)[Calm]);
+
+        // One that is cut short, and one that goes on for longer.
+        foreach ((double now, bool shockwave, ArcAnimationPlayMode mode) in (ReadOnlySpan<(double, bool, ArcAnimationPlayMode)>)
+            [(10, true, ArcAnimationPlayMode.Forward), (11, false, ArcAnimationPlayMode.Backward), (20, true, ArcAnimationPlayMode.Forward),
+                (22.9, true, ArcAnimationPlayMode.Forward), (23, true, ArcAnimationPlayMode.Backward), (30, true, ArcAnimationPlayMode.Backward)])
+        {
+            animator.CoverCore(now, shockwave, false);
+            Assert.Equal(mode, Modes(animator)[Calm]);
+        }
+    }
+
     private static ArcAnimationPlayMode[] Modes(ArcAnimator animator) => [.. Played(animator).Select(animation => animation.PlayMode)];
 
     private static IReadOnlyList<ArcAnimation> Played(ArcAnimator animator) =>

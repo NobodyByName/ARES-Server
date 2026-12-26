@@ -408,7 +408,8 @@ its steps, how fast its head turns and how near it comes are measured on the ori
 it limps are guesses. The Bombardier's speed, steps, slopes up to 30 degrees and how fast its head turns are measured on the
 original game's while it roamed. That it is no faster in a fight, and how it limps, are guesses. The size of the Bully's legs
 and its two speeds, a walk and a run once it noticed someone, come from the game. How it steps, turns, takes slopes and limps
-are guesses.
+are guesses; that it keeps so much of its speed with one, two or three legs lost follows from how far the game expects it to
+get with them.
 
 How a Bastion and a Bombardier roll from side to side as they walk, how much taller they stand than they walk, and how far
 they lean to the outside of a turn are measured on the original game's. That a Bully and a Leaper lean as far as they do is a
@@ -457,7 +458,7 @@ game's; the rest is the Queen's.
 
 ### Near its target
 
-`maneuvers` in the `walking` of `arcs/bully.json` and `arcs/bastion.json`: what an ARC does once it is
+`maneuvers` in the `walking` of `arcs/bully.json`, `arcs/bastion.json`, `arcs/queen.json` and `arcs/matriarch.json`: what an ARC does once it is
 within `stopDistance` of its target. It stands there while it sees the target. Behind a wall, it looks for a place around the
 target from which it sees it, and goes there. When there is none, such as for a player deep inside a building, it goes from place to
 place until there is.
@@ -466,7 +467,8 @@ A Bully also draws back now and then, then comes back. Near its target it fires 
 shells, which need a longer way (`shooting.start.minDistance`).
 
 What makes a place good (`weights`), when an ARC looks for another one and when a Bully draws back follow the game's own
-settings. How far from its target it looks for a place is a guess. A Bombardier has no `maneuvers`: on the original game's
+settings. How far from its target it looks for a place is a guess, and so are the weights of the Queen and the Matriarch.
+That those two go to where they see their target whenever they have nothing better to do comes from the game. A Bombardier has no `maneuvers`: on the original game's
 servers it would rather stay behind cover than see its target.
 
 **The useful ones for difficulty** are `retreat.restSeconds` and `pause.seconds`.

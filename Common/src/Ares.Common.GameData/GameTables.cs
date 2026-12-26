@@ -91,6 +91,12 @@ public static class GameTables
     public const string Carryables = "carryables.json";
 
     /// <summary>
+    /// The kinds of ARCs that lie crashed on the maps (<see cref="Ares.Structs.Game.World.CrashedArc"/>), in the order of
+    /// <see cref="Ares.Structs.Game.World.CrashedArcClasses.Blueprints"/>.
+    /// </summary>
+    public const string CrashedArcs = "crashed-arcs.json";
+
+    /// <summary>
     /// What a ping on an object of each class that has ping information shows (<see cref="Ares.Structs.Game.World.PingInfo"/>),
     /// ordered by class path (ordinal).
     /// </summary>

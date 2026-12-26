@@ -25,6 +25,9 @@ public readonly record struct PawnMotion(Vector3D Position, Vector3D Velocity = 
 
     /// <summary>The wind on the character under a round's storm, or null in a raid without one.</summary>
     public CharacterWind? Wind { get; init; } = Character?.Wind;
+
+    /// <summary>The rotation of a character that does not turn with its player's look (in the seat of a capsule), or null to face <see cref="Yaw"/>.</summary>
+    public Quaternion? Held { get; init; }
 }
 
 /// <summary>
@@ -278,9 +281,13 @@ public static class PawnBlackboardFrames
                         }
                     }
 
-                    if (motion.Yaw is { } yaw)
+                    PendulumQuaternionField facing = (PendulumQuaternionField)s_movementFields[PawnBlackboard.FacingField];
+                    if (motion.Held is { } seat)
                     {
-                        PendulumQuaternionField facing = (PendulumQuaternionField)s_movementFields[PawnBlackboard.FacingField];
+                        Replace(values, new PendulumQuaternionValue(PawnBlackboard.FacingField, PendulumRotations.FromComponents(seat.X, seat.Y, seat.Z, seat.W, facing)));
+                    }
+                    else if (motion.Yaw is { } yaw)
+                    {
                         Replace(values, new PendulumQuaternionValue(PawnBlackboard.FacingField, PendulumRotations.FromYaw(yaw, facing)));
                     }
 

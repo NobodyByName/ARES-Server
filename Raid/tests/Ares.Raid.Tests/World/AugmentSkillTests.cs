@@ -47,31 +47,35 @@ public sealed class AugmentSkillTests
     }
 
     [Fact]
-    public void Health_regeneration_uses_custom_rate_and_stops_at_ceiling()
+    public void Health_regeneration_of_an_augment_goes_on_to_full_health()
     {
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        HealthRegeneration regeneration = new(vitals, healthPerPeriod: 2);
+        HealthRegeneration regeneration = new(vitals, 2, AugmentHealthRegeneration.PeriodSeconds, vitals.MaxHealth);
+        double full = vitals.MaxHealth;
 
-        vitals.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, vitals.MaxHealth - 35, ArmorZone.Body));
+        vitals.ApplyDamage(new PlayerHit(ArcDamageType.ArmorBypass, 5, ArmorZone.Body));
         regeneration.Advance(Start + Quiet - 0.01);
-        Assert.Equal((35, false), (vitals.Health, regeneration.IsRunning));
+        Assert.Equal((full - 5, false), (vitals.Health, regeneration.IsRunning));
 
         regeneration.Advance(Start + Quiet);
-        Assert.Equal((37, true), (vitals.Health, regeneration.IsRunning));
-        regeneration.Advance(Start + Quiet + 1);
-        Assert.Equal((39, true), (vitals.Health, regeneration.IsRunning));
-        regeneration.Advance(Start + Quiet + 2);
-        Assert.Equal((41, false), (vitals.Health, regeneration.IsRunning));
+        Assert.Equal((full - 3, true), (vitals.Health, regeneration.IsRunning));
+        regeneration.Advance(Start + Quiet + AugmentHealthRegeneration.PeriodSeconds - 0.01);
+        Assert.Equal((full - 3, true), (vitals.Health, regeneration.IsRunning));
+        regeneration.Advance(Start + Quiet + AugmentHealthRegeneration.PeriodSeconds);
+        Assert.Equal((full - 1, true), (vitals.Health, regeneration.IsRunning));
+        regeneration.Advance(Start + Quiet + (2 * AugmentHealthRegeneration.PeriodSeconds));
+        Assert.Equal((full, false), (vitals.Health, regeneration.IsRunning));
     }
 
+    // Of two augment skills the better one counts; Back On Your Feet works on its own next to it.
     [Theory]
     [InlineData(new[] { GameNames.SkillTags.HealthRegenerationBasic }, 1.0)]
     [InlineData(new[] { GameNames.SkillTags.HealthRegenerationAdvanced }, 2.0)]
     [InlineData(new[] { GameNames.SkillTags.HealthRegenerationBasic, GameNames.SkillTags.HealthRegenerationAdvanced }, 2.0)]
-    [InlineData(new[] { GameNames.SkillTags.HealthRegeneration, GameNames.SkillTags.HealthRegenerationAdvanced }, 2.0)]
-    public void Raid_uses_the_highest_health_regeneration_rate_without_stacking(string[] skillTags, double expectedRate)
+    [InlineData(new[] { GameNames.SkillTags.HealthRegeneration, GameNames.SkillTags.HealthRegenerationAdvanced }, 3.0)]
+    public void Raid_gives_health_back_at_the_rate_of_the_skills(string[] skillTags, double expectedRate)
     {
         SkillRank[] skills = [.. skillTags.Select(tag => PlayerSkillTests.Highest(PlayerSkillTests.Skill(tag)))];
         ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
@@ -108,7 +112,7 @@ public sealed class AugmentSkillTests
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
         DownedHealthRegeneration regen = new(vitals);
-        double ceiling = vitals.DbnoMaxHealth * DownedHealthRegeneration.CeilingFraction;
+        double ceiling = vitals.DbnoMaxHealth * FullBodyTourniquet.HealToFraction;
 
         Assert.True(vitals.Down());
         // Drop DBNO health well below 75% (past downing immunity).
@@ -121,10 +125,10 @@ public sealed class AugmentSkillTests
         Assert.True(regen.IsRunning);
 
         // One period later: healed by 1 HP, bleed-out paused.
-        clock[0] += DownedHealthRegeneration.DefaultPeriodSeconds;
+        clock[0] += FullBodyTourniquet.PeriodSeconds;
         vitals.Advance(clock[0]);
         regen.Advance(clock[0]);
-        Assert.Equal(lowHp + DownedHealthRegeneration.DefaultHealthPerPeriod, vitals.DbnoHealth, 6);
+        Assert.Equal(lowHp + FullBodyTourniquet.HealthPerSecond, vitals.DbnoHealth, 6);
         Assert.True(vitals.IsDbno);
 
         // Advance far past the time needed to reach 75%.
@@ -169,7 +173,7 @@ public sealed class AugmentSkillTests
         clock[0] += 1;
         vitals.Advance(clock[0]);
         regen.Advance(clock[0]);
-        Assert.Equal(hpAfterCrawl + DownedHealthRegeneration.DefaultHealthPerPeriod, vitals.DbnoHealth, 6);
+        Assert.Equal(hpAfterCrawl + FullBodyTourniquet.HealthPerSecond, vitals.DbnoHealth, 6);
     }
 
     [Fact]

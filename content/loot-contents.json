@@ -694,6 +694,102 @@
       ]
     },
     {
+      "name": "GreatMullein",
+      "tags": [
+        "Socket.LootContainer.Nature.GreatMullein"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Salvage_TorchGinger",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agave",
+      "tags": [
+        "Socket.LootContainer.Nature.Agave"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Agave",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mushroom",
+      "tags": [
+        "Socket.LootContainer.Nature.Mushroom"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Mushroom",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Moss",
+      "tags": [
+        "Socket.LootContainer.Nature.Moss",
+        "Socket.LootContainer.Nature.WaterTank"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Moss",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resin",
+      "tags": [
+        "Socket.LootContainer.Nature.Resin"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Resin",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
       "name": "SnowPile",
       "tags": [
         "Loot.Container.SnowPile"
@@ -920,6 +1016,94 @@
           "amount": {
             "min": 2,
             "max": 4
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "Crashed ARC Courier",
+      "tags": [
+        "Loot.Activity.CourierWreckage"
+      ],
+      "stacks": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Category.Area.ARC",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Metal",
+          "amount": {
+            "min": 2,
+            "max": 4
+          },
+          "weight": 3
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Core",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 2
+        },
+        {
+          "item": "DA_Item_Salvage_AdvancedARCPowercell",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        },
+        {
+          "item": "DA_Item_Salvage_PingerPart",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "Crashed ARC Probe",
+      "tags": [
+        "Loot.Activity.ARCProbeCrashed"
+      ],
+      "stacks": {
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Category.Area.ARC",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 4
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Metal",
+          "amount": {
+            "min": 1,
+            "max": 3
+          },
+          "weight": 2
+        },
+        {
+          "item": "DA_Item_Salvage_Mat_ARC_Core",
+          "amount": {
+            "min": 1,
+            "max": 2
           },
           "weight": 1
         }
