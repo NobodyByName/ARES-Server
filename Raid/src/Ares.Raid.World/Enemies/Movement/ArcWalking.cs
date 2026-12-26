@@ -576,11 +576,17 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     // Near its target it goes where it sees it from, and may draw back.
     private ArcStrideOrder Maneuver(double clock, ArcPerception perception, Double3 target, ArcManeuvers maneuvers)
     {
+        if (!Moves)
+        {
+            maneuvers.Drop();
+            return Stand(target);
+        }
+
         Double3? before = maneuvers.Goal;
         double eyes = Sight is { } sight ? sight.Eye.Z - Stride.Ground.Z : _profile.Height;
         double speed = Level(Stride.Velocity);
         Double3 heading = speed > MovingSpeed ? Stride.Velocity with { Z = 0 } * (1 / speed) : default;
-        ArcFooted self = new(Stride.Ground, Stride.Start, heading, eyes, _profile.ChaseSpeed, _goal is not null && !Wants);
+        ArcFooted self = new(Stride.Ground, Stride.Start, heading, eyes, _profile.ChaseSpeed * Stride.SpeedLeft, _goal is not null && !Wants);
         ArcManeuver next = maneuvers.Next(clock, perception, target, self);
         if (next == ArcManeuver.Move && maneuvers.Goal != before)
         {
