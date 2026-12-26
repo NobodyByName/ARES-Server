@@ -292,14 +292,6 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-2-6-5"></a>Vertical Grip II | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-6-6"></a>Vertical Grip III | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 
-<a id="content-root-3-2-7"></a>
-
-### Tech mods
-
-| Content | Status | Details |
-| --- | --- | --- |
-| <a id="content-root-3-2-7-0"></a>Deprecated Anvil Splitter | Present | Only a leftover in the game's files: it changes nothing on a weapon. |
-
 <a id="content-root-3-3"></a>
 
 ## Shields

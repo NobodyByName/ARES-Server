@@ -2795,17 +2795,6 @@ globalThis.AresContent = {
                   ]
                 }
               ]
-            },
-            {
-              "name": "Tech mods",
-              "children": [
-                {
-                  "name": "Deprecated Anvil Splitter",
-                  "technical": "DA_Item_WeaponMod_Tech_ProjectileSplitter",
-                  "status": "present",
-                  "note": "Only a leftover in the game's files: it changes nothing on a weapon."
-                }
-              ]
             }
           ]
         },
@@ -8780,29 +8769,6 @@ globalThis.AresContent = {
               "technical": "DA_Item_ChamberStation_AssemblyStation_03",
               "status": "working",
               "note": "Upgraded from the level below in the game. Its recipes are in."
-            }
-          ]
-        },
-        {
-          "name": "Recycle Station",
-          "children": [
-            {
-              "name": "Recycle Station I",
-              "technical": "DA_Item_RecycleStation_01",
-              "status": "missing",
-              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
-            },
-            {
-              "name": "Recycle Station II",
-              "technical": "DA_Item_ChamberStation_RecycleStation_02",
-              "status": "missing",
-              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
-            },
-            {
-              "name": "Recycle Station III",
-              "technical": "DA_Item_ChamberStation_RecycleStation_03",
-              "status": "missing",
-              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
             }
           ]
         },

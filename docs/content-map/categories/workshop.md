@@ -69,30 +69,20 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 <a id="content-root-6-6"></a>
 
-## Recycle Station
-
-| Content | Status | Details |
-| --- | --- | --- |
-| <a id="content-root-6-6-0"></a>Recycle Station I | Not implemented | Only a leftover in the game's files: nothing builds it, and it makes nothing. |
-| <a id="content-root-6-6-1"></a>Recycle Station II | Not implemented | Only a leftover in the game's files: nothing builds it, and it makes nothing. |
-| <a id="content-root-6-6-2"></a>Recycle Station III | Not implemented | Only a leftover in the game's files: nothing builds it, and it makes nothing. |
-
-<a id="content-root-6-7"></a>
-
 ## Workbench
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-7-0"></a>Workbench | Working | Every account has it from the start. It stands in the 3D workshop, and its recipes can be crafted. |
+| <a id="content-root-6-6-0"></a>Workbench | Working | Every account has it from the start. It stands in the 3D workshop, and its recipes can be crafted. |
 
-<a id="content-root-6-8"></a>
+<a id="content-root-6-7"></a>
 
 ## Scrappy
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-6-8-0"></a>Scrappy I | Working | Every account has him from the start, and his finds can be collected. Food doesn't bring its extra random item yet. |
-| <a id="content-root-6-8-1"></a>Scrappy II | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
-| <a id="content-root-6-8-2"></a>Scrappy III | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
-| <a id="content-root-6-8-3"></a>Scrappy IV | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
-| <a id="content-root-6-8-4"></a>Scrappy V | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
+| <a id="content-root-6-7-0"></a>Scrappy I | Working | Every account has him from the start, and his finds can be collected. Food doesn't bring its extra random item yet. |
+| <a id="content-root-6-7-1"></a>Scrappy II | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
+| <a id="content-root-6-7-2"></a>Scrappy III | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
+| <a id="content-root-6-7-3"></a>Scrappy IV | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
+| <a id="content-root-6-7-4"></a>Scrappy V | Working | Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run. |
