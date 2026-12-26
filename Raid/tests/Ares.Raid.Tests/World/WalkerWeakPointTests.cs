@@ -77,7 +77,8 @@ public sealed class WalkerWeakPointTests
     [Fact]
     public void A_bully_that_loses_its_last_leg_while_it_winds_up_does_not_charge()
     {
-        WalkerYard yard = new(Arcs.Bully, shutIn: false);
+        // One that staggers would drop its charge for that.
+        WalkerYard yard = new(Arcs.Bully, shutIn: false, build => build with { Profile = build.Profile with { Staggers = [] } });
         yard.Run(1);
         yard.Player(5000);
         yard.Fight();

@@ -49,6 +49,8 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Queen, Arcs.Matriarch], With(arc => arc.Stomp));
         Assert.Equal([Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully], With(arc => arc.ThrowOff));
 
+        Assert.Equal([Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch], With(arc => arc.Staggers.FirstOrDefault()));
+
         // The Queen and the Matriarch hurt players with their feet instead.
         Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen, Arcs.Matriarch]), With(arc => arc.BodyHits));
         Assert.Equal([Arcs.Comet, Arcs.Surveyor, Arcs.Bully], With(arc => arc.Ram));
@@ -255,7 +257,7 @@ public sealed class ArcContentTests : IDisposable
     [Theory]
     [InlineData("\"bone\": \"Head_01\"", "\"bone\": \"\"")]
     [InlineData("\"turnRate\": 130,", "\"turnRate\": 0,")]
-    [InlineData("\"gunTilt\": 45 }", "\"gunTilt\": 91 }")]
+    [InlineData("\"gunTilt\": 45,", "\"gunTilt\": 91,")]
     public void A_head_without_a_bone_or_that_never_turns_is_refused(string shipped, string replacement)
     {
         ShippedContent.CopyTo(_directory);
@@ -345,7 +347,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("bastion", "\"degrees\": 25", "\"degrees\": 91")]
     [InlineData("bastion", "\"throwSpeed\": 500", "\"throwSpeed\": 0")]
     [InlineData("bastion", "\"throwSpeed\": 500", "\"throwSpeed\": 2499")]
-    [InlineData("bastion", "\"head\": { \"bone\": \"Head_01\", \"turnRate\": 130, \"gunTilt\": 45 }", "\"head\": null")]
+    [InlineData("bastion", "\"head\": { \"bone\": \"Head_01\", \"turnRate\": 130, \"gunTilt\": 45, \"slumpDegrees\": 20 }", "\"head\": null")]
     public void Throwing_players_off_out_of_range_is_refused(string arc, string shipped, string replacement)
     {
         ShippedContent.CopyTo(_directory);
@@ -354,6 +356,21 @@ public sealed class ArcContentTests : IDisposable
         Assert.Contains(shipped, text, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
         Assert.Contains($"{arc} throwOff", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 6", "\"partTags\": [], \"seconds\": 6", "staggers")]
+    [InlineData("\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 6", "\"partTags\": [\" \"], \"seconds\": 6", "staggers")]
+    [InlineData("\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 6", "\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 0", "staggers")]
+    [InlineData("\"slumpDegrees\": 20", "\"slumpDegrees\": 91", "walking.head")]
+    public void Staggering_out_of_range_is_refused(string shipped, string replacement, string block)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bastion));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains($"bastion {block}", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Theory]

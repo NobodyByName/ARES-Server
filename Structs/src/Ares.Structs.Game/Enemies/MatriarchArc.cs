@@ -70,7 +70,7 @@ public static class MatriarchArc
         ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [39] = [33], [50] = [44], [61] = [55], [72] = [66], [83] = [77], [94] = [88] },
 
         // The cover of its core opens with its shield, which is missing, and while it is stunned.
-        Animations = new ArcAnimationSet(QueenArc.AnimationsSlot, QueenArc.AnimationCount, []) { CoreCover = new ArcCoreCover(3, WhileStunned: true) },
+        Animations = new ArcAnimationSet(QueenArc.AnimationsSlot, QueenArc.AnimationCount, []) { CoreCover = new ArcCoreCover(3, WhileStunned: true), Stagger = QueenArc.StaggerAnimation },
     };
 }
 

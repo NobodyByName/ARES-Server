@@ -253,9 +253,11 @@ public sealed partial class WorldArcs
         DamageEvents.Add(new ArcDamageLogEntry(DamageEventName, string.Create(CultureInfo.InvariantCulture,
             $"{Describe(arc)} {what}; event 0x{damageEvent.EventId:x8}: {Changes(model, outcome)}; part hp {(outcome.Changes.FirstOrDefault(change => !change.Propagated) is { } changed ? changed.Health : 0):0.0}, frame hp {health.FrameHealth:0.0}/{model.Parts[model.FramePartId].MaxHealth:0}")));
         bool killed = outcome.FrameDestroyed;
+        List<ArcDamagePart> broken = [];
         foreach (ArcPartChange change in outcome.Changes.Where(change => change.Reason == ArcDamageReason.Destroyed && change.PartId != model.FramePartId))
         {
             Broke(arc, motion, model.Parts[change.PartId], instigator);
+            broken.Add(model.Parts[change.PartId]);
             if (!outcome.FrameDestroyed)
             {
                 BreakOff(arc, motion, change.PartId, now);
@@ -282,6 +284,7 @@ public sealed partial class WorldArcs
                 }
 
                 Broke(arc, motion, model.Parts[chained], OwnInstigator(arc));
+                broken.Add(model.Parts[chained]);
             }
         }
 
@@ -292,6 +295,10 @@ public sealed partial class WorldArcs
             LeaveFire(arc, motion, now);
             FallApart(arc, motion, now);
             WreckLoot?.Died(arc.Index, arc.Class.EnemyType, now, SearchedParts(arc));
+        }
+        else
+        {
+            broken.ForEach(part => Stagger(arc, motion, part, now));
         }
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);

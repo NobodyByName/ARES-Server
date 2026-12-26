@@ -57,6 +57,9 @@ public sealed record ArcProfile
     /// <summary>When it throws players off who stand on it, or null for an ARC that does not.</summary>
     public ArcThrowOffProfile? ThrowOff { get; init; }
 
+    /// <summary>What makes it stagger, the first that fits a part that breaks; none for an ARC that does not.</summary>
+    public IReadOnlyList<ArcStaggerProfile> Staggers { get; init; } = [];
+
     /// <summary>How it flies, or null for an ARC that moves some other way.</summary>
     public ArcMovementProfile? Flight => Movement as ArcMovementProfile;
 }

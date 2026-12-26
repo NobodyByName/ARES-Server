@@ -78,6 +78,9 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
     /// <summary>The animations its weapons play.</summary>
     public IReadOnlyList<ArcWeaponAnimation> OnWeapon { get; init; } = [];
 
+    /// <summary>The animation that plays while it staggers, and played backward ends that; null for an ARC that has none.</summary>
+    public int? Stagger { get; init; }
+
     /// <summary>The cover over its core that opens now and then; null for an ARC that has none.</summary>
     public ArcCoreCover? CoreCover { get; init; }
 }

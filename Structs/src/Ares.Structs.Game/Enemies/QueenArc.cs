@@ -48,6 +48,9 @@ public static class QueenArc
     /// <summary>How many animations it has: the cover of its core, looking about, raising and lowering its launcher, and staggering.</summary>
     public const int AnimationCount = 5;
 
+    /// <summary>The animation that plays while it staggers.</summary>
+    public const int StaggerAnimation = 4;
+
     /// <summary>
     /// The blackboard of a giant walking ARC, which the Matriarch has too. It has no debris list and no
     /// <see cref="ArcBlackboard.CombatRecordSlot"/> (both -1): the variable other ARCs keep that in holds its animations.
@@ -93,7 +96,7 @@ public static class QueenArc
         ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [30] = [24], [41] = [35], [52] = [46], [63] = [57], [74] = [68], [85] = [79] },
 
         // The cover of its core opens for an attack, but not for its grenades or its stomp.
-        Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, []) { CoreCover = new ArcCoreCover(0, ShockwaveSeconds: 3) },
+        Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, []) { CoreCover = new ArcCoreCover(0, ShockwaveSeconds: 3), Stagger = StaggerAnimation },
     };
 }
 

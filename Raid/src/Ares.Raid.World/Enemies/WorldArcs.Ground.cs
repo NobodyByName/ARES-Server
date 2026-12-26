@@ -111,8 +111,9 @@ public sealed partial class WorldArcs
             Animate(arc, animator, motion, ground, perception, now);
         }
 
-        // Stunned it stands still and faces no one; what is mounted somewhere does not turn at all.
-        if (!motion.Stunned)
+        // Stunned or staggering it stands still and faces no one; what is mounted somewhere does not turn at all.
+        ground.Slump(motion.Staggered && !IsWreck(arc));
+        if (!motion.Helpless)
         {
             ground.Advance(now, perception, AbilityHoldsStill(motion));
         }
@@ -151,6 +152,7 @@ public sealed partial class WorldArcs
         {
             animator.Update(now, perception.Alertness);
             animator.Shoot(motion.Gun is { Fires: true });
+            animator.Stagger(motion.Staggered);
             if (arc.Class.Animations is { OnWeapon.Count: > 0 })
             {
                 foreach (IArcWeaponAbility weapon in motion.Abilities.OfType<IArcWeaponAbility>())

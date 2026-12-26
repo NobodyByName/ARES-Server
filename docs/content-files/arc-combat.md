@@ -16,6 +16,7 @@
 - [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, how a Spotter alerts, and whom a Bombardier and a Matriarch call
 - [Damage to ARCs](#damage-to-arcs)
+- [Staggering](#staggering): which broken parts stop a large ARC for a moment
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
@@ -476,6 +477,29 @@ Per ARC, `damage` in its own file:
 | `collisionDamage` | Frame damage from crashing, by how hard: `verySmall` to `veryHeavy`. |
 | `stuckSelfDestructSeconds` | A broken ARC stuck on the ground destroys itself after this long. |
 | `upsideDownSelfDestructSeconds` | The same for an ARC lying upside down. |
+
+## Staggering
+
+`staggers` in `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/bully.json`, `arcs/queen.json` and `arcs/matriarch.json`: when
+a player breaks one of these parts, the ARC staggers. It stands still, drops the attack it was in and starts no other until it
+is over. It keeps its target meanwhile. The heads of a Bastion, a Bombardier and a Bully hang to one side, and a Queen and a
+Matriarch have an animation for it.
+
+A Bastion and a Bombardier stagger for 8 seconds when the weak point of the head breaks, for 6 when a leg's joint does and
+for 3 when the upper half of a leg does. A Bully staggers for a second when it loses any half of a leg, a Queen and a Matriarch for 5
+seconds in a fight. The parts and the times come from the game's own files. A shot at the open core of a Queen or a Matriarch
+doesn't make her stagger yet.
+
+**To make them never stagger:** leave `staggers` out.
+
+The first entry that fits the part counts.
+
+| Field | Meaning |
+| --- | --- |
+| `partTags` | Which parts: those with all of these tags in the game data. |
+| `seconds` | How long it staggers. |
+| `again` | `true`: also while it staggers already, from the start. `false`, the default: such a part changes nothing then. |
+| `combatOnly` | `true`: only while it fights. `false` when left out. |
 
 ## Bullet force
 

@@ -454,6 +454,7 @@ game's; the rest is the Queen's.
 | `head` | The head that turns on its body and carries its eyes and its gun. Leave it out for an ARC that looks where its body faces. |
 | `head.bone`, `head.turnRate` | Which part that is, and how fast it turns, in degrees per second. A player who runs around it faster stays ahead of its gun. |
 | `head.gunTilt` | How far the gun on it tilts up and down, in degrees, 0 to 90. It holds its fire at anyone higher or lower than that. A guess. |
+| `head.slumpDegrees` | How far it hangs to its right while the ARC [staggers](arc-combat.md#staggering), in degrees, -90 to 90; to its left below 0. It doesn't hang when left out. |
 | `maneuvers` | [What it does near its target](#near-its-target). Leave it out for an ARC that only stops there. |
 
 ### Near its target

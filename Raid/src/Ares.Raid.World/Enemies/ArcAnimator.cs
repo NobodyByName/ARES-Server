@@ -87,6 +87,16 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         PlayWhile(cover.Animation, (cover.WhileStunned && stunned) || now - _shockwaveAt < cover.ShockwaveSeconds);
     }
 
+    /// <summary>Plays the animation of a stagger (<see cref="ArcAnimationSet.Stagger"/>), and plays it back afterwards.</summary>
+    /// <param name="staggers">Whether it staggers.</param>
+    public void Stagger(bool staggers)
+    {
+        if (set.Stagger is { } animation)
+        {
+            PlayWhile(animation, staggers);
+        }
+    }
+
     /// <summary>Opens its ball for an attack, the half that faces its target; one already open stays as it is.</summary>
     /// <param name="upright">Whether the ball's Z axis points up.</param>
     /// <param name="alongX">Whether its target is on the side of the ball's X axis.</param>

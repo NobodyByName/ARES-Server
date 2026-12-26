@@ -364,6 +364,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     public override void ShakeHead(double degrees, double seconds) => _head?.Shake(degrees, seconds);
 
     /// <inheritdoc/>
+    public override void Slump(bool hangs) => _head?.Slump(hangs);
+
+    /// <inheritdoc/>
     public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
 
     /// <inheritdoc/>
