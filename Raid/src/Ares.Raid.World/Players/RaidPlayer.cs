@@ -49,9 +49,12 @@ public sealed class RaidPlayer
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
         Gas = new PlayerGas(Vitals);
-        Grabs = new PlayerGrabs(Vitals);
+        Grabs = new PlayerGrabs(Vitals, Skills.Has(GameNames.SkillTags.AutomaticTickDetach) ? gameData.AugmentSkills.AntiTickDetachDelaySeconds : null);
         StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
+            : null;
+        ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
+            ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
@@ -187,6 +190,9 @@ public sealed class RaidPlayer
 
     /// <summary>The stamina hits give the character; null without the skill for it.</summary>
     public DamageStaminaBoost? StaminaBoost { get; }
+
+    /// <summary>The stamina a character gets when its shield breaks (Emergency Adrenaline); null without the skill for it.</summary>
+    public ShieldBreakStaminaBoost? ShieldBreakBoost { get; }
 
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }

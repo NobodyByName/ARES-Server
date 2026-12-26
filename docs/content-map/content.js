@@ -360,7 +360,7 @@ globalThis.AresContent = {
               "name": "Augment skills",
               "id": "augment-skills",
               "status": "present",
-              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++ and Emergency Tourniquet, not yet shown in a live run. The other six do nothing yet."
+              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field and Emergency Adrenaline, not yet shown in a live run. The other four do nothing yet."
             }
           ]
         },
@@ -9934,20 +9934,14 @@ globalThis.AresContent = {
             {
               "name": "Anti-Tick Field",
               "technical": "DA_CharacterSkill_AntiTickField",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Looting Mk. 2. It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Looting Mk. 2. Ticks that hold on to the raider are thrown off after a second; not yet shown in a live run."
             },
             {
               "name": "Emergency Adrenaline",
               "technical": "DA_CharacterSkill_EmergencyADDS",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Looting Mk. 3 (Cautious). It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Looting Mk. 3 (Cautious). The raider gets some stamina over 5 seconds when their shield breaks. How long it takes before another break does so is a guess; not yet shown in a live run."
             },
             {
               "name": "Emergency Tourniquet",

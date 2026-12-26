@@ -10,6 +10,7 @@
 - [Carried objects](#carried-objects)
 - [Mines](#mines)
 - [Bull Rush](#bull-rush)
+- [Augment skills](#augment-skills)
 - [Grappling Hook](#grappling-hook)
 
 ## Damage and death
@@ -265,6 +266,19 @@ no damage, and an ARC turns on the raider who rushed it.
 | `weak` | The force of a rush that starts with less than 40 stamina, or right at the start of a sprint. |
 
 All four values are guesses, and so is that an ARC gets the same push as a raider and turns on whoever rushed it.
+
+## Augment skills
+
+`augment-skills.json` sets what the skills of two augments do where the game data doesn't say. All values must be above 0.
+
+| Field | Meaning |
+| --- | --- |
+| `antiTickDetachDelaySeconds` | Looting Mk. 2: seconds until Ticks that hold on to the raider are thrown off. |
+| `emergencyAdrenalineStamina` | Looting Mk. 3 (Cautious): stamina the raider gets in all when their shield breaks. |
+| `emergencyAdrenalineSeconds` | Seconds over which that stamina comes in. |
+| `emergencyAdrenalineCooldownSeconds` | Seconds before another break of the shield gives stamina again. |
+
+The stamina and how long it takes are those of the game's weak Adrenaline Shot. The seconds before the next one are a guess.
 
 ## Grappling Hook
 
