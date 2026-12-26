@@ -321,33 +321,41 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        ShieldBreakStaminaBoost boost = new(vitals, TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15);
+        ShieldBreakStaminaBoost boost = new(vitals, rules);
 
         // Non-breaking hit does not trigger.
         PlayerDamageOutcome chip = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 1, ArmorZone.Body));
         Assert.False(chip.ShieldBroke);
-        Assert.Equal(0, boost.Take());
+        Assert.Equal(0, boost.Take(Start));
 
-        // First shield break fires boost and Take drains it.
+        // The first break gives a little at once and the rest over the next seconds.
         double fullShield = vitals.Shield.MaxHealth;
         PlayerDamageOutcome firstBreak = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body));
         Assert.True(firstBreak.ShieldBroke);
-        Assert.Equal((float)TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, boost.Take());
-        Assert.Equal(0, boost.Take());
+        Assert.Equal(0.5f, boost.Take(Start), 1e-4f);
+        Assert.Equal(0, boost.Take(Start + 0.05));
+        Assert.Equal(5, boost.Take(Start + 1), 1e-4f);
+        Assert.Equal(20, boost.Take(Start + 10), 1e-4f);
+        Assert.Equal(0, boost.Take(Start + 11));
 
         // Second break during cooldown is ignored.
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
-        clock[0] = Start + ShieldBreakStaminaBoost.DefaultCooldownSeconds - 0.1;
+        clock[0] = Start + rules.EmergencyAdrenalineCooldownSeconds - 0.1;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
-        Assert.Equal(0, boost.Take());
+        Assert.Equal(0, boost.Take(clock[0]));
 
         // Break after cooldown fires again.
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
-        clock[0] = Start + ShieldBreakStaminaBoost.DefaultCooldownSeconds;
+        clock[0] = Start + rules.EmergencyAdrenalineCooldownSeconds;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
-        Assert.Equal((float)TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, boost.Take());
+        Assert.True(boost.Take(clock[0]) > 0);
+
+        // Going down ends it.
+        Assert.True(vitals.Down());
+        Assert.Equal(0, boost.Take(clock[0] + 5));
     }
 
     [Fact]
@@ -357,11 +365,11 @@ public sealed class AugmentSkillTests
         bool[] fumes = [true];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        ShieldBreakStaminaBoost boost = new(vitals, TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => fumes[0]);
+        ShieldBreakStaminaBoost boost = new(vitals, TestGameData.Raid.AugmentSkills, () => fumes[0]);
 
         double fullShield = vitals.Shield.MaxHealth;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
-        Assert.Equal(0, boost.Take());
+        Assert.Equal(0, boost.Take(Start));
 
         // Once unblocked, the very next break fires immediately without cooldown.
         fumes[0] = false;
@@ -369,7 +377,7 @@ public sealed class AugmentSkillTests
         Assert.True(vitals.SetShieldHealth(fullShield));
         clock[0] = Start + 1;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
-        Assert.Equal((float)TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, boost.Take());
+        Assert.True(boost.Take(clock[0]) > 0);
     }
 
     [Fact]

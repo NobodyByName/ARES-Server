@@ -54,7 +54,7 @@ public sealed class RaidPlayer
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
-            ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => StaminaLeft is { RechargeBlockedByFumes: true })
+            ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;

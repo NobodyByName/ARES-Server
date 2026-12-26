@@ -46,7 +46,7 @@ public sealed partial class PlayerChannels
             movement.GiveStamina(movement.Frame + 1, given);
         }
 
-        if (_member.ShieldBreakBoost?.Take() is { } shieldBoost and > 0)
+        if (_member.ShieldBreakBoost?.Take(_raid.WorldSeconds(now)) is { } shieldBoost and > 0)
         {
             movement.GiveStamina(movement.Frame + 1, shieldBoost);
         }

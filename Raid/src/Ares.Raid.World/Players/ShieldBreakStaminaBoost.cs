@@ -1,33 +1,37 @@
-using Ares.Structs.Game.Movement;
+using Ares.Common.Game.Players;
+using Ares.Structs.Game.Characters;
 
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// The stamina boost granted when a character's shield breaks (the augment skill Emergency Adrenaline,
-/// <c>DA_CharacterSkill_EmergencyADDS</c>).
-/// <para>
-/// Note: <c>GE_CharacterSkill_EmergencyADDS</c> exports no magnitude or cooldown modifiers in game data, so the boost
-/// comes from <c>content/augment-skills.json</c> and the cooldown defaults to <see cref="DefaultCooldownSeconds"/>.
-/// </para>
+/// The stamina a character with an augment for it gets when its shield breaks (the skill Emergency Adrenaline): a weak
+/// Adrenaline Shot, which gives a little every <see cref="AdrenalineShotEffect.PeriodSeconds"/> for a while. Then it takes a
+/// while before another break gives any. How much, how long and how often is server content
+/// (<see cref="AugmentSkillRules"/>). Going down ends it. Times are the raid's world time, in seconds.
 /// <para>Not thread-safe: the raid's game loop owns it.</para>
 /// </summary>
 public sealed class ShieldBreakStaminaBoost
 {
-    /// <summary>Default cooldown in seconds before another shield break may grant the boost.</summary>
-    public const double DefaultCooldownSeconds = StaminaParameters.DamageBoostCooldownSeconds;
+    // The period is a rounded number, so an execution can fall right before its time.
+    private const double PeriodTolerance = 1e-4;
 
+    private readonly double _perPeriod;
+    private readonly int _periods;
     private double _readyAt = double.NegativeInfinity;
-    private float _waiting;
+    private double? _startedAt;
+    private int _given;
 
     /// <summary>Starts with the boost ready.</summary>
     /// <param name="vitals">The character's vitals.</param>
-    /// <param name="amount">Stamina granted when the shield breaks.</param>
-    /// <param name="cooldownSeconds">Seconds before another shield break can trigger the boost.</param>
-    /// <param name="blocked">Whether something keeps the character from getting stamina now: the boost is skipped and stays ready.</param>
-    public ShieldBreakStaminaBoost(PlayerVitals vitals, double amount,
-        double cooldownSeconds = DefaultCooldownSeconds, Func<bool>? blocked = null)
+    /// <param name="rules">What a break gives, and how often.</param>
+    /// <param name="blocked">Whether something keeps the character from getting stamina now: a break then gives none, and the boost stays ready.</param>
+    public ShieldBreakStaminaBoost(PlayerVitals vitals, AugmentSkillRules rules, Func<bool>? blocked = null)
     {
         ArgumentNullException.ThrowIfNull(vitals);
+        ArgumentNullException.ThrowIfNull(rules);
+        // The first one comes at once.
+        _periods = (int)Math.Floor((rules.EmergencyAdrenalineSeconds / AdrenalineShotEffect.PeriodSeconds) + PeriodTolerance) + 1;
+        _perPeriod = rules.EmergencyAdrenalineStamina / _periods;
         vitals.Damaged += outcome =>
         {
             if (!outcome.ShieldBroke || vitals.Time < _readyAt || blocked?.Invoke() == true)
@@ -35,17 +39,31 @@ public sealed class ShieldBreakStaminaBoost
                 return;
             }
 
-            _waiting += (float)amount;
-            _readyAt = vitals.Time + cooldownSeconds;
+            _startedAt = vitals.Time;
+            _given = 0;
+            _readyAt = vitals.Time + rules.EmergencyAdrenalineCooldownSeconds;
         };
+        vitals.StatusChanged += _ => _startedAt = null;
     }
 
-    /// <summary>Takes the stamina given since the last call, for the character's simulation to add.</summary>
-    /// <returns>The stamina; 0 when no shield break granted any.</returns>
-    public float Take()
+    /// <summary>Takes the stamina due since the last call, for the character's simulation to add.</summary>
+    /// <param name="now">World time.</param>
+    /// <returns>The stamina; 0 when none is due.</returns>
+    public float Take(double now)
     {
-        float taken = _waiting;
-        _waiting = 0;
+        if (_startedAt is not { } startedAt)
+        {
+            return 0;
+        }
+
+        int due = (int)Math.Clamp(Math.Floor(((now - startedAt) / AdrenalineShotEffect.PeriodSeconds) + PeriodTolerance) + 1, _given, _periods);
+        float taken = (float)((due - _given) * _perPeriod);
+        _given = due;
+        if (due == _periods)
+        {
+            _startedAt = null;
+        }
+
         return taken;
     }
 }

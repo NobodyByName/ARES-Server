@@ -1,10 +1,12 @@
 namespace Ares.Common.Game.Players;
 
-/// <summary>
-/// Server-side tunables for augment skills whose values are not exported in game data (<c>content/augment-skills.json</c>).
-/// </summary>
-/// <param name="AntiTickDetachDelaySeconds">Seconds before Anti-Tick Field automatically detaches grabbing Ticks.</param>
-/// <param name="EmergencyAdrenalineStamina">Stamina granted when a character's shield breaks with Emergency Adrenaline.</param>
+/// <summary>What the skills of augments do where the game data does not say (<c>content/augment-skills.json</c>).</summary>
+/// <param name="AntiTickDetachDelaySeconds">Seconds until Anti-Tick Field throws off the ARCs that hold on to a raider.</param>
+/// <param name="EmergencyAdrenalineStamina">Stamina Emergency Adrenaline gives in all when a raider's shield breaks.</param>
+/// <param name="EmergencyAdrenalineSeconds">Seconds over which it gives that stamina.</param>
+/// <param name="EmergencyAdrenalineCooldownSeconds">Seconds before another break of the shield gives any.</param>
 public sealed record AugmentSkillRules(
     double AntiTickDetachDelaySeconds,
-    double EmergencyAdrenalineStamina);
+    double EmergencyAdrenalineStamina,
+    double EmergencyAdrenalineSeconds,
+    double EmergencyAdrenalineCooldownSeconds);
