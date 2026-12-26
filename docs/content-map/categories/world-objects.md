@@ -52,7 +52,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-37"></a>Sct Security Camera 01 A | Present | Can be searched on Blue Gate and Riven Tides; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-38"></a>Solar Panel Hatch 03 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-39"></a>Solar Panel Hatch 03 B | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-40"></a>Sosbooth 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-40"></a>Sosbooth 01 A | Working | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional. |
 | <a id="content-root-14-0-41"></a>Street Sweeper 01 A | Present | Can be searched on Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-42"></a>Truck Utility 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-43"></a>Vent 03 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
@@ -64,9 +64,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-49"></a>Cmr Cupboard Cafe 01 Drawer 02 A | Not implemented |  |
 | <a id="content-root-14-0-50"></a>Cmr Freezer 01 Lid 01 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-51"></a>Cmr Fridge L 01 Lid 01 A | Present | Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-52"></a>Information Terminal 01 Lid 01 A | Present | Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-52"></a>Information Terminal 01 Lid 01 A | Working | Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis. Drop rates are provisional. |
 | <a id="content-root-14-0-53"></a>Large Ticket Booth Lid | Not implemented |  |
-| <a id="content-root-14-0-54"></a>Phone Booth Lid | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-54"></a>Phone Booth Lid | Working | Can be searched on Pendola Pass. Drop rates are provisional. |
 | <a id="content-root-14-0-55"></a>Shrub 03 H | Not implemented |  |
 | <a id="content-root-14-0-56"></a>Cmr Shelf 03 Drawer C | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-57"></a>Stacking Box 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
@@ -110,7 +110,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-95"></a>Arc Payload 01 | Not implemented |  |
 | <a id="content-root-14-0-96"></a>Destroyed Robot 01 Torso Lid A | Not implemented |  |
 | <a id="content-root-14-0-97"></a>Wasabi Panel | Working | Drop rates are provisional. |
-| <a id="content-root-14-0-98"></a>Raider Weapon Case 01 Lid A | Present | The better weapon cases can be searched on every map; ordinary ones are left out by default. Not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-98"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map; ordinary ones are left out by default. Drop rates are provisional. |
 | <a id="content-root-14-0-99"></a>Rsr Cabinet M 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-100"></a>Rsr Cabinet S 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-101"></a>Rsr Cabinet S 02 | Working | Drop rates are provisional. |
@@ -142,7 +142,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-127"></a>Res Closet 01 A Lid 01 A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-128"></a>Res Closet 02 Lid 01 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-129"></a>Res Closet 02 Lid 02 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-130"></a>Console Chest Drawer 01 | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-130"></a>Console Chest Drawer 01 | Working | Can be searched on Pendola Pass. Drop rates are provisional. |
 | <a id="content-root-14-0-131"></a>Res Drawer 01 Shelf A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-132"></a>Res Drawer Medical 01 A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-133"></a>Res Dumpster Lid 01 | Present | Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
@@ -161,7 +161,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-146"></a>Res Tv Unit 01 A Lid 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-147"></a>Venetian Drawer 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-148"></a>Sct Crate 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-149"></a>Sct Locker 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-149"></a>Sct Locker 01 A | Working | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional. |
 | <a id="content-root-14-0-150"></a>Sct Locker Medical 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-151"></a>Truck Scanner 01 Lid A | Present | Can be searched on Blue Gate and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-152"></a>Truck Scanner 01 Lid B | Present | Can be searched on Blue Gate and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
