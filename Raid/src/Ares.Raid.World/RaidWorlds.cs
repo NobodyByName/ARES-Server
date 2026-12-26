@@ -109,6 +109,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
         SupplyDepots = SupplyDepotCatalog.Of(Replication, paths, gameData.Map);
         QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map);
+        BirdFlocks = BirdFlockCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -176,6 +177,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the map's supply depots, or null on a map without any.</summary>
     internal SupplyDepotCatalog? SupplyDepots { get; }
+
+    /// <summary>How clients get the map's flocks of birds, or null on a map without any.</summary>
+    internal BirdFlockCatalog? BirdFlocks { get; }
 
     /// <summary>How clients get the map's flash freezes, or null on a map without any.</summary>
     internal FlashFreezeCatalog? FlashFreezes { get; }

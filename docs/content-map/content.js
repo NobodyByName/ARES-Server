@@ -54,6 +54,12 @@ globalThis.AresContent = {
               "id": "bridges",
               "status": "present",
               "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
+            },
+            {
+              "name": "Birds",
+              "id": "birds",
+              "status": "present",
+              "note": "Flocks of birds fly away from raiders who come near and come back later, for everyone in the raid; not yet shown in a live run. Landings and other big impacts don't scare them yet. Pendola Pass and Stella Montis have none."
             }
           ]
         },
@@ -178,7 +184,7 @@ globalThis.AresContent = {
             {
               "name": "Bird City",
               "status": "present",
-              "note": "The additional ziplines of Buried City, shot out by launchers; not yet shown in a live run. There are more bird nests to search than in a regular raid; how many more is a guess. The birds are missing."
+              "note": "The additional ziplines of Buried City, shot out by launchers; not yet shown in a live run. There are more bird nests to search than in a regular raid; how many more is a guess. Buried City has 35 more flocks of birds, which fly away from raiders."
             },
             {
               "name": "Harvester",

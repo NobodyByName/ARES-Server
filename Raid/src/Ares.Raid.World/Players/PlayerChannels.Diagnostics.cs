@@ -527,6 +527,9 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>The map's flocks of birds: those this client has and those a raider scared in the raid; empty on a map without any.</summary>
+    public string BirdFlocks => _raid.BirdFlocks is { } flocks ? $"ready={_families.Of<PlayerBirdFlocks>().Ready} disturbed={flocks.Disturbed}/{flocks.Count}" : "";
+
     /// <summary>
     /// The raid's flash freezes: whether this client has the actor that brings them, the lamps it has, the middle of the area
     /// there is one over, and when the last one started and ended; empty in a raid without any.
