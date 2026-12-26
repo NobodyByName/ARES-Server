@@ -78,8 +78,8 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
     }
 
     /// <summary>
-    /// Distance from the prompt beyond which an open container closes: the prompt distance while the character is
-    /// held at the container, plus the server's leeway.
+    /// Distance of the character's middle from the prompt beyond which an open container closes: the prompt distance while the
+    /// character is held at the container, plus the server's leeway.
     /// </summary>
     public double CloseDistance => Class.OpenedPromptDistance + LootInteractions.ServerPromptLeeway;
 

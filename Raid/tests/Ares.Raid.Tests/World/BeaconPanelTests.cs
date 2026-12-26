@@ -4,6 +4,7 @@ using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Replication;
@@ -90,6 +91,22 @@ public sealed class BeaconPanelTests
         Take(inventory);
         int held = inventory.Containers[inventory.Backpack].Items.Index().First(slot => slot.Item is not null).Index;
         Assert.False(inventory.Apply(RaidEndTests.Move(inventory.Backpack, (ushort)held, inventory.OpenLoot!.Value, 0), out _));
+    }
+
+    /// <summary>Raiders reach up to a panel: its search can be well above their feet.</summary>
+    [Fact]
+    public void A_panel_stays_open_for_the_raider_who_stands_under_it()
+    {
+        const double Overhead = 285;
+        ScriptedRaiders raid = new(Player());
+        ScriptedPlayer player = raid.First;
+        int panel = AtOpenPanel(raid, player);
+        Vector3D search = player.Raid.BeaconPanels!.Design.Panels[panel].SearchLocation;
+        raid.StandAt(player, search with { Z = search.Z - Overhead });
+        raid.Press(player, BeaconPanelCatalog.Interaction(panel));
+        raid.Run(3);
+        Assert.NotNull(player.Member.Inventory.OpenLoot);
+        Assert.Contains("opened=1 cancelled=0", player.Channels.BeaconPanels, StringComparison.Ordinal);
     }
 
     [Fact]

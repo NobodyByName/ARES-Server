@@ -444,11 +444,7 @@ internal sealed class PlayerLoot : ILootingFamily
 
         if (_open is { } open)
         {
-            Vector3D prompt = open.Container.Prompt;
-            bool away = player.InputPosition is { } position
-                && Math.Sqrt(Math.Pow(position.X - prompt.X, 2) + Math.Pow(position.Y - prompt.Y, 2) + Math.Pow(position.Z - prompt.Z, 2))
-                    > open.Container.CloseDistance;
-            if (away || _closeRequested)
+            if (_closeRequested || PromptReach.Leaves(player, open.Container.Prompt, open.Container.CloseDistance))
             {
                 Close(player, open.Container);
                 Push(sender, raid, open.Container);

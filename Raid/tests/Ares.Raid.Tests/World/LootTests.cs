@@ -256,11 +256,12 @@ public sealed class LootTests
         Assert.Equal(duck, session.Member.Inventory.Containers[backpack].Items[free]);
         Assert.True(session.Member.Inventory.Weight > carried);
 
-        // It stays open within the prompt distance and its leeway (2.7 m), and closes beyond, keeping the rest.
-        session.Input(frame + 9, frame + 12, position: container.Prompt with { X = container.Prompt.X + 265 });
+        // It stays open while the character's middle is within the prompt distance and its leeway (2.7 m), and closes beyond, keeping the rest.
+        Vector3D level = container.Prompt with { Z = container.Prompt.Z - PlayerStartCapsule.Group.HalfHeight };
+        session.Input(frame + 9, frame + 12, position: level with { X = level.X + 265 });
         session.Service(opensAt + 1);
         Assert.NotNull(session.Member.Inventory.OpenLoot);
-        session.Input(frame + 12, frame + 15, position: container.Prompt with { X = container.Prompt.X + 275 });
+        session.Input(frame + 12, frame + 15, position: level with { X = level.X + 275 });
         session.Sent.Clear();
         session.Service(opensAt + 2);
         Assert.Null(session.Member.Inventory.OpenLoot);
