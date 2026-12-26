@@ -471,7 +471,8 @@ globalThis.AresContent = {
             {
               "name": "Quests",
               "id": "quests",
-              "status": "missing"
+              "status": "missing",
+              "note": "The objects the maps place for quests can't be used, and their prompts are switched off for everyone; not yet shown in a live run."
             },
             {
               "name": "Feats",

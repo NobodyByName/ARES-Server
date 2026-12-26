@@ -128,7 +128,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-0-6-0"></a>Experience and levels | Working | Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience. |
 | <a id="content-root-0-6-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 46 of the tree's 48 skills have an effect; Sure-Footed Scrambler can be unlocked but does nothing yet, and the game itself no longer applies Ready To Roll. |
-| <a id="content-root-0-6-2"></a>Quests | Not implemented |  |
+| <a id="content-root-0-6-2"></a>Quests | Not implemented | The objects the maps place for quests can't be used, and their prompts are switched off for everyone; not yet shown in a live run. |
 | <a id="content-root-0-6-3"></a>Feats | Not implemented |  |
 | <a id="content-root-0-6-4"></a>Amplified research | Not implemented |  |
 | <a id="content-root-0-6-5"></a>Expeditions | Not implemented |  |
