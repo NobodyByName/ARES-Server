@@ -339,6 +339,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _cancelledUse = null;
         }
 
+        ReturnGun(now);
         // Taken before they are handled: when one fails, the next packet must not repeat it and those before it.
         foreach (InteractionRequest request in Taken(ref _requests))
         {
@@ -553,6 +554,15 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         return taken;
     }
 
+    // The gun put away for an interaction comes back into the hands once that interaction is over.
+    private void ReturnGun(double now)
+    {
+        if (_frames.TakeReequip(_raid.WorldSeconds(now)))
+        {
+            _member.Weapons.ReequipGun();
+        }
+    }
+
     private void HandleRequest(InteractionRequest request, double now)
     {
         // What can be looted sees every request first: a looting-menu close ends there, before its repeat is counted.
@@ -625,6 +635,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         if (_families.Of<PlayerArcs>().KeepsBusy(request))
         {
             return;
+        }
+
+        if ((request.Request & PendulumInput.PressRequest) != 0)
+        {
+            // A gun still to come back does so before the press can start the next interaction.
+            ReturnGun(now);
+            _frames.Pressed(request);
         }
 
         // The families take the request in turn until one ends it.

@@ -96,6 +96,11 @@ internal sealed partial class PlayerPawnFrames
     private ObservedInteractNodes _observedNodes;
     private uint _shownCount;
 
+    // The interaction whose press took a gun out of the hands, with the newest input frame of that press, until it starts; then
+    // whether the gun still has to come back.
+    private (ulong Target, uint Frame)? _gunPress;
+    private bool _reequipsGun;
+
     // The latest movement this connection published for the other players.
     private PlayerMotion? _published;
 
@@ -197,8 +202,47 @@ internal sealed partial class PlayerPawnFrames
     /// <param name="interaction">The interaction at its first event, times in raid world seconds; its sequence is replaced.</param>
     /// <param name="succeedsAt">When a press succeeds, in raid world seconds; null when a later event ends it.</param>
     /// <param name="node">What the interaction plays in the interact node (a root-motion interaction), or null.</param>
-    public void ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node = null) =>
+    public void ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node = null)
+    {
         _shown = new ShownInteraction(interaction with { Sequence = ++_shownCount }, succeedsAt, node);
+        _reequipsGun = _gunPress?.Target == interaction.Current;
+        _gunPress = null;
+    }
+
+    /// <summary>
+    /// The client pressed on an interaction: whether it took a gun out of the character's hands for the raider tool. The
+    /// interaction can start later, once the tool is out, while the button is still held.
+    /// </summary>
+    /// <param name="request">The press.</param>
+    public void Pressed(InteractionRequest request)
+    {
+        if ((request.Request & PendulumInput.SwitchedFromWeaponFlag) != 0)
+        {
+            _gunPress = (request.Target, request.Frame);
+        }
+        else if (_gunPress is { } press)
+        {
+            _gunPress = press.Target == request.Target && request.Frame == press.Frame + 1 ? press with { Frame = request.Frame } : null;
+        }
+    }
+
+    /// <summary>
+    /// Whether the interaction a gun was put away for has just ended, however it ended, so that the gun comes back into the
+    /// hands. A root-motion interaction ends once its node lets the character go. True once per interaction.
+    /// </summary>
+    /// <param name="worldSeconds">Raid world time.</param>
+    /// <returns>Whether the gun comes back now.</returns>
+    public bool TakeReequip(double worldSeconds)
+    {
+        if (!_reequipsGun || _shown?.At(worldSeconds).Event is not (LastInteractionEvent.Succeeded or LastInteractionEvent.Failed)
+            || _observedNodes.Layout is { InteractRunning: true })
+        {
+            return false;
+        }
+
+        _reequipsGun = false;
+        return true;
+    }
 
     /// <summary>The interaction other players see, if any, moves on to an event (restaged, succeeded or failed).</summary>
     /// <param name="event">The event.</param>
@@ -386,7 +430,7 @@ internal sealed partial class PlayerPawnFrames
             };
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, motion, focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
-                _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
+                _interaction is { } interaction ? OnCharacterClock(interaction) with { ReequipsGun = _reequipsGun || member.Weapons.GunReturnsAfter(frame) } : null, member.Weapons.EmptyItemSlots(frame),
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame), member.Skills.InFrames);
             state = KnockoutNodeValues.With(state, knockout);
         }
@@ -827,6 +871,7 @@ internal sealed partial class PlayerPawnFrames
             RequestedAt = interaction.RequestedAt - offset,
             AlignedAt = interaction.AlignedAt - offset,
             StartedAt = interaction.StartedAt - offset,
+            ReequipsGun = _reequipsGun,
         };
     }
 

@@ -114,6 +114,9 @@ public static class PendulumInput
     /// <summary>Request of a button press: the player asks to start the focused interaction.</summary>
     public const int PressRequest = 2;
 
+    /// <summary>Flag added to a press request that takes a gun out of hand for the raider tool: the gun comes back when the interaction is over.</summary>
+    public const int SwitchedFromWeaponFlag = 4;
+
     /// <summary>Request sent when the player's looting menu closed: the open container closes.</summary>
     public const int LootingMenuClosedRequest = 8;
 

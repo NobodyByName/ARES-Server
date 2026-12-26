@@ -177,6 +177,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         DropQuickItemsOutsideTheBelt(frame);
         DropFirearmsOutsideTheLoadout(frame);
         StartQueuedSwitch(frame);
+        DrawPutAwayGun(frame);
         if (!equipBlocked)
         {
             TakeEquipRequest(input, frame, itemObjects);

@@ -16,6 +16,8 @@ public sealed partial class RaidWeapons
     private readonly List<ItemNode> _nodes = [];
     private readonly InventorySlots _slots = new();
     private Guid? _queued;
+    private bool _reequipsGun;
+    private uint _gunReturnedAt;
 
     /// <summary>
     /// A quick-use item's node in the character state: its layout, slot (the item's handle), lifetime in frames and the
@@ -111,6 +113,38 @@ public sealed partial class RaidWeapons
         }
 
         Version++;
+    }
+
+    /// <summary>
+    /// The interaction the gun in hand was put away for is over: the gun comes back into the hands with the next input frame,
+    /// also when nothing may be equipped then (as with an object in the hands), unless another choice waits to be drawn.
+    /// </summary>
+    public void ReequipGun() => _reequipsGun = true;
+
+    /// <summary>Whether the gun that comes back (<see cref="ReequipGun"/>) had yet to do so after an input frame.</summary>
+    /// <param name="frame">The input frame.</param>
+    /// <returns>Whether it comes back with a later frame.</returns>
+    public bool GunReturnsAfter(uint frame) => _reequipsGun || frame < _gunReturnedAt;
+
+    /// <summary>Draws the gun put away last again when it is still carried (<see cref="ReequipGun"/>); it answers no equip request.</summary>
+    private void DrawPutAwayGun(uint frame)
+    {
+        if (!_reequipsGun)
+        {
+            return;
+        }
+
+        _reequipsGun = false;
+        _gunReturnedAt = frame;
+        if (_queued is { } queued && queued != Hand(InventoryBlackboard.MeleeSlot)?.Id)
+        {
+            return;
+        }
+
+        if (State(frame).PutAway is { Node: null, Item: { } gun } && InSlot(gun) is not null)
+        {
+            Request(gun, frame);
+        }
     }
 
     /// <summary>Starts a switch, retargets one that is still putting a plain item away, or queues the request behind it.</summary>
