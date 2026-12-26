@@ -125,7 +125,7 @@ internal sealed partial class CollisionExtractor
         }
     }
 
-    // A component as the level places it; one of a door that moves in each of its states.
+    // A component as the level places it; one of a door or bridge that moves in each of its states.
     private void AddPlaced(CookedPackage cell, PlacedComponent component, int cellIndex, bool doorsMove)
     {
         ComponentCounts counts = _summary.Class(component.Kind.ToString());
@@ -192,7 +192,7 @@ internal sealed partial class CollisionExtractor
         try
         {
             int bodyIndex = _builder.AddBody(shapes);
-            _builder.AddPlacement(bodyIndex, cellIndex, component.World, flags, surface, materialSurfaces);
+            _builder.AddPlacement(bodyIndex, cellIndex, doorPart?.Placed ?? component.World, flags, surface, materialSurfaces);
             counts.Placements++;
             CountPlayerCapsuleMismatch(blocks);
             if (doorPart is not { } part)
@@ -207,9 +207,14 @@ internal sealed partial class CollisionExtractor
                 return;
             }
 
-            // The same body once more, where the door has it in its other state.
+            // The same body once more, where the door or bridge has it in its other state.
             _builder.AddPlacement(bodyIndex, cellIndex, part.Moved, flags, surface, materialSurfaces);
-            _builder.MakeDoorPart(part.Door, part.Kind == DoorPartKind.ClosedLeaf ? DoorPartKind.OpenLeaf : DoorPartKind.ClosedLeaf);
+            _builder.MakeDoorPart(part.Door, part.Kind switch
+            {
+                DoorPartKind.ClosedLeaf => DoorPartKind.OpenLeaf,
+                DoorPartKind.FlatBridge => DoorPartKind.RaisedBridge,
+                _ => DoorPartKind.ClosedLeaf,
+            });
         }
         catch (ArgumentException error)
         {

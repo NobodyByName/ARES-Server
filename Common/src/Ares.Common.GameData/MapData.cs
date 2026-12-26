@@ -71,6 +71,7 @@ public sealed class MapData
         Husks = content.Husks;
         FlashFreezes = content.FlashFreezes;
         QuestObjects = content.QuestObjects;
+        Bridges = content.Bridges;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -286,6 +287,9 @@ public sealed class MapData
 
     /// <summary>The placed objects only players on a quest may use; none in game data older than them.</summary>
     public ImmutableArray<QuestObject> QuestObjects { get; }
+
+    /// <summary>The bridges that move, with their levers; none on most maps, and in game data older than them.</summary>
+    public ImmutableArray<BridgeGroup> Bridges { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

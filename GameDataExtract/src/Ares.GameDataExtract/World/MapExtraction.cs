@@ -228,6 +228,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.QuestObjects(Name), rules.QuestObjects, json.QuestObject);
         }
 
+        if (!rules.Bridges.IsEmpty)
+        {
+            writer.WriteTable(MapTables.Bridges(Name), rules.Bridges, json.BridgeGroup);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);

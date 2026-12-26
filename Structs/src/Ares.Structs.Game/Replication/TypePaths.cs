@@ -99,6 +99,7 @@ public static class ClassPaths
     public const string MapMarkerComponentInterface = "/Script/Angelscript.MapMarkerComponentInterface";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
+    public const string MovablePlatform = "/Script/Angelscript.MovablePlatform";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
     public const string PoiMapMarkerComponent = "/Script/Angelscript.POIMapMarkerComponent";
     public const string PhysicsSpreadEffectWorldItem = "/Script/Angelscript.PhysicsSpreadEffectWorldItem";
@@ -311,6 +312,7 @@ public static class StructPaths
     public const string MlLevelInstanceReplicatedData = "/Script/Angelscript.MLLevelInstanceReplicatedData";
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
     public const string MasteryObjectiveAnnouncementInfoData = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData";
+    public const string MovablePlatformStateSnapshot = "/Script/Angelscript.MovablePlatformStateSnapshot";
     public const string MultiProbeContainerStateData = "/Script/Angelscript.MultiProbeContainerStateData";
     public const string MultiStageSpawnOrchestratorInfo = "/Script/Angelscript.MultiStageSpawnOrchestratorInfo";
     public const string NetLightningRequest = "/Script/Angelscript.NetLightningRequest";
@@ -469,6 +471,7 @@ public static class EnumPaths
     public const string ELoadoutSlot = "/Script/Angelscript.ELoadoutSlot";
     public const string ELockedRoomExploitPreventionAreaState = "/Script/Angelscript.ELockedRoomExploitPreventionAreaState";
     public const string EMasteryObjectiveAnnouncementType = "/Script/Angelscript.EMasteryObjectiveAnnouncementType";
+    public const string EMovablePlatformState = "/Script/Angelscript.EMovablePlatformState";
     public const string EMultiProbeContainerState = "/Script/Angelscript.EMultiProbeContainerState";
     public const string EMultiProbeDoorAnimation = "/Script/Angelscript.EMultiProbeDoorAnimation";
     public const string EPioneerPingBroadcastType = "/Script/Angelscript.EPioneerPingBroadcastType";

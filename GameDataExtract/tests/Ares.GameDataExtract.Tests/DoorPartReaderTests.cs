@@ -68,6 +68,19 @@ public sealed class DoorPartReaderTests
         Assert.Null(Read(level, Frame));
     }
 
+    /// <summary>The curves start at nothing and replace the place the level has the part at, which may be that of either end.</summary>
+    [Fact]
+    public void A_bridge_lies_flat_where_its_animation_starts_wherever_the_level_places_it()
+    {
+        CookedPackage level = Level(Track(M.ByPicker, M.Replaces, mirrored: 0), MovableBridgeClasses.Animation, MovableBridgeClasses.Bridges[0]);
+
+        PlacedDoorPart deck = Assert.NotNull(Read(level, Leaf));
+        Assert.Equal(("Door_1", DoorPartKind.FlatBridge), (deck.Door, deck.Kind));
+        Assert.Equal(new Vector3D(1000, 0, 0), deck.Placed.Translation);
+        Assert.Equal(1050, deck.Moved.Translation.X, 6);
+        Assert.Null(Read(level, Frame));
+    }
+
     /// <summary>The scale curves end at 2, 1 and 0.5.</summary>
     [Fact]
     public void A_leaf_that_changes_its_size_takes_what_hangs_on_it_along()
@@ -94,7 +107,7 @@ public sealed class DoorPartReaderTests
         Assert.Null(Seconds(Level(Track(M.ByPicker, Adds, mirrored: 0), "OtherAnimation")));
         return;
 
-        static double? Seconds(CookedPackage level) => DoorPartReader.OpeningSeconds(new MapRuleSources(Packages(level), ScriptLayouts.Current), level, level.Exports[Array.IndexOf(s_exports, "Door_1")]);
+        static double? Seconds(CookedPackage level) => DoorPartReader.MoveSeconds(new MapRuleSources(Packages(level), ScriptLayouts.Current), level, level.Exports[Array.IndexOf(s_exports, "Door_1")]);
     }
 
     private static PlacedDoorPart? Read(CookedPackage level, string component)
@@ -108,8 +121,8 @@ public sealed class DoorPartReaderTests
     private static PackageCache Packages(CookedPackage level) =>
         new(path => path == level.Name ? level : null, s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
 
-    /// <summary>A level with one door: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
-    private static CookedPackage Level(byte[] track, string animation = M.Component)
+    /// <summary>A level with one door, or an actor of a Blueprint: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
+    private static CookedPackage Level(byte[] track, string animation = M.Component, string? blueprint = null)
     {
         IEnumerable<string> names = s_exports.Select(name => name == M.Component ? animation : name);
         PackageObjectIndex level = PackageObjectIndex.FromExport(1);
@@ -120,7 +133,7 @@ public sealed class DoorPartReaderTests
         [
             (PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(MapWorldClasses.World), []),
             (PackageObjectIndex.FromExport(0), PackageObjectIndex.FromScriptPath(MapWorldClasses.Level), []),
-            (level, PackageObjectIndex.FromScriptPath(ActorClass), []),
+            (level, blueprint is null ? PackageObjectIndex.FromScriptPath(ActorClass) : SyntheticLevels.Import(0), []),
             (door, button, []),
             (door, button, []),
             (door, scene, Component(null, 1000, 0)),
@@ -132,6 +145,7 @@ public sealed class DoorPartReaderTests
             (PackageObjectIndex.Null, PackageObjectIndex.Null, [.. PropertyBlocks.Header(0, 1, 2), .. Curve(2), .. Curve(1), .. Curve(0.5f), 0, 0, 0, 0]),
         ];
         return CookedPackage.Parse(SyntheticArchives.Package("/Game/Map/Cell", [.. exports.Zip(names, (export, name) => (name, export.Outer, export.Class, 0UL, export.Block))],
+            importedPackages: blueprint is null ? [] : [blueprint], importedHashes: [1],
             templates: new Dictionary<int, PackageObjectIndex>
             {
                 [Array.IndexOf(s_exports, M.Component)] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),

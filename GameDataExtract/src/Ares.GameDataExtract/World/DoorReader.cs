@@ -83,7 +83,7 @@ internal sealed class DoorReader
             try
             {
                 stopsClosing = package.Child(actor.Index, DoorClasses.StopClosingComponent) is { } trigger ? Stop(package, trigger) : null;
-                seconds = DoorPartReader.OpeningSeconds(_sources, package, actor);
+                seconds = DoorPartReader.MoveSeconds(_sources, package, actor);
                 places = ButtonPlaces(package, actor, holds);
                 held = holds ? Held(package, actor) : null;
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;

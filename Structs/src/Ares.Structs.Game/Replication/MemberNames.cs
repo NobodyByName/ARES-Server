@@ -759,6 +759,7 @@ public static class PropertyNames
     public const string Platform = "Platform";
     public const string PlatformId = "PlatformId";
     public const string PlatformName = "PlatformName";
+    public const string PlatformStateSnapshot = "PlatformStateSnapshot";
     public const string PlayCount = "PlayCount";
     public const string PlayInstanceId = "PlayInstanceId";
     public const string PlayRate = "PlayRate";
@@ -939,8 +940,10 @@ public static class PropertyNames
     public const string ServerMontageTrackPosition = "ServerMontageTrackPosition";
     public const string ServerMovementMode = "ServerMovementMode";
     public const string ServerPhysicsHandle = "ServerPhysicsHandle";
+    public const string ServerPlatformProgressOnChange = "ServerPlatformProgressOnChange";
     public const string ServerRootMotion = "ServerRootMotion";
     public const string ServerRotation = "ServerRotation";
+    public const string ServerStateChangeTime = "ServerStateChangeTime";
     public const string ServerStatus = "ServerStatus";
     public const string ServerStep = "ServerStep";
     public const string ServerTime = "ServerTime";
