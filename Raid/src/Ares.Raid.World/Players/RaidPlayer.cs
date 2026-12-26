@@ -55,8 +55,8 @@ public sealed class RaidPlayer
         ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
             ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
-        EmergencySmoke = Skills.Has(GameNames.SkillTags.EmergencySmoke) ? new EmergencySmoke(Vitals) : null;
-        RevivalTopUp = Skills.Has(GameNames.SkillTags.RevivalTopUp) ? new RevivalTopUp(Vitals) : null;
+        EmergencySmoke = Skills.Has(GameNames.SkillTags.EmergencySmoke) ? new EmergencySmoke(Vitals, gameData.AugmentSkills.EmergencySmoke) : null;
+        RevivalTopUp = Skills.Has(GameNames.SkillTags.RevivalTopUp) ? new RevivalTopUp(Vitals, gameData.AugmentSkills.RevivalTopUp) : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         double regenRate = Math.Max(
             Skills.Has(GameNames.SkillTags.HealthRegeneration) ? CriticalHealthRegeneration.HealthPerPeriod : 0,

@@ -1,4 +1,14 @@
 {
   "antiTickDetachDelaySeconds": 0.5,
-  "emergencyAdrenalineStamina": 100
+  "emergencyAdrenalineStamina": 100,
+  "emergencySmoke": {
+    "cooldownSeconds": 30,
+    "durationSeconds": 8,
+    "radius": 350
+  },
+  "revivalTopUp": {
+    "health": 25,
+    "durationSeconds": 5,
+    "radius": 300
+  }
 }

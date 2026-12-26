@@ -415,7 +415,7 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        EmergencySmoke smoke = new(vitals);
+        EmergencySmoke smoke = new(vitals, TestGameData.Raid.AugmentSkills.EmergencySmoke);
 
         double fullShield = vitals.Shield.MaxHealth;
         Assert.False(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 10, ArmorZone.Body)).ShieldBroke);
@@ -428,14 +428,14 @@ public sealed class AugmentSkillTests
         // Still on cooldown.
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
-        clock[0] = Start + EmergencySmoke.DefaultCooldownSeconds - 1;
+        clock[0] = Start + TestGameData.Raid.AugmentSkills.EmergencySmoke.CooldownSeconds - 1;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
         Assert.False(smoke.Take());
 
         // Off cooldown.
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
-        clock[0] = Start + EmergencySmoke.DefaultCooldownSeconds;
+        clock[0] = Start + TestGameData.Raid.AugmentSkills.EmergencySmoke.CooldownSeconds;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
         Assert.True(smoke.Take());
     }
@@ -459,7 +459,7 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        RevivalTopUp topUp = new(vitals);
+        RevivalTopUp topUp = new(vitals, TestGameData.Raid.AugmentSkills.RevivalTopUp);
 
         Assert.False(vitals.Revive());
         Assert.False(topUp.Take());
@@ -468,7 +468,7 @@ public sealed class AugmentSkillTests
         Assert.True(vitals.IsDbno);
         Assert.True(vitals.Revive());
         Assert.True(topUp.Take());
-        Assert.Equal(Math.Min(vitals.MaxHealth, PlayerDowning.ReviveHealth(vitals.MaxHealth) + RevivalTopUp.DefaultTopUpHealth), vitals.Health, 6);
+        Assert.Equal(Math.Min(vitals.MaxHealth, PlayerDowning.ReviveHealth(vitals.MaxHealth) + TestGameData.Raid.AugmentSkills.RevivalTopUp.Health), vitals.Health, 6);
     }
 
     [Fact]
