@@ -1144,6 +1144,66 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "name": "Supply depot",
+      "tags": [
+        "Loot.Activity.ColonyDrop"
+      ],
+      "stacks": {
+        "min": 3,
+        "max": 4
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Type.Consumable.Healing",
+          "amount": {
+            "min": 1,
+            "max": 3
+          },
+          "weight": 3
+        },
+        {
+          "dropTag": "Item.Drop.Type.Ammo",
+          "amount": {
+            "min": 10,
+            "max": 30
+          },
+          "weight": 3
+        },
+        {
+          "dropTag": "Item.Drop.Type.Consumable.Throwable.Grenade",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 2
+        },
+        {
+          "dropTag": "Item.Drop.Type.Equipment.Modification.Weapon",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 2
+        },
+        {
+          "dropTag": "Item.Drop.Type.Salvage.Material.Uncommon",
+          "amount": {
+            "min": 1,
+            "max": 3
+          },
+          "weight": 2
+        },
+        {
+          "dropTag": "Item.Drop.Type.Salvage.Material.Rare",
+          "amount": {
+            "min": 1,
+            "max": 2
+          },
+          "weight": 1
+        }
+      ]
     }
   ],
   "profiles": [

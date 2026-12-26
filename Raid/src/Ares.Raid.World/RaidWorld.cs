@@ -141,6 +141,9 @@ public sealed partial class RaidWorld
         QuestObjects = worlds.QuestObjects;
         Husks = HuskStates.Of(map.Husks, ActiveDataLayers, seed,
             (husk, container, place, random) => FillHatch(container.LootType, husk.Class, container.SlotCount, lootValues.At(place), random));
+        SupplyDepotCatalog = worlds.SupplyDepots;
+        SupplyDepots = SupplyDepotStates.Of(map.SupplyDepots, ActiveDataLayers, GameData.Carrying.DepotsRefill, seed, TakeSupplies,
+            (container, place, random) => FillHatch(container.LootType, SupplyDepotClasses.Blueprint, container.SlotCount, lootValues.At(place), random));
         BeaconDrops = new BeaconDrops(Beacons, seed, (beacon, random) =>
             FillHatch(beacon.Beacon.Drop.Container.LootType, beacon.Beacon.Drop.ActorClass, beacon.Beacon.Drop.Container.SlotCount, lootValues.At(beacon.Place.Location), random));
         LockerCatalog = worlds.HarvesterLockers;
@@ -219,7 +222,7 @@ public sealed partial class RaidWorld
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
-            Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0);
+            Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -293,6 +296,7 @@ public sealed partial class RaidWorld
         BeaconPanels?.ReleaseAll(player);
         TowerBoxes?.ReleaseAll(player, WorldSeconds(Clock()));
         Husks?.ReleaseAll(player, WorldSeconds(Clock()));
+        SupplyDepots?.ReleaseAll(player);
         BeaconDrops.ReleaseAll(player, WorldSeconds(Clock()));
         Debris.ReleaseAll(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
@@ -776,6 +780,7 @@ public sealed partial class RaidWorld
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             Lockers?.Advance(world);
             Husks?.Advance(world);
+            SupplyDepots?.Advance(world);
             HarvesterCore?.Advance(world);
             AdvanceExtractors(now, world);
             AdvanceBeaconPanels(now, world);

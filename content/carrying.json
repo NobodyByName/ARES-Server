@@ -1,5 +1,6 @@
 {
   "lettingGoSeconds": 0.2,
   "cullDistance": 15000,
-  "leftOut": []
+  "leftOut": [],
+  "depotsRefill": true
 }

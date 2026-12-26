@@ -89,7 +89,7 @@ The official value isn't known for:
 - `damagePerPoint` of every ARC except the wasp, hornet, surveyor, leaper, bastion, bombardier, rocketeer and matriarch
 - every `killAssist`
 - `knockdown` and `knockdownAssist`
-- the amounts for breaching a door and for retrieving data in the Hidden Bunker
+- the amounts for breaching a door, for retrieving data in the Hidden Bunker and for the supply depots
 
 ### Console commands
 
@@ -192,12 +192,29 @@ they stand, how hard they are thrown and what a player can't do meanwhile. `carr
 | `lettingGoSeconds` | How long an object stays in the hands of a player who puts it down, from 0 to 0.8. Any longer and it would jump back into their hands on their screen. |
 | `cullDistance` | How far away players see an object, in centimetres. |
 | `leftOut` | Objects no raid spawns, by technical name (`BP_Carryable_Object` is the field crate). The raid server refuses a name the game doesn't have. |
+| `depotsRefill` | Whether a supply depot takes another field crate after its first. Without this field it does. |
 
 These are ARES's guesses:
 
 - Both numbers above.
 - A player who dies, extracts or leaves the raid drops the object where they were.
 - An object lies where it fell for the rest of the raid, and is never moved back.
+
+### Supply depots
+
+A field crate goes into the hatch of a supply depot. The Dam has six depots, the Spaceport five, the Buried City three and
+Riven Tides one. The hatch shuts, the depot's lamps go on, and anyone can take what is inside. Three seconds after it shut, the
+hatch opens again.
+
+The game files say which object a depot takes, how long the hatch moves and stays shut, and that there is loot. These are
+ARES's guesses:
+
+- What is inside: the pool with the tag `Loot.Activity.ColonyDrop` in [`loot-contents.json`](loot.md#what-it-holds).
+- The experience: `DA_InteractQuest_DropColonySupply` in `experience.json` for each crate, which only the player who brought it
+  gets, and `DA_InteractQuest_SearchColonySupply` for looking inside.
+- The loot is there once the hatch has shut. The lamps go off when someone looks inside.
+- A depot takes any number of crates. The loot of a new one joins what is left, as far as there is room, and waits while someone
+  is looking inside.
 
 ## Mines
 

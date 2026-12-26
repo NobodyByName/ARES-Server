@@ -81,7 +81,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
                 HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
-                PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum],
+                PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -107,6 +107,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
         Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
+        SupplyDepots = SupplyDepotCatalog.Of(Replication, paths, gameData.Map);
         QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map);
     }
 
@@ -172,6 +173,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the wrecks of ARCs the map places, or null on a map without any.</summary>
     internal HuskCatalog? Husks { get; }
+
+    /// <summary>How clients get the map's supply depots, or null on a map without any.</summary>
+    internal SupplyDepotCatalog? SupplyDepots { get; }
 
     /// <summary>How clients get the map's flash freezes, or null on a map without any.</summary>
     internal FlashFreezeCatalog? FlashFreezes { get; }

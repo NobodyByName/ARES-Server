@@ -310,7 +310,7 @@ globalThis.AresContent = {
               "name": "Carried objects",
               "id": "carrying",
               "status": "present",
-              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. Not yet shown in a live run. The depots that take the crates do nothing."
+              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
             },
             {
               "name": "Throwables",

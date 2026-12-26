@@ -28,13 +28,13 @@ public sealed class LootSettingsContentTests : IDisposable
         }
     }
 
-    /// <summary>The shipped file names them, so a server whose data has no wrecks yet would not start otherwise.</summary>
+    /// <summary>The shipped file names them, so a server whose data has no wrecks or depots yet would not start otherwise.</summary>
     [Fact]
-    public void The_loot_types_of_the_wrecks_are_known_without_a_map_that_places_any()
+    public void The_loot_types_of_the_wrecks_and_the_supply_depots_are_known_without_a_map_that_places_any()
     {
         GameDataSet data = SyntheticGameData.Create();
-        Assert.All(data.Maps, map => Assert.Null(map.Husks));
-        Assert.Subset(LootTags.OfContainers(data).ToHashSet(StringComparer.Ordinal), HuskClasses.LootTypes.ToHashSet(StringComparer.Ordinal));
+        Assert.All(data.Maps, map => Assert.Equal((null, null), (map.Husks, map.SupplyDepots)));
+        Assert.Subset(LootTags.OfContainers(data).ToHashSet(StringComparer.Ordinal), HuskClasses.LootTypes.Append(SupplyDepotClasses.LootType).ToHashSet(StringComparer.Ordinal));
     }
 
     [RealDataFact]

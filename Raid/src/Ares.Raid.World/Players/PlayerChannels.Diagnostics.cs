@@ -513,6 +513,21 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The map's supply depots: those this client has, the crates raiders brought in the raid and this player's among them, the
+    /// times this player looked into one, came to a hatch without a crate, and broke off; empty in a raid without any.
+    /// </summary>
+    public string SupplyDepots
+    {
+        get
+        {
+            PlayerSupplyDepots own = _families.Of<PlayerSupplyDepots>();
+            return _raid.SupplyDepots is { } depots
+                ? $"ready={own.Ready} deliveries={depots.Deliveries} delivered={own.Delivered} opened={own.Opened} emptyHands={own.EmptyHands} cancelled={own.Cancelled}"
+                : "";
+        }
+    }
+
+    /// <summary>
     /// The raid's flash freezes: whether this client has the actor that brings them, the lamps it has, the middle of the area
     /// there is one over, and when the last one started and ended; empty in a raid without any.
     /// </summary>
