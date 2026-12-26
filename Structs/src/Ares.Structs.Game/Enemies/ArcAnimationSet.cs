@@ -89,7 +89,8 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 /// <param name="Animation">The animation that opens it, and played backward closes it.</param>
 /// <param name="AttackSeconds">How long at most it is open for a shockwave or a laser of its ARC, from the moment that one starts; zero for not at all.</param>
 /// <param name="WhileStunned">Whether it is open while its ARC is stunned.</param>
-public sealed record ArcCoreCover(int Animation, double AttackSeconds = 0, bool WhileStunned = false);
+/// <param name="WhileShielded">Whether it is open while the shield of its ARC is up.</param>
+public sealed record ArcCoreCover(int Animation, double AttackSeconds = 0, bool WhileStunned = false, bool WhileShielded = false);
 
 /// <summary>A side of a rolling ARC's ball that opens while the ball lies on it.</summary>
 /// <param name="Up">What points up then, in the ball's own axes (a unit vector across its axle).</param>

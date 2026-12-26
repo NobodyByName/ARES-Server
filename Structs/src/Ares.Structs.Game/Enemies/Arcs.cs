@@ -35,6 +35,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The lasers it fires from its head, of which it uses one at a time.</summary>
     public IReadOnlyList<ArcAbility> Lasers { get; init; } = [];
 
+    /// <summary>The dome it shields itself with (<see cref="ArcDome"/>), or null for an ARC without one.</summary>
+    public ArcAbility? Shield { get; init; }
+
     /// <summary>Its stomp with one foot, or null for an ARC that does not stomp.</summary>
     public ArcAbility? Stomp { get; init; }
 

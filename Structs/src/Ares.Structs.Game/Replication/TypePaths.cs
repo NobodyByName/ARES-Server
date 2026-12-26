@@ -151,6 +151,7 @@ public static class ClassPaths
     public const string PowerSwitch = "/Script/Angelscript.PowerSwitch";
     public const string PowerSwitchBase = "/Script/Angelscript.PowerSwitchBase";
     public const string PowerSwitchDropzoneActivatable = "/Script/Angelscript.PowerSwitchDropzoneActivatable";
+    public const string ProjectileDeflectService = "/Script/Angelscript.ProjectileDeflectService";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
     public const string ReplicatedMultiSphereDamageActor = "/Script/Angelscript.ReplicatedMultiSphereDamageActor";
@@ -291,6 +292,7 @@ public static class StructPaths
     public const string ConstructDamagedEord = "/Script/Angelscript.ConstructDamagedEORD";
     public const string ConstructPartDestroyedInfoEord = "/Script/Angelscript.ConstructPartDestroyedInfoEORD";
     public const string ConstructUniqueId = "/Script/Angelscript.ConstructUniqueId";
+    public const string DeflectServiceData = "/Script/Angelscript.DeflectServiceData";
     public const string DialoguePing = "/Script/Angelscript.DialoguePing";
     public const string DistantArcImpactEffectData = "/Script/Angelscript.DistantArcImpactEffectData";
     public const string DistantLightsData = "/Script/Angelscript.DistantLightsData";
