@@ -133,22 +133,55 @@ public sealed class ArcShotDeliveryTests
     }
 
     [Fact]
-    public void Fire_before_an_arc_s_channel_opens_does_not_reach_the_client()
+    public void A_client_that_gets_an_arc_in_the_middle_of_a_burst_is_told_its_state_and_what_follows()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        ulong target = session.Player.AiTarget;
+        ArcFireLog log = session.Raid.Arcs.FireLog(arc);
+        CapabilityEvent start = new(CapabilityEventType.Start, target, at, WaspRifle.CapabilityId, 1);
+        log.Add(new ArcCapabilityEventMessage(time, start));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Windup, 2)]));
+        log.Add(new ArcActivationMessage(time, new ProceduralActivationCall(WaspRifle.CapabilityId, 5, 1234)));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Shot, 3), State(WaspRifle.States.Wait, 4)]));
+
+        // What follows while the channel opens comes after it, and nothing comes twice.
+        for (int step = 0; step < 20 && !session.Sent.Any(bunch => bunch is { Opened: true, MustBeMapped: true } && Spawned(bunch) == arc.Guid); step++)
+        {
+            (frame, time) = Stand(session, frame, time, at, 0.1);
+        }
+
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.PatternEnd, 5)]));
+        Stand(session, frame, time, at, 3);
+        IReadOnlyList<ActorFieldPayload>[] calls = [.. Calls(session, ArcChannel(session, arc), arc).Select(bunch => bunch.Calls)];
+        // Its state comes apart from the start, which would reset it.
+        Assert.Equal([1, 1, 1], calls.Select(bunch => bunch.Count));
+        CapabilityEvent told = Assert.Single(CapabilityService.ReadEvents(calls[0][0]));
+        Assert.Equal((start.Type, start.Target, start.Sequence), (told.Type, told.Target, told.Sequence));
+        Assert.Equal([State(WaspRifle.States.Wait, 4)], CapabilityService.ReadStates(calls[1][0]));
+        Assert.Equal([State(WaspRifle.States.PatternEnd, 5)], CapabilityService.ReadStates(calls[2][0]));
+    }
+
+    [Fact]
+    public void Fire_that_is_over_before_an_arc_s_channel_opens_does_not_reach_the_client()
     {
         ScriptedPlayer session = new();
         Vector3D at = session.Member.Spawn.Location;
         (uint frame, double time) = Ready(session, at);
         WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
         ArcFireLog log = session.Raid.Arcs.FireLog(arc);
-        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, 0, at, WaspRifle.CapabilityId, 1)));
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, session.Player.AiTarget, at, WaspRifle.CapabilityId, 1)));
         log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Windup, 2)]));
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Stop, 0, at, WaspRifle.CapabilityId, 3)));
         (frame, time) = Stand(session, frame, time, at, 3);
         int channel = ArcChannel(session, arc);
         Assert.Empty(Calls(session, channel, arc));
 
-        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Ready, 3)]));
+        log.Add(new ArcCapabilityStatesMessage(time, [State(WaspRifle.States.Ready, 4)]));
         Stand(session, frame, time, at, 0.6);
-        Assert.Equal([State(WaspRifle.States.Ready, 3)], CapabilityService.ReadStates(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
+        Assert.Equal([State(WaspRifle.States.Ready, 4)], CapabilityService.ReadStates(Assert.Single(Assert.Single(Calls(session, channel, arc)).Calls)));
     }
 
     [Fact]

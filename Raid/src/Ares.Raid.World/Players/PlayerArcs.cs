@@ -270,6 +270,9 @@ internal sealed partial class PlayerArcs : ILootingFamily
 
         public double StartSentAt { get; init; } = double.NegativeInfinity;
 
+        // What the client is told of first: the attacks that ran when its channel opened.
+        public IReadOnlyList<ArcFireMessage> Running { get; init; } = [];
+
         // The number of the flame this client is shown (0 for none), and the keys of its list of gameplay cues.
         public int FlameShown { get; init; }
 
@@ -319,6 +322,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
                 Baseline = ArcFrames.First,
                 State = state,
                 FireCursor = World.FireLog(arc).End,
+                Running = World.IsWreck(arc) ? [] : World.FireLog(arc).Running(),
             };
         }
 

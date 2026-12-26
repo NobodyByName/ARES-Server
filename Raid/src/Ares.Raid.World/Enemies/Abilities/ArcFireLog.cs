@@ -60,12 +60,16 @@ public readonly record struct ArcBulletImpact(Vector3D Point, Vector3 Normal, Ve
 
 /// <summary>
 /// An ARC's fire messages in order. Each client keeps a cursor (<see cref="End"/> when its channel opens) and takes what
-/// came after it; old messages are dropped, so a client that falls far behind skips them.
+/// came after it, once it was told of the attacks that ran by then (<see cref="Running"/>); old messages are dropped, so a
+/// client that falls far behind skips them.
 /// </summary>
 public sealed class ArcFireLog
 {
     private const int Capacity = 256;
     private readonly Queue<ArcFireMessage> _messages = new();
+
+    // The start of each attack that runs, in the order they started, and the latest state it entered.
+    private readonly List<(ArcCapabilityEventMessage Start, ArcCapabilityStatesMessage? State)> _attacks = [];
 
     /// <summary>Position of the oldest message still kept.</summary>
     public long Start { get; private set; }
@@ -78,6 +82,7 @@ public sealed class ArcFireLog
     public void Add(ArcFireMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
+        Track(message);
         _messages.Enqueue(message);
         if (_messages.Count <= Capacity)
         {
@@ -92,4 +97,35 @@ public sealed class ArcFireLog
     /// <param name="cursor">Position the client has taken up to.</param>
     /// <returns>The messages, oldest first.</returns>
     public IEnumerable<ArcFireMessage> Since(long cursor) => _messages.Skip((int)Math.Clamp(cursor - Start, 0, _messages.Count));
+
+    /// <summary>What tells a client that comes now of the attacks that run: how each started against its target, and the state it is in.</summary>
+    /// <returns>The messages, with the numbers they had; none while no attack runs.</returns>
+    public IReadOnlyList<ArcFireMessage> Running() => [.. _attacks.SelectMany(attack => (ArcFireMessage?[])[attack.Start, attack.State]).OfType<ArcFireMessage>()];
+
+    private void Track(ArcFireMessage message)
+    {
+        switch (message)
+        {
+            case ArcCapabilityEventMessage { Event: { Type: CapabilityEventType.Start, Target: not 0 } } start:
+                Forget(start.Event.CapabilityId);
+                _attacks.Add((start, null));
+                break;
+            case ArcCapabilityEventMessage { Event.Type: CapabilityEventType.Stop } stop:
+                Forget(stop.Event.CapabilityId);
+                break;
+            case ArcCapabilityStatesMessage entered:
+                foreach (CapabilityStateChange change in entered.States)
+                {
+                    int index = _attacks.FindIndex(attack => attack.Start.Event.CapabilityId == change.CapabilityId);
+                    if (index >= 0)
+                    {
+                        _attacks[index] = (_attacks[index].Start, new ArcCapabilityStatesMessage(entered.Time, [change]));
+                    }
+                }
+
+                break;
+        }
+    }
+
+    private void Forget(byte capability) => _attacks.RemoveAll(attack => attack.Start.Event.CapabilityId == capability);
 }
