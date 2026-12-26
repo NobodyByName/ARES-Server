@@ -32,6 +32,7 @@ public sealed class GameDataSet
         ArcWeapons = new ArcWeapons(content, ArcDamage);
         ArcExplosions = new ArcExplosionSets(content.ArcExplosions, ArcDamage);
         ArcFlames = new ArcFlameSets(content.ArcFlames, ArcDamage);
+        ArcLasers = new ArcLaserSets(content.ArcLasers, ArcDamage);
         ArcRams = new ArcRamSets(content.ArcRams, ArcDamage);
         ArcJumps = new ArcJumpSets(content.ArcJumps, ArcDamage);
         ArcShrapnel = new ArcShrapnelSets(content.ArcShrapnel, ArcDamage);
@@ -113,6 +114,9 @@ public sealed class GameDataSet
 
     /// <summary>The flamethrowers of the ARCs.</summary>
     public ArcFlameSets ArcFlames { get; }
+
+    /// <summary>The lasers of the ARCs.</summary>
+    public ArcLaserSets ArcLasers { get; }
 
     /// <summary>The rams of the ARCs.</summary>
     public ArcRamSets ArcRams { get; }

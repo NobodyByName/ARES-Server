@@ -250,6 +250,11 @@ public static class GameTables
     public const string ArcFlames = "arc-flames.json";
 
     /// <summary>
+    /// The lasers of the ARCs the servers spawn that have any (<see cref="ArcLaserSet"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcLasers = "arc-lasers.json";
+
+    /// <summary>
     /// The rams of the ARCs the servers spawn that charge at their target (<see cref="ArcRamSet"/>), ordered by ARC class path (ordinal).
     /// </summary>
     public const string ArcRams = "arc-rams.json";

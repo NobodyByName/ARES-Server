@@ -187,6 +187,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ArcFlames"/>.</summary>
     public ImmutableArray<ArcFlameSet> ArcFlames { get; init; } = [];
 
+    /// <summary><see cref="GameTables.ArcLasers"/>; empty for game data extracted by a version without it.</summary>
+    public ImmutableArray<ArcLaserSet> ArcLasers { get; init; } = [];
+
     /// <summary><see cref="GameTables.ArcRams"/>.</summary>
     public ImmutableArray<ArcRamSet> ArcRams { get; init; } = [];
 
