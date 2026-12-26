@@ -63,6 +63,9 @@ public static class BullyArc
         Shotgun = new ArcAbility(ShotgunCapabilityId, s_shotgunStates),
         Ram = CometAbilities.Ram with { CapabilityId = ChargeCapabilityId },
         ThrowOff = new ArcThrowOff(ThrowOffCapabilityId, FramePartId),
+
+        // The weak point of each leg takes the lower half of the leg along.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [38] = [33], [45] = [40], [52] = [47], [59] = [54] },
     };
 }
 

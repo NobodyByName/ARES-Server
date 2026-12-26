@@ -408,7 +408,8 @@ its steps, how fast its head turns and how near it comes are measured on the ori
 it limps are guesses. The Bombardier's speed, steps, slopes up to 30 degrees and how fast its head turns are measured on the
 original game's while it roamed. That it is no faster in a fight, and how it limps, are guesses. The size of the Bully's legs
 and its two speeds, a walk and a run once it noticed someone, come from the game. How it steps, turns, takes slopes and limps
-are guesses.
+are guesses; that it keeps so much of its speed with one, two or three legs lost follows from how far the game expects it to
+get with them.
 
 How a Bastion and a Bombardier roll from side to side as they walk, how much taller they stand than they walk, and how far
 they lean to the outside of a turn are measured on the original game's. That a Bully and a Leaper lean as far as they do is a

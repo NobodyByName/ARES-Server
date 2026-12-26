@@ -79,6 +79,9 @@ public static class QueenArc
         OneAttackAtATime = true,
         // Of each leg the upper and the lower half and the armor on both.
         OtherSearchedParts = [21, 24, 29, 31, 32, 35, 40, 42, 43, 46, 51, 53, 54, 57, 62, 64, 65, 68, 73, 75, 76, 79, 84, 86],
+
+        // The weak point of each leg takes the lower half of the leg along.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [30] = [24], [41] = [35], [52] = [46], [63] = [57], [74] = [68], [85] = [79] },
     };
 }
 

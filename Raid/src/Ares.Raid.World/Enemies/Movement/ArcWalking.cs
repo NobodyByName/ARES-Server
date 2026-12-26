@@ -292,6 +292,11 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     /// <inheritdoc/>
     public bool Straight(Vector3D place)
     {
+        if (Stride.LegsLeft <= 0)
+        {
+            return false;
+        }
+
         Double3 to = Double3.From(place);
         Double3[] way = [Stride.Start, .. Find(Stride.Start, to, StraightTolerance).Select(Double3.From)];
         double length = way.Skip(1).Zip(way, (next, last) => Level(next - last)).Sum();

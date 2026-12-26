@@ -67,6 +67,9 @@ public static class BombardierArc
         Shockwaves = [new ArcAbility(PushBackCapabilityId, LeaperArc.ShockwaveStates)],
         Backup = ([("spotters", new ArcAbility(CallCapabilityId, s_callStates))], HeadPartId),
         ThrowOff = new ArcThrowOff(ThrowOffCapabilityId, HeadPivotPartId),
+
+        // The weak point of its head takes what is behind it along, that of each leg the lower half of the leg.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [14] = [12, 13], [22] = [18], [28] = [24], [34] = [30], [40] = [36], [46] = [42], [52] = [48] },
     };
 }
 
