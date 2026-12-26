@@ -121,6 +121,7 @@ internal static class HostOptions
         HostSettings.DefaultRaidCapacity.ToString(CultureInfo.InvariantCulture));
     internal static HostOption LogFile { get; } = new("log-file", "<path>", "Append JSON events to a file while keeping the console interactive");
     internal static HostOption Console { get; } = new("console", "<mode>", "Console: auto, interactive, plain or json", "auto");
+    private static HostOption ShareLog { get; } = new(HostCommands.ShareLog, "<file>", "Alone: copy a log without names, ids and addresses, to post it, and exit");
     internal static HostOption Help { get; } = new("help", "", "Show this help");
     internal static HostOption Version { get; } = new("version", "", "Show the ARES version and supported game build");
 
@@ -149,6 +150,7 @@ internal static class HostOptions
         command-line paths are relative to the working directory. Restart Host to apply edits.
 
         {string.Join('\n', Settings.Select(option => option.HelpLine))}
+        {ShareLog.HelpLine}
         {Help.HelpLine}
         {Version.HelpLine}
         """;
