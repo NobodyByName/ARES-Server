@@ -1,3 +1,5 @@
+using Ares.Structs.Game.Enemies;
+
 namespace Ares.Raid.World.Enemies.Abilities;
 
 /// <summary>
@@ -80,4 +82,14 @@ internal interface IArcAbility
     {
         // Most abilities hold on to no one, and are not moved on any more.
     }
+}
+
+/// <summary>An ability that fires a weapon whose stages can play animations of its ARC (<see cref="ArcAnimationSet.OnWeapon"/>).</summary>
+internal interface IArcWeaponAbility : IArcAbility
+{
+    /// <summary>The weapon's capability.</summary>
+    int CapabilityId { get; }
+
+    /// <summary>Where it is in its attack.</summary>
+    ArcWeaponStage Stage { get; }
 }

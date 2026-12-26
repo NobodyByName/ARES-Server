@@ -80,6 +80,15 @@ internal sealed class ArcAbilityRun(ArcAbility ability, double windUpSeconds, do
     /// <summary>Whether its ability is over and it winds down.</summary>
     public bool WindsDown => Phase == ArcAbilityPhase.WindingDown;
 
+    /// <summary>Where a weapon is that fires with it.</summary>
+    public ArcWeaponStage Stage => Phase switch
+    {
+        ArcAbilityPhase.Idle or ArcAbilityPhase.Starting => ArcWeaponStage.Idle,
+        ArcAbilityPhase.WindingUp => ArcWeaponStage.WindingUp,
+        ArcAbilityPhase.WindingDown => ArcWeaponStage.CoolingDown,
+        _ => ArcWeaponStage.Firing,
+    };
+
     /// <summary>Starts it.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="target">The target component, 0 for none.</param>

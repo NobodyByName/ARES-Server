@@ -1,3 +1,4 @@
+using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
 
 namespace Ares.Structs.Game.Enemies;
@@ -49,10 +50,11 @@ public static class BombardierArc
             "/Game/Pioneer/Enemies/ChonkMortar/ChonkPlatform/C_ChonkPlatform_Mortar.C_ChonkPlatform_Mortar_C",
             "/Game/Pioneer/Enemies/ChonkMortar/ChonkPlatform/C_ChonkPlatform_Mortar.Default__C_ChonkPlatform_Mortar_C"),
         "DA_EnemyType_ChonkPlatform_Mortar",
-        new ArcBlackboard(14, 20, BastionArc.TransformSlot, 4, BastionArc.CombatRecordSlot, 0, -1, 1, 0,
+        new ArcBlackboard(14, 20, BastionArc.TransformSlot, 4, -1, 0, -1, 1, 0,
         [
-            // The Bastion's, without its last variable.
-            .. BastionArc.Class.Blackboard.InitialState.SkipLast(1),
+            // The Bastion's, without its last variable. Its class has no animations.
+            .. BastionArc.Class.Blackboard.InitialState.SkipLast(2),
+            new PendulumVariable(BastionArc.AnimationsSlot, 36, 1, ArcAnimations.DescriptorId, []),
         ]),
         ArcAttributeSets.TwoPartSets,
         30000,

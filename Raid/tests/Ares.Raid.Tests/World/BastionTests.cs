@@ -42,6 +42,21 @@ public sealed class BastionTests
     }
 
     [Fact]
+    public void Its_gun_plays_its_animation_only_while_it_cools_down()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        yard.Player(3000);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(BastionGun.States.PatternEnd), 20);
+        Assert.Equal(ArcAnimationPlayMode.Stopped, Assert.Single(yard.Animations).PlayMode);
+        double fired = yard.Now;
+        yard.Until(() => yard.Animations[BastionArc.CoolDownAnimation].PlayMode == ArcAnimationPlayMode.Forward, 0.2);
+        yard.Until(() => yard.Animations[BastionArc.CoolDownAnimation].PlayMode == ArcAnimationPlayMode.Backward, 3);
+        Assert.InRange(yard.Now - fired, 1.9, 2.3);
+    }
+
+    [Fact]
     public void Its_head_turns_to_a_player_beside_it_before_it_fires_and_the_shots_leave_its_barrel()
     {
         WalkerYard yard = Yard();

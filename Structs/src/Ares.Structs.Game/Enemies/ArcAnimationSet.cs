@@ -10,6 +10,44 @@ namespace Ares.Structs.Game.Enemies;
 /// <param name="Restarts">Whether it plays again each time, from its start; otherwise one that is played already stays so.</param>
 public sealed record ArcAlertnessAnimation(int Index, int Alertness, int? From = null, bool Reverts = false, bool Restarts = false);
 
+/// <summary>Where an ARC's weapon is in its attack.</summary>
+public enum ArcWeaponStage
+{
+    /// <summary>It waits, or was told to start and has not yet.</summary>
+    Idle,
+
+    /// <summary>It winds up.</summary>
+    WindingUp,
+
+    /// <summary>It is ready or fires.</summary>
+    Firing,
+
+    /// <summary>It cools down.</summary>
+    CoolingDown,
+}
+
+/// <summary>An animation that plays when a weapon of its ARC winds up or cools down.</summary>
+/// <param name="Index">Its place among the ARC's animations.</param>
+/// <param name="CapabilityId">The weapon's capability.</param>
+/// <param name="Stage">It plays when the weapon reaches this stage.</param>
+public sealed record ArcWeaponAnimation(int Index, int CapabilityId, ArcWeaponStage Stage)
+{
+    /// <summary>
+    /// It plays backward this many seconds into its stage, or when the weapon leaves that earlier; null for one that does
+    /// not for either.
+    /// </summary>
+    public double? BackAfterSeconds { get; init; }
+
+    /// <summary>Whether it plays backward once the weapon has fired: when it cools down, or stops before that.</summary>
+    public bool BackOnceFired { get; init; }
+
+    /// <summary>Whether it plays again each time, from its start; otherwise one that is played already stays so.</summary>
+    public bool Restarts { get; init; }
+
+    /// <summary>Whether clients are told when it started, so that it keeps time with the server.</summary>
+    public bool Timed { get; init; }
+}
+
 /// <summary>
 /// The animations of an ARC's class that the server tells clients to play (<see cref="ArcAnimations"/>), and what plays
 /// each one. An animation that nothing here plays stays unplayed.
@@ -36,6 +74,9 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 
     /// <summary>The animation that raises its gun while it shoots, and played backward lowers it again; null for an ARC that has none.</summary>
     public int? Shooting { get; init; }
+
+    /// <summary>The animations its weapons play.</summary>
+    public IReadOnlyList<ArcWeaponAnimation> OnWeapon { get; init; } = [];
 
     /// <summary>The cover over its core that opens now and then; null for an ARC that has none.</summary>
     public ArcCoreCover? CoreCover { get; init; }

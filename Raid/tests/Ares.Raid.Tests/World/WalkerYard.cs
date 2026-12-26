@@ -129,6 +129,9 @@ internal sealed class WalkerYard
 
     public ArcPose Pose => Arcs.Pose(Arc);
 
+    /// <summary>The animations clients are told to play, none for a class without.</summary>
+    public IReadOnlyList<ArcAnimation> Animations => ArcAnimations.Read(Arcs.State(Arc)[BastionArc.AnimationsSlot].Value).Animations;
+
     // How high its middle is above the floor.
     public double Height => Pose.Location.Z - FloorHeight;
 

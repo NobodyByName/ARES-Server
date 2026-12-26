@@ -151,6 +151,14 @@ public sealed partial class WorldArcs
         {
             animator.Update(now, perception.Alertness);
             animator.Shoot(motion.Gun is { Fires: true });
+            if (arc.Class.Animations is { OnWeapon.Count: > 0 })
+            {
+                foreach (IArcWeaponAbility weapon in motion.Abilities.OfType<IArcWeaponAbility>())
+                {
+                    animator.Follow(now, now - _worldStart, weapon.CapabilityId, weapon.Stage);
+                }
+            }
+
             if (arc.Class.Animations is { CoreCover: not null })
             {
                 animator.CoverCore(now, motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps, Idle: false }), motion.Stunned);
