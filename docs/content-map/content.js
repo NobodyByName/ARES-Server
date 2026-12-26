@@ -532,6 +532,12 @@ globalThis.AresContent = {
               "id": "emotes",
               "status": "working",
               "note": "Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid."
+            },
+            {
+              "name": "Pings and map markers",
+              "id": "pings",
+              "status": "present",
+              "note": "Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad; not yet shown in a live run. Raiders outside the squad don't hear the lines of pings, and a ping on a dead raider looks like one on a living raider. It is assumed that a ping goes when the ARC or item it is on is gone."
             }
           ]
         },

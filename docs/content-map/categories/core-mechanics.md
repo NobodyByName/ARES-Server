@@ -146,6 +146,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-7-1"></a>Friends, blocking and online status | Working | Friend requests, accepting, declining, cancelling, removing, blocking and online status work, also from ARES-Launcher's Friends tab (except blocking); reporting a player is missing. |
 | <a id="content-root-0-7-2"></a>Proximity voice | Working | Proximity voice in raids and party voice in the menu and in raids, through Host. |
 | <a id="content-root-0-7-3"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid. |
+| <a id="content-root-0-7-4"></a>Pings and map markers | Present | Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad; not yet shown in a live run. Raiders outside the squad don't hear the lines of pings, and a ping on a dead raider looks like one on a living raider. It is assumed that a ping goes when the ARC or item it is on is gone. |
 
 <a id="content-root-0-8"></a>
 
