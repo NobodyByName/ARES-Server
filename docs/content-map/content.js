@@ -316,7 +316,7 @@ globalThis.AresContent = {
               "name": "Carried objects",
               "id": "carrying",
               "status": "present",
-              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
+              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. One dropped in a Harvester lies on its floor and can be picked up again. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
             },
             {
               "name": "Throwables",
@@ -14260,6 +14260,18 @@ globalThis.AresContent = {
               "technical": "BP_ARCHusk_Medium_WA",
               "status": "present",
               "note": "The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run."
+            },
+            {
+              "name": "Crashed ARC Couriers",
+              "technical": "BP_ARC_CargoShip",
+              "status": "present",
+              "note": "Wrecks under a plume of smoke on every map but Stella Montis, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. What it holds is a guess, Spotter Relays among it. Not yet shown in a live run."
+            },
+            {
+              "name": "Crashed ARC Probes",
+              "technical": "BP_ProbeCrashed_02",
+              "status": "present",
+              "note": "Wrecks under a plume of smoke on every map but Stella Montis and Pendola Pass, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. What it holds is a guess. The noise and the waves of ARCs that belong to them in the game are missing. Not yet shown in a live run."
             },
             {
               "name": "Weapon racks",

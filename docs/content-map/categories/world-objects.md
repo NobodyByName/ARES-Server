@@ -187,11 +187,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-172"></a>Volcanic Rock Temp | Not implemented |  |
 | <a id="content-root-14-0-173"></a>Snow piles | Present | Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. They fill up again a few seconds after they were emptied. What they hold is a guess; not yet shown in a live run. |
 | <a id="content-root-14-0-174"></a>ARC husks | Present | The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run. |
-| <a id="content-root-14-0-175"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run. |
-| <a id="content-root-14-0-176"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-177"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-178"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-179"></a>Raider ammo boxes | Not implemented | The server can't place them yet. |
+| <a id="content-root-14-0-175"></a>Crashed ARC Couriers | Present | Wrecks under a plume of smoke on every map but Stella Montis, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. What it holds is a guess, Spotter Relays among it. Not yet shown in a live run. |
+| <a id="content-root-14-0-176"></a>Crashed ARC Probes | Present | Wrecks under a plume of smoke on every map but Stella Montis and Pendola Pass, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. What it holds is a guess. The noise and the waves of ARCs that belong to them in the game are missing. Not yet shown in a live run. |
+| <a id="content-root-14-0-177"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run. |
+| <a id="content-root-14-0-178"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-179"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-180"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-181"></a>Raider ammo boxes | Not implemented | The server can't place them yet. |
 
 <a id="content-root-14-1"></a>
 

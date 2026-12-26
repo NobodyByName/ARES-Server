@@ -52,7 +52,7 @@ internal static class SharedLogFields
         action addresses admin air alive allocated_mb angle_deg arc arc_channels arc_damage arc_failures arc_frames arcs arcs_ready area area_loot_values
         arrival_collision assigned_ssrc attempts audio_level audio_levels audio_ssrc average average_ms awareness backlog beacon_debris beacon_drops
         beacon_panels bird_flocks blackboard_frames breach_requests bridges bullet_hits bunker buttons bytes cancelled_breaches cancelled_descents cause
-        class classes clearness client_ui_event clock collisions completed_descents connections containers count crowded_out csrc_count cursor deaths
+        class classes clearness client_ui_event clock collisions completed_descents connections containers count crashed_arcs crowded_out csrc_count cursor deaths
         decided_by_rule declared_bytes delivered delivery departure descents distance_m door_breaches door_presses door_unlocks doors_held_open dtls_role
         dtls_started elevator_calls elevator_changes elevator_departures elevator_descents elevator_requests elevator_states elevators_ready
         emote_activations engaged error_code error_view experience explore extension_profile extraction_calls extraction_departures

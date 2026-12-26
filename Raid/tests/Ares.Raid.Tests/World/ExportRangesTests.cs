@@ -32,6 +32,7 @@ public sealed class ExportRangesTests
         Assert.Contains(nameof(LaunchTowerBoxCatalog), ranges.Select(range => range.Family));
         Assert.Contains(nameof(AreaLootValueCatalog), ranges.Select(range => range.Family));
         Assert.Contains(nameof(HuskCatalog), ranges.Select(range => range.Family));
+        Assert.Contains(nameof(CrashedArcCatalog), ranges.Select(range => range.Family));
         AssertApart(ranges, LeastRoom);
     }
 
