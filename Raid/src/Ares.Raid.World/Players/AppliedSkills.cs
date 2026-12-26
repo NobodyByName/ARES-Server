@@ -92,11 +92,14 @@ public sealed class AppliedSkills
         // Downed characters, and the carried weight.
         GameNames.SkillTags.DownedDamage,
         GameNames.SkillTags.DownedBleedRate,
+        GameNames.SkillTags.FullBodyTourniquet,
         GameNames.SkillTags.ReducedWeaponEncumbrance,
 
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,
         GameNames.SkillTags.HealthRegeneration,
+        GameNames.SkillTags.HealthRegenerationBasic,
+        GameNames.SkillTags.HealthRegenerationAdvanced,
 
         // Melee attacks.
         GameNames.SkillTags.MeleeDamageToDrones,

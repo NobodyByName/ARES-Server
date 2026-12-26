@@ -1,10 +1,13 @@
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -35,7 +38,7 @@ public sealed class RaidPlayer
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
-        Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Skills = new CharacterSkills(gameData.Data, gameData.Skills, CombineSkills(loadout, gameData.Items.Definitions, gameData.Data.Items.AugmentsByAssetId));
         Observed = new ObservedStates(Skills.InFrames);
         Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance), gameData.Settings.GearWearRate);
         Stamina = SkilledCharacter.Stamina(Skills);
@@ -52,6 +55,10 @@ public sealed class RaidPlayer
             : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
+        AugmentRegeneration = (Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? Skills.Value(GameNames.SkillTags.HealthRegenerationBasic)) is { } health
+            ? new HealthRegeneration(Vitals, health, AugmentHealthRegeneration.PeriodSeconds, Vitals.MaxHealth)
+            : null;
+        DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
         Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
@@ -183,6 +190,12 @@ public sealed class RaidPlayer
 
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }
+
+    /// <summary>The health that comes back to the character on its own, up to full health; null without an augment for it.</summary>
+    public HealthRegeneration? AugmentRegeneration { get; }
+
+    /// <summary>The downed health that comes back to the downed character while it lies still; null without an augment for it.</summary>
+    public DownedHealthRegeneration? DownedRegeneration { get; }
 
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }
@@ -410,6 +423,31 @@ public sealed class RaidPlayer
         {
             Volatile.Write(ref _spawnedAt, at);
         }
+    }
+
+    // The skills of the skill tree, and those the worn augment brings.
+    internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
+        IReadOnlyDictionary<long, AugmentDefinition> augments)
+    {
+        LoadoutContents parsed;
+        try
+        {
+            parsed = LoadoutTree.Parse(definitions, loadout);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new WorldPreparationException(error.Message);
+        }
+
+        if (parsed.Augment is not { } augment
+            || !augments.TryGetValue(augment.GameAssetId, out AugmentDefinition? definition)
+            || definition.AttachedSkillAssetIds.Count == 0)
+        {
+            return loadout.Skills;
+        }
+
+        IEnumerable<long> brought = definition.AttachedSkillAssetIds.Except(loadout.Skills.Select(skill => skill.SkillAssetId));
+        return [.. loadout.Skills, .. brought.Select(skill => new SkillRank(skill, 1))];
     }
 }
 
