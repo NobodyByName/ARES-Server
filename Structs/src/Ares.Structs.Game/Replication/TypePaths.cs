@@ -165,6 +165,7 @@ public static class ClassPaths
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
+    public const string SupplyStation = "/Script/Angelscript.SupplyStation";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
@@ -486,6 +487,7 @@ public static class EnumPaths
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
     public const string ESimpleLootActivityState = "/Script/Angelscript.ESimpleLootActivityState";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";
+    public const string ESupplyStationHatchState = "/Script/Angelscript.ESupplyStationHatchState";
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";
     public const string ETetherKnockBackStrengthBias = "/Script/Angelscript.ETetherKnockBackStrengthBias";
     public const string ETetherType = "/Script/Angelscript.ETetherType";

@@ -198,6 +198,7 @@ internal static class GameDataReader
             BeaconPanels = directory.Contains(MapTables.BeaconPanels(map)) ? Single(directory, MapTables.BeaconPanels(map), s_json.BeaconPanels) : null,
             LaunchTowerBoxes = directory.Contains(MapTables.LaunchTowerBoxes(map)) ? Single(directory, MapTables.LaunchTowerBoxes(map), s_json.LaunchTowerBoxes) : null,
             Husks = directory.Contains(MapTables.Husks(map)) ? Single(directory, MapTables.Husks(map), s_json.Husks) : null,
+            SupplyDepots = directory.Contains(MapTables.SupplyDepots(map)) ? Single(directory, MapTables.SupplyDepots(map), s_json.SupplyDepots) : null,
             FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
             QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],

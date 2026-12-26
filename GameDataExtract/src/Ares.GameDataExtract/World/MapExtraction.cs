@@ -218,6 +218,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.Husks(Name), [husks], json.Husks);
         }
 
+        if (rules.SupplyDepots is { } depots)
+        {
+            writer.WriteTable(MapTables.SupplyDepots(Name), [depots], json.SupplyDepots);
+        }
+
         if (rules.FlashFreezes is { } freezes)
         {
             writer.WriteTable(MapTables.FlashFreezes(Name), [freezes], json.FlashFreezes);

@@ -422,6 +422,7 @@ public static class PropertyNames
     public const string Guid = "Guid";
     public const string HackedFactor = "HackedFactor";
     public const string Handle = "Handle";
+    public const string HatchState = "HatchState";
     public const string Header = "Header";
     public const string Health = "Health";
     public const string HealthDelta = "HealthDelta";
@@ -1150,6 +1151,7 @@ public static class PropertyNames
     public const string AbsoluteRotation = "bAbsoluteRotation";
     public const string AbsoluteScale = "bAbsoluteScale";
     public const string ActivateOnce = "bActivateOnce";
+    public const string ActivationLightsActive = "bActivationLightsActive";
     public const string Active = "bActive";
     public const string ActiveActiveCamouflage = "bActiveActiveCamouflage";
     public const string AffectsHud = "bAffectsHUD";
@@ -1237,6 +1239,7 @@ public static class PropertyNames
     public const string IsInactive = "bIsInactive";
     public const string IsInhibited = "bIsInhibited";
     public const string IsLogging = "bIsLogging";
+    public const string IsLootDoorOpen = "bIsLootDoorOpen";
     public const string IsLootable = "bIsLootable";
     public const string IsOnboardingCharacter = "bIsOnboardingCharacter";
     public const string IsOpen = "bIsOpen";

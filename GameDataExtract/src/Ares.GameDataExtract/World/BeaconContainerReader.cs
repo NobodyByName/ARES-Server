@@ -79,8 +79,9 @@ internal sealed class BeaconContainerReader(MapRuleSources sources, SceneResolve
     private ExportRef? Asset(ExportRef target, string name) =>
         sources.Nearest(target, name) is { } stored ? sources.Packages.Reference(stored.Package, stored.Values.Get(name, default(ObjectReference)).Value) : null;
 
-    // Asset names of the interactions a search counts as; none for a panel.
-    private ImmutableArray<string> Interactions(ExportRef component) => sources.Nearest(component, B.Quests) is not ({ } values, { } package) ? [] :
+    /// <summary>Asset names of the interactions that a use of an actor counts as, from its component that says so; none when it names none.</summary>
+    /// <param name="component">The component.</param>
+    public ImmutableArray<string> Interactions(ExportRef component) => sources.Nearest(component, B.Quests) is not ({ } values, { } package) ? [] :
     [
         .. values.Get<object[]>(B.Quests)
             .Select(quest => ItemSources.ImportedPackage(package, (ObjectReference)quest))

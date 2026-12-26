@@ -69,6 +69,7 @@ public sealed class MapData
         BeaconPanels = content.BeaconPanels;
         LaunchTowerBoxes = content.LaunchTowerBoxes;
         Husks = content.Husks;
+        SupplyDepots = content.SupplyDepots;
         FlashFreezes = content.FlashFreezes;
         QuestObjects = content.QuestObjects;
         Bridges = content.Bridges;
@@ -281,6 +282,9 @@ public sealed class MapData
 
     /// <summary>The wrecks of ARCs the map places; null on a map without any, and in game data older than them.</summary>
     public Husks? Husks { get; }
+
+    /// <summary>The supply depots, which take field crates; null on a map without any, and in game data older than them.</summary>
+    public SupplyDepots? SupplyDepots { get; }
 
     /// <summary>The blizzards that come and go in raids on the map; null on a map without any, and in game data older than them.</summary>
     public FlashFreezes? FlashFreezes { get; }

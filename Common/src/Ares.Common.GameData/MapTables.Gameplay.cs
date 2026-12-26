@@ -134,6 +134,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string Husks(string mapName) => GameDataFiles.MapFile(mapName, "husks.json");
 
+    /// <summary>The supply depots the map places (<see cref="Structs.Game.World.SupplyDepots"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string SupplyDepots(string mapName) => GameDataFiles.MapFile(mapName, "supply-depots.json");
+
     /// <summary>The map's flash freezes (<see cref="Structs.Game.World.FlashFreezes"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string FlashFreezes(string mapName) => GameDataFiles.MapFile(mapName, "flash-freezes.json");
