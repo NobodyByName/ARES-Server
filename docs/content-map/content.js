@@ -94,7 +94,7 @@ globalThis.AresContent = {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",
-              "note": "Elevators, Raider Hatches, metros and the MultiProbe capsules of Pendola Pass. In a capsule that tilts as it flies off, the character stays upright and sticks out of it. Airshafts are not yet shown in a live run; broken elevators are missing."
+              "note": "Elevators, Raider Hatches, metros and the MultiProbe capsules of Pendola Pass. The character in a capsule now faces it and leans over with it as it flies off, which is not yet shown in a live run. Airshafts are not yet shown in a live run; broken elevators are missing."
             },
             {
               "name": "Surrender",

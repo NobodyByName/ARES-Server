@@ -276,6 +276,11 @@ public sealed class GameDataRealTests
             }
 
             Assert.True(model.EarlyDepartureSeconds < model.OpenSeconds && model.ExtractionDelaySeconds < model.DepartureSeconds);
+
+            // Three pods around the capsule, whose characters face its middle. It leans over by more than half a right angle until they are out.
+            Assert.Equal([-90, 140, 40], model.SeatYaws);
+            Assert.Equal(0, model.DepartureTilt.At(0).Roll);
+            Assert.InRange(model.DepartureTilt.At(model.ExtractionDelaySeconds).Roll, 45, 60);
             string?[] animations = [model.Enter.AnimationContainer, model.Enter.DownedAnimationContainer, model.Abort.AnimationContainer, model.Reenter.AnimationContainer];
             Assert.All(animations, animation => Assert.Contains(Data.Movement.InteractionAnimationContainers,
                 container => container.Path == $"{animation}.{animation!.Split('/')[^1]}"));
