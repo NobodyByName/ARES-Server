@@ -42,7 +42,7 @@ globalThis.AresContent = {
               "name": "Fall damage",
               "id": "fall-damage",
               "status": "working",
-              "note": "Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run."
+              "note": "Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run, and neither are falls while down or on a hook's rope."
             },
             {
               "name": "Being knocked back",

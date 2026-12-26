@@ -693,10 +693,11 @@ public sealed partial class PlayerMovement
             // A character that is down, or stands up, is held by the death and downed nodes.
             false when down => _simulation.StepDowned(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, vitals, SteerAboveMaximum, FixBrakingOvershoot,
                 input.Position(frame)),
-            false when start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)) => _simulation.StepPulled(_claims, _movement,
+            // A fatal fall that ended on a hook's rope lands in the hook's own tick, as it did before it was known to be fatal.
+            _ when start is null && (previous.SnapHook.Pull is not null || (!landingFatally && _simulation.PullStarts(frame))) => _simulation.StepPulled(_claims, _movement,
                 _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
                 _air.Unsettled, modifiers.RunScale),
-            false when start is null && _simulation.Swings(fireDown) => _simulation.StepSwinging(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, fireDown,
+            _ when start is null && (!landingFatally || previous.GrapplingHook.Swing is not null) && _simulation.Swings(fireDown) => _simulation.StepSwinging(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, fireDown,
                 input.Position(frame + 1), input.Position(frame), _air.Unsettled, modifiers.RunScale),
             false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
                 _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified,

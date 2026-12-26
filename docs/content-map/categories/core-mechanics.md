@@ -17,7 +17,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-0-2"></a>Dodge rolls and vaults | Working | Exhausted raiders roll shorter, which was shown live, and vault slower, and heavy loads do the same; the vault and the loads are untested in a live raid, and so is jumping or dropping off a vault. A vault the server does not find itself costs no stamina, which is an assumption. |
 | <a id="content-root-0-0-3"></a>Riding ziplines | Working | The map's own ziplines. The launchers on the maps have their zipline from the start or shoot it out once a raider activates them, and it stays for the rest of the raid; not yet shown in a live run. Players can't place ziplines yet. |
 | <a id="content-root-0-0-4"></a>Slowdown when over the weight limit | Working | An overloaded raider can't sprint. How much the weight slows is a setting; the default is the official servers' value. Stamina also recharges more slowly, by the same amount for every value from 1 to 90; only 0 turns that off. The weight skills are applied, but not yet shown in a live run. |
-| <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run. |
+| <a id="content-root-0-0-5"></a>Fall damage | Working | Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run, and neither are falls while down or on a hook's rope. |
 | <a id="content-root-0-0-6"></a>Being knocked back | Present | Blasts, landings and rams of ARCs push raiders back, and a hard push makes them drop what they carry in both hands. Not yet shown in a live run. |
 
 <a id="content-root-0-1"></a>

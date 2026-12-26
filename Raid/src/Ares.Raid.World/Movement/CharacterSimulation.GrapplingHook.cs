@@ -93,6 +93,8 @@ public sealed partial class CharacterSimulation
 
         BodyState? body = _world is not null ? BodyMotion.Start(_world, position, velocity) : null;
         body = body is { } placed ? placed with { Jumping = placed.Airborne && step.Exit == RopeSwingExit.JumpOff } : null;
+        // The rope does not break a fall by itself: hitting the ground on it is a landing like any other.
+        HeavyLandingState? landing = body is { } swung ? PutDown(swung, yaw, State.SimulationSeconds + seconds, input.Frame) : null;
         Step(input, position);
         AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale);
         State = State with
@@ -114,11 +116,12 @@ public sealed partial class CharacterSimulation
             RollFinished = false,
             RollExitTicks = 0,
             Ram = null,
-            HeavyLandingTicks = 0,
-            Landing = null,
+            HeavyLandingTicks = landing is null ? 0 : 1,
+            Landing = landing,
             LandingFinished = false,
             LandingBlend = default,
             LandingFollowed = false,
+            LandingRecoveryTag = landing?.Recovery ?? State.LandingRecoveryTag,
             JumpAirTicks = 0,
             CrouchLatched = false,
             Ladder = null,
@@ -131,11 +134,11 @@ public sealed partial class CharacterSimulation
             VaultFollowedTicks = 0,
             WallRun = null,
             WallRunExitTicks = 0,
-            Unsettled = unsettled,
+            Unsettled = unsettled || landing is not null,
             GrapplingHook = use with
             {
                 RopeLength = step.Rope.WorkingLength,
-                Swing = step.Exit == RopeSwingExit.None ? step.State : null,
+                Swing = step.Exit == RopeSwingExit.None && landing is null ? step.State : null,
                 LetGo = !step.Rope.Anchored,
                 SwingTags = step.Flags,
                 StaminaCost = catching + step.StaminaCost,

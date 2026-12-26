@@ -83,6 +83,41 @@ public sealed class GrapplingHookUseTests
     }
 
     [Fact]
+    public void A_raider_who_drops_to_the_ground_on_the_rope_lands_heavily_and_swings_no_more()
+    {
+        uint attach = Attached();
+        Plan plan = new(attach, attach + 200, attach + 10, attach + 199);
+        const double Top = 800;
+        uint dropped = plan.Climb!.Value + 40;
+        List<CharacterState> states = Fall(Movement(s_hall));
+
+        CharacterState landed = states.First(state => state.Landing is not null);
+        Assert.NotNull(states.Single(state => state.Frame == landed.Frame - 1).GrapplingHook.Swing);
+        Assert.Null(landed.GrapplingHook.Swing);
+        Assert.InRange(landed.Landing!.Value.FallHeight, Top - 100, Top + 100);
+        Assert.InRange(states.Count(state => state.Landing is not null), 10, 60);
+
+        // Told a little later that the fall was fatal, the same landing plays out with the raider down.
+        PlayerMovement told = Movement(s_hall);
+        List<CharacterState> fatal = Fall(told, packet => SnapHookUseTests.TellFatal(told, packet, landed.Frame + 3, landed.Frame));
+        CharacterState down = fatal.Single(state => state.Frame == landed.Frame);
+        Assert.True(down is { Landing.Fatal: true, GrapplingHook.Swing: null });
+        Assert.Equal(CharacterStance.Dbno, down.Stance);
+        Assert.DoesNotContain(fatal, state => state.Downed?.Stage == DownedStage.Dying);
+        return;
+
+        List<CharacterState> Fall(PlayerMovement movement, Action<uint>? delivered = null) => ScriptedClient.Deliver(movement,
+            frame => Frame(new Vector3D(0, 0, Height(frame)), Controls(plan, frame)), ScriptedClient.InOrder(Start + 3, dropped + 60), delivered, heldItems: Held(Press, plan.Climb));
+
+        double Height(uint frame)
+        {
+            double fallen = frame <= dropped ? 0 : AirMovementParameters.FallAcceleration * PawnBlackboard.TickSeconds * PawnBlackboard.TickSeconds * (frame - dropped) * (frame - dropped + 1) / 2;
+            double climbed = frame <= plan.Climb!.Value ? 0 : Math.Min((frame - plan.Climb.Value) * Top / 40, Top);
+            return Math.Max(0, climbed - fallen);
+        }
+    }
+
+    [Fact]
     public void Throws_whose_frames_arrive_late_are_simulated_again_into_the_same_states()
     {
         uint attach = Attached();

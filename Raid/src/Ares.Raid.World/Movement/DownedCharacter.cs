@@ -105,6 +105,16 @@ public sealed record DownedCharacter
     /// <summary>The strength of the player's movement input, from 0 to 1, which the action layer shows.</summary>
     public double InputStrength { get; init; }
 
+    /// <summary>Whether the character has been on the ground in the downed node: only a fall from there on is measured.</summary>
+    public bool Lies { get; init; }
+
+    /// <summary>
+    /// The heavy landing of the latest fall the character took in the downed node, until it leaves the ground again; null
+    /// without one. A fall that began before, such as one the character was downed in, is not measured. The landing's own
+    /// animation is not simulated.
+    /// </summary>
+    public HeavyLandingState? Fell { get; init; }
+
     /// <summary>Whether the character went down again while it stood up: the death node takes over on the next tick.</summary>
     public bool DiedAgain { get; init; }
 

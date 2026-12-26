@@ -611,6 +611,8 @@ public sealed partial class CharacterSimulation
         // While the pull takes over, the ground movement it started from still runs under it.
         Vector3D velocity = FlatGroundMovement.StepVelocity(State.Velocity, direction, new Vector3D(0, 0, 1), seconds, GroundMovementParameters.Armed, true, true);
         CharacterStance stance = State.Stance;
+        // Only a pull that is still catching up lands heavily, or one that ends: the ground movement takes over then.
+        bool measured = true;
         if (use.Pull is not { } pull)
         {
             // The first tick only starts the pull.
@@ -627,6 +629,7 @@ public sealed partial class CharacterSimulation
             velocity = step.Exit == SnapHookExit.None ? SnapHookMovement.BlendIn(velocity, step.Velocity, step.State.Ticks) : step.Velocity;
             stance = step.ActionLayerWritten ? step.Stance : stance;
             use = use with { Pull = step.Exit == SnapHookExit.None ? step.State : null, Target = step.State.Target };
+            measured = step.HeavyLandingQuery || step.Exit != SnapHookExit.None;
         }
 
         Vector3D position = reported ?? new Vector3D(feet.X + (velocity.X * seconds), feet.Y + (velocity.Y * seconds), feet.Z + (velocity.Z * seconds));
@@ -635,12 +638,15 @@ public sealed partial class CharacterSimulation
             velocity = new Vector3D((after.X - start.X) / seconds, (after.Y - start.Y) / seconds, (after.Z - start.Z) / seconds);
         }
 
+        BodyState? body = _world is not null ? BodyMotion.Start(_world, position, velocity) with { Jumping = false } : null;
+        HeavyLandingState? landing = measured && body is { } placed ? PutDown(placed, yaw, State.SimulationSeconds + seconds, input.Frame) : null;
+        use = landing is null ? use : use with { Pull = null, Target = use.Target is { IsActive: true } reached ? reached.Invalidate(time) : use.Target };
         Step(input, position);
         AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale);
         State = State with
         {
             Position = position,
-            Body = _world is not null ? BodyMotion.Start(_world, position, velocity) with { Jumping = false } : null,
+            Body = body,
             Velocity = velocity,
             Yaw = yaw,
             SimulationSeconds = State.SimulationSeconds + seconds,
@@ -655,11 +661,12 @@ public sealed partial class CharacterSimulation
             RollFinished = false,
             RollExitTicks = 0,
             Ram = null,
-            HeavyLandingTicks = 0,
-            Landing = null,
+            HeavyLandingTicks = landing is null ? 0 : 1,
+            Landing = landing,
             LandingFinished = false,
             LandingBlend = default,
             LandingFollowed = false,
+            LandingRecoveryTag = landing?.Recovery ?? State.LandingRecoveryTag,
             JumpAirTicks = 0,
             CrouchLatched = false,
             Ladder = null,
@@ -672,7 +679,7 @@ public sealed partial class CharacterSimulation
             VaultFollowedTicks = 0,
             WallRun = null,
             WallRunExitTicks = 0,
-            Unsettled = unsettled,
+            Unsettled = unsettled || landing is not null,
             SnapHook = use,
         };
         return State;
@@ -897,13 +904,14 @@ public sealed partial class CharacterSimulation
 
     /// <summary>
     /// The fall of the heavy landing under way downed the character: the landing plays out fatally (see
-    /// <see cref="HeavyLandingState.Fatal"/>).
+    /// <see cref="HeavyLandingState.Fatal"/>). It ends a use of the Snap Hook.
     /// </summary>
     /// <returns>The resulting character state, or null when no heavy landing runs.</returns>
     public CharacterState? LandFatally()
     {
         if (State.Landing is { Fatal: true })
         {
+            State = State with { SnapHook = SnapHookUse.None };
             return State;
         }
 
@@ -912,7 +920,7 @@ public sealed partial class CharacterSimulation
             return null;
         }
 
-        State = State with { Landing = Fatal(State.Landing!.Value) };
+        State = State with { Landing = Fatal(State.Landing!.Value), Stance = CharacterStance.Dbno, SnapHook = SnapHookUse.None };
         return State;
     }
 
