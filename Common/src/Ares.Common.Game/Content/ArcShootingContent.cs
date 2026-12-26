@@ -23,7 +23,9 @@ internal sealed record ArcShootingStartDocument(
     [property: JsonPropertyName("maxTiltDegrees")] double MaxTiltDegrees,
     [property: JsonPropertyName("minDistance")] double MinDistance = 0,
     [property: JsonPropertyName("holdsPosition")] bool HoldsPosition = false,
-    [property: JsonPropertyName("maxFacingDegrees")] double MaxFacingDegrees = ArcShootingProfile.AnyFacingDegrees);
+    [property: JsonPropertyName("maxFacingDegrees")] double MaxFacingDegrees = ArcShootingProfile.AnyFacingDegrees,
+    [property: JsonPropertyName("minPitchDegrees")] double MinPitchDegrees = -ArcShootingProfile.AnyPitchDegrees,
+    [property: JsonPropertyName("maxPitchDegrees")] double MaxPitchDegrees = ArcShootingProfile.AnyPitchDegrees);
 
 /// <summary>A range of values.</summary>
 internal sealed record ArcShootingRangeDocument(
@@ -105,6 +107,12 @@ internal static class ArcShootingContent
             throw invalid($"{name}: start.maxTiltDegrees, start.maxFacingDegrees and aim.spreadDegrees must be from 0 to {MaxAngle}");
         }
 
+        if (!(start.MinPitchDegrees >= -ArcShootingProfile.AnyPitchDegrees && start.MinPitchDegrees < start.MaxPitchDegrees
+            && start.MaxPitchDegrees <= ArcShootingProfile.AnyPitchDegrees))
+        {
+            throw invalid($"{name}: start.minPitchDegrees must be below start.maxPitchDegrees, both from -{ArcShootingProfile.AnyPitchDegrees} to {ArcShootingProfile.AnyPitchDegrees}");
+        }
+
         return new ArcShootingProfile(first.Min, first.Max, start.ReengageSeconds, start.SightRequired, start.MaxDistance, start.MaxTiltDegrees, timing.WindUpExtraSeconds,
             timing.WindDownExtraSeconds, interrupt.OnSightLossInWindUp, interrupt.OnSightLossInBurst, interrupt.SightLossGraceSeconds, aim.Height, aim.SpreadDegrees,
             aim.TrackInBurst, aim.StampPerSecond, target.Radius, target.HalfHeight, audience.BulletEffectRange, audience.ImpactEffectRange)
@@ -112,6 +120,8 @@ internal static class ArcShootingContent
             MinDistance = start.MinDistance,
             HoldsPosition = start.HoldsPosition,
             MaxFacingDegrees = start.MaxFacingDegrees,
+            MinPitchDegrees = start.MinPitchDegrees,
+            MaxPitchDegrees = start.MaxPitchDegrees,
             Grenades = row.Grenades is { } grenades ? Bouncing(name, grenades, invalid) : null,
             Missiles = row.Missiles is { } missiles ? Leaving(name, missiles, invalid) : null,
         };

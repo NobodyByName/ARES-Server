@@ -61,6 +61,8 @@ public sealed class ArcShootingContentTests : IDisposable
         Assert.Contains("spreadDegrees", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"maxFacingDegrees\": 45", "\"maxFacingDegrees\": 181", StringComparison.Ordinal));
         Assert.Contains("maxFacingDegrees", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace("\"maxFacingDegrees\": 45", "\"minPitchDegrees\": 10, \"maxPitchDegrees\": 10", StringComparison.Ordinal));
+        Assert.Contains("minPitchDegrees", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
         File.WriteAllText(path, text.Replace("\"aim\": {", "\"aim\": { \"extra\": 1,", StringComparison.Ordinal));
         Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
         File.WriteAllText(path, text.Replace("\"maxDistance\": 80000,", "\"maxDistance\": 80000, \"minDistance\": 80001,", StringComparison.Ordinal));

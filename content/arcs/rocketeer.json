@@ -223,7 +223,9 @@
       "sightRequired": true,
       "maxDistance": 8000,
       "maxTiltDegrees": 45,
-      "maxFacingDegrees": 45
+      "maxFacingDegrees": 45,
+      "minPitchDegrees": -60,
+      "maxPitchDegrees": 10
     },
     "timing": {
       "windUpExtraSeconds": 0.23,

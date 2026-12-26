@@ -253,7 +253,8 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
     // Where the muzzle of the first intact gun part is, by the ARC's pose.
     private Vector3D Muzzle() => ArcGunnery.Muzzle(GunPose, GunMuzzle().Transform);
 
-    // Whether a flying ARC's horizontal heading faces close enough to its target to open or continue gun fire.
+    // Whether a flying ARC's horizontal heading faces close enough to its target to open or continue gun fire, and its gun
+    // reaches that far up or down from its body.
     private bool FacesTarget(Vector3D feet)
     {
         if (ground is not null || control.Forced || control.ForcePending || control.Weapon.Missile?.Homing is not null || control.Weapon.Mortar is not null)
@@ -262,6 +263,12 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
         }
 
         Vector3D muzzle = Muzzle();
+        double pitch = ArcGunnery.PitchTo(world.Pose(arc), muzzle, feet with { Z = feet.Z + control.Profile.AimHeight });
+        if (pitch < control.Profile.MinPitchDegrees || pitch > control.Profile.MaxPitchDegrees)
+        {
+            return false;
+        }
+
         double dx = feet.X - muzzle.X;
         double dy = feet.Y - muzzle.Y;
         if ((dx * dx) + (dy * dy) <= 1e-4)
