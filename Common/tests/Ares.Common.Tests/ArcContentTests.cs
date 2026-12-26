@@ -384,6 +384,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("tick", null, "shredder", "shrapnel", "both pounce and shrapnel")]
     [InlineData("tick", null, "leaper", "jump", "has jump, which needs walking")]
     [InlineData("tick", null, "queen", "trample", "has trample, which needs walking")]
+    [InlineData("tick", null, "queen", "staggers", "has staggers, which need walking")]
     [InlineData("tick", null, "matriarch", "stomp", "has stomp, which needs walking")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("shredder", null, "skulker", "shooting", "needs a skirmish")]

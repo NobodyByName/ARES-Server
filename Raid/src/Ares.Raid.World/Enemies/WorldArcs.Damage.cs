@@ -239,6 +239,7 @@ public sealed partial class WorldArcs
 
         ForgetStates();
         _eventCounter++;
+        HashSet<int> hung = [.. _builds[arc.Class].Profile.Staggers.Count == 0 ? [] : health.Model.Parts.Select(part => part.PartId).Where(part => Attached(health, part))];
         ArcDamageEvent damageEvent = new(ArcDamageEntry.EventIdFlag | _eventCounter, Math.Max(0, now - _worldStart), impact, instigator, type);
         health.Apply(outcome, damageEvent);
         if (outcome.FrameDestroyed && arc.Class.WreckPartId is { } root
@@ -298,7 +299,8 @@ public sealed partial class WorldArcs
         }
         else
         {
-            broken.ForEach(part => Stagger(arc, motion, part, now));
+            // What breaks on a leg that already lies on the ground staggers it no more.
+            Stagger(arc, motion, broken.Where(part => hung.Contains(part.PartId)), now);
         }
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);

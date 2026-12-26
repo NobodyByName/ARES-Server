@@ -22,11 +22,15 @@ public sealed partial class WorldArcs
         return _motions[arc.Index].Staggered;
     }
 
-    // Lets an ARC stagger that lives on without a part of its that broke.
-    private void Stagger(WorldArc arc, ArcMotion motion, ArcDamagePart part, double now)
+    // Lets an ARC stagger that lives on without parts of its that broke at once: the longest of what they call for.
+    private void Stagger(WorldArc arc, ArcMotion motion, IEnumerable<ArcDamagePart> broken, double now)
     {
-        ArcStaggerProfile? stagger = _builds[arc.Class].Profile.Staggers.FirstOrDefault(each => each.Matches(part));
-        if (stagger is null || (motion.Staggered && !stagger.Again) || (stagger.CombatOnly && AiState(arc).Alertness != ArcAiState.Combat))
+        (ArcDamagePart part, ArcStaggerProfile? stagger) = broken
+            .Select(part => (Part: part, Stagger: _builds[arc.Class].Profile.Staggers.FirstOrDefault(each => each.Matches(part))))
+            .Where(each => each.Stagger is { } called && (called.Again || !motion.Staggered) && (!called.CombatOnly || AiState(arc).Alertness == ArcAiState.Combat))
+            .OrderByDescending(static each => each.Stagger!.Seconds)
+            .FirstOrDefault();
+        if (stagger is null)
         {
             return;
         }

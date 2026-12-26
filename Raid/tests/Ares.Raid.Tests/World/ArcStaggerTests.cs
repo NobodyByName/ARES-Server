@@ -122,6 +122,33 @@ public sealed class ArcStaggerTests
     }
 
     [Fact]
+    public void A_giant_that_dies_while_it_staggers_stops_its_animation()
+    {
+        WalkerYard yard = new(Arcs.Queen, shutIn: false);
+        yard.Run(1);
+        yard.Fight();
+        yard.Run(0.1);
+        yard.Arcs.Break(yard.Arc, "LowerLeg_01_L_01");
+        yard.Run(0.5);
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(0.5);
+        Assert.Equal(ArcAnimationPlayMode.Backward,
+            ArcAnimations.Read(yard.Arcs.State(yard.Arc)[QueenArc.AnimationsSlot].Value).Animations[QueenArc.StaggerAnimation].PlayMode);
+    }
+
+    [Fact]
+    public void What_breaks_on_a_leg_that_fell_off_does_not_stagger_it()
+    {
+        WalkerYard yard = Fighting("bastion");
+        yard.Arcs.Break(yard.Arc, "UpperLeg_01_L_01");
+        Assert.True(yard.Arcs.IsStaggered(yard.Arc));
+        yard.Run(3.2);
+        Assert.False(yard.Arcs.IsStaggered(yard.Arc));
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, "Weakpoint_01_L_01"));
+        Assert.False(yard.Arcs.IsStaggered(yard.Arc));
+    }
+
+    [Fact]
     public void A_dead_one_staggers_no_more()
     {
         WalkerYard yard = Fighting("bastion");

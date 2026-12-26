@@ -152,11 +152,11 @@ public sealed partial class WorldArcs
     private void Animate(WorldArc arc, ArcAnimator animator, ArcMotion motion, ArcGround ground, ArcPerception perception, double now)
     {
         bool dead = IsWreck(arc);
+        animator.Stagger(motion.Staggered);
         if (!dead)
         {
             animator.Update(now, perception.Alertness);
             animator.Shoot(motion.Gun is { Fires: true });
-            animator.Stagger(motion.Staggered);
             if (arc.Class.Animations is { OnWeapon.Count: > 0 })
             {
                 foreach (IArcWeaponAbility weapon in motion.Abilities.OfType<IArcWeaponAbility>())

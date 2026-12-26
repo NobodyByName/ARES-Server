@@ -71,6 +71,7 @@ internal sealed record ArcDocument(
         { Trample: not null, Walking: null } => "has trample, which needs walking",
         { Shooting: not null, Flame: not null } => "has both shooting and flame, but an ARC uses one weapon",
         { BodyHits: not null, Walking: null } => "has bodyHits, which need walking",
+        { Staggers: not null, Walking: null } => "has staggers, which need walking",
         { Shotgun: not null, Shooting: null } => "has shotgun, which needs shooting",
         { Shrapnel: not null, Crawling: null } => "has shrapnel, which needs crawling",
         { Shrapnel: not null, Pounce: not null } => "has both pounce and shrapnel, but an ARC uses one weapon",
