@@ -99,7 +99,7 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
 
     /// <summary>
     /// Where it tells clients about its feet, for a giant walking ARC whose legs they work out themselves; null for any other. Its
-    /// <see cref="PartPosesSlot"/> then only holds its head, in the body's own space.
+    /// <see cref="PartPosesSlot"/> then only holds its head, in the body's own space, and the parts that fell off it.
     /// </summary>
     public ArcFeetSlots? Feet { get; init; }
 
