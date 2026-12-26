@@ -1497,7 +1497,7 @@ globalThis.AresContent = {
               "name": "Spotter",
               "technical": "DA_EnemyType_Pinger",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. A Bombardier calls two of them once it fights, and they fly away when it dies. Operators can place one by itself, which flies away once it fights alone."
+              "note": "Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. A Bombardier calls two of them once it fights, and they fly away when it dies. Shot down, one leaves a wreck that always holds a Spotter Relay. It doesn't explode: the game's files hold an explosion for it that nothing sets off. Operators can place one by itself, which flies away once it fights alone."
             },
             {
               "name": "Rocketeer",

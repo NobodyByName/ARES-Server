@@ -17,7 +17,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-0-2"></a>Firefly | Working | Flies, closes in and burns with its flamethrower. Its lasting burn damage on shields and health is an estimate. |
 | <a id="content-root-2-0-3"></a>Snitch | Working | Scans the ground, alerts ARCs around a player and calls in a Hornet and two Wasps, which drop in from the sky. How a finished call looks is an estimate. |
 | <a id="content-root-2-0-4"></a>Snitch (Onboarding) | Not implemented |  |
-| <a id="content-root-2-0-5"></a>Spotter | Present | Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. A Bombardier calls two of them once it fights, and they fly away when it dies. Operators can place one by itself, which flies away once it fights alone. |
+| <a id="content-root-2-0-5"></a>Spotter | Present | Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. A Bombardier calls two of them once it fights, and they fly away when it dies. Shot down, one leaves a wreck that always holds a Spotter Relay. It doesn't explode: the game's files hold an explosion for it that nothing sets off. Operators can place one by itself, which flies away once it fights alone. |
 | <a id="content-root-2-0-6"></a>Rocketeer | Working | Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack. |
 | <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
 | <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
