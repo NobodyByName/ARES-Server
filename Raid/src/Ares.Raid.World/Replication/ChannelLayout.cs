@@ -114,10 +114,11 @@ public sealed class ChannelLayout
     /// <param name="flashFreezes">Number of actors that bring flash freezes.</param>
     /// <param name="flashFreezeLamps">Number of lamps that show them.</param>
     /// <param name="questObjects">Number of objects the map places for quests.</param>
+    /// <param name="ziplineLaunchers">Number of zipline launchers.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
-        int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0)
+        int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -158,6 +159,8 @@ public sealed class ChannelLayout
         FlashFreezes = new ChannelRange(Husks.End, flashFreezes);
         FlashFreezeLamps = new ChannelRange(FlashFreezes.End, flashFreezeLamps);
         QuestObjects = new ChannelRange(FlashFreezeLamps.End, Math.Min(questObjects, QuestObjectChannels));
+        ZiplineLaunchers = new ChannelRange(QuestObjects.End, ziplineLaunchers);
+        LaunchedZiplines = new ChannelRange(ZiplineLaunchers.End, ziplineLaunchers);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -285,6 +288,12 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the objects placed for quests share; none in a raid on a map without any.</summary>
     public ChannelRange QuestObjects { get; }
+
+    /// <summary>The map's zipline launchers, one channel each; none in a raid without any.</summary>
+    public ChannelRange ZiplineLaunchers { get; }
+
+    /// <summary>The channels their lines share, one for every launcher.</summary>
+    public ChannelRange LaunchedZiplines { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

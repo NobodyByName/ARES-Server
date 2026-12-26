@@ -950,7 +950,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     void IPlayerChannelsContext.Climb(uint frame, int ladder, bool topEntry) => _frames.Movement?.Climb(frame, ladder, topEntry);
 
-    void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
+    void IPlayerChannelsContext.RideZipline(uint frame, ZiplineLine line) => _frames.Movement?.Ride(frame, line);
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && !HandsTooFull(target) && _families.Usable.Any(family => family.Usable(this, target))

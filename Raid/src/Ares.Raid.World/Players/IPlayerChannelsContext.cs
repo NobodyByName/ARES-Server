@@ -158,8 +158,8 @@ internal interface IPlayerChannelsContext
 
     /// <summary>The character rides a zipline from an input frame on.</summary>
     /// <param name="frame">Input frame of the attach press.</param>
-    /// <param name="line">Line index.</param>
-    void RideZipline(uint frame, int line);
+    /// <param name="line">The line.</param>
+    void RideZipline(uint frame, ZiplineLine line);
 
     /// <summary>Whether a family lets the client use an interaction target it focuses: pawn frames keep it as their focus.</summary>
     /// <param name="target">The focused object.</param>

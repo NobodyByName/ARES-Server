@@ -128,8 +128,7 @@ public sealed class ReportedMovesTests
     [InlineData(false)]
     public void Only_a_character_on_a_zipline_may_be_as_fast_as_one(bool rides)
     {
-        (ZiplineLine line, int index) = TestGameData.Dam.ZiplineLines.Select((placement, at) => (Line: ZiplineLine.From(TestGameData.Data, placement), Index: at))
-            .MaxBy(entry => entry.Line.Length);
+        ZiplineLine line = TestGameData.Dam.ZiplineLines.Select(placement => ZiplineLine.From(TestGameData.Data, placement)).MaxBy(candidate => candidate.Length)!;
         Vector3D hang = ZiplineMovement.HangOffset(TestGameData.Data);
         double step = line.Length / (Last - Start + 10);
         Assert.InRange(step * FramesPerSecond, MoveLimit.Of(MoveKind.OnFoot).Along + 100, ZiplineParameters.MaximumSpeed);
@@ -141,7 +140,7 @@ public sealed class ReportedMovesTests
             {
                 if (rides)
                 {
-                    movement.Ride(Start + 1, index);
+                    movement.Ride(Start + 1, line);
                 }
             });
 

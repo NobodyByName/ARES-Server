@@ -137,6 +137,21 @@ public sealed partial class PlayerChannels
     /// <summary>Attach presses on ziplines this client has.</summary>
     public int ZiplineAttaches => _families.Of<PlayerZiplines>().Attaches;
 
+    /// <summary>
+    /// The map's zipline launchers: those this client has, the lines they have shot out in the raid and those of them this client
+    /// has, the launchers this player activated, and their attach presses on the lines; empty in a raid without any.
+    /// </summary>
+    public string ZiplineLaunchers
+    {
+        get
+        {
+            PlayerZiplineLaunchers own = _families.Of<PlayerZiplineLaunchers>();
+            return _raid.Launchers is { } launchers
+                ? $"ready={own.Ready} lines={launchers.Lines} linesReady={own.Lines} activated={own.Activated} attaches={own.Attaches}"
+                : "";
+        }
+    }
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _families.Of<PlayerLoot>().Ready;
 

@@ -100,6 +100,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         TowerBoxes = LaunchTowerBoxCatalog.Of(Replication, gameData.Map);
         FlashFreezes = FlashFreezeCatalog.Of(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
+        ZiplineLaunchers = ZiplineLauncherCatalog.Of(Replication, paths, gameData.Map);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
         Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
@@ -176,6 +177,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the objects the map places for quests.</summary>
     internal QuestObjectCatalog QuestObjects { get; }
+
+    /// <summary>How clients get the map's zipline launchers, or null on a map without any.</summary>
+    internal ZiplineLauncherCatalog? ZiplineLaunchers { get; }
 
     internal DistantLandingCatalog? Landings { get; }
 

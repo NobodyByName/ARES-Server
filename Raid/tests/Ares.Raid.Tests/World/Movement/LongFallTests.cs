@@ -142,8 +142,7 @@ public sealed class LongFallTests
     public void Riding_a_zipline_down_onto_the_ground_is_no_fall_but_dropping_off_it_is()
     {
         // The Dam's steepest line, ridden down at full speed to its lower end, where the ground is.
-        (ZiplineLine line, int index) = TestGameData.Dam.ZiplineLines.Select((placement, at) => (Line: ZiplineLine.From(TestGameData.Data, placement), Index: at))
-            .MaxBy(entry => Math.Abs(entry.Line.Rotation.Pitch));
+        ZiplineLine line = TestGameData.Dam.ZiplineLines.Select(placement => ZiplineLine.From(TestGameData.Data, placement)).MaxBy(candidate => Math.Abs(candidate.Rotation.Pitch))!;
         bool downwards = line.Rotation.Pitch < 0;
         double halfHeight = PlayerStartCapsule.Group.HalfHeight;
         Vector3D hang = ZiplineMovement.HangOffset(TestGameData.Data);
@@ -158,14 +157,14 @@ public sealed class LongFallTests
         Assert.Contains(ScriptedClient.Deliver(unknown, frame => new ScriptedFrame(Ride(frame)), ScriptedClient.InOrder(3, 100)),
             state => state.Landing is not null);
         PlayerMovement riding = new(TestGameData.Data, TestGameData.Dam, 0, Ride(0), 0, ground);
-        riding.Ride(1, index);
+        riding.Ride(1, line);
         List<CharacterState> states = ScriptedClient.Deliver(riding, frame => new ScriptedFrame(Ride(frame)), ScriptedClient.InOrder(3, 100));
         Assert.DoesNotContain(states, state => state.Landing is not null);
         Assert.NotNull(states[^1].Zipline);
 
         // Dropping off the line ends the ride; the fall to the ground below then lands as any fall does.
         PlayerMovement dropping = new(TestGameData.Data, TestGameData.Dam, 0, Ride(0), 0, ScriptedClient.World((bottom with { Z = bottom.Z - 1510 }, new Vector3(4000, 4000, 10))));
-        dropping.Ride(1, index);
+        dropping.Ride(1, line);
         Vector3D detached = Ride(20);
         List<CharacterState> fell = ScriptedClient.Deliver(dropping, frame => new ScriptedFrame(Drop(frame)), ScriptedClient.InOrder(3, 120));
         Assert.Contains(fell, state => state.Landing is { FallHeight: > 1000 });

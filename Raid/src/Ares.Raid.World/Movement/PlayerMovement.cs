@@ -77,7 +77,7 @@ public sealed partial class PlayerMovement
 
     private uint _lastShoulderSwapRequest;
     private Dictionary<uint, LadderStart> _ladderStarts = [];
-    private Dictionary<uint, int> _rideStarts = [];
+    private Dictionary<uint, ZiplineLine> _rideStarts = [];
     private FrameChanges<VitalInput> _vitals = new(VitalInput.Alive);
     private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
     private FrameChanges<ShieldSlowdown> _shields = new(ShieldSlowdown.None);
@@ -269,7 +269,7 @@ public sealed partial class PlayerMovement
         copy._simulation = _simulation.Copy();
         copy._ticks = new Dictionary<uint, Tick>(_ticks);
         copy._ladderStarts = new Dictionary<uint, LadderStart>(_ladderStarts);
-        copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
+        copy._rideStarts = new Dictionary<uint, ZiplineLine>(_rideStarts);
         copy._vitals = _vitals.Copy();
         copy._loads = _loads.Copy();
         copy._shields = _shields.Copy();
@@ -457,11 +457,10 @@ public sealed partial class PlayerMovement
     /// (<see cref="ZiplineRide"/>) while its reported hands stay on it. The body keeps following the reports.
     /// </summary>
     /// <param name="frame">Input frame of the attach press.</param>
-    /// <param name="line">Index of the line in the map's ziplines (<see cref="MapData.ZiplineLines"/>).</param>
-    public void Ride(uint frame, int line)
+    /// <param name="line">The line: one the map places, or that of a launcher.</param>
+    public void Ride(uint frame, ZiplineLine line)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(line);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _map.ZiplineLines.Length);
+        ArgumentNullException.ThrowIfNull(line);
         if (_rideStarts.TryAdd(frame, line))
         {
             RunAgainFrom(frame);
@@ -623,9 +622,9 @@ public sealed partial class PlayerMovement
 
         _air = _air.Next(_movement.JumpPressed, input.Weapon(frame + 1)?.FireBlocked ?? false, input.Position(frame - 1), input.Position(frame), input.Position(frame + 1));
 
-        if (_rideStarts.TryGetValue(frame, out int ridden))
+        if (_rideStarts.TryGetValue(frame, out ZiplineLine? ridden))
         {
-            _simulation.AttachZipline(ZiplineLine.From(_data, _map.ZiplineLines[ridden]));
+            _simulation.AttachZipline(ridden);
         }
 
         if (_hits.Contains(frame))

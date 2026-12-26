@@ -90,6 +90,8 @@ public sealed partial class RaidWorld
         ExploitAreaFire = new ExploitAreaFire(Doors.Areas, ExploitAreas, GameData.Data.Names.ThermalDamageTag);
         Ladders = worlds.Ladders;
         Ziplines = worlds.Ziplines;
+        LauncherCatalog = worlds.ZiplineLaunchers;
+        Launchers = ZiplineLauncherStates.Of(map.ZiplineLaunchers, ActiveDataLayers);
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(Extraction.Points, GameData.Settings);
         _barriers = [.. from door in Doors.Doors
@@ -214,7 +216,7 @@ public sealed partial class RaidWorld
             Bunker is null ? 0 : Bunker.Antennas.Count + 1, Downloads?.Consoles.Count ?? 0, Circuits?.Count ?? 0,
             PlayerLandedExtractors.ChannelCount(Extractors?.Capacity ?? 0), Generators?.Count ?? 0, Lockers?.Count ?? 0,
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
-            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count);
+            FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -280,6 +282,7 @@ public sealed partial class RaidWorld
         Downloads?.Release(player);
         Circuits?.Release(player);
         Generators?.Release(player);
+        Launchers?.Release(player);
         Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
         HarvesterCore?.Release(player);
         CoreLoot?.ReleaseAll(player);
@@ -376,9 +379,6 @@ public sealed partial class RaidWorld
 
     /// <summary>The map ladders.</summary>
     public LadderCatalog Ladders { get; }
-
-    /// <summary>The map's rideable ziplines.</summary>
-    public ZiplineCatalog Ziplines { get; }
 
     /// <summary>The objects the map places for quests.</summary>
     public QuestObjectCatalog QuestObjects { get; }
@@ -766,6 +766,7 @@ public sealed partial class RaidWorld
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);
             Generators?.Advance(world);
+            Launchers?.Advance(world);
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             Lockers?.Advance(world);
             Husks?.Advance(world);
