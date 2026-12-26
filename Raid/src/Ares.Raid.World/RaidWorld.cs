@@ -176,6 +176,10 @@ public sealed partial class RaidWorld
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
             Collision is null ? null : new LootVolumePlacer(Collision, GameData.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall)));
         LootStates = new LootStates(Loot, GameData.Items);
+        Buried = new BuriedLootStates(Loot, LootStates);
+        BuriedMines = new BuriedMines(GameData.Data.BuriedLoot?.Mine);
+        BuriedMineBunches = new BuriedMineBunches(replication, BuriedMines);
+        _traps = new Random(seed ^ TrapSeedSalt);
         BreachItems = new BreachItems(GameData.Data, GameData.BreachItems, seed);
         ulong lootEnd = Loot.Containers.Count == 0 ? 0 : Loot.Containers.Max(container => container.Components.Append(container.Guid).Max());
         Pickups = new WorldPickups(replication, State, GameData.Items, lootEnd + 2, Collision);
@@ -296,6 +300,7 @@ public sealed partial class RaidWorld
     internal void ReleaseHolds(long player)
     {
         LootStates.ReleaseAll(player);
+        Buried.ReleaseAll(player, WorldSeconds(Clock()));
         Arcs.WreckLoot?.ReleaseAll(player);
         Bunker?.Release(player);
         Downloads?.Release(player);
@@ -796,6 +801,7 @@ public sealed partial class RaidWorld
             Lockers?.Advance(world);
             Husks?.Advance(world);
             AdvanceFallenArcs(now, world);
+            AdvanceBuriedLoot(world);
             SupplyDepots?.Advance(world);
             BirdFlocks?.Advance(world, PlayerLocations());
             HarvesterCore?.Advance(world);

@@ -77,6 +77,9 @@ public sealed class ChannelLayout
     // Channels the mines raiders put down share; a mine holds one while the client has it, and the nearest get them.
     private const int MineChannels = 48;
 
+    // Channels the mines from buried loot share; few come up near each other.
+    private const int BuriedMineChannels = 16;
+
     // Channels the clouds of gas share; each holds one for about ten seconds, so a field of mines bursting together fits.
     private const int GasCloudChannels = 16;
 
@@ -175,6 +178,7 @@ public sealed class ChannelLayout
         CrashedArcs = new ChannelRange(BirdFlocks.End, crashedArcs);
         LandedProbes = new ChannelRange(CrashedArcs.End, landedProbes);
         LandedProbeMotions = new ChannelRange(LandedProbes.End, landedProbes);
+        BuriedMines = new ChannelRange(LandedProbeMotions.End, BuriedMineChannels);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -329,6 +333,9 @@ public sealed class ChannelLayout
 
     /// <summary>The actors that move those down and up, one channel each.</summary>
     public ChannelRange LandedProbeMotions { get; }
+
+    /// <summary>The mines that come up with buried loot, one channel each.</summary>
+    public ChannelRange BuriedMines { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

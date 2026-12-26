@@ -399,7 +399,9 @@
     {
       "name": "RaiderAmmo",
       "classes": [
-        "/Game/Pioneer/Environment/Props/Raider/AmmoBox_01/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier.BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier_C"
+        "/Game/Pioneer/Environment/Props/Raider/AmmoBox_01/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier.BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_AmmoBox.BP_BuriedDetectableItem_AmmoBox_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_AmmoBox_Frozen.BP_BuriedDetectableItem_AmmoBox_Frozen_C"
       ],
       "stacks": {
         "min": 1,
@@ -419,7 +421,9 @@
     {
       "name": "RaiderMedical",
       "classes": [
-        "/Game/Pioneer/Environment/Props/Raider/MedicalBag_01/BP_SocketContainer_Raider_MedicalBag_01_Lid_A__Dynamic.BP_SocketContainer_Raider_MedicalBag_01_Lid_A__Dynamic_C"
+        "/Game/Pioneer/Environment/Props/Raider/MedicalBag_01/BP_SocketContainer_Raider_MedicalBag_01_Lid_A__Dynamic.BP_SocketContainer_Raider_MedicalBag_01_Lid_A__Dynamic_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_MedicalBag.BP_BuriedDetectableItem_MedicalBag_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_MedicalBag_Frozen.BP_BuriedDetectableItem_MedicalBag_Frozen_C"
       ],
       "stacks": {
         "min": 1,
@@ -459,7 +463,9 @@
     {
       "name": "RaiderWeaponsHigh",
       "classes": [
-        "/Game/Pioneer/Environment/Props/Raider/WeaponCase_01/BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh.BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh_C"
+        "/Game/Pioneer/Environment/Props/Raider/WeaponCase_01/BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh.BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_WeaponCase.BP_BuriedDetectableItem_WeaponCase_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_WeaponCase_Frozen.BP_BuriedDetectableItem_WeaponCase_Frozen_C"
       ],
       "tags": [
         "Loot.Container.LaunchTowerLootActivity"
@@ -1464,6 +1470,35 @@
           "amount": {
             "min": 1,
             "max": 2
+          },
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "name": "Buried suitcase",
+      "classes": [
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_Suitcase.BP_BuriedDetectableItem_Suitcase_C",
+        "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_Suitcase_Frozen.BP_BuriedDetectableItem_Suitcase_Frozen_C"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "dropTag": "Item.Drop.Type.Salvage.Trinket",
+          "amount": {
+            "min": 1,
+            "max": 1
+          },
+          "weight": 3
+        },
+        {
+          "dropTag": "Item.Drop.Type.Salvage.Recyclables",
+          "amount": {
+            "min": 1,
+            "max": 1
           },
           "weight": 1
         }

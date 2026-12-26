@@ -12,6 +12,9 @@ public sealed record SpecialAccess(IReadOnlyList<ulong> Barred, ulong? WayOut, u
     /// <summary>A character without any.</summary>
     public static SpecialAccess None { get; } = new([], null, null);
 
+    /// <summary>The ones that dig up what the character's metal detector found.</summary>
+    public IReadOnlyList<ulong> Found { get; init; } = [];
+
     /// <summary>All of them.</summary>
-    public IReadOnlyList<ulong> Interactions => [.. Barred, .. WayOut is { } exit ? (ulong[])[exit] : [], .. PutDown is { } down ? (ulong[])[down] : []];
+    public IReadOnlyList<ulong> Interactions => [.. Barred, .. WayOut is { } exit ? (ulong[])[exit] : [], .. PutDown is { } down ? (ulong[])[down] : [], .. Found];
 }

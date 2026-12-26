@@ -617,7 +617,9 @@ internal sealed class PlayerLoot : ILootingFamily
 
     // What this player's client should show of a container: this player's search or open container, else another
     // player's hold of it (their search shows on every client), else the raid's state of it. Its sound is the same for all.
-    private LootView ViewOf(RaidWorld raid, LootContainer container)
+    private LootView ViewOf(RaidWorld raid, LootContainer container) => raid.Buried.Show(container, SearchOf(raid, container));
+
+    private LootView SearchOf(RaidWorld raid, LootContainer container)
     {
         double? opened = raid.LootStates.OpenedAt(container.Index);
         LootHold? hold = raid.LootStates.HoldOf(container.Index);
@@ -652,10 +654,10 @@ internal sealed class PlayerLoot : ILootingFamily
     private LootContainer? Delivered(RaidWorld raid, ulong interaction) =>
         raid.Loot.ByInteraction(interaction) is { } container && Known(container.Index) is not null && !_failed.Contains(container.Index) ? container : null;
 
-    // The loot container of a search interaction the player may use: the client has it, it is not spent, and the character has
-    // the skill it needs.
+    // The loot container of a search interaction the player may use: the client has it, it is not spent, it does not lie buried
+    // and gave no single item, and the character has the skill it needs.
     private LootContainer? Searchable(IPlayerChannelsContext player, ulong interaction) =>
-        Delivered(player.Raid, interaction) is { } container && !player.Raid.LootStates.IsSpent(container.Index)
+        Delivered(player.Raid, interaction) is { GivesOneItem: false } container && !player.Raid.LootStates.IsSpent(container.Index) && !player.Raid.Buried.IsBuried(container)
         && SkilledCharacter.MaySearch(player.Member.Skills, player.Raid.GameData.Data.Skills, container.Class.RequiredSkill) ? container : null;
 
     // A loot container's channel on this connection: its stage, the bunch it waits for and the state last sent.
