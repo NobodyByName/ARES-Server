@@ -82,8 +82,8 @@ public sealed class RaidSessionTests
         ScriptedPlayer session = new();
         session.Possess();
         session.ComponentCall(2, session.Player.Controller, "HitFeedback");
-        session.ComponentCall(6, session.Player.Pawn, "InventoryComponent");
-        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:HitFeedback"], session.Channels.IgnoredCalls["path:InventoryComponent"]));
+        session.ComponentCall(6, session.Player.Pawn, "GearComponent");
+        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:HitFeedback"], session.Channels.IgnoredCalls["path:GearComponent"]));
         Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "HitFeedback"));
     }
 
