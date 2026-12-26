@@ -274,7 +274,7 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Shown live with the Ferro and the Aphelion, and so was aiming down the sights. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them."
+              "note": "Shown live with the Ferro and the Aphelion, and so was aiming down the sights. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them. A gun put away for the Raider Tool to open or search something comes back into the hands afterwards, not yet shown in a live run."
             },
             {
               "name": "Damaging ARCs",
@@ -316,7 +316,7 @@ globalThis.AresContent = {
               "name": "Carried objects",
               "id": "carrying",
               "status": "present",
-              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. One dropped in a Harvester lies on its floor and can be picked up again. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
+              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it, the reach for the object included. One dropped in a Harvester lies on its floor and can be picked up again. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
             },
             {
               "name": "Throwables",
@@ -387,7 +387,7 @@ globalThis.AresContent = {
               "name": "Inventory management",
               "id": "inventory",
               "status": "working",
-              "note": "Whole-stack moves, splitting and merging only. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it."
+              "note": "Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it."
             },
             {
               "name": "Locked rooms and keys",
@@ -1227,7 +1227,7 @@ globalThis.AresContent = {
               "name": "Pendola Pass",
               "technical": "DA_Level_FrozenTrail_01",
               "status": "working",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. The server knows the unseen walls that keep raiders out of nine places, not yet shown in a live run.",
               "id": "pendola-pass"
             },
             {
