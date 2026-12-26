@@ -95,7 +95,11 @@ public sealed partial class WorldArcs
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, PathsOf(arc.Class), seed),
             ArcWalkingProfile walking when _builds[arc.Class].Walker is { } walker =>
-                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed) { LowerLegs = arc.Class.Feet?.LowerLegs },
+                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed)
+                {
+                    LowerLegs = arc.Class.Feet?.LowerLegs,
+                    HeadPartTurns = arc.Class.HeadPartTurns,
+                },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
