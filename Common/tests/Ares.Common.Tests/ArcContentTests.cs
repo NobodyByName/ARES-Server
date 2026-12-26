@@ -49,7 +49,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Queen, Arcs.Matriarch], With(arc => arc.Stomp));
         Assert.Equal([Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully], With(arc => arc.ThrowOff));
 
-        Assert.Equal([Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch], With(arc => arc.Staggers.FirstOrDefault()));
+        Assert.Equal([Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch], With(arc => arc.Staggers.Count > 0 ? arc : null));
 
         // The Queen and the Matriarch hurt players with their feet instead.
         Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen, Arcs.Matriarch]), With(arc => arc.BodyHits));

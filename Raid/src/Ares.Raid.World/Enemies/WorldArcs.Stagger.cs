@@ -11,8 +11,8 @@ namespace Ares.Raid.World.Enemies;
 /// </summary>
 public sealed partial class WorldArcs
 {
-    /// <summary>Name of the log line of each stagger.</summary>
-    public const string StaggeredEventName = "raid_arc_staggered";
+    // Name of the log line of each stagger.
+    private const string StaggeredEventName = "raid_arc_staggered";
 
     /// <summary>Whether an ARC staggers.</summary>
     /// <param name="arc">The ARC.</param>
