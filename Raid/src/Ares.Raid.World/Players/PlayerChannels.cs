@@ -756,34 +756,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _abilitiesGranted = true;
     }
 
-    // Adds each running heal over time's effect to the character's active effects once its class default is exported, and
-    // removes it once the heal ends. A heal whose item names no effect shows none.
-    private void ServiceHealingEffects(ReliableSender sender)
-    {
-        if (!_abilitiesGranted)
-        {
-            return;
-        }
-
-        IReadOnlyList<HealOverTimeRun> running = _member.Healing.HealsOverTime;
-        foreach ((int heal, int replicationId) in _healingEffects.Where(pair => running.All(run => run.Id != pair.Key)).ToArray())
-        {
-            _effects.Remove(sender, replicationId);
-            _healingEffects.Remove(heal);
-        }
-
-        foreach (HealOverTimeRun run in running)
-        {
-            if (_healingEffects.ContainsKey(run.Id) || run.Item.EffectClass is not { } effectClass
-                || !_healingEffectDefaults.TryGetValue(effectClass, out ulong effect))
-            {
-                continue;
-            }
-
-            _healingEffects[run.Id] = _effects.Add(sender, new SelfEffect(effect, (float)run.Heal.Duration, (float)HealingRules.HealOverTimePeriod), run.StartedAt);
-        }
-    }
-
     // The nearest downed player within a defibrillator's reach that is not being knocked out; null when the user is not
     // standing or no such player is in range.
     private RaidPlayer? DefibTarget(HealingItemDefinition item)
@@ -826,7 +798,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         return nearest;
     }
 
-    // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
+    // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' effects that last
     // and of the downed, dead, electrified, carried load, burning, skill and grabbed effects (both by class path), with the
     // packages they are in.
     private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
@@ -839,8 +811,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         List<StaticObjectExport> records = [];
         List<ulong> defaults = [];
         ulong guid = FirstAbilityGuid;
-        HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
-            .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
+        string[] healing = HealingEffectClasses;
         int abilities = DefaultAbilities.Raider.Count;
         string[] statuses =
         [
@@ -848,8 +819,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. JoltMineEffectClasses, .. GassedEffectClasses,
             .. GiantStunEffectClasses, .. SeatedEffectClasses,
         ];
-        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
-            .Concat(statuses.Select(WorldState.EffectClass)))
+        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Concat(statuses).Select(WorldState.EffectClass)))
         {
             if (!packages.TryGetValue(grant.Package, out StaticObjectExport? package))
             {
@@ -867,7 +837,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         int statusFirst = abilities + 1 + healing.Length;
         return (new ObjectExports(records), [.. defaults[..abilities]], defaults[abilities],
-            healing.Select((item, index) => (item.EffectClass!, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal),
+            healing.Select((path, index) => (path, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal),
             statuses.Select((path, index) => (path, defaults[statusFirst + index])).ToDictionary(StringComparer.Ordinal));
     }
 

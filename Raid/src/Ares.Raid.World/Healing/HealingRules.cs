@@ -41,33 +41,29 @@ public static class HealingRules
             return HealingRefusal.Downed;
         }
 
-        if (item.Kind == HealingEffectKind.Shield)
+        return item.Kind switch
         {
-            if (item.OverTime && vitals.ShieldRepairRunning)
-            {
-                return HealingRefusal.ShieldRepairRunning;
-            }
-
-            if (!vitals.HasShield)
-            {
-                return HealingRefusal.NoShield;
-            }
-
-            return IsFull(vitals.ShieldHealth, vitals.ShieldMax) ? HealingRefusal.ShieldFull : HealingRefusal.None;
-        }
-
-        if (item.StopWhenAtMax && IsFull(vitals.Health, vitals.MaxHealth))
-        {
-            return HealingRefusal.AtMax;
-        }
-
-        if (item.BlockUseWhenBeingHealedOverTime && vitals.HealOverTimeRunning)
-        {
-            return HealingRefusal.HealingOverTime;
-        }
-
-        return HealingRefusal.None;
+            HealingEffectKind.Shield => CanRepairShield(item, vitals),
+            HealingEffectKind.Stamina => CanRestoreStamina(item, vitals),
+            _ => CanHeal(item, vitals),
+        };
     }
+
+    private static HealingRefusal CanRepairShield(HealingItemDefinition item, RaiderVitals vitals) =>
+        item.OverTime && vitals.ShieldRepairRunning ? HealingRefusal.ShieldRepairRunning
+        : !vitals.HasShield ? HealingRefusal.NoShield
+        : IsFull(vitals.ShieldHealth, vitals.ShieldMax) ? HealingRefusal.ShieldFull
+        : HealingRefusal.None;
+
+    private static HealingRefusal CanRestoreStamina(HealingItemDefinition item, RaiderVitals vitals) =>
+        item.BlockUseWhileStaminaRechargeBlocked && vitals.StaminaRechargeBlocked ? HealingRefusal.StaminaRechargeBlocked
+        : item.StopWhenAtMax && vitals.MaxStamina is { } most && IsFull(vitals.Stamina, most) ? HealingRefusal.AtMax
+        : HealingRefusal.None;
+
+    private static HealingRefusal CanHeal(HealingItemDefinition item, RaiderVitals vitals) =>
+        item.StopWhenAtMax && IsFull(vitals.Health, vitals.MaxHealth) ? HealingRefusal.AtMax
+        : item.BlockUseWhenBeingHealedOverTime && vitals.HealOverTimeRunning ? HealingRefusal.HealingOverTime
+        : HealingRefusal.None;
 
     /// <summary>Whether <paramref name="value"/> has reached <paramref name="max"/>.</summary>
     public static bool IsFull(double value, double max)

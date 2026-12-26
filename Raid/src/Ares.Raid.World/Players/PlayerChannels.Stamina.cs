@@ -20,7 +20,7 @@ public sealed partial class PlayerChannels
     private int? _hitsFed;
 
     // Gives the simulation the player's stamina profile, slowed down by the load, from its next frame on when either changed,
-    // and tells it of hits and the stamina they gave the character, and of the stamina gas took.
+    // and tells it of hits and the stamina they gave the character, of the stamina its items gave and of the stamina gas took.
     private void FeedStamina(double now)
     {
         if (_frames.Movement is not { } movement)
@@ -39,6 +39,11 @@ public sealed partial class PlayerChannels
         if (_member.StaminaBoost?.Take() is { } boost and > 0)
         {
             movement.GiveStamina(movement.Frame + 1, boost);
+        }
+
+        if (_member.Healing.TakeStamina() is > 0 and var given)
+        {
+            movement.GiveStamina(movement.Frame + 1, given);
         }
 
         if (_member.Gas.Take(_raid.WorldSeconds(now)) is > 0 and var drained)

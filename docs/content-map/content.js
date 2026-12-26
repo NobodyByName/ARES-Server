@@ -3026,9 +3026,11 @@ globalThis.AresContent = {
               "name": "Adrenaline Shot",
               "technical": "DA_Item_AdrenalinShot",
               "status": "present",
-              "note": "Can be carried, but not used in a raid yet.",
+              "note": "Gives stamina at once and for ten seconds after. Not yet shown in a live run.",
               "waitingOn": [
-                "healing"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {

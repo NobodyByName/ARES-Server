@@ -1,6 +1,7 @@
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
@@ -53,8 +54,8 @@ public sealed class RaidPlayer
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
-        Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals) { CanBash = canBash };
-        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
+        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
             DefibTargetVitals = last.DefibTargetVitals,
@@ -354,6 +355,11 @@ public sealed class RaidPlayer
         Weapons = _newWeapons(Weapons);
         Healing.Rebase();
     }
+
+    // What decides whether the character may use a healing item: its vitals, and its stamina once its simulation has one.
+    private RaiderVitals ItemVitals() => StaminaLeft is { } stamina
+        ? Healing.Vitals with { Stamina = stamina.Stamina, MaxStamina = stamina.Maximum, StaminaRechargeBlocked = stamina.RechargeBlockedByFumes }
+        : Healing.Vitals;
 
     // Called once the player's channels have started.
     internal void Connect() => Volatile.Write(ref _connected, true);

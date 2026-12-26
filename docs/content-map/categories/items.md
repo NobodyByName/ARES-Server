@@ -12,7 +12,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-0-0"></a>Adrenaline Shot | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
+| <a id="content-root-4-0-0"></a>Adrenaline Shot | Present | Gives stamina at once and for ten seconds after. Not yet shown in a live run. Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-1"></a>Surge Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-2"></a>Agave Juice | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
 | <a id="content-root-4-0-3"></a>Fruit Mix | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |

@@ -190,6 +190,23 @@ public sealed class HealingRulesTests
     }
 
     [Fact]
+    public void AnItemThatRestoresStaminaIsRefusedByStaminaAloneAndWhileDowned()
+    {
+        HealingItemDefinition shot = Item(HealingEffectKind.Stamina, 150, stopWhenAtMax: false) with { BlockUseWhileStaminaRechargeBlocked = true };
+        HealingItemDefinition stops = shot with { StopWhenAtMax = true };
+        RaiderVitals full = s_hurt with { Health = 100, Stamina = 100, MaxStamina = 100 };
+
+        Assert.Equal(HealingRefusal.None, HealingRules.CanUse(shot, full, double.PositiveInfinity));
+        Assert.Equal(HealingRefusal.AtMax, HealingRules.CanUse(stops, full, double.PositiveInfinity));
+        Assert.Equal(HealingRefusal.None, HealingRules.CanUse(stops, full with { Stamina = 99 }, double.PositiveInfinity));
+        Assert.Equal(HealingRefusal.None, HealingRules.CanUse(stops, full with { MaxStamina = null }, double.PositiveInfinity));
+        Assert.Equal(HealingRefusal.StaminaRechargeBlocked, HealingRules.CanUse(shot, full with { Stamina = 0, StaminaRechargeBlocked = true }, double.PositiveInfinity));
+        Assert.Equal(HealingRefusal.None, HealingRules.CanUse(shot with { BlockUseWhileStaminaRechargeBlocked = false }, full with { StaminaRechargeBlocked = true },
+            double.PositiveInfinity));
+        Assert.Equal(HealingRefusal.Downed, HealingRules.CanUse(shot, full with { IsDowned = true }, double.PositiveInfinity));
+    }
+
+    [Fact]
     public void RunningHealOverTimeIsRefusedWhenTheItemWaitsForIt()
     {
         HealingItemDefinition blocking = s_bandage with { BlockUseWhenBeingHealedOverTime = true };

@@ -1,3 +1,5 @@
+using Ares.Structs.Game.Characters;
+
 namespace Ares.Structs.Game.Inventory;
 
 /// <summary>What a healing item restores when its use completes.</summary>
@@ -11,6 +13,9 @@ public enum HealingEffectKind
 
     /// <summary>Revives a downed raider with health (<c>UDefibItem</c>): <c>ReviveWithHealth</c>.</summary>
     Revive,
+
+    /// <summary>Restores stamina (a <c>UDualUseItem</c> whose <c>PrimaryAffectedAttribute</c> is the stamina), through the effects it applies.</summary>
+    Stamina,
 }
 
 /// <summary>Where an item's effect plays on its user (<c>EItemUseEffectPositionSource</c>).</summary>
@@ -48,9 +53,15 @@ public sealed record ArmorOverTimeConfig(double ArmorPerSecond, double ReceivePe
 /// <param name="TechnicalName">Name of the item data asset (<see cref="ItemDefinition.TechnicalName"/>).</param>
 /// <param name="ItemClass">Class path of the item, as <see cref="ItemDefinition.ItemClass"/> names it.</param>
 /// <param name="Kind">What the item restores.</param>
-/// <param name="Amount">Health or shield restored by one use (<c>Healing</c>, <c>ArmorToRepair</c>, <c>ReviveWithHealth</c>).</param>
-/// <param name="OverTime">Whether the amount is restored over time (<c>bOverTime</c>, <c>bRepairOverTime</c>).</param>
-/// <param name="Duration">Seconds a health heal over time lasts (<c>Duration</c>; authored on instant heals too, unused there); 0 for other items.</param>
+/// <param name="Amount">
+/// Health or shield restored by one use (<c>Healing</c>, <c>ArmorToRepair</c>, <c>ReviveWithHealth</c>), or the stamina its
+/// effects give at once.
+/// </param>
+/// <param name="OverTime">Whether the amount is restored over time (<c>bOverTime</c>, <c>bRepairOverTime</c>), or an effect gives stamina over time too.</param>
+/// <param name="Duration">
+/// Seconds a health heal over time lasts (<c>Duration</c>; authored on instant heals too, unused there), or the longest effect
+/// that gives stamina; 0 for other items.
+/// </param>
 /// <param name="RepairOverTime">Shield repair over time (<c>RepairOverTimeConfig</c>); null for other items.</param>
 /// <param name="HoldDuration">Seconds the use button is held before the use completes (<c>HoldDuration</c>).</param>
 /// <param name="UseDistance">Reach of a use on another raider, in centimetres (<c>UseDistance</c>).</param>
@@ -88,4 +99,17 @@ public sealed record HealingItemDefinition(
     bool BlockSprintDuringPrimaryUse,
     string? EffectClass,
     string? FinishUseEffect,
-    ItemUseEffectPositionSource FinishUseEffectSource);
+    ItemUseEffectPositionSource FinishUseEffectSource)
+{
+    /// <summary>
+    /// The gameplay effects of an item that restores stamina: <see cref="EffectClass"/> and those it applies along with
+    /// itself; null for other items.
+    /// </summary>
+    public IReadOnlyList<GameplayEffectDefinition>? StaminaEffects { get; init; }
+
+    /// <summary>
+    /// Whether the item cannot be used while a run on fumes keeps the raider's stamina from recharging
+    /// (<c>bBlockUseWhileStaminaRegenBlockedByForrestRun</c>).
+    /// </summary>
+    public bool BlockUseWhileStaminaRechargeBlocked { get; init; }
+}

@@ -104,6 +104,19 @@ public sealed class GameDataRealTests
         Assert.All(items.HealingItems, item => Assert.Equal(ItemUseEffectPositionSource.Character, item.FinishUseEffectSource));
     }
 
+    [RealDataFact]
+    public void The_adrenaline_shot_gives_stamina_at_once_and_over_time()
+    {
+        if (!Data.Items.HealingItemsByTechnicalName.TryGetValue("DA_Item_AdrenalinShot", out HealingItemDefinition? shot))
+        {
+            Assert.Skip("The game data was extracted before it held the items that restore stamina.");
+        }
+
+        Assert.Equal((HealingEffectKind.Stamina, 150.0, true, 10.0, 1.0), Use(shot));
+        Assert.Equal((true, false, true), (shot.ConsumedOnUse, shot.StopWhenAtMax, shot.BlockUseWhileStaminaRechargeBlocked));
+        Assert.Equal([150, 0.5], shot.StaminaEffects!.Select(effect => effect.Modifiers.Single().Coefficient));
+    }
+
     private static (HealingEffectKind, double, bool, double, double) Use(HealingItemDefinition item) =>
         (item.Kind, item.Amount, item.OverTime, item.Duration, item.HoldDuration);
 
