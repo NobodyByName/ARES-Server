@@ -26,6 +26,9 @@ internal sealed partial class PlayerPawnFrames
     // Least seconds between two frames that only show the character's temperature moving.
     private const double ColdFrameInterval = 2;
 
+    // Ticks a zipline takes to catch a character and get it going; it may hang still on the line until then.
+    private const int RideStartTicks = 30;
+
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
@@ -359,11 +362,13 @@ internal sealed partial class PlayerPawnFrames
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Ram is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
                 || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy
-                || (character.GrapplingHook.Busy && !fatalLanding))
+                || (character.GrapplingHook.Busy && !fatalLanding) || (OnZipline(character, before, position) && !fatalLanding))
             {
-                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, Snap Hook and Grappling Hook
-                // nodes: it would end a slide, a roll, a ram, a vault, a wall run, a landing recovery, a hook's flight and pull, an aim or
-                // a swing, and drop a jumping or falling character to the ground. Wait until the character is back in ordinary ground movement.
+                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, zipline, Snap Hook and Grappling
+                // Hook nodes: it would end a slide, a roll, a ram, a vault, a wall run, a landing recovery, a ride, a hook's flight and
+                // pull, an aim or a swing, and drop a jumping or falling character to the ground. Wait until the character is back in
+                // ordinary ground movement. The item in hand does not wait: a use that ends on a zipline would go on until its end.
+                QueueItemUse(raid, actors, member.Weapons, sender, null);
                 return false;
             }
 
@@ -609,17 +614,25 @@ internal sealed partial class PlayerPawnFrames
     }
 
     /// <summary>
-    /// Queues the used item's use state with a frame when it differs from what the client has: the item's object starts
-    /// and ends the client's use progress. Only items whose objects the client has get it.
+    /// Whether the character rides a zipline: a ride always moves once it got going. A raider who stands still beside a line
+    /// they rode, or whose client did not take the line, is off it.
     /// </summary>
-    private void QueueItemUse(RaidWorld raid, WorldPlayer actors, RaidWeapons weapons, ReliableSender sender, List<ReliableKey> keys)
+    private static bool OnZipline(CharacterState character, Vector3D before, Vector3D after) =>
+        character.Zipline is { } ride && (ride.Ticks < RideStartTicks || after != before);
+
+    /// <summary>
+    /// Queues the used item's use state when it differs from what the client has, with a frame or on its own while frames
+    /// wait: the item's object starts and ends the client's use progress. Only items whose objects the client has get it.
+    /// </summary>
+    private void QueueItemUse(RaidWorld raid, WorldPlayer actors, RaidWeapons weapons, ReliableSender sender, List<ReliableKey>? keys)
     {
         if (!ItemsLinked || weapons.UseState is not { } use || use == _itemUse || !_itemObjects.TryGetValue(use.Item, out ulong itemObject))
         {
             return;
         }
 
-        keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.ItemBeingUsedContent(actors, itemObject, _itemObjectClasses[itemObject], use).Write)));
+        ReliableKey key = sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.ItemBeingUsedContent(actors, itemObject, _itemObjectClasses[itemObject], use).Write));
+        keys?.Add(key);
         _itemUse = use;
     }
 
