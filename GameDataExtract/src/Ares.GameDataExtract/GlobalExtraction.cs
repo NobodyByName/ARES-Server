@@ -119,6 +119,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.ExperienceAssets, [assets.Experience], json.ExperienceAssets);
         writer.WriteTable(GameTables.CharacterSkills, assets.Skills, json.CharacterSkillDefinition);
         writer.WriteTable(GameTables.Carryables, assets.Carryables, json.CarryableDefinition);
+        writer.WriteTable(GameTables.PingInfos, assets.PingInfos, json.PingInfo);
         writer.WriteTable(GameTables.RaidMaps, assets.RaidMaps, json.RaidMap);
         writer.WriteTable(GameTables.MapConditions, assets.MapConditions, json.RoundConfiguration);
         writer.WriteTable(GameTables.ZiplineDefaults, [assets.ZiplineDefaults], json.ZiplineLineDefaults);
@@ -192,6 +193,7 @@ internal sealed record GlobalExtraction
             ExperienceReader.Read(registry),
             new CharacterSkillReader(sources).Read(),
             Table(GameTables.Carryables, () => new CarryableReader(sources).Read()),
+            Table(GameTables.PingInfos, () => new PingInfoReader(sources).Read()),
             RaidMapReader.Read(sources, [.. maps.Select(map => map.World)], scenarios),
             [.. RoundConfigurationAssets.MapConditions.Select(conditions.Read)],
             ZiplineDefaultsReader.Read(rules),
@@ -253,6 +255,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.EmperorBeacons, items.EmperorBeacons, json.EmperorBeaconDefinition);
         writer.WriteTable(GameTables.MeleeAttacks, items.MeleeAttacks, json.MeleeAttackDefinition);
         writer.WriteTable(GameTables.PickupBodies, items.PickupBodies, json.PickupBody);
+        writer.WriteTable(GameTables.ItemPingInfos, items.PingInfos, json.ItemPingInfo);
         writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);
         writer.WriteTable(GameTables.MenuCurrency, items.Menu.Currency, json.MenuItem);
         writer.WriteTable(GameTables.MenuGadgets, items.Menu.Gadgets, json.MenuItem);
@@ -281,6 +284,7 @@ internal sealed record GlobalExtraction
         ExperienceAssets Experience,
         ImmutableArray<CharacterSkillDefinition> Skills,
         ImmutableArray<CarryableDefinition> Carryables,
+        ImmutableArray<PingInfo> PingInfos,
         ImmutableArray<RaidMap> RaidMaps,
         ImmutableArray<RoundConfiguration> MapConditions,
         ZiplineLineDefaults ZiplineDefaults,

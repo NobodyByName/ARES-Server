@@ -63,6 +63,8 @@ internal static class GameDataReader
         Carryables = directory.Contains(GameTables.Carryables) || MapNames(directory.Manifest).Any()
             ? directory.ReadTable(GameTables.Carryables, s_json.CarryableDefinition)
             : [],
+        PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
+        ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),
         MenuGadgets = directory.ReadTable(GameTables.MenuGadgets, s_json.MenuItem),

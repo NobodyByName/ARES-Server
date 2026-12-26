@@ -91,6 +91,15 @@ public static class GameTables
     public const string Carryables = "carryables.json";
 
     /// <summary>
+    /// What a ping on an object of each class that has ping information shows (<see cref="Ares.Structs.Game.World.PingInfo"/>),
+    /// ordered by class path (ordinal).
+    /// </summary>
+    public const string PingInfos = "ping-infos.json";
+
+    /// <summary>What a ping on each item shows (<see cref="Ares.Structs.Game.World.ItemPingInfo"/>), ordered by asset id.</summary>
+    public const string ItemPingInfos = "item-ping-infos.json";
+
+    /// <summary>
     /// Menu definitions (<see cref="MenuItem"/>) of every augment and the inventory structures of their loadout
     /// frames and augment slot, ordered by asset id.
     /// </summary>

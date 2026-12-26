@@ -217,7 +217,7 @@ internal static class UsableItemReader
     /// Every <c>UIGameplayItemMetaDataItem</c> of the items' UI metadata assets that names an item, with its package name, the
     /// item's asset id and its properties.
     /// </summary>
-    private static IEnumerable<(string PackageName, long AssetId, PropertyBag Values)> MetaDataItems(ItemSources sources)
+    internal static IEnumerable<(string PackageName, long AssetId, PropertyBag Values)> MetaDataItems(ItemSources sources)
     {
         foreach (RegistryAsset asset in sources.Registry.Assets.Where(asset => asset.ClassPath == UiMetaDataAssetClass && asset.PackageName.StartsWith(ItemsFolder, StringComparison.Ordinal)))
         {

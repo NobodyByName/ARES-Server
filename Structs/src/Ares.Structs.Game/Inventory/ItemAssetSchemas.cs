@@ -68,6 +68,8 @@ public static class ItemAssetSchemas
         new PropertyField("QualityLevel", PropertyType.Byte),
         new PropertyField("UpgradeLevel", PropertyType.Byte),
         new PropertyField("DisplayTags", PropertyType.StructOf(EngineStructs.GameplayTagContainer)),
+        new PropertyField("TinyIcon", PropertyType.SoftObject),
+        new PropertyField("Icon", PropertyType.SoftObject),
     ]);
 
     /// <summary>

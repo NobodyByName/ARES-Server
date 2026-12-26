@@ -31,6 +31,7 @@ internal sealed record ItemTables(
     ImmutableArray<EmperorBeaconDefinition> EmperorBeacons,
     ImmutableArray<MeleeAttackDefinition> MeleeAttacks,
     ImmutableArray<PickupBody> PickupBodies,
+    ImmutableArray<ItemPingInfo> PingInfos,
     MenuItemTables Menu,
     ImmutableArray<string> ItemsDestroyedWithOwner);
 
@@ -71,6 +72,7 @@ internal static class ItemExtractor
             GlobalExtraction.Table(GameTables.EmperorBeacons, () => new EmperorBeaconReader(sources, classes, new MapRuleSources(packages, layouts)).Read(items)),
             MeleeAttackReader.Read(sources, items),
             PickupBodyReader.Read(packages, items),
+            GlobalExtraction.Table(GameTables.ItemPingInfos, () => ItemPingInfoReader.Read(sources, items)),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),
             PlayerDownedReader.ItemsDestroyedWithOwner(sources, items));
     }
