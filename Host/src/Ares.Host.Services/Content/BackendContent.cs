@@ -20,11 +20,14 @@ public static class BackendContent
     /// <param name="items">The served item definitions, without the tracking items.</param>
     /// <param name="levels">The level groups.</param>
     /// <param name="skillTree">The skill tree.</param>
-    public static GameDataResponse GameData(IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items, LevelTracks levels, SkillTreeTable skillTree) => new(
+    /// <param name="quests">The quest definitions, or null for the synthetic bootstrap quest.</param>
+    public static GameDataResponse GameData(IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items, LevelTracks levels, SkillTreeTable skillTree,
+        IReadOnlyList<QuestDescription>? quests = null) => new(
         new QuestDescriptionTable(
-        [
-            new QuestDescription(1000001, "Local bootstrap", "Synthetic local quest definition", [], [], [], []),
-        ]),
+            quests ??
+            [
+                new QuestDescription(1000001, "Local bootstrap", "Synthetic local quest definition", [], [], [], []),
+            ]),
         new OfferDescriptionTable(offers),
         new ItemDescriptionTable(
         [

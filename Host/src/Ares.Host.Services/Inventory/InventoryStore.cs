@@ -133,6 +133,7 @@ public sealed partial class InventoryStore
                 Workshop = candidate.Workshop ?? new PlayerWorkshop([.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
                 Scrappy = candidate.Scrappy ?? new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
                 Skills = Catalog.Skills.Tree.Fit(candidate.Skills),
+                Quests = WithAutoAcceptedQuests(candidate.Quests, now.ToUnixTimeMilliseconds()),
             };
 
             // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
