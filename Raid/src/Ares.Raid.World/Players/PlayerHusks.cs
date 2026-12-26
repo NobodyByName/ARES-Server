@@ -21,8 +21,8 @@ internal sealed class PlayerHusks : ILootingFamily, ISearchedContainers<(int Hus
     private PlacedDeviceChannels<HuskView> _husks;
     private ContainerSearch<(int Husk, int Container)> _search = new();
 
-    // The wreck this player breaches, and the input frame up to which they stood still.
-    private (int Husk, uint Checked)? _breach;
+    // The wreck this player breaches, and the input frame of the press.
+    private (int Husk, uint Press)? _breach;
     private int _cancelledBreaches;
 
     /// <summary>Creates the wrecks of a connection that has none of them yet.</summary>
@@ -134,14 +134,10 @@ internal sealed class PlayerHusks : ILootingFamily, ISearchedContainers<(int Hus
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
         }
-        else if (player.MovedSince(breach.Checked))
+        else if (player.MovedSince(breach.Press))
         {
             LetGo(player);
             _cancelledBreaches++;
-        }
-        else
-        {
-            _breach = breach with { Checked = Math.Max(breach.Checked, player.InputFrame ?? breach.Checked) };
         }
     }
 

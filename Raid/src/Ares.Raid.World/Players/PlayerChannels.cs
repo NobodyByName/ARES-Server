@@ -904,7 +904,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     IReadOnlyDictionary<string, string> IPlayerChannelsContext.PlacedLevelNames => _placedLevelNames;
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.MovedSince(uint frame) => _input.MovedSince(frame);
+    bool IPlayerChannelsContext.MovedSince(uint press) => _input.MovedSince(press);
 
     /// <inheritdoc />
     MovementInput? IPlayerChannelsContext.Movement(uint frame) => _input.Movement(frame);

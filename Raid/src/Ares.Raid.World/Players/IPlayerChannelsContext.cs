@@ -58,10 +58,10 @@ internal interface IPlayerChannelsContext
     /// </summary>
     IReadOnlyDictionary<string, string> PlacedLevelNames { get; }
 
-    /// <summary>Whether the player gave movement input after an input frame.</summary>
-    /// <param name="frame">Input frame.</param>
+    /// <summary>Whether the player moved on after a press, which stops what they hold (<see cref="InputHistory.MovedSince"/>).</summary>
+    /// <param name="press">Input frame of the press.</param>
     /// <returns>True when a later frame moves.</returns>
-    bool MovedSince(uint frame);
+    bool MovedSince(uint press);
 
     /// <summary>The movement axes and buttons of an input frame.</summary>
     /// <param name="frame">Input frame.</param>

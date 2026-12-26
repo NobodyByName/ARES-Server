@@ -61,8 +61,8 @@ internal interface IHeldDevices<in TDevice>
 internal sealed class DeviceHold<TDevice>
     where TDevice : struct
 {
-    // The device, and the input frame up to which the player stood still.
-    private (TDevice Device, uint Checked)? _hold;
+    // The device, the input frame of the press, and the newest one of the use.
+    private (TDevice Device, uint Press, uint Newest)? _hold;
 
     /// <summary>Whether the player uses a device now.</summary>
     public bool Running => _hold is not null;
@@ -88,7 +88,7 @@ internal sealed class DeviceHold<TDevice>
             return;
         }
 
-        _hold = (device, request.Frame);
+        _hold = (device, request.Frame, request.Frame);
         BunkerInteraction interaction = devices.Interaction(player, device);
         bool press = interaction.HoldSeconds <= 0;
         player.Member.Weapons.InteractionBlocksReload(request.Frame);
@@ -116,14 +116,14 @@ internal sealed class DeviceHold<TDevice>
         // arrives late: after the use has lasted long enough.
         bool press = devices.Interaction(player, hold.Device).HoldSeconds <= 0;
         bool goesOn = devices.Holds(player, hold.Device);
-        if (goesOn && !press && player.MovedSince(hold.Checked))
+        if (goesOn && !press && player.MovedSince(hold.Press))
         {
             LetGo(player, devices);
         }
         else if (!goesOn || devices.Lasted())
         {
             _hold = null;
-            if (!devices.Ended(player, hold.Device, hold.Checked))
+            if (!devices.Ended(player, hold.Device, hold.Newest))
             {
                 player.ShownInteractionEvent(LastInteractionEvent.Failed);
             }
@@ -136,7 +136,7 @@ internal sealed class DeviceHold<TDevice>
         }
         else
         {
-            _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
+            _hold = hold with { Newest = Math.Max(hold.Newest, player.InputFrame ?? hold.Newest) };
         }
     }
 
@@ -160,7 +160,7 @@ internal sealed class DeviceHold<TDevice>
         }
         else
         {
-            succeeded = devices.Ended(player, hold.Device, hold.Checked);
+            succeeded = devices.Ended(player, hold.Device, hold.Newest);
         }
 
         player.ShownInteractionEvent(succeeded ? LastInteractionEvent.Succeeded : LastInteractionEvent.Failed);

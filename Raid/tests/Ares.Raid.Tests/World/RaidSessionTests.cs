@@ -279,9 +279,11 @@ public sealed class RaidSessionTests
             session.Service(at);
         }
 
-        session.Input(30, 33, barricaded.Breach);
+        // Pressed on the run: the keys the client is about to let go of don't cancel it.
+        session.Input(30, 31, barricaded.Breach, forward: 100);
         session.Service(123.5);
-        session.Input(33, 36);
+        session.Input(31, 32, forward: 100);
+        session.Input(32, 36);
         Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
 
         session.Input(36, 39, forward: 100);

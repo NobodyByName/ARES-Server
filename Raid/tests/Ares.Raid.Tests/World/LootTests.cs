@@ -352,6 +352,30 @@ public sealed class LootTests
         Assert.Equal(0, session.Channels.LootChannelsInUse);
     }
 
+    [Theory]
+    [InlineData("W", true)]
+    [InlineData("WWWW", true)]
+    [InlineData("WW..W", false)]
+    [InlineData("WWWWWWWWWWWWWWWWWWWW", false)]
+    public void A_search_pressed_on_the_run_goes_on_unless_the_player_keeps_running_or_starts_again(string keys, bool opens)
+    {
+        ScriptedPlayer session = new();
+        LootContainer container = Cabinet(session);
+        (uint frame, double at) = Reach(session, container);
+        session.Input(frame, ++frame, container.Interaction, container.Interaction, container.Prompt, forward: 1);
+        session.Service(at);
+
+        // The client lets go of the keys on its own a few frames after the press. Its frames go on for longer than any is kept.
+        foreach (char key in keys.PadRight(100, '.'))
+        {
+            session.Input(frame, ++frame, focus: container.Interaction, position: container.Prompt, forward: (sbyte)(key == 'W' ? 1 : 0));
+            session.Service(at += PawnBlackboard.TickSeconds);
+        }
+
+        session.Service(at + container.Class.AlignmentSeconds + container.Class.HoldSeconds);
+        Assert.Equal((1, opens ? 0 : 1, opens ? 1 : 0), (session.Channels.LootSearches, session.Channels.CancelledSearches, session.Channels.LootOpens));
+    }
+
     [Fact]
     public void A_search_ends_when_the_player_has_something_else_open_and_none_starts_meanwhile()
     {

@@ -23,10 +23,10 @@ internal sealed class PlayerKnockouts : ITimedFamily
 {
     // The player's press on a downed character's knockout or revive waiting for its start (the downed player, whether it
     // is a revive, and the input frame of the press), and the interaction this player holds: the downed player, their
-    // interaction id, whether it is a revive, the newest input frame checked for movement and the end of this player's hit
-    // log when the hold started.
+    // interaction id, whether it is a revive, the input frame of the press and the end of this player's hit log when the hold
+    // started.
     private (long Victim, bool Revive, uint Frame)? _press;
-    private (long Victim, ulong Interaction, bool Revive, uint Checked, long Hits)? _hold;
+    private (long Victim, ulong Interaction, bool Revive, uint Press, long Hits)? _hold;
 
     /// <summary>Knockouts this player completed.</summary>
     public int Completed { get; private set; }
@@ -170,7 +170,7 @@ internal sealed class PlayerKnockouts : ITimedFamily
         {
             Stop(player, sender, victim, true);
         }
-        else if (player.MovedSince(hold.Checked))
+        else if (player.MovedSince(hold.Press))
         {
             // Movement input stops the hold on the client's side already.
             Stop(player, sender, victim, false);
@@ -178,10 +178,6 @@ internal sealed class PlayerKnockouts : ITimedFamily
         else if (raid.WorldSeconds(now) >= completesAt.Value && player.InteractorExported)
         {
             Complete(player, sender, victim!, hold.Interaction, hold.Revive, now);
-        }
-        else
-        {
-            _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
         }
     }
 
