@@ -59,6 +59,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(MeleeAttackDefinition))]
 [JsonSerializable(typeof(PickupBody))]
 [JsonSerializable(typeof(CarryableDefinition))]
+[JsonSerializable(typeof(CrashedArc))]
 [JsonSerializable(typeof(PingInfo))]
 [JsonSerializable(typeof(ItemPingInfo))]
 [JsonSerializable(typeof(DodgeRollSequence))]

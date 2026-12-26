@@ -15,6 +15,8 @@ namespace Ares.GameDataExtract.World;
 /// <param name="DynamicLootGroups">The activity groups that pick which spawners run.</param>
 /// <param name="CarryableSpawners">The spawners of objects raiders carry.</param>
 /// <param name="CarryableGroups">The activity groups that pick which of those run.</param>
+/// <param name="CrashedArcSpawners">The spawners of crashed ARCs.</param>
+/// <param name="CrashedArcGroups">The activity groups that pick which of those run.</param>
 /// <param name="DynamicLootValues">The activity groups that pick which named areas get another loot value.</param>
 internal sealed record MapLootAreaData(
     ImmutableArray<PointOfInterest> PointsOfInterest,
@@ -23,14 +25,16 @@ internal sealed record MapLootAreaData(
     ImmutableArray<DynamicLootGroupEntry> DynamicLootGroups,
     ImmutableArray<DynamicLootSpawner> CarryableSpawners,
     ImmutableArray<DynamicLootGroupEntry> CarryableGroups,
+    ImmutableArray<DynamicLootSpawner> CrashedArcSpawners,
+    ImmutableArray<DynamicLootGroupEntry> CrashedArcGroups,
     ImmutableArray<DynamicLootValueGroup> DynamicLootValues);
 
 internal static partial class MapWorldExtractor
 {
     /// <summary>
     /// Extracts the loot area tables of map package <paramref name="mapPackage"/>: points of interest, loot placement
-    /// limiters and the spawners of loot and of carried objects, with the activity groups that act on them. Member chains of the script classes come from
-    /// <paramref name="layouts"/>.
+    /// limiters and the spawners of loot, of carried objects and of crashed ARCs, with the activity groups that act on them. Member chains of the script
+    /// classes come from <paramref name="layouts"/>.
     /// </summary>
     /// <param name="packages">The game's packages.</param>
     /// <param name="layouts">The script layouts.</param>
@@ -59,7 +63,9 @@ internal static partial class MapWorldExtractor
 
         ImmutableArray<DynamicLootSpawner> spawnerRows = spawners.Build();
         ImmutableArray<DynamicLootSpawner> carryableRows = spawners.BuildCarryables();
-        ActivityTreeLoot groups = new ActivityTreeReader(layouts, mapPackage).Read(levels, spawnerRows, carryableRows, areas.LootValueOf);
-        return new MapLootAreaData(areas.Build(), limiters.Build(packages), spawnerRows, groups.Spawners, carryableRows, groups.Carryables, groups.LootValues);
+        ImmutableArray<DynamicLootSpawner> crashedArcRows = spawners.BuildCrashedArcs();
+        ActivityTreeLoot groups = new ActivityTreeReader(layouts, mapPackage).Read(levels, spawnerRows, carryableRows, crashedArcRows, areas.LootValueOf);
+        return new MapLootAreaData(areas.Build(), limiters.Build(packages), spawnerRows, groups.Spawners, carryableRows, groups.Carryables, crashedArcRows, groups.CrashedArcs,
+            groups.LootValues);
     }
 }

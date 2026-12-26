@@ -46,6 +46,8 @@ public sealed class MapData
         DynamicLootGroups = Resolved(content.DynamicLootGroups, DynamicLootSpawners);
         CarryableSpawners = content.CarryableSpawners;
         CarryableGroups = Resolved(content.CarryableGroups, CarryableSpawners);
+        CrashedArcSpawners = content.CrashedArcSpawners;
+        CrashedArcGroups = Resolved(content.CrashedArcGroups, CrashedArcSpawners);
         HashSet<string> areas = [.. PointsOfInterest.Select(area => area.Actor)];
         if (content.DynamicLootValues.FirstOrDefault(group => group.Areas.Any(area => !areas.Contains(area.Actor))) is { } groupWithoutArea)
         {
@@ -187,6 +189,12 @@ public sealed class MapData
 
     /// <summary>The groups that pick which of those run, with their spawners resolved.</summary>
     public ImmutableArray<DynamicLootGroup> CarryableGroups { get; }
+
+    /// <summary>The spawners of crashed ARCs; none in game data older than them.</summary>
+    public ImmutableArray<DynamicLootSpawner> CrashedArcSpawners { get; }
+
+    /// <summary>The groups that pick which of those run, with their spawners resolved.</summary>
+    public ImmutableArray<DynamicLootGroup> CrashedArcGroups { get; }
 
     /// <summary>The groups that pick which points of interest get another loot value for a raid.</summary>
     public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; }

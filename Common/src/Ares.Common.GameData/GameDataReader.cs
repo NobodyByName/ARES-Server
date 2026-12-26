@@ -63,6 +63,7 @@ internal static class GameDataReader
         Carryables = directory.Contains(GameTables.Carryables) || MapNames(directory.Manifest).Any()
             ? directory.ReadTable(GameTables.Carryables, s_json.CarryableDefinition)
             : [],
+        CrashedArcs = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(GameTables.CrashedArcs, s_json.CrashedArc) : [],
         PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
         ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
@@ -151,6 +152,10 @@ internal static class GameDataReader
             DynamicLootGroups = directory.ReadTable(MapTables.DynamicLootGroups(map), s_json.DynamicLootGroupEntry),
             CarryableSpawners = directory.ReadTable(MapTables.CarryableSpawners(map), s_json.DynamicLootSpawner),
             CarryableGroups = directory.ReadTable(MapTables.CarryableGroups(map), s_json.DynamicLootGroupEntry),
+
+            // Data with the kinds of crashed ARCs has to say where they lie, or none would and nothing would say why.
+            CrashedArcSpawners = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(MapTables.CrashedArcSpawners(map), s_json.DynamicLootSpawner) : [],
+            CrashedArcGroups = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(MapTables.CrashedArcGroups(map), s_json.DynamicLootGroupEntry) : [],
             DynamicLootValues = directory.ReadTable(MapTables.DynamicLootValues(map), s_json.DynamicLootValueGroup),
             ArcSpawnNodes = directory.ReadTable(MapTables.ArcSpawnNodes(map), s_json.ArcSpawnNode),
             Doors = directory.ReadTable(MapTables.Doors(map), s_json.DoorPlacement),
