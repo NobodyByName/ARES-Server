@@ -43,13 +43,16 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     public ulong PartInteraction(int index)
     {
         ulong interaction = AbilitySystem + 2 + (2 * (ulong)index);
-        return index >= 0 && interaction < Guid + WorldArcs.ItemContainerOffset
+        return index >= 0 && interaction < Dome
             ? interaction
             : throw new ArgumentOutOfRangeException(nameof(index), index, "Past the ids of an ARC");
     }
 
     /// <summary>Its item container component (<see cref="ArcItemContainer"/>).</summary>
     public ulong ItemContainer => Guid + WorldArcs.ItemContainerOffset;
+
+    /// <summary>The component of its dome (<see cref="ArcDome"/>), which only some ARCs have.</summary>
+    public ulong Dome => ItemContainer - 2;
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
@@ -280,12 +283,18 @@ public sealed partial class WorldArcs
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
         ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, ground, gun, sequence, log);
         ArcLasers? lasers = LasersOf(arc.Class, ground, gun, sequence, log, ~seed);
+        ArcShield? shield = ShieldOf(arc.Class, sequence, log);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
-            throwingOff, lasers,
+            throwingOff, lasers, shield,
         ];
+        if (shield is not null)
+        {
+            _domed.Add(arc.Index);
+        }
+
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
             Movement = movement,
@@ -295,6 +304,7 @@ public sealed partial class WorldArcs
             Gun = gun,
             Flame = flamer,
             Abilities = [.. abilities.OfType<IArcAbility>()],
+            Shield = shield,
             SelfDestruct = selfDestruct,
             Pounce = pounce,
             Caller = caller,
@@ -627,7 +637,7 @@ public sealed partial class WorldArcs
         }.ToBunch(channel, sequence, setClasses);
     }
 
-    /// <summary>Names the ARC's ability system component and its capability service.</summary>
+    /// <summary>Names the ARC's ability system component, its capability service and its dome, if it has one.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
     public static ChannelBunch ComponentExportBunch(WorldArc arc)
@@ -637,11 +647,12 @@ public sealed partial class WorldArcs
             new DynamicActorExport(arc.Guid),
             new StableSubobjectExport(arc.AbilitySystem, arc.Guid, Arcs.AbilitySystemComponent, Arcs.AbilitySystemExportChecksum),
             ArcCapabilityService.Export(arc),
+            .. arc.Class.Shield is null ? (ObjectExport[])[] : [ArcDomeBunches.Export(arc)],
         ]);
-        return Bunches.Exports(exports, [arc.AbilitySystem, ArcCapabilityService.Guid(arc)]);
+        return Bunches.Exports(exports, [arc.AbilitySystem, ArcCapabilityService.Guid(arc), .. arc.Class.Shield is null ? (ulong[])[] : [arc.Dome]]);
     }
 
-    /// <summary>Sends the ability system's actor info and the attribute sets it spawned.</summary>
+    /// <summary>Sends the ability system's actor info and the attribute sets it spawned, and the ARC's dome as it is now (<see cref="Shield"/>).</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="channel">Channel index.</param>
     /// <returns>The bunch.</returns>
@@ -663,7 +674,12 @@ public sealed partial class WorldArcs
             [PropertyNames.AvatarActor] = arc.Guid,
             [PropertyNames.SpawnedAttributes] = sets.Select(guid => (object?)guid).ToArray(),
         }, objects);
-        return Bunches.Actor(channel, writer => new StableSubobjectContent(arc.AbilitySystem, content).Write(writer));
+        StableSubobjectContent? dome = Shield(arc) is { } shield ? ArcDomeBunches.Opening(_replication, arc, shield, DomeSeconds(arc)) : null;
+        return Bunches.Actor(channel, writer =>
+        {
+            new StableSubobjectContent(arc.AbilitySystem, content).Write(writer);
+            dome?.Write(writer);
+        });
     }
 
     // How an ARC moves: its idle movement (none when placed by hand), what shapes its hit reactions (no profile: it does
@@ -761,6 +777,9 @@ public sealed partial class WorldArcs
 
         // Its abilities.
         public IArcAbility[] Abilities { get; init; } = [];
+
+        // Its dome; null for an ARC without one.
+        public ArcShield? Shield { get; init; }
 
         // The self-destruct among them, and whether it blew itself up; none for an ARC that does not.
         public ArcSelfDestruct? SelfDestruct { get; init; }

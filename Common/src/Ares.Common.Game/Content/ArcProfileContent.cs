@@ -35,6 +35,7 @@ internal static class ArcProfileContent
             Shockwaves = document.Shockwaves is { } shockwaves ? ArcAttackContent.Shockwaves(arc.Name, shockwaves, invalid) : [],
             Jump = document.Jump is { } jump ? ArcAttackContent.Jump(arc.Name, jump, invalid) : null,
             Lasers = document.Lasers is { } lasers ? ArcLaserContent.Profile(arc.Name, lasers, invalid) : null,
+            Shield = document.Shield is { } shield ? ArcShieldContent.Profile(arc, shield, invalid) : null,
             Stomp = document.Stomp is { } stomp ? ArcAttackContent.Stomp(arc.Name, stomp, invalid) : null,
             Trample = document.Trample is { } trample ? ArcAttackContent.Trample(arc.Name, trample, invalid) : null,
             ThrowOff = document.ThrowOff is { } throwOff ? ArcThrowOffContent.Profile(arc, throwOff, document.Walking, invalid) : null,

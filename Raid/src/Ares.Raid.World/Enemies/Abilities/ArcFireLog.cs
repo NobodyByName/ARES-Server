@@ -34,6 +34,11 @@ public sealed record ArcCustomActivationMessage(double Time, byte CapabilityId) 
 /// <param name="Location">The place, in world centimetres.</param>
 public sealed record ArcTargetLocationMessage(double Time, byte CapabilityId, Vector3D Location) : ArcFireMessage(Time);
 
+/// <summary>The ARC's dome stopped a shot (<see cref="ArcDome.Deflected"/>).</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="Place">Where, in world centimetres.</param>
+public sealed record ArcDeflectionMessage(double Time, Vector3D Place) : ArcFireMessage(Time);
+
 /// <summary>One bullet the ARC fires.</summary>
 /// <param name="Time">Raid clock, in seconds.</param>
 /// <param name="Start">Muzzle position, world centimetres.</param>

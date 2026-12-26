@@ -30,6 +30,7 @@ namespace Ares.Common.Game.Content;
 /// <param name="ThrowOff">When it throws players off who stand on it, for an ARC that does.</param>
 /// <param name="Staggers">Which parts make it stagger when they break, for an ARC that does.</param>
 /// <param name="Lasers">When it fires which of its lasers, for an ARC with any.</param>
+/// <param name="Shield">When it puts up its shield, for an ARC with one.</param>
 internal sealed record ArcDocument(
     [property: JsonPropertyName("awareness")] ArcAwarenessDocument Awareness,
     [property: JsonPropertyName("damage")] ArcDamageProfileDocument Damage,
@@ -54,7 +55,8 @@ internal sealed record ArcDocument(
     [property: JsonPropertyName("stomp")] ArcStompDocument? Stomp = null,
     [property: JsonPropertyName("throwOff")] ArcThrowOffDocument? ThrowOff = null,
     [property: JsonPropertyName("staggers")] IReadOnlyList<ArcStaggerDocument>? Staggers = null,
-    [property: JsonPropertyName("lasers")] ArcLaserDocument? Lasers = null)
+    [property: JsonPropertyName("lasers")] ArcLaserDocument? Lasers = null,
+    [property: JsonPropertyName("shield")] ArcShieldDocument? Shield = null)
 {
     /// <summary>What is wrong with the sections it has, or null when they go together.</summary>
     [JsonIgnore]

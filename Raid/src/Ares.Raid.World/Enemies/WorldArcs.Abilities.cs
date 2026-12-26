@@ -127,6 +127,10 @@ public sealed partial class WorldArcs : IArcSurroundings
         return options.Length == 0 ? null : new ArcLasers(options, profile, body, gun, ground, log, seed);
     }
 
+    // The dome of a new ARC; none for one without.
+    private ArcShield? ShieldOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.Shield is { } ability && _builds[arc].Profile.Shield is { } profile ? new ArcShield(ability, profile, sequence, log) : null;
+
     // The feet of a new ARC that hurt; none for one whose feet do not.
     private ArcTrampling? TramplingOf(ArcClass arc, ArcGround? ground) =>
         ground is ArcWalking walking && _builds[arc] is { Walker.Trample: { } trample, Profile.Trample: { } profile } ? new ArcTrampling(trample, profile, walking.Stride) : null;

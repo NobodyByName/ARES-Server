@@ -76,7 +76,8 @@ public sealed class ArcAnimator(ArcAnimationSet set)
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="attack">Whether a shockwave or a laser of its runs, from its wind-up until it has wound down.</param>
     /// <param name="stunned">Whether it is stunned.</param>
-    public void CoverCore(double now, bool attack, bool stunned)
+    /// <param name="shielded">Whether its shield is up.</param>
+    public void CoverCore(double now, bool attack, bool stunned, bool shielded = false)
     {
         if (set.CoreCover is not { } cover)
         {
@@ -84,7 +85,7 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         }
 
         _attackedAt = attack ? _attackedAt ?? now : null;
-        PlayWhile(cover.Animation, (cover.WhileStunned && stunned) || now - _attackedAt < cover.AttackSeconds);
+        PlayWhile(cover.Animation, (cover.WhileStunned && stunned) || (cover.WhileShielded && shielded) || now - _attackedAt < cover.AttackSeconds);
     }
 
     /// <summary>Plays the animation of a stagger (<see cref="ArcAnimationSet.Stagger"/>), and plays it back afterwards.</summary>

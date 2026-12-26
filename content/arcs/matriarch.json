@@ -66,6 +66,15 @@
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 },
     "missiles": { "sockets": "Head_Dispenser", "speed": 2000 }
   },
+  "shield": {
+    "windUpSeconds": 3,
+    "windDownSeconds": 30,
+    "seconds": 20,
+    "combatSeconds": 8,
+    "sensedSeconds": 10,
+    "radius": 4000,
+    "height": -2000
+  },
   "backup": {
     "windUpSeconds": 2,
     "windDownSeconds": 30,

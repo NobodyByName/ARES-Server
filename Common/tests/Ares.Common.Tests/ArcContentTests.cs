@@ -49,6 +49,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Queen, Arcs.Matriarch], With(arc => arc.Stomp));
         Assert.Equal([Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully], With(arc => arc.ThrowOff));
         Assert.Equal([Arcs.Queen], With(arc => arc.Lasers));
+        Assert.Equal([Arcs.Matriarch], With(arc => arc.Shield));
 
         Assert.Equal([Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch], With(arc => arc.Staggers.Count > 0 ? arc : null));
 
@@ -340,6 +341,20 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"seconds\": 20", "\"seconds\": 0")]
+    [InlineData("\"radius\": 4000", "\"radius\": 0")]
+    [InlineData("\"combatSeconds\": 8", "\"combatSeconds\": -1")]
+    public void A_shield_out_of_range_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Matriarch));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains("matriarch shield", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(0, 0)]
     [InlineData(3000, 0.5)]
     [InlineData(6000, 1)]
@@ -421,6 +436,7 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("tick", null, "matriarch", "stomp", "has stomp, which needs walking")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
     [InlineData("tick", null, "queen", "lasers", "has lasers, which need walking with a head, and shooting")]
+    [InlineData("queen", null, "matriarch", "shield", "has shield, but is no ARC with one")]
     [InlineData("shredder", null, "skulker", "shooting", "needs a skirmish")]
     [InlineData("skulker", "shooting", "tick", "pounce", "a skirmish, which needs shooting")]
     [InlineData("skulker", null, "shredder", "shrapnel", "shooting and another weapon")]

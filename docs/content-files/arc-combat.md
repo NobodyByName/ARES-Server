@@ -373,7 +373,8 @@ Raid logs each laser as a `raid_arc_laser` event.
 
 While she fights, a Matriarch puts up a dome around herself for 20 seconds, over and over. What players shoot or launch at it
 from outside ends there. It doesn't stop players: whoever walks in shoots her from inside, where the cover of her core is open
-as long as the dome is up. She walks and attacks on meanwhile. An electric shock takes it down at once.
+as long as the dome is up. She walks and attacks on meanwhile. An electric shock takes it down at once, and so
+does a leg that breaks.
 
 `shield` in `arcs/matriarch.json` sets when and for how long. All of it comes from the game except `combatSeconds` and
 `sensedSeconds`, which are estimates.

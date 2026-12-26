@@ -1,7 +1,5 @@
-using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Net.Replication;
-using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Enemies.Abilities;
 
@@ -33,22 +31,14 @@ public static class ArcCapabilityService
         return new StableSubobjectExport(Guid(arc), arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum);
     }
 
-    /// <summary>The calls of one moment of fire, each in a content block of its own, in order.</summary>
+    /// <summary>A call on the service.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <param name="channel">The ARC's channel.</param>
-    /// <param name="messages">The capability messages (events, states, activations, target locations).</param>
-    /// <returns>The bunch.</returns>
-    public static ChannelBunch CallBunch(WorldArc arc, int channel, IReadOnlyList<ArcFireMessage> messages)
+    /// <param name="message">The capability message (an event, states, an activation or a target location).</param>
+    /// <returns>The service's content.</returns>
+    public static StableSubobjectContent CallContent(WorldArc arc, ArcFireMessage message)
     {
-        ArgumentNullException.ThrowIfNull(messages);
-        ulong guid = Guid(arc);
-        return Bunches.Actor(channel, writer =>
-        {
-            foreach (ArcFireMessage message in messages)
-            {
-                new StableSubobjectContent(guid, CapabilityService.Block(Call(message))).Write(writer);
-            }
-        });
+        ArgumentNullException.ThrowIfNull(message);
+        return new StableSubobjectContent(Guid(arc), CapabilityService.Block(Call(message)));
     }
 
     /// <summary>Whether a message is a call on the capability service (the shots go as bullet effects instead).</summary>

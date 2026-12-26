@@ -48,6 +48,9 @@ internal enum ArcAbilityKind
     /// <summary>Throwing players off who stand on it (<see cref="ArcThrowingOff"/>).</summary>
     ThrowOff,
 
+    /// <summary>A dome around itself (<see cref="ArcShield"/>).</summary>
+    Shield,
+
     /// <summary>Alerting other ARCs and calling more in (<see cref="ArcBackup"/>, <see cref="ArcCaller"/>).</summary>
     Call,
 }
