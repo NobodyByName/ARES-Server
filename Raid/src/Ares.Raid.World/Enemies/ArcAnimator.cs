@@ -30,8 +30,8 @@ public sealed class ArcAnimator(ArcAnimationSet set)
     // Where each weapon is that plays an animation, and since when on the raid clock, by capability.
     private readonly Dictionary<int, (ArcWeaponStage Stage, double Since)> _weapons = [];
 
-    // When the shockwave that runs started, on the raid clock; null while none does.
-    private double? _shockwaveAt;
+    // When the shockwave or the laser that runs started, on the raid clock; null while none does.
+    private double? _attackedAt;
 
     /// <summary>The variable's slot in the ARC's blackboard.</summary>
     public int Slot => set.Slot;
@@ -74,17 +74,17 @@ public sealed class ArcAnimator(ArcAnimationSet set)
 
     /// <summary>Opens the cover over its core (<see cref="ArcAnimationSet.CoreCover"/>), and closes it again.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="shockwave">Whether a shockwave of its runs, from its wind-up until it has wound down.</param>
+    /// <param name="attack">Whether a shockwave or a laser of its runs, from its wind-up until it has wound down.</param>
     /// <param name="stunned">Whether it is stunned.</param>
-    public void CoverCore(double now, bool shockwave, bool stunned)
+    public void CoverCore(double now, bool attack, bool stunned)
     {
         if (set.CoreCover is not { } cover)
         {
             return;
         }
 
-        _shockwaveAt = shockwave ? _shockwaveAt ?? now : null;
-        PlayWhile(cover.Animation, (cover.WhileStunned && stunned) || now - _shockwaveAt < cover.ShockwaveSeconds);
+        _attackedAt = attack ? _attackedAt ?? now : null;
+        PlayWhile(cover.Animation, (cover.WhileStunned && stunned) || now - _attackedAt < cover.AttackSeconds);
     }
 
     /// <summary>Plays the animation of a stagger (<see cref="ArcAnimationSet.Stagger"/>), and plays it back afterwards.</summary>

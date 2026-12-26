@@ -69,7 +69,7 @@ public class ArcAnimatorTests
     [Fact]
     public void A_core_is_open_for_as_long_as_a_shockwave_runs_and_at_most_its_time()
     {
-        ArcAnimator animator = new(new ArcAnimationSet(0, 3, []) { CoreCover = new ArcCoreCover(Calm, ShockwaveSeconds: 3) });
+        ArcAnimator animator = new(new ArcAnimationSet(0, 3, []) { CoreCover = new ArcCoreCover(Calm, AttackSeconds: 3) });
         animator.CoverCore(9, false, true);
         Assert.Equal(ArcAnimationPlayMode.Stopped, Modes(animator)[Calm]);
 
