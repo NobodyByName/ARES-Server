@@ -16,7 +16,6 @@ public sealed class WorldScorch : WorldArcFire
     private const double Still = 1e-6;
 
     private readonly ArcLaserScorch _scorch;
-    private readonly BurningEffect _burn;
     private readonly List<(Rotator Up, double At)> _places = [];
     private bool _over;
     private int _burns;
@@ -33,7 +32,7 @@ public sealed class WorldScorch : WorldArcFire
     internal WorldScorch(int number, WorldArc arc, ArcLaserScorch scorch, BurningEffect burn, Vector3D location, Double3 normal, double now, ArcTargetBody body)
         : base(number, arc, location, default, now, body)
     {
-        (_scorch, _burn) = (scorch, burn);
+        (_scorch, Burn) = (scorch, burn);
         Add(location, normal, now);
     }
 
@@ -44,7 +43,7 @@ public sealed class WorldScorch : WorldArcFire
     public override ArcFireLook Look => ArcFireLook.Scorch;
 
     /// <inheritdoc/>
-    public override BurningEffect Burn => _burn;
+    public override BurningEffect Burn { get; }
 
     /// <inheritdoc/>
     public override string Name => "scorched ground";

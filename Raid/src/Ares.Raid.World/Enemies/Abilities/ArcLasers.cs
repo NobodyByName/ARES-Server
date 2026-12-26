@@ -133,11 +133,13 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
     /// <inheritdoc/>
     public void Abandon(double now, WorldArc arc, IArcSurroundings world)
     {
-        if (_runs is { Laser: var laser })
+        if (_runs is not { Laser: var laser })
         {
-            _met = null;
-            Cool(now, arc, laser, world);
+            return;
         }
+
+        _met = null;
+        Cool(now, arc, laser, world);
     }
 
     // The laser with the highest score that has a clear line to the target; null when none is worth it or the grenades are better.
@@ -150,11 +152,13 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         foreach (ArcLaserOption option in options)
         {
             double score = ArcAttackScore.At(option.Choice.Scores, distance) * fought * Share(now - option.UsedAt, profile.AgainSeconds);
-            if (score >= best.Score && option.Works(situation.Health))
+            if (score < best.Score || !option.Works(situation.Health))
             {
-                score *= Slope(option, centre);
-                best = score >= best.Score ? (option, score) : best;
+                continue;
             }
+
+            score *= Slope(option, centre);
+            best = score >= best.Score ? (option, score) : best;
         }
 
         if (best.Option is not { } chosen || GivesWay(now, situation, best.Score, distance, fought))

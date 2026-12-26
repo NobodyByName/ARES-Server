@@ -151,19 +151,17 @@ public sealed partial class RaidWorld
     /// A player who left the raid, left it with an elevator or vanished meanwhile takes nothing.
     /// </summary>
     /// <param name="hit">The laser and who it touches.</param>
-    /// <returns>What the hit did; null when it landed on no one.</returns>
-    public PlayerDamageOutcome? ApplyArcLaser(ArcLaserLanding hit)
+    private void ApplyArcLaser(ArcLaserLanding hit)
     {
-        ArgumentNullException.ThrowIfNull(hit);
         if (PlayerOf(hit.Target) is not { } player)
         {
-            return null;
+            return;
         }
 
         bool burns = hit.Laser.Damage.All(static damage => damage.Type == ArcDamageType.Thermal);
         PlayerHitSource shown = new(hit.Arc.Guid, hit.Arc.Index, null, hit.Muzzle, hit.Impact, hit.Normal, burns ? GameData.Data.Names.ThermalDamageTag : GameData.Data.Names.BluntDamageTag);
         PlayerHit damage = new([.. hit.Laser.Damage.Select(part => new PlayerDamagePart(part.Type, part.Amount * hit.Doses))], null);
-        return PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} laser"), shown);
+        PlayerDamage.Apply(player, damage, string.Create(CultureInfo.InvariantCulture, $"{hit.Arc.Class.Name} {hit.Arc.Index} laser"), shown);
     }
 
     /// <summary>

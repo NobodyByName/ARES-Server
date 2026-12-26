@@ -77,11 +77,13 @@ internal sealed class ArcShield(ArcAbility ability, ArcShieldProfile profile, Ar
             View = View with { Hits = 0 };
         }
 
-        if (_run.Update(now, over: !View.Up))
+        if (!_run.Update(now, over: !View.Up))
         {
-            (_run.Works, _upSince, View) = (true, now, new ArcShieldView(true, ArcDome.MostHits));
-            world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"put up its shield for {profile.Seconds:0.#} s"), now);
+            return;
         }
+
+        (_run.Works, _upSince, View) = (true, now, new ArcShieldView(true, ArcDome.MostHits));
+        world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"put up its shield for {profile.Seconds:0.#} s"), now);
     }
 
     /// <inheritdoc/>

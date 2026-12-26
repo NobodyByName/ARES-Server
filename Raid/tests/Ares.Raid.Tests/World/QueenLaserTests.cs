@@ -52,12 +52,13 @@ public sealed class QueenLaserTests
         double from = double.NaN;
         running.Until(() =>
         {
-            if (running.Started().Count > 0)
+            if (running.Started().Count == 0)
             {
-                from = double.IsNaN(from) ? running.Now : from;
-                running.Players[0] = running.Players[0] with { Location = new Vector3D(WalkerYard.Place.X + Distance, WalkerYard.Place.Y + (800 * (running.Now - from)), WalkerYard.FloorHeight) };
+                return false;
             }
 
+            from = double.IsNaN(from) ? running.Now : from;
+            running.Players[0] = running.Players[0] with { Location = new Vector3D(WalkerYard.Place.X + Distance, WalkerYard.Place.Y + (800 * (running.Now - from)), WalkerYard.FloorHeight) };
             return Done(running, laser);
         }, 30);
         Assert.Empty(running.Lasers);
@@ -72,12 +73,13 @@ public sealed class QueenLaserTests
         yard.Until(() =>
         {
             // They step aside as it starts, which it does not follow.
-            if (yard.States().Contains(states.Active))
+            if (!yard.States().Contains(states.Active))
             {
-                yard.Players[0] = yard.Players[0] with { Location = yard.Players[0].Location with { Y = WalkerYard.Place.Y + 1000 } };
-                places.Add(yard.Arcs.TurretAim(yard.Arc).Guns.Single(aim => aim.PartId == laser.PartIds[0]).AimPoint.X - WalkerYard.Place.X - Distance);
+                return false;
             }
 
+            yard.Players[0] = yard.Players[0] with { Location = yard.Players[0].Location with { Y = WalkerYard.Place.Y + 1000 } };
+            places.Add(yard.Arcs.TurretAim(yard.Arc).Guns.Single(aim => aim.PartId == laser.PartIds[0]).AimPoint.X - WalkerYard.Place.X - Distance);
             return yard.States().Contains(states.Ending);
         }, 30);
         Assert.Empty(yard.Lasers);

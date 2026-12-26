@@ -93,7 +93,7 @@ internal sealed class ArcLaserReader
     /// <summary>The laser of <paramref name="capability"/>, whose ability is a laser, of the ARC of <paramref name="model"/>.</summary>
     /// <exception cref="UnsupportedCapabilityException">It has settings this reader does not read.</exception>
     /// <exception cref="InvalidDataException">Its data is malformed.</exception>
-    internal ArcLaser Laser(ArcCapability capability, ArcDamageModel model)
+    private ArcLaser Laser(ArcCapability capability, ArcDamageModel model)
     {
         ExportRef abilityClass = capability.Ability ?? throw new ArgumentException("The capability grants no ability", nameof(capability));
         ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
