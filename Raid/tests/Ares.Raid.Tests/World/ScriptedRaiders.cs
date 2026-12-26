@@ -49,6 +49,14 @@ internal class ScriptedRaiders
         return player;
     }
 
+    /// <summary>A member of the first player's party connects.</summary>
+    public ScriptedPlayer JoinParty(long id)
+    {
+        ScriptedPlayer player = new(First, id, reserved: true);
+        Enter(player);
+        return player;
+    }
+
     public void Press(ScriptedPlayer player, ulong target)
     {
         uint frame = _frames[player];

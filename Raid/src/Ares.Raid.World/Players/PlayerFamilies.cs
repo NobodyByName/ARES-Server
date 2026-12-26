@@ -44,6 +44,9 @@ internal sealed class PlayerFamilies
             new PlayerGrabRemovals(),
             new PlayerSquad(),
 
+            // After the squadmates and what a ping can be on, which its client has to have first.
+            new PlayerPings(),
+
             // After the other players, whose characters their launchers attach to.
             new PlayerFlares(raid.Channels.Flares),
             new PlayerMissiles(raid.Channels.Missiles),

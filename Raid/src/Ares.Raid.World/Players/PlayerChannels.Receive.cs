@@ -8,6 +8,7 @@ using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Pings;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -407,10 +408,9 @@ public sealed partial class PlayerChannels
 
     // Reads the next block when it targets one of the actor's components rather than the actor: the emote calls on the
     // character's emote component and ability system and those on its crafting, salvaging and repair components are taken,
-    // its other ability calls counted; the controller's spectator manager and bullet proxy calls and the calls on the held
-    // items' objects (which live on the controller's channel, owned by the character) are handled; components the server
-    // does not simulate yet (named by path, such as the controller's ping manager) are counted by name. Returns false for
-    // the actor's own content.
+    // its other ability calls counted; the controller's spectator manager, bullet proxy and ping manager calls and the calls
+    // on the held items' objects (which live on the controller's channel, owned by the character) are handled; components the
+    // server does not simulate yet (named by path) are counted by name. Returns false for the actor's own content.
     private bool SkipComponentCalls(ChannelBunch item, BitReader reader, ulong outer)
     {
         if (At(item, reader.Position + 1).ReadBit())
@@ -439,6 +439,12 @@ public sealed partial class PlayerChannels
                 return true;
             }
 
+            if (outer == _player.Controller && name == PingRequest.ComponentName)
+            {
+                ReceivePingCalls(reference.Content);
+                return true;
+            }
+
             if (outer == _player.Pawn && name == EmoteProtocol.ComponentName)
             {
                 ReceiveEmoteCalls(reference.Content);
@@ -459,6 +465,12 @@ public sealed partial class PlayerChannels
         if (content.Guid == _player.BulletProxy && outer == _player.Controller)
         {
             ReceiveBulletCalls(content.Content);
+            return true;
+        }
+
+        if (outer == _player.Controller && content.Guid == _raid.State.PingManagerOf(_player))
+        {
+            ReceivePingCalls(content.Content);
             return true;
         }
 

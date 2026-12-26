@@ -80,10 +80,10 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         session.ComponentCall(6, session.Player.Pawn, "InventoryComponent");
-        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:PingManager"], session.Channels.IgnoredCalls["path:InventoryComponent"]));
-        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "PingManager"));
+        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:HitFeedback"], session.Channels.IgnoredCalls["path:InventoryComponent"]));
+        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "HitFeedback"));
     }
 
     [Fact]
@@ -91,16 +91,16 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         int before = session.Channels.IgnoredCalls.Values.Sum();
         for (int call = 0; call < 2 * PlayerChannels.MaxIgnoredCallNames; call++)
         {
             session.ComponentCall(2, session.Player.Controller, $"Unknown{call}");
         }
 
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         Assert.Equal(PlayerChannels.MaxIgnoredCallNames + 1, session.Channels.IgnoredCalls.Count);
-        Assert.Equal(2, session.Channels.IgnoredCalls["path:PingManager"]);
+        Assert.Equal(2, session.Channels.IgnoredCalls["path:HitFeedback"]);
         Assert.Equal(before + (2 * PlayerChannels.MaxIgnoredCallNames) + 1, session.Channels.IgnoredCalls.Values.Sum());
     }
 

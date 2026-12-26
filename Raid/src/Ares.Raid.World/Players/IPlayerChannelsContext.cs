@@ -85,6 +85,21 @@ internal interface IPlayerChannelsContext
     /// <returns>True while it does.</returns>
     bool HasArc(int arc);
 
+    /// <summary>Whether the client has an item lying in the raid, so that a ping may name it.</summary>
+    /// <param name="pickup">Pickup index.</param>
+    /// <returns>True while it does.</returns>
+    bool HasPickup(int pickup);
+
+    /// <summary>Whether the client has a loot container.</summary>
+    /// <param name="container">Container index.</param>
+    /// <returns>True once it does.</returns>
+    bool HasLoot(int container);
+
+    /// <summary>Which opening of another player's character the client has: one closed and opened again has another number.</summary>
+    /// <param name="player">User id.</param>
+    /// <returns>The number, or null while the client does not have the character.</returns>
+    int? CharacterOpening(long player);
+
     /// <summary>
     /// Sends no pawn frame before a time, so the client keeps its interaction's ending long enough to play it (replaces
     /// an earlier hold).

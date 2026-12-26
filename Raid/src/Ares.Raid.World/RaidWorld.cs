@@ -673,6 +673,7 @@ public sealed partial class RaidWorld
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
         ExtractionStates.Advance(world, PlayersInside);
+        Pings.Advance(now);
     }
 
     // Lets what rested on a part of a door or on something that landed fall once that is gone.

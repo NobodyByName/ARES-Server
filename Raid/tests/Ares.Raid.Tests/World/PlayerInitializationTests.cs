@@ -148,9 +148,9 @@ public sealed class PlayerInitializationTests
         Assert.Equal(DeliveryPhase.AppearanceExportsPending, session.Channels.Phase);
 
         session.ComponentCall(6, session.Player.Pawn, "ActorAudioDataComponent");
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         session.Channels.Receive(session.Io, session.ControllerCall(FunctionNames.ServerCheckClientPossession, [], reliable: false));
-        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:ActorAudioDataComponent"], session.Channels.IgnoredCalls["path:PingManager"]));
+        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:ActorAudioDataComponent"], session.Channels.IgnoredCalls["path:HitFeedback"]));
 
         session.HoldAcknowledgements = false;
         session.Flush("character delivered");

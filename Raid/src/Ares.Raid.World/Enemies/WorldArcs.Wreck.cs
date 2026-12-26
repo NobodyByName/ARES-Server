@@ -93,6 +93,16 @@ public sealed partial class WorldArcs
         return (arc.Class.OtherSearchedParts.Count > 0 ? _motions[arc.Index].Ground?.PartLocation(SearchedPartId(arc, index)) : null) ?? WreckLocation(arc);
     }
 
+    /// <summary>Where a part of an ARC is.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="partId">The part.</param>
+    /// <returns>The location: the ARC's own when the raid does not know the part's apart from it.</returns>
+    public Vector3D PartPlace(WorldArc arc, int partId)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Ground?.PartLocation(partId) ?? Pose(arc).Location;
+    }
+
     /// <summary>Kills an ARC on an operator's command (see <see cref="Break"/> of its frame).</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>False when it takes no damage or is dead already.</returns>
