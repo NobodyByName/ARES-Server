@@ -4,6 +4,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Game.World;
 
@@ -121,6 +122,15 @@ public static class BuriedLootClasses
     /// <summary>Name prefix of the Blueprint packages of buried containers.</summary>
     public const string ContainerPrefix = "BP_BuriedDetectableItem_";
 
+    /// <summary>Whether a class is that of a buried container.</summary>
+    /// <param name="classPath">Class path.</param>
+    /// <returns>True for a buried container, also with game data that has none.</returns>
+    public static bool IsContainer(string classPath)
+    {
+        ArgumentNullException.ThrowIfNull(classPath);
+        return classPath.StartsWith(Folder + ContainerPrefix, StringComparison.Ordinal);
+    }
+
     /// <summary>Package of the Blueprint every buried container derives from.</summary>
     public const string BaseBlueprint = Folder + "BP_BuriedDetectableItemBase";
 
@@ -190,6 +200,9 @@ public static class StepOnMineClasses
 {
     /// <summary>Package of the Blueprint of the mine buried containers can have.</summary>
     public const string Blueprint = "/Game/Pioneer/Interactables/Mine/BP_StepOnMine_BuriedDetectableItem";
+
+    /// <summary>The state enum (<see cref="StepOnMineState"/>) as replication needs it.</summary>
+    public static EnumDefinition StateEnum { get; } = new(EnumPaths.EStepOnMineState, 6, Enum.GetNames<StepOnMineState>());
 
     /// <summary><c>AStepOnMine.StepOnCountdown</c>.</summary>
     public const string Countdown = "StepOnCountdown";
