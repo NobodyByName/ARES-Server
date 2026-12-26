@@ -91,7 +91,7 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
         HuskState state = States(player.Raid)!.Get(found.Husk);
         return found.Container is { } container
             ? _search.Has((found.Husk, container)) || (state.Searchable && state.Containers[container].Shared.Player is null)
-            : _breach?.Husk == found.Husk || state is { Searchable: false, Hold: null };
+            : _breach?.Husk == found.Husk || state is { Locked: false, Searchable: false, Hold: null };
     }
 
     /// <inheritdoc />

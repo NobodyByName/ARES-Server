@@ -62,7 +62,7 @@ internal static class SharedLogFields
         height_fields held_back hidden_fields hidden_line hidden_lines high hits hook_throws http_error husks identity_tokens ignored_door_requests input
         input_ahead_of_clock input_decode_error input_decode_failures input_equip_change input_equip_target input_frame input_position
         input_weapon_flags input_yaw_degrees interrupted interrupted_grab_removals interrupted_knockouts inventory_moves inventory_reservation issued
-        items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors largest_oversized_bits largest_oversized_channel
+        items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors landed_probes largest_oversized_bits largest_oversized_channel
         largest_split_bits largest_split_channel largest_split_unreliable_bits largest_split_unreliable_channel launcher_friends launcher_sign_in level
         lighting lines load_ms local_matchmaking local_notification_created local_notification_delivery local_notifications_cleared location
         loop_ms loose loot_channel_opens loot_channels loot_failed loot_failures loot_ready loot_requests loot_value loot_waiting low map map_collision

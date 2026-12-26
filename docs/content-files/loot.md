@@ -199,6 +199,13 @@ and 15 for a Probe, then anyone can search the wreck.
 Each has a pool of `typePools`. The game files don't say what is in them, so both are a guess, with ARC Alloy, Powercells
 and, in a Courier, Spotter Relays.
 
+Other [ARC Probes](arc-probes.md) land during the raid. They have pools of their own, which are guesses too:
+
+| Tag | Probes |
+| --- | --- |
+| `Loot.Activity.ARCProbeLanded` | Those that land in most raids |
+| `Loot.Activity.ARCProbeLandedHighTier` | Those with better loot |
+
 ### Loose items
 
 Each socket holds one stack. By default it's an item of the listed `tables` that is allowed at that spot, drawn by tier,

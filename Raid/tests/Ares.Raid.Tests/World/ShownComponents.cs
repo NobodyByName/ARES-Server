@@ -32,7 +32,7 @@ internal static class ShownComponents
 
     /// <summary>The components a bunch of a wreck the map places has values for, in order.</summary>
     /// <param name="bunch">The bunch.</param>
-    /// <returns>The components' ids and content.</returns>
+    /// <returns>The components' ids and content; 0 is the actor itself.</returns>
     public static List<(ulong Guid, ActorContentBlock Content)> Read(ChannelBunch bunch)
     {
         const int Most = 32;
@@ -47,9 +47,13 @@ internal static class ShownComponents
         while (reader.Remaining > 0 && components.Count < Most)
         {
             bool layout = reader.ReadBit();
-            Assert.False(reader.ReadBit());
-            ulong guid = NetGuid.Read(reader);
-            Assert.True(reader.ReadBit());
+            ulong guid = 0;
+            if (!reader.ReadBit())
+            {
+                guid = NetGuid.Read(reader);
+                Assert.True(reader.ReadBit());
+            }
+
             uint size = reader.ReadPacked();
             components.Add((guid, new ActorContentBlock(reader.ReadBitArray(size), size, layout)));
         }

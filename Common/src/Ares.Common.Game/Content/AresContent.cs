@@ -138,6 +138,9 @@ public sealed class AresContent
     /// <summary>How the ARCs arrive that a landed extractor calls, and how long it takes to shut down.</summary>
     public const string LandedExtractorsFile = "landed-extractors.json";
 
+    /// <summary>Whether ARC Probes land, and what a probe does when someone breaches it.</summary>
+    public const string ArcProbesFile = "arc-probes.json";
+
     /// <summary>How the panels with an Emperor Beacon work.</summary>
     public const string EmperorBeaconsFile = "emperor-beacons.json";
 
@@ -212,6 +215,7 @@ public sealed class AresContent
         ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
         LandedExtractors = LandedExtractorContent.Rules(Read<LandedExtractorDocument>(LandedExtractorsFile), problem => Invalid(LandedExtractorsFile, problem));
+        ArcProbes = ArcProbeContent.Rules(Read<ArcProbeDocument>(ArcProbesFile), problem => Invalid(ArcProbesFile, problem));
         EmperorBeacons = EmperorBeaconContent.Rules(Read<EmperorBeaconDocument>(EmperorBeaconsFile), problem => Invalid(EmperorBeaconsFile, problem));
         FlashFreezes = FlashFreezeContent.Rules(Read<FlashFreezeDocument>(FlashFreezesFile), problem => Invalid(FlashFreezesFile, problem));
         Bridges = BridgeContent.Rules(Read<BridgeDocument>(BridgesFile), problem => Invalid(BridgesFile, problem));
@@ -361,7 +365,7 @@ public sealed class AresContent
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
-        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -490,6 +494,9 @@ public sealed class AresContent
 
     /// <summary>The rules of the extractors ARCs bring down that the game files do not hold.</summary>
     public LandedExtractorRules LandedExtractors { get; }
+
+    /// <summary>The rules of the ARC Probes that the game files do not hold.</summary>
+    public ArcProbeRules ArcProbes { get; }
 
     /// <summary>The rules of the Emperor Beacons and their panels that the game files do not hold.</summary>
     public EmperorBeaconRules EmperorBeacons { get; }

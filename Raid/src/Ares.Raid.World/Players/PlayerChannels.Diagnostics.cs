@@ -508,6 +508,11 @@ public sealed partial class PlayerChannels
     /// <summary>The same of the crashed ARC Couriers and Probes; empty in a raid without any.</summary>
     public string CrashedArcs => _raid.CrashedArcs is null ? "" : Wrecks(_families.Of<PlayerCrashedArcs>());
 
+    /// <summary>The same of the ARC Probes that land, with what each is doing now; empty in a raid without any.</summary>
+    public string LandedProbes => _raid.LandedProbes is { } probes
+        ? $"{Wrecks(_families.Of<PlayerLandedProbes>())} states={string.Join(',', Enumerable.Range(0, probes.States.Count).Select(probe => probes.Get(probe)?.State.ToString() ?? "-"))}"
+        : "";
+
     /// <summary>
     /// The map's supply depots: those this client has, the crates raiders brought in the raid and this player's among them, the
     /// times this player looked into one, came to a hatch without a crate, and broke off; empty in a raid without any.

@@ -19,14 +19,10 @@ public sealed class CrashedArcCatalog : ISpawnedActors<HuskView>, IWreckNames
     private const ulong FirstExportGuid = 0x3BE801;
     private const ulong FirstGuid = 0x371000;
     private const ulong GuidStride = 16;
-    private const ulong LootStateOffset = 2;
-    private const ulong BreachOffset = 4;
-    private const ulong FirstSearchOffset = 6;
-    private const ulong SearchStride = 4;
-    private const ulong ItemsOffset = 2;
 
     private readonly ReplicationContext _replication;
     private readonly CrashedArcs _wrecks;
+    private readonly SpawnedWreckParts _parts;
     private readonly ObjectExports _exports;
     private readonly ulong[] _archetypes;
     private readonly Dictionary<string, ulong> _animations;
@@ -38,6 +34,7 @@ public sealed class CrashedArcCatalog : ISpawnedActors<HuskView>, IWreckNames
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         _wrecks = wrecks ?? throw new ArgumentNullException(nameof(wrecks));
+        _parts = new SpawnedWreckParts(replication, wrecks.States, FirstGuid, GuidStride);
         NamedExports exports = new(FirstExportGuid);
         _archetypes = [.. wrecks.Models.Select(model => exports.AddClassDefault(model.Class))];
         _animations = WreckContents.Export(wrecks.Models, exports);
@@ -45,26 +42,10 @@ public sealed class CrashedArcCatalog : ISpawnedActors<HuskView>, IWreckNames
     }
 
     /// <inheritdoc />
-    public ulong Interaction(HuskTarget target) => Guid(target.Husk) + (target.Container is { } container ? Search(container) : BreachOffset);
+    public ulong Interaction(HuskTarget target) => _parts.Interaction(target);
 
     /// <inheritdoc />
-    public HuskTarget? Find(ulong interaction)
-    {
-        if (interaction < FirstGuid || (interaction - FirstGuid) / GuidStride >= (ulong)_wrecks.States.Count)
-        {
-            return null;
-        }
-
-        int wreck = (int)((interaction - FirstGuid) / GuidStride);
-        ulong offset = (interaction - FirstGuid) % GuidStride;
-        if (offset == BreachOffset)
-        {
-            return new HuskTarget(wreck, null);
-        }
-
-        int container = offset >= FirstSearchOffset && (offset - FirstSearchOffset) % SearchStride == 0 ? (int)((offset - FirstSearchOffset) / SearchStride) : -1;
-        return container >= 0 && container < _wrecks.States.Model(wreck).Containers.Length ? new HuskTarget(wreck, container) : null;
-    }
+    public HuskTarget? Find(ulong interaction) => _parts.Find(interaction);
 
     /// <inheritdoc />
     public ulong Animation(string? container) => container is null ? 0 : _animations.GetValueOrDefault(container);
@@ -81,54 +62,24 @@ public sealed class CrashedArcCatalog : ISpawnedActors<HuskView>, IWreckNames
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
         });
-        return new SpawnedWorldActor(channel, Guid(actor), _archetypes[_wrecks.States.Design(actor).Model], [], [content]) { Location = place.Location, Rotation = place.Rotation }.Open(sequence);
+        return new SpawnedWorldActor(channel, _parts.Guid(actor), _archetypes[_wrecks.States.Design(actor).Model], [], [content]) { Location = place.Location, Rotation = place.Rotation }
+            .Open(sequence);
     }
 
     /// <inheritdoc />
-    public ChannelBunch ComponentExportBunch(int actor)
-    {
-        ulong guid = Guid(actor);
-        StableSubobjectExport[] components =
-        [
-            new(guid + LootStateOffset, guid, HarvesterClasses.LootState, 0),
-            new(guid + BreachOffset, guid, HuskClasses.BreachInteraction, 0),
-            .. _wrecks.States.Model(actor).Containers.Index().SelectMany(entry => (StableSubobjectExport[])
-            [
-                new StableSubobjectExport(guid + Search(entry.Index), guid, entry.Item.Container.Interaction, 0),
-                new StableSubobjectExport(guid + Search(entry.Index) + ItemsOffset, guid, entry.Item.Container.Container, 0),
-            ]),
-        ];
-        return Bunches.Exports(new ObjectExports([new DynamicActorExport(guid), .. components]), [.. components.Select(component => component.Guid)]);
-    }
+    public ChannelBunch ComponentExportBunch(int actor) => _parts.ExportBunch(actor);
 
     /// <inheritdoc />
     public ChannelBunch ComponentBunch(int actor, int channel, HuskView state)
     {
-        List<StableSubobjectContent> components = Components(actor, null, state);
+        List<StableSubobjectContent> components = _parts.Changed(actor, null, state);
         return Bunches.Actor(channel, writer => components.ForEach(component => component.Write(writer)));
     }
 
     /// <inheritdoc />
     public ChannelBunch? UpdateBunch(int actor, int channel, HuskView shown, HuskView state)
     {
-        List<StableSubobjectContent> components = Components(actor, shown, state);
+        List<StableSubobjectContent> components = _parts.Changed(actor, shown, state);
         return components.Count == 0 ? null : Bunches.Actor(channel, writer => components.ForEach(component => component.Write(writer)));
     }
-
-    private static ulong Guid(int wreck) => FirstGuid + (GuidStride * (ulong)wreck);
-
-    private static ulong Search(int container) => FirstSearchOffset + (SearchStride * (ulong)container);
-
-    // The components of a wreck that differ from what a client shows, or all of them for a client that has none yet.
-    private List<StableSubobjectContent> Components(int wreck, HuskView? shown, HuskView state) =>
-    [
-        .. WreckContents.Of(_replication, _wrecks.States.Model(wreck), shown, state).Select(entry => new StableSubobjectContent(Guid(wreck) + entry.Part switch
-        {
-            WreckPart.LootState => LootStateOffset,
-            WreckPart.Breach => BreachOffset,
-            WreckPart.Search => Search(entry.Container),
-            WreckPart.Items => Search(entry.Container) + ItemsOffset,
-            _ => throw new InvalidOperationException($"A wreck has no {entry.Part}"),
-        }, entry.Content)),
-    ];
 }

@@ -47,6 +47,7 @@ change your server.
 | When the extraction capsules of Pendola Pass leave, and what protects players in them | `extraction-capsules.json` | [Extraction capsules](extraction-capsules.md) |
 | How ARCs come for whoever uses an antenna of the Hidden Bunker or a box on a launch tower | `hidden-bunker.json` | [Hidden Bunker](hidden-bunker.md) |
 | How ARCs come for whoever breaches an extractor of Close Scrutiny | `landed-extractors.json` | [Landed extractors](landed-extractors.md) |
+| Whether ARC Probes land, and how ARCs come for whoever breaches one | `arc-probes.json` | [ARC Probes](arc-probes.md) |
 | When the panels of Redirection shut, and how long the ARCs they call follow | `emperor-beacons.json` | [Emperor Beacons](emperor-beacons.md) |
 | Whether blizzards come and go on Pendola Pass, and how long before one its shelters open | `flash-freezes.json` | [Flash freezes](flash-freezes.md) |
 | Whether the levers of the bridges also raise them, and how long a lever stays down | `bridges.json` | [Bridges](bridges.md) |

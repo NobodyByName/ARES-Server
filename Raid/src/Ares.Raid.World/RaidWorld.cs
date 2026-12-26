@@ -144,6 +144,11 @@ public sealed partial class RaidWorld
         CrashedArcs = CrashedArcs.Of(GameData.Data.CrashedArcs, map, round.ContentQuery, ActiveDataLayers, seed,
             (wreck, container, place, random) => FillHatch(container.LootType, wreck.Class, container.SlotCount, lootValues.At(place), random));
         CrashedArcCatalog = CrashedArcs is null ? null : new CrashedArcCatalog(replication, CrashedArcs);
+        LandedProbes = GameData.ArcProbes.Landings
+            ? LandedProbes.Of(GameData.Data.LandedProbes, map, round.ContentQuery, Timer, ActiveDataLayers, seed,
+                (probe, container, place, random) => FillHatch(container.LootType, probe.Class, container.SlotCount, lootValues.At(place), random))
+            : null;
+        LandedProbeCatalog = LandedProbes is null ? null : new LandedProbeCatalog(replication, LandedProbes);
         BirdFlockCatalog = worlds.BirdFlocks;
         BirdFlocks = BirdFlockStates.Of(map.BirdFlocks, ActiveDataLayers);
         SupplyDepotCatalog = worlds.SupplyDepots;
@@ -160,7 +165,8 @@ public sealed partial class RaidWorld
         CoreLoot = FillCore(map, seed, lootValues);
         Collision = worlds.Collision is { } trees
             ? new CollisionWorld(trees, ActiveDataLayers,
-                [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? [], .. Frigate is null ? Array.Empty<Arrival>() : [Frigate.Arrival], .. CrashedArcs?.Arrivals ?? []])
+                [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? [], .. Frigate is null ? Array.Empty<Arrival>() : [Frigate.Arrival], .. CrashedArcs?.Arrivals ?? [],
+                    .. LandedProbes?.Arrivals ?? []])
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
@@ -229,7 +235,7 @@ public sealed partial class RaidWorld
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
-            CrashedArcs?.States.Count ?? 0);
+            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -304,6 +310,7 @@ public sealed partial class RaidWorld
         TowerBoxes?.ReleaseAll(player, WorldSeconds(Clock()));
         Husks?.ReleaseAll(player, WorldSeconds(Clock()));
         CrashedArcs?.States.ReleaseAll(player, WorldSeconds(Clock()));
+        LandedProbes?.States.ReleaseAll(player, WorldSeconds(Clock()));
         SupplyDepots?.ReleaseAll(player);
         BeaconDrops.ReleaseAll(player, WorldSeconds(Clock()));
         Debris.ReleaseAll(player);
@@ -788,7 +795,7 @@ public sealed partial class RaidWorld
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             Lockers?.Advance(world);
             Husks?.Advance(world);
-            CrashedArcs?.States.Advance(world);
+            AdvanceFallenArcs(now, world);
             SupplyDepots?.Advance(world);
             BirdFlocks?.Advance(world, PlayerLocations());
             HarvesterCore?.Advance(world);
