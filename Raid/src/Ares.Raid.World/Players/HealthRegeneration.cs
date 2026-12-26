@@ -18,19 +18,13 @@ public sealed class HealthRegeneration
     private readonly double _ceiling;
     private double? _nextAt;
 
-    /// <summary>Starts with nothing regenerating, for a badly hurt character (<see cref="CriticalHealthRegeneration"/>).</summary>
-    /// <param name="vitals">The character's vitals.</param>
-    public HealthRegeneration(PlayerVitals vitals)
-        : this(vitals, CriticalHealthRegeneration.HealthPerPeriod, CriticalHealthRegeneration.PeriodSeconds, CriticalHealthRegeneration.Ceiling)
-    {
-    }
-
-    /// <summary>Starts with nothing regenerating.</summary>
+    /// <summary>Starts with nothing regenerating; by default for a badly hurt character (<see cref="CriticalHealthRegeneration"/>).</summary>
     /// <param name="vitals">The character's vitals.</param>
     /// <param name="healthPerPeriod">Health that comes back each period.</param>
     /// <param name="periodSeconds">Seconds between two periods.</param>
     /// <param name="ceiling">It starts only below this health, and ends once it is reached.</param>
-    public HealthRegeneration(PlayerVitals vitals, double healthPerPeriod, double periodSeconds, double ceiling)
+    public HealthRegeneration(PlayerVitals vitals, double healthPerPeriod = CriticalHealthRegeneration.HealthPerPeriod,
+        double periodSeconds = CriticalHealthRegeneration.PeriodSeconds, double ceiling = CriticalHealthRegeneration.Ceiling)
     {
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(periodSeconds);

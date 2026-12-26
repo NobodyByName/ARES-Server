@@ -446,17 +446,8 @@ public sealed class RaidPlayer
             return loadout.Skills;
         }
 
-        List<SkillRank> combined = [.. loadout.Skills];
-        HashSet<long> present = [.. combined.Select(skill => skill.SkillAssetId)];
-        foreach (long skillAssetId in definition.AttachedSkillAssetIds)
-        {
-            if (present.Add(skillAssetId))
-            {
-                combined.Add(new SkillRank(skillAssetId, 1));
-            }
-        }
-
-        return combined;
+        IEnumerable<long> brought = definition.AttachedSkillAssetIds.Except(loadout.Skills.Select(skill => skill.SkillAssetId));
+        return [.. loadout.Skills, .. brought.Select(skill => new SkillRank(skill, 1))];
     }
 }
 
