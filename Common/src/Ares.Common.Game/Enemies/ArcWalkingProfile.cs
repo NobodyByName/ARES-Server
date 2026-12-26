@@ -41,6 +41,9 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     /// <summary>The head that turns on its body, or null for an ARC that looks where its body faces.</summary>
     public ArcTurningHead? Head { get; init; }
 
+    /// <summary>How it moves about near its target in combat, or null for an ARC that only stops there.</summary>
+    public ArcManeuverProfile? Maneuvers { get; init; }
+
     /// <summary>How far from under its middle its farthest foot stands, in centimetres.</summary>
     public double FeetRadius => Stance.Max(foot => Math.Sqrt((foot.Forward * foot.Forward) + (foot.Right * foot.Right)));
 

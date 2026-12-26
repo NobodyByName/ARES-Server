@@ -453,6 +453,41 @@ game's; the rest is the Queen's.
 | `head` | The head that turns on its body and carries its eyes and its gun. Leave it out for an ARC that looks where its body faces. |
 | `head.bone`, `head.turnRate` | Which part that is, and how fast it turns, in degrees per second. A player who runs around it faster stays ahead of its gun. |
 | `head.gunTilt` | How far the gun on it tilts up and down, in degrees, 0 to 90. It holds its fire at anyone higher or lower than that. A guess. |
+| `maneuvers` | [What it does near its target](#near-its-target). Leave it out for an ARC that only stops there. |
+
+### Near its target
+
+`maneuvers` in the `walking` of `arcs/bully.json` and `arcs/bastion.json`: what an ARC does once it is
+within `stopDistance` of its target. It stands there while it sees the target. Behind a wall, it looks for a place around the
+target from which it sees it, and goes there. When there is none, such as for a player deep inside a building, it goes from place to
+place until there is.
+
+A Bully also draws back now and then, then comes back. Near its target it fires its shotgun, and farther away it lobs its
+shells, which need a longer way (`shooting.start.minDistance`).
+
+What makes a place good (`weights`), when an ARC looks for another one and when a Bully draws back follow the game's own
+settings. How far from its target it looks for a place is a guess. A Bombardier has no `maneuvers`: on the original game's
+servers it would rather stay behind cover than see its target.
+
+**The useful ones for difficulty** are `retreat.restSeconds` and `pause.seconds`.
+
+| Field | Meaning |
+| --- | --- |
+| `minDistance`, `maxDistance` | Nearest and farthest from its target it looks for a place. `maxDistance` is at least `stopDistance`. |
+| `targetHeights` | How far above its target's feet it looks to tell whether a place is in sight: one height for a crouched player and one for a standing one. |
+| `unseenSeconds` | How long its target must be out of sight before it looks for another place. |
+| `weights` | What makes one place better than another. Each number is how much that counts; only how they compare matters. |
+| `weights.inSight` | It sees its target from there. |
+| `weights.aside` | The place is to the side as seen from its target. 0 when left out. |
+| `weights.nearTarget`, `weights.nearSelf` | The place is near its target, or near the ARC. 0 when left out. |
+| `retreat` | Optional: how it draws back. |
+| `retreat.within` | It only does so when its target is this near, and turns back once it is farther away than this. |
+| `retreat.minDistance`, `retreat.maxDistance` | How far from its target it goes. |
+| `retreat.ahead` | While it still runs, it runs on past its target instead: to a place around a point this far beyond it. |
+| `retreat.restSeconds` | How long after one such run the next one may start. |
+| `pause` | Optional: how it stands for a moment while it sees its target. |
+| `pause.within` | It only does so when its target is this near. |
+| `pause.seconds`, `pause.restSeconds` | How long it stands, and how long after that it may do so again. |
 
 ## Standing
 

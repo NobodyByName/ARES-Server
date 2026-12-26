@@ -40,7 +40,14 @@
       { "speed": 0.15, "height": 0.7, "sag": 20 },
       { "speed": 0, "height": 0.6, "sag": 0 }
     ],
-    "head": { "bone": "Head_01", "turnRate": 130, "gunTilt": 45 }
+    "head": { "bone": "Head_01", "turnRate": 130, "gunTilt": 45 },
+    "maneuvers": {
+      "minDistance": 1100,
+      "maxDistance": 1800,
+      "targetHeights": [90, 150],
+      "unseenSeconds": 0.75,
+      "weights": { "inSight": 3, "nearTarget": 1, "nearSelf": 1 }
+    }
   },
   "shooting": {
     "start": {

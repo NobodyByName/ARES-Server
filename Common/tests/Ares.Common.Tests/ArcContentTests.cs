@@ -267,6 +267,24 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"minDistance\": 900,", "\"minDistance\": 0,", "bully walking.maneuvers:")]
+    [InlineData("\"maxDistance\": 2000,", "\"maxDistance\": 1500,", "bully walking.maneuvers:")]
+    [InlineData("\"nearTarget\": 1 }", "\"nearTarget\": -1 }", "bully walking.maneuvers:")]
+    [InlineData("\"targetHeights\": [90, 150]", "\"targetHeights\": []", "walking.maneuvers.targetHeights")]
+    [InlineData("\"weights\": { \"inSight\": 5, \"aside\": 1.6, \"nearTarget\": 1 },", "", "weights")]
+    [InlineData("\"within\": 4000, \"ahead\": 4000, \"minDistance\": 2000", "\"within\": 4000, \"ahead\": 4000, \"minDistance\": 3000", "walking.maneuvers.retreat")]
+    [InlineData("\"within\": 10000, \"seconds\": 4", "\"within\": 10000, \"seconds\": 0", "walking.maneuvers.pause")]
+    public void Maneuvers_out_of_range_are_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bully));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"coneAngle\": 23", "\"coneAngle\": 90", "snitch scan")]
     [InlineData("\"repeatSeconds\": { \"min\": 5.9, \"max\": 6.9 }", "\"repeatSeconds\": { \"min\": 5.9, \"max\": 1 }", "snitch alert")]
     [InlineData("\"callsPerArc\": 1", "\"callsPerArc\": -1", "snitch call")]

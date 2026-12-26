@@ -74,7 +74,7 @@ on for it. `start.reengageSeconds` is then its wait after it was stopped.
 A Skulker fires slower the farther its target is, which comes from the game data. Where it shoots from is in
 [Shooting and hiding](arc-movement.md#shooting-and-hiding).
 
-A Bastion walks on toward its target while it fires, up to `walking.stopDistance`. It stands while its gun winds down, and
+A Bastion walks on toward its target while it fires, up to `walking.stopDistance`, or [to where it sees it](arc-movement.md#near-its-target). It stands while its gun winds down, and
 starts the next burst `start.reengageSeconds` later. Its gun follows its [head](arc-movement.md#walking), and it fires only
 while that points at its target. Its barrel ends three meters ahead of its middle, so it can't hit anyone under it or right
 beside it. Once its target is out of sight, or its gun couldn't point at it, for `interrupt.sightLossGraceSeconds`, it stops at
@@ -88,7 +88,8 @@ it is pushed away by its [shockwave](#shockwaves-and-long-jumps) instead.
 
 A Bully lobs one shell at a time as well, which bursts in the air into eight small grenades. They bounce and roll before they
 go off. How far away its target has to be, how long it waits between two shells and how its grenades bounce come from the
-game. That it stands still to fire, its first delay and how fast it notices players are guesses.
+game. It fires while it runs as well as while it stands, and [draws back](arc-movement.md#near-its-target) from players near it, whom
+its shells don't reach. That it fires on the run, its first delay and how fast it notices players are guesses.
 
 A Queen lobs three grenades in a row from the launcher on her head, or six when she has four targets or more. They go off
 where they land. The first goes to her target, the next ones to her other targets in turn, and each may come down farther off
