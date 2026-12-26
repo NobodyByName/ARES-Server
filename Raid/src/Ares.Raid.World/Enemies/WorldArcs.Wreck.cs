@@ -53,15 +53,24 @@ public sealed partial class WorldArcs
     /// <summary>
     /// The blackboard state an ARC's channel opens with: its state, but for a wreck its damage table as it was just before
     /// its death and only the parts broken off before as debris, so that the death following the open carries the killing entry and the wreck piece as a
-    /// first death does.
+    /// first death does. One that lost a thruster opens as it was before that (<see cref="ArcHealth.BeforeThrusterLoss"/>):
+    /// the client starts the flame of every thruster when it gets an ARC and stops one only when it sees that thruster break,
+    /// which the next frame shows it.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The slots by index.</returns>
     public IReadOnlyDictionary<int, PendulumSlot> OpenState(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return _motions[arc.Index].Health is { Life: ArcLife.Dead } health
-            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath, health.DebrisBeforeDeath, own: OwnSlots(arc, partsRemoved: false))
+        ArcMotion motion = _motions[arc.Index];
+        if (motion.Health is { Life: ArcLife.Dead } health)
+        {
+            return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health.TableBeforeDeath, health.DebrisBeforeDeath,
+                own: OwnSlots(arc, partsRemoved: false));
+        }
+
+        return motion.Health?.BeforeThrusterLoss is { } before
+            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, before.Table, before.Debris, TurretAim(arc), OwnSlots(arc))
             : State(arc);
     }
 

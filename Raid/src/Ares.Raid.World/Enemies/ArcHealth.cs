@@ -78,6 +78,26 @@ public sealed class ArcHealth
     /// </summary>
     public ArcDamageTable TableBeforeDeath => _tableBeforeDeath ?? Table;
 
+    /// <summary>
+    /// The damage table up to its first broken thruster, with the pieces of the parts broken in it: what a client that first
+    /// meets an ARC which lost a thruster sees before the loss. Null while every thruster works.
+    /// </summary>
+    public (ArcDamageTable Table, ArcDebrisList Debris)? BeforeThrusterLoss
+    {
+        get
+        {
+            int lost = _entries.FindIndex(entry => Model.Parts[entry.AffectedPartId].Thruster && IsBroken(entry.AffectedPartId));
+            if (lost < 0)
+            {
+                return null;
+            }
+
+            ArcDamageEntry[] before = [.. _entries.Take(lost)];
+            ArcDebrisEntry[] pieces = [.. BrokenOff.Where(piece => before.Any(entry => entry.AffectedPartId == piece.PartId))];
+            return (before.Length == 0 ? ArcDamageTable.Empty : new ArcDamageTable(before, []), pieces.Length == 0 ? ArcDebrisList.Empty : new ArcDebrisList(pieces));
+        }
+    }
+
     /// <summary>The wreck's piece once the ARC is dead (see <see cref="PlaceWreck"/>), else null.</summary>
     public ArcDebrisEntry? Wreck { get; private set; }
 
