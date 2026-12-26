@@ -119,6 +119,7 @@ public sealed partial class RaidWeapons
                 .. hook is { } use && node.Asset == _items.SnapHookIndex ? use.ItemNodeValues(node.From) : [],
                 .. grapplingHook is { } rope && node.Asset == _items.GrapplingHookIndex ? rope.ItemNodeValues(node.From) : [],
                 .. UseValues(node, frame),
+                .. DetectionValues(node, frame),
             ])));
         return result;
     }

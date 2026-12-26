@@ -299,6 +299,7 @@ public sealed partial class RaidWeapons
     {
         QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode
             : asset == _items.GrapplingHookIndex ? QuickItemNodes.GrapplingHookNode
+            : _items.Traits.Of(asset).Detector is not null ? QuickItemNodes.MetalDetectorNode
             : QuickItemNodes.PlainItemNode;
         int slot = Slots().Allocate(layout.Pages, frame, slot => _nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))));
         _nodes.RemoveAll(node => node.To is { } end && end + 64 < frame);
