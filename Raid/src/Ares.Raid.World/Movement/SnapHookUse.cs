@@ -255,11 +255,13 @@ public static class SnapHookAim
         });
     }
 
-    private static CollisionHit? Hit(CollisionWorld? world, Vector3D from, Vector3D direction, double length, CollisionChannel channel) =>
-        world?.Raycast(from, new Vector3((float)direction.X, (float)direction.Y, (float)direction.Z), length, channel, CollisionComplexity.Complex);
+    // What a hook's trace first hits in the level.
+    internal static CollisionHit? Hit(CollisionWorld? world, Vector3D from, Vector3D direction, double length, CollisionChannel channel,
+        CollisionComplexity complexity = CollisionComplexity.Complex) =>
+        world?.Raycast(from, new Vector3((float)direction.X, (float)direction.Y, (float)direction.Z), length, channel, complexity);
 
     // A vector given along the heading (forward, right, up) in world axes.
-    private static Vector3D Heading(Vector3D local, double sinYaw, double cosYaw) =>
+    internal static Vector3D Heading(Vector3D local, double sinYaw, double cosYaw) =>
         new((local.X * cosYaw) - (local.Y * sinYaw), (local.X * sinYaw) + (local.Y * cosYaw), local.Z);
 
     private static Vector3D ToDouble(Vector3 normal) => new(normal.X, normal.Y, normal.Z);

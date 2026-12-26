@@ -54,7 +54,7 @@ internal sealed class ArcJumping
     public ArcJumping(IReadOnlyList<ArcJump> jumps, IReadOnlyList<ArcAbility> abilities, ArcJumpProfile profile, ArcWalking walking, CollisionWorld? collision,
         ArcCapabilitySequence sequence, ArcFireLog log, int seed)
     {
-        (_profile, _walking, _collision, _stuck, _random) = (profile, walking, collision, new ArcStuck(profile.Stuck), new Random(seed));
+        (_profile, _walking, _collision, _stuck, _random) = (profile, walking, collision, new ArcStuck(profile.Stuck.Distance, profile.Stuck.Seconds), new Random(seed));
         (_attack, _free) = (Of(frees: false), Of(frees: true));
         return;
 

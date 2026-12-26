@@ -208,7 +208,7 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("console = invalid", "must be auto")]
     [InlineData("session-control-token-file = operator-token", "requires both")]
     [InlineData("raid-players = 0", "--raid-players must be at least 1")]
-    [InlineData("raid-fill-seconds = 601", "--raid-fill-seconds must be from 0 to 600")]
+    [InlineData("raid-fill-seconds = 1801", "--raid-fill-seconds must be from 0 to 1800")]
     [InlineData("raid-start-attempts = 0", "--raid-start-attempts must be 1-100")]
     [InlineData("loot-cull-distance = 0", "--loot-cull-distance must be at least 1")]
     [InlineData("extraction-ready-seconds = -1", "--extraction-seconds and --extraction-ready-seconds must be 0 or more")]

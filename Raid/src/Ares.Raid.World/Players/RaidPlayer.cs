@@ -1,6 +1,7 @@
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
@@ -53,10 +54,11 @@ public sealed class RaidPlayer
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
-        Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals) { CanBash = canBash };
-        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
+        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
+            DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
             Struck = last.Struck,
             Launched = last.Launched,
@@ -253,6 +255,16 @@ public sealed class RaidPlayer
         internal set => Volatile.Write(ref field, value);
     }
 
+    /// <summary>
+    /// The character is in the seat of a MultiProbe capsule's pod (<see cref="Ares.Structs.Game.Characters.ExtractingEffects.Immobilized"/>):
+    /// it cannot move or act, and ARCs do not perceive it.
+    /// </summary>
+    public bool Seated
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    }
+
     /// <summary>Raid clock at which the character was first spawned for the player's client; null before that.</summary>
     public double? SpawnedAt => Volatile.Read(ref _spawnedAt) is var at && double.IsFinite(at) ? at : null;
 
@@ -344,6 +356,11 @@ public sealed class RaidPlayer
         Healing.Rebase();
     }
 
+    // What decides whether the character may use a healing item: its vitals, and its stamina once its simulation has one.
+    private RaiderVitals ItemVitals() => StaminaLeft is { } stamina
+        ? Healing.Vitals with { Stamina = stamina.Stamina, MaxStamina = stamina.Maximum, StaminaRechargeBlocked = stamina.RechargeBlockedByFumes }
+        : Healing.Vitals;
+
     // Called once the player's channels have started.
     internal void Connect() => Volatile.Write(ref _connected, true);
 
@@ -411,6 +428,9 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 {
     /// <summary>Number of the player's client the tick belongs to: each one that connects to the raid counts its ticks anew.</summary>
     public int Client { get; init; }
+
+    /// <summary>Whether the client says that the character stands on something that can move (<see cref="ReportedGround"/>).</summary>
+    public bool OnMovingObject { get; init; }
 }
 
 /// <summary>How a player's raid ended and what they carry home.</summary>

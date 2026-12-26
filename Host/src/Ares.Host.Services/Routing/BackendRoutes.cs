@@ -275,6 +275,9 @@ public sealed class BackendRoutes
         (Get, ProgressionPaths.CommunityEvent),
         (Post, PlatformPaths.Announcements),
         (Post, ProgressionPaths.PlayerStats),
+        (Get, ProgressionPaths.MicrosoftStoreAccessToken),
+        (Post, PlatformPaths.DistributionPlatformAchievements),
+        (Post, PlatformPaths.Tweakables),
     ];
 
     /// <summary>Logs each UI event of a telemetry batch.</summary>

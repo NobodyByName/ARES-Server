@@ -14,11 +14,25 @@ public readonly record struct Push(ForceMagnitude Strength, Vector3D Direction)
     /// <summary>No push.</summary>
     public static Push None { get; } = new(ForceMagnitude.None, default);
 
-    /// <summary>Whether it pushes at one of the five levels. A throw at a speed of its own is not among them.</summary>
-    public bool HasLevel => Strength < ForceMagnitude.Custom && Direction != default;
+    /// <summary>The speed a throw gives, in centimetres per second; the five levels have none.</summary>
+    public double Speed { get; init; }
 
-    /// <summary>The one of two pushes on the same tick that counts: the harder one, the first of equals.</summary>
+    /// <summary>Whether it throws the one it hits at a speed of its own instead of pushing at one of the five levels.</summary>
+    public bool Throws => Strength == ForceMagnitude.Custom;
+
+    /// <summary>Whether it does anything: it goes somewhere, at one of the five levels or at a speed.</summary>
+    public bool Counts => Direction != default && (Strength < ForceMagnitude.Custom || (Throws && Speed > 0));
+
+    /// <summary>A throw.</summary>
+    /// <param name="velocity">The velocity it gives, in centimetres per second.</param>
+    /// <returns>The push.</returns>
+    public static Push Throw(Vector3D velocity) => new(ForceMagnitude.Custom, velocity)
+    {
+        Speed = Math.Sqrt((velocity.X * velocity.X) + (velocity.Y * velocity.Y) + (velocity.Z * velocity.Z)),
+    };
+
+    /// <summary>The one of two pushes on the same tick that counts: the harder one, the first of equals. A throw is harder than any level.</summary>
     /// <param name="other">The later push.</param>
     /// <returns>The push that counts.</returns>
-    public Push Or(Push other) => other.HasLevel && (!HasLevel || other.Strength > Strength) ? other : this;
+    public Push Or(Push other) => other.Counts && (!Counts || other.Strength > Strength) ? other : this;
 }

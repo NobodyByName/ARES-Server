@@ -3,11 +3,13 @@
     "bodyRadius": 200,
     "mass": 2000,
     "height": 127,
+    "rise": 20,
     "idleSpeed": 220,
     "alertSpeed": 220,
     "chaseSpeed": 220,
     "acceleration": 300,
     "turnRate": 70,
+    "lean": 0.06,
     "stopDistance": 1600,
     "replanSeconds": 1,
     "stance": [
@@ -19,8 +21,8 @@
       { "bone": "LowerLeg_01_R_03", "forward": -307, "right": 152, "phase": 0.9 }
     ],
     "strides": [
-      { "speed": 100, "seconds": 1.4, "standing": 0.6, "lift": 35, "bob": 3, "sway": 1 },
-      { "speed": 220, "seconds": 1, "standing": 0.55, "lift": 45, "bob": 4, "sway": 1 }
+      { "speed": 100, "seconds": 1.4, "standing": 0.6, "lift": 35, "bob": 3, "sway": -2 },
+      { "speed": 220, "seconds": 1, "standing": 0.55, "lift": 45, "bob": 4, "sway": -3 }
     ],
     "climbs": [
       { "slope": -35, "share": 1.1 },
@@ -38,7 +40,14 @@
       { "speed": 0.15, "height": 0.7, "sag": 20 },
       { "speed": 0, "height": 0.6, "sag": 0 }
     ],
-    "head": { "bone": "Head_01", "turnRate": 130, "gunTilt": 45 }
+    "head": { "bone": "Head_01", "turnRate": 130, "gunTilt": 45 },
+    "maneuvers": {
+      "minDistance": 1100,
+      "maxDistance": 1800,
+      "targetHeights": [90, 150],
+      "unseenSeconds": 0.75,
+      "weights": { "inSight": 3, "nearTarget": 1, "nearSelf": 1 }
+    }
   },
   "shooting": {
     "start": {
@@ -56,6 +65,16 @@
   },
   "bodyHits": {
     "touchDistance": 5
+  },
+  "throwOff": {
+    "onTopSeconds": 5,
+    "forgetSeconds": 0.5,
+    "combatOnly": true,
+    "waitsForGun": true,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 300,
+    "shake": { "delaySeconds": 0.5, "seconds": 2, "degrees": 25, "throwSpeed": 500, "throwRise": 500 }
   },
   "awareness": {
     "sightRange": 789,

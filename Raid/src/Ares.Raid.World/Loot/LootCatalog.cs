@@ -382,8 +382,9 @@ public sealed class LootCatalog
     /// <param name="channel">Channel index.</param>
     /// <param name="sequence">Reliable sequence number.</param>
     /// <param name="openedAt">Server time it was first opened, once it has been (it then shows open).</param>
+    /// <param name="hidden">Whether the container is gone (<see cref="LootStates.IsHidden"/>).</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch OpenBunch(LootContainer container, int channel, int sequence, double? openedAt = null)
+    public ChannelBunch OpenBunch(LootContainer container, int channel, int sequence, double? openedAt = null, bool hidden = false)
     {
         ArgumentNullException.ThrowIfNull(container);
         Dictionary<string, object?> values = new()
@@ -394,6 +395,11 @@ public sealed class LootCatalog
         if (openedAt is { } opened)
         {
             values[PropertyNames.CurrentOpenTime] = opened;
+        }
+
+        if (hidden)
+        {
+            values[PropertyNames.Hidden] = true;
         }
 
         ActorContentBlock actor = _replication.Encode(container.Class.ActorClass, values);
@@ -416,7 +422,7 @@ public sealed class LootCatalog
 
     /// <summary>
     /// Sends what a player sees of the container: the search's state (and its hold while it is held), once opened the
-    /// open container and the search as opened, the item container while this player has it open, and the container's
+    /// open container and the search as opened, that the container is gone once it is, the item container while this player has it open, and the container's
     /// sound while it makes one or the client still plays one.
     /// </summary>
     /// <param name="container">The container.</param>
@@ -428,9 +434,18 @@ public sealed class LootCatalog
     {
         ArgumentNullException.ThrowIfNull(container);
         ActorContentBlock search = _replication.Encode(container.InteractionClass, LootSearchValues.Interaction(view, shown, container.Class.HoldsEverySearch));
-        ActorContentBlock? actor = view.OpenedAt is not null || LootSearchValues.Closes(view, shown)
-            ? _replication.Encode(container.Class.ActorClass, new Dictionary<string, object?> { [PropertyNames.CurrentOpenTime] = view.OpenedAt ?? LootInteractions.NotOpenedTime })
-            : null;
+        Dictionary<string, object?> actorValues = [];
+        if (view.OpenedAt is not null || LootSearchValues.Closes(view, shown))
+        {
+            actorValues[PropertyNames.CurrentOpenTime] = view.OpenedAt ?? LootInteractions.NotOpenedTime;
+        }
+
+        if (view.Hidden || shown is { Hidden: true })
+        {
+            actorValues[PropertyNames.Hidden] = view.Hidden;
+        }
+
+        ActorContentBlock? actor = actorValues.Count > 0 ? _replication.Encode(container.Class.ActorClass, actorValues) : null;
         Dictionary<string, object?> itemValues = LootSearchValues.ItemContainer(view, shown);
         ActorContentBlock? items = itemValues.Count > 0 ? _replication.Encode(container.ItemContainerClass, itemValues) : null;
         return Bunches.Actor(channel, writer =>
@@ -454,9 +469,7 @@ public sealed class LootCatalog
         _nextGuid = guid + (2 * (ulong)(type.Components.Count + 1));
         string? tag = socket?.ContainerTag ?? LootSocketClasses.ContainerTag(_loot, type.Container.Class) ?? lootType;
         PointOfInterestLootValue value = _areas.At(location);
-        LootContents contents = _lootRules.LootOf(id, tag) is { Loot: { } list } rule
-            ? _rolls.Roll(rule.Name, list, type.SlotCount, _contents)
-            : _rolls.Roll(tag, type.Container.Class, type.SlotCount, value, _contents);
+        LootContents contents = Draw(id, tag, type, value);
         LootContainer container = new(_containers.Count, source, location, rotation, socket, type, guid, archetype, animation, parts, tag, value, contents, id);
         if (contents.Stacks.Count == 0)
         {
@@ -474,6 +487,20 @@ public sealed class LootCatalog
         inCell.Add(container);
         return container;
     }
+
+    /// <summary>Draws new contents for a container that fills again, like those it got at its creation.</summary>
+    /// <param name="container">The container.</param>
+    /// <returns>The contents.</returns>
+    public LootContents Draw(LootContainer container)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+        return Draw(container.Id, container.Tag, container.Class, container.LootValue);
+    }
+
+    private LootContents Draw(string? id, string? tag, LootContainerClass type, PointOfInterestLootValue value) =>
+        _lootRules.LootOf(id, tag) is { Loot: { } list } rule
+            ? _rolls.Roll(rule.Name, list, type.SlotCount, _contents)
+            : _rolls.Roll(tag, type.Container.Class, type.SlotCount, value, _contents);
 
     // What the rules decide for each socket: the chance a rule sets, or 1 or 0 for the sockets of groups a rule's group
     // fill filled or left empty (each group draws its number, its weights scaled by the area multiplier of its first

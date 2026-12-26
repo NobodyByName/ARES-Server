@@ -150,6 +150,33 @@ public sealed class KnockbackNodeLayoutTests
         Assert.Equal(1, read.Knockback.Push.Direction.Y, 0.01);
     }
 
+    [Fact]
+    public void A_throw_holds_its_speed_and_plays_no_clip()
+    {
+        KnockbackNode thrown = new(0, 0.5, Push.Throw(new Vector3D(0, 500, 500)));
+        NodeLayout layout = NodeLayout.Initial.NextKnockback(Start, thrown);
+        KnockbackSlots started = Assert.NotNull(layout.Knockback);
+        Assert.Equal((12, 13, -1), (started.Entry, started.Node, started.Clip));
+        Dictionary<int, PendulumSlot> frame = Seen(layout);
+        Assert.DoesNotContain(frame.Values, slot => slot.DescriptorId == PawnDeathClipState.DescriptorId);
+        Assert.Equal((ulong)ForceMagnitude.Custom, ObservedNodes.Field(frame[13], PawnKnockbackState.StrengthField));
+
+        // 2500 cm/s in 12 bits.
+        Assert.Equal((ulong)Math.Round(500 * Math.Sqrt(2) * 4095 / 2500), ObservedNodes.Field(frame[13], PawnKnockbackState.CustomSpeedField));
+
+        KnockbackSlots read = Assert.NotNull(NodeLayout.From(frame, Start, TestGameData.Data.Movement.Graph).Knockback);
+        Assert.Equal((13, -1, true), (read.Node, read.Clip, read.Knockback.Push.Throws));
+        Assert.Equal(500 * Math.Sqrt(2), read.Knockback.Push.Speed, 0.5);
+        Assert.Equal(Math.Sqrt(0.5), read.Knockback.Push.Direction.Z, 0.02);
+
+        layout = layout.NextKnockback(Start + 1, null).NextKnockback(Start + 2, null).NextKnockback(Start + 3, null);
+        Assert.Equal([PawnKnockbackState.DescriptorId], Nodes(layout));
+        layout = layout.Next(Start + 20, null, 0);
+        Seen(layout);
+        layout = layout.Next(Start + 21, null, 0).Next(Start + 22, null, 0).Next(Start + 23, null, 0);
+        Assert.Equal([PawnGroundNodeState.DescriptorId], Nodes(layout));
+    }
+
     private static NodeLayout Moving(CharacterGraphTransitionKind into, uint ticks)
     {
         NodeLayout layout = NodeLayout.Initial;

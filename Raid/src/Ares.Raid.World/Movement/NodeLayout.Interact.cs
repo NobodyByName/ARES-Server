@@ -39,10 +39,13 @@ public readonly record struct InteractSlots(InteractNode Node, int Entry, int En
     /// <summary>Ticks the transition between clips has lasted after its first one.</summary>
     public int InnerTicks { get; init; }
 
+    /// <summary>Whether the character was down when it entered the node.</summary>
+    public bool EnteredDowned { get; init; }
+
     /// <summary>Whether the node plays the pre-exit clip.</summary>
     public bool PreExit { get; init; }
 
-    /// <summary>Whether the node plays the interaction's exit clip (it no longer names the container).</summary>
+    /// <summary>Whether the node plays the interaction's exit clip (it no longer names the container, unless the interaction is unending).</summary>
     public bool Exiting { get; init; }
 
     /// <summary>Slot of the transition back to ground movement, or -1 before it starts.</summary>
@@ -62,9 +65,9 @@ public readonly record struct InteractSlots(InteractNode Node, int Entry, int En
 }
 
 /// <summary>
-/// The interact node's slots. An interaction that enters the node adds the transition into it from the ground node, the
-/// node and its first clip in the three lowest free slots; when that transition is over, it ends together with the ground
-/// node it left. The node plays its clips one after the other: the first, then a loop each time a clip finishes, a pre-exit
+/// The interact node's slots. An interaction that enters the node adds the transition into it from the ground node (or the
+/// downed node), the node and its first clip in the three lowest free slots; when that transition is over, it ends together
+/// with the node it left. The node plays its clips one after the other: the first, then a loop each time a clip finishes, a pre-exit
 /// clip a set time before the hold ends, and an exit clip when the interaction ends. Each later clip adds a transition
 /// from the clip before and the clip in the two lowest free slots; when that transition is over, it ends together with
 /// the clip it left. The node leaves when its exit clip lets it go (or at once when there is no clip to play, or the
@@ -111,8 +114,8 @@ public readonly partial record struct NodeLayout
             }
             else
             {
-                next = next with { GroundSlot = next.GroundSlot == interact.EntryFrom ? -1 : next.GroundSlot };
-                interact = interact with { Entry = -1, EntryTicks = 0 };
+                next = next.EndInteractEntry();
+                interact = next.Interact!.Value;
             }
         }
 
@@ -136,7 +139,8 @@ public readonly partial record struct NodeLayout
 
     // The node's own update on a tick (SimUpdateSelfBP): an ended interaction plays its exit clip (a failed one leaves at
     // once), a finished clip gives way to the loop, the pre-exit clip starts a set time before the hold ends, and a finished
-    // exit clip lets the node go.
+    // exit clip lets the node go, except in an unending interaction, which holds the clip's last pose. An exit clip the game
+    // data has no length of counts as finished, as it would hold the character forever.
     private NodeLayout RunInteract(uint frame, LastInteractionEvent @event, InteractSlots interact)
     {
         InteractNode node = interact.Node;
@@ -144,7 +148,8 @@ public readonly partial record struct NodeLayout
         bool finished = interact.Clip is { } clip && node.Finished(clip.Index, frame - clip.Start, clip.First);
         if (interact.Exiting)
         {
-            return finished ? LeaveInteract(frame, failed: false) : this;
+            bool endless = interact.Clip is { } exiting && node.Source.Container.Animations[exiting.Index] is { Length: null, ExitWindow: null };
+            return (finished || endless) && !node.Source.Unending ? LeaveInteract(frame, failed: false) : this;
         }
 
         bool succeeded = @event == LastInteractionEvent.Succeeded || (node.Source.Restages && @event == LastInteractionEvent.Restaged);
@@ -183,20 +188,37 @@ public readonly partial record struct NodeLayout
     }
 
     // The node's first tick: the transition into it, the node and its first clip in the lowest free slots, the ground
-    // node still holding its own; a transition still blending into the ground node blends into the new one instead.
+    // node (or the downed node) still holding its own; a transition still blending into that node blends into the new one instead.
     private NodeLayout StartInteract(uint frame, InteractNode node)
     {
         int entry = Free();
         int nodeSlot = Free(entry);
         int first = node.Find(InteractionAnimationType.Attachment, 0);
         int clip = first < 0 ? -1 : Free(entry, nodeSlot);
-        int from = GroundSlot >= 0 ? GroundSlot : ActiveSlot;
+        int downed = Death?.Downed ?? -1;
+        int from = downed >= 0 ? downed : GroundSlot >= 0 ? GroundSlot : ActiveSlot;
         bool retarget = TransitionSlot >= 0 && TransitionSlots.To == from;
         return this with
         {
             LaidOut = LaidOut | (1UL << entry) | (1UL << nodeSlot) | (clip >= 0 ? 1UL << clip : 0),
-            Interact = new InteractSlots(node with { Start = frame }, entry, from, 0, nodeSlot, first < 0 ? null : new InteractClip(clip, first, frame, true)),
+            Interact = new InteractSlots(node with { Start = frame }, entry, from, 0, nodeSlot, first < 0 ? null : new InteractClip(clip, first, frame, true))
+            {
+                EnteredDowned = downed >= 0,
+            },
             TransitionSlots = retarget ? (TransitionSlots.From, entry) : TransitionSlots,
+            Death = downed >= 0 && Death is { Transition: { } falling } death ? death with { Transition = falling with { To = entry } } : Death,
+        };
+    }
+
+    // The transition into the node is over: it ends with the ground or downed node it left.
+    private NodeLayout EndInteractEntry()
+    {
+        InteractSlots interact = Interact!.Value;
+        return this with
+        {
+            GroundSlot = GroundSlot == interact.EntryFrom || interact.EnteredDowned ? -1 : GroundSlot,
+            Death = interact.EnteredDowned ? null : Death,
+            Interact = interact with { Entry = -1, EntryTicks = 0 },
         };
     }
 
@@ -227,18 +249,11 @@ public readonly partial record struct NodeLayout
     }
 
     // The node lets the character go: the transition back to ground movement and a new ground node in the lowest free
-    // slots. A transition into the node still running ends with the ground node it left.
+    // slots. A transition into the node still running ends with the node it left.
     private NodeLayout LeaveInteract(uint frame, bool failed)
     {
-        InteractSlots interact = Interact!.Value;
-        NodeLayout next = this;
-        if (interact.Entry >= 0)
-        {
-            next = next with { GroundSlot = next.GroundSlot == interact.EntryFrom ? -1 : next.GroundSlot };
-            interact = interact with { Entry = -1, EntryTicks = 0 };
-            next = next with { Interact = interact };
-        }
-
+        NodeLayout next = Interact is { Entry: >= 0 } ? EndInteractEntry() : this;
+        InteractSlots interact = next.Interact!.Value;
         int exit = next.Free();
         int ground = next.Free(exit);
         return next with

@@ -11,6 +11,20 @@
       { "speed": 0.23, "turnRate": 0.3 },
       { "speed": 0, "turnRate": 0 }
     ],
+    "tilt": {
+      "thrusters": [
+        { "ahead": 43, "right": -47 },
+        { "ahead": -41, "right": -41 },
+        { "ahead": 43, "right": 47 },
+        { "ahead": -41, "right": 41 }
+      ],
+      "reach": 22,
+      "settleSeconds": 0.1,
+      "rate": 34.4,
+      "play": 4.7,
+      "lostThrusterLeans": [1.8, 20, 20],
+      "groundedHeight": -3
+    },
     "idleSpeed": 250,
     "alertSpeed": 500,
     "chaseSpeed": 1200,
@@ -101,5 +115,14 @@
     "aim": { "height": 100, "spreadDegrees": 1.5, "trackInBurst": true, "stampPerSecond": 32 },
     "target": { "radius": 35, "halfHeight": 90 },
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
+  },
+  "throwOff": {
+    "onTopSeconds": 15,
+    "onTopDamage": 1,
+    "forgetSeconds": 2,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 100,
+    "push": "heavy"
   }
 }

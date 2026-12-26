@@ -171,6 +171,22 @@ public sealed class GroundMesh
             : new GroundCrossing(GroundNavigationMesh.NoNeighbour, default, default, false);
     }
 
+    /// <summary>The polygons whose bounds touch a box. Looks at every polygon: for use while a map is prepared.</summary>
+    /// <param name="low">The lowest corner of the box.</param>
+    /// <param name="high">Its highest corner.</param>
+    /// <returns>The polygons.</returns>
+    internal IEnumerable<int> Touching(Double3 low, Double3 high)
+    {
+        for (int polygon = 0; polygon < _mesh.Polygons.Length; polygon++)
+        {
+            (Double3 lowest, Double3 highest) = Bounds(_mesh.Polygons[polygon]);
+            if (lowest.X <= high.X && highest.X >= low.X && lowest.Y <= high.Y && highest.Y >= low.Y && lowest.Z <= high.Z && highest.Z >= low.Z)
+            {
+                yield return polygon;
+            }
+        }
+    }
+
     private static int NextCorner(GroundPolygon polygon, int corner) => corner + 1 < polygon.FirstCorner + polygon.CornerCount ? corner + 1 : polygon.FirstCorner;
 
     // The area of a polygon seen from above, in square centimetres.
@@ -237,6 +253,18 @@ public sealed class GroundMesh
 
     private bool IsOpen(int polygon) => _mesh.Polygons[polygon].Flags != 0;
 
+    private (Double3 Low, Double3 High) Bounds(GroundPolygon polygon)
+    {
+        Double3 low = Corner(polygon.FirstCorner);
+        Double3 high = low;
+        for (int corner = polygon.FirstCorner + 1; corner < polygon.FirstCorner + polygon.CornerCount; corner++)
+        {
+            (low, high) = (Double3.Min(low, Corner(corner)), Double3.Max(high, Corner(corner)));
+        }
+
+        return (low, high);
+    }
+
     private (int[] Starts, int[] Polygons) SortIntoSquares()
     {
         List<(int Square, int Polygon)> squares = [];
@@ -247,14 +275,7 @@ public sealed class GroundMesh
                 continue;
             }
 
-            GroundPolygon shape = _mesh.Polygons[polygon];
-            Double3 low = Corner(shape.FirstCorner);
-            Double3 high = low;
-            for (int corner = shape.FirstCorner + 1; corner < shape.FirstCorner + shape.CornerCount; corner++)
-            {
-                (low, high) = (Double3.Min(low, Corner(corner)), Double3.Max(high, Corner(corner)));
-            }
-
+            (Double3 low, Double3 high) = Bounds(_mesh.Polygons[polygon]);
             for (int row = (int)((low.Y - _lowY) / SquareSize); row <= (int)((high.Y - _lowY) / SquareSize); row++)
             {
                 for (int column = (int)((low.X - _lowX) / SquareSize); column <= (int)((high.X - _lowX) / SquareSize); column++)

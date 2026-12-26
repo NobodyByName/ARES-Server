@@ -200,6 +200,11 @@ public sealed partial class WorldArcs
             (own[slots.FeetSlot], own[slots.StepCycleSlot]) = (steps.Feet.Values(), steps.Cycle.Values());
         }
 
+        if (arc.Class.LegAnglesSlot is { } angled && ground.LegAngles is { } angles)
+        {
+            own[angled] = angles.Values();
+        }
+
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)
         {
             int stamp = AimStamp(ArcPartFacing.StampsPerSecond, rests: false);

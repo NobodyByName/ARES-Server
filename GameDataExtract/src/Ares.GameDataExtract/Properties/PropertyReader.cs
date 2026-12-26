@@ -173,13 +173,7 @@ internal static class PropertyReader
             case PropertyKind.Delegate:
                 return ReadDelegate(package, ref reader);
             case PropertyKind.MulticastDelegate:
-                object[] delegates = new object[reader.ReadCount(MaxElements)];
-                for (int i = 0; i < delegates.Length; i++)
-                {
-                    delegates[i] = ReadDelegate(package, ref reader);
-                }
-
-                return delegates;
+                return ReadMulticastDelegate(package, ref reader);
             case PropertyKind.FieldPath:
                 string[] path = new string[reader.ReadCount(MaxElements)];
                 for (int i = 0; i < path.Length; i++)
@@ -242,6 +236,8 @@ internal static class PropertyReader
                 return tags;
             case NativeLayout.RichCurveKey:
                 return ReadCurveKey(ref reader);
+            case NativeLayout.MulticastDelegate:
+                return ReadMulticastDelegate(package, ref reader);
             case NativeLayout.Nothing:
                 return Array.Empty<byte>();
             case NativeLayout.Unknown:
@@ -298,6 +294,7 @@ internal static class PropertyReader
             NativeLayout.SoftObjectPath => SoftObjectPath.Null,
             NativeLayout.GameplayTagContainer => Array.Empty<string>(),
             NativeLayout.RichCurveKey => new FloatCurveKey(0, 0, CurveInterpolation.Linear, 0, 0),
+            NativeLayout.MulticastDelegate => Array.Empty<object>(),
             NativeLayout.Nothing => Array.Empty<byte>(),
             _ => throw new InvalidDataException($"Struct {schema.Name} has no known layout"),
         };
@@ -348,6 +345,17 @@ internal static class PropertyReader
         string packageName = ReadName(package, ref reader);
         string assetName = ReadName(package, ref reader);
         return new SoftObjectPath(packageName, assetName, reader.ReadString());
+    }
+
+    private static object[] ReadMulticastDelegate(CookedPackage package, ref ByteReader reader)
+    {
+        object[] delegates = new object[reader.ReadCount(MaxElements)];
+        for (int i = 0; i < delegates.Length; i++)
+        {
+            delegates[i] = ReadDelegate(package, ref reader);
+        }
+
+        return delegates;
     }
 
     private static DelegateValue ReadDelegate(CookedPackage package, ref ByteReader reader)

@@ -27,6 +27,7 @@ change your server.
 | What Scrappy finds and eats, and his upgrades | `scrappy.json` | [Workshop](workshop.md#scrappy) |
 | Stash size and upgrades | `stash.json` | [Stash and traders](stash-and-traders.md#stash) |
 | Loadout slots | `loadout.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
+| What a free loadout holds | `free-loadout.json` | [Stash and traders](stash-and-traders.md#free-loadout) |
 | What recycling an item gives | `item-recycling.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Item quality levels in menus | `item-quality-levels.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Damage to players, going down, dying | `player-damage.json` | [Players](players.md#damage-and-death) |
@@ -37,6 +38,7 @@ change your server.
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
 | The mines players put down | `mines.json` | [Players](players.md#mines) |
 | How hard the Bull Rush skill pushes | `bull-rush.json` | [Players](players.md#bull-rush) |
+| What using the Grappling Hook costs | `grappling-hook.json` | [Players](players.md#grappling-hook) |
 | Where ARCs spawn on a map | `maps/<map>/arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
 | Which map conditions (Night Raid…) a map offers, and when | `map-conditions.json` | [Map conditions](map-conditions.md) |
@@ -45,6 +47,8 @@ change your server.
 | How ARCs come for whoever uses an antenna of the Hidden Bunker or a box on a launch tower | `hidden-bunker.json` | [Hidden Bunker](hidden-bunker.md) |
 | How ARCs come for whoever breaches an extractor of Close Scrutiny | `landed-extractors.json` | [Landed extractors](landed-extractors.md) |
 | When the panels of Redirection shut, and how long the ARCs they call follow | `emperor-beacons.json` | [Emperor Beacons](emperor-beacons.md) |
+| Whether blizzards come and go on Pendola Pass, and how long before one its shelters open | `flash-freezes.json` | [Flash freezes](flash-freezes.md) |
+| Whether the levers of the bridges also raise them, and how long a lever stays down | `bridges.json` | [Bridges](bridges.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
@@ -58,6 +62,7 @@ change your server.
 | When a Pop or a Comet blows itself up | `arcs/pop.json`, `arcs/comet.json`, `selfDestruct` | [ARC combat](arc-combat.md#self-destruct) |
 | When a Comet, a Surveyor or a Bully charges | `arcs/comet.json`, `arcs/surveyor.json`, `arcs/bully.json`, `ram` | [ARC combat](arc-combat.md#charging) |
 | Whether walking ARCs hurt players they run into | `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/bully.json`, `bodyHits` | [ARC combat](arc-combat.md#walking-into-players) |
+| When a Bully, a Skulker, a Bastion or a Bombardier throws off players who stand on it | `arcs/<name>.json`, `throwOff` | [ARC combat](arc-combat.md#throwing-players-off) |
 | When a Bully fires its shotgun | `arcs/bully.json`, `shotgun` | [ARC combat](arc-combat.md#shotgun) |
 | When a Shredder throws shrapnel | `arcs/shredder.json`, `shrapnel` | [ARC combat](arc-combat.md#shrapnel) |
 | How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
@@ -101,7 +106,7 @@ every Raid it starts.
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem. The usual causes:
 
-- A file is missing: all 65 must be there, the 21 in `arcs/` and the seven in `maps/` included.
+- A file is missing: all 69 must be there, the 21 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

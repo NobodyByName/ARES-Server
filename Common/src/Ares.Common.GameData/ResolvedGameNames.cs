@@ -28,6 +28,7 @@ public sealed class ResolvedGameNames
         FerroI = resolver.Item(items, GameNames.Items.FerroI);
         HeavyAmmo = resolver.Item(items, GameNames.Items.HeavyAmmo);
         SnapHook = resolver.Item(items, GameNames.Items.SnapHook);
+        GrapplingHook = resolver.Item(items, GameNames.Items.GrapplingHook);
         LightShield = resolver.Item(items, GameNames.Items.LightShield);
         Coins = resolver.Item(items, GameNames.Items.Coins);
         SkillPoints = resolver.Item(items, GameNames.Items.SkillPoints);
@@ -95,6 +96,9 @@ public sealed class ResolvedGameNames
 
     /// <summary>The Snap Hook.</summary>
     public ItemDefinition SnapHook { get; }
+
+    /// <summary>The Grappling Hook.</summary>
+    public ItemDefinition GrapplingHook { get; }
 
     /// <summary>The Light Shield.</summary>
     public ItemDefinition LightShield { get; }

@@ -12,18 +12,18 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-0-0"></a>Adrenaline Shot | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
+| <a id="content-root-4-0-0"></a>Adrenaline Shot | Present | Gives stamina at once and for ten seconds after. Not yet shown in a live run. Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-1"></a>Surge Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-2"></a>Agave Juice | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
 | <a id="content-root-4-0-3"></a>Fruit Mix | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
 | <a id="content-root-4-0-4"></a>Shield Recharger | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Crafting in raids](core-mechanics.md#content-root-0-5-4), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
-| <a id="content-root-4-0-5"></a>Defibrillator | Present | Reviving others is missing, so it does nothing yet. Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7). |
+| <a id="content-root-4-0-5"></a>Defibrillator | Present | Revives the nearest downed raider within reach. Not yet shown in a live run. Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-8). |
 | <a id="content-root-4-0-6"></a>Herbal Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Crafting in raids](core-mechanics.md#content-root-0-5-4), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-7"></a>Sterilized Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-8"></a>Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Crafting in raids](core-mechanics.md#content-root-0-5-4), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-9"></a>Vita Shot | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-10"></a>Vita Spray | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
-| <a id="content-root-4-0-11"></a>Integrated Defibrillator | Present | Part of an augment. Reviving others is missing, so it does nothing yet. Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-7), [Augment skills](core-mechanics.md#content-root-0-3-14). |
+| <a id="content-root-4-0-11"></a>Integrated Defibrillator | Present | Part of an augment. Revives the nearest downed raider within reach. Not yet shown in a live run. Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-8), [Augment skills](core-mechanics.md#content-root-0-3-14). |
 | <a id="content-root-4-0-12"></a>Integrated Shield Recharger | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14). |
 
 <a id="content-root-4-1"></a>
@@ -105,7 +105,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-4-7"></a>Recorder | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-8"></a>Harmonica | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-9"></a>Shaker | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
-| <a id="content-root-4-4-10"></a>Grappling Hook | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
+| <a id="content-root-4-4-10"></a>Grappling Hook | Present | Can be drawn, aimed, thrown, climbed and swung on, and others see the hook and its rope; not yet shown in a live run. The server does not wrap the rope around edges, and others don't see the swing's pose. The wear per hook is a guess. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
 | <a id="content-root-4-4-11"></a>Integrated Binoculars | Present | Part of an augment; it cannot be used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10), [Augment skills](core-mechanics.md#content-root-0-3-14). |
 | <a id="content-root-4-4-12"></a>Dockmaster's Detector | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-13"></a>Mountaineer’s Detector | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
@@ -130,7 +130,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-5-7"></a>Buried City JKV Employee Access Card | Almost complete | Waiting on: [Buried City](maps.md#content-root-1-1-0). |
 | <a id="content-root-4-5-8"></a>Buried City Town Hall Key | Almost complete | Waiting on: [Buried City](maps.md#content-root-1-1-0). |
 | <a id="content-root-4-5-9"></a>Buried City Residential Master Key | Almost complete | Waiting on: [Buried City](maps.md#content-root-1-1-0). |
-| <a id="content-root-4-5-10"></a>Emperor Gateway Conduit | Present | Can be crafted and carried, but there is nothing it opens yet. |
+| <a id="content-root-4-5-10"></a>Emperor Gateway Conduit | Working | It opens the gate of the fallen Emperor on Pendola Pass for everyone and is used up. |
 | <a id="content-root-4-5-11"></a>Hidden Bunker Key | Present | It opens the Hidden Bunker of the Spaceport for everyone and is used up. Not with the Hidden Bunker condition, whose antennas open it. That the doors open by themselves, all three together, is inferred. |
 | <a id="content-root-4-5-12"></a>Dam Controlled Access Zone Key | Done |  |
 | <a id="content-root-4-5-13"></a>Expired Security Code | Present | What a security code turns into when its raider extracts with it; not yet shown in a live run. |

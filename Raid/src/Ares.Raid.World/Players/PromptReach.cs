@@ -36,6 +36,18 @@ internal readonly record struct PromptReach(Vector3D Prompt, double Distance)
     public static PromptReach OfLoose(Vector3D location, Vector3D velocity, double promptDistance) =>
         Of(location, promptDistance + PlayerStartCapsule.Group.HalfHeight + (Double3.From(velocity).Length() * SeenLateSeconds));
 
+    /// <summary>
+    /// Whether a player is too far away to keep a container open. The client measures from the middle of its character and not
+    /// from the feet, which counts for a container overhead.
+    /// </summary>
+    /// <param name="player">The player who has it open.</param>
+    /// <param name="prompt">Where its prompt is.</param>
+    /// <param name="distance">The farthest the character's middle may be from it.</param>
+    /// <returns>True when the container closes.</returns>
+    public static bool Leaves(IPlayerChannelsContext player, Vector3D prompt, double distance) =>
+        player.InputPosition is { } feet
+        && (Double3.From(feet) + new Double3(0, 0, PlayerStartCapsule.Group.HalfHeight) - Double3.From(prompt)).Length() > distance;
+
     /// <summary>How far a character is from the prompt.</summary>
     /// <param name="feet">Where its feet are.</param>
     /// <returns>The distance.</returns>

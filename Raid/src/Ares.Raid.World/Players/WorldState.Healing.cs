@@ -67,15 +67,6 @@ public sealed partial class WorldState
         return new DynamicSubobjectContent(itemObject, itemClass, Replication.Encode(layout, values, Objects([])), player.Pawn);
     }
 
-    /// <summary>The class default a healing item's gameplay effect is exported as, or null for an item without one.</summary>
-    /// <param name="item">The healing item.</param>
-    /// <returns>The effect's class.</returns>
-    public static AbilityGrant? HealingEffectClass(HealingItemDefinition item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        return item.EffectClass is { } path ? EffectClass(path) : null;
-    }
-
     /// <summary>The class default a gameplay effect class is exported as.</summary>
     /// <param name="path">The effect's class path.</param>
     /// <returns>The effect's class.</returns>

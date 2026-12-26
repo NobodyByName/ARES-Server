@@ -1,4 +1,5 @@
 using Ares.Raid.Transport;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Characters;
 
 namespace Ares.Raid.World.Players;
@@ -14,6 +15,9 @@ public sealed partial class PlayerChannels
     private GrabbedPhase _grabbedShown;
     private double _grabbedShownAt;
     private int[] _grabbedEffects = [];
+
+    // Whether the client was shown its character's life state as held.
+    private bool _crabbedShown;
 
     // The last bunch of the change the client was sent.
     private ReliableKey? _grabbedChange;
@@ -59,5 +63,28 @@ public sealed partial class PlayerChannels
         {
             (_grabbedEffects, _grabbedChange) = _effects.Add(sender, effects, startedAt);
         }
+    }
+
+    // A held raider has a life state of its own (PlayerStateStatus.Crabbed) on the character and the player state: the client
+    // then offers no interaction but the one that pulls the ARCs off. One who goes down meanwhile is shown as downed
+    // instead, before this.
+    private void ServiceCrabbed(ReliableSender sender)
+    {
+        bool up = LifeShown == PlayerStateStatus.Alive && _member.Vitals.Status == PlayerStateStatus.Alive;
+        bool crabbed = up && _grabbedShown == GrabbedPhase.Held;
+        if (crabbed == _crabbedShown)
+        {
+            return;
+        }
+
+        _crabbedShown = crabbed;
+        if (!up)
+        {
+            return;
+        }
+
+        PlayerStateStatus status = crabbed ? PlayerStateStatus.Crabbed : PlayerStateStatus.Alive;
+        sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.PawnStatusContent(status)));
+        sender.Queue(Bunches.Actor(ChannelLayout.PlayerState, _raid.State.PlayerStateStatusContent(status)));
     }
 }

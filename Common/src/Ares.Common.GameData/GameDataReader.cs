@@ -63,6 +63,8 @@ internal static class GameDataReader
         Carryables = directory.Contains(GameTables.Carryables) || MapNames(directory.Manifest).Any()
             ? directory.ReadTable(GameTables.Carryables, s_json.CarryableDefinition)
             : [],
+        PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
+        ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),
         MenuGadgets = directory.ReadTable(GameTables.MenuGadgets, s_json.MenuItem),
@@ -127,6 +129,7 @@ internal static class GameDataReader
             World = Single(directory, MapTables.World(map), s_json.MapWorldObjects),
             GameMode = Single(directory, MapTables.GameMode(map), s_json.MapGameMode),
             StreamingCells = directory.ReadTable(MapTables.StreamingCells(map), s_json.String),
+            PlacedLevels = directory.Contains(MapTables.PlacedLevels(map)) ? directory.ReadTable(MapTables.PlacedLevels(map), s_json.PlacedLevel) : [],
             DataLayers = directory.ReadTable(MapTables.DataLayers(map), s_json.DataLayer),
             LootSocketMeshes = directory.ReadTable(MapTables.LootSocketMeshes(map), s_json.LootSocketMesh),
             LootSockets = directory.ReadTable(MapTables.LootSockets(map), s_json.LootSocket),
@@ -194,6 +197,12 @@ internal static class GameDataReader
                 : [],
             BeaconPanels = directory.Contains(MapTables.BeaconPanels(map)) ? Single(directory, MapTables.BeaconPanels(map), s_json.BeaconPanels) : null,
             LaunchTowerBoxes = directory.Contains(MapTables.LaunchTowerBoxes(map)) ? Single(directory, MapTables.LaunchTowerBoxes(map), s_json.LaunchTowerBoxes) : null,
+            Husks = directory.Contains(MapTables.Husks(map)) ? Single(directory, MapTables.Husks(map), s_json.Husks) : null,
+            SupplyDepots = directory.Contains(MapTables.SupplyDepots(map)) ? Single(directory, MapTables.SupplyDepots(map), s_json.SupplyDepots) : null,
+            FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
+            QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
+            Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
+            BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

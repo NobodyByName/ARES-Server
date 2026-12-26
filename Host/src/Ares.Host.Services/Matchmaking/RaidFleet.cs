@@ -381,8 +381,13 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
 
             if (allocation?.MatchId != slot.MatchId)
             {
-                // Full, its fill window closed, or it failed this request: it takes no more parties.
-                slot.Full = true;
+                // Only close the slot permanently if a solo ticket was rejected (window closed or raid stopped taking
+                // players). A larger squad rejection shouldn't block smaller backfills.
+                if (request.PartyMemberIds.Count == 1)
+                {
+                    slot.Full = true;
+                }
+
                 continue;
             }
 

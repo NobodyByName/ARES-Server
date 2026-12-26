@@ -73,6 +73,12 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.Carryables"/>, empty when the table is missing. Data with maps has to have it.</summary>
     public ImmutableArray<CarryableDefinition> Carryables { get; init; } = [];
 
+    /// <summary><see cref="GameTables.PingInfos"/>, empty when the table is missing: pings then have no name or icon of their target.</summary>
+    public ImmutableArray<PingInfo> PingInfos { get; init; } = [];
+
+    /// <summary><see cref="GameTables.ItemPingInfos"/>, empty when the table is missing: pings on items then have no name or icon.</summary>
+    public ImmutableArray<ItemPingInfo> ItemPingInfos { get; init; } = [];
+
     /// <summary><see cref="GameTables.MenuAugments"/>.</summary>
     public ImmutableArray<MenuItem> MenuAugments { get; init; } = [];
 

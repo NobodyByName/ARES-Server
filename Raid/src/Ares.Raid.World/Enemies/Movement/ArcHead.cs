@@ -31,6 +31,11 @@ internal sealed class ArcHead
     private double _yaw;
     private bool _there;
 
+    // Its shake from side to side: how far it leans, how long that takes and since when, in seconds.
+    private double _shakeDegrees;
+    private double _shakeSeconds;
+    private double _shaken;
+
     // How both are turned against the body, once they are fixed to it.
     private (Quaternion Pivot, Quaternion Head)? _fixed;
 
@@ -62,17 +67,23 @@ internal sealed class ArcHead
     /// <summary>The head's part.</summary>
     public int PartId => _head.PartId;
 
-    /// <summary>Whether it looks where it is to.</summary>
-    public bool Still => _there || _fixed is not null;
+    /// <summary>Whether it looks where it is to and does not shake.</summary>
+    public bool Still => (_there && _shaken >= _shakeSeconds) || _fixed is not null;
 
     /// <summary>The way it looks, level (unit).</summary>
     public Double3 Gaze => new(Math.Cos(_yaw * Math.PI / 180), Math.Sin(_yaw * Math.PI / 180), 0);
+
+    /// <summary>Makes it shake: it leans to the body's left and then to its right, with everything on its pivot, while it goes on turning.</summary>
+    /// <param name="degrees">How far it leans to each side.</param>
+    /// <param name="seconds">How long that takes.</param>
+    public void Shake(double degrees, double seconds) => (_shakeDegrees, _shakeSeconds, _shaken) = (degrees, seconds, 0);
 
     /// <summary>Turns it toward a bearing for a step.</summary>
     /// <param name="yaw">The bearing, in degrees.</param>
     /// <param name="seconds">How long the step is.</param>
     public void Turn(double yaw, double seconds)
     {
+        _shaken = Math.Min(_shaken + seconds, _shakeSeconds);
         double off = Math.IEEERemainder(yaw - _yaw, 360);
         double most = _turnRate * seconds;
         _yaw = Math.IEEERemainder(_yaw + Math.Clamp(off, -most, most), 360);
@@ -122,11 +133,24 @@ internal sealed class ArcHead
     // The pivot faces where the body does.
     private Quaternion PivotTurn(Quaternion body) => _fixed is { } held
         ? ArcHoverMath.Multiply(body, held.Pivot)
-        : _tilts ? body : ArcHoverMath.Multiply(Level(ArcHoverMath.ToRotator(body).Yaw), _pivotRest);
+        : Shaken(body, _tilts ? body : ArcHoverMath.Multiply(Level(ArcHoverMath.ToRotator(body).Yaw), _pivotRest));
 
     private Quaternion HeadTurn(Quaternion body) => _fixed is { } held
         ? ArcHoverMath.Multiply(body, held.Head)
-        : ArcHoverMath.Multiply(Turned(body), ArcHoverMath.Multiply(_pivotRest, _head.Rotation));
+        : Shaken(body, ArcHoverMath.Multiply(Turned(body), ArcHoverMath.Multiply(_pivotRest, _head.Rotation)));
+
+    // A turn with the lean of the shake, about the level way the body faces.
+    private Quaternion Shaken(Quaternion body, Quaternion turn)
+    {
+        if (_shaken >= _shakeSeconds)
+        {
+            return turn;
+        }
+
+        double yaw = ArcHoverMath.ToRotator(body).Yaw * Math.PI / 180;
+        double half = Math.Sin(_shaken / _shakeSeconds * 2 * Math.PI) * _shakeDegrees * Math.PI / 360;
+        return ArcHoverMath.Multiply(new Quaternion(Math.Sin(half) * Math.Cos(yaw), Math.Sin(half) * Math.Sin(yaw), 0, Math.Cos(half)), turn);
+    }
 
     // Turned to where it looks: level, or as far as the body tilts.
     private Quaternion Turned(Quaternion body) => _tilts

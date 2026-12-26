@@ -1,15 +1,18 @@
+using Ares.Common.Game.Players;
 using Ares.Common.Game.Raids;
-using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.Tests.World;
 
@@ -159,7 +162,7 @@ public sealed class MapConditionTests
         },
         { Structs.Game.GameNames.Maps.StellaMontis, [], ["NightRaid"], [] },
         { Structs.Game.GameNames.Maps.RivenTides, ["Frostbite", "HarvestSeason"], ["NightRaid"], [] },
-        { Structs.Game.GameNames.Maps.PendolaPass, [], ["NightRaid", "Redirection"], [] },
+        { Structs.Game.GameNames.Maps.PendolaPass, [], ["Ceasefire", "NightRaid", "Redirection"], [] },
     };
 
     [RealDataTheory]
@@ -213,6 +216,7 @@ public sealed class MapConditionTests
             string[] own = Layers(data, condition.DataLayers.Except(regular.DataLayers));
             return data.Map.LootSockets.Select(socket => socket.DataLayer).Concat(data.Map.LooseItemSockets.Select(socket => socket.DataLayer))
                 .Concat(data.Map.PlacedLoot.Select(container => container.DataLayer)).Concat(data.Map.DynamicLootSpawners.Select(spawner => spawner.DataLayer))
+                .Concat(data.Map.Husks?.Placed.Select(husk => husk.DataLayer) ?? [])
                 .Any(layer => own.Contains(layer));
         }
     }
@@ -259,6 +263,65 @@ public sealed class MapConditionTests
         }
     }
 
+    [Fact]
+    public void Ceasefire_stops_damage_from_other_players_but_not_self_or_environment()
+    {
+        ScriptedPlayer victim = new();
+        RaidPlayer member = victim.Member;
+        PlayerDamageLog log = new(victim.Raid.Experience, ceasefire: true);
+        PlayerHit hit = new([new PlayerDamagePart(ArcDamageType.Blunt, 25)], ArmorZone.Body);
+        PlayerHitSource shown = new(0, null, null, new Vector3D(0, 0, 0), new Vector3D(0, 0, 0), new Vector3D(0, 0, 0), default);
+
+        PlayerDamageOutcome blocked = log.Apply(member, hit, "player 99", shown, attacker: member.Id + 1);
+        Assert.Equal(0, blocked.RawDamage);
+        Assert.True(member.Vitals.IsFullHealth);
+        Assert.Equal(0, member.Hits.End);
+        Assert.Empty(log.Events);
+
+        PlayerDamageOutcome self = log.Apply(member, hit, "self", shown, attacker: member.Id);
+        Assert.Equal(25, self.RawDamage);
+        Assert.False(member.Vitals.IsFullHealth);
+        Assert.Single(log.Events);
+
+        PlayerDamageOutcome environment = log.Apply(member, hit, "ARC", shown, attacker: null);
+        Assert.Equal(25, environment.RawDamage);
+        Assert.Equal(2, log.Events.Count);
+    }
+
+    [RealDataFact]
+    public void A_ceasefire_raid_ignores_player_bullets()
+    {
+        RaidGameData data = Load(Structs.Game.GameNames.Maps.Dam);
+        RoundConfiguration ceasefire = data.Data.MapConditions["Ceasefire"];
+        RoundConfiguration night = data.Data.MapConditions[NightRaid];
+        Assert.False(new ScriptedPlayer(gameData: data, condition: night).Raid.Ceasefire);
+
+        ScriptedPlayer shooter = new(gameData: data, loadout: WeaponTests.WithWeapons(), condition: ceasefire);
+        shooter.Possess();
+        ScriptedPlayer victim = new(shooter, shooter.Member.Id + 1);
+        victim.Possess();
+        Assert.True(victim.Raid.Ceasefire);
+
+        Vector3D at = victim.Member.Spawn.Location;
+        HitResult result = new()
+        {
+            BlockingHit = true,
+            Location = at,
+            ImpactPoint = at,
+            TraceStart = at with { X = at.X - 300 },
+            TraceEnd = at with { X = at.X + 1000 },
+            BoneName = new NetworkName("spine_03", 0),
+        };
+        BulletHit shot = new BulletHit(shooter.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 0, victim.Member.Id)
+            .FromHand(victim.Raid);
+
+        PlayerDamageOutcome outcome = victim.Raid.ApplyPlayerBullet(shot)!;
+        Assert.Equal(0, outcome.RawDamage);
+        Assert.True(victim.Member.Vitals.IsFullHealth);
+        Assert.Equal(0, victim.Member.Hits.End);
+        Assert.Empty(victim.Raid.PlayerDamage.Events);
+    }
+
     // Names of the map's data layers among those of a round.
     private static string[] Layers(RaidGameData data, IEnumerable<RoundDataLayer> layers)
     {
@@ -271,9 +334,5 @@ public sealed class MapConditionTests
         raid.Extraction.Points.Count(point => raid.ExtractionStates.Get(point.Index).State != ExtractionState.Disabled)
         + Enumerable.Range(0, raid.MultiProbeStates.Count).Count(point => raid.MultiProbeStates.Get(point).State != ExtractionState.Disabled);
 
-    private static RaidGameData Load(string name)
-    {
-        GameDataSet data = RealGameData.Require();
-        return new RaidGameData(data, data.Map(name), ShippedContent.Value);
-    }
+    private static RaidGameData Load(string name) => RealMaps.Game(name);
 }

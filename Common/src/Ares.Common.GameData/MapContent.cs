@@ -20,6 +20,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.StreamingCells"/>.</summary>
     public ImmutableArray<string> StreamingCells { get; init; } = [];
 
+    /// <summary><see cref="MapTables.PlacedLevels"/>, empty when the table is missing.</summary>
+    public ImmutableArray<PlacedLevel> PlacedLevels { get; init; } = [];
+
     /// <summary><see cref="MapTables.DataLayers"/>.</summary>
     public ImmutableArray<DataLayer> DataLayers { get; init; } = [];
 
@@ -139,6 +142,24 @@ public sealed record MapContent
 
     /// <summary>The one row of <see cref="MapTables.LaunchTowerBoxes"/>, or null when the table is missing.</summary>
     public LaunchTowerBoxes? LaunchTowerBoxes { get; init; }
+
+    /// <summary>The one row of <see cref="MapTables.Husks"/>, or null when the table is missing.</summary>
+    public Husks? Husks { get; init; }
+
+    /// <summary>The one row of <see cref="MapTables.SupplyDepots"/>, or null when the table is missing.</summary>
+    public SupplyDepots? SupplyDepots { get; init; }
+
+    /// <summary>The one row of <see cref="MapTables.FlashFreezes"/>, or null when the table is missing.</summary>
+    public FlashFreezes? FlashFreezes { get; init; }
+
+    /// <summary><see cref="MapTables.QuestObjects"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestObject> QuestObjects { get; init; } = [];
+
+    /// <summary><see cref="MapTables.Bridges"/>, empty when the table is missing.</summary>
+    public ImmutableArray<BridgeGroup> Bridges { get; init; } = [];
+
+    /// <summary><see cref="MapTables.BirdFlocks"/>, empty when the table is missing.</summary>
+    public ImmutableArray<BirdFlock> BirdFlocks { get; init; } = [];
 
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
     public MultiProbeModel? MultiProbeModel { get; init; }

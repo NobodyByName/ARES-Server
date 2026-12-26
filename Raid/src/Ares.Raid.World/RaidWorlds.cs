@@ -7,6 +7,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -46,8 +47,10 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <param name="condition">The map condition every raid is under, one of the game data's (<see cref="GameDataSet.MapConditions"/>); null for regular raids.</param>
     /// <param name="wallClock">The time of day in seconds, which goes on while the machine sleeps; the system's by default.</param>
     /// <param name="arrivals">The shapes of what comes down during raids, or null when the operator has none.</param>
+    /// <param name="trees">Search trees built before, to share between world hosts, in place of <paramref name="collision"/> and <paramref name="arrivals"/>; null builds them.</param>
     public RaidWorlds(RaidGameData gameData, Func<double> clock, string? lighting = null, Func<int>? random = null, LootSpawnRules? lootRules = null,
-        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null, Func<double>? wallClock = null, MapCollision? arrivals = null)
+        MapCollision? collision = null, LoopProfile? profile = null, RoundConfiguration? condition = null, Func<double>? wallClock = null, MapCollision? arrivals = null,
+        CollisionTrees? trees = null)
     {
         WallClock = wallClock ?? (() => (DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds);
         Profile = profile ?? new LoopProfile();
@@ -62,11 +65,11 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         Condition = condition;
         _lightings = gameData.Map.LightingsOf(condition ?? gameData.Map.Rounds[0]);
         _lighting = _lightings.Any(choice => choice.Tag == lighting) ? lighting : null;
-        Collision = collision is null ? null : new CollisionTrees(collision, arrivals is null ? null : ArrivalCollision.Without(arrivals, OtherShips(gameData.Data, condition)));
+        Collision = trees ?? (collision is null ? null : new CollisionTrees(collision, arrivals is null ? null : ArrivalCollision.Without(arrivals, OtherShips(gameData.Data, condition))));
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
             WorldImports.WithMeshClass(WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)))), gameData.Map);
-        Imports = new WorldImports(catalog, gameData, condition);
+        Imports = new WorldImports(catalog, gameData, condition, RaidWorld.BringsFlashFreezes(gameData, condition ?? gameData.Map.Rounds[0]));
         Replication = new ReplicationContext(
             catalog,
             [KnownEnums.NetRole, KnownEnums.GamePhase, KnownEnums.ViewTargetBlendFunction, DoorClasses.InteractionState,
@@ -77,7 +80,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 KnownEnums.FieldCraftingState, KnownEnums.SimpleAction, KnownEnums.PlayerAnimationEvent, KnownEnums.WorldItemTrigger,
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
-                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum],
+                HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
+                PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -95,8 +99,17 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
         BeaconPanels = BeaconPanelCatalog.Of(Replication, gameData.Map);
         TowerBoxes = LaunchTowerBoxCatalog.Of(Replication, gameData.Map);
+        FlashFreezes = FlashFreezeCatalog.Of(Replication, paths, gameData.Map);
         Ziplines = new ZiplineCatalog(Replication, paths, gameData.Map);
+        ZiplineLaunchers = ZiplineLauncherCatalog.Of(Replication, paths, gameData.Map);
+        Bridges = BridgeCatalog.Of(Replication, paths, gameData.Map);
+        BridgeDecks = Bridges is null || Collision is null ? null : GroundDecks.Of(Collision.Map, new BridgeDevices(gameData.Map.Bridges), gameData.GroundMeshes);
         Landings = DistantLandingCatalog.Of(Replication, paths, gameData.Map);
+        AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
+        Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
+        SupplyDepots = SupplyDepotCatalog.Of(Replication, paths, gameData.Map);
+        QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map);
+        BirdFlocks = BirdFlockCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -159,9 +172,36 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <summary>How clients get the boxes on the launch towers, or null on a map without any.</summary>
     internal LaunchTowerBoxCatalog? TowerBoxes { get; }
 
+    /// <summary>How clients get the wrecks of ARCs the map places, or null on a map without any.</summary>
+    internal HuskCatalog? Husks { get; }
+
+    /// <summary>How clients get the map's supply depots, or null on a map without any.</summary>
+    internal SupplyDepotCatalog? SupplyDepots { get; }
+
+    /// <summary>How clients get the map's flocks of birds, or null on a map without any.</summary>
+    internal BirdFlockCatalog? BirdFlocks { get; }
+
+    /// <summary>How clients get the map's flash freezes, or null on a map without any.</summary>
+    internal FlashFreezeCatalog? FlashFreezes { get; }
+
     internal ZiplineCatalog Ziplines { get; }
 
+    /// <summary>How clients get the objects the map places for quests.</summary>
+    internal QuestObjectCatalog QuestObjects { get; }
+
+    /// <summary>How clients get the map's zipline launchers, or null on a map without any.</summary>
+    internal ZiplineLauncherCatalog? ZiplineLaunchers { get; }
+
+    /// <summary>How clients get the map's bridges that move and their levers, or null on a map without any.</summary>
+    internal BridgeCatalog? Bridges { get; }
+
+    /// <summary>Where those bridges lie on the ground of each body size, or null without them or without the map's collision.</summary>
+    internal IReadOnlyDictionary<string, GroundDecks>? BridgeDecks { get; }
+
     internal DistantLandingCatalog? Landings { get; }
+
+    /// <summary>How clients get the loot values a raid draws for areas, or null on a map whose loot values are the same in every raid.</summary>
+    internal AreaLootValueCatalog? AreaLootValues { get; }
 
     internal ExtractionCatalog Extraction { get; }
 
@@ -302,7 +342,23 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         ArgumentNullException.ThrowIfNull(login);
         (RaidWorld raid, RaidPlayer member) = Raid(principal) ?? throw new InvalidPacketException("The player has left the raid");
         SpawnPlacement spawn = member.Spawn;
-        PlayerChannels channels = new(raid, member, raid.State.PlayerFor(principal, login.UniqueId, spawn.Location, new Rotator(0, spawn.Yaw, 0), member.Inventory, member.Party), login);
+        Vector3D location = spawn.Location;
+        Rotator rotation = new(0, spawn.Yaw, 0);
+        bool reconnecting = member is { Connected: true, Motion: not null };
+        if (member is { Connected: true, Motion: { } lastMotion })
+        {
+            // Motion reports feet; the pawn actor spawns at the capsule centre.
+            location = lastMotion.Motion.Position with { Z = lastMotion.Motion.Position.Z + PlayerStartCapsule.Group.HalfHeight };
+            rotation = new Rotator(0, lastMotion.Motion.Yaw ?? spawn.Yaw, 0);
+        }
+
+        WorldPlayer worldPlayer = raid.State.PlayerFor(principal, login.UniqueId, location, rotation, member.Inventory, member.Party);
+        if (reconnecting)
+        {
+            raid.State.UpdatePawnSpawn(worldPlayer, location, rotation);
+        }
+
+        PlayerChannels channels = new(raid, member, worldPlayer, login);
         member.NewClient();
         channels.Start(io);
         member.Connect();
@@ -343,7 +399,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         RaidPlayer member = raid.MatchId == principal.MatchId && raid.Player(principal.UserId) is { } player
             ? player
             : throw new InvalidPacketException("Player does not own this raid");
-        return member.Left ? null : (raid, member);
+        return member.Left || member.Departed || member.Vitals.IsDead ? null : (raid, member);
     }
 
     // The levels of the Frigates that never come to the raids of this server: their shapes are large.

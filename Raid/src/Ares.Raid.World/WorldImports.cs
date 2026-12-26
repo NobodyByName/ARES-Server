@@ -40,7 +40,8 @@ public sealed class WorldImports
     /// <param name="catalog">Replication schemas.</param>
     /// <param name="gameData">The game data: the map and the items a character can hold.</param>
     /// <param name="condition">The map condition of the raids, whose actors and character components are exported too; null for none.</param>
-    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null)
+    /// <param name="flashFreezes">Whether the raids have flash freezes, which show on characters with a component of theirs.</param>
+    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null, bool flashFreezes = false)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(gameData);
@@ -131,7 +132,9 @@ public sealed class WorldImports
         }
 
         // Components are created at runtime: their classes are imported, like the attribute sets'.
-        RoundComponents = WorldState.KnownComponents(condition);
+        RoundComponents = flashFreezes
+            ? [.. WorldState.KnownComponents(condition).Union([ClassPaths.ColdSnapCharacterComponent], StringComparer.Ordinal)]
+            : WorldState.KnownComponents(condition);
         foreach (string component in RoundComponents)
         {
             (string componentPackage, string componentName) = Split(component);
@@ -158,18 +161,19 @@ public sealed class WorldImports
     }
 
     /// <summary>
-    /// The replication schemas with the healing, firearm, shield and mine item classes the schemas do not know, each known by its
-    /// game data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
+    /// The replication schemas with the healing, firearm, shield, mine and Grappling Hook item classes the schemas do not know,
+    /// each known by its game data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
     /// and is exported with its checksum. A held firearm class (<see cref="FirearmNodes.ByScriptClass"/>) is known by its
     /// script class and, as no class between it and <see cref="ClassPaths.ItemBase"/> declares replicated members,
     /// exported with <see cref="ClassPaths.ItemBase"/>'s checksum. A shield item class is known as an item base (its armor value is written apart,
     /// <see cref="ArmorItemProperties"/>) and is exported with <see cref="ArmorItemProperties.ExportChecksum"/>. The class
     /// of the effects healing items play on completion is known by its native ancestor. The item class of a mine
     /// or an Emperor Beacon shares where that goes as well, and so is known as and exported with the checksum of <see cref="ClassPaths.DeployableItem"/>.
+    /// The Grappling Hook's class declares no replicated members either and is known as an item base.
     /// </summary>
     /// <param name="catalog">The replication schemas.</param>
-    /// <param name="gameData">The game data: the healing items, the held firearms, the shields, the mines and the Emperor Beacons.</param>
-    /// <returns>The schemas with the healing, firearm, shield, mine and Emperor Beacon item classes.</returns>
+    /// <param name="gameData">The game data: the healing items, the held firearms, the shields, the mines, the Emperor Beacons and the Grappling Hook.</param>
+    /// <returns>The schemas with the healing, firearm, shield, mine, Emperor Beacon and Grappling Hook item classes.</returns>
     public static ReplicationCatalog WithItemClasses(ReplicationCatalog catalog, RaidGameData gameData)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -187,7 +191,9 @@ public sealed class WorldImports
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
         IEnumerable<ReferenceClass> putDown = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass).Concat(gameData.Data.Items.EmperorBeacons.Select(beacon => beacon.ItemClass)))
             .Select(path => new ReferenceClass(path, ClassPaths.DeployableItem, catalog.Class(ClassPaths.DeployableItem).Checksum));
-        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. putDown]);
+        IEnumerable<ReferenceClass> hook = Unknown([gameData.Items.HeldItemClasses[gameData.Items.GrapplingHookIndex]])
+            .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, catalog.Class(ClassPaths.ItemBase).Checksum));
+        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. putDown, .. hook]);
 
         IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));
@@ -306,7 +312,7 @@ public sealed class WorldImports
     /// <summary>Class exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Classes => _classes;
 
-    /// <summary>Class paths of the components the raids' map condition grants every character (<see cref="WorldState.KnownComponents"/>).</summary>
+    /// <summary>Class paths of the components the raids' map condition (<see cref="WorldState.KnownComponents"/>) or their flash freezes grant every character.</summary>
     public IReadOnlyList<string> RoundComponents { get; }
 
     /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>

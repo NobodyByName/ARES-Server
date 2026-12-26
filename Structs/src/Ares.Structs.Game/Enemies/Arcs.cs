@@ -46,6 +46,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The shrapnel it throws around itself, or null for an ARC that throws none.</summary>
     public ArcAbility? Shrapnel { get; init; }
 
+    /// <summary>How it throws players off who stand on it, or null for an ARC that does not.</summary>
+    public ArcThrowOff? ThrowOff { get; init; }
+
     /// <summary>Its scanner and its signals to other ARCs, or null for an ARC without them.</summary>
     public ArcSignals? Signals { get; init; }
 
@@ -99,6 +102,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <see cref="PartPosesSlot"/> then only holds its head, in the body's own space.
     /// </summary>
     public ArcFeetSlots? Feet { get; init; }
+
+    /// <summary>Slot of the angles of its legs (<see cref="ArcLegAngles"/>), for a hovering ARC whose legs turn to the ground; null for any other.</summary>
+    public int? LegAnglesSlot { get; init; }
 
     /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
     public string? GroundAgent { get; init; }

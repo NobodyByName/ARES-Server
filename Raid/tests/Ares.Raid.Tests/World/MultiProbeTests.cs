@@ -5,12 +5,16 @@ using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -235,6 +239,91 @@ public sealed class MultiProbeTests
     }
 
     [Fact]
+    public void The_seat_holds_the_raider_in_it_until_they_got_out()
+    {
+        Raiders raid = new(players: 2);
+        ScriptedPlayer rider = raid.Players[0];
+        ScriptedPlayer other = raid.Players[1];
+        MultiProbeModel model = Raiders.Model;
+        MultiProbeCapsule capsule = raid.Call(rider, 0);
+        ulong effect = PlayerBurningTests.EffectDefault(rider, ExtractingEffects.Immobilized);
+        NetGameplayTag[] tags = [.. ExtractingEffects.Immobilized.GrantedTags.Select(RealGameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()];
+        Assert.Equal(ExtractingEffects.Immobilized.GrantedTags.Count, tags.Length);
+        ulong target = rider.Player.AiTarget;
+        Assert.True(Sensed().Perceivable);
+
+        raid.Press(rider, Interaction(capsule, MultiProbeRole.Enter, 0));
+        double latest = raid.World + model.Enter.EndsAt(0) + 0.5;
+        while (!rider.Member.Seated && raid.World < latest)
+        {
+            raid.Run(Tick);
+        }
+
+        Assert.True(rider.Member.Seated);
+        Assert.False(Sensed().Perceivable);
+
+        // The client gets the game's effect at once, and the others the tags it grants. The spawn-in effect was added and removed before.
+        ActiveEffectKeys keys = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next;
+        (StableSubobjectContent added, keys, int[] ids) = rider.Raid.State.SelfEffectsAdded(rider.Player,
+            [new SelfEffect(effect, ActiveGameplayEffects.InfiniteDuration, 0)], raid.World, keys);
+        Assert.Equal(1, PlayerBurningTests.Count(rider, added));
+        raid.Run(1);
+        Assert.Equal(1, PlayerBurningTests.Count(other, rider.Raid.State.TagCountChange(rider.Player, [], tags)));
+
+        // The frame that lets the client use the way out keeps the character in the seat.
+        raid.Run(model.AbortDelaySeconds);
+        ulong abort = Interaction(capsule, MultiProbeRole.Abort, 0);
+        int before = LootRevealTests.OwnFrames(rider).Count;
+        raid.Look(rider, abort);
+        raid.Run(0.5);
+        Dictionary<int, PendulumSlot> frame = LootRevealTests.OwnFrames(rider)[before].After;
+        PendulumSlot node = Assert.Single(frame.Values, slot => slot.DescriptorId == PawnInteractNodeState.DescriptorId);
+        int seat = RealGameData.Data.Movement.InteractNodeIndex(model.Enter.AnimationContainer!);
+        Assert.Equal(((ulong)seat, PawnInteractNodeState.PlayingExitFlag),
+            (Field(node, PawnInteractNodeState.ContainerField), Field(node, PawnInteractNodeState.FlagsField)));
+
+        raid.Press(rider, abort);
+        raid.Run(model.Abort.EndsAt(0) + 3);
+        Assert.False(rider.Member.Seated);
+        Assert.True(Sensed().Perceivable);
+        Assert.Equal(1, PlayerBurningTests.Count(rider, rider.Raid.State.EffectsRemoved(rider.Player, ids, keys).Content));
+        Assert.Equal(1, PlayerBurningTests.Count(other, rider.Raid.State.TagCountChange(rider.Player, tags, [])));
+        Assert.DoesNotContain(LootRevealTests.OwnFrames(rider)[^1].After.Values, slot => slot.DescriptorId == PawnInteractNodeState.DescriptorId);
+        return;
+
+        ArcSensedPlayer Sensed() => rider.Raid.SensedPlayers().Single(player => player.Target == target);
+    }
+
+    [Fact]
+    public void A_downed_raider_in_the_seat_does_not_bleed()
+    {
+        Raiders raid = new(players: 1);
+        ScriptedPlayer player = raid.Players[0];
+        MultiProbeCapsule capsule = raid.Call(player, 0);
+        player.Suffer("downed");
+        raid.Press(player, Interaction(capsule, MultiProbeRole.Enter, 0));
+        raid.Run(Raiders.Model.Enter.EndsAt(0) + 0.5);
+        Assert.True(player.Member.Seated);
+
+        double left = player.Member.Vitals.DbnoHealth;
+        Assert.InRange(left, 1, player.Member.Vitals.DbnoMaxHealth - 1);
+        raid.Run(5);
+        Assert.Equal(left, player.Member.Vitals.DbnoHealth);
+
+        // The others see the raider sit, not lie there. The game has no way out for a downed one.
+        NodeLayout seen = player.Member.Motion!.Motion.Character!.Value.Nodes;
+        InteractSlots seat = seen.Interact!.Value;
+        Assert.Equal((true, true, null, seat.NodeSlot), (seat.EnteredDowned, seat.Exiting, seen.Death, seen.ActiveSlot));
+        raid.Press(player, Interaction(capsule, MultiProbeRole.Abort, 0));
+        raid.Run(Raiders.Model.Abort.EndsAt(0) + 1);
+        Assert.True(player.Member.Seated);
+
+        player.Member.Vitals.HoldBleed(false);
+        raid.Run(5);
+        Assert.True(player.Member.Vitals.DbnoHealth < left);
+    }
+
+    [Fact]
     public void A_pod_the_player_no_longer_knows_of_is_free_again_once_they_are_dropped()
     {
         Raiders raid = new(players: 1);
@@ -338,6 +427,8 @@ public sealed class MultiProbeTests
     }
 
     private static ulong Interaction(MultiProbeCapsule capsule, MultiProbeRole role, int pod) => MultiProbeCatalog.Interaction(capsule.Number, role, pod);
+
+    private static ulong Field(PendulumSlot slot, int field) => PendulumCodec.Integer(PendulumRegistry.Descriptors[slot.DescriptorId!.Value].Fields[field], slot.Value);
 
     private static bool Received(ScriptedPlayer player, int channel, StableSubobjectContent content)
     {

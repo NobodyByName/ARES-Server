@@ -45,6 +45,7 @@ public sealed class RaidItems
         FerroIIndex = checked((ushort)FerroI.UsableIndex);
         HeavyAmmoIndex = checked((ushort)HeavyAmmo.UsableIndex);
         SnapHookIndex = checked((ushort)SnapHook.UsableIndex);
+        GrapplingHookIndex = checked((ushort)names.GrapplingHook.UsableIndex);
         RubberDuckIndex = checked((ushort)Definitions.UsableIndex(Definitions.AssetIds[ItemTechnicalNames.RubberDuck]));
         HeldItemClasses = Traits.All.Where(traits => traits.HeldClass is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.HeldClass!);
@@ -53,6 +54,7 @@ public sealed class RaidItems
         Mines = Traits.All.Where(traits => traits.Mine is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Mine!);
         Carried = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex));
+        QuickSlotItems = Carried.Where(item => ItemDataRules.GoesToQuickSlotsFirst(item.Value.Category, item.Value.ItemTypeTags)).Select(item => item.Key).ToHashSet();
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
         AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
@@ -130,6 +132,9 @@ public sealed class RaidItems
     /// <summary>Usable index of the Snap Hook.</summary>
     public ushort SnapHookIndex { get; }
 
+    /// <summary>Usable index of the Grappling Hook.</summary>
+    public ushort GrapplingHookIndex { get; }
+
     /// <summary>Usable index of the rubber duck, the placeholder of a container that drew nothing.</summary>
     public ushort RubberDuckIndex { get; }
 
@@ -177,6 +182,9 @@ public sealed class RaidItems
 
     /// <summary>The items players can carry in a raid (and so drop), by usable index.</summary>
     public IReadOnlyDictionary<ushort, ItemDefinition> Carried { get; }
+
+    /// <summary>The carried items that go into a free quick-use slot before the backpack when picked up, by usable index.</summary>
+    public IReadOnlySet<ushort> QuickSlotItems { get; }
 
     /// <summary>Unit weight of each carried item, by usable index.</summary>
     public IReadOnlyDictionary<ushort, double> UnitWeights { get; }

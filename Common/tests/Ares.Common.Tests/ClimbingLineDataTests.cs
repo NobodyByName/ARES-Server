@@ -48,4 +48,20 @@ public sealed class ClimbingLineDataTests
             Assert.All(map.ZiplineLaunchers, launcher => Assert.Contains(launcher.Cell, levels));
         });
     }
+
+    [Fact]
+    public void Every_launcher_is_held_to_shoot_its_line_from_above_it_to_its_anchor()
+    {
+        ActivatableZiplinePlacement[] launchers = [.. RealGameData.Require().Maps.SelectMany(map => map.ZiplineLaunchers)];
+        Assert.NotEmpty(launchers);
+        Assert.All(launchers, launcher =>
+        {
+            Assert.Equal((StandardInteractionType.Hold, 3.0, 0.5), (launcher.Activation.Type, launcher.Activation.HoldSeconds, launcher.Activation.AlignmentSeconds));
+            Assert.InRange(launcher.LineStart.Z - launcher.Location.Z, 250, 330);
+            Assert.InRange(launcher.Interaction.Z - launcher.Location.Z, 120, 180);
+            Vector3D turned = launcher.Rotation.Rotate(launcher.AnchorLocation);
+            Vector3D anchor = new(launcher.Location.X + turned.X, launcher.Location.Y + turned.Y, launcher.Location.Z + turned.Z);
+            Assert.InRange(Math.Abs(launcher.LineEnd.X - anchor.X) + Math.Abs(launcher.LineEnd.Y - anchor.Y) + Math.Abs(launcher.LineEnd.Z - anchor.Z), 0, 500);
+        });
+    }
 }

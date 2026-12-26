@@ -33,7 +33,7 @@ public sealed class MenuItemTables
     /// <summary>The firearm and ammunition items, each higher quality level of a firearm, and the firearms' mod slots.</summary>
     public MenuTable Weapons { get; }
 
-    /// <summary>The tier-1 augments and the inventory structures of their frames.</summary>
+    /// <summary>The augments and the inventory structures of their frames.</summary>
     public AugmentMenu Augments { get; }
 }
 
@@ -145,8 +145,12 @@ public sealed class AugmentMenu : MenuTable
                 : throw new GameDataException($"Augment {augment.TechnicalName} selects loadout frame {augment.FrameAssetId}, which the loadout frame table does not list. Run the ARES-GameDataExtract of this ARES version again.");
             foreach (LoadoutFrameContainer container in frame.Containers)
             {
-                branches[container.ContainerSlotAssetId] = standardBranches.TryGetValue(container.Type, out long branch) ? branch
-                    : throw new GameDataException($"Loadout frame {frame.TechnicalName} has a container of type {container.Type}, which {standard.TechnicalName} does not have. Run the ARES-GameDataExtract of this ARES version again.");
+                // A place the standard frame has no branch for is its own: the Auxiliary grenade slot the tiers above 1
+                // add. No equipment of the standard loadout maps to it, so it keeps its own asset id as its branch.
+                if (standardBranches.TryGetValue(container.Type, out long branch))
+                {
+                    branches[container.ContainerSlotAssetId] = branch;
+                }
             }
         }
 

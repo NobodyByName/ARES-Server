@@ -1,5 +1,4 @@
 using Ares.Common.Game.Enemies;
-using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
@@ -50,8 +49,8 @@ public sealed class WalkerFightTests
     [MemberData(nameof(ArcMapTests.Maps), MemberType = typeof(ArcMapTests))]
     public void It_notices_a_player_hurts_them_loses_a_leg_dies_and_lies_on_the_ground(string name)
     {
-        RaidGameData game = new(RealGameData.Require(), RealGameData.Data.Map(name), ShippedContent.Value);
-        ScriptedPlayer session = new(gameData: game, collision: MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = RealMaps.Game(name);
+        ScriptedPlayer session = new(gameData: game, collision: RealMaps.Collision(name));
         Assert.Empty(game.MissingWalkers);
         List<string> wrong = [];
         int walkers = 0;

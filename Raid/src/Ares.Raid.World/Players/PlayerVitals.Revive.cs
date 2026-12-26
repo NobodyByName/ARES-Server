@@ -1,0 +1,82 @@
+using Ares.Structs.Game.Characters;
+
+namespace Ares.Raid.World.Players;
+
+/// <summary>A squadmate holding the revive interaction of a downed character.</summary>
+/// <param name="Reviver">The player reviving the character.</param>
+/// <param name="StartedAt">The raid's world time the hold started, in seconds.</param>
+/// <param name="Duration">How long the revive hold takes, in seconds.</param>
+public sealed record PlayerRevive(long Reviver, double StartedAt, double Duration)
+{
+    /// <summary>The raid's world time the hold completes, in seconds.</summary>
+    public double CompletesAt => StartedAt + Duration;
+}
+
+/// <summary>
+/// A downed character being revived by a squadmate: one player at a time holds its revive interaction; the hold ends when
+/// it completes (the character gets up with <see cref="PlayerDowning.ReviveHealth"/>), when the reviver stops, or when the
+/// character's life state changes (it died or got up otherwise).
+/// </summary>
+public sealed partial class PlayerVitals
+{
+    /// <summary>The revive in progress on the downed character, or null.</summary>
+    public PlayerRevive? Reviving { get; private set; }
+
+    /// <summary>A player starts holding the downed character's revive interaction now.</summary>
+    /// <param name="reviver">The player.</param>
+    /// <param name="duration">How long the hold takes, in seconds.</param>
+    /// <returns>False when the character is not downed, is already being revived or knocked out, or the duration is not positive.</returns>
+    public bool StartRevive(long reviver, double duration)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || Reviving is not null || Knockout is not null || duration <= 0)
+        {
+            return false;
+        }
+
+        Reviving = new PlayerRevive(reviver, now, duration);
+        return true;
+    }
+
+    /// <summary>The player reviving the character stopped before the hold completed: the character stays downed.</summary>
+    /// <param name="reviver">The player.</param>
+    /// <remarks>Nothing changes when that player does not revive the character.</remarks>
+    public void InterruptRevive(long reviver)
+    {
+        if (Reviving?.Reviver == reviver)
+        {
+            Reviving = null;
+        }
+    }
+
+    /// <summary>The revive's hold completed: the downed character gets up now with <see cref="PlayerDowning.ReviveHealth"/>.</summary>
+    /// <param name="reviver">The player.</param>
+    /// <returns>False when the character is no longer downed or that player does not revive it.</returns>
+    public bool CompleteRevive(long reviver)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || Reviving?.Reviver != reviver)
+        {
+            return false;
+        }
+
+        return Revive();
+    }
+
+    /// <summary>A player revived the downed character with a defibrillator: it gets up now with <paramref name="health"/>.</summary>
+    /// <param name="health">Health the character gets up with, clamped to <see cref="MaxHealth"/>.</param>
+    /// <returns>False when the character is not downed, is being knocked out, or <paramref name="health"/> is not positive.</returns>
+    public bool DefibRevive(double health)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || Knockout is not null || health <= 0)
+        {
+            return false;
+        }
+
+        return ReviveAt(health);
+    }
+}

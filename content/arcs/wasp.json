@@ -76,7 +76,7 @@
       "heuristicWeight": 1.2,
       "clearanceCost": 1.5,
       "clearance": 40,
-      "maxExpansions": 20000,
+      "maxExpansions": 60000,
       "expansionsPerStep": 500,
       "cornerSeconds": 1.25,
       "detourMargin": 400,
@@ -131,7 +131,8 @@
       "leashDistance": 12000,
       "returnDistance": 300,
       "sightClearness": 0.8,
-      "stopToShoot": false,
+      "stopToShoot": true,
+      "moveInCoolDown": true,
       "shotMoveAngle": 0
     }
   },
@@ -221,7 +222,8 @@
       "reengageSeconds": 1.87,
       "sightRequired": true,
       "maxDistance": 80000,
-      "maxTiltDegrees": 45
+      "maxTiltDegrees": 45,
+      "maxFacingDegrees": 45
     },
     "timing": {
       "windUpExtraSeconds": 0.4,

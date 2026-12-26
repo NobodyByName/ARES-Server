@@ -47,17 +47,20 @@ internal sealed class SceneResolver
 
     private readonly PackageCache _packages;
     private readonly Func<CookedPackage, ZenExport, ExportRef?> _staticMesh;
+    private readonly IReadOnlyDictionary<string, Transform> _placedLevels;
     private readonly Dictionary<(CookedPackage, int), SceneMembers> _scenes = [];
     private readonly Dictionary<(CookedPackage, int), Transform> _worlds = [];
 
     /// <summary>
     /// A resolver that follows references with <paramref name="packages"/> and finds the attach sockets of a static mesh
-    /// component in the static mesh that <paramref name="staticMesh"/> gives for it.
+    /// component in the static mesh that <paramref name="staticMesh"/> gives for it. The levels of the packages
+    /// <paramref name="placedLevels"/> are at the places it gives, any other at the world's origin.
     /// </summary>
-    public SceneResolver(PackageCache packages, Func<CookedPackage, ZenExport, ExportRef?> staticMesh)
+    public SceneResolver(PackageCache packages, Func<CookedPackage, ZenExport, ExportRef?> staticMesh, IReadOnlyDictionary<string, Transform>? placedLevels = null)
     {
         _packages = packages;
         _staticMesh = staticMesh;
+        _placedLevels = placedLevels ?? ImmutableDictionary<string, Transform>.Empty;
     }
 
     /// <summary>The class path, scene part index and native tail of a scene component class.</summary>
@@ -197,6 +200,11 @@ internal sealed class SceneResolver
             }
 
             world = TransformMath.Compose(own, parentWorld, members.Absolute);
+        }
+        else if (_placedLevels.TryGetValue(package.Name, out Transform level))
+        {
+            // The engine moves the root components of a placed level's actors, absolute or not.
+            world = TransformMath.Compose(own, level);
         }
 
         if (moved is null)

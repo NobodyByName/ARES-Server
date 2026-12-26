@@ -77,7 +77,7 @@ public sealed class BullyTests
     [Fact]
     public void Its_shell_bursts_into_grenades_that_go_off_around_the_player()
     {
-        WalkerYard yard = Yard();
+        WalkerYard yard = new(Arcs.Bully, shutIn: false, WalkerYard.NeverCharges);
         yard.Run(1);
         yard.Player(6000);
         yard.Fight();
@@ -132,7 +132,7 @@ public sealed class BullyTests
     [Fact]
     public void Its_shotgun_does_not_reach_a_player_behind_a_wall()
     {
-        WalkerYard yard = new(Arcs.Bully, shutIn: false, WalkerYard.NeverCharges, (WalkerYard.Place with { X = WalkerYard.Place.X + 1000 }, new System.Numerics.Vector3(50, 2000, 1000)));
+        WalkerYard yard = new(Arcs.Bully, shutIn: false, WalkerYard.StaysThere, (WalkerYard.Place with { X = WalkerYard.Place.X + 1000 }, new System.Numerics.Vector3(50, 2000, 1000)));
         yard.Run(1);
         yard.Player(1500);
         yard.Fight();
@@ -353,5 +353,5 @@ public sealed class BullyTests
     }
 
     // One that only shoots, unless it is about its charge.
-    private static WalkerYard Yard() => new(Arcs.Bully, shutIn: false, WalkerYard.NeverCharges);
+    private static WalkerYard Yard() => new(Arcs.Bully, shutIn: false, WalkerYard.StaysThere);
 }

@@ -27,19 +27,28 @@ internal sealed class PlayerFamilies
             new PlayerBunkerDownloads(raid.Channels.BunkerConsoles),
             new PlayerPowerCircuits(raid.Channels.PowerDevices),
             new PlayerPowerGenerators(raid.Channels.Generators),
+            new PlayerZiplineLaunchers(raid.Channels.ZiplineLaunchers, raid.Channels.LaunchedZiplines),
+            new PlayerBridges(raid.Channels.Bridges, raid.Channels.BridgeLevers),
             new PlayerHarvesterLockers(raid.Channels.Lockers),
             new PlayerHarvesterBoxes(raid.Channels.HarvesterBoxes),
             new PlayerHarvesterCore(raid.Channels.HarvesterCore, raid.Channels.HarvesterWeakPoints),
             new PlayerLandedExtractors(raid.Channels.Extractors),
             new PlayerBeaconPanels(raid.Channels.BeaconPanels),
             new PlayerLaunchTowerBoxes(raid.Channels.TowerBoxes),
+            new PlayerHusks(raid.Channels.Husks),
+            new PlayerSupplyDepots(raid.Channels.SupplyDepots),
+            new PlayerBirdFlocks(raid.Channels.BirdFlocks),
             new PlayerBeacons(raid.Channels.Beacons),
             new PlayerBeaconDrops(raid.Channels.BeaconDrops, raid.Channels.BeaconDescents),
             new PlayerDebris(raid.Channels.BeaconDebris),
             new PlayerObserved(),
             new PlayerBodyLoot(),
             new PlayerKnockouts(),
+            new PlayerGrabRemovals(),
             new PlayerSquad(),
+
+            // After the squadmates and what a ping can be on, which its client has to have first.
+            new PlayerPings(),
 
             // After the other players, whose characters their launchers attach to.
             new PlayerFlares(raid.Channels.Flares),
@@ -49,8 +58,11 @@ internal sealed class PlayerFamilies
             new PlayerFirePatches(raid.Channels.FirePatches),
             new PlayerGasClouds(raid.Channels.GasClouds),
             new PlayerLandings(),
+            new PlayerAreaLootValues(),
+            new PlayerFlashFreezes(raid.Channels.FlashFreezes, raid.Channels.FlashFreezeLamps),
             new PlayerLightning(),
             new PlayerFrigate(),
+            new PlayerQuestObjects(raid.Channels.QuestObjects),
         ])
     {
     }

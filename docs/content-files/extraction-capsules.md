@@ -15,6 +15,10 @@ pods, and it flies off with them. `extraction-capsules.json` sets when it leaves
 | `noise.enabled` | `false`: ARCs don't hear capsules. |
 | `noise.departureSeconds` | How long after its lift-off they still hear it, at the place it stood. They always hear it come down. |
 
+As in the game files, a player in a pod sits still: they can't move, jump, shoot or change weapons until they get out with the
+button (which a downed player can't use), ARCs don't notice them, and a downed one stops bleeding. `podProtection` doesn't change
+that.
+
 A time in `departure` set to `null` is the game's own: 120 seconds, 12, 5 and 20. How far the noise carries is set for
 each ARC, with `elevatorCall` and `elevatorDeparture` ([ARC awareness](arc-awareness.md#hearing)).
 
@@ -33,10 +37,11 @@ its number.
 8. The door of a pod moves when the player is in or out, not when they start.
 9. A pod opens for the others when its player dies or disconnects while the capsule stands on the ground. A stun stops a
    player from getting in, but doesn't throw them out.
-10. Nothing hurts a player in a pod. A downed one still bleeds out.
+10. Nothing hurts a player in a pod.
 11. The consoles take no part in the shutdowns of a raid's last minutes: they all shut down when the time runs out.
 12. ARCs hear a capsule like an elevator, while it comes down and for 10 seconds after its lift-off.
-13. The server stops moving a player's own character while they are in a pod, until they look at the way out.
+13. The server stops sending a player their own character while they are in a pod, until they look at the way out. From then on
+    it sends them the character as it sits there.
 14. Whoever disconnects from a pod after the lift-off has extracted.
 15. A capsule called just before the time runs out leaves early enough to have taken its players when the raid ends. It
     doesn't wait for anyone then.

@@ -19,6 +19,7 @@ public sealed class MapData
             : throw Malformed($"its level script class '{levelScriptClass}' is not an object path");
         GameMode = content.GameMode;
         StreamingCells = content.StreamingCells;
+        PlacedLevels = GameDataIndex.Unique(content.PlacedLevels.Select(level => (level.Package, level)), $"placed level of {WorldName}");
         DataLayers = content.DataLayers;
         LootSocketMeshes = content.LootSocketMeshes;
         LootSockets = content.LootSockets;
@@ -67,6 +68,12 @@ public sealed class MapData
         LandedExtractors = content.LandedExtractors;
         BeaconPanels = content.BeaconPanels;
         LaunchTowerBoxes = content.LaunchTowerBoxes;
+        Husks = content.Husks;
+        SupplyDepots = content.SupplyDepots;
+        FlashFreezes = content.FlashFreezes;
+        QuestObjects = content.QuestObjects;
+        Bridges = content.Bridges;
+        BirdFlocks = content.BirdFlocks;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -129,6 +136,9 @@ public sealed class MapData
 
     /// <summary>The generated World Partition cell packages, in ordinal order.</summary>
     public ImmutableArray<string> StreamingCells { get; }
+
+    /// <summary>The levels the map places as a whole, by package: each client has one under a package name of its own. Empty on most maps.</summary>
+    public IReadOnlyDictionary<string, PlacedLevel> PlacedLevels { get; }
 
     /// <summary>The runtime data layers: the parts of the map a raid turns on, by its lighting and its round.</summary>
     public ImmutableArray<DataLayer> DataLayers { get; }
@@ -270,6 +280,24 @@ public sealed class MapData
 
     /// <summary>The boxes on the launch towers in rounds with the Launch Tower Loot condition; null on a map without any, and in game data older than them.</summary>
     public LaunchTowerBoxes? LaunchTowerBoxes { get; }
+
+    /// <summary>The wrecks of ARCs the map places; null on a map without any, and in game data older than them.</summary>
+    public Husks? Husks { get; }
+
+    /// <summary>The supply depots, which take field crates; null on a map without any, and in game data older than them.</summary>
+    public SupplyDepots? SupplyDepots { get; }
+
+    /// <summary>The blizzards that come and go in raids on the map; null on a map without any, and in game data older than them.</summary>
+    public FlashFreezes? FlashFreezes { get; }
+
+    /// <summary>The placed objects only players on a quest may use; none in game data older than them.</summary>
+    public ImmutableArray<QuestObject> QuestObjects { get; }
+
+    /// <summary>The bridges that move, with their levers; none on most maps, and in game data older than them.</summary>
+    public ImmutableArray<BridgeGroup> Bridges { get; }
+
+    /// <summary>The flocks of birds; empty on a map without any, and in game data older than them.</summary>
+    public ImmutableArray<BirdFlock> BirdFlocks { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

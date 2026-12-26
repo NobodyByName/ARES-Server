@@ -32,6 +32,9 @@ public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
     /// <summary>Whether the held item is the Snap Hook, drawn and not being put away, so its primary use throws.</summary>
     public bool SnapHookReady { get; init; }
 
+    /// <summary>The Grappling Hook in hand, drawn and not being put away, or null when it is not.</summary>
+    public GrapplingHookInHand? GrapplingHook { get; init; }
+
     /// <summary>Whether the item's data enables aiming.</summary>
     public bool EnablesZoom { get; init; }
 

@@ -8,16 +8,20 @@ public static class ClassPaths
     public const string BpPioneerPlayerStateC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerState.BP_PioneerPlayerState_C";
     public const string BpArcRaidersGameModeSalvageC = "/Game/Pioneer/Core/GameModes/BP_ArcRaidersGameModeSalvage.BP_ArcRaidersGameModeSalvage_C";
     public const string BpPioneerGameModeC = "/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C";
+    public const string BpActivatableZiplineC = "/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C";
     public const string BpDbnoFlareActorC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareActor.BP_DBNO_FlareActor_C";
     public const string BpDbnoFlareLauncherC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareLauncher.BP_DBNO_FlareLauncher_C";
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
+    public const string BpAmbientBirdsChaffinchC = "/Game/Pioneer/Effects/Blueprints/Animals/BP_AmbientBirds_Chaffinch.BP_AmbientBirds_Chaffinch_C";
     public const string BpDistantArcActivityManagerC = "/Game/Pioneer/Effects/DistantActivity/BP_DistantArcActivityManager.BP_DistantArcActivityManager_C";
+    public const string BpFlashFreezeLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
     public const string BpMobilityGadgetSnapHookC = "/Game/Pioneer/Items/MobilityGadgets/SnapHook/BP_MobilityGadget_SnapHook.BP_MobilityGadget_SnapHook_C";
     public const string BpWItemDeployableJumpMineBaseC = "/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C";
     public const string BpItemBasicMeleeWeaponC = "/Game/Pioneer/Items/_GENERATED_/P2Prototype/BasicMeleeWeapon/BP_Item_BasicMeleeWeapon.BP_Item_BasicMeleeWeapon_C";
+    public const string ActivatableStaticZipline = "/Script/Angelscript.ActivatableStaticZipline";
     public const string ActorAudioDataComponent = "/Script/Angelscript.ActorAudioDataComponent";
     public const string AnnouncementHandlerComponent = "/Script/Angelscript.AnnouncementHandlerComponent";
     public const string AutobotModule = "/Script/Angelscript.AutobotModule";
@@ -31,6 +35,7 @@ public static class ClassPaths
     public const string CarryableBase = "/Script/Angelscript.CarryableBase";
     public const string CarryableComponent = "/Script/Angelscript.CarryableComponent";
     public const string CharacterCustomizationComponent = "/Script/Angelscript.CharacterCustomizationComponent";
+    public const string ClientMapMarkerComponent = "/Script/Angelscript.ClientMapMarkerComponent";
     public const string ClimbableLadder = "/Script/Angelscript.ClimbableLadder";
     public const string ColdSnapActor = "/Script/Angelscript.ColdSnapActor";
     public const string ColdSnapCharacterComponent = "/Script/Angelscript.ColdSnapCharacterComponent";
@@ -47,6 +52,7 @@ public static class ClassPaths
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";
     public const string DropzoneComponent = "/Script/Angelscript.DropzoneComponent";
+    public const string DynamicThreatLevelReplicator = "/Script/Angelscript.DynamicThreatLevelReplicator";
     public const string ElectromagneticLightningStorm = "/Script/Angelscript.ElectromagneticLightningStorm";
     public const string EmbarkGameModeRoot = "/Script/Angelscript.EmbarkGameModeRoot";
     public const string EmbarkGameState = "/Script/Angelscript.EmbarkGameState";
@@ -60,6 +66,8 @@ public static class ClassPaths
     public const string FieldRepairComponent = "/Script/Angelscript.FieldRepairComponent";
     public const string FieldSalvagingComponent = "/Script/Angelscript.FieldSalvagingComponent";
     public const string FirearmItem = "/Script/Angelscript.FirearmItem";
+    public const string FlashFreeze = "/Script/Angelscript.FlashFreeze";
+    public const string FlashFreezeArea = "/Script/Angelscript.FlashFreezeArea";
     public const string FrigateRoundManager = "/Script/Angelscript.FrigateRoundManager";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
@@ -88,9 +96,13 @@ public static class ClassPaths
     public const string LootContainerSingle = "/Script/Angelscript.LootContainerSingle";
     public const string LootInteractionComponent = "/Script/Angelscript.LootInteractionComponent";
     public const string LootStateMachineComponent = "/Script/Angelscript.LootStateMachineComponent";
+    public const string MapMarkerComponent = "/Script/Angelscript.MapMarkerComponent";
+    public const string MapMarkerComponentInterface = "/Script/Angelscript.MapMarkerComponentInterface";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
+    public const string MovablePlatform = "/Script/Angelscript.MovablePlatform";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
+    public const string PoiMapMarkerComponent = "/Script/Angelscript.POIMapMarkerComponent";
     public const string PhysicsSpreadEffectWorldItem = "/Script/Angelscript.PhysicsSpreadEffectWorldItem";
     public const string Pickup = "/Script/Angelscript.Pickup";
     public const string PingManager = "/Script/Angelscript.PingManager";
@@ -154,6 +166,7 @@ public static class ClassPaths
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
+    public const string SupplyStation = "/Script/Angelscript.SupplyStation";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
@@ -170,6 +183,8 @@ public static class ClassPaths
     public const string WorldItem = "/Script/Angelscript.WorldItem";
     public const string WorldItemBase = "/Script/Angelscript.WorldItemBase";
     public const string WorldItemInterface = "/Script/Angelscript.WorldItemInterface";
+    public const string ZiplineAnchorActor = "/Script/Angelscript.ZiplineAnchorActor";
+    public const string ZiplineAnchorBase = "/Script/Angelscript.ZiplineAnchorBase";
     public const string AngelscriptAbilitySystemComponent = "/Script/AngelscriptGAS.AngelscriptAbilitySystemComponent";
     public const string AngelscriptAttributeSet = "/Script/AngelscriptGAS.AngelscriptAttributeSet";
     public const string Object = "/Script/CoreUObject.Object";
@@ -277,6 +292,7 @@ public static class StructPaths
     public const string DistantLightsData = "/Script/Angelscript.DistantLightsData";
     public const string DropZoneAcceptedCarryableInfo = "/Script/Angelscript.DropZoneAcceptedCarryableInfo";
     public const string DropZoneAcceptedItemInfo = "/Script/Angelscript.DropZoneAcceptedItemInfo";
+    public const string DynamicThreatRepData = "/Script/Angelscript.DynamicThreatRepData";
     public const string EmoteActionAssetIdArray = "/Script/Angelscript.EmoteActionAssetIdArray";
     public const string EmoteAnimationData = "/Script/Angelscript.EmoteAnimationData";
     public const string EmoteDialogueData = "/Script/Angelscript.EmoteDialogueData";
@@ -298,6 +314,7 @@ public static class StructPaths
     public const string MlLevelInstanceReplicatedData = "/Script/Angelscript.MLLevelInstanceReplicatedData";
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
     public const string MasteryObjectiveAnnouncementInfoData = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData";
+    public const string MovablePlatformStateSnapshot = "/Script/Angelscript.MovablePlatformStateSnapshot";
     public const string MultiProbeContainerStateData = "/Script/Angelscript.MultiProbeContainerStateData";
     public const string MultiStageSpawnOrchestratorInfo = "/Script/Angelscript.MultiStageSpawnOrchestratorInfo";
     public const string NetLightningRequest = "/Script/Angelscript.NetLightningRequest";
@@ -456,6 +473,7 @@ public static class EnumPaths
     public const string ELoadoutSlot = "/Script/Angelscript.ELoadoutSlot";
     public const string ELockedRoomExploitPreventionAreaState = "/Script/Angelscript.ELockedRoomExploitPreventionAreaState";
     public const string EMasteryObjectiveAnnouncementType = "/Script/Angelscript.EMasteryObjectiveAnnouncementType";
+    public const string EMovablePlatformState = "/Script/Angelscript.EMovablePlatformState";
     public const string EMultiProbeContainerState = "/Script/Angelscript.EMultiProbeContainerState";
     public const string EMultiProbeDoorAnimation = "/Script/Angelscript.EMultiProbeDoorAnimation";
     public const string EPioneerPingBroadcastType = "/Script/Angelscript.EPioneerPingBroadcastType";
@@ -470,6 +488,7 @@ public static class EnumPaths
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
     public const string ESimpleLootActivityState = "/Script/Angelscript.ESimpleLootActivityState";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";
+    public const string ESupplyStationHatchState = "/Script/Angelscript.ESupplyStationHatchState";
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";
     public const string ETetherKnockBackStrengthBias = "/Script/Angelscript.ETetherKnockBackStrengthBias";
     public const string ETetherType = "/Script/Angelscript.ETetherType";

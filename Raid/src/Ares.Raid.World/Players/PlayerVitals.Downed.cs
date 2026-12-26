@@ -54,6 +54,7 @@ public sealed partial class PlayerVitals
     private readonly DownedModifiers _downedModifiers;
     private readonly Func<double>? _clock;
     private PlayerDownedState? _downed;
+    private bool _bleedHeld;
 
     /// <summary>Raised when the character's life state changed (it went down, died or was revived), after the change.</summary>
     public event Action<PlayerStateStatus>? StatusChanged;
@@ -133,6 +134,33 @@ public sealed partial class PlayerVitals
         }
     }
 
+    /// <summary>Holds the bleed of the character from now on while it is downed, also when it only goes down later, or lets it run again.</summary>
+    /// <param name="held">Whether the bleed is held.</param>
+    public void HoldBleed(bool held)
+    {
+        double now = Now();
+        Advance(now);
+        if (held == _bleedHeld)
+        {
+            return;
+        }
+
+        _bleedHeld = held;
+        if (!IsDbno || _downed is not { } downed)
+        {
+            return;
+        }
+
+        if (held)
+        {
+            downed.AddBleedBlock(now);
+        }
+        else
+        {
+            downed.RemoveBleedBlock(now);
+        }
+    }
+
     /// <summary>Downs the character now with its full downed health, whatever the damage rules (an operator's command).</summary>
     /// <returns>False when the character is not up or has no downed settings.</returns>
     public bool Down()
@@ -191,7 +219,10 @@ public sealed partial class PlayerVitals
 
     /// <summary>Revives the downed character now: it gets up with <see cref="PlayerDowning.ReviveHealth"/> and its bleed ends.</summary>
     /// <returns>False when the character is not downed.</returns>
-    public bool Revive()
+    public bool Revive() => ReviveAt(PlayerDowning.ReviveHealth(MaxHealth));
+
+    // Revives the downed character now with `health` clamped to [0, MaxHealth] and ends its bleed.
+    private bool ReviveAt(double health)
     {
         Advance(Now());
         if (Status != PlayerStateStatus.Dbno)
@@ -200,7 +231,7 @@ public sealed partial class PlayerVitals
         }
 
         _downed = null;
-        Health = PlayerDowning.ReviveHealth(MaxHealth);
+        Health = Math.Min(MaxHealth, Math.Max(0, health));
         SetStatus(PlayerStateStatus.Alive);
         return true;
     }
@@ -246,6 +277,11 @@ public sealed partial class PlayerVitals
     private void GoDown(double at, double dbnoHealth, PlayerDeathCause cause, long? attacker = null)
     {
         _downed = new PlayerDownedState(_downedData!, _downedSettings, at, dbnoHealth, _downedModifiers.BleedRate);
+        if (_bleedHeld)
+        {
+            _downed.AddBleedBlock(at);
+        }
+
         DbnoHealth = _downed.DbnoHealth;
         DownedAt = at;
         DownedCause = cause;
@@ -264,10 +300,11 @@ public sealed partial class PlayerVitals
         Died?.Invoke(Death);
     }
 
-    // A change of the life state ends a knockout in progress: the character died or got up.
+    // A change of the life state ends any knockout or revive in progress: the character died or got up.
     private void SetStatus(PlayerStateStatus status)
     {
         Knockout = null;
+        Reviving = null;
         Status = status;
         StatusVersion++;
         StatusChanged?.Invoke(status);

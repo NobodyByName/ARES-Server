@@ -113,6 +113,47 @@ public sealed class ArcStrideTests
     }
 
     [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void It_leans_to_the_outside_of_a_turn_and_stands_level_after_it(int side)
+    {
+        ArcWalkingProfile profile = Profile with { Lean = 0.06 };
+        ArcStride stride = Place(profile);
+        Double3 behind = new(-5000, side * 1000, 0);
+
+        Run(stride, 1, ArcStrideOrder.Stand(behind));
+
+        // Turning at its fastest, to the right for a place on its right: its top points the other way.
+        Double3 up = ArcHoverMath.Rotate(stride.Turn, ArcHoverMath.Up);
+        double lean = Math.Asin(Double3.Dot(up, Double3.Cross(ArcHoverMath.Up, stride.Ahead))) * 180 / Math.PI;
+        Assert.InRange(lean * -side, (profile.TurnRate * 0.06) - 0.2, (profile.TurnRate * 0.06) + 0.2);
+
+        Run(stride, 8, ArcStrideOrder.Stand(behind));
+        Assert.True(stride.Still);
+        Assert.InRange(stride.Tilt, 0, 0.1);
+    }
+
+    [Fact]
+    public void It_lowers_itself_to_walk_and_rises_again_once_it_stands()
+    {
+        ArcStride stride = Place(Profile with { Rise = 20 });
+        Assert.Equal(Profile.Height + 20, stride.Location.Z, 0.01);
+
+        (double least, double most) = (double.PositiveInfinity, 0);
+        for (int step = 0; step < 30 * 8; step++)
+        {
+            stride.Step(Step, Toward(new Double3(100000, 0, 0), 300));
+            (least, most) = step < 30 * 3 ? (least, most) : (Math.Min(least, stride.Location.Z), Math.Max(most, stride.Location.Z));
+        }
+
+        Assert.InRange((least + most) / 2, Profile.Height - 3, Profile.Height + 3);
+
+        Run(stride, 6, ArcStrideOrder.Stand());
+        Assert.True(stride.Still);
+        Assert.InRange(stride.Location.Z, Profile.Height + 18, Profile.Height + 21);
+    }
+
+    [Theory]
     [InlineData(0, 1)]
     [InlineData(10, 0.79)]
     [InlineData(20, 0.61)]
@@ -331,6 +372,13 @@ public sealed class ArcStrideTests
     {
         ArcStride stride = new(Profile, WalkerShape.Walker, world);
         stride.Place(default, yaw);
+        return stride;
+    }
+
+    private static ArcStride Place(ArcWalkingProfile profile)
+    {
+        ArcStride stride = new(profile, WalkerShape.Walker, null);
+        stride.Place(default, 0);
         return stride;
     }
 

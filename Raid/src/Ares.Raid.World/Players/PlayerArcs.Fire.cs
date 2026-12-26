@@ -1,17 +1,46 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Players;
 
 // An ARC's weapon fire on its channel: the calls on its capability service, in the order the ARC made them.
 internal sealed partial class PlayerArcs
 {
+    // Seconds between two steps of a client's ARC weapons (UPioneerConstructableCapabilityService.TickFrequency, 33 Hz).
+    private const double WeaponStepSeconds = 0.03;
+
     // The ARC's capability calls the client lacks, as reliable bunches, one per moment of fire with its calls in order.
-    // Before the first call the service is named; calls wait until the client has the name, and a call that names a
-    // target waits until the client can resolve it. Shots go as bullet effects (ServiceShots) and are passed over here.
-    private ArcLink SendFire(IPlayerChannelsContext player, ReliableSender sender, WorldArc arc, ArcLink link)
+    // A call that names a target waits until the client can resolve it; the service itself was named while the channel
+    // opened. What follows a start waits for the client's next step: a start resets the weapon at the step after the one it
+    // came in, which would undo a wind-up that came along with it, and with it the laser. The attacks that ran when the
+    // channel opened go first. Shots go as bullet effects (ServiceShots) and are passed over here.
+    private ArcLink SendFire(IPlayerChannelsContext player, ReliableSender sender, WorldArc arc, ArcLink link, double now)
     {
+        if (now - link.StartSentAt < WeaponStepSeconds)
+        {
+            return link;
+        }
+
+        if (link.Running.Count > 0)
+        {
+            ArcFireMessage[] starts = [.. link.Running.Where(IsStart)];
+            if (starts.Length > 0)
+            {
+                if (!TargetsNamed(player, sender, starts))
+                {
+                    return link;
+                }
+
+                sender.Queue(ArcCapabilityService.CallBunch(arc, link.Channel, starts));
+                return link with { Running = [.. link.Running.Where(message => !IsStart(message))], StartSentAt = now };
+            }
+
+            sender.Queue(ArcCapabilityService.CallBunch(arc, link.Channel, link.Running));
+            link = link with { Running = [] };
+        }
+
         ArcFireLog log = player.Raid.Arcs.FireLog(arc);
         if (link.FireCursor >= log.End)
         {
@@ -34,11 +63,7 @@ internal sealed partial class PlayerArcs
             ArcFireMessage[] calls = [.. pending[index..end].Where(ArcCapabilityService.IsCall)];
             if (calls.Length > 0)
             {
-                // Both are asked for, so that the service's name and the target's names travel together.
-                bool named = ServiceNamed(sender, arc, ref link);
-                bool resolvable = calls.OfType<ArcCapabilityEventMessage>().Aggregate(true, (all, call) => all & TargetNamed(player, sender, call.Event.Target));
-
-                if (!named || !resolvable)
+                if (!TargetsNamed(player, sender, calls))
                 {
                     break;
                 }
@@ -48,20 +73,18 @@ internal sealed partial class PlayerArcs
 
             cursor += end - index;
             index = end;
+            if (calls.Any(IsStart))
+            {
+                return link with { FireCursor = cursor, StartSentAt = now };
+            }
         }
 
         return link with { FireCursor = cursor };
     }
 
-    // Whether the client has the ARC's capability service named; the first time, the name is queued.
-    private static bool ServiceNamed(ReliableSender sender, WorldArc arc, ref ArcLink link)
-    {
-        if (link.ServiceKey is { } key)
-        {
-            return !sender.Pending(key);
-        }
+    private static bool IsStart(ArcFireMessage message) => message is ArcCapabilityEventMessage { Event.Type: CapabilityEventType.Start };
 
-        link = link with { ServiceKey = sender.Queue(ArcCapabilityService.ExportBunch(arc)) };
-        return false;
-    }
+    // Whether the client can resolve every target the calls name; the names it lacks are all queued.
+    private bool TargetsNamed(IPlayerChannelsContext player, ReliableSender sender, IReadOnlyList<ArcFireMessage> calls) =>
+        calls.OfType<ArcCapabilityEventMessage>().Aggregate(true, (all, call) => all & TargetNamed(player, sender, call.Event.Target));
 }

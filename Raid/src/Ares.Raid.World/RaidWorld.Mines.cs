@@ -33,7 +33,7 @@ public sealed partial class RaidWorld
     // collision. A beacon goes nowhere in a raid that opens none of its panels, or that has as many as clients can be shown.
     internal MinePlacing? PlacingFor(CameraView? view, double now) => view is { } looks && Collision is not null
         ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now),
-            BeaconPanels is not null && Beacons.All.Count < Channels.BeaconDrops.Count ? Beacons.Standing(WorldSeconds(now)) : null)
+            BeaconPanels is { Opens: true } && Beacons.All.Count < Channels.BeaconDrops.Count ? Beacons.Standing(WorldSeconds(now)) : null)
         : null;
 
     // Sets up a mine a raider put down.

@@ -5,7 +5,9 @@ using Ares.GameDataExtract.Registry;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Replication;
 
 namespace Ares.GameDataExtract.Tests;
 
@@ -148,18 +150,63 @@ public sealed class ItemReaderTests
     }
 
     [Fact]
-    public void Only_healing_shield_repair_and_defib_classes_are_healing_items()
+    public void Only_healing_shield_repair_and_defib_classes_and_items_that_affect_stamina_are_healing_items()
     {
         ItemSources sources = Sources();
 
-        Assert.Equal(HealingEffectKind.Health, HealingItemReader.KindOf(sources, "UHealingDualUseItem"));
-        Assert.Equal(HealingEffectKind.Shield, HealingItemReader.KindOf(sources, "UIntegratedShieldRepairItem"));
-        Assert.Equal(HealingEffectKind.Revive, HealingItemReader.KindOf(sources, "UIntegratedDefibItem"));
-        Assert.Null(HealingItemReader.KindOf(sources, "UDualUseItem"));
-        Assert.Null(HealingItemReader.KindOf(sources, "UFirearmItem"));
+        Assert.Equal(HealingEffectKind.Health, Kind("UHealingDualUseItem", PropertyNames.Stamina));
+        Assert.Equal(HealingEffectKind.Shield, Kind("UIntegratedShieldRepairItem"));
+        Assert.Equal(HealingEffectKind.Revive, Kind("UIntegratedDefibItem"));
+        Assert.Equal(HealingEffectKind.Stamina, Kind("UDualUseItem", PropertyNames.Stamina));
+        Assert.Null(Kind("UDualUseItem", PropertyNames.Health));
+        Assert.Null(Kind("UDualUseItem"));
+        Assert.Null(Kind("UFirearmItem", PropertyNames.Stamina));
         Assert.Throws<InvalidDataException>(() => HealingItemReader.Definition(sources, "DA_Gun", "BP_Gun_C", "UFirearmItem",
             UntypedBag.Of([]), UntypedBag.Of([]), null, null));
+        return;
+
+        HealingEffectKind? Kind(string scriptClass, string? attribute = null) =>
+            HealingItemReader.KindOf(sources, scriptClass, () => attribute is null ? UntypedBag.Of([]) : Affecting(attribute));
     }
+
+    [Fact]
+    public void An_item_that_restores_stamina_takes_what_it_gives_from_its_effects()
+    {
+        ItemSources sources = Sources();
+        PropertyBag asset = UntypedBag.Of(new Dictionary<string, object> { ["bConsumedOnUse"] = true });
+        GameplayEffectDefinition atOnce = Effect(GameplayEffectDurationPolicy.Instant, null, 0, 150);
+        GameplayEffectDefinition overTime = Effect(GameplayEffectDurationPolicy.HasDuration, 10, 0.1, 0.5);
+
+        HealingItemDefinition both = Definition(atOnce, overTime);
+        Assert.Equal((HealingEffectKind.Stamina, 150.0, true, 10.0, 0.0), (both.Kind, both.Amount, both.OverTime, both.Duration, both.HoldDuration));
+        Assert.Equal((true, true, false), (both.ConsumedOnUse, both.StopWhenAtMax, both.BlockUseWhileStaminaRechargeBlocked));
+        Assert.Equal([atOnce, overTime], both.StaminaEffects);
+        Assert.Equal((150.0, false, 0.0), (Definition(atOnce).Amount, Definition(atOnce).OverTime, Definition(atOnce).Duration));
+        Assert.Equal((0.0, true, 10.0), (Definition(overTime).Amount, Definition(overTime).OverTime, Definition(overTime).Duration));
+
+        Assert.Throws<InvalidDataException>(() => Definition());
+        Assert.Throws<InvalidDataException>(() => Definition(Effect(GameplayEffectDurationPolicy.Instant, null, 0, -5)));
+        Assert.Throws<InvalidDataException>(() => Definition(Effect(GameplayEffectDurationPolicy.Infinite, null, 0.1, 5)));
+        Assert.Throws<InvalidDataException>(() => Definition(Effect(GameplayEffectDurationPolicy.HasDuration, 10, 0, 5)));
+        return;
+
+        HealingItemDefinition Definition(params GameplayEffectDefinition[] effects) =>
+            HealingItemReader.Definition(sources, "DA_Shot", "BP_Shot_C", "UDualUseItem", Affecting(PropertyNames.Stamina), asset, "Effect_C", null, effects);
+
+        static GameplayEffectDefinition Effect(GameplayEffectDurationPolicy policy, double? duration, double period, double stamina) =>
+            new("GE_Test_C", policy, duration, period, true, GameplayPeriodInhibitionPolicy.NeverReset,
+                [
+                    new GameplayEffectModifier(PropertyNames.Stamina, GameplayModifierOperation.AddBase, GameplayMagnitudeKind.ScalableFloat, stamina, 0, 0, null,
+                        GameplayAttributeSource.Source, false),
+                ],
+                [], [], [], [], []);
+    }
+
+    /// <summary>The values of an item class that affects one attribute.</summary>
+    private static PropertyBag Affecting(string attribute) => UntypedBag.Of(new Dictionary<string, object>
+    {
+        ["PrimaryAffectedAttribute"] = UntypedBag.Of(new Dictionary<string, object> { ["AttributeName"] = attribute }),
+    });
 
     /// <summary>Item sources over the current script layouts, without packages or registry assets.</summary>
     private static ItemSources Sources() =>

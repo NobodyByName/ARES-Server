@@ -163,24 +163,33 @@ public sealed class DoorCatalog
 
     /// <summary>
     /// Exports a door's buttons (with the door and its cell): the open/close and breach buttons in one bunch, the unlock
-    /// button in another (every export repeats the whole path, and all four do not fit in one packet).
+    /// button in another (every export repeats the whole path, and all four do not fit in one packet). The client's own name
+    /// of a placed level is longer still: there each button has its bunch.
     /// </summary>
     /// <param name="door">The door.</param>
+    /// <param name="levels">The placed levels the client has, with its own names for them.</param>
     /// <returns>The bunches.</returns>
-    public IReadOnlyList<ChannelBunch> ExportBunches(Door door)
+    public IReadOnlyList<ChannelBunch> ExportBunches(Door door, IReadOnlyDictionary<string, string> levels)
     {
         ArgumentNullException.ThrowIfNull(door);
+        ArgumentNullException.ThrowIfNull(levels);
+        if (levels.ContainsKey(door.Cell))
+        {
+            return [.. ((ulong[])[.. door.Buttons, door.Breach, door.Unlock ?? 0]).Where(button => button != 0).Select(button => Bunches.Exports(Exports, [button], levels))];
+        }
+
         ChannelBunch buttons = Bunches.Exports(Exports, door.Breach == 0 ? [.. door.Buttons] : [.. door.Buttons, door.Breach]);
         return door.Unlock is { } unlock ? [buttons, Bunches.Exports(Exports, [unlock])] : [buttons];
     }
 
     /// <summary>Exports an exploit prevention area (with its cell).</summary>
     /// <param name="area">The area.</param>
+    /// <param name="levels">The placed levels the client has, with its own names for them.</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch AreaExportBunch(ExploitArea area)
+    public ChannelBunch AreaExportBunch(ExploitArea area, IReadOnlyDictionary<string, string> levels)
     {
         ArgumentNullException.ThrowIfNull(area);
-        return Bunches.Exports(Exports, [area.Guid]);
+        return Bunches.Exports(Exports, [area.Guid], levels);
     }
 
     /// <summary>Opens an exploit prevention area's channel with its state.</summary>
@@ -368,11 +377,15 @@ public sealed class DoorStates
     /// <returns>The state.</returns>
     public (DoorState State, int Revision, double? Until) Get(int index) => _states[index];
 
-    /// <summary>Whether a door's open/close buttons work: not barricaded, locked, without power or a raised barrier.</summary>
+    /// <summary>
+    /// Whether a door's open/close buttons work: not barricaded, locked, without power or a raised barrier. Those of a door
+    /// that opens for good when it is unlocked never do.
+    /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>True when a press can open or close it.</returns>
     public bool Usable(int index) =>
-        Present(index) && !_raised.Contains(index) && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
+        Present(index) && !_raised.Contains(index) && _placements[index] is not { StartAsLocked: true, OpensForGood: true }
+        && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
     /// <summary>
     /// Whether the way through a door is open: a door that opens or closes changes that halfway, while clients see its leaves
@@ -585,7 +598,10 @@ public sealed class DoorStates
     /// <returns>True until the door is unlocked.</returns>
     public bool RoomLocked(int index) => !(_placements[index].StartAsLocked && _states[index].State.Lock == DoorLockState.Unlocked);
 
-    /// <summary>Unlocks a locked door with unlock items; its open/close buttons then work (unless it is barricaded or without power).</summary>
+    /// <summary>
+    /// Unlocks a locked door with unlock items; its open/close buttons then work (unless it is barricaded or without power). One
+    /// that opens for good (<see cref="DoorPlacement.OpensForGood"/>) opens at the next <see cref="Advance"/> instead.
+    /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>Whether the door was unlocked.</returns>
     public bool Unlock(int index)
@@ -675,13 +691,19 @@ public sealed class DoorStates
         _opening.Enqueue(index);
     }
 
-    // A door stays unlocked; it keeps its other states.
+    // A door stays unlocked; it keeps its other states, unless its Blueprint opens it now.
     private void Unlocked(int index)
     {
         (DoorState state, int revision, double? until) = Get(index);
-        if (state.Lock == DoorLockState.Locked)
+        if (state.Lock != DoorLockState.Locked)
         {
-            _states[index] = (state with { Lock = DoorLockState.Unlocked }, revision + 1, until);
+            return;
+        }
+
+        _states[index] = (state with { Lock = DoorLockState.Unlocked }, revision + 1, until);
+        if (_placements[index].OpensForGood)
+        {
+            _opening.Enqueue(index);
         }
     }
 

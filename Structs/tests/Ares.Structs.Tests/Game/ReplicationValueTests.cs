@@ -246,6 +246,25 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void An_enum_in_an_array_element_takes_the_bits_its_maximum_needs()
+    {
+        PropertyCodec codec = new(new ValueCodec(Catalog, [PointOfInterestClasses.LootValueEnum], new Dictionary<ulong, string> { [9] = PointOfInterestClasses.MarkerClass }));
+        PropertyLayout layout = new(Catalog, PointOfInterestClasses.LootValues);
+        object?[] list = [new Dictionary<string, object?> { [PropertyNames.Component] = 9UL, [PropertyNames.ThreatLevel] = (ulong)PointOfInterestLootValue.High }];
+        ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.DynamicThreat] = list });
+
+        BitReader reader = new(block.Payload, block.PayloadBits);
+        Assert.False(reader.ReadBit());
+        Assert.Equal((uint)layout.Command(PropertyNames.DynamicThreat).Handle, reader.ReadPacked());
+        Assert.Equal(1UL, reader.ReadBits(16));
+        Assert.Equal((1U, 9UL, 2U), (reader.ReadPacked(), NetGuid.Read(reader), reader.ReadPacked()));
+        Assert.Equal(3UL, reader.ReadBits(3));
+        Assert.Equal((0U, 0U), (reader.ReadPacked(), reader.ReadPacked()));
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal(list, codec.Decode(layout, block, swapActorRoles: false)[PropertyNames.DynamicThreat]);
+    }
+
+    [Fact]
     public void Struct_parameters_without_their_own_serializer_are_sent_as_their_members()
     {
         RpcCodec codec = new(Values(new Dictionary<ulong, string> { [13280] = PlayerClasses.Pawn.Class }));

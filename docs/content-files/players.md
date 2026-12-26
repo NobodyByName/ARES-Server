@@ -10,6 +10,7 @@
 - [Carried objects](#carried-objects)
 - [Mines](#mines)
 - [Bull Rush](#bull-rush)
+- [Grappling Hook](#grappling-hook)
 
 ## Damage and death
 
@@ -88,7 +89,7 @@ The official value isn't known for:
 - `damagePerPoint` of every ARC except the wasp, hornet, surveyor, leaper, bastion, bombardier, rocketeer and matriarch
 - every `killAssist`
 - `knockdown` and `knockdownAssist`
-- the amounts for breaching a door and for retrieving data in the Hidden Bunker
+- the amounts for breaching a door, for retrieving data in the Hidden Bunker and for the supply depots
 
 ### Console commands
 
@@ -96,6 +97,8 @@ The official value isn't known for:
 | --- | --- |
 | `experience <account>` | Shows the player's total and level. |
 | `experience <account> set <total>` | Replaces the total. The player sees it from their next sign-in or raid. |
+| `level <account>` | Shows the player's level and total. |
+| `level <account> set <level>` | Moves the player to the start of a level, up or down: 0 to the last one in `levels`. The player sees it from their next sign-in or raid. |
 
 ## Skill tree
 
@@ -189,12 +192,29 @@ they stand, how hard they are thrown and what a player can't do meanwhile. `carr
 | `lettingGoSeconds` | How long an object stays in the hands of a player who puts it down, from 0 to 0.8. Any longer and it would jump back into their hands on their screen. |
 | `cullDistance` | How far away players see an object, in centimetres. |
 | `leftOut` | Objects no raid spawns, by technical name (`BP_Carryable_Object` is the field crate). The raid server refuses a name the game doesn't have. |
+| `depotsRefill` | Whether a supply depot takes another field crate after its first. Without this field it does. |
 
 These are ARES's guesses:
 
 - Both numbers above.
 - A player who dies, extracts or leaves the raid drops the object where they were.
 - An object lies where it fell for the rest of the raid, and is never moved back.
+
+### Supply depots
+
+A field crate goes into the hatch of a supply depot. The Dam has six depots, the Spaceport five, the Buried City three and
+Riven Tides one. The hatch shuts, the depot's lamps go on, and anyone can take what is inside. Three seconds after it shut, the
+hatch opens again.
+
+The game files say which object a depot takes, how long the hatch moves and stays shut, and that there is loot. These are
+ARES's guesses:
+
+- What is inside: the pool with the tag `Loot.Activity.ColonyDrop` in [`loot-contents.json`](loot.md#what-it-holds).
+- The experience: `DA_InteractQuest_DropColonySupply` in `experience.json` for each crate, which only the player who brought it
+  gets, and `DA_InteractQuest_SearchColonySupply` for looking inside.
+- The loot is there once the hatch has shut. The lamps go off when someone looks inside.
+- A depot takes any number of crates. The loot of a new one joins what is left, as far as there is room, and waits while someone
+  is looking inside.
 
 ## Mines
 
@@ -245,3 +265,16 @@ no damage, and an ARC turns on the raider who rushed it.
 | `weak` | The force of a rush that starts with less than 40 stamina, or right at the start of a sprint. |
 
 All four values are guesses, and so is that an ARC gets the same push as a raider and turns on whoever rushed it.
+
+## Grappling Hook
+
+`grappling-hook.json` sets what using the Grappling Hook costs. How far it flies, how fast it reels in and how a raider swings
+on its rope are the game's own rules, which players' games run themselves, so they can't be changed here.
+
+| Field | Meaning |
+| --- | --- |
+| `durabilityPerHook` | Durability lost for each hook that held on to something, once it is back in hand, as a share of a new item's durability: from `0` (never wears) to `1` (gone after one). |
+
+A throw that catches nothing costs nothing. At no durability the hook can't be thrown any more.
+
+The value is a guess: the game gives a wear of 0.02 for a use of this item, but not what counts as a use.

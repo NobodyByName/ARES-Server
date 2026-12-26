@@ -3,11 +3,13 @@
     "bodyRadius": 200,
     "mass": 2000,
     "height": 153,
+    "rise": 18,
     "idleSpeed": 205,
     "alertSpeed": 205,
     "chaseSpeed": 205,
     "acceleration": 300,
     "turnRate": 70,
+    "lean": 0.06,
     "stopDistance": 1500,
     "replanSeconds": 1,
     "stance": [
@@ -19,8 +21,8 @@
       { "bone": "LowerLeg_01_R_03", "forward": -360, "right": 160, "phase": 0.87 }
     ],
     "strides": [
-      { "speed": 100, "seconds": 1.6, "standing": 0.6, "lift": 35, "bob": 3, "sway": 1 },
-      { "speed": 205, "seconds": 1.25, "standing": 0.55, "lift": 45, "bob": 4, "sway": 1 }
+      { "speed": 100, "seconds": 1.6, "standing": 0.6, "lift": 35, "bob": 3, "sway": -1.5 },
+      { "speed": 205, "seconds": 1.25, "standing": 0.55, "lift": 45, "bob": 4, "sway": -2.3 }
     ],
     "climbs": [
       { "slope": 0, "share": 1 },
@@ -80,6 +82,16 @@
   },
   "bodyHits": {
     "touchDistance": 5
+  },
+  "throwOff": {
+    "onTopSeconds": 5,
+    "forgetSeconds": 0.5,
+    "combatOnly": true,
+    "waitsForGun": true,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 300,
+    "shake": { "delaySeconds": 0.5, "seconds": 2, "degrees": 25, "throwSpeed": 500, "throwRise": 500 }
   },
   "awareness": {
     "sightRange": 4971,

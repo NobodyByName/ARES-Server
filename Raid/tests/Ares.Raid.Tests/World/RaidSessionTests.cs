@@ -25,11 +25,13 @@ public sealed class RaidSessionTests
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
     // game state's world item classes, the first loot containers around the start and the character's emote
     // component with the emotes' animation sequences and emote list, the class defaults of the downed, dead,
-    // electrified, carried load, shield speed, burning, grabbed, Jolt Mine, gas and giant's stun effects among the ability exports, the
+    // electrified, carried load, shield speed, burning, grabbed, Jolt Mine, gas, giant's stun and extraction seat effects among the ability exports, the
     // character opening with its properties and controller, the active playable area with the character's registration to it,
     // the raider hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at
-    // rest, the gun's spread and recoil, which start from nothing, and the character's crafting and repair components.
-    private const string ReferenceTrace = "0b20d6238f82fd5225f9e5adf38b5e7eb3f0eff88cb172141c74f67b0a60a6f2";
+    // rest, the gun's spread and recoil, which start from nothing, the character's crafting and repair components, the two
+    // wrecks of ARCs by the first door, the classes of the items a character can hold, the Grappling Hook's and the Adrenaline Shot's among them,
+    // the quest objects in the first levels, which are not for everyone, the zipline launcher in the first door's level, the bridges with their levers there, and the supply depot there.
+    private const string ReferenceTrace = "426f52747f9dff6949f7ea27f143c22bc530cad71cd794c9b62b97cee0c10cef";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
@@ -78,10 +80,10 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         session.ComponentCall(6, session.Player.Pawn, "InventoryComponent");
-        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:PingManager"], session.Channels.IgnoredCalls["path:InventoryComponent"]));
-        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "PingManager"));
+        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:HitFeedback"], session.Channels.IgnoredCalls["path:InventoryComponent"]));
+        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "HitFeedback"));
     }
 
     [Fact]
@@ -89,16 +91,16 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         int before = session.Channels.IgnoredCalls.Values.Sum();
         for (int call = 0; call < 2 * PlayerChannels.MaxIgnoredCallNames; call++)
         {
             session.ComponentCall(2, session.Player.Controller, $"Unknown{call}");
         }
 
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         Assert.Equal(PlayerChannels.MaxIgnoredCallNames + 1, session.Channels.IgnoredCalls.Count);
-        Assert.Equal(2, session.Channels.IgnoredCalls["path:PingManager"]);
+        Assert.Equal(2, session.Channels.IgnoredCalls["path:HitFeedback"]);
         Assert.Equal(before + (2 * PlayerChannels.MaxIgnoredCallNames) + 1, session.Channels.IgnoredCalls.Values.Sum());
     }
 
@@ -206,7 +208,7 @@ public sealed class RaidSessionTests
         session.ReportVisible((session.Door.Cell, false, false));
         session.Flush("hidden");
         session.Service(123.0);
-        Assert.Equal(open.Order(), session.Sent.Where(bunch => bunch.CloseReason == Bunches.LevelUnloaded).Select(bunch => bunch.Channel).Order());
+        Assert.Equal(open.Order(), session.Sent.Where(bunch => bunch.CloseReason == Bunches.LevelUnloaded && bunch.Channel < ladders).Select(bunch => bunch.Channel).Order());
 
         session.Sent.Clear();
         session.ReportVisible((session.Door.Cell, true, false));
@@ -278,9 +280,11 @@ public sealed class RaidSessionTests
             session.Service(at);
         }
 
-        session.Input(30, 33, barricaded.Breach);
+        // Pressed on the run: the keys the client is about to let go of don't cancel it.
+        session.Input(30, 31, barricaded.Breach, forward: 100);
         session.Service(123.5);
-        session.Input(33, 36);
+        session.Input(31, 32, forward: 100);
+        session.Input(32, 36);
         Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
 
         session.Input(36, 39, forward: 100);

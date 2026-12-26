@@ -48,8 +48,29 @@ public sealed record ArcShootingProfile(
     double BulletEffectRange,
     double ImpactEffectRange)
 {
+    /// <summary>The <see cref="MaxFacingDegrees"/> of an ARC that fires whichever way it faces.</summary>
+    public const double AnyFacingDegrees = 180;
+
+    /// <summary>The <see cref="MaxPitchDegrees"/> of an ARC whose gun reaches straight up, and below zero the <see cref="MinPitchDegrees"/> of one that reaches straight down.</summary>
+    public const double AnyPitchDegrees = 90;
+
     /// <summary>Nearest target it starts a pattern on, in centimetres.</summary>
     public double MinDistance { get; init; }
+
+    /// <summary>
+    /// Most a flying ARC's heading may be off the way to its target for its gun to fire, in degrees; while it is off more, it
+    /// starts no pattern and a burst waits. Missiles that find their target by themselves and mortars leave whichever way it faces.
+    /// </summary>
+    public double MaxFacingDegrees { get; init; } = AnyFacingDegrees;
+
+    /// <summary>
+    /// How far down a flying ARC's gun reaches from the plane of its body, in degrees (negative is down). While its target
+    /// is outside its reach it starts no pattern and a burst waits, as with <see cref="MaxFacingDegrees"/>.
+    /// </summary>
+    public double MinPitchDegrees { get; init; } = -AnyPitchDegrees;
+
+    /// <summary>How far up a flying ARC's gun reaches from the plane of its body, in degrees (see <see cref="MinPitchDegrees"/>).</summary>
+    public double MaxPitchDegrees { get; init; } = AnyPitchDegrees;
 
     /// <summary>Whether it stops where it can fire at its target and stays there as long as it can, instead of going nearer between its patterns.</summary>
     public bool HoldsPosition { get; init; }

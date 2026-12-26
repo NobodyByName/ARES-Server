@@ -29,6 +29,9 @@ internal sealed class PlayerObserved : IPlayerFamily
 
     private Dictionary<long, ObservedPlayer> _observed = [];
 
+    // Characters opened so far, which numbers each opening.
+    private int _openings;
+
     private enum ObservedStage
     {
         Hidden,
@@ -49,6 +52,11 @@ internal sealed class PlayerObserved : IPlayerFamily
         copy._observed = new Dictionary<long, ObservedPlayer>(_observed);
         return copy;
     }
+
+    /// <summary>Which opening of a player's character this client has: a character that was closed and opened again has another number.</summary>
+    /// <param name="player">User id.</param>
+    /// <returns>The number, or null while the client does not have the character.</returns>
+    public int? CharacterOpening(long player) => _observed.TryGetValue(player, out ObservedPlayer observed) && observed.Stage == ObservedStage.Visible ? observed.Opening : null;
 
     /// <inheritdoc />
     public bool ChannelFailed(IPlayerChannelsContext player, int channel)
@@ -155,7 +163,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             _observed[member.Id] = observed.Stage switch
             {
                 ObservedStage.Hidden => OpenObservedState(raid, sender, other, stateChannel, squadmate),
-                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(player, sender, other, member, pawnChannel, motion, now),
+                ObservedStage.StateOpening or ObservedStage.Vanished => OpenObservedPawn(player, sender, other, member, pawnChannel, motion, now) with { Opening = ++_openings },
                 ObservedStage.PawnOpening => LinkObservedPawn(player, sender, other, stateChannel, observed),
                 ObservedStage.Linking => ShowObservedPawn(raid, sender, other, member, pawnChannel, observed, motion, look),
                 ObservedStage.Visible when look != observed.Look => SendLook(raid, sender, other, pawnChannel, observed, look),
@@ -193,8 +201,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
-    // The character's appearance, emote, crafting and carrying components, ability system and knockout, revive and loot interactions are named
-    // with the links; the emotes' animation sequences once per client.
+    // The character's appearance, emote, crafting and carrying components, ability system and knockout, revive, loot and grab removal
+    // interactions are named with the links; the emotes' animation sequences once per client.
     private static ObservedPlayer LinkObservedPawn(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, int stateChannel, ObservedPlayer observed)
     {
         RaidWorld raid = player.Raid;
@@ -206,7 +214,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         (ObjectExports abilityExports, ulong abilitySystem) = WorldState.AbilityExports(other);
         (ObjectExports interactionExports, ulong[] interactions) = state.DownedInteractionExports(other);
         (ObjectExports courierExports, ulong courier) = state.CourierExports(other);
-        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, craftingExports, abilityExports, interactionExports, courierExports])
+        (ObjectExports grabRemovalExports, ulong grabRemoval) = state.GrabRemovalExports(other);
+        ObjectExports exports = new([.. ((ObjectExports[])[appearanceExports, emoteExports, craftingExports, abilityExports, interactionExports, courierExports, grabRemovalExports])
             .SelectMany(group => group.Records.Values).DistinctBy(record => record.Guid)]);
         return observed with
         {
@@ -214,7 +223,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             Keys =
             [
                 sender.Queue(Bunches.Actor(stateChannel, state.ObservedPawnLinks(other))),
-                sender.Queue(Bunches.Exports(exports, [appearance, emote, crafting, abilitySystem, courier, .. interactions])),
+                sender.Queue(Bunches.Exports(exports, [appearance, emote, crafting, abilitySystem, courier, .. interactions, grabRemoval])),
                 .. player.ExportEmoteAnimations(sender),
             ],
         };
@@ -426,13 +435,15 @@ internal sealed class PlayerObserved : IPlayerFamily
     // unreliable frames whose delivery is not known yet, the look its character was last sent, the position in the
     // player's hit log up to which it was shown their hits, the bunch naming their character's health component and the
     // emote and the crafting it was last shown, the life state, the stamina and the hands it was shown, whether it was shown lying on
-    // the crouched capsule and which of the player's clients moves the character it has.
+    // the crouched capsule, which of the player's clients moves the character it has and the number of the character's opening.
     private readonly record struct ObservedPlayer(ObservedStage Stage, uint Tick = 0,
         IReadOnlyDictionary<int, PendulumSlot>? State = null, double SentAt = 0, ushort Pitch = 0, uint SentTick = 0)
     {
         public ReliableKey[] Keys { get; init; } = [];
 
         public int Client { get; init; }
+
+        public int Opening { get; init; }
 
         public ObservedLife Life { get; init; }
 

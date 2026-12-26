@@ -9,6 +9,7 @@
 - [Shrapnel](#shrapnel): when a Shredder throws its fragments
 - [Shotgun](#shotgun): when a Bully fires the shotgun it has next to its launcher
 - [Walking into players](#walking-into-players): what the bodies and legs of walking ARCs do to players in their way
+- [Throwing players off](#throwing-players-off): how some ARCs get rid of players who stand on them
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
@@ -39,6 +40,8 @@ speed and range) comes from the game data. To change how much damage players tak
 | `start.reengageSeconds` | Wait between bursts. |
 | `start.sightRequired` | `true`: only starts a burst while it sees its target. |
 | `start.maxTiltDegrees` | Doesn't start a burst while tilted more than this. |
+| `start.maxFacingDegrees` | Only for a Wasp, a Hornet or a Rocketeer: doesn't fire while it faces further away from its target than this, to either side. 180, any direction, when left out. |
+| `start.minPitchDegrees`, `start.maxPitchDegrees` | Only for a Wasp, a Hornet or a Rocketeer: how far down and up its gun reaches, in degrees from its body; negative is down. Doesn't fire at a target outside this. -90 and 90, any height, when left out. The Rocketeer's launcher hangs below it and reaches from 60 down to 10 up. |
 | `start.minDistance`, `start.maxDistance` | Only starts a burst on a target in this range. The nearest is 0 when left out. |
 | `start.holdsPosition` | `true`: stops where it can fire at its target and stays there until it no longer can, instead of going nearer between its bursts. `false` when left out. |
 | `timing.windUpExtraSeconds` | Added to the weapon's wind-up. |
@@ -71,7 +74,7 @@ on for it. `start.reengageSeconds` is then its wait after it was stopped.
 A Skulker fires slower the farther its target is, which comes from the game data. Where it shoots from is in
 [Shooting and hiding](arc-movement.md#shooting-and-hiding).
 
-A Bastion walks on toward its target while it fires, up to `walking.stopDistance`. It stands while its gun winds down, and
+A Bastion walks on toward its target while it fires, up to `walking.stopDistance`, or [to where it sees it](arc-movement.md#near-its-target). It stands while its gun winds down, and
 starts the next burst `start.reengageSeconds` later. Its gun follows its [head](arc-movement.md#walking), and it fires only
 while that points at its target. Its barrel ends three meters ahead of its middle, so it can't hit anyone under it or right
 beside it. Once its target is out of sight, or its gun couldn't point at it, for `interrupt.sightLossGraceSeconds`, it stops at
@@ -85,7 +88,8 @@ it is pushed away by its [shockwave](#shockwaves-and-long-jumps) instead.
 
 A Bully lobs one shell at a time as well, which bursts in the air into eight small grenades. They bounce and roll before they
 go off. How far away its target has to be, how long it waits between two shells and how its grenades bounce come from the
-game. That it stands still to fire, its first delay and how fast it notices players are guesses.
+game. It fires while it runs as well as while it stands, and [draws back](arc-movement.md#near-its-target) from players near it, whom
+its shells don't reach. That it fires on the run, its first delay and how fast it notices players are guesses.
 
 A Queen lobs three grenades in a row from the launcher on her head, or six when she has four targets or more. They go off
 where they land. The first goes to her target, the next ones to her other targets in turn, and each may come down farther off
@@ -234,6 +238,35 @@ hits nobody on its way is a guess, and so is that an ARC leaves a player who sta
 | Field | Meaning |
 | --- | --- |
 | `touchDistance` | How near a player counts as touched, in centimetres. A guess. |
+
+## Throwing players off
+
+`throwOff` in `arcs/bully.json`, `arcs/skulker.json`, `arcs/bastion.json` and `arcs/bombardier.json`: a player who stays on
+top of one of these for long enough is thrown off. A Bully and a Skulker push everyone on them away at once. A Bastion and a
+Bombardier shake their head and fling them off to its right halfway through; they only do so in a fight, and not while their
+gun cools down. It does no damage by itself, but the fall may. Players who are down stay where they are.
+
+The times, the push, the shake and how hard it flings come from the game data. How ARES knows that a player stands on an ARC,
+with `reach`, is a guess, so it may miss one or take one beside it for one on it. The Queen and the Matriarch don't throw
+players off yet.
+
+**To let players ride along:** leave `throwOff` out.
+
+| Field | Meaning |
+| --- | --- |
+| `onTopSeconds` | How long a player is on it before it throws them off. |
+| `onTopDamage` | Optional: it also does once a player on it did this much damage to its body. |
+| `forgetSeconds` | A player who is off it for this long starts anew. |
+| `combatOnly` | `true`: only while it fights a target. `false` when left out. |
+| `waitsForGun` | `true`: not while its gun cools down. `false` when left out. |
+| `windUpSeconds`, `windDownSeconds` | Time before it, and after. |
+| `reach` | How far from its middle a player can be, seen from above, and still be on it, in centimetres. A guess. |
+| `push` | How hard it pushes everyone on it away: `verySmall`, `small`, `medium`, `heavy` or `veryHeavy`. It needs either this or `shake`. |
+| `shake.delaySeconds`, `shake.seconds` | How long after its wind-up its head starts to shake, and for how long. |
+| `shake.degrees` | How far its head rolls to each side. |
+| `shake.throwSpeed`, `shake.throwRise` | How fast it flings players to the side and up, in centimetres per second. Together at most 2500. |
+
+Raid logs each time as a `raid_arc_throw_off` event.
 
 ## Jumping at players
 

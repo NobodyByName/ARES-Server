@@ -93,7 +93,7 @@ public sealed class WorldContainerModTests
         picker.CloseWorldContainer();
 
         Assert.Equal(1, picker.PickUp(dropped));
-        ContainerItem held = Assert.Single(picker.Containers[picker.Backpack].Items.OfType<ContainerItem>(), item => item.Id == dropped.Id);
+        ContainerItem held = Assert.Single(picker.Containers[picker.Loadout].Items.OfType<ContainerItem>(), item => item.Id == dropped.Id);
         Assert.Equal(own, held.ModContainerId);
         Assert.Equal(TestGameData.Items.FerroModSlotCount, picker.Containers[own].Items.Count);
         Assert.Equal(own, loot);

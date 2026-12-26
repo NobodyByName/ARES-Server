@@ -11,18 +11,20 @@ using M = Ares.Structs.Game.World.DoorAnimationMembers;
 
 namespace Ares.GameDataExtract.World;
 
-/// <summary>A placed component that comes, goes or moves with the state of a door.</summary>
-/// <param name="Door">Name of the door's actor.</param>
-/// <param name="Kind">What it is of the door, as the level places it.</param>
-/// <param name="Moved">Where a leaf is in the world once the door has moved: open, or shut for one placed open.</param>
-internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, Transform Moved);
+/// <summary>A placed component that comes, goes or moves with the state of a door or of a bridge.</summary>
+/// <param name="Door">Name of the actor of the door or bridge.</param>
+/// <param name="Kind">What it is of the door or bridge at its first place.</param>
+/// <param name="Placed">Its first place in the world: where the level has a part of a door, and a bridge flat.</param>
+/// <param name="Moved">Where it is in the world once the door or bridge has moved: a leaf open, or shut for one placed open, and a bridge upright.</param>
+internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, Transform Placed, Transform Moved);
 
 /// <summary>
 /// Tells the barricades (<see cref="DoorClasses.BarricadeTag"/>) and the leaves of doors from their fixed parts. A leaf is
 /// what the door's opening animation (<see cref="M"/>) moves, with everything attached to it; an open door has it at the end
 /// of the animation's curves. A door that can swing both ways is read the way it swings for
 /// <see cref="DoorSwingDirection.Forward"/>. The barrier of a metro station is placed open instead, and its own animation
-/// shuts it.
+/// shuts it. A bridge that moves (<see cref="MovableBridgeClasses.Bridges"/>) lies flat where its animation starts and stands
+/// upright where that ends; levels place bridges either way.
 /// </summary>
 internal sealed class DoorPartReader
 {
@@ -30,7 +32,7 @@ internal sealed class DoorPartReader
 
     private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
-    private readonly Dictionary<(CookedPackage, int), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
+    private readonly Dictionary<(CookedPackage Package, int Actor, bool AtEnd), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
 
     /// <summary>A reader over <paramref name="sources"/> that finds places in the world with <paramref name="scenes"/>.</summary>
     public DoorPartReader(MapRuleSources sources, SceneResolver scenes)
@@ -40,46 +42,66 @@ internal sealed class DoorPartReader
     }
 
     /// <summary>
-    /// What the component <paramref name="export"/>, placed at <paramref name="world"/>, is of a door, or
+    /// What the component <paramref name="export"/>, placed at <paramref name="world"/>, is of a door or a bridge, or
     /// <see langword="null"/> when it is of none or a part that never moves.
     /// </summary>
     /// <exception cref="InvalidDataException">The component's tags or the door's animation do not decode, or a track works in a way no known door uses.</exception>
     public PlacedDoorPart? Read(CookedPackage package, ZenExport export, Transform world)
     {
-        if (export.Outer.Kind != PackageObjectKind.Export || DoorClasses.InteractionComponents.Any(button => package.Child(export.Outer.ExportIndex, button) is null))
+        if (export.Outer.Kind != PackageObjectKind.Export)
         {
             return null;
         }
 
         ZenExport actor = package.Exports[export.Outer.ExportIndex];
+        if (PoweredActors.Is(package, actor.Class, MovableBridgeClasses.Bridges))
+        {
+            return Moving(MovableBridgeClasses.Animation, DoorPartKind.FlatBridge, Animated(MovableBridgeClasses.Animation, atEnd: false));
+        }
+
+        if (DoorClasses.InteractionComponents.Any(button => package.Child(actor.Index, button) is null))
+        {
+            return null;
+        }
+
         if (_scenes.Tags(package, export).Contains(DoorClasses.BarricadeTag))
         {
-            return new PlacedDoorPart(actor.Name, DoorPartKind.Barricade, world);
+            return new PlacedDoorPart(actor.Name, DoorPartKind.Barricade, world, world);
         }
 
-        ZenExport? barrier = package.Child(actor.Index, M.BarrierComponent);
-        if (!_movedPlaces.TryGetValue((package, actor.Index), out IReadOnlyDictionary<int, RelativePlace>? places))
+        return package.Child(actor.Index, M.BarrierComponent) is null ? Moving(M.Component, DoorPartKind.ClosedLeaf, world) : Moving(M.BarrierComponent, DoorPartKind.OpenLeaf, world);
+
+        // The part at its first place, with where an animation of its actor moves it to; null when it stays.
+        PlacedDoorPart? Moving(string animation, DoorPartKind kind, Transform placed)
         {
-            places = MovedPlaces(package, actor, barrier ?? package.Child(actor.Index, M.Component));
-            _movedPlaces.Add((package, actor.Index), places);
+            Transform moved = Animated(animation, atEnd: true);
+            return moved == placed ? null : new PlacedDoorPart(actor.Name, kind, placed, moved);
         }
 
-        Transform moved = places.Count == 0 ? world : _scenes.WorldTransform(package, export, places);
-        return moved == world ? null : new PlacedDoorPart(actor.Name, barrier is null ? DoorPartKind.ClosedLeaf : DoorPartKind.OpenLeaf, moved);
+        // Where an animation of the actor has the part at its start or its end.
+        Transform Animated(string animation, bool atEnd)
+        {
+            (CookedPackage, int, bool) key = (package, actor.Index, atEnd);
+            IReadOnlyDictionary<int, RelativePlace> places = _movedPlaces.TryGetValue(key, out IReadOnlyDictionary<int, RelativePlace>? known)
+                ? known
+                : (_movedPlaces[key] = MovedPlaces(package, actor, package.Child(actor.Index, animation), atEnd));
+            return places.Count == 0 ? world : _scenes.WorldTransform(package, export, places);
+        }
     }
 
     /// <summary>
-    /// The seconds a door takes to open or to close: the latest key of the curves of its opening animation, over that
-    /// animation's play speed.
+    /// The seconds a door takes to open or to close, or a bridge to move: the latest key of the curves of its animation, over
+    /// that animation's play speed.
     /// </summary>
     /// <param name="sources">What the level refers to.</param>
     /// <param name="package">The level.</param>
-    /// <param name="actor">The door.</param>
-    /// <returns>The seconds, or <see langword="null"/> for a door whose animation moves nothing.</returns>
+    /// <param name="actor">The door or bridge.</param>
+    /// <param name="animation">Name of the component that moves it.</param>
+    /// <returns>The seconds, or <see langword="null"/> when the animation moves nothing.</returns>
     /// <exception cref="InvalidDataException">The animation does not decode.</exception>
-    public static double? OpeningSeconds(MapRuleSources sources, CookedPackage package, ZenExport actor)
+    public static double? MoveSeconds(MapRuleSources sources, CookedPackage package, ZenExport actor, string animation = M.Component)
     {
-        if (package.Child(actor.Index, M.Component) is not { } export || sources.Nearest(new ExportRef(package, export), M.Tracks) is not { } stored)
+        if (package.Child(actor.Index, animation) is not { } export || sources.Nearest(new ExportRef(package, export), M.Tracks) is not { } stored)
         {
             return null;
         }
@@ -95,8 +117,8 @@ internal sealed class DoorPartReader
     }
 
     // The components a door's animation moves, by export index, with their places relative to what they are attached to at
-    // its end. Empty for a door without tracks.
-    private Dictionary<int, RelativePlace> MovedPlaces(CookedPackage package, ZenExport actor, ZenExport? animation)
+    // its end or its start. Empty for a door without tracks.
+    private Dictionary<int, RelativePlace> MovedPlaces(CookedPackage package, ZenExport actor, ZenExport? animation, bool atEnd)
     {
         Dictionary<int, RelativePlace> places = [];
         if (animation is null
@@ -114,16 +136,16 @@ internal sealed class DoorPartReader
 
             string name = track.Get(M.Picker, s_noPicker).Get(M.PickedName, "");
             ZenExport component = package.Child(actor.Index, name) ?? throw new InvalidDataException($"A door's animation moves {name}, which the door does not have");
-            double[] end = CurveEnd(track.Get(M.Curve, default(ObjectReference)), stored.Package, M.CurveAxes);
-            Vector3D way = Mirrored(new Vector3D(end[0], end[1], end[2]), track.Get(M.MirroredTranslation, (byte)0));
-            Vector3D turn = Mirrored(new Vector3D(end[3], end[4], end[5]), track.Get(M.MirroredRotation, (byte)0));
+            double[] values = CurveValues(track.Get(M.Curve, default(ObjectReference)), stored.Package, M.CurveAxes, atEnd);
+            Vector3D way = Mirrored(new Vector3D(values[0], values[1], values[2]), track.Get(M.MirroredTranslation, (byte)0));
+            Vector3D turn = Mirrored(new Vector3D(values[3], values[4], values[5]), track.Get(M.MirroredRotation, (byte)0));
             bool replaces = track.Get(M.Mode, M.Replaces) == M.Replaces;
             RelativePlace own = _scenes.RelativePlace(package, component);
             RelativePlace from = replaces ? default : own;
             Vector3D scale = own.Scale;
             if (track.Get(M.ScaleCurve, default(ObjectReference)) is { IsNull: false } scaleCurve)
             {
-                double[] size = CurveEnd(scaleCurve, stored.Package, M.ScaleCurveAxes);
+                double[] size = CurveValues(scaleCurve, stored.Package, M.ScaleCurveAxes, atEnd);
                 scale = replaces ? new Vector3D(size[0], size[1], size[2]) : new Vector3D(own.Scale.X * size[0], own.Scale.Y * size[1], own.Scale.Z * size[2]);
             }
 
@@ -136,15 +158,15 @@ internal sealed class DoorPartReader
         return places;
     }
 
-    // The last value of each of a curve asset's curves; zero for one the asset does not store.
-    private double[] CurveEnd(ObjectReference reference, CookedPackage package, int axes)
+    // The last or the first value of each of a curve asset's curves; zero for one the asset does not store.
+    private double[] CurveValues(ObjectReference reference, CookedPackage package, int axes, bool atEnd)
     {
         ExportRef curve = (reference.IsNull ? null : _sources.Packages.Reference(package, reference.Value)) ?? throw new InvalidDataException("A track of a door's animation has no curve");
         return
         [
             .. Enumerable.Range(AnimationFormats.TranslateRotateCurveTranslation, axes)
                 .Select(axis => CurveKeyReader.ReadUnweighted(curve.Package, curve.Export, AnimationFormats.TranslateRotateCurveTrailer, axis))
-                .Select(keys => keys.Count == 0 ? 0.0 : keys[^1].Value),
+                .Select(keys => keys.Count == 0 ? 0.0 : keys[atEnd ? ^1 : 0].Value),
         ];
     }
 

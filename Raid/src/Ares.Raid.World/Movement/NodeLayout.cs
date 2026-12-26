@@ -175,14 +175,15 @@ public readonly partial record struct NodeLayout
     public DeathSlots? Death { get; private init; }
 
     /// <summary>
-    /// Slot of the active node's variable. While the death or downed node is laid out: its running transition, else the
+    /// Slot of the active node's variable. While a downed character's transition into an interaction runs: that transition.
+    /// While the death or downed node is laid out: its running transition, else the
     /// death node, else the downed node. Otherwise: the earliest of the running transition and the ones into the vault, a jump
     /// off it and a wall run, else the one from a slide into the roll, else the roll's, else that of a jump off a vault, else
     /// the vault's, else a running wall run's, else the ground node's, else the slide's. While a heavy landing's variables are laid out: the transition out of
     /// it, else the running transition, else the transition into the landing, else its node. A knockback's come before both: the
     /// transition out of it, else the one into it, else its node.
     /// </summary>
-    public int ActiveSlot => DeathActiveSlot ?? InteractActiveSlot ?? KnockbackActiveSlot ?? HeavyLandingActiveSlot ?? MovementActiveSlot;
+    public int ActiveSlot => Interact is { EnteredDowned: true, Entry: >= 0 } entering ? entering.Entry : DeathActiveSlot ?? InteractActiveSlot ?? KnockbackActiveSlot ?? HeavyLandingActiveSlot ?? MovementActiveSlot;
 
     // Slot of the active node's variable without a death, an interaction, a knockback or a heavy landing.
     private int MovementActiveSlot => BlendingSlot ?? (RollEntrySlot >= 0 ? RollEntrySlot

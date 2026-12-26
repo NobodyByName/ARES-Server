@@ -115,7 +115,7 @@ public sealed class DynamicLootTests
     private static string[] Classes(DynamicLootSpawner spawner, string round, int seed = 1) =>
         [.. DynamicLootRuns.Run(spawner, RoundOf(round), 2, null, new Random(seed), out _).Select(placement => placement.Class)];
 
-    private static PointOfInterest Area(string actor) => new(actor, null, null, PointOfInterestLootValue.Low, [], [], true);
+    private static PointOfInterest Area(string actor) => new("/Game/Cell", actor, null, null, PointOfInterestLootValue.Low, [], [], true);
 
     private static DynamicLootSpawner Spawner(string actor, int points = 1) =>
         new("", actor, null, [new DynamicLootClass(Usual, 1)], [.. Enumerable.Range(0, points).Select(index => new DynamicLootPoint(new Vector3D(1000 * index, 0, 0), default, 1))], 1, false);

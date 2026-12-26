@@ -166,7 +166,7 @@ public sealed class ArcBlastTests
     [RealDataFact]
     public void On_the_dam_nearly_everything_that_stops_a_player_shields_from_a_blast_too()
     {
-        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, GameNames.Maps.Dam, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = RealMaps.Collision(GameNames.Maps.Dam);
         BodyPlacement[] solid = [.. map.Placements.Where(placement => placement.Flags.Blocks(GameCollisionChannels.PlayerPawn))];
         double players = solid.Count(placement => placement.Flags.Blocks(ArcExplosionDefaults.OcclusionTraceChannel)
             && map.Bodies[placement.BodyIndex] is { } body && (body.UsesSimpleAsComplex || body.ComplexMeshes.Length > 0)) / (double)solid.Length;

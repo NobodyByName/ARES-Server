@@ -96,6 +96,29 @@ public sealed class ArcDamageTests
         Assert.Equal((applied + 1, events), (((ArcHitReactions)sink).Applied, arcs.DamageEvents.Count));
     }
 
+    /// <summary>The client sends a bone whose name ends in a number as a text and that number.</summary>
+    [Fact]
+    public void Every_armor_plate_of_a_rocketeers_thrusters_takes_the_hits_on_it()
+    {
+        ScriptedPlayer session = new(loadout: WeaponTests.WithWeapons());
+        session.Possess();
+        WorldArcs arcs = session.Raid.Arcs;
+        Vector3D feet = session.Member.Spawn.Location;
+        Vector3D at = feet with { Z = feet.Z + 1500 };
+        WorldArc arc = arcs.Spawn(Arcs.Rocketeer, at, default)!;
+        arcs.Advance(1000);
+        IBulletHitSink sink = session.Raid.BulletHits.Sink!;
+        ArcHealth health = arcs.Health(arc)!;
+        ArcDamagePart[] plates = [.. health.Model.Parts.Where(part => part.Bone.StartsWith("ThrusterArmor_", StringComparison.Ordinal))];
+        Assert.Equal(16, plates.Length);
+        foreach (ArcDamagePart plate in plates)
+        {
+            sink.Hit(Shot(session.Member.Id, arc, at, 300, plate.Bone).FromHand(session.Raid));
+        }
+
+        Assert.All(plates, plate => Assert.True(health.Health[plate.PartId] < plate.MaxHealth, plate.Bone));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -324,6 +347,30 @@ public sealed class ArcDamageTests
     }
 
     [Fact]
+    public void An_arc_that_lost_a_thruster_opens_as_it_was_before_the_loss()
+    {
+        WorldArcs arcs = OverFloor(new ScriptedPlayer());
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(0, 0, 300), default)!;
+        arcs.Advance(0);
+        arcs.Shoot(arc, "Frame_01", ArcDamageSamples.FerroI, 300, new Vector3D(0, 0, 300), 7);
+        ArcBlackboard blackboard = Arcs.Wasp.Blackboard;
+        int frame = Assert.Single(Parts(arcs.State(arc)));
+        for (int shot = 0; shot < 20 && arcs.Health(arc)!.Life == ArcLife.Alive; shot++)
+        {
+            arcs.Shoot(arc, "Thruster_L_01", ArcDamageSamples.FerroI, 300, new Vector3D(0, 0, 300), 7);
+        }
+
+        Assert.Equal(ArcLife.Broken, arcs.Health(arc)!.Life);
+        Assert.Equal([frame], Parts(arcs.OpenState(arc)));
+        Assert.Contains(Parts(arcs.State(arc)), part => arcs.Health(arc)!.Model.Parts[part].Thruster);
+        return;
+
+        // The parts in a state's damage table.
+        IEnumerable<int> Parts(IReadOnlyDictionary<int, PendulumSlot> state) =>
+            ArcDamageTable.FromValue(state[blackboard.DamageSlot].Value).Entries.Select(entry => (int)entry.AffectedPartId);
+    }
+
+    [Fact]
     public void An_immune_frame_still_dies_to_an_operator_kill_and_to_one_self_destruct()
     {
         WorldArcs arcs = OverFloor(new ScriptedPlayer(), shipped => shipped with
@@ -378,7 +425,7 @@ public sealed class ArcDamageTests
     {
         Vector3D start = at with { X = at.X - distance };
         Vector3D end = at with { X = at.X + 1000 };
-        HitResult result = new() { BlockingHit = true, Location = at, ImpactPoint = at, TraceStart = start, TraceEnd = end, BoneName = new NetworkName(bone, 0) };
+        HitResult result = new() { BlockingHit = true, Location = at, ImpactPoint = at, TraceStart = start, TraceEnd = end, BoneName = NetworkName.Split(bone) };
         return new BulletHit(shooter, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Arc, arc.Guid, arc, result, 19000, at, 0);
     }
 

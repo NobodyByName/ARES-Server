@@ -40,6 +40,9 @@ internal enum ArcAbilityKind
     /// <summary>Its feet, which hurt those near them (<see cref="ArcTrampling"/>).</summary>
     Trample,
 
+    /// <summary>Throwing players off who stand on it (<see cref="ArcThrowingOff"/>).</summary>
+    ThrowOff,
+
     /// <summary>Alerting other ARCs and calling more in (<see cref="ArcBackup"/>, <see cref="ArcCaller"/>).</summary>
     Call,
 }

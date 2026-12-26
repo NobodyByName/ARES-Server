@@ -1,17 +1,23 @@
 using System.Collections.Immutable;
+using Ares.GameDataExtract.Characters;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Replication;
 
 namespace Ares.GameDataExtract.Items;
 
 /// <summary>
 /// Reads the healing items of the catalogue (<see cref="HealingItemDefinition"/>): every item whose class derives from
-/// <c>UHealingDualUseItem</c>, <c>UShieldRepairItem</c> or <c>UDefibItem</c>, with the use values of its class default
-/// object (or <see cref="HealingItemDefaults"/> where its chain sets none) and the use flags of its data asset.
+/// <c>UHealingDualUseItem</c>, <c>UShieldRepairItem</c> or <c>UDefibItem</c>, or from <c>UDualUseItem</c> and affects the
+/// stamina, with the use values of its class default object (or <see cref="HealingItemDefaults"/> where its chain sets none)
+/// and the use flags of its data asset. Food whose effect derives from another Blueprint effect is left out.
 /// </summary>
 internal static class HealingItemReader
 {
+    private const string DualUseScriptClass = "UDualUseItem";
+    private const string AffectedAttributeMember = "PrimaryAffectedAttribute";
     private const string HealingScriptClass = "UHealingDualUseItem";
     private const string ShieldRepairScriptClass = "UShieldRepairItem";
     private const string IntegratedShieldRepairScriptClass = "UIntegratedShieldRepairItem";
@@ -27,34 +33,44 @@ internal static class HealingItemReader
     /// <exception cref="InvalidDataException">A class default object or its effect class cannot be read.</exception>
     public static ImmutableArray<HealingItemDefinition> Read(ItemSources sources, ItemClasses classes, IEnumerable<ItemAsset> items)
     {
+        GameplayEffectReader effects = new(sources);
         return [.. items
-            .Select(item => (Item: item, Kind: KindOf(sources, item.Class.ScriptClass)))
-            .Where(entry => entry.Kind is not null)
+            .Select(item => (Item: item, Kind: KindOf(sources, item.Class.ScriptClass, () => classes.Defaults(item.Class))))
+            .Where(entry => entry.Kind is not null && (entry.Kind != HealingEffectKind.Stamina || effects.Knows(Effect(sources, entry.Item.Class))))
             .OrderBy(entry => entry.Item.Row.TechnicalName, StringComparer.Ordinal)
             .Select(entry => Definition(sources, entry.Item.Row.TechnicalName, entry.Item.Class.Path, entry.Item.Class.ScriptClass,
                 classes.Defaults(entry.Item.Class), entry.Item.Values, EffectClass(sources, entry.Item.Class, entry.Kind!.Value),
-                FinishUseEffect(sources, entry.Item.Class)))];
+                FinishUseEffect(sources, entry.Item.Class),
+                entry.Kind == HealingEffectKind.Stamina ? StaminaEffects(sources, effects, entry.Item.Class) : null))];
     }
 
-    /// <summary>What an item of script class <paramref name="scriptClass"/> restores, or <see langword="null"/> for an item that heals nothing.</summary>
-    public static HealingEffectKind? KindOf(ItemSources sources, string scriptClass)
+    /// <summary>
+    /// What an item of script class <paramref name="scriptClass"/> restores, or <see langword="null"/> for an item that heals
+    /// nothing. The class default object's <paramref name="values"/> are only asked for when the script class alone does not tell.
+    /// </summary>
+    public static HealingEffectKind? KindOf(ItemSources sources, string scriptClass, Func<PropertyBag> values)
     {
         return sources.Derives(scriptClass, HealingScriptClass) ? HealingEffectKind.Health
             : sources.Derives(scriptClass, ShieldRepairScriptClass) ? HealingEffectKind.Shield
             : sources.Derives(scriptClass, DefibScriptClass) ? HealingEffectKind.Revive
+            : sources.Derives(scriptClass, DualUseScriptClass)
+                && sources.Struct(values(), scriptClass, AffectedAttributeMember)?.Get("AttributeName", string.Empty) == PropertyNames.Stamina ? HealingEffectKind.Stamina
             : null;
     }
 
     /// <summary>
     /// The healing item of data asset <paramref name="technicalName"/>, from the resolved class default object
     /// <paramref name="values"/> of its item class, the properties <paramref name="asset"/> of its data asset, the class
-    /// path of the gameplay effect it applies and the object path of the effect it plays when a use completes.
+    /// path of the gameplay effect it applies, the object path of the effect it plays when a use completes and, for an
+    /// item that restores stamina, the gameplay effects a use applies.
     /// </summary>
-    /// <exception cref="InvalidDataException">The script class heals nothing, or a member holds a value of the wrong type.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The script class heals nothing, a member holds a value of the wrong type, or no effect of a stamina item gives stamina.
+    /// </exception>
     public static HealingItemDefinition Definition(ItemSources sources, string technicalName, string itemClass, string scriptClass,
-        PropertyBag values, PropertyBag asset, string? effectClass, string? finishUseEffect)
+        PropertyBag values, PropertyBag asset, string? effectClass, string? finishUseEffect, IReadOnlyList<GameplayEffectDefinition>? staminaEffects = null)
     {
-        HealingEffectKind kind = KindOf(sources, scriptClass) ?? throw new InvalidDataException($"{itemClass}: {scriptClass} is not a healing item class");
+        HealingEffectKind kind = KindOf(sources, scriptClass, () => values) ?? throw new InvalidDataException($"{itemClass}: {scriptClass} is not a healing item class");
         bool integrated = sources.Derives(scriptClass, IntegratedShieldRepairScriptClass) || sources.Derives(scriptClass, IntegratedDefibScriptClass);
         bool infiniteUses = sources.Flag(values, scriptClass, "bInfiniteUses", integrated);
         bool consumedOnUse = sources.Flag(asset, DataAssetScriptClass, "bConsumedOnUse", HealingItemDefaults.ConsumedOnUse);
@@ -118,9 +134,70 @@ internal static class HealingItemReader
                 effectClass,
                 finishUseEffect,
                 finishUseEffectSource),
+            HealingEffectKind.Stamina => new HealingItemDefinition(technicalName, itemClass, kind,
+                GivenStamina(itemClass, staminaEffects).Where(effect => effect.DurationPolicy == GameplayEffectDurationPolicy.Instant)
+                    .Sum(effect => effect.Modifiers.Where(GivesStamina).Sum(modifier => modifier.Coefficient)),
+                GivenStamina(itemClass, staminaEffects).Any(effect => effect.Duration is not null),
+                GivenStamina(itemClass, staminaEffects).Max(effect => effect.Duration ?? 0),
+                null,
+                sources.Number(values, scriptClass, "HoldDuration", HealingItemDefaults.HoldDuration),
+                useDistance,
+                0,
+                infiniteUses,
+                consumedOnUse,
+                sources.Flag(values, scriptClass, "bStopWhenAtMax", HealingItemDefaults.StopWhenAtMax),
+                false,
+                enablesPrediction,
+                sources.Flag(values, scriptClass, "bWalkOnPrimaryUse", HealingItemDefaults.WalkOnPrimaryUse),
+                blockSprint,
+                effectClass,
+                finishUseEffect,
+                finishUseEffectSource)
+            {
+                StaminaEffects = staminaEffects,
+                BlockUseWhileStaminaRechargeBlocked = sources.Flag(values, scriptClass, "bBlockUseWhileStaminaRegenBlockedByForrestRun",
+                    HealingItemDefaults.BlockUseWhileStaminaRechargeBlocked),
+            },
             _ => throw new InvalidDataException($"{itemClass}: unknown healing kind {kind}"),
         };
     }
+
+    /// <summary>
+    /// The effects among <paramref name="effects"/> that give stamina: at once, or every period while they last. An effect that
+    /// does anything else to it, or for good, is refused rather than misread.
+    /// </summary>
+    /// <exception cref="InvalidDataException">None gives stamina, or one changes it in another way.</exception>
+    private static GameplayEffectDefinition[] GivenStamina(string itemClass, IReadOnlyList<GameplayEffectDefinition>? effects)
+    {
+        GameplayEffectDefinition[] given = [.. (effects ?? []).Where(effect => effect.Modifiers.Any(modifier => modifier.Attribute == PropertyNames.Stamina))];
+        bool known = given.Length > 0 && given.All(effect => effect.Modifiers.All(modifier => modifier.Attribute != PropertyNames.Stamina || GivesStamina(modifier))
+            && (effect.DurationPolicy == GameplayEffectDurationPolicy.Instant || effect is { Duration: > 0, IsPeriodic: true }));
+        return known ? given : throw new InvalidDataException($"{itemClass}: its effects do not give stamina in a way that is read");
+    }
+
+    private static bool GivesStamina(GameplayEffectModifier modifier) => modifier is
+    {
+        Attribute: PropertyNames.Stamina,
+        Operation: GameplayModifierOperation.AddBase,
+        MagnitudeKind: GameplayMagnitudeKind.ScalableFloat,
+        Coefficient: > 0,
+    };
+
+    /// <summary>The gameplay effects a use of an item applies: its <c>Effect</c> and those that effect applies along with itself.</summary>
+    /// <exception cref="InvalidDataException">The item names no effect, or one cannot be read.</exception>
+    private static GameplayEffectDefinition[] StaminaEffects(ItemSources sources, GameplayEffectReader effects, ItemClass type)
+    {
+        ExportRef effect = Effect(sources, type);
+        return [effects.Read(effect), .. effects.Applies(effect).Select(effects.Read)];
+    }
+
+    /// <summary>The Blueprint class of the gameplay effect a use of an item applies (<c>Effect</c>).</summary>
+    /// <exception cref="InvalidDataException">The item names none, or it cannot be resolved.</exception>
+    private static ExportRef Effect(ItemSources sources, ItemClass type) =>
+        sources.Holder(type.DefaultObject, EffectMember) is ({ } own, { } package)
+        && sources.Packages.Reference(package, own.Get<ObjectReference>(EffectMember).Value) is { } found
+            ? found
+            : throw new InvalidDataException($"{type.Path}: the {EffectMember} class cannot be resolved");
 
     /// <summary>The <c>RepairOverTimeConfig</c> of a shield repair item, its members defaulting to the struct's.</summary>
     private static ArmorOverTimeConfig RepairOverTime(ItemSources sources, PropertyBag values, string scriptClass)

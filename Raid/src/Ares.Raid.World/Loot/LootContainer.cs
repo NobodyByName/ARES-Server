@@ -78,8 +78,8 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
     }
 
     /// <summary>
-    /// Distance from the prompt beyond which an open container closes: the prompt distance while the character is
-    /// held at the container, plus the server's leeway.
+    /// Distance of the character's middle from the prompt beyond which an open container closes: the prompt distance while the
+    /// character is held at the container, plus the server's leeway.
     /// </summary>
     public double CloseDistance => Class.OpenedPromptDistance + LootInteractions.ServerPromptLeeway;
 
@@ -119,4 +119,8 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
 /// <param name="Sound">The container's sound, the same for every player.</param>
 /// <param name="Volume">The volume of that sound.</param>
 public readonly record struct LootView(CurrentInteractionState State, double? HoldStartedAt, double? OpenedAt, int? ItemContainer,
-    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1);
+    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1)
+{
+    /// <summary>Whether the container is gone: a plant that was harvested.</summary>
+    public bool Hidden { get; init; }
+}

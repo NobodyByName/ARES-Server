@@ -59,6 +59,17 @@ public sealed partial class CharacterSimulation
             _ => (before, default),
         };
 
+        down = down with
+        {
+            Lies = down.Stage == DownedStage.Downed && (down.Lies || body is { Airborne: false }),
+            Fell = body switch
+            {
+                { Airborne: false } landed when before is { Lies: true, Fell: null } => PutDown(landed, yaw, State.SimulationSeconds + seconds, frame),
+                { Airborne: false } => down.Fell,
+                _ => null,
+            },
+        };
+
         int ticks = (int)(frame - down.StageStart);
         double share = down.BlendTicks <= 0 ? 1 : Math.Min(1, ticks / (double)down.BlendTicks);
         bool entering = before is null && ticks == 0;
@@ -166,6 +177,7 @@ public sealed partial class CharacterSimulation
             WallRunExitTicks = 0,
             Unsettled = body is { Airborne: true },
             SnapHook = SnapHookUse.None,
+            GrapplingHook = State.GrapplingHook.End(),
             Downed = down,
             Nodes = State.Nodes.NextDowned(frame, nodeStep),
         };

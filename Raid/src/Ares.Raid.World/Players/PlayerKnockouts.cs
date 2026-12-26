@@ -10,21 +10,23 @@ using Ares.Structs.Game.Replication;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// The other players' downed characters as one player finishes them: a press on a downed character's knockout
+/// The other players' downed characters as one player finishes or revives them: a press on a downed character's knockout
 /// interaction (usable by anyone outside that character's squad) starts a hold of
-/// <see cref="PlayerDownedDefaults.KnockoutHoldDuration"/>, which the client runs itself while the server times it. Other
-/// players see the hold as the character's interaction (the knockout animation) and the downed character's knockout as
-/// ongoing. Moving, taking damage, going out of reach or going down stops the hold, as does the downed character dying
-/// or getting up otherwise; once it completes, the downed character dies, killed by this player, and its body can be
-/// looted. The revive interaction is for squadmates; squads cannot revive yet, so a press on it is refused.
+/// <see cref="PlayerDownedDefaults.KnockoutHoldDuration"/>, while a press on a downed squadmate's revive interaction
+/// starts a hold of <see cref="PlayerVitals.ReviveSeconds"/>. The client runs the hold itself while the server times it.
+/// Other players see the hold as the character's interaction and the downed character's knockout or revive as ongoing.
+/// Moving, taking damage, going out of reach or going down stops the hold, as does the downed character dying or getting
+/// up otherwise; once a knockout completes, the downed character dies (killed by this player) and its body can be
+/// looted, and once a revive completes, the squadmate gets up with <see cref="PlayerDowning.ReviveHealth"/>.
 /// </summary>
 internal sealed class PlayerKnockouts : ITimedFamily
 {
-    // The player's press on a downed character's knockout waiting for its start (the downed player and the input frame
-    // of the press), and the knockout this player holds: the downed player, their knockout interaction, the newest input
-    // frame checked for movement and the end of this player's hit log when the hold started.
-    private (long Victim, uint Frame)? _press;
-    private (long Victim, ulong Interaction, uint Checked, long Hits)? _hold;
+    // The player's press on a downed character's knockout or revive waiting for its start (the downed player, whether it
+    // is a revive, and the input frame of the press), and the interaction this player holds: the downed player, their
+    // interaction id, whether it is a revive, the input frame of the press and the end of this player's hit log when the hold
+    // started.
+    private (long Victim, bool Revive, uint Frame)? _press;
+    private (long Victim, ulong Interaction, bool Revive, uint Press, long Hits)? _hold;
 
     /// <summary>Knockouts this player completed.</summary>
     public int Completed { get; private set; }
@@ -32,7 +34,13 @@ internal sealed class PlayerKnockouts : ITimedFamily
     /// <summary>Knockouts this player started that stopped before completing.</summary>
     public int Interrupted { get; private set; }
 
-    /// <summary>Presses on downed characters' knockout or revive interactions refused (squadmate, taken, out of reach, revive).</summary>
+    /// <summary>Revives this player completed.</summary>
+    public int RevivesCompleted { get; private set; }
+
+    /// <summary>Revives this player started that stopped before completing.</summary>
+    public int InterruptedRevives { get; private set; }
+
+    /// <summary>Presses on downed characters' knockout or revive interactions refused (wrong squad, taken, out of reach).</summary>
     public int Refused { get; private set; }
 
     /// <inheritdoc />
@@ -56,8 +64,13 @@ internal sealed class PlayerKnockouts : ITimedFamily
 
         if (request.Target == downed.Interactions.Knockout && _hold is null && MayKnockOut(player, downed.Victim))
         {
-            _press = (downed.Victim.Id, request.Frame);
+            _press = (downed.Victim.Id, false, request.Frame);
             // The hold immobilizes the character, which blocks reloading from the press.
+            player.Member.Weapons.InteractionBlocksReload(request.Frame);
+        }
+        else if (request.Target == downed.Interactions.Revive && _hold is null && MayRevive(player, downed.Victim))
+        {
+            _press = (downed.Victim.Id, true, request.Frame);
             player.Member.Weapons.InteractionBlocksReload(request.Frame);
         }
         else
@@ -69,9 +82,23 @@ internal sealed class PlayerKnockouts : ITimedFamily
     }
 
     /// <inheritdoc />
-    public bool Usable(IPlayerChannelsContext player, ulong target) =>
-        DownedOf(player, target) is { } downed && target == downed.Interactions.Knockout
-        && (_hold?.Victim == downed.Victim.Id || (_hold is null && MayKnockOut(player, downed.Victim)));
+    public bool Usable(IPlayerChannelsContext player, ulong target)
+    {
+        if (DownedOf(player, target) is not { } downed)
+        {
+            return false;
+        }
+
+        if (target == downed.Interactions.Knockout)
+        {
+            return _hold is { Revive: false } held && held.Victim == downed.Victim.Id
+                || (_hold is null && MayKnockOut(player, downed.Victim));
+        }
+
+        return target == downed.Interactions.Revive
+            && (_hold is { Revive: true } reviveHeld && reviveHeld.Victim == downed.Victim.Id
+                || (_hold is null && MayRevive(player, downed.Victim)));
+    }
 
     /// <inheritdoc />
     public bool Knows(IPlayerChannelsContext player, ulong target) => DownedOf(player, target) is not null;
@@ -84,16 +111,22 @@ internal sealed class PlayerKnockouts : ITimedFamily
 
     /// <inheritdoc />
     /// <remarks>
-    /// The client was given the knockout interaction of its own character or of another player's character it has, once that
-    /// character went down.
+    /// The client was given the knockout and revive interactions of its own character or of another player's character it
+    /// has, once that character went down.
     /// </remarks>
     public bool ShowsOthersUsing(IPlayerChannelsContext player, ulong target)
     {
         RaidWorld raid = player.Raid;
         foreach (RaidPlayer other in raid.Players)
         {
-            if (other.Vitals.Status != PlayerStateStatus.Alive && raid.State.FindPlayer(other.Id) is { } actors
-                && (other.Id == player.Member.Id || player.Mapped(actors.Pawn)) && raid.State.DownedInteractionsOf(actors).Knockout == target)
+            if (other.Vitals.Status == PlayerStateStatus.Alive || raid.State.FindPlayer(other.Id) is not { } actors
+                || (other.Id != player.Member.Id && !player.Mapped(actors.Pawn)))
+            {
+                continue;
+            }
+
+            DownedInteractions interactions = raid.State.DownedInteractionsOf(actors);
+            if (interactions.Knockout == target || interactions.Revive == target)
             {
                 return true;
             }
@@ -114,7 +147,7 @@ internal sealed class PlayerKnockouts : ITimedFamily
         if (_press is { } press)
         {
             _press = null;
-            Start(player, press.Victim, press.Frame, now);
+            Start(player, press.Victim, press.Revive, press.Frame, now);
         }
 
         if (_hold is not { } hold)
@@ -124,27 +157,27 @@ internal sealed class PlayerKnockouts : ITimedFamily
 
         RaidWorld raid = player.Raid;
         RaidPlayer? victim = raid.Player(hold.Victim);
-        if (victim?.Vitals.Knockout is not { } knockout || knockout.Attacker != player.Member.Id)
+        double? completesAt = hold.Revive
+            ? victim?.Vitals.Reviving is { } revive && revive.Reviver == player.Member.Id ? revive.CompletesAt : null
+            : victim?.Vitals.Knockout is { } knockout && knockout.Attacker == player.Member.Id ? knockout.CompletesAt : null;
+
+        if (completesAt is null)
         {
             // The downed character died or got up otherwise, or left the raid.
             Stop(player, sender, victim, true);
         }
-        else if (player.Member.Hits.End > hold.Hits || player.Member.Vitals.Status != PlayerStateStatus.Alive || !InReach(player, victim))
+        else if (player.Member.Hits.End > hold.Hits || player.Member.Vitals.Status != PlayerStateStatus.Alive || !InReach(player, victim!))
         {
             Stop(player, sender, victim, true);
         }
-        else if (player.MovedSince(hold.Checked))
+        else if (player.MovedSince(hold.Press))
         {
             // Movement input stops the hold on the client's side already.
             Stop(player, sender, victim, false);
         }
-        else if (raid.WorldSeconds(now) >= knockout.CompletesAt && player.InteractorExported)
+        else if (raid.WorldSeconds(now) >= completesAt.Value && player.InteractorExported)
         {
-            Complete(player, sender, victim, hold.Interaction, now);
-        }
-        else
-        {
-            _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
+            Complete(player, sender, victim!, hold.Interaction, hold.Revive, now);
         }
     }
 
@@ -154,7 +187,7 @@ internal sealed class PlayerKnockouts : ITimedFamily
     /// <inheritdoc />
     public void Release(IPlayerChannelsContext player) => LetGo(player);
 
-    // The knockout the player holds stops, and the downed character stays downed.
+    // The knockout or revive the player holds stops, and the downed character stays downed.
     private InterruptionOutcome LetGo(IPlayerChannelsContext player)
     {
         _press = null;
@@ -164,41 +197,77 @@ internal sealed class PlayerKnockouts : ITimedFamily
         }
 
         _hold = null;
-        Interrupted++;
-        player.Raid.Player(hold.Victim)?.Vitals.InterruptKnockout(player.Member.Id);
+        if (hold.Revive)
+        {
+            InterruptedRevives++;
+            player.Raid.Player(hold.Victim)?.Vitals.InterruptRevive(player.Member.Id);
+        }
+        else
+        {
+            Interrupted++;
+            player.Raid.Player(hold.Victim)?.Vitals.InterruptKnockout(player.Member.Id);
+        }
+
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
         return InterruptionOutcome.Failed;
     }
 
-    // Starts the knockout pressed when the downed character may still be knocked out by this player: the character shows
-    // it ongoing, and other players see this player's knockout animation, lined up with the downed character.
-    private void Start(IPlayerChannelsContext player, long victimId, uint frame, double now)
+    // Starts the knockout or revive pressed when the downed character may still be targeted by this player.
+    private void Start(IPlayerChannelsContext player, long victimId, bool revive, uint frame, double now)
     {
         RaidWorld raid = player.Raid;
-        if (raid.Player(victimId) is not { } victim || raid.State.FindPlayer(victimId) is not { } actors || !MayKnockOut(player, victim)
-            || !victim.Vitals.StartKnockout(player.Member.Id))
+        if (raid.Player(victimId) is not { } victim || raid.State.FindPlayer(victimId) is not { } actors)
         {
             Refused++;
             return;
         }
 
-        ulong interaction = raid.State.DownedInteractionsOf(actors).Knockout;
-        _hold = (victimId, interaction, frame, player.Member.Hits.End);
+        DownedInteractions interactions = raid.State.DownedInteractionsOf(actors);
         double started = raid.WorldSeconds(now);
+        if (revive)
+        {
+            if (!MayRevive(player, victim) || victim.Vitals.ReviveSeconds is not { } duration
+                || !victim.Vitals.StartRevive(player.Member.Id, duration))
+            {
+                Refused++;
+                return;
+            }
+
+            _hold = (victimId, interactions.Revive, true, frame, player.Member.Hits.End);
+            player.ShowInteraction(new PawnInteraction(interactions.Revive, LastInteractionEvent.AlignmentStarted, started, started, started, 0, Immobilizes: true), null);
+            return;
+        }
+
+        if (!MayKnockOut(player, victim) || !victim.Vitals.StartKnockout(player.Member.Id))
+        {
+            Refused++;
+            return;
+        }
+
+        _hold = (victimId, interactions.Knockout, false, frame, player.Member.Hits.End);
         PawnMotion? lying = victim.Motion?.Motion;
         InteractNodeSource? node = InteractNodeSource.Of(raid.GameData.Data, raid.GameData.Data.Names.KnockoutAnimation.Path, lying?.Position, lying?.Yaw ?? 0, 0,
             PlayerDownedDefaults.KnockoutHoldDuration, restages: false);
-        player.ShowInteraction(new PawnInteraction(interaction, LastInteractionEvent.AlignmentStarted, started, started, started, 0, Immobilizes: true), null, node);
+        player.ShowInteraction(new PawnInteraction(interactions.Knockout, LastInteractionEvent.AlignmentStarted, started, started, started, 0, Immobilizes: true), null, node);
     }
 
-    // The hold stops before completing: the downed character stays downed and its knockout is idle again; when the server
+    // The hold stops before completing: the downed character stays downed and its interaction is idle again; when the server
     // stopped it, the client is told its interaction ended unsuccessfully.
     private void Stop(IPlayerChannelsContext player, ReliableSender sender, RaidPlayer? victim, bool tellClient)
     {
-        ulong interaction = _hold!.Value.Interaction;
+        (_, ulong interaction, bool revive, _, _) = _hold!.Value;
         _hold = null;
-        Interrupted++;
-        victim?.Vitals.InterruptKnockout(player.Member.Id);
+        if (revive)
+        {
+            InterruptedRevives++;
+            victim?.Vitals.InterruptRevive(player.Member.Id);
+        }
+        else
+        {
+            Interrupted++;
+            victim?.Vitals.InterruptKnockout(player.Member.Id);
+        }
+
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
         if (tellClient && player.InteractorExported)
         {
@@ -207,33 +276,58 @@ internal sealed class PlayerKnockouts : ITimedFamily
         }
     }
 
-    // The hold completed: the downed character dies, killed by this player; this player's interaction ends successfully and
-    // no pawn frame goes out until its ending has played.
-    private void Complete(IPlayerChannelsContext player, ReliableSender sender, RaidPlayer victim, ulong interaction, double now)
+    // The hold completed: a knockout kills the downed character, a revive gets the squadmate back up.
+    private void Complete(IPlayerChannelsContext player, ReliableSender sender, RaidPlayer victim, ulong interaction, bool revive, double now)
     {
         _hold = null;
-        if (!victim.Vitals.CompleteKnockout(player.Member.Id))
+        bool ok = revive
+            ? victim.Vitals.CompleteRevive(player.Member.Id)
+            : victim.Vitals.CompleteKnockout(player.Member.Id);
+        if (!ok)
         {
-            Interrupted++;
+            if (revive)
+            {
+                InterruptedRevives++;
+            }
+            else
+            {
+                Interrupted++;
+            }
+
             player.ShownInteractionEvent(LastInteractionEvent.Failed);
             return;
         }
 
-        Completed++;
+        if (revive)
+        {
+            RevivesCompleted++;
+        }
+        else
+        {
+            Completed++;
+        }
+
         player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorCall(player.Player,
             FunctionNames.ClientEndInteractionSuccessfullyImplementation, interaction, DownedProtocol.InteractionClass).Write));
         player.ExtendFrameHold(now + PlayerChannels.BreachEndingSeconds);
     }
 
-    // Whether this player may knock out a downed character now: it is downed with nobody else knocking it out, it is not
-    // in this player's squad (the knockout's access is for players outside the squad), and this player is within reach.
+    // Whether this player may knock out a downed character now: it is downed with nobody else knocking it out or reviving
+    // it, it is not in this player's squad (the knockout's access is for players outside the squad), the raid is not a
+    // ceasefire, and this player is within reach.
     private static bool MayKnockOut(IPlayerChannelsContext player, RaidPlayer victim) =>
-        victim.Vitals is { IsDbno: true, Knockout: null } && player.Raid.State.FindPlayer(victim.Id) is { } actors
+        !player.Raid.Ceasefire && victim.Vitals is { IsDbno: true, Knockout: null, Reviving: null } && player.Raid.State.FindPlayer(victim.Id) is { } actors
         && actors.Squad != player.Player.Squad && InReach(player, victim);
 
-    // Whether this player is within the knockout's prompt distance (with the server's leeway) of the downed character; a
-    // position not known yet counts as within reach.
+    // Whether this player may revive a downed character now: it is downed with nobody knocking it out or reviving it, it
+    // is in this player's squad, it has a revive duration, and this player is within reach.
+    private static bool MayRevive(IPlayerChannelsContext player, RaidPlayer victim) =>
+        victim.Vitals is { IsDbno: true, Knockout: null, Reviving: null, ReviveSeconds: > 0 } && player.Raid.State.FindPlayer(victim.Id) is { } actors
+        && actors.Squad == player.Player.Squad && InReach(player, victim);
+
+    // Whether this player is within the prompt distance (with the server's leeway) of the downed character; a position not
+    // known yet counts as within reach.
     private static bool InReach(IPlayerChannelsContext player, RaidPlayer victim)
     {
         if (player.InputPosition is not { } position || victim.Motion?.Motion.Position is not { } lying)

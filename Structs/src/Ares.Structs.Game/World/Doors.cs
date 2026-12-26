@@ -79,6 +79,13 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// <summary>How players hold the door open; <see langword="null"/> (left out of the table) for a door they press.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HeldDoor? Held { get; init; }
+
+    /// <summary>
+    /// Whether the door opens by itself once it is unlocked and stays open, its open/close buttons off for good
+    /// (<see cref="DoorUnlockEvent"/>); left out of the table for any other door.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OpensForGood { get; init; }
 }
 
 /// <summary>The box in a doorway that makes a closing door open again when someone touches it.</summary>

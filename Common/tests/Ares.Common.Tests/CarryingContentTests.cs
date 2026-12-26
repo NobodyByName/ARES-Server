@@ -26,6 +26,14 @@ public sealed class CarryingContentTests : IDisposable
         Assert.Equal((0.2, 15000.0), (rules.LettingGoSeconds, rules.CullDistance));
         Assert.Empty(rules.LeftOut);
         Assert.True(rules.Spawns("/Game/Carry/BP_Crate.BP_Crate_C"));
+        Assert.True(rules.DepotsRefill);
+    }
+
+    [Fact]
+    public void Supply_depots_refill_unless_the_file_says_otherwise()
+    {
+        Assert.False(Changed("\"depotsRefill\": true", "\"depotsRefill\": false").Carrying.DepotsRefill);
+        Assert.True(Changed("\"leftOut\": [],\n  \"depotsRefill\": true", "\"leftOut\": []").Carrying.DepotsRefill);
     }
 
     [Fact]

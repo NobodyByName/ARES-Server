@@ -9,7 +9,7 @@ namespace Ares.Structs.Game.Enemies;
 /// runs its capabilities (weapons, scans) on the server. Clients only mirror it: they follow the capability events
 /// (<see cref="CapabilityEvent"/>), the capability state machines' states (<see cref="CapabilityStateChange"/>) and the
 /// procedural activation patterns (<see cref="ProceduralActivationCall"/>) it multicasts. The component is named to clients
-/// with an export the first time it is used and gets no property block: each call goes in a content block of its own.
+/// with an export before its first call and gets no property block: each call goes in a content block of its own.
 /// </summary>
 public static class CapabilityService
 {

@@ -1,6 +1,6 @@
 namespace Ares.Raid.World.Healing;
 
-/// <summary>What the healing rules read of a raider: health, shield and the healing already running on them.</summary>
+/// <summary>What the healing rules read of a raider: health, shield, stamina and the healing already running on them.</summary>
 /// <param name="Health">Current health (<c>Health</c>).</param>
 /// <param name="MaxHealth">Maximum health (<c>MaxHealth</c>).</param>
 /// <param name="IsDowned">Whether the raider is downed (<c>GameplayEffect.DBNOStatus</c>).</param>
@@ -19,4 +19,13 @@ public readonly record struct RaiderVitals(
 {
     /// <summary>Whether a shield is equipped: one with a positive maximum charge.</summary>
     public bool HasShield => ShieldMax > 0;
+
+    /// <summary>Current stamina (<c>Stamina</c>); 0 when it is not known.</summary>
+    public double Stamina { get; init; }
+
+    /// <summary>Maximum stamina (<c>MaxStamina</c>); null when it is not known.</summary>
+    public double? MaxStamina { get; init; }
+
+    /// <summary>Whether a run on fumes, this one or the last, keeps the stamina from recharging.</summary>
+    public bool StaminaRechargeBlocked { get; init; }
 }

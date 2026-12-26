@@ -32,6 +32,7 @@ public static class PropertyNames
     public const string ActivationInfo = "ActivationInfo";
     public const string ActivationMode = "ActivationMode";
     public const string Activations = "Activations";
+    public const string ActiveArea = "ActiveArea";
     public const string ActiveCount = "ActiveCount";
     public const string ActiveGameplayCues = "ActiveGameplayCues";
     public const string ActiveGameplayEffects = "ActiveGameplayEffects";
@@ -287,6 +288,8 @@ public static class PropertyNames
     public const string DynamicAbilityTags = "DynamicAbilityTags";
     public const string DynamicAssetTags = "DynamicAssetTags";
     public const string DynamicGrantedTags = "DynamicGrantedTags";
+    public const string DynamicThreat = "DynamicThreat";
+    public const string DynamicThreatInner = "DynamicThreat_Inner";
     public const string Eta = "ETA";
     public const string Effect = "Effect";
     public const string EffectActorToSpawn = "EffectActorToSpawn";
@@ -419,6 +422,7 @@ public static class PropertyNames
     public const string Guid = "Guid";
     public const string HackedFactor = "HackedFactor";
     public const string Handle = "Handle";
+    public const string HatchState = "HatchState";
     public const string Header = "Header";
     public const string Health = "Health";
     public const string HealthDelta = "HealthDelta";
@@ -693,6 +697,7 @@ public static class PropertyNames
     public const string OutTotalPackets = "OutTotalPackets";
     public const string OutTotalPacketsLost = "OutTotalPacketsLost";
     public const string OutgoingHealingModifier = "OutgoingHealingModifier";
+    public const string Overlapping = "Overlapping";
     public const string OverrideIcon = "OverrideIcon";
     public const string OverrideText = "OverrideText";
     public const string Owner = "Owner";
@@ -756,6 +761,7 @@ public static class PropertyNames
     public const string Platform = "Platform";
     public const string PlatformId = "PlatformId";
     public const string PlatformName = "PlatformName";
+    public const string PlatformStateSnapshot = "PlatformStateSnapshot";
     public const string PlayCount = "PlayCount";
     public const string PlayInstanceId = "PlayInstanceId";
     public const string PlayRate = "PlayRate";
@@ -936,8 +942,10 @@ public static class PropertyNames
     public const string ServerMontageTrackPosition = "ServerMontageTrackPosition";
     public const string ServerMovementMode = "ServerMovementMode";
     public const string ServerPhysicsHandle = "ServerPhysicsHandle";
+    public const string ServerPlatformProgressOnChange = "ServerPlatformProgressOnChange";
     public const string ServerRootMotion = "ServerRootMotion";
     public const string ServerRotation = "ServerRotation";
+    public const string ServerStateChangeTime = "ServerStateChangeTime";
     public const string ServerStatus = "ServerStatus";
     public const string ServerStep = "ServerStep";
     public const string ServerTime = "ServerTime";
@@ -1018,6 +1026,8 @@ public static class PropertyNames
     public const string StateChangeTimestamp = "StateChangeTimestamp";
     public const string StateData = "StateData";
     public const string StaticMesh = "StaticMesh";
+    public const string StormEndServerTime = "StormEndServerTime";
+    public const string StormStartServerTime = "StormStartServerTime";
     public const string Strings = "Strings";
     public const string SubItemContainer = "SubItemContainer";
     public const string SubItemContainerIndex = "SubItemContainerIndex";
@@ -1142,6 +1152,7 @@ public static class PropertyNames
     public const string AbsoluteRotation = "bAbsoluteRotation";
     public const string AbsoluteScale = "bAbsoluteScale";
     public const string ActivateOnce = "bActivateOnce";
+    public const string ActivationLightsActive = "bActivationLightsActive";
     public const string Active = "bActive";
     public const string ActiveActiveCamouflage = "bActiveActiveCamouflage";
     public const string AffectsHud = "bAffectsHUD";
@@ -1189,6 +1200,7 @@ public static class PropertyNames
     public const string HasAdditiveSources = "bHasAdditiveSources";
     public const string HasAnimRootMotion = "bHasAnimRootMotion";
     public const string HasBase = "bHasBase";
+    public const string HasBeenDeployed = "bHasBeenDeployed";
     public const string HasBeenOpened = "bHasBeenOpened";
     public const string HasClientStoppedGrenade = "bHasClientStoppedGrenade";
     public const string HasEntryLandingTransform = "bHasEntryLandingTransform";
@@ -1197,6 +1209,7 @@ public static class PropertyNames
     public const string HasOverrideSources = "bHasOverrideSources";
     public const string HasOverrideSourcesWithIgnoreZAccumulate = "bHasOverrideSourcesWithIgnoreZAccumulate";
     public const string HasSpawnedActor = "bHasSpawnedActor";
+    public const string HasSpawnedCable = "bHasSpawnedCable";
     public const string HasStartedCountingDown = "bHasStartedCountingDown";
     public const string HasTriggeredEffect = "bHasTriggeredEffect";
     public const string Hidden = "bHidden";
@@ -1227,8 +1240,10 @@ public static class PropertyNames
     public const string IsInactive = "bIsInactive";
     public const string IsInhibited = "bIsInhibited";
     public const string IsLogging = "bIsLogging";
+    public const string IsLootDoorOpen = "bIsLootDoorOpen";
     public const string IsLootable = "bIsLootable";
     public const string IsOnboardingCharacter = "bIsOnboardingCharacter";
+    public const string IsOpen = "bIsOpen";
     public const string IsReply = "bIsReply";
     public const string IsServerInitiated = "bIsServerInitiated";
     public const string IsServerReady = "bIsServerReady";
@@ -1286,6 +1301,7 @@ public static class PropertyNames
     public const string Selected = "bSelected";
     public const string ServerHasBaseComponent = "bServerHasBaseComponent";
     public const string ServerHasVelocity = "bServerHasVelocity";
+    public const string ShouldBeActive = "bShouldBeActive";
     public const string ShouldBeAttached = "bShouldBeAttached";
     public const string ShouldShowPopup = "bShouldShowPopup";
     public const string ShouldSnapLocationWhenAttached = "bShouldSnapLocationWhenAttached";
@@ -1293,6 +1309,7 @@ public static class PropertyNames
     public const string ShouldSnapScaleWhenAttached = "bShouldSnapScaleWhenAttached";
     public const string ShowPlayerDebugInfo = "bShowPlayerDebugInfo";
     public const string ShowPlayerXpDebugInfo = "bShowPlayerXPDebugInfo";
+    public const string ShowSecondAnchor = "bShowSecondAnchor";
     public const string SimulatedPhysicSleep = "bSimulatedPhysicSleep";
     public const string SkipCloseOnError = "bSkipCloseOnError";
     public const string SkipLocalCauser = "bSkipLocalCauser";

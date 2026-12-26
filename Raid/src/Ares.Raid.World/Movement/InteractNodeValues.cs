@@ -48,14 +48,18 @@ internal static class InteractNodeValues
 
         if (node == interact.NodeSlot)
         {
+            // An unending interaction keeps its container and says that its exit clip plays, which keeps the character in the node.
+            bool held = interact is { Exiting: true, Failed: false, Node.Source.Unending: true };
+            ulong flags = (interact.EnteredDowned ? PawnInteractNodeState.EnteredDownedFlag : 0) | (interact.PreExit ? PawnInteractNodeState.PlayingPreExitFlag : 0)
+                | (held ? PawnInteractNodeState.PlayingExitFlag : 0);
             List<PendulumValue> values =
             [
                 new PendulumQuaternionValue(PawnInteractNodeState.WarpRotationField, PendulumRotations.FromYaw(interact.Node.WarpYaw, s_warpRotation)),
                 new PendulumIntegerValue(PawnInteractNodeState.UnknownField8, PawnInteractNodeState.UnknownField8Value),
                 new PendulumIntegerValue(PawnInteractNodeState.StartTimeField, Absolute(start)),
-                new PendulumIntegerValue(PawnInteractNodeState.FlagsField, interact.PreExit ? PawnInteractNodeState.PlayingPreExitFlag : 0),
+                new PendulumIntegerValue(PawnInteractNodeState.FlagsField, flags),
                 new PendulumIntegerValue(PawnInteractNodeState.ChildSlotField, (ulong)nodeSlots.Slot(interact.Inner >= 0 ? interact.Inner : interact.Clip?.Slot ?? interact.NodeSlot)),
-                new PendulumIntegerValue(PawnInteractNodeState.ContainerField, interact.Exiting ? PawnInteractNodeState.NoContainer : (ulong)interact.Node.Source.Index),
+                new PendulumIntegerValue(PawnInteractNodeState.ContainerField, interact.Exiting && !held ? PawnInteractNodeState.NoContainer : (ulong)interact.Node.Source.Index),
             ];
             if (interaction != 0)
             {

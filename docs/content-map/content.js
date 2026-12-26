@@ -30,7 +30,7 @@ globalThis.AresContent = {
               "name": "Riding ziplines",
               "id": "ziplines",
               "status": "working",
-              "note": "Only the map's own ziplines. Players can't place ziplines yet, and the launchers on the maps that shoot out a zipline do nothing."
+              "note": "The map's own ziplines. The launchers on the maps have their zipline from the start or shoot it out once a raider activates them, and it stays for the rest of the raid; not yet shown in a live run. Players can't place ziplines yet."
             },
             {
               "name": "Slowdown when over the weight limit",
@@ -42,12 +42,24 @@ globalThis.AresContent = {
               "name": "Fall damage",
               "id": "fall-damage",
               "status": "working",
-              "note": "Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run."
+              "note": "Crash pads and the fall-damage armor modifier are not applied. The fall skills are, but not yet shown in a live run, and neither are falls while down or on a hook's rope."
             },
             {
               "name": "Being knocked back",
               "status": "present",
               "note": "Blasts, landings and rams of ARCs push raiders back, and a hard push makes them drop what they carry in both hands. Not yet shown in a live run."
+            },
+            {
+              "name": "Bridges that move",
+              "id": "bridges",
+              "status": "present",
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
+            },
+            {
+              "name": "Birds",
+              "id": "birds",
+              "status": "present",
+              "note": "Flocks of birds fly away from raiders who come near and come back later, for everyone in the raid; not yet shown in a live run. Landings and other big impacts don't scare them yet. Pendola Pass and Stella Montis have none."
             }
           ]
         },
@@ -59,6 +71,12 @@ globalThis.AresContent = {
               "id": "matchmaking",
               "status": "working",
               "note": "The Dam, Buried City and Spaceport were played in live runs so far."
+            },
+            {
+              "name": "Free loadout",
+              "id": "free-loadout",
+              "status": "present",
+              "note": "A raid with a free kit instead of the own loadout, which stays as it is. The eight kits are those the wiki lists. That all are equally likely is a guess, and so is that extracted items which don't fit in the stash are lost. Map conditions that don't allow free loadouts don't refuse them yet. Not yet shown in a live run."
             },
             {
               "name": "Spawning in",
@@ -76,7 +94,7 @@ globalThis.AresContent = {
               "name": "Extraction",
               "id": "extraction",
               "status": "working",
-              "note": "Elevators, Raider Hatches and metros. Airshafts and the MultiProbe capsules of Pendola Pass are not yet shown in a live run; broken elevators are missing."
+              "note": "Elevators, Raider Hatches, metros and the MultiProbe capsules of Pendola Pass. In a capsule that tilts as it flies off, the character stays upright and sticks out of it. Airshafts are not yet shown in a live run; broken elevators are missing."
             },
             {
               "name": "Surrender",
@@ -100,7 +118,7 @@ globalThis.AresContent = {
               "name": "Downed state and revives",
               "id": "downed-revive",
               "status": "working",
-              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Only operators revive; revives by squadmates and defibrillators are missing."
+              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run."
             },
             {
               "name": "Death",
@@ -111,8 +129,8 @@ globalThis.AresContent = {
             {
               "name": "End-of-raid results",
               "id": "raid-results",
-              "status": "present",
-              "note": "Sent at the end of a raid, with the experience it gave. In the last live run the screen didn't appear after one of two raids. The quest progress and the summary of the journey stay empty, and after a death the loadout is missing."
+              "status": "working",
+              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. The quest progress and the summary of the journey stay empty, and after a death the loadout is missing."
             },
             {
               "name": "Raid timer",
@@ -141,7 +159,7 @@ globalThis.AresContent = {
               "name": "Raids under a map condition",
               "id": "map-conditions",
               "status": "present",
-              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Ceasefire and Prospecting Probes are plain raids until ARES has them."
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Prospecting Probes are plain raids until ARES has it."
             },
             {
               "name": "Night Raid",
@@ -166,7 +184,7 @@ globalThis.AresContent = {
             {
               "name": "Bird City",
               "status": "present",
-              "note": "The additional ziplines of Buried City. There are more bird nests to search than in a regular raid; how many more is a guess. The birds are missing."
+              "note": "The additional ziplines of Buried City, shot out by launchers; not yet shown in a live run. There are more bird nests to search than in a regular raid; how many more is a guess. Buried City has 35 more flocks of birds, which fly away from raiders."
             },
             {
               "name": "Harvester",
@@ -186,12 +204,12 @@ globalThis.AresContent = {
             {
               "name": "Hurricane",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid, and the wind, which comes and goes, pushes raiders outdoors and wears down their shields. ARCs do not see or hear less in it, and it does not push what is thrown."
+              "note": "Its ARCs, with the loot of a regular raid, and the wind, which comes and goes, pushes raiders outdoors and wears down their shields. ARCs see and hear less in it, by how much is a guess and not yet shown in a live run. It does not push what is thrown."
             },
             {
               "name": "Electromagnetic Storm",
               "status": "present",
-              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. Lightning strikes raiders and ARCs and leaves Fossilized Lightning, whose glow is missing. ARCs are not stunned by a strike near them. Where a storm stands and whom its strikes go for are partly guesses."
+              "note": "Three extraction points, no Raider Hatches and its ARCs. The loot is that of a regular raid, on the Dam without its raider containers. Lightning strikes raiders and ARCs and leaves Fossilized Lightning, whose glow is missing. ARCs near a strike are stunned, for how long is a guess and not yet shown in a live run. Where a storm stands and whom its strikes go for are partly guesses."
             },
             {
               "name": "Launch Tower Loot",
@@ -216,7 +234,7 @@ globalThis.AresContent = {
             {
               "name": "Redirection",
               "status": "present",
-              "note": "Its ARCs. Panels open one after another and give an Emperor Beacon each, which calls a drop with loot. Which panel comes next, what the called ARCs do and what is in a drop are guesses. Debris comes down before a drop, and its large pieces hold loot. The debris that falls elsewhere on the map and the panels' place on the map are missing. The beacons are not yet shown in a live run."
+              "note": "Its ARCs. Panels open one after another and give an Emperor Beacon each, which calls a drop with loot. Which panel comes next, what the called ARCs do and what is in a drop are guesses. Debris comes down before a drop, and its large pieces hold loot. The map shows the panels, and the compass those that are open; that the compass shows only those is a guess. The debris that falls elsewhere on the map is missing. The beacons and the panels' markers are not yet shown in a live run."
             },
             {
               "name": "Uncovered Caches",
@@ -240,8 +258,12 @@ globalThis.AresContent = {
             },
             {
               "name": "Ceasefire",
-              "status": "missing",
-              "note": "Not in the menu: raids without fights between players are missing."
+              "status": "present",
+              "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run.",
+              "waitingOn": [
+                "map-conditions",
+                "pvp"
+              ]
             }
           ]
         },
@@ -294,7 +316,7 @@ globalThis.AresContent = {
               "name": "Carried objects",
               "id": "carrying",
               "status": "present",
-              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. Not yet shown in a live run. The depots that take the crates do nothing."
+              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
             },
             {
               "name": "Throwables",
@@ -312,7 +334,7 @@ globalThis.AresContent = {
               "name": "Gadgets",
               "id": "gadgets",
               "status": "working",
-              "note": "Snap Hook only."
+              "note": "The Snap Hook works. The Grappling Hook can be used too, not yet shown in a live run. The others are missing."
             },
             {
               "name": "Healing and shield recharging",
@@ -325,14 +347,14 @@ globalThis.AresContent = {
             {
               "name": "Fitting weapon mods",
               "id": "weapon-mods",
-              "status": "present",
-              "note": "Mods are fitted in the menu, work in raids and come home; not yet shown in a live run. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground."
+              "status": "working",
+              "note": "Mods are fitted in the menu, work in raids and come home. They can't be fitted in a raid. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground."
             },
             {
               "name": "Durability and repair",
               "id": "durability",
-              "status": "present",
-              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids; none of it is shown in a live run yet."
+              "status": "working",
+              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids. The repairs are not yet shown in a live run."
             },
             {
               "name": "Augment skills",
@@ -358,7 +380,7 @@ globalThis.AresContent = {
               "name": "Dropping and picking up items",
               "id": "dropping",
               "status": "working",
-              "note": "Dropped items fall, bounce and come to rest on the ground. They do not collide with each other, and the weapon in hand cannot be dropped."
+              "note": "Dropped items fall, bounce and come to rest on the ground. A picked-up item goes into a free weapon, shield or quick slot first where it belongs in one, which is not yet shown in a live run. Dropped items do not collide with each other, and the weapon in hand cannot be dropped."
             },
             {
               "name": "Inventory management",
@@ -410,13 +432,13 @@ globalThis.AresContent = {
               "name": "Crafting in raids",
               "id": "field-crafting",
               "status": "present",
-              "note": "Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and only if there is room for the item; not yet shown in a live run."
+              "note": "Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and an item without room in the inventory is dropped; not yet shown in a live run."
             },
             {
               "name": "Crafting",
               "id": "crafting",
               "status": "working",
-              "note": "Players craft at their Workshop stations and learn blueprints; crafting ammunition was shown live. Recipes of the Research Station can't be used without an Outpost."
+              "note": "Players craft at their Workshop stations and learn blueprints, and missing materials can be recycled and bought from traders in the same step. Recipes of the Research Station can't be used without an Outpost."
             },
             {
               "name": "Workshop upgrades",
@@ -428,7 +450,7 @@ globalThis.AresContent = {
               "name": "Scrappy",
               "id": "scrappy",
               "status": "working",
-              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Upgrading him is not yet shown in a live run. Food doesn't bring its extra random item."
+              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Food doesn't bring its extra random item."
             },
             {
               "name": "Stash upgrades",
@@ -461,7 +483,8 @@ globalThis.AresContent = {
             {
               "name": "Quests",
               "id": "quests",
-              "status": "missing"
+              "status": "missing",
+              "note": "The objects the maps place for quests can't be used, and their prompts are switched off for everyone; not yet shown in a live run."
             },
             {
               "name": "Feats",
@@ -521,6 +544,12 @@ globalThis.AresContent = {
               "id": "emotes",
               "status": "working",
               "note": "Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid."
+            },
+            {
+              "name": "Pings and map markers",
+              "id": "pings",
+              "status": "present",
+              "note": "Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad; not yet shown in a live run. Raiders outside the squad don't hear the lines of pings, and a ping on a dead raider looks like one on a living raider. It is assumed that a ping goes when the ARC or item it is on is gone."
             }
           ]
         },
@@ -1196,10 +1225,22 @@ globalThis.AresContent = {
             {
               "name": "Pendola Pass",
               "technical": "DA_Level_FrozenTrail_01",
-              "status": "present",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
+              "status": "working",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which.",
               "id": "pendola-pass"
             },
+            {
+              "name": "Flash freezes",
+              "technical": "FlashFreeze",
+              "status": "present",
+              "note": "Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Ice doesn't come back on doorways. Not yet shown in a live run.",
+              "id": "flash-freezes"
+            },
+            {
+              "name": "Inside the fallen Emperor",
+              "technical": "LI_Walker_01_Int_04",
+              "status": "missing",
+              "note": "Its gate opens with an Emperor Gateway Conduit, but only the corridor behind it can be walked: the lift at its end, the rooms after it, their traps and their loot are missing."            },
             {
               "name": "Ice blockers",
               "technical": "IceBlockerActor",
@@ -1427,7 +1468,7 @@ globalThis.AresContent = {
               "name": "Wasp",
               "technical": "DA_EnemyType_LightDrone_02",
               "status": "working",
-              "note": "Behaviour timings are close estimates."
+              "note": "Behaviour timings are close estimates. How it finds its way between the floors of a building isn't confirmed in a live run yet."
             },
             {
               "name": "Hornet",
@@ -1487,44 +1528,44 @@ globalThis.AresContent = {
             {
               "name": "Tick",
               "technical": "DA_EnemyType_Tick",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off; pulling it off with the interact button isn't in yet."
+              "status": "working",
+              "note": "Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off. Many of its animations look wrong. Not yet seen in a live run: pulling it off with the interact button, by the held raider or by one next to them, and shaking it off with a zipline, a ladder, a Snap Hook that catches or by running out of stamina. How long several of them take to pull off is a guess."
             },
             {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. How it runs and limps, when it attacks and what its core holds are estimates."
+              "status": "working",
+              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. How it runs and limps, when it attacks and what its core holds are estimates."
             },
             {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back."
+              "status": "working",
+              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong."
             },
             {
               "name": "Skulker",
               "technical": "DA_EnemyType_Meerkat",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: shoots from a distance, hides and comes back. Of the maps, only Pendola Pass spawns it."
+              "status": "working",
+              "note": "Shoots from a distance, hides and comes back, and its body tilts with the ground and leans to the side whose thrusters are shot off. It throws off players who stand on it. How far it leans, and when a player counts as on it, are guesses. Of the maps, only Pendola Pass spawns it."
             },
             {
               "name": "Bully",
               "technical": "DA_EnemyType_Tarragon_01",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on four high legs, runs at players it noticed, stops and lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. How it steps, how it limps and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up, and it can't throw anyone off."
+              "status": "working",
+              "note": "Walks on four high legs, runs at players it noticed, lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, throws off players who stay on it or shoot it from there, leans in turns, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. That it goes to where it sees its target, draws back and comes again is not yet seen in a live run. How it steps, leans and limps, how near it comes, when a player counts as on it and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up. Nothing but its own way moves its body: it doesn't stumble, slide or react to hits."
             },
             {
               "name": "Bastion",
               "technical": "DA_EnemyType_Chonk",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, loses legs and falls apart. How it limps, how well it aims, how fast it notices players and what its parts hold are estimates. It has no attack for players right under it: it doesn't shake off players who stand on it, and hardly hurts who it walks into."
+              "status": "working",
+              "note": "Walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, shakes off players who stand on it, sways and leans as it walks, loses legs and falls apart. That it goes to where it sees its target is not yet seen in a live run. How it limps, how well it aims, how fast it notices players, when a player counts as on it and what its parts hold are estimates. It has no attack for players right under it, and hardly hurts who it walks into. The parts that fly off it when it dies are missing."
             },
             {
               "name": "Bombardier",
               "technical": "DA_EnemyType_ChonkPlatform_Mortar",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can't be shot down."
+              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, shakes off players who stand on it, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps, when a player counts as on it and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
             },
             {
               "name": "Queen",
@@ -1552,8 +1593,8 @@ globalThis.AresContent = {
             {
               "name": "Fireball",
               "technical": "DA_EnemyType_RollBot_Flamethrower",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: rolls up to players, opens its armor and burns them. It leaves fire on the ground when it dies; how that fire spreads is inferred, and it burns players only."
+              "status": "working",
+              "note": "Rolls up to players, opens its armor and burns them. It leaves fire on the ground when it dies; how that fire spreads is inferred, and it burns players only."
             },
             {
               "name": "Comet",
@@ -1581,8 +1622,8 @@ globalThis.AresContent = {
             {
               "name": "Sentinel",
               "technical": "DA_EnemyType_Sniper",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: guards its post and snipes at players from afar. How fast it turns in combat is a guess."
+              "status": "working",
+              "note": "Guards its post and snipes at players from afar. Destroyed, it lets go of the wall or ceiling and falls. How fast it turns in combat is a guess."
             },
             {
               "name": "Hydra",
@@ -1622,8 +1663,8 @@ globalThis.AresContent = {
                 {
                   "name": "Bettina",
                   "technical": "DA_Item_AssaultRifle_Heavy_01",
-                  "status": "present",
-                  "note": "Draws, aims, fires and reloads; not yet shown in a live run."
+                  "status": "working",
+                  "note": "Draws, aims, fires and reloads."
                 },
                 {
                   "name": "Amplified Bettina",
@@ -2080,8 +2121,8 @@ globalThis.AresContent = {
                 {
                   "name": "Il Toro",
                   "technical": "DA_Item_Shotgun_PumpAction_01",
-                  "status": "present",
-                  "note": "Draws, aims, fires its pellets, pumps and reloads shell by shell; not yet shown in a live run."
+                  "status": "working",
+                  "note": "Draws, aims, fires its pellets, pumps and reloads shell by shell."
                 },
                 {
                   "name": "Amplified Il Toro",
@@ -2579,8 +2620,8 @@ globalThis.AresContent = {
                 {
                   "name": "Silencer I",
                   "technical": "DA_Item_WeaponMod_Muzzle_Silencer_01",
-                  "status": "present",
-                  "note": "Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run.",
+                  "status": "almost",
+                  "note": "Fitted to a weapon in the menu, and its effect counts in raids.",
                   "waitingOn": [
                     "weapon-mods"
                   ]
@@ -2772,17 +2813,6 @@ globalThis.AresContent = {
                   ]
                 }
               ]
-            },
-            {
-              "name": "Tech mods",
-              "children": [
-                {
-                  "name": "Deprecated Anvil Splitter",
-                  "technical": "DA_Item_WeaponMod_Tech_ProjectileSplitter",
-                  "status": "present",
-                  "note": "Only a leftover in the game's files: it changes nothing on a weapon."
-                }
-              ]
             }
           ]
         },
@@ -2837,7 +2867,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 2",
               "technical": "DA_Item_Augment_Combat_T2",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2846,8 +2876,8 @@ globalThis.AresContent = {
             {
               "name": "Combat Mk. 3 (Aggressive)",
               "technical": "DA_Item_Augment_Combat_T3_Aggressive",
-              "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "status": "working",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2857,7 +2887,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 3 (Flanking)",
               "technical": "DA_Item_Augment_Combat_T3_Flanking",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2888,7 +2918,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 2",
               "technical": "DA_Item_Augment_Looting_T2",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2908,7 +2938,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 3 (Survivor)",
               "technical": "DA_Item_Augment_Looting_T3_DBNO",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2928,7 +2958,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 3 (Safekeeper)",
               "technical": "DA_Item_Augment_Raider_T4_Safekeeper",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2950,7 +2980,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 2",
               "technical": "DA_Item_Augment_Utility_T2",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2970,7 +3000,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 3 (Healing)",
               "technical": "DA_Item_Augment_Utility_T3_Healing",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2980,7 +3010,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 3 (Smoke)",
               "technical": "DA_Item_Augment_Utility_T3_Smoke",
               "status": "present",
-              "note": "Its slots and carrying limit work in the menu and in raids; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -3014,9 +3044,11 @@ globalThis.AresContent = {
               "name": "Adrenaline Shot",
               "technical": "DA_Item_AdrenalinShot",
               "status": "present",
-              "note": "Can be carried, but not used in a raid yet.",
+              "note": "Gives stamina at once and for ten seconds after. Not yet shown in a live run.",
               "waitingOn": [
-                "healing"
+                "crafting",
+                "recycling",
+                "field-salvage"
               ]
             },
             {
@@ -3062,7 +3094,7 @@ globalThis.AresContent = {
               "name": "Defibrillator",
               "technical": "DA_Item_Defibrillator",
               "status": "present",
-              "note": "Reviving others is missing, so it does nothing yet.",
+              "note": "Revives the nearest downed raider within reach. Not yet shown in a live run.",
               "waitingOn": [
                 "downed-revive"
               ]
@@ -3122,7 +3154,7 @@ globalThis.AresContent = {
               "name": "Integrated Defibrillator",
               "technical": "DA_Item_IntegratedDefibrillator",
               "status": "present",
-              "note": "Part of an augment. Reviving others is missing, so it does nothing yet.",
+              "note": "Part of an augment. Revives the nearest downed raider within reach. Not yet shown in a live run.",
               "waitingOn": [
                 "downed-revive",
                 "augment-skills"
@@ -3610,9 +3642,9 @@ globalThis.AresContent = {
               "name": "Grappling Hook",
               "technical": "DA_Item_GrapplingHook",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Can be drawn, aimed, thrown, climbed and swung on, and others see the hook and its rope; not yet shown in a live run. The server does not wrap the rope around edges, and others don't see the swing's pose. The wear per hook is a guess.",
               "waitingOn": [
-                "gadgets"
+                "durability"
               ]
             },
             {
@@ -3773,8 +3805,8 @@ globalThis.AresContent = {
             {
               "name": "Emperor Gateway Conduit",
               "technical": "DA_Item_Salvage_CollectorKey_01",
-              "status": "present",
-              "note": "Can be crafted and carried, but there is nothing it opens yet."
+              "status": "working",
+              "note": "It opens the gate of the fallen Emperor on Pendola Pass for everyone and is used up."
             },
             {
               "name": "Hidden Bunker Key",
@@ -6744,8 +6776,8 @@ globalThis.AresContent = {
             {
               "name": "Advanced Camera Blueprint",
               "technical": "DA_Item_Recipe_AdvancedCameraRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6753,8 +6785,8 @@ globalThis.AresContent = {
             {
               "name": "Bettina Blueprint",
               "technical": "DA_Item_Recipe_AssaultRifleHeavyRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6762,8 +6794,8 @@ globalThis.AresContent = {
             {
               "name": "Banjo Blueprint",
               "technical": "DA_Item_Recipe_Banjo",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6771,8 +6803,8 @@ globalThis.AresContent = {
             {
               "name": "Stiletto Blueprint",
               "technical": "DA_Item_Recipe_BattlerifleLight01Recipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6780,8 +6812,8 @@ globalThis.AresContent = {
             {
               "name": "Blue Light Stick Blueprint",
               "technical": "DA_Item_Recipe_BlueGlowstickRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6789,8 +6821,8 @@ globalThis.AresContent = {
             {
               "name": "Canto Blueprint",
               "technical": "DA_Item_Recipe_CantoRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6798,8 +6830,8 @@ globalThis.AresContent = {
             {
               "name": "Aphelion Blueprint",
               "technical": "DA_Item_Recipe_ChargeRifleRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6807,8 +6839,8 @@ globalThis.AresContent = {
             {
               "name": "Emperor Gateway Conduit Blueprint",
               "technical": "DA_Item_Recipe_CollectorKey",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6816,8 +6848,8 @@ globalThis.AresContent = {
             {
               "name": "Combat Mk. 3 (Flanking) Blueprint",
               "technical": "DA_Item_Recipe_CombatAgumentIIIFlankingRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6825,8 +6857,8 @@ globalThis.AresContent = {
             {
               "name": "Combat Mk. 3 (Aggressive) Blueprint",
               "technical": "DA_Item_Recipe_CombatAgumentT3AggressiveRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6834,8 +6866,8 @@ globalThis.AresContent = {
             {
               "name": "Complex Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_ComplexGunPartsRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6843,8 +6875,8 @@ globalThis.AresContent = {
             {
               "name": "Crash Mat Blueprint",
               "technical": "DA_Item_Recipe_CrashPadRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6852,8 +6884,8 @@ globalThis.AresContent = {
             {
               "name": "Dolabra Blueprint",
               "technical": "DA_Item_Recipe_DolabraRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6861,8 +6893,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Barrel II Blueprint",
               "technical": "DA_Item_Recipe_ExtendedBarrel02Recipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6870,8 +6902,8 @@ globalThis.AresContent = {
             {
               "name": "Fireworks Box Blueprint",
               "technical": "DA_Item_Recipe_FireworksBoxBlueprint",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6879,8 +6911,8 @@ globalThis.AresContent = {
             {
               "name": "Gas Mine Blueprint",
               "technical": "DA_Item_Recipe_GasMineRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6888,8 +6920,8 @@ globalThis.AresContent = {
             {
               "name": "Grappling Hook Blueprint",
               "technical": "DA_Item_Recipe_GrapplingHookRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill.",
               "waitingOn": [
                 "crafting",
                 "field-crafting"
@@ -6898,8 +6930,8 @@ globalThis.AresContent = {
             {
               "name": "Green Light Stick Blueprint",
               "technical": "DA_Item_Recipe_GreenGlowstickRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6907,8 +6939,8 @@ globalThis.AresContent = {
             {
               "name": "Pulse Mine Blueprint",
               "technical": "DA_Item_Recipe_ImpulseMineRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6916,8 +6948,8 @@ globalThis.AresContent = {
             {
               "name": "Rascal Blueprint",
               "technical": "DA_Item_Recipe_LauncherAntiARCSingleShot01Recipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6925,8 +6957,8 @@ globalThis.AresContent = {
             {
               "name": "Seeker Grenade Blueprint",
               "technical": "DA_Item_Recipe_LoneWolfRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6934,8 +6966,8 @@ globalThis.AresContent = {
             {
               "name": "Looting Mk. 3 (Survivor) Blueprint",
               "technical": "DA_Item_Recipe_LootingAgumentIIIDBNORecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6943,8 +6975,8 @@ globalThis.AresContent = {
             {
               "name": "Looting Mk. 3 (Safekeeper) Blueprint",
               "technical": "DA_Item_Recipe_LootingAugmentT3CustodianRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6952,8 +6984,8 @@ globalThis.AresContent = {
             {
               "name": "Powered Descender Blueprint",
               "technical": "DA_Item_Recipe_PoweredDescenderRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6961,8 +6993,8 @@ globalThis.AresContent = {
             {
               "name": "Angled Grip II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AngledGrip_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6970,8 +7002,8 @@ globalThis.AresContent = {
             {
               "name": "Angled Grip III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AngledGrip_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6979,8 +7011,8 @@ globalThis.AresContent = {
             {
               "name": "Hullcracker Blueprint",
               "technical": "DA_Item_Recipe_Recipe_AntiARCLauncher",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -6988,8 +7020,8 @@ globalThis.AresContent = {
             {
               "name": "Anvil Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Anvil",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7009,8 +7041,8 @@ globalThis.AresContent = {
             {
               "name": "Barricade Kit Blueprint",
               "technical": "DA_Item_Recipe_Recipe_BarricadeKit",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7018,8 +7050,8 @@ globalThis.AresContent = {
             {
               "name": "Blaze Grenade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_BlazeGrenade",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill.",
               "waitingOn": [
                 "crafting",
                 "field-crafting"
@@ -7028,8 +7060,8 @@ globalThis.AresContent = {
             {
               "name": "Bobcat Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Bobcat",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7037,8 +7069,8 @@ globalThis.AresContent = {
             {
               "name": "Osprey Blueprint",
               "technical": "DA_Item_Recipe_Recipe_BoltActionMedium",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7046,8 +7078,8 @@ globalThis.AresContent = {
             {
               "name": "Burletta Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Burletta",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7055,8 +7087,8 @@ globalThis.AresContent = {
             {
               "name": "Compensator II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Compensator_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7064,8 +7096,8 @@ globalThis.AresContent = {
             {
               "name": "Compensator III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Compensator_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7073,8 +7105,8 @@ globalThis.AresContent = {
             {
               "name": "Defibrillator Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Defib",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill.",
               "waitingOn": [
                 "crafting",
                 "field-crafting"
@@ -7089,8 +7121,8 @@ globalThis.AresContent = {
             {
               "name": "Equalizer Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Equlizer",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7098,8 +7130,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Barrel III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedBarrel",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7107,8 +7139,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Light Mag II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedLightMag_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7116,8 +7148,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Light Mag III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedLightMag_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7125,8 +7157,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Medium Mag II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedMediumMag_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7134,8 +7166,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Medium Mag III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedMediumMag_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7143,8 +7175,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Shotgun Mag II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedShotgunMag_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7152,8 +7184,8 @@ globalThis.AresContent = {
             {
               "name": "Extended Shotgun Mag III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ExtendedShotgunMag_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7161,8 +7193,8 @@ globalThis.AresContent = {
             {
               "name": "Remote Raider Flare Blueprint",
               "technical": "DA_Item_Recipe_Recipe_FlareTrap",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7170,8 +7202,8 @@ globalThis.AresContent = {
             {
               "name": "Heavy Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_Recipe_HeavyGunParts",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7179,8 +7211,8 @@ globalThis.AresContent = {
             {
               "name": "Venator Blueprint",
               "technical": "DA_Item_Recipe_Recipe_HiPowerPistol",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7188,8 +7220,8 @@ globalThis.AresContent = {
             {
               "name": "Il Toro Blueprint",
               "technical": "DA_Item_Recipe_Recipe_IlToro",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7197,8 +7229,8 @@ globalThis.AresContent = {
             {
               "name": "Jolt Mine Blueprint",
               "technical": "DA_Item_Recipe_Recipe_JoltMine",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7206,8 +7238,8 @@ globalThis.AresContent = {
             {
               "name": "Explosive Mine Blueprint",
               "technical": "DA_Item_Recipe_Recipe_JumpMine",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7215,8 +7247,8 @@ globalThis.AresContent = {
             {
               "name": "Jupiter Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Jupiter",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7224,8 +7256,8 @@ globalThis.AresContent = {
             {
               "name": "Light Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_Recipe_LightGunParts",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7233,8 +7265,8 @@ globalThis.AresContent = {
             {
               "name": "Lightweight Stock Blueprint",
               "technical": "DA_Item_Recipe_Recipe_LightweightStock",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7242,8 +7274,8 @@ globalThis.AresContent = {
             {
               "name": "Lure Grenade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_LureGrenade",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7251,8 +7283,8 @@ globalThis.AresContent = {
             {
               "name": "Medium Gun Parts Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MediumGunParts",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7260,8 +7292,8 @@ globalThis.AresContent = {
             {
               "name": "Torrente Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MediumLMG",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7269,8 +7301,8 @@ globalThis.AresContent = {
             {
               "name": "Muzzle Brake II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MuzzleBrake_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7278,8 +7310,8 @@ globalThis.AresContent = {
             {
               "name": "Muzzle Brake III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_MuzzleBrake_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7287,8 +7319,8 @@ globalThis.AresContent = {
             {
               "name": "Padded Stock Blueprint",
               "technical": "DA_Item_Recipe_Recipe_PaddedStock",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7296,8 +7328,8 @@ globalThis.AresContent = {
             {
               "name": "Shotgun Choke II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ShotgunChoke_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7305,8 +7337,8 @@ globalThis.AresContent = {
             {
               "name": "Shotgun Choke III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ShotgunChoke_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7314,8 +7346,8 @@ globalThis.AresContent = {
             {
               "name": "Shotgun Silencer Blueprint",
               "technical": "DA_Item_Recipe_Recipe_ShotgunSilencer",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7323,8 +7355,8 @@ globalThis.AresContent = {
             {
               "name": "Showstopper Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Showstopper",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7332,8 +7364,8 @@ globalThis.AresContent = {
             {
               "name": "Silencer I Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Silencer_01",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7341,8 +7373,8 @@ globalThis.AresContent = {
             {
               "name": "Silencer II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Silencer_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7350,8 +7382,8 @@ globalThis.AresContent = {
             {
               "name": "Snap Hook Blueprint",
               "technical": "DA_Item_Recipe_Recipe_SnapHook",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7359,8 +7391,8 @@ globalThis.AresContent = {
             {
               "name": "Stable Stock II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_StableStock_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7368,8 +7400,8 @@ globalThis.AresContent = {
             {
               "name": "Stable Stock III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_StableStock_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7377,8 +7409,8 @@ globalThis.AresContent = {
             {
               "name": "Tagging Grenade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_TaggingGrenade",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7386,8 +7418,8 @@ globalThis.AresContent = {
             {
               "name": "Tempest Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Tempest",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7395,8 +7427,8 @@ globalThis.AresContent = {
             {
               "name": "Trigger Nade Blueprint",
               "technical": "DA_Item_Recipe_Recipe_TriggerNade",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7404,8 +7436,8 @@ globalThis.AresContent = {
             {
               "name": "Vertical Grip II Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VerticalGrip_02",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7413,8 +7445,8 @@ globalThis.AresContent = {
             {
               "name": "Vertical Grip III Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VerticalGrip_03",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7422,8 +7454,8 @@ globalThis.AresContent = {
             {
               "name": "Vita Shot Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VitaShot",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7431,8 +7463,8 @@ globalThis.AresContent = {
             {
               "name": "Vita Spray Blueprint",
               "technical": "DA_Item_Recipe_Recipe_VitaSpray",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7440,8 +7472,8 @@ globalThis.AresContent = {
             {
               "name": "Vulcano Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Vulcano",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7449,8 +7481,8 @@ globalThis.AresContent = {
             {
               "name": "Wolfpack Blueprint",
               "technical": "DA_Item_Recipe_Recipe_Wolfpack",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7458,8 +7490,8 @@ globalThis.AresContent = {
             {
               "name": "Red Light Stick Blueprint",
               "technical": "DA_Item_Recipe_RedGlowstickRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7467,8 +7499,8 @@ globalThis.AresContent = {
             {
               "name": "Smoke Grenade Blueprint",
               "technical": "DA_Item_Recipe_SmokeGrenadeRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7476,8 +7508,8 @@ globalThis.AresContent = {
             {
               "name": "Bantam Blueprint",
               "technical": "DA_Item_Recipe_Snubnose01Recipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7485,8 +7517,8 @@ globalThis.AresContent = {
             {
               "name": "Surge Coil Blueprint",
               "technical": "DA_Item_Recipe_SurgeCoilRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7494,8 +7526,8 @@ globalThis.AresContent = {
             {
               "name": "Tactical Mk.3 (Revival) Blueprint",
               "technical": "DA_Item_Recipe_TacticalAugmentT3RevivalRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7503,8 +7535,8 @@ globalThis.AresContent = {
             {
               "name": "Yank Grenade Blueprint",
               "technical": "DA_Item_Recipe_TetherGrenadeRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7512,8 +7544,8 @@ globalThis.AresContent = {
             {
               "name": "Tether Launcher Blueprint",
               "technical": "DA_Item_Recipe_TetherGunRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7521,8 +7553,8 @@ globalThis.AresContent = {
             {
               "name": "Deadline Blueprint",
               "technical": "DA_Item_Recipe_TimedMineRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7530,8 +7562,8 @@ globalThis.AresContent = {
             {
               "name": "Trailblazer Blueprint",
               "technical": "DA_Item_Recipe_TrailBlazerRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7539,8 +7571,8 @@ globalThis.AresContent = {
             {
               "name": "Tactical Mk. 3 (Defensive) Blueprint",
               "technical": "DA_Item_Recipe_UtilityAgumentT3DefensiveRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7548,8 +7580,8 @@ globalThis.AresContent = {
             {
               "name": "Tactical Mk. 3 (Healing) Blueprint",
               "technical": "DA_Item_Recipe_UtilityAgumentT3HealingRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7557,8 +7589,8 @@ globalThis.AresContent = {
             {
               "name": "Tactical Mk.3 (Smoke) Blueprint",
               "technical": "DA_Item_Recipe_UtilityAugmentT3SmokeRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -7566,8 +7598,8 @@ globalThis.AresContent = {
             {
               "name": "White Flag Blueprint",
               "technical": "DA_Item_Recipe_WhiteFlagRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe, also for crafting in raids with the right skill.",
               "waitingOn": [
                 "crafting",
                 "field-crafting"
@@ -7576,8 +7608,8 @@ globalThis.AresContent = {
             {
               "name": "Yellow Light Stick Blueprint",
               "technical": "DA_Item_Recipe_YellowGlowStickRecipe",
-              "status": "present",
-              "note": "Can be learned in the Workshop, which unlocks its recipe; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be learned in the Workshop, which unlocks its recipe.",
               "waitingOn": [
                 "crafting"
               ]
@@ -8634,14 +8666,14 @@ globalThis.AresContent = {
             {
               "name": "Gunsmith III",
               "technical": "DA_Item_WeaponBench_03",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             },
             {
               "name": "Gunsmith IV",
               "technical": "DA_Item_ChamberStation_WeaponBench_04",
-              "status": "present",
-              "note": "The upgrade is in, but not yet shown in a live run. It has no recipes of its own: amplified weapon upgrades need it."
+              "status": "working",
+              "note": "Upgraded from level III in the game. It has no recipes of its own: amplified weapon upgrades need it."
             }
           ]
         },
@@ -8657,14 +8689,14 @@ globalThis.AresContent = {
             {
               "name": "Gear Bench II",
               "technical": "DA_Item_ChamberStation_ArmorBench_02",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             },
             {
               "name": "Gear Bench III",
               "technical": "DA_Item_ChamberStation_ArmorBench_03",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             }
           ]
         },
@@ -8680,14 +8712,14 @@ globalThis.AresContent = {
             {
               "name": "Medical Lab II",
               "technical": "DA_Item_ChamberStation_PotionStation_02",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             },
             {
               "name": "Medical Lab III",
               "technical": "DA_Item_ChamberStation_PotionStation_03",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             }
           ]
         },
@@ -8703,14 +8735,14 @@ globalThis.AresContent = {
             {
               "name": "Explosives Station II",
               "technical": "DA_Item_ChamberStation_ExplosiveBench_02",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             },
             {
               "name": "Explosives Station III",
               "technical": "DA_Item_ChamberStation_ExplosiveBench_03",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             }
           ]
         },
@@ -8726,14 +8758,14 @@ globalThis.AresContent = {
             {
               "name": "Utility Station II",
               "technical": "DA_Item_ItemBench_02",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             },
             {
               "name": "Utility Station III",
               "technical": "DA_Item_ItemBench_03",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             }
           ]
         },
@@ -8749,37 +8781,14 @@ globalThis.AresContent = {
             {
               "name": "Refiner II",
               "technical": "DA_Item_ChamberStation_AssemblyStation_02",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             },
             {
               "name": "Refiner III",
               "technical": "DA_Item_ChamberStation_AssemblyStation_03",
-              "status": "present",
-              "note": "The upgrade and its recipes are in. Upgrading stations works in the game, but this level is not yet shown in a live run."
-            }
-          ]
-        },
-        {
-          "name": "Recycle Station",
-          "children": [
-            {
-              "name": "Recycle Station I",
-              "technical": "DA_Item_RecycleStation_01",
-              "status": "missing",
-              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
-            },
-            {
-              "name": "Recycle Station II",
-              "technical": "DA_Item_ChamberStation_RecycleStation_02",
-              "status": "missing",
-              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
-            },
-            {
-              "name": "Recycle Station III",
-              "technical": "DA_Item_ChamberStation_RecycleStation_03",
-              "status": "missing",
-              "note": "Only a leftover in the game's files: nothing builds it, and it makes nothing."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. Its recipes are in."
             }
           ]
         },
@@ -8806,26 +8815,26 @@ globalThis.AresContent = {
             {
               "name": "Scrappy II",
               "technical": "DA_Item_ResourceGenerator_02",
-              "status": "present",
-              "note": "The upgrade and its finds are in; not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run."
             },
             {
               "name": "Scrappy III",
               "technical": "DA_Item_ResourceGenerator_03",
-              "status": "present",
-              "note": "The upgrade and its finds are in; not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run."
             },
             {
               "name": "Scrappy IV",
               "technical": "DA_Item_ResourceGenerator_04",
-              "status": "present",
-              "note": "The upgrade and its finds are in; not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run."
             },
             {
               "name": "Scrappy V",
               "technical": "DA_Item_ResourceGenerator_05",
-              "status": "present",
-              "note": "The upgrade and its finds are in; not yet shown in a live run."
+              "status": "working",
+              "note": "Upgraded from the level below in the game. What he finds at this level is not yet shown in a live run."
             }
           ]
         }
@@ -13251,7 +13260,7 @@ globalThis.AresContent = {
               "name": "Candle Berries",
               "technical": "DA_LootContainer_CandleBerries",
               "status": "present",
-              "note": "The berries go straight into the backpack. How many bushes there are is a guess."
+              "note": "The berries go straight into the backpack and disappear from the bush for everyone, which is not yet shown in a live run. How many bushes there are is a guess."
             },
             {
               "name": "Rover 01",
@@ -13389,7 +13398,7 @@ globalThis.AresContent = {
               "name": "Enemy Wreck 02 A",
               "technical": "DA_LootContainer_EnemyWreck_02_A",
               "status": "present",
-              "note": "Can be searched on Pendola Pass, and in ARC Frigate raids also on the Dam and Buried City; not yet shown in a live run. Drop rates are provisional."
+              "note": "The maps have places for it only on the ARC husks, which are searched themselves, so ARES puts none there."
             },
             {
               "name": "Fruit Basket 01",
@@ -13466,8 +13475,8 @@ globalThis.AresContent = {
             {
               "name": "Sosbooth 01 A",
               "technical": "DA_LootContainer_Sosbooth_01_A",
-              "status": "present",
-              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional."
             },
             {
               "name": "Street Sweeper 01 A",
@@ -13537,8 +13546,8 @@ globalThis.AresContent = {
             {
               "name": "Information Terminal 01 Lid 01 A",
               "technical": "DA_LootContainer_InformationTerminal_01_Lid_01_A",
-              "status": "present",
-              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis. Drop rates are provisional."
             },
             {
               "name": "Large Ticket Booth Lid",
@@ -13548,8 +13557,8 @@ globalThis.AresContent = {
             {
               "name": "Phone Booth Lid",
               "technical": "DA_LootContainer_PhoneBoothLid",
-              "status": "present",
-              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Pendola Pass. Drop rates are provisional."
             },
             {
               "name": "Shrub 03 H",
@@ -13800,8 +13809,8 @@ globalThis.AresContent = {
             {
               "name": "Raider Weapon Case 01 Lid A",
               "technical": "DA_LootContainer_Raider_WeaponCase_01_Lid_A",
-              "status": "present",
-              "note": "The better weapon cases can be searched on every map; ordinary ones are left out by default. Not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "The better weapon cases can be searched on every map; ordinary ones are left out by default. Drop rates are provisional."
             },
             {
               "name": "Rsr Cabinet M 01",
@@ -13987,8 +13996,8 @@ globalThis.AresContent = {
             {
               "name": "Console Chest Drawer 01",
               "technical": "DA_LootContainer_ConsoleChestDrawer_01",
-              "status": "present",
-              "note": "Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Pendola Pass. Drop rates are provisional."
             },
             {
               "name": "Res Drawer 01 Shelf A",
@@ -14099,8 +14108,8 @@ globalThis.AresContent = {
             {
               "name": "Sct Locker 01 A",
               "technical": "DA_LootContainer_Sct_Locker_01_A",
-              "status": "present",
-              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional."
             },
             {
               "name": "Sct Locker Medical 01 A",
@@ -14239,7 +14248,13 @@ globalThis.AresContent = {
               "name": "Snow piles",
               "technical": "BP_SalvageContainer_Snowpile",
               "status": "present",
-              "note": "Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. What they hold is a guess; not yet shown in a live run."
+              "note": "Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. They fill up again a few seconds after they were emptied. What they hold is a guess; not yet shown in a live run."
+            },
+            {
+              "name": "ARC husks",
+              "technical": "BP_ARCHusk_Medium_WA",
+              "status": "present",
+              "note": "The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run."
             },
             {
               "name": "Weapon racks",
@@ -17819,8 +17834,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Body Austria White",
               "technical": "DA_OI_RoosterBody_AustriaWhite",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17829,8 +17844,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Body Ayam Cemani",
               "technical": "DA_OI_RoosterBody_AyamCemani",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17839,8 +17854,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Body Buff Rock",
               "technical": "DA_OI_RoosterBody_BuffRock",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17849,14 +17864,14 @@ globalThis.AresContent = {
             {
               "name": "Rooster Body Default",
               "technical": "DA_OI_RoosterBody_Default",
-              "status": "present",
-              "note": "Every account has it. Changing Scrappy's look is in, but not yet shown in a live run."
+              "status": "done",
+              "note": "Every account has it."
             },
             {
               "name": "Rooster Body Speckled Sussex",
               "technical": "DA_OI_RoosterBody_SpeckledSussex",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17865,8 +17880,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Body Welsummer Red",
               "technical": "DA_OI_RoosterBody_WelsummerRed",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17875,8 +17890,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Agile Astronaut",
               "technical": "DA_OI_RoosterOutfit_AgileAstronaut",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17885,8 +17900,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Arc Core",
               "technical": "DA_OI_RoosterOutfit_ArcCore",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17895,8 +17910,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Aviator Glasses",
               "technical": "DA_OI_RoosterOutfit_AviatorGlasses",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17905,8 +17920,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Banshee Helmet",
               "technical": "DA_OI_RoosterOutfit_BansheeHelmet",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17915,8 +17930,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Batter",
               "technical": "DA_OI_RoosterOutfit_Batter",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17925,8 +17940,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Bomber",
               "technical": "DA_OI_RoosterOutfit_Bomber",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17935,8 +17950,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Boonie Hat",
               "technical": "DA_OI_RoosterOutfit_BoonieHat",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17945,8 +17960,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Bucket",
               "technical": "DA_OI_RoosterOutfit_Bucket",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17955,8 +17970,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Buttero",
               "technical": "DA_OI_RoosterOutfit_Buttero",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17965,8 +17980,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Cowboy",
               "technical": "DA_OI_RoosterOutfit_Cowboy",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17975,8 +17990,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Diver",
               "technical": "DA_OI_RoosterOutfit_Diver",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17985,8 +18000,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Drafty",
               "technical": "DA_OI_RoosterOutfit_Drafty",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17995,8 +18010,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Fencer",
               "technical": "DA_OI_RoosterOutfit_Fencer",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18005,8 +18020,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Fez",
               "technical": "DA_OI_RoosterOutfit_Fez",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18015,8 +18030,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Helix",
               "technical": "DA_OI_RoosterOutfit_Helix",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18025,8 +18040,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Hoplomachus",
               "technical": "DA_OI_RoosterOutfit_Hoplomachus",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18035,8 +18050,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Hornet Hunter",
               "technical": "DA_OI_RoosterOutfit_HornetHunter",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18045,8 +18060,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Ironclad",
               "technical": "DA_OI_RoosterOutfit_Ironclad",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18055,8 +18070,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Janitor Cap",
               "technical": "DA_OI_RoosterOutfit_JanitorCap",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18065,8 +18080,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Mask Shift",
               "technical": "DA_OI_RoosterOutfit_MaskShift",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18075,14 +18090,14 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit None",
               "technical": "DA_OI_RoosterOutfit_None",
-              "status": "present",
-              "note": "Every account has it. Changing Scrappy's look is in, but not yet shown in a live run."
+              "status": "done",
+              "note": "Every account has it."
             },
             {
               "name": "Rooster Outfit Nurse",
               "technical": "DA_OI_RoosterOutfit_Nurse",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18091,8 +18106,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Outlander",
               "technical": "DA_OI_RoosterOutfit_Outlander",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18101,8 +18116,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Pilot",
               "technical": "DA_OI_RoosterOutfit_Pilot",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18111,8 +18126,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Pirate",
               "technical": "DA_OI_RoosterOutfit_Pirate",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18121,8 +18136,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Pirate Dark",
               "technical": "DA_OI_RoosterOutfit_PirateDark",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18131,8 +18146,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Popstar",
               "technical": "DA_OI_RoosterOutfit_Popstar",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18141,8 +18156,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Rain Hat",
               "technical": "DA_OI_RoosterOutfit_RainHat",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18151,8 +18166,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Renzo",
               "technical": "DA_OI_RoosterOutfit_Renzo",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18161,8 +18176,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Ruin Walker",
               "technical": "DA_OI_RoosterOutfit_RuinWalker",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18171,8 +18186,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Station Master Hat",
               "technical": "DA_OI_RoosterOutfit_StationMasterHat",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18181,8 +18196,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Turban",
               "technical": "DA_OI_RoosterOutfit_Turban",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18191,8 +18206,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Vanguard",
               "technical": "DA_OI_RoosterOutfit_Vanguard",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -18201,8 +18216,8 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Yeti",
               "technical": "DA_OI_RoosterOutfit_Yeti",
-              "status": "present",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now; not yet shown in a live run.",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
               "waitingOn": [
                 "store",
                 "reward-pass"

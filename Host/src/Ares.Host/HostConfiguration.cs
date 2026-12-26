@@ -95,7 +95,7 @@ public sealed record HostConfiguration
         string? raidExecutable = file.GetPath(HostOptions.RaidExecutable);
         string? controlTokenFile = file.GetPath(HostOptions.SessionControlTokenFile);
         int raidPlayers = file.GetInt32(HostOptions.RaidPlayers);
-        int raidFillSeconds = file.GetInt32(HostOptions.RaidFillSeconds);
+        int? raidFillSeconds = EmptyToNull(file.GetString(HostOptions.RaidFillSeconds)) is null ? null : file.GetInt32(HostOptions.RaidFillSeconds);
         int raidStartAttempts = file.GetInt32(HostOptions.RaidStartAttempts);
         int raidPort = file.GetInt32(HostOptions.RaidPort);
         int raidControlPort = file.GetInt32(HostOptions.RaidControlPort);
@@ -421,7 +421,7 @@ public sealed record HostConfiguration
             : throw new CommandLineException("--extraction-seconds and --extraction-ready-seconds must be 0 or more");
     }
 
-    private static RaidLaunch? ReadRaidLaunch(string? executable, string? tokenFile, int capacity, int players, int fillSeconds, int gamePort,
+    private static RaidLaunch? ReadRaidLaunch(string? executable, string? tokenFile, int capacity, int players, int? fillSeconds, int gamePort,
         int controlPort, string? lighting, RaidSettings settings, string? gameDataDirectory, string contentDirectory, IPAddress bind, string advertiseHost, int hostPort)
     {
         if (players < 1)
@@ -429,9 +429,9 @@ public sealed record HostConfiguration
             throw new CommandLineException("--raid-players must be at least 1");
         }
 
-        if (fillSeconds is < 0 or > 600)
+        if (fillSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
-            throw new CommandLineException("--raid-fill-seconds must be from 0 to 600");
+            throw new CommandLineException($"--raid-fill-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
         }
 
         int last = Math.Max(capacity, 1) - 1;

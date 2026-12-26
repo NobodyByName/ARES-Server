@@ -107,7 +107,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
     /// <inheritdoc />
     public bool TryHandle(IPlayerChannelsContext player, InteractionRequest request, bool repeated, double now)
     {
-        if (Wreck(player, request.Target) is not { } wreck)
+        if (Wreck(player, request.Target, logIgnored: !repeated && (request.Request & PendulumInput.PressRequest) != 0) is not { } wreck)
         {
             return false;
         }
@@ -230,8 +230,8 @@ internal sealed partial class PlayerArcs : ILootingFamily
     // number of the last one sent and when, the newest one the client confirmed (number and state; no state while a
     // reset is on its way), and the frames whose delivery is not known yet. Once the ARC is dead: whether its search
     // interaction is named and its death sent, and the last move of that interaction (its bunch, when and where to).
-    // Evicted: it gives its channel up to a nearer ARC at its next update. Its fire: the position in its fire log up to
-    // which the client has its calls, and the bunch naming its capability service (none before its first call).
+    // Evicted: it gives its channel up to a nearer ARC at its next update. FireCursor: the position in its fire log up to
+    // which the client has its calls. StartSentAt: when it was last sent a start of one of its weapons.
     private readonly record struct ArcLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink
     {
         public uint Sent { get; init; }
@@ -268,7 +268,10 @@ internal sealed partial class PlayerArcs : ILootingFamily
 
         public long FireCursor { get; init; }
 
-        public ReliableKey? ServiceKey { get; init; }
+        public double StartSentAt { get; init; } = double.NegativeInfinity;
+
+        // What the client is told of first: the attacks that ran when its channel opened.
+        public IReadOnlyList<ArcFireMessage> Running { get; init; } = [];
 
         // The number of the flame this client is shown (0 for none), and the keys of its list of gameplay cues.
         public int FlameShown { get; init; }
@@ -303,7 +306,9 @@ internal sealed partial class PlayerArcs : ILootingFamily
             arcs._failed.ContainsKey(index)
             || (link.Stage == ActorChannelStage.Exporting && !World.Relevant(World.All[index], player.RelevancePosition));
 
-        // The first frame rides in the reliable open bunch, so it is the baseline once the channel is open.
+        // The first frame rides in the reliable open bunch, so it is the baseline once the channel is open. What the ARC fires
+        // from here on reaches the client, once the channel is ready for it; what it fired before stays with the clients
+        // that had it then, also when it is in the middle of a burst.
         public ArcLink Spawn(ReliableSender sender, int index, ArcLink link)
         {
             WorldArc arc = World.All[index];
@@ -316,20 +321,16 @@ internal sealed partial class PlayerArcs : ILootingFamily
                 SentAt = now,
                 Baseline = ArcFrames.First,
                 State = state,
+                FireCursor = World.FireLog(arc).End,
+                Running = World.IsWreck(arc) ? [] : World.FireLog(arc).Running(),
             };
         }
 
         public ArcLink Name(ReliableSender sender, int index, ArcLink link) =>
             link with { Stage = ActorChannelStage.Naming, Key = sender.Queue(WorldArcs.ComponentExportBunch(World.All[index])) };
 
-        // Fire from here on reaches the client; what the ARC fired before stays with the clients that had it then.
         public ArcLink Fill(ReliableSender sender, int index, ArcLink link) =>
-            link with
-            {
-                Stage = ActorChannelStage.Open,
-                Key = sender.Queue(World.AbilitySystemBunch(World.All[index], link.Channel)),
-                FireCursor = World.FireLog(World.All[index]).End,
-            };
+            link with { Stage = ActorChannelStage.Open, Key = sender.Queue(World.AbilitySystemBunch(World.All[index], link.Channel)) };
 
         // The channel stays open while the ARC is relevant, sending its frames; a channel waiting for the client is left as it is.
         public ArcLink Update(ReliableSender sender, int index, ArcLink link, bool waiting)
@@ -350,7 +351,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
                 return link;
             }
 
-            link = SendFlame(sender, World, arc, arcs.SendFire(player, sender, arc, link));
+            link = SendFlame(sender, World, arc, arcs.SendFire(player, sender, arc, link, now));
             if (World.IsWreck(arc) && !link.DeathSent)
             {
                 return Die(sender, arc, link);

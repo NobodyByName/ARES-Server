@@ -26,6 +26,9 @@ internal abstract class ArcGround
     /// <summary>Where its feet are and how it steps, for an ARC whose legs clients work out from that (<see cref="ArcClass.Feet"/>); null for any other.</summary>
     public virtual (ArcFeet Feet, ArcStepCycle Cycle)? Steps => null;
 
+    /// <summary>How the legs of a hovering ARC are turned to the ground (<see cref="ArcClass.LegAnglesSlot"/>); null for any other.</summary>
+    public virtual ArcLegAngles? LegAngles => null;
+
     /// <summary>Where one of its parts is, when the server knows it apart from the body.</summary>
     /// <param name="partId">The part.</param>
     /// <returns>The place, or null.</returns>
@@ -91,6 +94,13 @@ internal abstract class ArcGround
     /// <param name="magnitude">The bullet's force class.</param>
     /// <returns>Whether that moved it.</returns>
     public abstract bool Hit(Vector3D direction, ForceMagnitude magnitude);
+
+    /// <summary>Makes it shake its head from side to side: once to its left, once to its right. An ARC whose head does not turn on its body does nothing.</summary>
+    /// <param name="degrees">How far the head leans to each side.</param>
+    /// <param name="seconds">How long that takes.</param>
+    public virtual void ShakeHead(double degrees, double seconds)
+    {
+    }
 
     /// <summary>Tells it which of its thrusters still push, after a part of it broke.</summary>
     /// <param name="working">Whether each of them does, in the order of their parts.</param>

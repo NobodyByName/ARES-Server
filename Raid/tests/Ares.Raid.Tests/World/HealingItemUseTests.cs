@@ -425,7 +425,8 @@ public sealed class HealingItemUseTests
 
         Assert.Equal((3, 4, 2, 2), (keys.BaseKey, added.Key, added.LastId, Assert.Single(ids)));
         Assert.Equal((5, 2), (removed.Key, removed.LastId));
-        Assert.Equal(item.EffectClass, WorldState.HealingEffectClass(item) is { } grant ? $"{grant.Package}.{grant.ClassName}" : null);
+        (string package, string className) = (WorldState.EffectClass(item.EffectClass!).Package, WorldState.EffectClass(item.EffectClass!).ClassName);
+        Assert.Equal(item.EffectClass, $"{package}.{className}");
         Assert.True(state.HealingHealthContent(session.Player, heal.TargetValue, new ShieldRepairShown(40, new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc), 1, 10, 40),
             null, false).Content.PayloadBits > 0);
         Assert.True(state.HealingHealthContent(session.Player, 0, null, null, true).Content.PayloadBits > 0);

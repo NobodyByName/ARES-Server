@@ -13,10 +13,14 @@ internal sealed partial class ComponentReader
     private const int ShapeFloatSize = sizeof(float);
 
     /// <summary>The shape of the box, sphere or capsule component <paramref name="export"/>.</summary>
+    /// <param name="package">The component's package.</param>
+    /// <param name="export">The component.</param>
+    /// <param name="kind">Its kind.</param>
+    /// <param name="scriptDefault">The sizes the script class of its actor gives it, for those nothing stores; null for the engine's.</param>
     /// <exception cref="InvalidDataException">
     /// The component or a template cannot be decoded, or its template chain ends at a class default whose sizes are not known.
     /// </exception>
-    public ComponentShape Shape(CookedPackage package, ZenExport export, CollisionComponentKind kind)
+    public ComponentShape Shape(CookedPackage package, ZenExport export, CollisionComponentKind kind, ComponentShape? scriptDefault = null)
     {
         Vector3D? extent = null;
         double? radius = null;
@@ -49,7 +53,7 @@ internal sealed partial class ComponentReader
             if (template.Kind == PackageObjectKind.ScriptImport)
             {
                 string defaultObject = _packages.ScriptPath(template) ?? template.ToString();
-                return ShapeWithDefaults(kind, defaultObject, extent, radius, halfHeight);
+                return ShapeWithDefaults(kind, defaultObject, extent ?? scriptDefault?.BoxExtent, radius ?? scriptDefault?.Radius, halfHeight ?? scriptDefault?.HalfHeight);
             }
 
             if (template.IsNull)

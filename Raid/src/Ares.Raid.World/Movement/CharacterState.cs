@@ -43,13 +43,13 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
 
     /// <summary>
     /// The highest horizontal speed the client's reports can give the character, or null while its move sets the speed itself
-    /// (a dodge roll, a ram, a heavy landing, a knockback, a wall run, a pull or a ride). A slide only gets faster than at its start
-    /// downhill.
+    /// (a dodge roll, a ram, a heavy landing, a knockback, a wall run, a pull, a rope or a ride). A slide only gets faster than at its
+    /// start downhill.
     /// </summary>
     public double? ReachableSpeed => this switch
     {
         { Rolling: true } or { Ramming: true } or { Landing: not null } or { Pushed: true } or { WallRun: not null } or { WallRunExitTicks: > 0 } or { Zipline: not null }
-            or { SnapHook.Busy: true } or { Downed: not null } => null,
+            or { SnapHook.Busy: true } or { GrapplingHook.Hook: { Attached: true } or { Retracting: true } } or { Downed: not null } => null,
         { Slide: { Ticks: > 0 } slide } => SlidesDownhill
             ? slide.MaximumSpeed
             : Math.Max(MovementSpeed, Math.Sqrt((slide.InitialVelocity.X * slide.InitialVelocity.X) + (slide.InitialVelocity.Y * slide.InitialVelocity.Y))),
@@ -161,6 +161,9 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     /// <summary>The Snap Hook's hook, its move target and the pull it gives the character.</summary>
     public SnapHookUse SnapHook { get; init; } = SnapHookUse.None;
 
+    /// <summary>The Grappling Hook's hook, its rope and the character's swing on it.</summary>
+    public GrapplingHookUse GrapplingHook { get; init; } = GrapplingHookUse.None;
+
     /// <summary>
     /// The death and downed nodes' state while the character is down (from its downing to the tick it has stood up), or
     /// null.
@@ -234,6 +237,7 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
         flags |= MeleeAttacking ? groups.MeleeAttacking : 0;
         flags |= Bashing ? tags.AbilityBlockInputSprintFirearmBash.Mask : 0;
         flags |= SnapHook.Pull is not null ? groups.SnapHookPulling : 0;
+        flags |= GrapplingHook.SwingTags;
         return flags | (Ladder is not null ? LadderFlags : LadderFollowedTicks > 0 ? groups.LadderState : 0);
     }
 

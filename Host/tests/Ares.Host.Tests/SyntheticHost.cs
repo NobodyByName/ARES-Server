@@ -230,6 +230,20 @@ internal static class SyntheticHost
         Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
         Write(directory, AresContent.ItemRepairsFile, Array.Empty<ItemRepairRow>());
         Write(directory, AresContent.QualityLevelsFile, new Dictionary<string, long> { [ItemTechnicalNames.RubberDuck] = 1 });
+        Write(directory, AresContent.FreeLoadoutFile, new
+        {
+            augment = ItemTechnicalNames.RubberDuck,
+            shield = ItemTechnicalNames.Wires,
+            kits = new[]
+            {
+                new
+                {
+                    weapon = ItemTechnicalNames.MetalParts,
+                    backpack = new[] { new { item = ItemTechnicalNames.Wires, quantity = 1 } },
+                    quickUse = new[] { new { item = ItemTechnicalNames.MetalParts, quantity = 1 } },
+                },
+            },
+        });
         Write(directory, AresContent.LootSpawnFile, new
         {
             chances = new Dictionary<string, double>(),
@@ -299,6 +313,9 @@ internal static class SyntheticHost
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.MinesFile), Path.Combine(directory, AresContent.MinesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.EmperorBeaconsFile), Path.Combine(directory, AresContent.EmperorBeaconsFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.BullRushFile), Path.Combine(directory, AresContent.BullRushFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.GrapplingHookFile), Path.Combine(directory, AresContent.GrapplingHookFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.FlashFreezesFile), Path.Combine(directory, AresContent.FlashFreezesFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.BridgesFile), Path.Combine(directory, AresContent.BridgesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.DistantLandingsFile), Path.Combine(directory, AresContent.DistantLandingsFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ExtractionCapsulesFile), Path.Combine(directory, AresContent.ExtractionCapsulesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.HiddenBunkerFile), Path.Combine(directory, AresContent.HiddenBunkerFile), overwrite: true);

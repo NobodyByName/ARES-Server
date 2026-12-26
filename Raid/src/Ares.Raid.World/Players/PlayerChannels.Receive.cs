@@ -8,6 +8,7 @@ using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Pings;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -27,6 +28,10 @@ public sealed partial class PlayerChannels
 
     // Most levels a connection's reports are remembered of that the raid does not know.
     private const int MostUnknownLevels = 32;
+
+    // A client names its copy of a placed level after the level's file, with the instance's id: longer than that is no such
+    // name, and would not fit in a packet with the objects of the level.
+    private const int LongestOwnSuffix = 64;
 
     private static readonly HashSet<string> s_startupCalls = new(StringComparer.Ordinal)
     {
@@ -292,7 +297,31 @@ public sealed partial class PlayerChannels
         [PropertyNames.Profiles] = profiles.Cast<object?>().ToArray(),
     };
 
-    // The Frigate's level is the only one a client loads under another name than its file's.
+    // The raid's name of the level a client reports, or null for one the raid does not know. The Frigate's level has the name
+    // the raid gave it; a placed level has the name the client first showed it under, which the raid names its objects by.
+    private string? KnownLevel(LevelVisibility report)
+    {
+        if (!_raid.GameData.Map.PlacedLevels.ContainsKey(report.File))
+        {
+            return _raid.LevelPackages.Contains(report.Package) && (report.File == report.Package || IsShip(report)) ? report.Package : null;
+        }
+
+        // The map places the level once, so its copy keeps its name. The ids of its objects stay with that name: under another
+        // one the client could not find them.
+        if (report.Package.Length > report.File.Length + LongestOwnSuffix
+            || (_placedLevelNames.TryGetValue(report.File, out string? name) && name != report.Package))
+        {
+            return null;
+        }
+
+        if (report.Visible)
+        {
+            _placedLevelNames = _placedLevelNames.SetItem(report.File, report.Package);
+        }
+
+        return report.File;
+    }
+
     private bool IsShip(LevelVisibility report) =>
         _raid.Frigate is { } frigate && report.Package == frigate.LevelPackage && report.File == frigate.LevelFile;
 
@@ -317,23 +346,24 @@ public sealed partial class PlayerChannels
                 }));
             }
 
-            if (!_raid.LevelPackages.Contains(report.Package) || (report.File != report.Package && !IsShip(report)))
+            if (KnownLevel(report) is not { } level)
             {
                 NoteUnknownLevel(report);
             }
             else if (report.Visible)
             {
-                visible.Add(report.Package);
+                visible.Add(level);
             }
             else
             {
-                visible.Remove(report.Package);
+                visible.Remove(level);
             }
         }
 
         if (!visible.SetEquals(_visibleLevels))
         {
             _visibleLevelsChangedAt = _raid.Clock();
+            _visibleLevelsRevision++;
         }
 
         _visibleLevels = visible;
@@ -378,10 +408,9 @@ public sealed partial class PlayerChannels
 
     // Reads the next block when it targets one of the actor's components rather than the actor: the emote calls on the
     // character's emote component and ability system and those on its crafting, salvaging and repair components are taken,
-    // its other ability calls counted; the controller's spectator manager and bullet proxy calls and the calls on the held
-    // items' objects (which live on the controller's channel, owned by the character) are handled; components the server
-    // does not simulate yet (named by path, such as the controller's ping manager) are counted by name. Returns false for
-    // the actor's own content.
+    // its other ability calls counted; the controller's spectator manager, bullet proxy and ping manager calls and the calls
+    // on the held items' objects (which live on the controller's channel, owned by the character) are handled; components the
+    // server does not simulate yet (named by path) are counted by name. Returns false for the actor's own content.
     private bool SkipComponentCalls(ChannelBunch item, BitReader reader, ulong outer)
     {
         if (At(item, reader.Position + 1).ReadBit())
@@ -410,6 +439,12 @@ public sealed partial class PlayerChannels
                 return true;
             }
 
+            if (outer == _player.Controller && name == PingRequest.ComponentName)
+            {
+                ReceivePingCalls(reference.Content);
+                return true;
+            }
+
             if (outer == _player.Pawn && name == EmoteProtocol.ComponentName)
             {
                 ReceiveEmoteCalls(reference.Content);
@@ -430,6 +465,12 @@ public sealed partial class PlayerChannels
         if (content.Guid == _player.BulletProxy && outer == _player.Controller)
         {
             ReceiveBulletCalls(content.Content);
+            return true;
+        }
+
+        if (outer == _player.Controller && content.Guid == _raid.State.PingManagerOf(_player))
+        {
+            ReceivePingCalls(content.Content);
             return true;
         }
 

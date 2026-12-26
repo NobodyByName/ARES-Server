@@ -54,6 +54,9 @@ public sealed record ArcProfile
     /// <summary>How its feet hurt players near them, or null for an ARC whose feet do not.</summary>
     public ArcTrampleProfile? Trample { get; init; }
 
+    /// <summary>When it throws players off who stand on it, or null for an ARC that does not.</summary>
+    public ArcThrowOffProfile? ThrowOff { get; init; }
+
     /// <summary>How it flies, or null for an ARC that moves some other way.</summary>
     public ArcMovementProfile? Flight => Movement as ArcMovementProfile;
 }

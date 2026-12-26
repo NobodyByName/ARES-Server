@@ -278,10 +278,12 @@ public sealed partial class WorldArcs
         ArcPounce? pounce = PounceOf(arc.Class, ground, movement, log);
         ArcBackup? backup = BackupOf(arc.Class, sequence, log);
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
+        ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, ground, gun, sequence, log);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
+            throwingOff,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
@@ -296,9 +298,10 @@ public sealed partial class WorldArcs
             Pounce = pounce,
             Caller = caller,
             Backup = backup,
+            ThrowingOff = throwingOff,
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
-            Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision),
+            Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision, seed),
         };
     }
 
@@ -399,6 +402,7 @@ public sealed partial class WorldArcs
         if (Engage(arc, motion, perception) is { } engaged)
         {
             engaged.Shooting = AbilityHoldsStill(motion);
+            engaged.CoolingDown = motion.Gun is { Control.Phase: ArcFirePhase.CoolingDown or ArcFirePhase.WindingDown };
             engaged.Advance(now, perception);
             Advanced(arc, motion, engaged.Body);
             if (!engaged.Returned || motion.Flight is not { } route || !engaged.Body.Calm)
@@ -620,7 +624,7 @@ public sealed partial class WorldArcs
         }.ToBunch(channel, sequence, setClasses);
     }
 
-    /// <summary>Names the ARC's ability system component.</summary>
+    /// <summary>Names the ARC's ability system component and its capability service.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
     public static ChannelBunch ComponentExportBunch(WorldArc arc)
@@ -629,8 +633,9 @@ public sealed partial class WorldArcs
         ObjectExports exports = new([
             new DynamicActorExport(arc.Guid),
             new StableSubobjectExport(arc.AbilitySystem, arc.Guid, Arcs.AbilitySystemComponent, Arcs.AbilitySystemExportChecksum),
+            ArcCapabilityService.Export(arc),
         ]);
-        return Bunches.Exports(exports, [arc.AbilitySystem]);
+        return Bunches.Exports(exports, [arc.AbilitySystem, ArcCapabilityService.Guid(arc)]);
     }
 
     /// <summary>Sends the ability system's actor info and the attribute sets it spawned.</summary>
@@ -768,6 +773,9 @@ public sealed partial class WorldArcs
         public ArcBackup? Backup { get; init; }
 
         public int? Leader { get; set; }
+
+        // What throws players off who stand on it, which counts how much they hurt it; none for an ARC that does not.
+        public ArcThrowingOff? ThrowingOff { get; init; }
 
         public (Vector3D From, double Since)? Left { get; set; }
     }

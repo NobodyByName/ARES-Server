@@ -16,7 +16,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-1"></a>Apricot | Not implemented |  |
 | <a id="content-root-14-0-2"></a>Lemon Tree | Not implemented |  |
 | <a id="content-root-14-0-3"></a>Olive | Not implemented |  |
-| <a id="content-root-14-0-4"></a>Candle Berries | Present | The berries go straight into the backpack. How many bushes there are is a guess. |
+| <a id="content-root-14-0-4"></a>Candle Berries | Present | The berries go straight into the backpack and disappear from the bush for everyone, which is not yet shown in a live run. How many bushes there are is a guess. |
 | <a id="content-root-14-0-5"></a>Rover 01 | Present | Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-6"></a>Rocketparts 01 A Lid | Present | Can be searched on Spaceport and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-7"></a>Rocketparts 01 B Lid | Present | Can be searched on Spaceport and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
@@ -39,7 +39,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-24"></a>Crate Cart 01 A | Present | Can be searched on Buried City, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-25"></a>Data Storage Container 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-26"></a>Display Time Board 02 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-27"></a>Enemy Wreck 02 A | Present | Can be searched on Pendola Pass, and in ARC Frigate raids also on the Dam and Buried City; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-27"></a>Enemy Wreck 02 A | Present | The maps have places for it only on the ARC husks, which are searched themselves, so ARES puts none there. |
 | <a id="content-root-14-0-28"></a>Fruit Basket 01 | Present | Can be searched on Stella Montis, and on other maps under Lush Blooms and Cold Snap; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-29"></a>Fuel Silo 01 | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-30"></a>Fuse Box 01 A | Working | Drop rates are provisional. |
@@ -52,7 +52,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-37"></a>Sct Security Camera 01 A | Present | Can be searched on Blue Gate and Riven Tides; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-38"></a>Solar Panel Hatch 03 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-39"></a>Solar Panel Hatch 03 B | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-40"></a>Sosbooth 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-40"></a>Sosbooth 01 A | Working | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional. |
 | <a id="content-root-14-0-41"></a>Street Sweeper 01 A | Present | Can be searched on Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-42"></a>Truck Utility 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-43"></a>Vent 03 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
@@ -64,9 +64,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-49"></a>Cmr Cupboard Cafe 01 Drawer 02 A | Not implemented |  |
 | <a id="content-root-14-0-50"></a>Cmr Freezer 01 Lid 01 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-51"></a>Cmr Fridge L 01 Lid 01 A | Present | Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-52"></a>Information Terminal 01 Lid 01 A | Present | Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-52"></a>Information Terminal 01 Lid 01 A | Working | Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis. Drop rates are provisional. |
 | <a id="content-root-14-0-53"></a>Large Ticket Booth Lid | Not implemented |  |
-| <a id="content-root-14-0-54"></a>Phone Booth Lid | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-54"></a>Phone Booth Lid | Working | Can be searched on Pendola Pass. Drop rates are provisional. |
 | <a id="content-root-14-0-55"></a>Shrub 03 H | Not implemented |  |
 | <a id="content-root-14-0-56"></a>Cmr Shelf 03 Drawer C | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-57"></a>Stacking Box 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
@@ -110,7 +110,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-95"></a>Arc Payload 01 | Not implemented |  |
 | <a id="content-root-14-0-96"></a>Destroyed Robot 01 Torso Lid A | Not implemented |  |
 | <a id="content-root-14-0-97"></a>Wasabi Panel | Working | Drop rates are provisional. |
-| <a id="content-root-14-0-98"></a>Raider Weapon Case 01 Lid A | Present | The better weapon cases can be searched on every map; ordinary ones are left out by default. Not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-98"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map; ordinary ones are left out by default. Drop rates are provisional. |
 | <a id="content-root-14-0-99"></a>Rsr Cabinet M 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-100"></a>Rsr Cabinet S 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-101"></a>Rsr Cabinet S 02 | Working | Drop rates are provisional. |
@@ -142,7 +142,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-127"></a>Res Closet 01 A Lid 01 A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-128"></a>Res Closet 02 Lid 01 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-129"></a>Res Closet 02 Lid 02 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-130"></a>Console Chest Drawer 01 | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-130"></a>Console Chest Drawer 01 | Working | Can be searched on Pendola Pass. Drop rates are provisional. |
 | <a id="content-root-14-0-131"></a>Res Drawer 01 Shelf A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-132"></a>Res Drawer Medical 01 A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-133"></a>Res Dumpster Lid 01 | Present | Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
@@ -161,7 +161,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-146"></a>Res Tv Unit 01 A Lid 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-147"></a>Venetian Drawer 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-148"></a>Sct Crate 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-149"></a>Sct Locker 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-149"></a>Sct Locker 01 A | Working | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional. |
 | <a id="content-root-14-0-150"></a>Sct Locker Medical 01 A | Present | Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-151"></a>Truck Scanner 01 Lid A | Present | Can be searched on Blue Gate and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-152"></a>Truck Scanner 01 Lid B | Present | Can be searched on Blue Gate and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
@@ -185,12 +185,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-170"></a>Resin | Not implemented |  |
 | <a id="content-root-14-0-171"></a>Mushroom Cluster 01 A | Not implemented |  |
 | <a id="content-root-14-0-172"></a>Volcanic Rock Temp | Not implemented |  |
-| <a id="content-root-14-0-173"></a>Snow piles | Present | Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. What they hold is a guess; not yet shown in a live run. |
-| <a id="content-root-14-0-174"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run. |
-| <a id="content-root-14-0-175"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-176"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-177"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-178"></a>Raider ammo boxes | Not implemented | The server can't place them yet. |
+| <a id="content-root-14-0-173"></a>Snow piles | Present | Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. They fill up again a few seconds after they were emptied. What they hold is a guess; not yet shown in a live run. |
+| <a id="content-root-14-0-174"></a>ARC husks | Present | The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run. |
+| <a id="content-root-14-0-175"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run. |
+| <a id="content-root-14-0-176"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-177"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-178"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-179"></a>Raider ammo boxes | Not implemented | The server can't place them yet. |
 
 <a id="content-root-14-1"></a>
 

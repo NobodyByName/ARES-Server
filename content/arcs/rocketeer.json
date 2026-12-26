@@ -76,7 +76,7 @@
       "heuristicWeight": 1.2,
       "clearanceCost": 1.5,
       "clearance": 40,
-      "maxExpansions": 20000,
+      "maxExpansions": 60000,
       "expansionsPerStep": 500,
       "cornerSeconds": 1.25,
       "detourMargin": 400,
@@ -222,7 +222,10 @@
       "reengageSeconds": 2.5,
       "sightRequired": true,
       "maxDistance": 8000,
-      "maxTiltDegrees": 45
+      "maxTiltDegrees": 45,
+      "maxFacingDegrees": 45,
+      "minPitchDegrees": -60,
+      "maxPitchDegrees": 10
     },
     "timing": {
       "windUpExtraSeconds": 0.23,

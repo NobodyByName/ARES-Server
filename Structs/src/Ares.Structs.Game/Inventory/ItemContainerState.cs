@@ -63,9 +63,13 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
     public static bool Fit(IReadOnlyCollection<ItemContainerState> containers)
     {
         ArgumentNullException.ThrowIfNull(containers);
-        return containers.Count <= ((PendulumArrayField)Fields[InventoryBlackboard.ContainersField]).Capacity
-            && containers.Sum(container => container.Items.Count) <= ((PendulumArrayField)Fields[InventoryBlackboard.SlotsField]).Capacity;
+        return Fit(containers.Count, containers.Sum(container => container.Items.Count));
     }
+
+    /// <summary>Whether the client has room for <paramref name="containerCount"/> containers holding <paramref name="slotCount"/> slots in total.</summary>
+    public static bool Fit(int containerCount, int slotCount) =>
+        containerCount <= ((PendulumArrayField)Fields[InventoryBlackboard.ContainersField]).Capacity
+        && slotCount <= ((PendulumArrayField)Fields[InventoryBlackboard.SlotsField]).Capacity;
 
     /// <summary>Encodes the complete container set into its pawn blackboard variable.</summary>
     /// <param name="containers">Containers in order.</param>

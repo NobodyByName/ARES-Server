@@ -47,6 +47,7 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
         Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
         Assert.Equal([Arcs.Queen, Arcs.Matriarch], With(arc => arc.Stomp));
+        Assert.Equal([Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully], With(arc => arc.ThrowOff));
 
         // The Queen and the Matriarch hurt players with their feet instead.
         Assert.Equal(With(arc => arc.Movement as ArcWalkingProfile).Except([Arcs.Queen, Arcs.Matriarch]), With(arc => arc.BodyHits));
@@ -201,6 +202,8 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"slope\": -35", "\"slope\": 5", "walking.climbs")]
     [InlineData("\"share\": 0.79", "\"share\": -0.79", "walking.climbs")]
     [InlineData("\"height\": 0.42", "\"height\": 0", "walking.limps")]
+    [InlineData("\"height\": 145", "\"height\": 145, \"rise\": -1", "rise and lean")]
+    [InlineData("\"lean\": 0.06", "\"lean\": 0.7", "rise and lean")]
     [InlineData("\"maxDistance\": 400", "\"maxDistance\": 0", "leaper shockwaves")]
     [InlineData("\"minDistance\": 600", "\"minDistance\": 3400", "leaper jump")]
     [InlineData("\"gapDetour\": 1.3", "\"gapDetour\": 0.9", "leaper jump")]
@@ -264,6 +267,24 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"minDistance\": 900,", "\"minDistance\": 0,", "bully walking.maneuvers:")]
+    [InlineData("\"maxDistance\": 2000,", "\"maxDistance\": 1500,", "bully walking.maneuvers:")]
+    [InlineData("\"nearTarget\": 1 }", "\"nearTarget\": -1 }", "bully walking.maneuvers:")]
+    [InlineData("\"targetHeights\": [90, 150]", "\"targetHeights\": []", "walking.maneuvers.targetHeights")]
+    [InlineData("\"weights\": { \"inSight\": 5, \"aside\": 1.6, \"nearTarget\": 1 },", "", "weights")]
+    [InlineData("\"within\": 4000, \"ahead\": 4000, \"minDistance\": 2000", "\"within\": 4000, \"ahead\": 4000, \"minDistance\": 3000", "walking.maneuvers.retreat")]
+    [InlineData("\"within\": 10000, \"seconds\": 4", "\"within\": 10000, \"seconds\": 0", "walking.maneuvers.pause")]
+    public void Maneuvers_out_of_range_are_refused(string shipped, string replacement, string named)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Bully));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains(named, Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"coneAngle\": 23", "\"coneAngle\": 90", "snitch scan")]
     [InlineData("\"repeatSeconds\": { \"min\": 5.9, \"max\": 6.9 }", "\"repeatSeconds\": { \"min\": 5.9, \"max\": 1 }", "snitch alert")]
     [InlineData("\"callsPerArc\": 1", "\"callsPerArc\": -1", "snitch call")]
@@ -297,6 +318,46 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"right\": -4", "\"right\": 4")]
+    [InlineData("\"ahead\": -41, \"right\": 41", "\"ahead\": 41, \"right\": 41")]
+    [InlineData("\"settleSeconds\": 0.1", "\"settleSeconds\": 0")]
+    [InlineData("[1.8, 20, 20]", "[1.8, 50]")]
+    [InlineData("\"groundedHeight\": -3", "\"groundedHeight\": 21")]
+    public void A_tilt_that_does_not_fit_the_arc_is_refused(string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Skulker));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains("skulker tilt", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("bully", "\"onTopSeconds\": 120", "\"onTopSeconds\": 0")]
+    [InlineData("bully", "\"onTopDamage\": 80", "\"onTopDamage\": -1")]
+    [InlineData("bully", "\"windDownSeconds\": 2", "\"windDownSeconds\": -2")]
+    [InlineData("bully", "\"push\": \"heavy\"", "\"push\": \"none\"")]
+    [InlineData("bully", "\"push\": \"heavy\"", "\"push\": \"hard\"")]
+    [InlineData("bully", "\"push\": \"heavy\"", "\"combatOnly\": false")]
+    [InlineData("skulker", "\"push\": \"heavy\"", "\"shake\": { \"delaySeconds\": 0.5, \"seconds\": 2, \"degrees\": 25, \"throwSpeed\": 500, \"throwRise\": 500 }")]
+    [InlineData("bastion", "\"reach\": 300", "\"reach\": 300, \"push\": \"heavy\"")]
+    [InlineData("bastion", "\"degrees\": 25", "\"degrees\": 91")]
+    [InlineData("bastion", "\"throwSpeed\": 500", "\"throwSpeed\": 0")]
+    [InlineData("bastion", "\"throwSpeed\": 500", "\"throwSpeed\": 2499")]
+    [InlineData("bastion", "\"head\": { \"bone\": \"Head_01\", \"turnRate\": 130, \"gunTilt\": 45 }", "\"head\": null")]
+    public void Throwing_players_off_out_of_range_is_refused(string arc, string shipped, string replacement)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Find(arc)!));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains($"{arc} throwOff", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("tick", null, "bully", "throwOff", "has throwOff, but it throws no one off")]
     [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp or trample")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]

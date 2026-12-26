@@ -3,6 +3,7 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Navigation;
+using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -66,6 +67,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     private const double StraightTolerance = 150;
     private const double StraightShare = 1.02;
 
+    // Slower than this it counts as standing when it chooses where to run in a fight, in centimetres per second.
+    private const double MovingSpeed = 100;
+
     // When it finds no way, it looks again after this many seconds.
     private const double RetrySeconds = 5;
 
@@ -103,6 +107,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     // Where each part that sits on a leg is in the space of the part of the leg it sits on, by its number.
     private readonly Dictionary<int, Double3> _legParts;
 
+    // How it moves about near its target, or null where it only stops there.
+    private readonly ArcManeuvers? _maneuvers;
+
     // What its head turns to, or null while that is nothing.
     private Vector3D? _noticed;
 
@@ -126,6 +133,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
         Stride = new ArcStride(profile, walker, collision, paths);
         _carried = walker.Carried;
         _head = profile.Head is { } head ? new ArcHead(head, walker, yaw * 180 / Math.PI) : null;
+        _maneuvers = profile.Maneuvers is { } maneuvers
+            ? new ArcManeuvers(maneuvers, profile.StopDistance, new ArcStandingPlaces(new SightLines(collision, null), paths, new Random(seed)))
+            : null;
         Double3 ground = Double3.From(location) - (ArcHoverMath.Up * profile.Height);
         if (_route is not null && _paths?.Start(ground.ToVector3D(), _route.Points, RouteReach) is { } start)
         {
@@ -340,6 +350,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     public override bool Hit(Vector3D direction, ForceMagnitude magnitude) => false;
 
     /// <inheritdoc/>
+    public override void ShakeHead(double degrees, double seconds) => _head?.Shake(degrees, seconds);
+
+    /// <inheritdoc/>
     public override PendulumQuaternion Rotation(PendulumQuaternionField field) => Wire(Stride.Turn, field);
 
     /// <inheritdoc/>
@@ -524,6 +537,7 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
         {
             // Straight there, whatever its way was.
             _ = Stand(null);
+            _maneuvers?.Drop();
             Double3 end = Double3.From(charge.Destination);
             return new ArcStrideOrder(end, charge.Gait.Speed, Level(end - Stride.Ground), null);
         }
@@ -533,6 +547,12 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             return Stand(target);
         }
 
+        if (_chases && target is not null && _maneuvers is not null)
+        {
+            return Maneuver(clock, perception, target.Value, _maneuvers);
+        }
+
+        _maneuvers?.Drop();
         switch (perception.Alertness)
         {
             case ArcAiState.Combat when target is { } prey:
@@ -543,6 +563,35 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
                 Double3? noticed = target ?? (perception.Stimulus is { } stimulus ? Double3.From(stimulus) : null);
                 return noticed is { } spot && (target is not null || perception.Investigate) ? Go(clock, spot, _profile.AlertSpeed, _profile.StopDistance) : Stand(noticed);
         }
+    }
+
+    // Near its target it goes where it sees it from, and may draw back.
+    private ArcStrideOrder Maneuver(double clock, ArcPerception perception, Double3 target, ArcManeuvers maneuvers)
+    {
+        Double3? before = maneuvers.Goal;
+        double eyes = Sight is { } sight ? sight.Eye.Z - Stride.Ground.Z : _profile.Height;
+        double speed = Level(Stride.Velocity);
+        Double3 heading = speed > MovingSpeed ? Stride.Velocity with { Z = 0 } * (1 / speed) : default;
+        ArcFooted self = new(Stride.Ground, Stride.Start, heading, eyes, _profile.ChaseSpeed, _goal is not null && !Wants);
+        ArcManeuver next = maneuvers.Next(clock, perception, target, self);
+        if (next == ArcManeuver.Move && maneuvers.Goal != before)
+        {
+            LookAgain(clock);
+        }
+
+        return next switch
+        {
+            ArcManeuver.Move when maneuvers.Goal is { } place => Go(clock, place, _profile.ChaseSpeed, 0),
+            ArcManeuver.Approach => Go(clock, maneuvers.Target, _profile.ChaseSpeed, _profile.StopDistance),
+            _ => Stand(maneuvers.Target),
+        };
+    }
+
+    // Forgets its way and looks for the next one at once.
+    private void LookAgain(double clock)
+    {
+        _ = Stand(null);
+        _planAt = clock;
     }
 
     private ArcStrideOrder Stand(Double3? face)

@@ -1,0 +1,164 @@
+namespace Ares.Structs.Game.Pings;
+
+/// <summary>What a ping says (the game's <c>EPioneerPingIntent</c>).</summary>
+public enum PingIntent
+{
+    /// <summary>Whatever the player pointed at: an enemy, an object, or a place.</summary>
+    Default,
+
+    /// <summary>A reply: agreed.</summary>
+    Accept,
+
+    /// <summary>A reply: refused.</summary>
+    Reject,
+
+    /// <summary>The player takes their own ping off.</summary>
+    Removed,
+
+    /// <summary>Attack this.</summary>
+    Attack,
+
+    /// <summary>The player needs ammunition.</summary>
+    NeedAmmo,
+
+    /// <summary>An item lying in the world.</summary>
+    Item,
+
+    /// <summary>A place.</summary>
+    Location,
+
+    /// <summary>A direction.</summary>
+    Direction,
+
+    /// <summary>Danger here.</summary>
+    Warning,
+
+    /// <summary>Something was heard here.</summary>
+    AudioHeard,
+
+    /// <summary>Someone has been here.</summary>
+    SomeonesBeenHere,
+
+    /// <summary>Gather here.</summary>
+    Regroup,
+
+    /// <summary>The player watches this.</summary>
+    Watching,
+
+    /// <summary>The player loots here.</summary>
+    Looting,
+
+    /// <summary>Stay away from this.</summary>
+    Avoid,
+
+    /// <summary>The player needs healing.</summary>
+    NeedHeal,
+
+    /// <summary>The player will heal.</summary>
+    WillHeal,
+
+    /// <summary>The marker a player sets on the map.</summary>
+    Pin,
+
+    /// <summary>The player needs a weapon.</summary>
+    NeedWeapon,
+
+    /// <summary>An item the player looks for.</summary>
+    TrackedItem,
+
+    /// <summary>A quest's goal.</summary>
+    Quest,
+
+    /// <summary>An item in the player's inventory.</summary>
+    InventoryItem,
+
+    /// <summary>A reply to an item: mine.</summary>
+    Dibs,
+
+    /// <summary>A reply to an item: not mine after all.</summary>
+    Decline,
+
+    /// <summary>The player needs a shield.</summary>
+    NeedShield,
+
+    /// <summary>The player needs a shield recharger.</summary>
+    NeedShieldRecharger,
+}
+
+/// <summary>Who hears a ping's spoken line (the game's <c>EPioneerPingBroadcastType</c>); only the squad ever sees the ping.</summary>
+public enum PingBroadcast
+{
+    /// <summary>The squad.</summary>
+    Squad,
+
+    /// <summary>The squad and whoever is near.</summary>
+    Global,
+}
+
+/// <summary>What the location of a <see cref="NewPingRequest"/> is relative to (the engine's <c>ERelativeTransformSpace</c>).</summary>
+public enum PingSpace
+{
+    /// <summary>The world.</summary>
+    World,
+
+    /// <summary>The object's actor, without its scale.</summary>
+    Actor,
+
+    /// <summary>The component the player pointed at.</summary>
+    Component,
+
+    /// <summary>The bone of the ARC's part the player pointed at.</summary>
+    Part,
+}
+
+/// <summary>What a ping's description is about (the game's <c>EHoverDescriptionCategory</c>); the values servers send.</summary>
+public enum PingCategory
+{
+    /// <summary>Nothing in particular.</summary>
+    None = 0,
+
+    /// <summary>An enemy.</summary>
+    Enemy = 1,
+
+    /// <summary>A player.</summary>
+    Player = 3,
+
+    /// <summary>A place.</summary>
+    Location = 7,
+}
+
+/// <summary>The game's rules about ping kinds (its <c>PioneerPingIntent</c> functions).</summary>
+public static class PingIntents
+{
+    private const double LongTimeout = 1800;
+
+    /// <summary>How long a ping stays before it goes away by itself, in seconds.</summary>
+    /// <param name="intent">Its kind.</param>
+    /// <returns>The time.</returns>
+    public static double Timeout(PingIntent intent) => intent switch
+    {
+        PingIntent.Default or PingIntent.Attack or PingIntent.Location or PingIntent.Warning or PingIntent.AudioHeard or PingIntent.SomeonesBeenHere
+            or PingIntent.Watching or PingIntent.Looting or PingIntent.WillHeal => 15,
+        PingIntent.NeedAmmo or PingIntent.NeedHeal => 10,
+        PingIntent.Item or PingIntent.Avoid => 30,
+        PingIntent.Regroup => 20,
+        _ => LongTimeout,
+    };
+
+    /// <summary>Whether it answers another ping instead of being one.</summary>
+    /// <param name="intent">The kind.</param>
+    /// <returns>True for the four replies.</returns>
+    public static bool IsReply(PingIntent intent) => intent is PingIntent.Accept or PingIntent.Reject or PingIntent.Dibs or PingIntent.Decline;
+
+    /// <summary>Whether squadmates may answer a ping with a reply: agree or refuse most, claim an item.</summary>
+    /// <param name="intent">The ping's kind.</param>
+    /// <param name="reply">The reply.</param>
+    /// <returns>True when the client offers that reply.</returns>
+    public static bool Allows(PingIntent intent, PingIntent reply) => reply switch
+    {
+        PingIntent.Accept or PingIntent.Reject => intent is PingIntent.Default or PingIntent.Attack or PingIntent.NeedAmmo or PingIntent.Location or PingIntent.Regroup
+            or PingIntent.Avoid or PingIntent.NeedHeal or PingIntent.WillHeal or PingIntent.Pin,
+        PingIntent.Dibs or PingIntent.Decline => intent == PingIntent.Item,
+        _ => false,
+    };
+}

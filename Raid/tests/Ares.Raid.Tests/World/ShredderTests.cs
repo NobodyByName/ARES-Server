@@ -165,7 +165,7 @@ public sealed class ShredderTests
         yard.Player(new Vector3D(s_place.X + 100, s_place.Y, FloorHeight));
         yard.Fight();
         yard.Until(() => yard.Shockwaves.Count == 8, 12);
-        Assert.Equal([true, false, false, false, true, false, false, false], yard.Shockwaves.Select(wave => wave.Player.Push.HasLevel));
+        Assert.Equal([true, false, false, false, true, false, false, false], yard.Shockwaves.Select(wave => wave.Player.Push.Counts));
     }
 
     [Fact]
@@ -241,8 +241,8 @@ public sealed class ShredderTests
     [RealDataFact]
     public void At_its_spawners_on_the_dam_it_roams_and_hunts()
     {
-        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = TestGameData.Raid;
+        CollisionWorld world = new(RealMaps.Trees(game.Map.WorldName));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Humanoid]);
         List<ArcSensedPlayer> players = [];
         int bullets = 0;

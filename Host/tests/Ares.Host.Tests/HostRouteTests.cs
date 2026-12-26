@@ -7,6 +7,7 @@ using Ares.Structs.Backend.Accounts;
 using Ares.Structs.Backend.Identity;
 using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Backend.Social;
 using Ares.Structs.Core;
 
 namespace Ares.Host.Tests;
@@ -128,5 +129,30 @@ public sealed class HostRouteTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Unauthorized, forged.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _host.Post("/v1/shared/player/activity", new { }, await _host.SignIn())).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _host.Post("/v1/shared/scenarios", new { })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Wingdk_stub_routes_require_sign_in_and_answer_empty_objects()
+    {
+        using HttpClient anonymous = _host.Anonymous();
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.GetAsync(ProgressionPaths.MicrosoftStoreAccessToken, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.PostAsJsonAsync(PlatformPaths.DistributionPlatformAchievements, new { }, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.PostAsJsonAsync(PlatformPaths.Tweakables, new { }, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.PostAsJsonAsync(SocialPaths.LeaveParty, new { }, TestContext.Current.CancellationToken)).StatusCode);
+
+        JsonElement storeToken = await _host.GetJson(ProgressionPaths.MicrosoftStoreAccessToken);
+        JsonElement achievements = await HostHarness.Json(await _host.Post(PlatformPaths.DistributionPlatformAchievements, new { }));
+        JsonElement tweakables = await HostHarness.Json(await _host.Post(PlatformPaths.Tweakables, new { }));
+
+        Assert.Equal(JsonValueKind.Object, storeToken.ValueKind);
+        Assert.Empty(storeToken.EnumerateObject());
+        Assert.Equal(JsonValueKind.Object, achievements.ValueKind);
+        Assert.Empty(achievements.EnumerateObject());
+        Assert.Equal(JsonValueKind.Object, tweakables.ValueKind);
+        Assert.Empty(tweakables.EnumerateObject());
     }
 }

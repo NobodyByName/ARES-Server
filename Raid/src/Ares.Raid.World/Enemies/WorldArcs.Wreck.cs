@@ -30,7 +30,7 @@ public sealed partial class WorldArcs
     /// <param name="arc">The ARC.</param>
     public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index] is { Hit: not { AtRest: false }, Ground: not { AtRest: false } };
 
-    /// <summary>Lets the wrecks, the parts that came off ARCs and the sleeping balls fall that lay on placed bodies that are gone.</summary>
+    /// <summary>Lets the wrecks, the parts that came off ARCs, the sleeping balls and the crawling ARCs fall that were on placed bodies that are gone.</summary>
     /// <param name="gone">The bodies (<see cref="Collision.DoorCollision.TakeGone"/>).</param>
     /// <param name="now">Raid clock, in seconds.</param>
     public void DropFrom(IReadOnlyList<int> gone, double now)
@@ -53,15 +53,24 @@ public sealed partial class WorldArcs
     /// <summary>
     /// The blackboard state an ARC's channel opens with: its state, but for a wreck its damage table as it was just before
     /// its death and only the parts broken off before as debris, so that the death following the open carries the killing entry and the wreck piece as a
-    /// first death does.
+    /// first death does. One that lost a thruster opens as it was before that (<see cref="ArcHealth.BeforeThrusterLoss"/>):
+    /// the client starts the flame of every thruster when it gets an ARC and stops one only when it sees that thruster break,
+    /// which the next frame shows it.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The slots by index.</returns>
     public IReadOnlyDictionary<int, PendulumSlot> OpenState(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return _motions[arc.Index].Health is { Life: ArcLife.Dead } health
-            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), _motions[arc.Index].CombatRecord, health.TableBeforeDeath, health.DebrisBeforeDeath, own: OwnSlots(arc, partsRemoved: false))
+        ArcMotion motion = _motions[arc.Index];
+        if (motion.Health is { Life: ArcLife.Dead } health)
+        {
+            return ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, health.TableBeforeDeath, health.DebrisBeforeDeath,
+                own: OwnSlots(arc, partsRemoved: false));
+        }
+
+        return motion.Health?.BeforeThrusterLoss is { } before
+            ? ArcFrames.State(arc.Class.Blackboard, Pose(arc), AiState(arc), motion.CombatRecord, before.Table, before.Debris, TurretAim(arc), OwnSlots(arc))
             : State(arc);
     }
 
@@ -82,6 +91,16 @@ public sealed partial class WorldArcs
     {
         ArgumentNullException.ThrowIfNull(arc);
         return (arc.Class.OtherSearchedParts.Count > 0 ? _motions[arc.Index].Ground?.PartLocation(SearchedPartId(arc, index)) : null) ?? WreckLocation(arc);
+    }
+
+    /// <summary>Where a part of an ARC is.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="partId">The part.</param>
+    /// <returns>The location: the ARC's own when the raid does not know the part's apart from it.</returns>
+    public Vector3D PartPlace(WorldArc arc, int partId)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        return _motions[arc.Index].Ground?.PartLocation(partId) ?? Pose(arc).Location;
     }
 
     /// <summary>Kills an ARC on an operator's command (see <see cref="Break"/> of its frame).</summary>
@@ -133,6 +152,11 @@ public sealed partial class WorldArcs
         return Bunches.Actor(channel, writer =>
         {
             actor.Write(writer);
+            if (!WreckSearchable(arc))
+            {
+                return;
+            }
+
             for (int index = 0; index < SearchedParts(arc); index++)
             {
                 Dictionary<string, object?> search = SearchValues(views?[index] ?? ArcWreckView.Untouched);

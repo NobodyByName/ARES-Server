@@ -176,6 +176,19 @@ public static class DoorUnlockMembers
     public const string LockedRoomExploitPreventionArea = "LockedRoomExploitPreventionArea";
 }
 
+/// <summary>What a door Blueprint may do itself when its door is unlocked, and the script functions it calls for that.</summary>
+public static class DoorUnlockEvent
+{
+    /// <summary>The event a Blueprint overrides (<c>ADoorBase.LockStateChanged_Server</c>).</summary>
+    public const string LockStateChanged = "LockStateChanged_Server";
+
+    /// <summary><c>ADoorBase.Open</c>.</summary>
+    public const string Open = "Open";
+
+    /// <summary>Turns a button on or off (<c>UInteractionComponent.SetEnabled_Server</c>); its first argument says which.</summary>
+    public const string SetEnabled = "SetEnabled_Server";
+}
+
 /// <summary>The members the entrance of the Hidden Bunker is read from (<c>ADoorEventBunker</c> and its Blueprint).</summary>
 public static class BunkerEntranceMembers
 {

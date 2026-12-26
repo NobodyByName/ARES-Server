@@ -30,6 +30,22 @@ public sealed class InventoryProjectionTests
     }
 
     [Fact]
+    public void Stash_slots_keep_items_ordered_by_type_then_instance_id()
+    {
+        OwnedItem c = new("id-c", ItemTechnicalNames.RubberDuck, 1, 1, 1, "v1", 10);
+        OwnedItem b = new("id-b", ItemTechnicalNames.RubberDuck, 1, 1, 1, "v1", 10);
+        OwnedItem a = new("id-a", ItemTechnicalNames.AssortedSeeds, 1, 1, 1, "v1", 10);
+        PlayerInventory inventory = PlayerInventory.Empty with { Stash = new PlayerStash(TestCatalog.StashContainer, [c, a, b]) };
+
+        InventorySnapshot snapshot = InventoryProjection.Create(TestCatalog.Real, TestDatabase.UserId, inventory).Snapshot;
+        InventoryItem stash = Assert.Single(snapshot.Items, item => item.GameAssetId == TestCatalog.StashContainer);
+        Dictionary<string, InventoryItem> byId = snapshot.Items.ToDictionary(item => item.InstanceId, StringComparer.Ordinal);
+        string[] placed = [.. stash.Slots.Take(3).Select(slotId => Assert.Single(byId[slotId].Slots))];
+
+        Assert.Equal([a.InstanceId, b.InstanceId, c.InstanceId], placed);
+    }
+
+    [Fact]
     public void A_larger_stash_tier_keeps_the_container_and_existing_slot_identities()
     {
         PlayerInventory inventory = PlayerInventory.Empty with { Stash = new PlayerStash(TestCatalog.StashContainer, []) };

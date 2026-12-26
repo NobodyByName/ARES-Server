@@ -486,14 +486,21 @@ public sealed class LootRevealTests
         return slots.Elements.Single(element => element.Index == index);
     }
 
-    // The container set value before and after each of the player's own pawn blackboard frames sent from the given
-    // bunch on, decoded like the client: every frame since the spawn, each against the frame its header names as baseline.
-    private static List<(byte[] Before, byte[] After)> InventoryFrames(ScriptedPlayer session, int from)
+    // The container set value before and after each of the player's own pawn blackboard frames sent from the given bunch on.
+    private static List<(byte[] Before, byte[] After)> InventoryFrames(ScriptedPlayer session, int from) =>
+    [
+        .. OwnFrames(session).Where(frame => frame.Bunch >= from)
+            .Select(frame => (frame.Before[InventoryBlackboard.Slot].Value, frame.After[InventoryBlackboard.Slot].Value)),
+    ];
+
+    // The state before and after each of the player's own pawn blackboard frames, with the index of its bunch, decoded like the
+    // client: every frame since the spawn, each against the frame its header names as baseline.
+    internal static List<(int Bunch, Dictionary<int, PendulumSlot> Before, Dictionary<int, PendulumSlot> After)> OwnFrames(ScriptedPlayer session)
     {
         NetFieldTable fields = session.Raid.State.Replication.Calls().Fields(PlayerClasses.Pawn.Class);
         Dictionary<uint, Dictionary<int, PendulumSlot>> states = [];
         Dictionary<int, PendulumSlot> spawn = session.SpawnState;
-        List<(byte[] Before, byte[] After)> frames = [];
+        List<(int Bunch, Dictionary<int, PendulumSlot> Before, Dictionary<int, PendulumSlot> After)> frames = [];
         for (int index = 0; index < session.Sent.Count; index++)
         {
             ChannelBunch bunch = session.Sent[index];
@@ -515,10 +522,7 @@ public sealed class LootRevealTests
             Dictionary<int, PendulumSlot> result = PendulumCodec.Default.ReadFrame(reader, previous);
             Assert.Equal(0, reader.Remaining);
             states[header.Latest] = result;
-            if (index >= from)
-            {
-                frames.Add((previous[InventoryBlackboard.Slot].Value, result[InventoryBlackboard.Slot].Value));
-            }
+            frames.Add((index, previous, result));
         }
 
         return frames;

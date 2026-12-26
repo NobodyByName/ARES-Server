@@ -199,9 +199,12 @@ public sealed class RaidDoorTests
         return raid.Arcs.Spawn(type, s_middle with { Z = s_hatch.Z + 200 }, default)!;
     }
 
-    // How high a wreck and each piece that came off it lie.
+    // How high a wreck and each piece that came off it lie; the entry of a piece that is the clients' to move keeps its last place.
     private static double[] Heights(RaidWorld raid, WorldArc arc) =>
-        [raid.Arcs.Pose(arc).Location.Z, .. raid.Arcs.Health(arc)!.Debris.Entries.Where(entry => entry.Location != default).Select(entry => entry.Location.Z)];
+    [
+        raid.Arcs.Pose(arc).Location.Z,
+        .. raid.Arcs.Health(arc)!.Debris.Entries.Where(entry => entry.UnknownState == ArcDebrisEntry.WreckState).Select(entry => entry.Location.Z),
+    ];
 
     private static void AssertOnTheFloor(Vector3D place) => Assert.InRange(place.Z, s_hatch.Z - 201, s_hatch.Z - 170);
 

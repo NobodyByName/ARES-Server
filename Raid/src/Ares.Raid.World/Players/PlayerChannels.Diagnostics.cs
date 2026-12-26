@@ -137,6 +137,34 @@ public sealed partial class PlayerChannels
     /// <summary>Attach presses on ziplines this client has.</summary>
     public int ZiplineAttaches => _families.Of<PlayerZiplines>().Attaches;
 
+    /// <summary>
+    /// The map's zipline launchers: those this client has, the lines they have shot out in the raid and those of them this client
+    /// has, the launchers this player activated, and their attach presses on the lines; empty in a raid without any.
+    /// </summary>
+    public string ZiplineLaunchers
+    {
+        get
+        {
+            PlayerZiplineLaunchers own = _families.Of<PlayerZiplineLaunchers>();
+            return _raid.Launchers is { } launchers
+                ? $"ready={own.Ready} lines={launchers.Lines} linesReady={own.Lines} activated={own.Activated} attaches={own.Attaches}"
+                : "";
+        }
+    }
+
+    /// <summary>
+    /// The map's bridges that move: those and the levers this client has, the times they were moved in the raid, and the levers
+    /// this player pulled; empty in a raid without any.
+    /// </summary>
+    public string Bridges
+    {
+        get
+        {
+            PlayerBridges own = _families.Of<PlayerBridges>();
+            return _raid.Bridges is { } bridges ? $"ready={own.Ready} levers={own.Levers} moves={bridges.Moves} pulled={own.Pulled}" : "";
+        }
+    }
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _families.Of<PlayerLoot>().Ready;
 
@@ -189,8 +217,20 @@ public sealed partial class PlayerChannels
     /// <summary>Knockouts this player started that stopped before completing.</summary>
     public int InterruptedKnockouts => _families.Of<PlayerKnockouts>().Interrupted;
 
+    /// <summary>Downed squadmates this player revived.</summary>
+    public int Revives => _families.Of<PlayerKnockouts>().RevivesCompleted;
+
+    /// <summary>Revives this player started that stopped before completing.</summary>
+    public int InterruptedRevives => _families.Of<PlayerKnockouts>().InterruptedRevives;
+
     /// <summary>Presses on downed characters' knockout or revive interactions this player was refused.</summary>
     public int RefusedDownedInteractions => _families.Of<PlayerKnockouts>().Refused;
+
+    /// <summary>How often this player pulled ARCs off themselves or another player.</summary>
+    public int GrabRemovals => _families.Of<PlayerGrabRemovals>().Completed;
+
+    /// <summary>How often this player started to pull ARCs off and stopped before they were.</summary>
+    public int InterruptedGrabRemovals => _families.Of<PlayerGrabRemovals>().Interrupted;
 
     /// <summary>Requests received on loot search interactions, oldest first, as request@input frame.</summary>
     public IReadOnlyList<string> LootRequests => _families.Of<PlayerLoot>().Requests;
@@ -429,7 +469,7 @@ public sealed partial class PlayerChannels
 
     /// <summary>
     /// The panels with an Emperor Beacon: those this client has, those this player looked into, the searches they broke off, and
-    /// the panels that are not shut; empty in a raid that opens none.
+    /// the panels that are not shut; empty on a map without any.
     /// </summary>
     public string BeaconPanels
     {
@@ -456,6 +496,65 @@ public sealed partial class PlayerChannels
                 ? $"ready={own.Ready} started={own.Started} opened={own.Opened} cancelled={own.Cancelled}"
                     + $" states={string.Join(',', Enumerable.Range(0, boxes.Count).Select(box => boxes.Get(box).Loot))}"
                 : "";
+        }
+    }
+
+    /// <summary>
+    /// The wrecks of ARCs the map places: those this client has, the hatches this player breached, the containers they were the
+    /// first to look into, and the breaches and searches they broke off; empty in a raid without any.
+    /// </summary>
+    public string Husks
+    {
+        get
+        {
+            PlayerHusks own = _families.Of<PlayerHusks>();
+            return _raid.Husks is null ? "" : $"ready={own.Ready} breached={own.Breached} opened={own.Opened} cancelled={own.Cancelled}";
+        }
+    }
+
+    /// <summary>
+    /// The map's supply depots: those this client has, the crates raiders brought in the raid and this player's among them, the
+    /// times this player looked into one, came to a hatch without a crate, and broke off; empty in a raid without any.
+    /// </summary>
+    public string SupplyDepots
+    {
+        get
+        {
+            PlayerSupplyDepots own = _families.Of<PlayerSupplyDepots>();
+            return _raid.SupplyDepots is { } depots
+                ? $"ready={own.Ready} deliveries={depots.Deliveries} delivered={own.Delivered} opened={own.Opened} emptyHands={own.EmptyHands} cancelled={own.Cancelled}"
+                : "";
+        }
+    }
+
+    /// <summary>The map's flocks of birds: those this client has and those a raider scared in the raid; empty on a map without any.</summary>
+    public string BirdFlocks => _raid.BirdFlocks is { } flocks ? $"ready={_families.Of<PlayerBirdFlocks>().Ready} disturbed={flocks.Disturbed}/{flocks.Count}" : "";
+
+    /// <summary>
+    /// The raid's flash freezes: whether this client has the actor that brings them, the lamps it has, the middle of the area
+    /// there is one over, and when the last one started and ended; empty in a raid without any.
+    /// </summary>
+    public string FlashFreezes
+    {
+        get
+        {
+            PlayerFlashFreezes own = _families.Of<PlayerFlashFreezes>();
+            return _raid.FlashFreezes is { View: var view } freezes
+                ? $"ready={own.Ready} lamps={own.Lamps} over={(view.Area is { } area ? freezes.Design.Areas[area].Center : "none")} started={view.StartedAt:F0} ended={view.EndedAt:F0}"
+                : "";
+        }
+    }
+
+    /// <summary>
+    /// The objects placed for quests in the levels this client shows: those whose prompts it has switched off, the channels in use
+    /// for others, and those it did not find; empty on a map without any.
+    /// </summary>
+    public string QuestObjects
+    {
+        get
+        {
+            PlayerQuestObjects own = _families.Of<PlayerQuestObjects>();
+            return _raid.QuestObjects.Count > 0 ? $"ready={own.Ready} channels={own.ChannelsInUse} failed={own.Failed}" : "";
         }
     }
 

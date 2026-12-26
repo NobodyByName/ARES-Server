@@ -32,13 +32,19 @@ public static class PawnInteractNodeState
     /// <summary>Field holding the node's flags.</summary>
     public const int FlagsField = 10;
 
+    /// <summary>Flag of an interaction that a downed character started: it keeps the character in the node, which would go down again otherwise.</summary>
+    public const ulong EnteredDownedFlag = 1UL << 0;
+
     /// <summary>Flag set once the node plays its pre-exit clip.</summary>
     public const ulong PlayingPreExitFlag = 1UL << 1;
+
+    /// <summary>Flag set once the node plays the exit clip of an interaction that never ends (the member after <see cref="PlayingPreExitFlag"/>'s).</summary>
+    public const ulong PlayingExitFlag = 1UL << 2;
 
     /// <summary>Field holding the slot of the node's child: the transition between two clips while it runs, else the clip.</summary>
     public const int ChildSlotField = 11;
 
-    /// <summary>Field holding the container's index in <see cref="InteractNodeContainer"/> list order, <see cref="NoContainer"/> once the exit clip plays.</summary>
+    /// <summary>Field holding the container's index in <see cref="InteractNodeContainer"/> list order, <see cref="NoContainer"/> once the exit clip of an interaction that ends plays.</summary>
     public const int ContainerField = 12;
 
     /// <summary>Value of <see cref="ContainerField"/> once the node plays the interaction's exit clip.</summary>

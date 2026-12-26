@@ -34,11 +34,14 @@ public sealed class ChannelLayout
     /// <summary>Channel of the map's distant ARC activity.</summary>
     public const int DistantLandings = 50;
 
+    /// <summary>Channel of the raid's loot values for the areas of the map.</summary>
+    public const int AreaLootValues = 51;
+
     /// <summary>Channels the loot containers share; a container holds one only while it is delivered or changes.</summary>
     public const int LootChannels = 32;
 
     private const int FirstGlobal = 8;
-    private const int FirstRoundActor = 51;
+    private const int FirstRoundActor = 52;
     private const int FirstDoor = 64;
 
     // Channels the pickups share; a pickup holds one only while it is delivered or changes.
@@ -67,6 +70,9 @@ public sealed class ChannelLayout
 
     // Channels the objects raiders carry share; each holds one only while it is delivered, moves or changes.
     private const int CarryableChannels = 16;
+
+    // Most channels the objects placed for quests share; each holds one only while a client hears that it is not for everyone.
+    private const int QuestObjectChannels = 16;
 
     // Channels the mines raiders put down share; a mine holds one while the client has it, and the nearest get them.
     private const int MineChannels = 48;
@@ -104,9 +110,20 @@ public sealed class ChannelLayout
     /// <param name="harvesterWeakPoints">Number of weak points of its core.</param>
     /// <param name="beaconPanels">Number of panels with an Emperor Beacon.</param>
     /// <param name="towerBoxes">Number of boxes on launch towers.</param>
+    /// <param name="husks">Number of wrecks the map places.</param>
+    /// <param name="flashFreezes">Number of actors that bring flash freezes.</param>
+    /// <param name="flashFreezeLamps">Number of lamps that show them.</param>
+    /// <param name="questObjects">Number of objects the map places for quests.</param>
+    /// <param name="ziplineLaunchers">Number of zipline launchers.</param>
+    /// <param name="bridges">Number of bridges that move.</param>
+    /// <param name="bridgeLevers">Number of levers that move them.</param>
+    /// <param name="supplyDepots">Number of supply depots.</param>
+    /// <param name="birdFlocks">Number of flocks of birds.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
-        int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0)
+        int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
+        int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
+        int birdFlocks = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -143,6 +160,16 @@ public sealed class ChannelLayout
         BeaconDescents = new ChannelRange(BeaconDrops.End, BeaconChannels);
         BeaconDebris = new ChannelRange(BeaconDescents.End, DebrisChannels);
         TowerBoxes = new ChannelRange(BeaconDebris.End, towerBoxes);
+        Husks = new ChannelRange(TowerBoxes.End, husks);
+        FlashFreezes = new ChannelRange(Husks.End, flashFreezes);
+        FlashFreezeLamps = new ChannelRange(FlashFreezes.End, flashFreezeLamps);
+        QuestObjects = new ChannelRange(FlashFreezeLamps.End, Math.Min(questObjects, QuestObjectChannels));
+        ZiplineLaunchers = new ChannelRange(QuestObjects.End, ziplineLaunchers);
+        LaunchedZiplines = new ChannelRange(ZiplineLaunchers.End, ziplineLaunchers);
+        Bridges = new ChannelRange(LaunchedZiplines.End, bridges);
+        BridgeLevers = new ChannelRange(Bridges.End, bridgeLevers);
+        SupplyDepots = new ChannelRange(BridgeLevers.End, supplyDepots);
+        BirdFlocks = new ChannelRange(SupplyDepots.End, birdFlocks);
     }
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
@@ -258,6 +285,36 @@ public sealed class ChannelLayout
 
     /// <summary>The boxes on the launch towers, one channel each; none in a raid without any.</summary>
     public ChannelRange TowerBoxes { get; }
+
+    /// <summary>The wrecks of ARCs the map places, one channel each; none in a raid without any.</summary>
+    public ChannelRange Husks { get; }
+
+    /// <summary>The channel of the actor that brings the raid's flash freezes; none in a raid without any.</summary>
+    public ChannelRange FlashFreezes { get; }
+
+    /// <summary>The lamps that show them, one channel each.</summary>
+    public ChannelRange FlashFreezeLamps { get; }
+
+    /// <summary>The channels the objects placed for quests share; none in a raid on a map without any.</summary>
+    public ChannelRange QuestObjects { get; }
+
+    /// <summary>The map's zipline launchers, one channel each; none in a raid without any.</summary>
+    public ChannelRange ZiplineLaunchers { get; }
+
+    /// <summary>The channels their lines share, one for every launcher.</summary>
+    public ChannelRange LaunchedZiplines { get; }
+
+    /// <summary>The map's bridges that move, one channel each; none in a raid without any.</summary>
+    public ChannelRange Bridges { get; }
+
+    /// <summary>The levers that move them, one channel each.</summary>
+    public ChannelRange BridgeLevers { get; }
+
+    /// <summary>The map's supply depots, one channel each; none in a raid without any.</summary>
+    public ChannelRange SupplyDepots { get; }
+
+    /// <summary>The map's flocks of birds, one channel each; none on a map without any.</summary>
+    public ChannelRange BirdFlocks { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

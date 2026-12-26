@@ -1,5 +1,6 @@
 using System.Reflection;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Net.Replication;
 
@@ -29,6 +30,8 @@ public sealed class ExportRangesTests
         Assert.Contains(nameof(BeaconPanelCatalog), ranges.Select(range => range.Family));
         Assert.Contains(nameof(EmperorBeaconExports), ranges.Select(range => range.Family));
         Assert.Contains(nameof(LaunchTowerBoxCatalog), ranges.Select(range => range.Family));
+        Assert.Contains(nameof(AreaLootValueCatalog), ranges.Select(range => range.Family));
+        Assert.Contains(nameof(HuskCatalog), ranges.Select(range => range.Family));
         AssertApart(ranges, LeastRoom);
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Healing;
@@ -59,6 +60,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private HashSet<ulong> _mapped = [];
     private HashSet<string> _visibleLevels = new(StringComparer.Ordinal);
     private double? _visibleLevelsChangedAt;
+    private int _visibleLevelsRevision;
+
+    // The placed levels the client reported, each with the package name the client gave it.
+    private ImmutableDictionary<string, string> _placedLevelNames = ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);
     private bool _surrenderToCommit;
     private bool _giveUpToCommit;
     private bool _readyToSpectateToCommit;
@@ -112,6 +117,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _effects = new ShownEffects(raid.State, player);
         _families = new PlayerFamilies(raid);
         _popupsSent = member.Experience.PopupsEnd;
+        member.Weapons.DefibTargetVitals = item => DefibTarget(item)?.Healing.Vitals ?? new RaiderVitals(1, 1, false, 0, 0, false, false);
     }
 
     /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
@@ -245,6 +251,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceHealingEffects(io.Sender);
         ServiceElectrified(io.Sender, now);
         ServiceGrabbed(io.Sender, now);
+        ServiceSeated(io.Sender, now);
         ServiceCarrying(io.Sender);
         ServiceGassed(io.Sender, now);
         ServiceCarriedLoad(io.Sender, now);
@@ -254,6 +261,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceFreezing(io.Sender);
         ServiceLightningEffect(io.Sender, now);
         ServiceDowned(io.Sender, now);
+        ServiceCrabbed(io.Sender);
         ServiceEmote(io.Sender);
         ServiceFieldWork(io.Sender);
         ServicePlayableArea(io.Sender);
@@ -317,6 +325,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             _requests.Clear();
             _inventoryRequests.Clear();
             _weaponRequests.Clear();
+            _families.Of<PlayerPings>().Forget();
             CommitFieldWork(now);
             return;
         }
@@ -397,6 +406,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.TakeHeldItem());
                 FeedFalls();
+                FeedGrapplingHook();
             }
 
             FeedCrawling();
@@ -410,7 +420,14 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             // frame its weapons reached.
             foreach (CompletedUse use in _member.Weapons.TakeCompletedUses())
             {
-                _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+                if (use.Item.Kind == HealingEffectKind.Revive && DefibTarget(use.Item) is { } target)
+                {
+                    _member.Healing.CompleteDefib(use, target.Id, target.Vitals);
+                }
+                else
+                {
+                    _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+                }
             }
 
             foreach (PlacedMine placed in _member.Weapons.TakePlacedMines())
@@ -436,6 +453,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         // After the weapon inputs, which fire the shots the hits come from. Bullets already in the air when the player died
         // still land.
         _bullets.Commit(_raid.BulletHits, _member.Weapons, InputFrame ?? 0, now);
+        CommitPings(now);
         _frames.PublishMotion(this, _input, now);
     }
 
@@ -740,35 +758,49 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _abilitiesGranted = true;
     }
 
-    // Adds each running heal over time's effect to the character's active effects once its class default is exported, and
-    // removes it once the heal ends. A heal whose item names no effect shows none.
-    private void ServiceHealingEffects(ReliableSender sender)
+    // The nearest downed player within a defibrillator's reach that is not being knocked out; null when the user is not
+    // standing or no such player is in range.
+    private RaidPlayer? DefibTarget(HealingItemDefinition item)
     {
-        if (!_abilitiesGranted)
+        if (_member.Vitals.Status != PlayerStateStatus.Alive)
         {
-            return;
+            return null;
         }
 
-        IReadOnlyList<HealOverTimeRun> running = _member.Healing.HealsOverTime;
-        foreach ((int heal, int replicationId) in _healingEffects.Where(pair => running.All(run => run.Id != pair.Key)).ToArray())
+        Vector3D? from = _member.Motion?.Motion.Position;
+        double reach = item.UseDistance + InteractionMovementParameters.DistanceLeeway;
+        RaidPlayer? nearest = null;
+        double bestDistance = double.PositiveInfinity;
+        foreach (RaidPlayer other in _raid.Players)
         {
-            _effects.Remove(sender, replicationId);
-            _healingEffects.Remove(heal);
-        }
-
-        foreach (HealOverTimeRun run in running)
-        {
-            if (_healingEffects.ContainsKey(run.Id) || run.Item.EffectClass is not { } effectClass
-                || !_healingEffectDefaults.TryGetValue(effectClass, out ulong effect))
+            if (other.Id == _member.Id || other.Vitals is not { IsDbno: true, Knockout: null })
             {
                 continue;
             }
 
-            _healingEffects[run.Id] = _effects.Add(sender, new SelfEffect(effect, (float)run.Heal.Duration, (float)HealingRules.HealOverTimePeriod), run.StartedAt);
+            double distance = 0;
+            if (from is { } a && other.Motion?.Motion.Position is { } b)
+            {
+                distance = Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));
+                if (distance > reach)
+                {
+                    continue;
+                }
+            }
+
+            if (distance >= bestDistance)
+            {
+                continue;
+            }
+
+            bestDistance = distance;
+            nearest = other;
         }
+
+        return nearest;
     }
 
-    // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' heal over time effects
+    // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' effects that last
     // and of the downed, dead, electrified, carried load, burning, skill and grabbed effects (both by class path), with the
     // packages they are in.
     private (ObjectExports Exports, ulong[] Abilities, ulong SpawnInEffect, IReadOnlyDictionary<string, ulong> HealingEffects,
@@ -781,17 +813,15 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         List<StaticObjectExport> records = [];
         List<ulong> defaults = [];
         ulong guid = FirstAbilityGuid;
-        HealingItemDefinition[] healing = [.. _raid.GameData.Data.Items.HealingItems
-            .Where(item => item is { Kind: HealingEffectKind.Health, OverTime: true, EffectClass: not null }).DistinctBy(item => item.EffectClass, StringComparer.Ordinal)];
+        string[] healing = HealingEffectClasses;
         int abilities = DefaultAbilities.Raider.Count;
         string[] statuses =
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
             .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. JoltMineEffectClasses, .. GassedEffectClasses,
-            .. GiantStunEffectClasses,
+            .. GiantStunEffectClasses, .. SeatedEffectClasses,
         ];
-        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Select(item => WorldState.HealingEffectClass(item)!.Value))
-            .Concat(statuses.Select(WorldState.EffectClass)))
+        foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Concat(statuses).Select(WorldState.EffectClass)))
         {
             if (!packages.TryGetValue(grant.Package, out StaticObjectExport? package))
             {
@@ -809,7 +839,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         int statusFirst = abilities + 1 + healing.Length;
         return (new ObjectExports(records), [.. defaults[..abilities]], defaults[abilities],
-            healing.Select((item, index) => (item.EffectClass!, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal),
+            healing.Select((path, index) => (path, defaults[abilities + 1 + index])).ToDictionary(StringComparer.Ordinal),
             statuses.Select((path, index) => (path, defaults[statusFirst + index])).ToDictionary(StringComparer.Ordinal));
     }
 
@@ -842,10 +872,16 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     void IPlayerChannelsContext.InventoryChangedAt(uint frame) => _frames.InventoryChangedAt(frame);
 
     /// <inheritdoc />
+    int IPlayerChannelsContext.LevelRevision => _visibleLevelsRevision;
+
+    /// <inheritdoc />
     bool IPlayerChannelsContext.LevelVisible(string level) => _visibleLevels.Contains(level) || level == _raid.GameData.Map.MapPackage;
 
     /// <inheritdoc />
-    bool IPlayerChannelsContext.MovedSince(uint frame) => _input.MovedSince(frame);
+    IReadOnlyDictionary<string, string> IPlayerChannelsContext.PlacedLevelNames => _placedLevelNames;
+
+    /// <inheritdoc />
+    bool IPlayerChannelsContext.MovedSince(uint press) => _input.MovedSince(press);
 
     /// <inheritdoc />
     MovementInput? IPlayerChannelsContext.Movement(uint frame) => _input.Movement(frame);
@@ -887,7 +923,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     void IPlayerChannelsContext.Climb(uint frame, int ladder, bool topEntry) => _frames.Movement?.Climb(frame, ladder, topEntry);
 
-    void IPlayerChannelsContext.RideZipline(uint frame, int line) => _frames.Movement?.Ride(frame, line);
+    void IPlayerChannelsContext.RideZipline(uint frame, ZiplineLine line) => _frames.Movement?.Ride(frame, line);
 
     /// <inheritdoc />
     bool IPlayerChannelsContext.FocusUsable(ulong target) => LifeAllows(target) && !HandsTooFull(target) && _families.Usable.Any(family => family.Usable(this, target))

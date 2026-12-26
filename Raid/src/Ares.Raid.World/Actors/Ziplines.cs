@@ -82,16 +82,23 @@ public sealed class ZiplineCatalog
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
         });
-        return new StaticActorInitialization(new StaticActorReference(line.Guid), [actor]) { Components = [new StaticSubobjectContent(line.AttachInteraction, Interaction(line, state))] }
-            .ToBunch(channel, sequence);
+        return new StaticActorInitialization(new StaticActorReference(line.Guid), [actor])
+        {
+            Components = [new StaticSubobjectContent(line.AttachInteraction, Interaction(_replication, line.SceneRoot, line.PromptProxy, state))],
+        }.ToBunch(channel, sequence);
     }
 
-    // The attach interaction's content: its state, its root attachment and its prompt component.
-    private ActorContentBlock Interaction(PlacedZipline line, CurrentInteractionState state) =>
-        _replication.Encode(ClassPaths.StandardInteractionComponent, new Dictionary<string, object?>
+    /// <summary>The content of a line's attach interaction: its state, its root attachment and its prompt component.</summary>
+    /// <param name="replication">Replication context.</param>
+    /// <param name="sceneRoot">The line's root component.</param>
+    /// <param name="promptProxy">Its component that carries the attach prompt.</param>
+    /// <param name="state">State of the interaction.</param>
+    /// <returns>The content.</returns>
+    internal static ActorContentBlock Interaction(ReplicationContext replication, ulong sceneRoot, ulong promptProxy, CurrentInteractionState state) =>
+        replication.Encode(ClassPaths.StandardInteractionComponent, new Dictionary<string, object?>
         {
-            [PropertyNames.AttachParent] = line.SceneRoot,
+            [PropertyNames.AttachParent] = sceneRoot,
             [PropertyNames.CurrentInteractionState] = (ulong)state,
-            [PropertyNames.ProxyPromptComponentOrStyle] = new ComponentOrStyle(line.PromptProxy),
-        }, new Dictionary<ulong, string> { [line.SceneRoot] = ClassPaths.SceneComponent, [line.PromptProxy] = ClassPaths.SceneComponent });
+            [PropertyNames.ProxyPromptComponentOrStyle] = new ComponentOrStyle(promptProxy),
+        }, new Dictionary<ulong, string> { [sceneRoot] = ClassPaths.SceneComponent, [promptProxy] = ClassPaths.SceneComponent });
 }

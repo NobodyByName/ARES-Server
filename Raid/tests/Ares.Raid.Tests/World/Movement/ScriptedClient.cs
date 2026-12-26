@@ -21,8 +21,9 @@ namespace Ares.Raid.Tests.World.Movement;
 /// <param name="FireBlocked">Whether the client blocks firing.</param>
 /// <param name="WeaponFlags">Further weapon control flags (<see cref="WeaponProtocol"/> bits).</param>
 /// <param name="Camera">Camera offset from the feet in the control heading's frame, if the frame carries one.</param>
+/// <param name="Pitch">Control pitch in radians along the +X heading, positive up, or null for a frame that does not carry the control rotation.</param>
 internal readonly record struct ScriptedFrame(Vector3D Position, sbyte Forward = 0, sbyte Right = 0, MovementButtons Buttons = MovementButtons.None,
-    ulong Claims = 0, bool FireBlocked = false, ulong WeaponFlags = 0, Vector3D? Camera = null);
+    ulong Claims = 0, bool FireBlocked = false, ulong WeaponFlags = 0, Vector3D? Camera = null, double? Pitch = null);
 
 /// <summary>Builds client payloads from a per-frame script and delivers them to a character simulation as a raid does.</summary>
 internal static class ScriptedClient
@@ -45,10 +46,11 @@ internal static class ScriptedClient
 
     /// <summary>
     /// Delivers the packets in this order, simulating like a raid after each one, and returns each frame's state as it was
-    /// when it left the revisable window (or at the end), in frame order.
+    /// when it left the revisable window (or at the end), in frame order. The item in hand is one for all frames or, with
+    /// <paramref name="heldItems"/>, each frame's own.
     /// </summary>
     public static List<CharacterState> Deliver(PlayerMovement movement, Func<uint, ScriptedFrame> script, IEnumerable<uint> packets,
-        Action<uint>? delivered = null, HeldItemInput? heldItem = null)
+        Action<uint>? delivered = null, HeldItemInput? heldItem = null, Func<uint, HeldItemInput>? heldItems = null)
     {
         InputHistory history = new();
         Dictionary<uint, CharacterState> settled = [];
@@ -61,7 +63,7 @@ internal static class ScriptedClient
             movement.Revise(history);
             while (movement.Frame + 1 < latest)
             {
-                movement.Advance(history, armed: false, heldItem);
+                movement.Advance(history, armed: false, heldItems?.Invoke(movement.Frame + 1) ?? heldItem);
             }
 
             for (uint frame = first; frame <= movement.Frame; frame++)
@@ -150,6 +152,7 @@ internal static class ScriptedClient
                 new PendulumIntegerValue(PendulumInput.ForwardField, (ulong)(frame.Forward + PendulumInput.MovementAxisBias)),
                 new PendulumIntegerValue(PendulumInput.RightField, (ulong)(frame.Right + PendulumInput.MovementAxisBias)),
                 new PendulumIntegerValue(PendulumInput.MovementFlagsField, (ulong)buttons),
+                .. frame.Pitch is { } pitch ? [Rotation(movementDescriptor, pitch)] : Array.Empty<PendulumValue>(),
             ])),
             (PendulumInput.CharacterClaimsSlot, claimsDescriptor, PendulumCodec.Default.Value(claimsDescriptor,
                 [new PendulumIntegerValue(PendulumInput.CharacterClaimsFlagsField, frame.Claims)])),
@@ -165,6 +168,9 @@ internal static class ScriptedClient
 
         return slots;
     }
+
+    private static PendulumQuaternionValue Rotation(int descriptor, double pitch) => new(PendulumInput.ControlRotationField,
+        PendulumRotations.FromRotation(0, pitch, 0, (PendulumQuaternionField)PendulumRegistry.Descriptors[descriptor].Fields[PendulumInput.ControlRotationField]));
 
     private static PendulumIntegerValue Camera(int descriptor, int field, double offset)
     {

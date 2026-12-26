@@ -131,6 +131,7 @@ What a flying ARC does once it notices something (`engagement`):
 | `dashDistance` | It dashes when its position is farther than this. |
 | `minDashSpeed`, `maxDashSpeed` | Top speed of a dash, drawn each time. |
 | `stopToShoot` | `true`: hovers in place from its wind-up until its weapon has cooled down, then moves on. |
+| `moveInCoolDown` | Optional, `true`: one that stops to shoot moves on as soon as its weapon starts to cool down. |
 | `shotMoveAngle` | How far around its target it may move after such a shot, 0 to 180. |
 | `repositionSeconds` | How often it checks that it can still see its target from its position. |
 | `probeAngles` | If it can't, the angles around the target it tries next. |
@@ -175,7 +176,7 @@ How it gets around trees, buildings and the ground (`pathing`).
 | `avoidBlockers` | `true`: also avoids [bushes and tree canopies](arc-awareness.md#bushes-and-tree-canopies). |
 | `blockerMargin`, `blockerCost` | Room it keeps from them, and how strongly it avoids flying through (1 to 100). |
 | `heuristicWeight` | 1 to 10. Higher finds paths faster, but less direct ones. |
-| `maxExpansions` | How much of the map one search may cover before giving up. |
+| `maxExpansions` | How much of the map one search may cover before giving up. Too low, and an ARC inside a large building finds no way to another floor and waits. |
 | `expansionsPerStep` | How much of that it does per 1/30 s. Higher is faster but costs more CPU. |
 
 Raid logs where an ARC is each time it backs out of a tight spot as a `raid_arc_back_out` event, and when it is inside
@@ -338,7 +339,8 @@ these values are guesses.
   [jumps at its target](arc-combat.md#jumping-at-players), or runs after it when it can't.
 - A **Shredder** hovers. It roams, and in combat it goes straight up to its target to
   [throw shrapnel](arc-combat.md#shrapnel).
-- A **Skulker** hovers too, but keeps its distance: it [shoots and hides](#shooting-and-hiding) by turns.
+- A **Skulker** hovers too, but keeps its distance: it [shoots and hides](#shooting-and-hiding) by turns. Its body tilts with
+  the ground, and leans to the side whose thrusters are shot off.
 
 | Field | Meaning |
 | --- | --- |
@@ -361,10 +363,17 @@ these values are guesses.
 | `uprightSeconds` | How long it takes to turn upright in the air. |
 | `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is from the surface it moves on. |
 | `eyeHeight` | Optional: how far above its middle it sees from. |
-| `hovers` | Optional, `true`: it hovers and stays upright on slopes instead of walking on legs. |
+| `hovers` | Optional, `true`: it hovers instead of walking on legs, and stays upright on slopes unless it has `tilt`. |
 | `brokenThrusterMultipliers` | Optional, with `hovers`: slows it down as its thrusters are shot off, or a leg with thrusters. The first entry is for one thruster lost, the second for two, and so on. |
 | `brokenThrusterMultipliers[].speed` | Multiplies its top speeds and `acceleration`, 0 to 1. 0: it stays where it is. |
 | `brokenThrusterMultipliers[].turnRate` | Multiplies its `turnRate`, 0 to 1. |
+| `tilt` | Optional, with `hovers`: its body tilts with the ground, and to the side whose thrusters are shot off. Only the Skulker has it. |
+| `tilt.thrusters` | Where each thruster is: `ahead` of its middle and to the `right`, at least one at each corner. The order is that of the ARC's parts; don't change it. |
+| `tilt.reach` | How far above or below the slope it stands on the ground under a thruster may be to count. |
+| `tilt.settleSeconds`, `tilt.rate` | How long the last bit of a tilt takes, and its fastest tilt in degrees per second. |
+| `tilt.play` | How far off the ground's slope it may be before its thrusters push it back at once, in degrees. |
+| `tilt.lostThrusterLeans` | How far it leans over with one thruster lost, with two, and so on, in degrees, 0 to 45. It doesn't lean with two lost at opposite corners, or with all lost. These are guesses. |
+| `tilt.groundedHeight` | How far its middle is above the ground once all its thrusters are lost. A guess. |
 
 ### Shooting and hiding
 
@@ -401,6 +410,10 @@ original game's while it roamed. That it is no faster in a fight, and how it lim
 and its two speeds, a walk and a run once it noticed someone, come from the game. How it steps, turns, takes slopes and limps
 are guesses.
 
+How a Bastion and a Bombardier roll from side to side as they walk, how much taller they stand than they walk, and how far
+they lean to the outside of a turn are measured on the original game's. That a Bully and a Leaper lean as far as they do is a
+guess.
+
 The Queen's size and legs come from the game. Her walking speed, her steps at that speed, where her feet stand and how fast she
 turns and turns her head are measured on the original game's while she was calm. Her speed in a fight (`chaseSpeed`), how fast she
 gets there (`acceleration`) and the speed of her steps then follow from the game's own settings. How near she comes (`stopDistance`),
@@ -419,6 +432,8 @@ game's; the rest is the Queen's.
 | `stopDistance` | How near to its target it stops. |
 | `replanSeconds` | How often it looks for a new way to a moving target. |
 | `bodyRadius`, `mass`, `height` | Size of its body, its mass in kg, and how far its middle is above the ground it stands on. |
+| `rise` | How much higher than `height` its middle is while it stands still, in centimetres. 0 if left out. |
+| `lean` | How far its body leans to the outside of a turn: degrees for each degree per second it turns. 0 if left out. Times `turnRate` it has to stay below 45. |
 | `belly` | How far its body reaches below its middle: it keeps that much room above the ground, and lies that high once it is dead. 60 if left out. |
 | `ankleHeight` | How high above the ground its legs end, for an ARC with feet of their own below them. 0 if left out. |
 | `wandering` | How it roams without a route. Leave it out for an ARC that stands then. |
@@ -429,7 +444,7 @@ game's; the rest is the Queen's.
 | `strides[].seconds` | How long a stride takes, in which each foot steps once. |
 | `strides[].standing` | Share of a stride that a foot stands. |
 | `strides[].lift` | How high a foot is lifted. |
-| `strides[].bob`, `strides[].sway` | How far its body goes up and down, and how many degrees it rolls from side to side. |
+| `strides[].bob`, `strides[].sway` | How far its body goes up and down, and how many degrees it rolls from side to side: to its right in the first half of a stride, or to its left when `sway` is negative. |
 | `climbs` | Its share of its speed (`share`) on some slopes in degrees (`slope`), from the steepest downhill, which is negative, to the steepest uphill. |
 | `limps` | How it goes on after it lost legs: the first entry is for one leg lost, the second for two, and so on. |
 | `limps[].speed` | Share of its speed and turn rate it keeps. 0: it stays where it is. |
@@ -438,6 +453,41 @@ game's; the rest is the Queen's.
 | `head` | The head that turns on its body and carries its eyes and its gun. Leave it out for an ARC that looks where its body faces. |
 | `head.bone`, `head.turnRate` | Which part that is, and how fast it turns, in degrees per second. A player who runs around it faster stays ahead of its gun. |
 | `head.gunTilt` | How far the gun on it tilts up and down, in degrees, 0 to 90. It holds its fire at anyone higher or lower than that. A guess. |
+| `maneuvers` | [What it does near its target](#near-its-target). Leave it out for an ARC that only stops there. |
+
+### Near its target
+
+`maneuvers` in the `walking` of `arcs/bully.json` and `arcs/bastion.json`: what an ARC does once it is
+within `stopDistance` of its target. It stands there while it sees the target. Behind a wall, it looks for a place around the
+target from which it sees it, and goes there. When there is none, such as for a player deep inside a building, it goes from place to
+place until there is.
+
+A Bully also draws back now and then, then comes back. Near its target it fires its shotgun, and farther away it lobs its
+shells, which need a longer way (`shooting.start.minDistance`).
+
+What makes a place good (`weights`), when an ARC looks for another one and when a Bully draws back follow the game's own
+settings. How far from its target it looks for a place is a guess. A Bombardier has no `maneuvers`: on the original game's
+servers it would rather stay behind cover than see its target.
+
+**The useful ones for difficulty** are `retreat.restSeconds` and `pause.seconds`.
+
+| Field | Meaning |
+| --- | --- |
+| `minDistance`, `maxDistance` | Nearest and farthest from its target it looks for a place. `maxDistance` is at least `stopDistance`. |
+| `targetHeights` | How far above its target's feet it looks to tell whether a place is in sight: one height for a crouched player and one for a standing one. |
+| `unseenSeconds` | How long its target must be out of sight before it looks for another place. |
+| `weights` | What makes one place better than another. Each number is how much that counts; only how they compare matters. |
+| `weights.inSight` | It sees its target from there. |
+| `weights.aside` | The place is to the side as seen from its target. 0 when left out. |
+| `weights.nearTarget`, `weights.nearSelf` | The place is near its target, or near the ARC. 0 when left out. |
+| `retreat` | Optional: how it draws back. |
+| `retreat.within` | It only does so when its target is this near, and turns back once it is farther away than this. |
+| `retreat.minDistance`, `retreat.maxDistance` | How far from its target it goes. |
+| `retreat.ahead` | While it still runs, it runs on past its target instead: to a place around a point this far beyond it. |
+| `retreat.restSeconds` | How long after one such run the next one may start. |
+| `pause` | Optional: how it stands for a moment while it sees its target. |
+| `pause.within` | It only does so when its target is this near. |
+| `pause.seconds`, `pause.restSeconds` | How long it stands, and how long after that it may do so again. |
 
 ## Standing
 

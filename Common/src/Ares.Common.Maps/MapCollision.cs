@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using System.Numerics;
+using Ares.Structs.Game.Collision;
 
 namespace Ares.Common.Maps;
 
@@ -47,4 +49,10 @@ public sealed class MapCollision
 
     /// <summary>Landscape height-field tiles.</summary>
     public ImmutableArray<HeightFieldTile> HeightFields { get; }
+
+    /// <summary>The bounds of a placed body along its own axes, around the body's origin and with its scale.</summary>
+    /// <param name="placement">Index in <see cref="Placements"/>.</param>
+    /// <returns>The bounds.</returns>
+    public BoundingBox LocalBounds(int placement) =>
+        MapCollisionRules.PlacedBounds(Bodies[Placements[placement].BodyIndex], Quaternion.Identity, Placements[placement].Scale);
 }

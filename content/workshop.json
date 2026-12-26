@@ -4,7 +4,7 @@
   "room": -725542566,
   "startingStations": [-834400146],
   "stationOrder": [-834400146, 291196846, 1415022693, 1140794731, -1840090314, -935249204, -518683794],
-  "currencies": ["DA_Item_Currency_ResearchPoints"],
+  "currencies": ["DA_Item_Currency_ResearchPoints", "DA_Item_Currency_Hard"],
   "definitions": [
     {"gameAssetId":-1264657974,"itemType":"OnlineItem","maxAmount":1,"stackable":false,"unique":true,"tags":["Online.Item.Workshop.TreeRoot","Item.Flag.Unique","Item.Flag.Persistent","Online.Release.Base"],"groupIDs":[],"baseGameAssetId":-1264657974,"qualityLevel":0,"slotConfig":{"discriminator":"structuralSlot","slotAssetIDs":[501]}},
     {"gameAssetId":501,"itemType":"OnlineItem","maxAmount":1,"stackable":false,"unique":true,"tags":["Online.Item.Workshop.RoomSlot","Item.Flag.Unique","Online.Release.Base"],"groupIDs":[],"baseGameAssetId":501,"qualityLevel":0,"slotConfig":{"discriminator":"singleSlot","allowedSlotAssetIds":[-725542566],"defaultSlotAssetId":-725542566,"isRequired":true}},

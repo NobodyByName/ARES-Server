@@ -18,7 +18,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-3-0-0-0"></a>Tempest | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-0-1"></a>Arpeggio | Present | Draws, aims, fires its bursts and reloads; not yet shown in a live run. |
-| <a id="content-root-3-0-0-2"></a>Bettina | Present | Draws, aims, fires and reloads; not yet shown in a live run. |
+| <a id="content-root-3-0-0-2"></a>Bettina | Working | Draws, aims, fires and reloads. |
 | <a id="content-root-3-0-0-3"></a>Amplified Bettina | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-0-4"></a>Amplified Bettina (Bigger Mag) | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-0-5"></a>Amplified Bettina (Semi Auto) | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |
@@ -130,7 +130,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-3-0-6-0"></a>Dolabra | Present | Draws, charges, narrows its spread, fires and reloads; not yet shown in a live run. |
-| <a id="content-root-3-0-6-1"></a>Il Toro | Present | Draws, aims, fires its pellets, pumps and reloads shell by shell; not yet shown in a live run. |
+| <a id="content-root-3-0-6-1"></a>Il Toro | Working | Draws, aims, fires its pellets, pumps and reloads shell by shell. |
 | <a id="content-root-3-0-6-2"></a>Amplified Il Toro | Present | Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-6-3"></a>Amplified Il Toro (More Reload) | Present | Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-6-4"></a>Amplified Il Toro (More Reload, Slug Rounds) | Present | Draws, aims, fires and reloads like the Il Toro, with its own changes; not yet shown in a live run. |
@@ -250,7 +250,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-2-3-6"></a>Extended Barrel I | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-3-7"></a>Extended Barrel II | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-3-8"></a>Extended Barrel III | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
-| <a id="content-root-3-2-3-9"></a>Silencer I | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
+| <a id="content-root-3-2-3-9"></a>Silencer I | Almost complete | Fitted to a weapon in the menu, and its effect counts in raids. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-3-10"></a>Silencer II | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-3-11"></a>Silencer III | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 
@@ -292,14 +292,6 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-2-6-5"></a>Vertical Grip II | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-6-6"></a>Vertical Grip III | Present | Fitted to a weapon in the menu, and its effect counts in raids; not yet shown in a live run. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 
-<a id="content-root-3-2-7"></a>
-
-### Tech mods
-
-| Content | Status | Details |
-| --- | --- | --- |
-| <a id="content-root-3-2-7-0"></a>Deprecated Anvil Splitter | Present | Only a leftover in the game's files: it changes nothing on a weapon. |
-
 <a id="content-root-3-3"></a>
 
 ## Shields
@@ -317,21 +309,21 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-3-4-0"></a>Combat Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4), [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
-| <a id="content-root-3-4-1"></a>Combat Mk. 2 | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
-| <a id="content-root-3-4-2"></a>Combat Mk. 3 (Aggressive) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
-| <a id="content-root-3-4-3"></a>Combat Mk. 3 (Flanking) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-1"></a>Combat Mk. 2 | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-2"></a>Combat Mk. 3 (Aggressive) | Working | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-3"></a>Combat Mk. 3 (Flanking) | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-4"></a>Free Loadout Augment | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-5"></a>Looting Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4), [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
-| <a id="content-root-3-4-6"></a>Looting Mk. 2 | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-6"></a>Looting Mk. 2 | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-7"></a>Looting Mk. 3 (Cautious) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
-| <a id="content-root-3-4-8"></a>Looting Mk. 3 (Survivor) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-8"></a>Looting Mk. 3 (Survivor) | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-9"></a>Tactical Mk. 3 (Revival) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
-| <a id="content-root-3-4-10"></a>Looting Mk. 3 (Safekeeper) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-10"></a>Looting Mk. 3 (Safekeeper) | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-11"></a>Tactical Mk. 1 | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4), [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
-| <a id="content-root-3-4-12"></a>Tactical Mk. 2 | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-12"></a>Tactical Mk. 2 | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 | <a id="content-root-3-4-13"></a>Tactical Mk. 3 (Defensive) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
-| <a id="content-root-3-4-14"></a>Tactical Mk. 3 (Healing) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
-| <a id="content-root-3-4-15"></a>Tactical Mk. 3 (Smoke) | Present | Its slots and carrying limit work in the menu and in raids; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-14"></a>Tactical Mk. 3 (Healing) | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
+| <a id="content-root-3-4-15"></a>Tactical Mk. 3 (Smoke) | Present | Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14), [Slowdown when over the weight limit](core-mechanics.md#content-root-0-0-4). |
 
 <a id="content-root-3-5"></a>
 

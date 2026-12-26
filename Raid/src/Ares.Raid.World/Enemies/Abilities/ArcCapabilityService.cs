@@ -6,8 +6,9 @@ using Ares.Structs.Net.Session;
 namespace Ares.Raid.World.Enemies.Abilities;
 
 /// <summary>
-/// An ARC's capability service (<see cref="CapabilityService"/>) as clients see it: named inside the ARC the first time it
-/// is used, then a reliable bunch per moment of fire carrying its calls, one content block per call, in order.
+/// An ARC's capability service (<see cref="CapabilityService"/>) as clients see it: named with the ARC's other components
+/// while its channel opens (<see cref="WorldArcs.ComponentExportBunch"/>), so that no call has to wait for the name, then a
+/// reliable bunch per moment of fire carrying its calls, one content block per call, in order.
 /// </summary>
 public static class ArcCapabilityService
 {
@@ -23,17 +24,13 @@ public static class ArcCapabilityService
         return arc.Guid + GuidOffset;
     }
 
-    /// <summary>Names the service inside the ARC.</summary>
+    /// <summary>The service's name inside the ARC.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <returns>The bunch.</returns>
-    public static ChannelBunch ExportBunch(WorldArc arc)
+    /// <returns>The export record.</returns>
+    public static StableSubobjectExport Export(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        ObjectExports exports = new([
-            new DynamicActorExport(arc.Guid),
-            new StableSubobjectExport(Guid(arc), arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum),
-        ]);
-        return Bunches.Exports(exports, [Guid(arc)]);
+        return new StableSubobjectExport(Guid(arc), arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum);
     }
 
     /// <summary>The calls of one moment of fire, each in a content block of its own, in order.</summary>

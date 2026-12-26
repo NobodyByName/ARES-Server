@@ -86,7 +86,10 @@ public sealed partial class RaidInventory
         Add(nameof(Backpack), Branch(places.Backpack), places.Backpack);
         Add(nameof(Belt), Branch(places.QuickUse), places.QuickUse);
         Add(nameof(SafePouch), Branch(places.SafePockets), places.SafePockets);
-        Add(nameof(Auxiliary), []);
+        // The Auxiliary grenade slot of the augment tiers above 1 is sized like the frame has it, and stays empty: no
+        // equipment maps to it, so nothing can be moved in or carried home from it.
+        IReadOnlyList<long> extra = rules.ExtraBranches(FrameAssetId);
+        Add(nameof(Auxiliary), extra.Count > 0 ? Branch(extra[0]) : []);
         for (int container = 0, count = containers.Count; container < count; container++)
         {
             ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : Equip(item))];
@@ -152,13 +155,10 @@ public sealed partial class RaidInventory
 
         IReadOnlyList<ContainerItem?> Branch(long asset)
         {
-            if (branches.TryGetValue(asset, out ReadOnlyCollection<ContainerItem?>? contents))
-            {
-                return contents;
-            }
-
-            ItemSlotArray slots = rules.Container(FrameAssetId, asset);
-            return Array.AsReadOnly(new ContainerItem?[checked((int)slots.NumberOfSlots)]);
+            // A frame without this place carries nothing in it: the Free Loadout frame has no safe pocket.
+            return branches.TryGetValue(asset, out ReadOnlyCollection<ContainerItem?>? contents)
+                ? contents
+                : Array.AsReadOnly(new ContainerItem?[rules.ContainerSlots(FrameAssetId, asset)]);
         }
 
         // An item with its mod container, when it has one, holding its installed mods in the slots the loadout names.
@@ -367,95 +367,6 @@ public sealed partial class RaidInventory
     /// <param name="item">The dropped item: the whole stack with its identity, or the dropped part with a new identity.</param>
     /// <returns>Whether an item was available.</returns>
     public bool TryTakeDropped(out ContainerItem item) => _dropped.TryDequeue(out item!);
-
-    /// <summary>Adds an item picked up from the world: tops up carried stacks of the same item, then uses the first empty backpack slot.</summary>
-    /// <param name="item">The picked-up item.</param>
-    /// <returns>The amount taken; less than the item's amount when the rest did not fit and stays in the world.</returns>
-    public int PickUp(ContainerItem item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        if (item.Amount <= 0)
-        {
-            return 0;
-        }
-
-        List<ItemContainerState> updated = [.. Containers];
-        int taken = item.Amount - Give(updated, item);
-        if (taken > 0)
-        {
-            Commit([.. updated]);
-        }
-
-        return taken;
-    }
-
-    // Puts an item into the carried containers of a set as a pickup does: onto carried stacks of the same item, then into
-    // the first empty backpack slot. Returns the amount that did not fit.
-    private int Give(List<ItemContainerState> containers, ContainerItem item)
-    {
-        // The item can be of a type this inventory never held (loose loot, another player's drop, a crafted item), and so can its mods.
-        foreach (ContainerItem held in (item.Mods ?? []).OfType<ContainerItem>().Prepend(item))
-        {
-            _unitWeights.TryAdd(held.AssetIndex, Items.UnitWeights.GetValueOrDefault(held.AssetIndex));
-        }
-
-        int remaining = item.Amount;
-        int maximum = Items.MaxAmounts.GetValueOrDefault(item.AssetIndex);
-        foreach (int handle in (int[])[Backpack, Belt, SafePouch])
-        {
-            ContainerItem?[] contents = [.. containers[handle].Items];
-            bool changed = false;
-            for (int slot = 0; slot < contents.Length && remaining > 0; slot++)
-            {
-                if (contents[slot] is not { } stack || stack.AssetIndex != item.AssetIndex || stack.Amount >= maximum)
-                {
-                    continue;
-                }
-
-                int added = Math.Min(remaining, maximum - stack.Amount);
-                contents[slot] = stack with { Amount = stack.Amount + added };
-                remaining -= added;
-                changed = true;
-            }
-
-            if (changed)
-            {
-                containers[handle] = containers[handle] with { Items = Array.AsReadOnly(contents) };
-            }
-        }
-
-        if (remaining == 0)
-        {
-            return 0;
-        }
-
-        ContainerItem?[] backpack = [.. containers[Backpack].Items];
-        int empty = Array.FindIndex(backpack, slot => slot is null);
-        List<int> free = FreeModContainers(containers);
-        List<ItemContainerState> withMods = [.. containers];
-        ContainerItem placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free]);
-        if (OpenLoot is null && !ItemContainerState.Fit(withMods))
-        {
-            // The empty mod containers, such as those of dropped weapons, make room.
-            int inUse = CountInUse(containers, free);
-            withMods = [.. containers.Take(inUse)];
-            placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free.Where(id => id < inUse)], crowded: true);
-        }
-
-        // A new mod container cannot follow an open world container, which must stay last.
-        if (empty < 0 || !Allows(new ItemContainerSlot(new ItemContainerHandle(Backpack, 0), (ushort)empty), item)
-            || (OpenLoot is not null && withMods.Count != containers.Count) || !ItemContainerState.Fit(withMods))
-        {
-            return remaining;
-        }
-
-        // The mod container may be a new one or a free one that now holds the item's mods.
-        containers.Clear();
-        containers.AddRange(withMods);
-        backpack[empty] = placed;
-        containers[Backpack] = containers[Backpack] with { Items = Array.AsReadOnly(backpack) };
-        return 0;
-    }
 
     /// <summary>Lists what the player carries home at the end of the raid, as Host item records placed in Host's loadout.</summary>
     /// <remarks>

@@ -25,8 +25,11 @@ public sealed record LoadoutReceipt(long UserId, long Revision, string Sha256);
 /// <summary>Validation and defensive copies shared by inventory storage and raid admission.</summary>
 public static class InventorySnapshots
 {
-    /// <summary>Largest selected item tree accepted for a Raid handoff.</summary>
-    public const int MaximumItems = 256;
+    /// <summary>
+    /// Largest selected item tree accepted for a Raid handoff. The largest augment frame (Looting Mk. 2, 22 backpack
+    /// slots) fills 273 nodes with a fully modded weapon in every slot that takes one, so the bound leaves room for it.
+    /// </summary>
+    public const int MaximumItems = 512;
 
     /// <summary>
     /// Menu inventory also includes the empty frames needed for local augment changes and the customization branches, up

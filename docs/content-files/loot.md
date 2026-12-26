@@ -110,7 +110,7 @@ random. The shipped rules use this for server racks, locker racks, filing cabine
 | `chances` | Spawn chance per container tag. A tag that isn't listed uses its nearest parent's. |
 | `conditionChances` | Chances that replace those of `chances` in raids under a [map condition](map-conditions.md), by the condition's name. Optional. |
 | `looseChances` | The same as `chances` for loose item sockets. |
-| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
+| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Some areas of Pendola Pass draw their value in every raid; the players' map shows it. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
 | `groupCaps` | `true` applies the game's limit on containers per group. |
 | `maxPerGroup` | That limit for container types that don't set one. |
 | `limiters` | `true` applies the map's placement limiters, which cap the loot in a zone. |
@@ -162,11 +162,27 @@ collecting, and what doesn't fit stays for the next search.
 
 - **Snow piles** are where the map places them, in Cold Snap (`Loot.Container.SnowPile`) and Snowblind
   (`Loot.Container.SnowPileBlizzard`). Frozen Trail has some in every raid. The game files set two or three stacks. What is in
-  them is ARES's guess. The key of the Storm Huts is not among it: raiders can't carry that key yet, so don't add it.
+  them is ARES's guess. The key of the Storm Huts is not among it: raiders can't carry that key yet, so don't add it. An
+  emptied pile fills up again with new contents, after 3 seconds in Cold Snap and on Frozen Trail and 10 in Snowblind, as the
+  game files say.
 - **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
-  How many bushes there are is a guess.
+  How many bushes there are is a guess. Picked berries disappear for everyone, and the bare bush stays.
 - **Bird nests** are in every raid on the Buried City and the Blue Gate. They hold the trinkets that the game files mark for
   nests. Bird City has more of them; how many more is a guess, set in `conditionChances`.
+
+### ARC husks
+
+The maps place wrecks of ARCs, called husks, which have nothing to do with the ARCs raiders destroy (see
+[Destroyed ARCs](#destroyed-arcs)). Each has a pool of `typePools`. The game files don't say what is in them, so all three
+pools are a guess.
+
+| Tag | Husks | Where |
+| --- | --- | --- |
+| `Loot.Activity.Husk.Rocketeer` | Rocketeers | Frozen Trail, and the piles of ARC Frigate raids |
+| `Loot.Activity.Husk.Wasp` | Wasps | Frozen Trail, the Dam, the Spaceport, and the piles of ARC Frigate raids |
+| `Loot.Activity.Husk` | Barons, and every husk without a pool of its own | The Dam, the Spaceport and the Blue Gate |
+
+A pile has six husks, each with contents of its own. A Baron's hatch must be breached before anyone can search it.
 
 ### Loose items
 
@@ -230,7 +246,7 @@ items each door and container can give, and the odds. `breach-items.json` decide
 | Field | Meaning |
 | --- | --- |
 | `draws` | How many stacks a breach gives: a random number from `min` to `max`, up to 10. With 1, a breach gives the 1 or 2 materials of the official game. |
-| `placement` | `ground` drops them in front of the player. `backpack` puts them in the backpack and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
+| `placement` | `ground` drops them in front of the player. `backpack` puts them in the player's inventory, like items picked up, and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
 
 ## Checking your changes
 

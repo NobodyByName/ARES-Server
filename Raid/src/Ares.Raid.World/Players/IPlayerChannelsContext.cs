@@ -3,6 +3,7 @@ using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Players;
@@ -51,10 +52,19 @@ internal interface IPlayerChannelsContext
     /// <returns>True while it does.</returns>
     bool LevelVisible(string level);
 
-    /// <summary>Whether the player gave movement input after an input frame.</summary>
-    /// <param name="frame">Input frame.</param>
+    /// <summary>Goes up whenever <see cref="LevelVisible"/> changes for a level, so that nobody has to ask for each again to notice.</summary>
+    int LevelRevision { get; }
+
+    /// <summary>
+    /// The placed levels the client reported (<see cref="PlacedLevel"/>), by package, each with the package name the client
+    /// has it under: objects in it are exported under that name.
+    /// </summary>
+    IReadOnlyDictionary<string, string> PlacedLevelNames { get; }
+
+    /// <summary>Whether the player moved on after a press, which stops what they hold (<see cref="InputHistory.MovedSince"/>).</summary>
+    /// <param name="press">Input frame of the press.</param>
     /// <returns>True when a later frame moves.</returns>
-    bool MovedSince(uint frame);
+    bool MovedSince(uint press);
 
     /// <summary>The movement axes and buttons of an input frame.</summary>
     /// <param name="frame">Input frame.</param>
@@ -74,6 +84,21 @@ internal interface IPlayerChannelsContext
     /// <param name="arc">ARC index.</param>
     /// <returns>True while it does.</returns>
     bool HasArc(int arc);
+
+    /// <summary>Whether the client has an item lying in the raid, so that a ping may name it.</summary>
+    /// <param name="pickup">Pickup index.</param>
+    /// <returns>True while it does.</returns>
+    bool HasPickup(int pickup);
+
+    /// <summary>Whether the client has a loot container.</summary>
+    /// <param name="container">Container index.</param>
+    /// <returns>True once it does.</returns>
+    bool HasLoot(int container);
+
+    /// <summary>Which opening of another player's character the client has: one closed and opened again has another number.</summary>
+    /// <param name="player">User id.</param>
+    /// <returns>The number, or null while the client does not have the character.</returns>
+    int? CharacterOpening(long player);
 
     /// <summary>
     /// Sends no pawn frame before a time, so the client keeps its interaction's ending long enough to play it (replaces
@@ -148,8 +173,8 @@ internal interface IPlayerChannelsContext
 
     /// <summary>The character rides a zipline from an input frame on.</summary>
     /// <param name="frame">Input frame of the attach press.</param>
-    /// <param name="line">Line index.</param>
-    void RideZipline(uint frame, int line);
+    /// <param name="line">The line.</param>
+    void RideZipline(uint frame, ZiplineLine line);
 
     /// <summary>Whether a family lets the client use an interaction target it focuses: pawn frames keep it as their focus.</summary>
     /// <param name="target">The focused object.</param>

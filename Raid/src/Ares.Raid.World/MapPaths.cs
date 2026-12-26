@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World;
@@ -17,10 +18,14 @@ public sealed class MapPaths(MapData map)
     private readonly List<StaticObjectExport> _records = [];
     private readonly Dictionary<(ulong Outer, string Path), ulong> _guids = [];
 
-    /// <summary>The persistent level of a cell (with the cell package and world).</summary>
+    /// <summary>
+    /// The persistent level of a cell (with the cell package and world), or of a level the map places, whose world has its own
+    /// name and whose package each client has under another one (<see cref="PlacedLevel"/>).
+    /// </summary>
     /// <param name="cell">Cell package.</param>
     /// <returns>The level id.</returns>
-    public ulong Level(string cell) => MapObject(MapObject(MapObject(0, cell), map.WorldName), map.World.PersistentLevelName);
+    public ulong Level(string cell) =>
+        MapObject(MapObject(MapObject(0, cell), map.PlacedLevels.GetValueOrDefault(cell)?.WorldName ?? map.WorldName), map.World.PersistentLevelName);
 
     /// <summary>A map object the client finds instead of loading.</summary>
     /// <param name="outer">Outer id; 0 for a package.</param>

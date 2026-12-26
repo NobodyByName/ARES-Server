@@ -82,7 +82,7 @@ internal static class RoundReader
             excluded.Length == 0 ? null : excluded,
             actors.Length == 0 ? null : [.. actors.Select(actor => actor.Actor)],
             components.Length == 0 ? null : [.. components.Select(component => sources.ClassPath(asset.Package, component))],
-            Cold(sources, Defaults(sources, asset, actors, ColdExposureMembers.ActorClass)),
+            Defaults(sources, asset, actors, ColdExposureMembers.ActorClass) is { } cold ? ColdExposureReader.Read(sources, cold) : null,
             Wind(sources, Defaults(sources, asset, actors, WindExposureMembers.ActorClass)),
             Frigate: FrigateReader.Arrival(sources, Defaults(sources, asset, actors, FrigateMembers.ActorClass)));
     }
@@ -133,31 +133,6 @@ internal static class RoundReader
                 ShieldDrainSeconds = period,
             }
             : throw new InvalidDataException($"{actor.Path}: the wind's intensity lasts {defaults.Length} s and its shield drain comes every {period} s");
-    }
-
-    // The settings of the actor that brings the cold, null without one.
-    private static ColdExposure? Cold(MapRuleSources sources, ExportRef? cold)
-    {
-        if (cold is not { } actor)
-        {
-            return null;
-        }
-
-        ExportRef settings = sources.Asset(actor, ColdExposureMembers.Config);
-        PropertyBag bag = sources.Members(settings, ColdExposureMembers.Settings);
-        ColdExposure defaults = new();
-        return new ColdExposure(
-            Positive(ColdExposureMembers.CoolDuration, defaults.CoolSeconds),
-            Positive(ColdExposureMembers.WarmupDuration, defaults.WarmSeconds),
-            Positive(ColdExposureMembers.CoveredInSnowDuration, defaults.SnowSeconds),
-            Positive(ColdExposureMembers.SnowMeltDuration, defaults.SnowMeltSeconds),
-            Positive(ColdExposureMembers.SnowWetnessReductionPoint, defaults.SnowWetnessPoint),
-            bag.Get(ColdExposureMembers.SpawnGracePeriod, defaults.GraceSeconds),
-            bag.Get(ColdExposureMembers.MinTemperatureForDamage, defaults.FreezingTemperature));
-
-        double Positive(string member, double scriptDefault) => bag.Get(member, scriptDefault) is > 0 and < double.PositiveInfinity and var value
-            ? value
-            : throw new InvalidDataException($"{settings.Path}: {member} is {bag.Get(member, scriptDefault)}");
     }
 
     // The number of extraction points a round leaves in service, null for all. A round whose points start up during the raid

@@ -35,6 +35,7 @@ internal sealed class DoorReader
 
     private readonly MapRuleSources _sources;
     private readonly ComponentReader _components;
+    private readonly DoorUnlockEventReader _unlockEvents;
     private readonly Dictionary<string, string?> _scriptClasses = new(StringComparer.Ordinal);
     private readonly List<DoorPlacement> _doors = [];
 
@@ -44,6 +45,7 @@ internal sealed class DoorReader
     {
         _sources = sources;
         _components = components;
+        _unlockEvents = new DoorUnlockEventReader(sources.Packages);
         sources.CheckEnum(DoorClasses.InteractionState);
     }
 
@@ -77,10 +79,11 @@ internal sealed class DoorReader
             double? seconds;
             DoorStop? stopsClosing;
             HeldDoor? held;
+            bool opensForGood;
             try
             {
                 stopsClosing = package.Child(actor.Index, DoorClasses.StopClosingComponent) is { } trigger ? Stop(package, trigger) : null;
-                seconds = DoorPartReader.OpeningSeconds(_sources, package, actor);
+                seconds = DoorPartReader.MoveSeconds(_sources, package, actor);
                 places = ButtonPlaces(package, actor, holds);
                 held = holds ? Held(package, actor) : null;
                 metro = barrier ? MetroTag(new ExportRef(package, actor)) : null;
@@ -88,6 +91,7 @@ internal sealed class DoorReader
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
                 unlockItems = UnlockItems(package, actor);
                 area = ExploitPreventionArea(package, actor);
+                opensForGood = scriptClass == DoorClasses.ActorClass && _sources.Packages.Resolve(package, actor.Class) is { } type && _unlockEvents.OpensForGood(type);
             }
             catch (InvalidDataException error)
             {
@@ -111,6 +115,7 @@ internal sealed class DoorReader
                 OpeningSeconds = seconds is { } known ? DecimalRounding.Round(known, SecondsDigits) : null,
                 StopsClosing = stopsClosing,
                 Held = held,
+                OpensForGood = opensForGood,
             });
         }
     }

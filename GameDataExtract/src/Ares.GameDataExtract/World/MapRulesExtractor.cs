@@ -20,11 +20,17 @@ namespace Ares.GameDataExtract.World;
 /// <param name="FrigatePoses">The places the Frigate can stay over, placed in the persistent level and the cells.</param>
 /// <param name="HiddenBunker">The devices of the Hidden Bunker, or null on a map without one.</param>
 /// <param name="PowerCircuits">The switches placed in the persistent level and the cells, with the doors they power.</param>
+/// <param name="Bridges">The bridges that move placed in the persistent level and the cells, with their levers.</param>
 /// <param name="PowerGenerators">The generators placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="Harvesters">The Harvesters placed in the persistent level and the cells.</param>
 /// <param name="LandedExtractors">The places extractors can land at, placed in the persistent level and the cells.</param>
 /// <param name="BeaconPanels">The panels that hold an Emperor Beacon, or null on a map without any.</param>
 /// <param name="LaunchTowerBoxes">The boxes on the launch towers, or null on a map without any.</param>
+/// <param name="Husks">The wrecks of ARCs placed in the persistent level and the cells, or null on a map without any.</param>
+/// <param name="SupplyDepots">The supply depots placed in the persistent level and the cells, or null on a map without any.</param>
+/// <param name="BirdFlocks">The flocks of birds placed in the persistent level and the cells.</param>
+/// <param name="FlashFreezes">The flash freezes, or null on a map without any.</param>
+/// <param name="QuestObjects">The objects only players on a quest may use, placed in the persistent level and the cells.</param>
 /// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
 /// <param name="Rounds">The map's round configurations.</param>
 /// <param name="LightingScenarios">The scenarios of the map's lighting lookup.</param>
@@ -44,11 +50,17 @@ internal sealed record MapRulesData(
     ImmutableArray<FrigatePose> FrigatePoses,
     HiddenBunker? HiddenBunker,
     ImmutableArray<PowerCircuit> PowerCircuits,
+    ImmutableArray<BridgeGroup> Bridges,
     ImmutableArray<PowerGenerator> PowerGenerators,
     ImmutableArray<Harvester> Harvesters,
     ImmutableArray<ExtractorLandings> LandedExtractors,
     BeaconPanels? BeaconPanels,
     LaunchTowerBoxes? LaunchTowerBoxes,
+    Husks? Husks,
+    SupplyDepots? SupplyDepots,
+    ImmutableArray<BirdFlock> BirdFlocks,
+    FlashFreezes? FlashFreezes,
+    ImmutableArray<QuestObject> QuestObjects,
     ImmutableArray<DistantLandingsPlacement> DistantLandings,
     ImmutableArray<RoundConfiguration> Rounds,
     ImmutableArray<LightingScenario> LightingScenarios,
@@ -59,8 +71,8 @@ internal sealed record MapRulesData(
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
-/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the generators, the Harvesters, the landed extractors, the panels with an Emperor Beacon,
-/// the boxes on the launch towers, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
+/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the bridges that move, the generators, the Harvesters, the landed extractors, the panels with an Emperor Beacon,
+/// the boxes on the launch towers, the wrecks of ARCs, the supply depots, the flash freezes, the quest objects, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
 {
@@ -71,6 +83,7 @@ internal static class MapRulesExtractor
     /// <param name="world">The map's persistent world objects.</param>
     /// <param name="cellPackages">The map's generated cell packages.</param>
     /// <param name="dataLayers">The map's data layers; every layer a cell names must be one of them.</param>
+    /// <param name="placedLevels">The levels the map places as a whole: their doors, exploit prevention areas and indoor volumes are read like those of the cells.</param>
     /// <param name="rounds">The map's round configuration packages, in table order.</param>
     /// <exception cref="InvalidDataException">An object the tables need does not decode.</exception>
     public static MapRulesData Extract(
@@ -80,10 +93,11 @@ internal static class MapRulesExtractor
         MapWorldObjects world,
         IReadOnlyList<string> cellPackages,
         IReadOnlyList<DataLayer> dataLayers,
+        IReadOnlyList<LevelInstance> placedLevels,
         IReadOnlyList<string> rounds)
     {
         MapRuleSources sources = new(packages, layouts);
-        ComponentReader components = new(packages);
+        ComponentReader components = new(packages, placedLevels);
         SceneResolver scenes = components.Scenes;
         (MapGameMode gameMode, ExportRef lighting, ExportRef roundLighting) = MapGameModeReader.Read(sources, mapPackage, world);
         DoorReader doors = new(sources, components);
@@ -95,16 +109,30 @@ internal static class MapRulesExtractor
         FrigateReader frigate = new(sources, scenes);
         HiddenBunkerReader bunker = new(sources, components);
         PowerCircuitReader circuits = new(sources, scenes);
+        MovableBridgeReader bridges = new(sources, scenes);
         PowerGeneratorReader generators = new(sources, scenes);
         HarvesterReader harvesters = new(sources, scenes);
         LandedExtractorReader extractors = new(sources, scenes);
         BeaconPanelReader beaconPanels = new(sources, components);
         LaunchTowerBoxReader towerBoxes = new(sources, scenes);
+        HuskReader husks = new(sources, scenes);
+        SupplyDepotReader depots = new(sources, scenes);
+        BirdFlockReader birds = new(sources, scenes);
+        FlashFreezeReader freezes = new(sources, components);
+        QuestObjectReader questObjects = new(sources);
         DistantLandingsReader landings = new(sources, scenes);
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
         MultiProbeReader multiProbes = new(sources, components);
         CookedPackage persistent = sources.Load(mapPackage);
+        foreach (LevelInstance level in placedLevels)
+        {
+            CookedPackage package = sources.Load(level.Cell.PackageName);
+            doors.ReadLevel(level.Cell, package);
+            areas.ReadCell(level.Cell, package);
+            indoor.ReadLevel(level.Cell, package);
+        }
+
         foreach (MapCell cell in MapCellReader.ReadCells(persistent, [mapPackage, .. cellPackages], dataLayers))
         {
             CookedPackage package = sources.Load(cell.PackageName);
@@ -117,11 +145,17 @@ internal static class MapRulesExtractor
             frigate.ReadLevel(cell, package);
             bunker.ReadLevel(cell, package);
             circuits.ReadLevel(cell, package);
+            bridges.ReadLevel(cell, package);
             generators.ReadLevel(cell, package);
             harvesters.ReadLevel(cell, package);
             extractors.ReadLevel(cell, package);
             beaconPanels.ReadLevel(cell, package);
             towerBoxes.ReadLevel(cell, package);
+            husks.ReadLevel(cell, package);
+            depots.ReadLevel(cell, package);
+            birds.ReadLevel(cell, package);
+            freezes.ReadLevel(cell, package);
+            questObjects.ReadLevel(cell.PackageName, package);
             landings.ReadLevel(cell.PackageName, package);
             extraction.ReadLevel(cell.PackageName, package);
             hatches.ReadLevel(cell.PackageName, package);
@@ -141,11 +175,17 @@ internal static class MapRulesExtractor
             frigate.Build(),
             bunker.Build(),
             circuits.Build(),
+            bridges.Build(),
             generators.Build(),
             harvesters.Build(),
             extractors.Build(),
             beaconPanels.Build(),
             towerBoxes.Build(),
+            husks.Build(),
+            depots.Build(),
+            birds.Build(),
+            freezes.Build(),
+            questObjects.Build(),
             landings.Build(),
             [.. rounds.Select(round => RoundReader.Read(sources, round))],
             LightingReader.Scenarios(sources, lighting),

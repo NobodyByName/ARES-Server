@@ -31,7 +31,7 @@ public sealed class CollectedLootTests
     [InlineData(Snowpile)]
     [InlineData(StormSnowpile)]
     [InlineData(Candleberries)]
-    public void The_end_of_the_hold_puts_everything_into_the_backpack_and_nobody_can_use_it_again(string type)
+    public void The_end_of_the_hold_puts_everything_into_the_backpack_and_leaves_nothing_to_collect(string type)
     {
         ScriptedPlayer session = new();
         LootContainer container = Spawn(session, type);
@@ -54,6 +54,87 @@ public sealed class CollectedLootTests
         Hold(session, container, frame, at);
         Assert.Equal(1, session.Channels.LootSearches);
         Assert.Null(session.Raid.LootStates.HoldOf(container.Index));
+    }
+
+    /// <summary>The berries stand on a bush the map has. Once they are gone, the plain bush is all anyone sees.</summary>
+    [Fact]
+    public void Harvested_berries_disappear_for_everyone_also_for_who_comes_later()
+    {
+        (ScriptedRaiders raiders, ScriptedPlayer other, LootContainer bush) = TwoAt(Candleberries);
+        ScriptedPlayer first = raiders.First;
+        ScriptedPlayer[] both = [first, other];
+        Assert.True(bush.Class.HiddenOnceCollected);
+        Assert.All(both, player => Assert.DoesNotContain(PropertyNames.Hidden, Opening(player, bush)));
+        raiders.Press(first, bush.Interaction);
+        raiders.Run(bush.Class.AlignmentSeconds + (bush.Class.HoldSeconds / 2));
+        Assert.All(both, player => Assert.DoesNotContain(PropertyNames.Hidden, LootTests.State(bush, LastUpdate(player, bush))));
+
+        raiders.Run(HoldSeconds(bush));
+        Assert.True(first.Raid.LootStates.IsHidden(bush.Index));
+        Assert.All(both, player => Assert.Equal(true, LootTests.State(bush, LastUpdate(player, bush))[PropertyNames.Hidden]));
+
+        ScriptedPlayer late = raiders.Join(44);
+        raiders.StandAt(late, bush.Prompt);
+        for (int step = 0; step < 100 && !late.Channels.HasLoot(bush.Index); step++)
+        {
+            raiders.Run(0.5);
+        }
+
+        Assert.Equal(true, Opening(late, bush)[PropertyNames.Hidden]);
+        raiders.Press(late, bush.Interaction);
+        raiders.Run(HoldSeconds(bush));
+        Assert.Equal((0, 0), (late.Channels.LootSearches, late.Channels.LootOpens));
+        return;
+
+        static Dictionary<string, object?> Opening(ScriptedPlayer player, LootContainer container) =>
+            LootTests.Spawned(container, player.Sent.Last(bunch => LootTests.OpensLoot(player, bunch, container)));
+    }
+
+    /// <summary>A press can arrive just before another player has the berries. It must not bring the empty bush back.</summary>
+    [Fact]
+    public void Nobody_starts_on_berries_that_somebody_else_just_harvested()
+    {
+        (ScriptedRaiders raiders, ScriptedPlayer other, LootContainer bush) = TwoAt(Candleberries);
+        ScriptedPlayer first = raiders.First;
+        raiders.Press(first, bush.Interaction);
+        for (int tick = 0; tick < 1000 && first.Channels.LootOpens == 0; tick++)
+        {
+            raiders.Press(other, bush.Interaction);
+            raiders.Run(0.001);
+        }
+
+        Assert.Equal((1, 0), (first.Channels.LootOpens, other.Channels.LootSearches));
+        Assert.Null(first.Raid.LootStates.HoldOf(bush.Index));
+        raiders.Run(0.5);
+        Assert.All((ScriptedPlayer[])[first, other], player => Assert.Equal(true, LootTests.State(bush, LastUpdate(player, bush))[PropertyNames.Hidden]));
+    }
+
+    /// <summary>Snow piles stay where they are and fill up again.</summary>
+    [Theory]
+    [InlineData(Snowpile, 3)]
+    [InlineData(StormSnowpile, 10)]
+    public void A_snow_pile_can_be_collected_again_after_a_while(string type, double seconds)
+    {
+        (ScriptedRaiders raiders, ScriptedPlayer other, LootContainer pile) = TwoAt(type);
+        ScriptedPlayer first = raiders.First;
+        LootStates states = first.Raid.LootStates;
+        Assert.Equal((seconds, false), (pile.Class.ResetSeconds, pile.Class.HiddenOnceCollected));
+        raiders.Press(first, pile.Interaction);
+        raiders.Run(pile.Class.AlignmentSeconds + pile.Class.HoldSeconds + 0.5);
+        Assert.Equal((true, false), (states.IsSpent(pile.Index), states.IsHidden(pile.Index)));
+        Assert.All(states.Items(pile.Index), Assert.Null);
+        Assert.Equal((ulong)CurrentInteractionState.SuccessDisabled, LastState(other, pile));
+
+        raiders.Run(seconds + 1);
+        Assert.False(states.IsSpent(pile.Index));
+        Assert.InRange(states.Items(pile.Index).Count(item => item is not null), 1, 3);
+        Assert.All((ScriptedPlayer[])[first, other], player => Assert.Equal((ulong)CurrentInteractionState.Idle, LastState(player, pile)));
+
+        // Somebody has collected it before, which counts for the experience it gives.
+        Assert.Equal((null, true), (states.OpenedAt(pile.Index), states.WasOpened(pile.Index)));
+        raiders.Press(other, pile.Interaction);
+        raiders.Run(HoldSeconds(pile));
+        Assert.Equal((1, 1), (first.Channels.LootOpens, other.Channels.LootOpens));
     }
 
     /// <summary>An item no slot takes would keep the container full for the rest of the raid, whoever searches it.</summary>
@@ -213,7 +294,7 @@ public sealed class CollectedLootTests
         Hold(session, container, frame, at);
         Assert.Equal((2, 1), (session.Channels.LootSearches, session.Channels.LootOpens));
         Assert.Equal(2, Assert.Single(session.Raid.LootStates.Items(container.Index).OfType<ContainerItem>()).Amount);
-        Assert.False(session.Raid.LootStates.IsSpent(container.Index));
+        Assert.Equal((false, false), (session.Raid.LootStates.IsSpent(container.Index), session.Raid.LootStates.IsHidden(container.Index)));
         Assert.Equal((ulong)CurrentInteractionState.SuccessIdle, LastState(session, container));
     }
 
@@ -328,10 +409,14 @@ public sealed class CollectedLootTests
     }
 
     // The state of the container's interaction in the last bunch that shows it.
-    private static object? LastState(ScriptedPlayer session, LootContainer container)
+    private static object? LastState(ScriptedPlayer session, LootContainer container) =>
+        LootTests.Search(container, LastUpdate(session, container))[PropertyNames.CurrentInteractionState];
+
+    // The last bunch that shows a player a change of the container. Its channel serves other containers after it.
+    private static ChannelBunch LastUpdate(ScriptedPlayer session, LootContainer container)
     {
-        int channel = session.Sent.Last(bunch => LootTests.OpensLoot(session, bunch, container)).Channel;
-        ChannelBunch last = session.Sent.Last(bunch => bunch.Channel == channel && bunch is { Opened: false, CloseReason: null });
-        return LootTests.Search(container, last)[PropertyNames.CurrentInteractionState];
+        int opening = session.Sent.FindLastIndex(bunch => LootTests.OpensLoot(session, bunch, container));
+        int channel = session.Sent[opening].Channel;
+        return session.Sent.Skip(opening + 1).Where(bunch => bunch.Channel == channel).TakeWhile(bunch => bunch is { Opened: false, CloseReason: null }).Last();
     }
 }

@@ -172,48 +172,56 @@ public sealed class FieldWorkTests
         Assert.False(session.Member.FieldWork.Crafting);
     }
 
-    /// <summary>A slot the materials leave is room enough; without one, nothing is made and nothing is used up.</summary>
+    /// <summary>A slot the materials leave is room enough; without one, what is made lands on the ground.</summary>
     [Theory]
     [InlineData(0, true)]
     [InlineData(1, false)]
-    public void A_craft_that_finds_no_room_uses_nothing_up(int spare, bool crafted)
+    public void A_craft_that_finds_no_room_lands_at_the_raiders_feet(int spare, bool room)
     {
         ScriptedPlayer session = Ready(Unlock);
         FieldRecipe recipe = Rules.Recipe(Basic)!;
         Give(session, [.. recipe.Cost.Select(cost => cost with { Amount = cost.Amount + spare })]);
         FillBackpack(session);
-        uint version = session.Member.Inventory.Version;
 
         Start(session, true);
         Craft(session, Basic);
 
-        Assert.All(recipe.Cost, cost => Assert.Equal(crafted ? spare : cost.Amount + spare, Owned(session, cost.GameAssetId)));
-        Assert.All(recipe.Rewards, reward => Assert.Equal((crafted ? reward.Amount : 0, 0), (Owned(session, reward.GameAssetId), Dropped(session, reward.GameAssetId))));
-        Assert.Equal((false, crafted ? 1 : 0), (session.Member.FieldWork.Crafting, session.Member.FieldWork.Crafted));
-        Assert.Equal((crafted, crafted ? 0 : 1), (session.Member.Inventory.Version != version, session.Channels.RejectedFieldWork));
+        Assert.All(recipe.Cost, cost => Assert.Equal(spare, Owned(session, cost.GameAssetId)));
+        Assert.All(recipe.Rewards, reward => Assert.Equal(room ? (reward.Amount, 0) : (0, reward.Amount),
+            (Owned(session, reward.GameAssetId), Dropped(session, reward.GameAssetId))));
+        Assert.Equal((false, 1), (session.Member.FieldWork.Crafting, session.Member.FieldWork.Crafted));
+        Assert.Equal(0, session.Channels.RejectedFieldWork);
     }
 
-    /// <summary>When only part of what a recipe gives finds room, none of it is made.</summary>
+    /// <summary>When only part of what a recipe gives finds room, the rest is dropped.</summary>
     [Fact]
-    public void A_craft_gives_all_or_nothing()
+    public void A_craft_drops_only_what_finds_no_room()
     {
         ScriptedPlayer session = Ready();
         RaidInventory inventory = session.Member.Inventory;
         long duck = TestGameData.RubberDuck.AssetId;
         FillBackpack(session);
         Assert.True(inventory.Apply(InventoryTests.Drop(inventory.Backpack, 0)));
-        IReadOnlyList<ItemContainerState> before = inventory.Containers;
+        long owned = Owned(session, duck);
+        while (inventory.TryTakeDropped(out _))
+        {
+        }
 
-        Assert.False(inventory.Craft(new FieldRecipe([], [new ItemAssetAmount(duck, Stack(duck) + 1)], [])));
-        Assert.Same(before, inventory.Containers);
-        Assert.True(inventory.Craft(new FieldRecipe([], [new ItemAssetAmount(duck, Stack(duck))], [])));
+        Assert.True(inventory.Craft(new FieldRecipe([], [new ItemAssetAmount(duck, Stack(duck) + 1)], [])));
+        Assert.Equal(owned + Stack(duck), Owned(session, duck));
+        Assert.True(inventory.TryTakeDropped(out ContainerItem rest));
+        Assert.Equal((duck, 1), (inventory.Items.AssetId(rest), rest.Amount));
+        Assert.False(inventory.TryTakeDropped(out _));
     }
 
     [Fact]
     public void What_a_salvage_gives_beyond_the_room_lands_at_the_raiders_feet()
     {
         ScriptedPlayer session = Ready(GameNames.FieldWorkTags.ExpertScavenging);
-        (long item, IReadOnlyList<ItemAssetAmount> outputs) = TestGameData.Items.Definitions.CarriedItems.Select(entry => (entry.AssetId, Rules.Yield(entry.AssetId, true) ?? []))
+        // An item that lies in the backpack, where what it gives can go.
+        (long item, IReadOnlyList<ItemAssetAmount> outputs) = TestGameData.Items.Definitions.CarriedItems
+            .Where(entry => entry.Category is ItemCategory.Misc or ItemCategory.CraftingPart or ItemCategory.CraftingReagent)
+            .Select(entry => (entry.AssetId, Rules.Yield(entry.AssetId, true) ?? []))
             .First(entry => entry.Item2.Count > 1 && entry.Item2.All(output => output.GameAssetId != entry.AssetId));
         // No room but the slot the item leaves.
         Give(session, [new ItemAssetAmount(item, 1)]);

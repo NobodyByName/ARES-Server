@@ -12,7 +12,11 @@ using Ares.Structs.Game.Cosmetics;
 namespace Ares.Host.Services.Inventory;
 
 /// <summary>The selected client loadout for an outstanding raid handoff.</summary>
-public sealed record InventoryReservation(string TicketId, PlayerLoadout Loadout);
+public sealed record InventoryReservation(string TicketId, PlayerLoadout Loadout, bool IsFreeLoadout = false)
+{
+    /// <summary>The generated loadout state persisted for a free-loadout raid; null for a normal raid.</summary>
+    public PlayerLoadoutState? FreeLoadoutState { get; init; }
+}
 
 /// <summary>A new equipped look saved while the inventory is reserved for a raid.</summary>
 /// <param name="TicketId">The reserved ticket.</param>
@@ -411,7 +415,7 @@ public sealed partial class InventoryStore
         }
     }
 
-    public PlayerLoadout Reserve(string ticketId)
+    public PlayerLoadout Reserve(string ticketId, PlayerLoadoutState? freeLoadout = null)
     {
         if (!Guid.TryParseExact(ticketId, "D", out Guid ticket) || ticket.ToString("D") != ticketId)
         {
@@ -427,7 +431,16 @@ public sealed partial class InventoryStore
                     : throw new InvalidOperationException("The inventory is reserved for another ticket");
             }
 
-            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, [.. _state.Unlocks.Where(Catalog.RecipeUnlocks.Contains)]);
+            IReadOnlyList<long> recipeUnlocks = [.. _state.Unlocks.Where(Catalog.RecipeUnlocks.Contains)];
+            if (freeLoadout is not null)
+            {
+                PlayerInventory synthetic = new(_state.Revision, new PlayerStash(0, []), freeLoadout);
+                PlayerLoadout free = InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks);
+                Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, free, IsFreeLoadout: true) { FreeLoadoutState = freeLoadout });
+                return free;
+            }
+
+            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks);
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
         }
@@ -446,15 +459,19 @@ public sealed partial class InventoryStore
         }
     }
 
-    private void Save(PlayerInventory candidate, InventoryReservation? reservation = null)
+    private void Save(PlayerInventory candidate, InventoryReservation? reservation = null) =>
+        Save(candidate, InventoryProjection.Create(Catalog, _userId, candidate), reservation);
+
+    private void Save(PlayerInventory candidate, InventoryProjection projection, InventoryReservation? reservation = null)
     {
-        InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, candidate);
-        if (JsonSerializer.SerializeToUtf8Bytes(candidate, SerializationOptions).Length > 1048576)
+        byte[] serialized = JsonSerializer.SerializeToUtf8Bytes(candidate, SerializationOptions);
+        if (serialized.Length > 1048576)
         {
             throw new InvalidDataException("Inventory save is too large");
         }
 
-        _database.SaveInventory(Catalog, _userId, candidate, _version, reservation, _state.RaidTicketId);
+        using JsonDocument document = JsonDocument.Parse(serialized);
+        _database.SaveInventory(Catalog, _userId, candidate, _version, reservation, _state.RaidTicketId, document.RootElement);
         _version = checked(_version + 1);
         _state = candidate;
         _projection = projection;

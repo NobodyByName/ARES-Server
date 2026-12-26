@@ -29,8 +29,8 @@ internal sealed class PlayerDoors : ITimedFamily
     private Dictionary<int, int> _breachRequests = [];
     private Dictionary<int, int> _unlockRequests = [];
 
-    // The door this player breaches, or holds open, and the input frame up to which they stood still.
-    private (int Door, bool Opens, uint Checked)? _hold;
+    // The door this player breaches, or holds open, and the input frame of the press.
+    private (int Door, bool Opens, uint Press)? _hold;
 
     /// <summary>Creates the doors of a connection that has none yet.</summary>
     /// <param name="channels">The doors' channels, one each.</param>
@@ -215,14 +215,13 @@ internal sealed class PlayerDoors : ITimedFamily
             return;
         }
 
-        if (player.MovedSince(hold.Checked))
+        if (!player.MovedSince(hold.Press))
         {
-            LetGo(player);
-            CancelledBreaches += hold.Opens ? 0 : 1;
             return;
         }
 
-        _hold = hold with { Checked = Math.Max(hold.Checked, player.InputFrame ?? hold.Checked) };
+        LetGo(player);
+        CancelledBreaches += hold.Opens ? 0 : 1;
     }
 
     // Counts a door the player held open, or gives them what they get for the one they breached.
@@ -320,7 +319,7 @@ internal sealed class PlayerDoors : ITimedFamily
             switch (state)
             {
                 case DoorChannel.Closed when wanted && inFlight < MaxDoorsInFlight:
-                    (state, keys) = (DoorChannel.Exporting, [.. raid.Doors.ExportBunches(door).Select(sender.Queue)]);
+                    (state, keys) = (DoorChannel.Exporting, [.. raid.Doors.ExportBunches(door, player.PlacedLevelNames).Select(sender.Queue)]);
                     inFlight++;
                     break;
                 case DoorChannel.Open when !wanted:

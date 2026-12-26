@@ -4,6 +4,7 @@ using Ares.Common.Control;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Persistence;
@@ -24,7 +25,8 @@ namespace Ares.Host.Services.Matchmaking;
 /// player's view of it is refreshed from the shared ticket on each request.
 /// </summary>
 public sealed partial class MatchmakingService(BackendGate gate, PartyService party, ProfileFactory profiles, RaidScenarios scenarios, RaidFleet? raids,
-    JsonEventLog log, InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches)
+    JsonEventLog log, InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches,
+    AccountStore? settings = null, FreeLoadoutConfig? freeLoadout = null, Func<int, int>? freeLoadoutRng = null)
 {
     /// <summary>Seconds between client polls.</summary>
     internal const double PollingInterval = 2.0;
@@ -34,6 +36,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
     // The map condition in force when the player started the ticket; the raid has it even if the next one begins meanwhile.
     private string? _mapCondition;
+    private bool _freeLoadout;
     private string? _cancelledTicketId;
     private long _revision;
     private Allocation? _assignment;
@@ -160,6 +163,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
         long user = party.LeaderLocked;
         _mapCondition = mapCondition;
+        _freeLoadout = settings?.IsFreeLoadoutSelected() == true;
         _ticket = new MatchTicket(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), PollingInterval, region, MatchStates.Matching, 0, [user], [user], scenario.Name);
         _cancelledTicketId = null;
         _failedTicket = null;
@@ -420,7 +424,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         bool assigned = ticket?.MatchState == MatchStates.Completed;
         string state = assigned ? PlayerActivityStates.InMatch : ticket is not null ? PlayerActivityStates.Matchmaking : PlayerActivityStates.Idle;
         return new PlayerActivityResponse(1, state, $"ares-host-activity-{_revision}", ticket?.TicketId ?? "",
-            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: false));
+            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: assigned));
     }
 
     private async Task RefreshAssignmentLockedAsync(CancellationToken cancellationToken)
@@ -530,7 +534,10 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         Allocation? allocation;
         try
         {
-            PlayerLoadout loadout = inventory.Reserve(_ticket.TicketId);
+            PlayerLoadoutState? generated = _freeLoadout
+                ? (freeLoadout ?? throw new InvalidOperationException("Free loadout configuration is required when free loadout is selected.")).BuildLoadoutState(time.GetUtcNow(), freeLoadoutRng)
+                : null;
+            PlayerLoadout loadout = inventory.Reserve(_ticket.TicketId, generated);
             EmbarkProfile profile = profiles.Create();
             CompactPlayerProfile compact = new(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,
                 profile.ThirdPartyUserId, profile.ThirdPartyLastSeenAccountName);

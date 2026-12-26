@@ -22,7 +22,10 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("head")] ArcTurningHeadDocument? Head = null,
     [property: JsonPropertyName("belly")] double Belly = 60,
     [property: JsonPropertyName("ankleHeight")] double AnkleHeight = 0,
-    [property: JsonPropertyName("wandering")] ArcWanderingDocument? Wandering = null);
+    [property: JsonPropertyName("wandering")] ArcWanderingDocument? Wandering = null,
+    [property: JsonPropertyName("rise")] double Rise = 0,
+    [property: JsonPropertyName("lean")] double Lean = 0,
+    [property: JsonPropertyName("maneuvers")] ArcManeuverDocument? Maneuvers = null);
 
 /// <summary>How a walking ARC wanders about without a route (see <see cref="ArcWandering"/>).</summary>
 internal sealed record ArcWanderingDocument(
@@ -82,10 +85,15 @@ internal static class ArcWalkingContent
         }
 
         if (row.Strides is not { Count: > 0 } strides
-            || strides.Any(step => step is not { Speed: > 0, Seconds: > 0, Standing: > 0 and < 1, Lift: >= 0, Bob: >= 0, Sway: >= 0 and < 45 })
+            || strides.Any(step => step is not { Speed: > 0, Seconds: > 0, Standing: > 0 and < 1, Lift: >= 0, Bob: >= 0, Sway: > -45 and < 45 })
             || !Rises(strides.Select(step => step.Speed)))
         {
-            throw invalid($"{name} walking.strides: speeds must be positive and rise, seconds positive, standing between 0 and 1, lift and bob zero or more and sway from 0 to below 45");
+            throw invalid($"{name} walking.strides: speeds must be positive and rise, seconds positive, standing between 0 and 1, lift and bob zero or more and sway between -45 and 45");
+        }
+
+        if (row is not { Rise: >= 0 and < double.PositiveInfinity, Lean: >= 0 } || !(row.Lean * row.TurnRate < 45))
+        {
+            throw invalid($"{name} walking: rise and lean must be zero or more, and lean times turnRate below 45");
         }
 
         if (row.Climbs is not { Count: > 0 } climbs || climbs.Any(climb => climb is not { Slope: > -90 and < 90, Share: >= 0 }) || !Rises(climbs.Select(climb => climb.Slope)))
@@ -121,8 +129,11 @@ internal static class ArcWalkingContent
         {
             Belly = row.Belly,
             AnkleHeight = row.AnkleHeight,
+            Rise = row.Rise,
+            Lean = row.Lean,
             Wandering = row.Wandering is { } wandering ? new ArcWandering(wandering.Radius, wandering.Least, wandering.RestSeconds) : null,
             Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) : null,
+            Maneuvers = row.Maneuvers is { } maneuvers ? ArcManeuverContent.Profile(name, maneuvers, row.StopDistance, invalid) : null,
         };
     }
 

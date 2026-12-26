@@ -80,7 +80,7 @@ internal sealed class BlueprintFunction
         {
             ScriptToken.LocalVariable or ScriptToken.InstanceVariable or ScriptToken.DefaultVariable or ScriptToken.LocalOutVariable => Of(Field()),
             ScriptToken.Return or ScriptToken.ComputedJump or ScriptToken.PopExecutionFlowIfNot => Of(null, Next()),
-            ScriptToken.Jump or ScriptToken.PushExecutionFlow or ScriptToken.IntConstant => Of(Int32()),
+            ScriptToken.Jump or ScriptToken.PushExecutionFlow or ScriptToken.IntConstant or ScriptToken.SkipOffsetConstant => Of(Int32()),
             ScriptToken.JumpIfNot => Of(Int32(), Next()),
             ScriptToken.Let => Of(Field(), Next(), Next()),
             ScriptToken.LetBool or ScriptToken.LetObject or ScriptToken.ArrayElement => Of(null, Next(), Next()),
@@ -101,7 +101,7 @@ internal sealed class BlueprintFunction
             ScriptToken.SetArray => new ScriptExpression(token, offset, null, [Next(), .. Until(ScriptToken.EndArray)]),
             ScriptToken.ArrayConstant => Array(),
             ScriptToken.Cast => Of((int)Byte(), Next()),
-            ScriptToken.StructMember => Of(Field(), Next()),
+            ScriptToken.StructMember or ScriptToken.LetValueOnPersistentFrame => Of(Field(), Next()),
             ScriptToken.SwitchValue => Switch(),
             ScriptToken.Self or ScriptToken.Nothing or ScriptToken.NoObject or ScriptToken.PopExecutionFlow or ScriptToken.EndOfScript or ScriptToken.WireTracepoint
                 or ScriptToken.Tracepoint or ScriptToken.EndFunctionParameters or ScriptToken.EndStructConstant or ScriptToken.EndArray

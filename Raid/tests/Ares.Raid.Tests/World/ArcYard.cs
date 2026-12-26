@@ -33,6 +33,12 @@ internal sealed class ArcYard
     /// <summary>The players the ARCs can notice; none by default.</summary>
     public Func<IReadOnlyList<ArcSensedPlayer>>? Players { get; init; }
 
+    /// <summary>Share of their normal sight range ARCs keep at a raid clock reading; without, 1.</summary>
+    public Func<double, double>? SightScale { get; init; }
+
+    /// <summary>Share of their normal hearing range ARCs keep at a raid clock reading; without, 1.</summary>
+    public Func<double, double>? HearingScale { get; init; }
+
     /// <summary>What is different about every ARC, instead of the shipped data.</summary>
     public Func<ArcBuild, ArcBuild>? Change { get; init; }
 
@@ -61,6 +67,8 @@ internal sealed class ArcYard
 
     public Action<ArcBurnLanding>? BurnLanded { get; init; }
 
+    public Action<ArcThrowLanding>? ThrowLanded { get; init; }
+
     /// <summary>Called for each damage an ARC takes.</summary>
     public Action<ArcDamageTaken>? Damaged { get; init; }
 
@@ -74,6 +82,8 @@ internal sealed class ArcYard
         return new WorldArcs(raid.State.Replication, raid.Imports, builds, Game.ArcDamage, Collision)
         {
             Players = Players,
+            SightScale = SightScale,
+            HearingScale = HearingScale,
             Dormancy = Dormancy,
             GroundPaths = Ways,
             BulletLanded = BulletLanded,
@@ -84,6 +94,7 @@ internal sealed class ArcYard
             RamLanded = RamLanded,
             BumpLanded = BumpLanded,
             BurnLanded = BurnLanded,
+            ThrowLanded = ThrowLanded,
             Grabs = Grabs,
             WreckLoot = WreckLoot,
             Damaged = Damaged,

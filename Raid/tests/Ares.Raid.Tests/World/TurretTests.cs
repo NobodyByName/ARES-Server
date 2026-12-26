@@ -250,17 +250,37 @@ public sealed class TurretTests
     }
 
     [Fact]
-    public void A_dead_sentinel_stays_where_it_stood_without_its_head()
+    public void A_dead_sentinel_on_the_ground_stays_where_it_stood_and_loses_its_head_there()
     {
         Hall hall = new(Arcs.Sentinel);
         hall.Run(1);
         Vector3D stood = hall.Pose.Location;
         Assert.Equal(SentinelArc.BodyPartId, hall.Arcs.Break(hall.Arc, "Body"));
-        hall.Run(3);
 
-        Assert.Equal([SentinelArc.BodyPartId, SentinelArc.HeadPartId], hall.Debris.Select(entry => entry.Id & 0xFF));
-        Assert.Equal(stood, hall.Debris[0].Location);
-        Assert.Equal(0, hall.Debris[1].UnknownState);
+        // Its head is where it sat, and the server's for one frame; then its place stays, but it is the client's.
+        Assert.Equal([SentinelArc.BodyPartId, SentinelArc.HeadPartId], hall.Debris.Select(entry => entry.PartId));
+        ArcDebrisEntry head = hall.Debris[1];
+        Assert.Equal(ArcDebrisEntry.WreckState, head.UnknownState);
+        Assert.InRange(head.Location.Z - stood.Z, 100, 160);
+        Assert.InRange(ArcRoutes.Distance(head.Location with { Z = stood.Z }, stood), 0, 60);
+        hall.Run(3);
+        Assert.Equal(head with { UnknownState = ArcDebrisEntry.ClientState }, hall.Debris[1]);
+        Assert.InRange(ArcRoutes.Distance(hall.Debris[0].Location, stood), 0, 3);
+        Assert.True(hall.Arcs.WreckAtRest(hall.Arc));
+    }
+
+    [Fact]
+    public void A_dead_sentinel_lets_go_of_the_ceiling_and_is_searched_where_it_lands()
+    {
+        Hall hall = new(Arcs.Sentinel, s_ceiling);
+        hall.Run(1);
+        Assert.Equal(SentinelArc.BodyPartId, hall.Arcs.Break(hall.Arc, "Body"));
+        Assert.InRange(hall.Debris[1].Location.Z, CeilingHeight - 160, CeilingHeight - 60);
+        hall.Run(6);
+
+        Assert.InRange(hall.Debris[0].Location.Z, FloorHeight, FloorHeight + 60);
+        Assert.Equal(hall.Debris[0].Location, hall.Arcs.WreckLocation(hall.Arc, 0));
+        Assert.True(hall.Arcs.WreckAtRest(hall.Arc));
     }
 
     // The hall with one ARC in it, the raid clock advanced a frame at a time.

@@ -86,6 +86,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             {
                 Changing = _switching,
                 SnapHookReady = HookInHand(hand),
+                GrapplingHook = GrapplingHook(hand),
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = UseInHand(hand) is not null,
@@ -117,6 +118,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HeldItemInput held = HeldItem;
         (_swingCost, _bashCost) = (0, 0);
+        _grapplingHookUsed = 0;
         return held;
     }
 
@@ -158,6 +160,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         ShowEndedUses(frame);
         DropQuickItemsOutsideTheBelt(frame);
+        DropFirearmsOutsideTheLoadout(frame);
         StartQueuedSwitch(frame);
         if (!equipBlocked)
         {
@@ -166,6 +169,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         HandState hand = State(frame);
         _selected = hand.Current.Item;
+        _grapplingHook = GrapplingHookNode(hand)?.Item ?? _grapplingHook;
         _switching = frame < Latest.LastLeg?.End || _queued is not null;
         _zoomed = false;
         FireBuffer buffer = _buffer;

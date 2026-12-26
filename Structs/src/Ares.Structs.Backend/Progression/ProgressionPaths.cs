@@ -76,6 +76,9 @@ public static class ProgressionPaths
     public const string ReconcileStore = "/v1/pioneer/store/reconcile";
 
     /// <summary><c>GET</c>; reply format not decoded yet.</summary>
+    public const string MicrosoftStoreAccessToken = "/v1/pioneer/store/get-microsoft-store-access-token";
+
+    /// <summary><c>GET</c>; reply format not decoded yet.</summary>
     public const string BattlePasses = "/v1/pioneer/battlepass/list-battlepasses";
 
     /// <summary><c>POST</c>; reply <see cref="BattlePassReconcileResponse"/>.</summary>

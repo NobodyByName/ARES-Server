@@ -103,10 +103,9 @@ public sealed class CarriedItemTests
     }
 
     [RealDataFact]
-    public void Every_augment_is_held_and_only_the_menu_augments_select_a_frame()
+    public void Every_augment_is_held_and_selects_the_frame_of_its_menu_row()
     {
         ItemDefinition[] augments = [.. Data.Items.All.Where(item => item.Category == ItemCategory.Augment)];
-        Assert.Contains(augments, item => !Data.Menu.Augments.UsableIndices.ContainsKey(item.AssetId));
         Assert.All(augments, item =>
         {
             Assert.True(Definitions.SupportsCarriedItem(item.AssetId));
@@ -114,7 +113,11 @@ public sealed class CarriedItemTests
             Assert.IsType<NoItemSlots>(Definitions.ByAsset[item.AssetId].SlotConfig);
             bool menu = Data.Menu.Augments.UsableIndices.ContainsKey(item.AssetId);
             Assert.Equal(menu, Definitions.SupportsAugment(item.AssetId));
-            if (!menu)
+            if (menu)
+            {
+                Assert.Equal(Data.Items.AugmentsByTechnicalName[item.TechnicalName].FrameAssetId, Definitions.FrameAssetId(item.AssetId));
+            }
+            else
             {
                 Assert.Throws<InvalidDataException>(() => Definitions.FrameAssetId(item.AssetId));
             }

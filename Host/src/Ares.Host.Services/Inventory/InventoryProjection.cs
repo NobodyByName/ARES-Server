@@ -22,6 +22,9 @@ internal sealed class InventoryProjection
     {
         _catalog = catalog;
         Inventory = Validate(catalog, inventory, allowOverflow);
+        OwnedItem[] stashItems = inventory.Stash.Items.Count <= 1
+            ? [.. inventory.Stash.Items]
+            : [.. inventory.Stash.Items.OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal)];
         List<InventoryItem> items = [];
         if (inventory.Stash.ContainerAssetId != 0)
         {
@@ -182,8 +185,10 @@ internal sealed class InventoryProjection
                 case SingleItemSlot { IsRequired: false } single:
                     _positions.Add(id, position);
                     _allowed.Add(id, single.AllowedSlotAssetIds);
-                    OwnedItem? owned = InventoryAreas.Items(inventory, position.Area)
-                        .OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal).ElementAtOrDefault(position.Index);
+                    OwnedItem? owned = position.Area == InventoryArea.Stash
+                        ? (position.Index >= 0 && position.Index < stashItems.Length ? stashItems[position.Index] : null)
+                        : InventoryAreas.Items(inventory, position.Area)
+                            .OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal).ElementAtOrDefault(position.Index);
                     if (owned is not null)
                     {
                         long itemAsset = catalog.AssetId(owned.Type);

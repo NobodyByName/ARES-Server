@@ -67,12 +67,16 @@ public sealed class RaidGameData
         content.CheckCarrying(data);
         Carrying = content.Carrying;
         Mines = content.Mines;
+        StormSenses = content.StormSenses;
         BullRush = content.BullRush;
+        GrapplingHook = content.GrapplingHook;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
         LandedExtractors = content.LandedExtractors;
         EmperorBeacons = content.EmperorBeacons;
+        FlashFreezes = content.FlashFreezes;
+        Bridges = content.Bridges;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -138,9 +142,13 @@ public sealed class RaidGameData
     public IReadOnlyList<ArcClass> MissingWalkers { get; }
 
     /// <summary>What finds ways over the map's ground for each body size, for one raid.</summary>
+    /// <param name="decks">The bridges that move on the ground of each body size, or null when the raid has none.</param>
+    /// <param name="isFlat">Whether the bridges of a group lie flat; asked for only with <paramref name="decks"/>.</param>
     /// <returns>The searches, by body size.</returns>
-    public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
-        GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, IGroundPaths> GroundPaths(IReadOnlyDictionary<string, GroundDecks>? decks = null, Func<int, bool>? isFlat = null) =>
+        GroundMeshes.ToDictionary(mesh => mesh.Key,
+            IGroundPaths (mesh) => new GroundNavigation(mesh.Value) { Bridges = isFlat is not null && decks?.GetValueOrDefault(mesh.Key) is { } on ? (on, isFlat) : null },
+            StringComparer.Ordinal);
 
     /// <summary>Whether raids under a map condition have launch towers to power but no boxes on their roofs, because the game data is older than those.</summary>
     /// <param name="condition">The map condition, or null for regular raids.</param>
@@ -148,6 +156,9 @@ public sealed class RaidGameData
     public bool LacksTowerBoxes(RoundConfiguration? condition) => condition is not null && Map.LaunchTowerBoxes is null
         && Map.DataLayers.Where(layer => condition.DataLayers.Any(brought => layer.Asset.StartsWith(brought.Package + '.', StringComparison.Ordinal)))
             .Any(layer => Map.PowerGenerators.Any(generator => generator.DataLayer == layer.Name));
+
+    /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
+    public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
@@ -191,8 +202,14 @@ public sealed class RaidGameData
     /// <summary>The rules of the mines raiders put down (operator content).</summary>
     public MineRules Mines { get; }
 
+    /// <summary>What the strong wind of a storm leaves ARCs of their senses (operator content).</summary>
+    public StormSenses StormSenses { get; }
+
     /// <summary>How hard the Bull Rush skill pushes (operator content).</summary>
     public BullRushRules BullRush { get; }
+
+    /// <summary>What using the Grappling Hook costs (operator content).</summary>
+    public GrapplingHookRules GrapplingHook { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }
@@ -208,6 +225,12 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the Emperor Beacons and their panels (operator content).</summary>
     public EmperorBeaconRules EmperorBeacons { get; }
+
+    /// <summary>The rules of the flash freezes (operator content).</summary>
+    public FlashFreezeRules FlashFreezes { get; }
+
+    /// <summary>The rules of the bridges that raiders move with levers (operator content).</summary>
+    public BridgeRules Bridges { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }

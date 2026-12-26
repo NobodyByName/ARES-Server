@@ -24,11 +24,20 @@ public readonly record struct ArcSensedPlayer(ulong Target, Vector3D Location, V
     /// <summary>Its life state: up, downed or dead.</summary>
     public PlayerStateStatus Status { get; init; }
 
+    /// <summary>Whether something hides it from ARCs: it is in the seat of an extraction capsule.</summary>
+    public bool Covered { get; init; }
+
+    /// <summary>Whether it stands on something that can move, such as an ARC, as its client says.</summary>
+    public bool OnMovingObject { get; init; }
+
+    /// <summary>Network id of the character, which damage names; 0 when unknown.</summary>
+    public uint Pawn { get; init; }
+
     /// <summary>
-    /// Whether ARCs can perceive it: only while it is up (it has health left). A downed or dead character is out of the
-    /// fight at once: ARCs neither see, hear nor shoot it, and forget it.
+    /// Whether ARCs can perceive it: only while it is up (it has health left) and nothing hides it. A downed, dead or hidden
+    /// character is out of the fight at once: ARCs neither see, hear nor shoot it, and forget it.
     /// </summary>
-    public bool Perceivable => Status == PlayerStateStatus.Alive;
+    public bool Perceivable => Status == PlayerStateStatus.Alive && !Covered;
 }
 
 /// <summary>An alert an ARC passes to the other ARCs of its spawner.</summary>
@@ -144,7 +153,9 @@ public sealed class ArcAwareness
     /// <param name="players">The players in the raid.</param>
     /// <param name="lines">What blocks and conceals its sight lines; null when nothing does.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void Look(ArcPose pose, IReadOnlyList<ArcSensedPlayer> players, SightLines? lines, double now)
+    /// <param name="sightScale">Share of its normal sight range it keeps now (1 for clear weather).</param>
+    /// <param name="hearingScale">Share of its normal hearing range it keeps now (1 for calm weather).</param>
+    public void Look(ArcPose pose, IReadOnlyList<ArcSensedPlayer> players, SightLines? lines, double now, double sightScale = 1, double hearingScale = 1)
     {
         ArgumentNullException.ThrowIfNull(players);
         double interval = Profile.Sight.Interval;
@@ -166,7 +177,7 @@ public sealed class ArcAwareness
         {
             if (player.Perceivable)
             {
-                Sense(pose, player, lines, now, elapsed);
+                Sense(pose, player, lines, now, elapsed, sightScale, hearingScale);
             }
         }
 
@@ -297,10 +308,11 @@ public sealed class ArcAwareness
     /// <param name="source">Where it is, in world centimetres.</param>
     /// <param name="pose">Where the ARC is and where it faces.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now)
+    /// <param name="hearingScale">Share of its normal hearing range it keeps now (1 for calm weather).</param>
+    public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now, double hearingScale = 1)
     {
         double distance = DistanceBetween(pose.Location, source);
-        if (!(distance <= Profile.Hearing.WorldNoises.Of(noise)))
+        if (!(distance <= Profile.Hearing.WorldNoises.Of(noise) * hearingScale))
         {
             return;
         }
@@ -395,7 +407,7 @@ public sealed class ArcAwareness
     }
 
     // Steps, then sight, of one player.
-    private void Sense(ArcPose pose, ArcSensedPlayer player, SightLines? lines, double now, double elapsed)
+    private void Sense(ArcPose pose, ArcSensedPlayer player, SightLines? lines, double now, double elapsed, double sightScale, double hearingScale)
     {
         Knowledge known = Entry(player.Target);
         known.Present = true;
@@ -407,10 +419,11 @@ public sealed class ArcAwareness
         double off = Gaze is { } gaze ? OffGaze(pose.Location, gaze, point) : OffHeading(pose, point);
         known.Distance = distance;
         known.Angle = off;
-        Listen(pose, player, known, now);
+        Listen(pose, player, known, now, hearingScale);
+        double scaledDistance = sightScale > 0 ? distance / sightScale : double.PositiveInfinity;
         int alertness = Alertness;
-        double band = sight.Gain(distance);
-        bool tracked = !(band > 0) && distance <= sight.TrackRange && player.Target == Target && alertness > ArcAiState.Idle;
+        double band = sight.Gain(scaledDistance);
+        bool tracked = !(band > 0) && scaledDistance <= sight.TrackRange && player.Target == Target && alertness > ArcAiState.Idle;
         double halfAngle = Profile.SightHalfAngle(alertness);
         double angle = off <= sight.FrontHalfAngle ? 1 : off <= halfAngle ? sight.PeripheralFactor : 0;
         if (!(band > 0 || tracked) || !(angle > 0))
@@ -426,7 +439,7 @@ public sealed class ArcAwareness
             return;
         }
 
-        bool instant = distance <= sight.InstantRadius && off <= halfAngle;
+        bool instant = scaledDistance <= sight.InstantRadius && off <= halfAngle;
         double before = known.Awareness;
         known.Awareness = Math.Min(ArcAiState.FullAwareness, known.Awareness + (band * angle * visibility * clearness * elapsed));
         Saw(known, player.Location, player.Velocity, now);
@@ -442,18 +455,18 @@ public sealed class ArcAwareness
     }
 
     // The steps, slide or landing of one player within earshot.
-    private void Listen(ArcPose pose, ArcSensedPlayer player, Knowledge known, double now)
+    private void Listen(ArcPose pose, ArcSensedPlayer player, Knowledge known, double now, double hearingScale)
     {
         ArcHearingProfile hearing = Profile.Hearing;
         double heard = DistanceBetween(pose.Location, player.Location);
         (ArcSense noise, double range) = Steps(hearing, player);
-        if (range > 0 && heard <= range && now - known.SteppedAt >= hearing.StepInterval - DueTolerance)
+        if (range > 0 && heard <= range * hearingScale && now - known.SteppedAt >= hearing.StepInterval - DueTolerance)
         {
             known.SteppedAt = now;
             Heard(known, player.Location, pose, noise, now);
         }
 
-        if (player.Landed && heard <= hearing.LandingRange)
+        if (player.Landed && heard <= hearing.LandingRange * hearingScale)
         {
             Heard(known, player.Location, pose, ArcSense.Landing, now);
         }

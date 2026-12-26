@@ -82,6 +82,12 @@ public sealed partial class WorldArcs
     /// <summary>The bushes and tree canopies that conceal players from ARCs; without, none does.</summary>
     public VisibilityBlockerIndex? SightBlockers { get; init; }
 
+    /// <summary>Share of their normal sight range ARCs keep at a raid clock reading; without, 1.</summary>
+    public Func<double, double>? SightScale { get; init; }
+
+    /// <summary>Share of their normal hearing range ARCs keep at a raid clock reading; without, 1.</summary>
+    public Func<double, double>? HearingScale { get; init; }
+
     // What blocks and conceals the ARCs' sight lines, built on first use.
     private SightLines Lines => field ??= new SightLines(Collision, SightBlockers);
 
@@ -248,12 +254,13 @@ public sealed partial class WorldArcs
     public void HearWorldNoise(ArcWorldNoise noise, Vector3D source, double now)
     {
         ForgetStates();
+        double hearingScale = HearingScale?.Invoke(now) ?? 1;
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];
             if (!arc.Destroyed && !IsWreck(arc) && _motions[index].Senses is { } senses)
             {
-                senses.HearWorld(noise, source, Pose(arc), now);
+                senses.HearWorld(noise, source, Pose(arc), now, hearingScale);
             }
         }
     }
@@ -290,6 +297,7 @@ public sealed partial class WorldArcs
         }
 
         ForgetStates();
+        double hearingScale = HearingScale?.Invoke(now) ?? 1;
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];
@@ -300,13 +308,13 @@ public sealed partial class WorldArcs
 
             ArcHearingProfile hearing = senses.Profile.Hearing;
             ArcPose pose = Pose(arc);
-            bool heard = ArcRoutes.Distance(pose.Location, from) <= hearing.GunshotRange * reach;
+            bool heard = ArcRoutes.Distance(pose.Location, from) <= hearing.GunshotRange * reach * hearingScale;
             switch (heard)
             {
                 case true when bullet is null:
                     senses.Hear(shooter, from, pose, ArcSense.Gunshot, now);
                     break;
-                case false when bullet is { } path && PassDistance(path.Start, path.End, pose.Location) <= hearing.NearMissRadius:
+                case false when bullet is { } path && PassDistance(path.Start, path.End, pose.Location) <= hearing.NearMissRadius * hearingScale:
                     senses.Hear(shooter, from, pose, ArcSense.NearMiss, now);
                     break;
             }
@@ -317,6 +325,8 @@ public sealed partial class WorldArcs
     private void Sense(double now)
     {
         IReadOnlyList<ArcSensedPlayer>? players = null;
+        double sightScale = 1;
+        double hearingScale = 1;
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];
@@ -325,7 +335,13 @@ public sealed partial class WorldArcs
                 continue;
             }
 
-            players ??= PlayersNow();
+            if (players is null)
+            {
+                players = PlayersNow();
+                sightScale = SightScale?.Invoke(now) ?? 1;
+                hearingScale = HearingScale?.Invoke(now) ?? 1;
+            }
+
             ArcPose pose = Pose(arc);
             if (_motions[index].Ground?.Sight is { } sight)
             {
@@ -333,7 +349,7 @@ public sealed partial class WorldArcs
                 pose = pose with { Location = sight.Eye };
             }
 
-            senses.Look(pose, players, Lines, now);
+            senses.Look(pose, players, Lines, now, sightScale, hearingScale);
         }
 
         if (players is null)

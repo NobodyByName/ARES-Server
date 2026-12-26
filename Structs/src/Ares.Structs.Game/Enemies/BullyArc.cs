@@ -23,6 +23,9 @@ public static class BullyArc
     /// <summary>Capability id of its charge.</summary>
     public const byte ChargeCapabilityId = 0;
 
+    /// <summary>Capability id with which it throws players off its back.</summary>
+    public const byte ThrowOffCapabilityId = 7;
+
     // Numbered as in the game's state machine. That they follow each other as those of other abilities do is assumed. It has
     // the same states for a shot that works and one that does not.
     private static readonly AbilityStates s_shotgunStates = new(
@@ -59,6 +62,7 @@ public static class BullyArc
         OtherSearchedKinds = new Dictionary<int, string>(s_legParts.Select(part => KeyValuePair.Create(part, "Legs"))) { [FramePartId] = Arcs.FramePartKind },
         Shotgun = new ArcAbility(ShotgunCapabilityId, s_shotgunStates),
         Ram = CometAbilities.Ram with { CapabilityId = ChargeCapabilityId },
+        ThrowOff = new ArcThrowOff(ThrowOffCapabilityId, FramePartId),
     };
 }
 

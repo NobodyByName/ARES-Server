@@ -68,6 +68,9 @@ public sealed record LootContainerClass(
     /// <summary>Seconds from when the container is emptied until it can be searched like new; null when it stays empty.</summary>
     public double? ResetSeconds { get; init; }
 
+    /// <summary>Whether the container disappears once a raider has collected all of it: a plant, whose fruit is the container.</summary>
+    public bool HiddenOnceCollected { get; init; }
+
     /// <summary>Whether players can only take items out of it, not put any in.</summary>
     public bool TakeOnly { get; init; }
 }

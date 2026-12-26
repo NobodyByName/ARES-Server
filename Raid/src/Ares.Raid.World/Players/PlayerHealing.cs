@@ -91,7 +91,7 @@ public sealed class ShieldRepairRun
 /// Times count in the owning client's input frames.
 /// <para>Not thread-safe: the raid's game loop owns it, like the vitals it changes.</para>
 /// </summary>
-public sealed class PlayerHealing
+public sealed partial class PlayerHealing
 {
     private const string Done = "done";
     private const string Full = "full";
@@ -179,7 +179,8 @@ public sealed class PlayerHealing
 
     /// <summary>
     /// Applies a completed healing item use: an instant item restores its amount, an over-time item starts its heal (with
-    /// its first heal on the next frame) or its shield repair. Revive items need a downed character and do nothing. An item
+    /// its first heal on the next frame) or its shield repair, and one that restores stamina gives it (<see cref="TakeStamina"/>).
+    /// Revive items need a downed character and do nothing. An item
     /// with a completion effect plays it (<see cref="TakeFinishEffects"/>).
     /// </summary>
     /// <param name="use">The completed use.</param>
@@ -246,7 +247,54 @@ public sealed class PlayerHealing
                 LogUse(item, _vitals.Shield.Health - shield.Health, before);
                 break;
             }
+            case HealingEffectKind.Stamina:
+                GiveStamina(item, use.Frame, startedAt);
+                LogUse(item, item.Amount, before);
+                break;
+            case HealingEffectKind.Revive:
+                _log.Add($"player {_player} used {item.TechnicalName} (revive): no downed target in range");
+                break;
         }
+    }
+
+    /// <summary>
+    /// Applies a completed defibrillator use (<see cref="HealingEffectKind.Revive"/>) to a downed target: revives them
+    /// with <see cref="HealingRules.HealthAfterRevive"/>, plays the completion effect, and logs the outcome.
+    /// </summary>
+    /// <param name="use">The completed revive item use.</param>
+    /// <param name="targetId">The downed target's player id.</param>
+    /// <param name="target">The downed target's vitals.</param>
+    /// <returns>True when the target was revived; false when they were not downed or were being knocked out.</returns>
+    public bool CompleteDefib(CompletedUse use, long targetId, PlayerVitals target)
+    {
+        ArgumentNullException.ThrowIfNull(use);
+        ArgumentNullException.ThrowIfNull(target);
+        HealingItemDefinition item = use.Item;
+        if (item.Kind != HealingEffectKind.Revive)
+        {
+            throw new ArgumentException($"{item.TechnicalName} is not a revive item.", nameof(use));
+        }
+
+        GoOnFrom(use.Frame);
+        double health = HealingRules.HealthAfterRevive(item, 0, target.MaxHealth);
+        if (!target.DefibRevive(health))
+        {
+            _log.Add($"player {_player} used {item.TechnicalName} on player {targetId} (revive failed)");
+            return false;
+        }
+
+        if (item.FinishUseEffect is not null)
+        {
+            _finished.Enqueue(item);
+            if (_finished.Count > TickCapacity)
+            {
+                _finished.Dequeue();
+            }
+        }
+
+        _log.Add(string.Create(CultureInfo.InvariantCulture,
+            $"player {_player} revived player {targetId} with {item.TechnicalName}: health -> {target.Health:0.###}"));
+        return true;
     }
 
     /// <summary>Applies the heals and repair steps due by an input frame and ends what is finished.</summary>
@@ -267,6 +315,8 @@ public sealed class PlayerHealing
         {
             EndRepair(reason);
         }
+
+        AdvanceStamina(frame);
     }
 
     /// <summary>The player's next client counts its input frames anew: what runs goes on from its first one.</summary>
@@ -283,6 +333,7 @@ public sealed class PlayerHealing
 
         _rebase = false;
         _heals.ForEach(run => run.StartFrame += frame - _frame);
+        _staminaRuns.ForEach(run => run.StartFrame += frame - _frame);
         ShieldRepair?.StartFrame += frame - _frame;
         _frame = frame;
     }
@@ -296,7 +347,8 @@ public sealed class PlayerHealing
         }
     }
 
-    // Going down ends every heal over time (the downed status removes the healing over time effects) and the shield repair.
+    // Going down ends every heal over time (the downed status removes the healing over time effects), the shield repair and what
+    // gives stamina.
     private void CancelHealing()
     {
         foreach (HealOverTimeRun run in _heals.ToArray())
@@ -305,6 +357,7 @@ public sealed class PlayerHealing
         }
 
         EndRepair(Downed);
+        CancelStamina();
     }
 
     // Applies the heals due by the frame, none on the application frame and none once health is full; returns why the heal
@@ -374,7 +427,12 @@ public sealed class PlayerHealing
 
     private void LogUse(HealingItemDefinition item, double applied, (double Health, double Shield) before)
     {
-        string kind = item.Kind == HealingEffectKind.Shield ? "shield" : "health";
+        string kind = item.Kind switch
+        {
+            HealingEffectKind.Shield => "shield",
+            HealingEffectKind.Stamina => "stamina",
+            _ => "health",
+        };
         _log.Add(string.Create(CultureInfo.InvariantCulture,
             $"player {_player} used {item.TechnicalName} ({kind}{(item.OverTime ? " over time" : "")}): applied {applied:0.###} health {before.Health:0.###} -> {_vitals.Health:0.###} shield {before.Shield:0.###} -> {_vitals.Shield.Health:0.###}"));
     }

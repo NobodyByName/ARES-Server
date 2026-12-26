@@ -42,8 +42,8 @@ public enum ArcEngagedMode
 /// where the way is clear for its body with its clearance (<see cref="ArcFlightSafety"/>) and along a path of the air
 /// navigation where it is not (<see cref="ArcEngagedPathing"/>). The points it looks from are vantage points
 /// (<see cref="ArcVantageFinder"/>) that see what it looks at, such as through a door or a hole into a building, never
-/// over a roof its target is under. Every point it flies to while engaged lies within its leash of its home. Once it is
-/// idle again it flies back to its home, the point of its route it left, and <see cref="Returned"/> says when it is there to
+/// over a roof its target is under; one that is under cover itself also looks from points inside. Every point it flies to
+/// while engaged lies within its leash of its home. Once it is idle again it flies back to its home, the point of its route it left, and <see cref="Returned"/> says when it is there to
 /// hand back to its idle movement. It is deterministic for its seed.
 /// </summary>
 public sealed class ArcEngagedFlight : IArcPilot
@@ -84,6 +84,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     private readonly ArcEngagedPilot _pilot;
     private readonly ArcVantageFinder _vantages;
     private readonly ArcEngagedSearch _search;
+    private readonly ArcStuck _stuck = new(ArcEngagedSearch.NoProgressDistance, ArcEngagedSearch.NoProgressSeconds);
     private readonly Random _random;
     private readonly Double3 _home;
     private readonly double _stepSeconds;
@@ -123,9 +124,8 @@ public sealed class ArcEngagedFlight : IArcPilot
     // Combat: whether it pursues a target it lost sight of (its search carries on once it is no longer in combat).
     private bool _pursuing;
 
-    // The vantage point it flies to (to investigate, or to see its target), since when.
+    // The vantage point it flies to (to investigate, or to see its target).
     private Double3? _vantage;
-    private double _vantageSince;
 
     /// <summary>Takes over the piloting of an ARC's body.</summary>
     /// <param name="profile">How it moves; its <see cref="ArcMovementProfile.Engagement"/> shapes this flight.</param>
@@ -178,6 +178,12 @@ public sealed class ArcEngagedFlight : IArcPilot
     /// (<see cref="ArcEngagementProfile.StopToShoot"/>) hovers in place meanwhile, and flies to a new stand-off point after.
     /// </summary>
     public bool Shooting { get; set; }
+
+    /// <summary>
+    /// Whether its weapon only cools down any more: an ARC that need not wait for that
+    /// (<see cref="ArcEngagementProfile.MovesInCoolDown"/>) moves on.
+    /// </summary>
+    public bool CoolingDown { get; set; }
 
     /// <summary>
     /// The height an ARC that leaves the raid flies straight up to, whatever it perceives, as fast as its hover controller
@@ -375,7 +381,7 @@ public sealed class ArcEngagedFlight : IArcPilot
             return _pilot.Steer(location, state.Velocity, state.Yaw, location, 0, _goalVelocity, facing, cap);
         }
 
-        Double3? spot = _wayOut?.Toward(location, point, Body.StuckSeconds, state.Clock);
+        Double3? spot = _wayOut?.Toward(location, point, _pathing?.Lost == true, Body.StuckSeconds, state.Clock);
         BackingOut = spot?.ToVector3D();
         _pilot.BacksOut = spot is not null;
         if (spot is { } open)
@@ -384,15 +390,16 @@ public sealed class ArcEngagedFlight : IArcPilot
             return _pilot.Steer(location, state.Velocity, state.Yaw, open, (open - location).Length(), default, facing, _settings.RepositionSpeed);
         }
 
-        Double3 aim = point;
-        double remaining = (point - location).Length();
-        double ahead = Math.Max(MinPathAhead, _pilot.Planned.Length() * PathAheadSeconds);
-        if (_pathing?.Toward(location, point, ahead) is { } way)
+        if (_pathing is null)
         {
-            (aim, remaining) = way;
+            return _pilot.Steer(location, state.Velocity, state.Yaw, point, (point - location).Length(), _goalVelocity, facing, cap);
         }
 
-        return _pilot.Steer(location, state.Velocity, state.Yaw, aim, remaining, _goalVelocity, facing, cap);
+        // Without a way there (yet) it stops where it is.
+        double ahead = Math.Max(MinPathAhead, _pilot.Planned.Length() * PathAheadSeconds);
+        return _pathing.Toward(location, point, ahead) is { } way
+            ? _pilot.Steer(location, state.Velocity, state.Yaw, way.Aim, way.Remaining, _goalVelocity, facing, cap)
+            : _pilot.Steer(location, state.Velocity, state.Yaw, null, 0, default, facing, cap);
     }
 
     // Watching: it faces its target while it senses it, else looks around toward what it heard, sweeping from the time of
@@ -458,7 +465,7 @@ public sealed class ArcEngagedFlight : IArcPilot
     // flies to a new bearing around its target.
     private ArcEngagedLeg Fighting(Double3 location, double yaw, double clock)
     {
-        if (Shooting && _settings.StopToShoot)
+        if (Shooting && _settings.StopToShoot && !(CoolingDown && _settings.MovesInCoolDown))
         {
             _stopped = true;
             return new ArcEngagedLeg(null, FacingFocus(location), 0);
@@ -594,25 +601,29 @@ public sealed class ArcEngagedFlight : IArcPilot
     // null while its finder searches or when it found none.
     private Double3? Vantage(Double3 location, double clock)
     {
-        const double PointSeconds = 15;
-        if (_vantage is { } point && (_pathing?.Failed(point) == true || (clock - _vantageSince > PointSeconds && !At(point, location))))
+        if (_vantage is { } point)
         {
-            _vantages.Reject(point);
-            _vantage = null;
+            // The next point has its own time to be reached.
+            bool unreachable = _pathing?.Failed(point) == true;
+            if (_stuck.Update(clock, location, !unreachable && !At(point, location)) || unreachable)
+            {
+                _vantages.Reject(point);
+                _vantage = null;
+            }
         }
 
         if (_vantage is null && _vantages.Best is { } best)
         {
-            (_vantage, _vantageSince) = (best, clock);
+            _vantage = best;
         }
 
         return _vantage;
     }
 
-    // Returning: back to its home at its idle cruise speed; there it is returned.
+    // Returning: back to its home at its idle cruise speed; there it is returned, or where it is when there is no way home.
     private ArcEngagedLeg Returning(Double3 location)
     {
-        Returned |= (_home - location).Length() <= _settings.ReturnDistance;
+        Returned |= (_home - location).Length() <= _settings.ReturnDistance || _pathing?.Failed(_home) == true;
         return new ArcEngagedLeg(_home, null, _profile.CruiseSpeed);
     }
 
