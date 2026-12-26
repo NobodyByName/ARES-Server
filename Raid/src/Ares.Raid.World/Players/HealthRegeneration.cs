@@ -12,13 +12,16 @@ public sealed class HealthRegeneration
 {
     private readonly PlayerVitals _vitals;
     private readonly DamageCooldown _cooldown;
+    private readonly double _healthPerPeriod;
     private double? _nextAt;
 
     /// <summary>Starts with nothing regenerating.</summary>
     /// <param name="vitals">The character's vitals.</param>
-    public HealthRegeneration(PlayerVitals vitals)
+    /// <param name="healthPerPeriod">Health restored each period.</param>
+    public HealthRegeneration(PlayerVitals vitals, double healthPerPeriod = CriticalHealthRegeneration.HealthPerPeriod)
     {
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
+        _healthPerPeriod = healthPerPeriod;
         _cooldown = new DamageCooldown(vitals, CriticalHealthRegeneration.CooldownAfterDamageSeconds);
         _vitals.Damaged += outcome =>
         {
@@ -52,7 +55,7 @@ public sealed class HealthRegeneration
         double next = _nextAt ?? now;
         while (next <= now && _vitals.Health < CriticalHealthRegeneration.Ceiling)
         {
-            _vitals.Heal(CriticalHealthRegeneration.HealthPerPeriod);
+            _vitals.Heal(_healthPerPeriod);
             next += CriticalHealthRegeneration.PeriodSeconds;
         }
 

@@ -120,6 +120,9 @@ public sealed class AresContent
     /// <summary>How hard the Bull Rush skill pushes raiders and ARCs.</summary>
     public const string BullRushFile = "bull-rush.json";
 
+    /// <summary>Server-side tunables for augment skills whose values are not exported in game data.</summary>
+    public const string AugmentSkillsFile = "augment-skills.json";
+
     /// <summary>What using the Grappling Hook costs.</summary>
     public const string GrapplingHookFile = "grappling-hook.json";
 
@@ -203,6 +206,7 @@ public sealed class AresContent
         Carrying = CarryingContent.Rules(Read<CarryingDocument>(CarryingFile), problem => Invalid(CarryingFile, problem));
         Mines = MineContent.Rules(Read<MineDocument>(MinesFile), problem => Invalid(MinesFile, problem));
         BullRush = BullRushContent.Rules(Read<BullRushDocument>(BullRushFile), problem => Invalid(BullRushFile, problem));
+        AugmentSkills = AugmentSkillContent.Rules(Read<AugmentSkillDocument>(AugmentSkillsFile), problem => Invalid(AugmentSkillsFile, problem));
         GrapplingHook = GrapplingHookContent.Rules(Read<GrapplingHookDocument>(GrapplingHookFile), problem => Invalid(GrapplingHookFile, problem));
         DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
         ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
@@ -356,7 +360,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, GrapplingHookFile,
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
@@ -468,6 +472,9 @@ public sealed class AresContent
 
     /// <summary>How hard the Bull Rush skill pushes: the server decides it, and no game file holds it.</summary>
     public BullRushRules BullRush { get; }
+
+    /// <summary>Server-side tunables for augment skills whose values are not exported in game data.</summary>
+    public AugmentSkillRules AugmentSkills { get; }
 
     /// <summary>What using the Grappling Hook costs: the server decides it, and no game file holds it.</summary>
     public GrapplingHookRules GrapplingHook { get; }

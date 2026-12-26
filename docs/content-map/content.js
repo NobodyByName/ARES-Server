@@ -9918,8 +9918,8 @@ globalThis.AresContent = {
             {
               "name": "Health Regen++",
               "technical": "DA_CharacterSkill_HealthRegen2",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Aggressive). It does nothing in raids yet.",
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Aggressive). Raid reads attached augment skills and applies its 2 HP/period rate (tested server-side, ceiling 40 from CriticalHealthRegeneration); not yet verified in a live raid.",
               "waitingOn": [
                 "augment-skills"
               ]
@@ -9972,8 +9972,8 @@ globalThis.AresContent = {
             {
               "name": "Health Regen",
               "technical": "DA_CharacterSkill_HealthRegen1",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with an augment. It does nothing in raids yet.",
+              "status": "present",
+              "note": "Not in the skill tree: it comes with an augment. Raid reads attached augment skills and applies its 1 HP/period rate (tested server-side, ceiling 40 from CriticalHealthRegeneration); not yet verified in a live raid.",
               "waitingOn": [
                 "augment-skills"
               ]

@@ -1,10 +1,12 @@
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -35,7 +37,7 @@ public sealed class RaidPlayer
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
-        Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Skills = new CharacterSkills(gameData.Data, gameData.Skills, CombineSkills(loadout, gameData.Items.Definitions, gameData.Data.Items.AugmentsByAssetId));
         Observed = new ObservedStates(Skills.InFrames);
         Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance));
         Stamina = SkilledCharacter.Stamina(Skills);
@@ -46,18 +48,31 @@ public sealed class RaidPlayer
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
         Gas = new PlayerGas(Vitals);
-        Grabs = new PlayerGrabs(Vitals);
+        Grabs = new PlayerGrabs(Vitals, Skills.Has(GameNames.SkillTags.AutomaticTickDetach) ? gameData.AugmentSkills.AntiTickDetachDelaySeconds : null);
         StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
+        ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
+            ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => StaminaLeft is { RechargeBlockedByFumes: true })
+            : null;
+        EmergencySmoke = Skills.Has(GameNames.SkillTags.EmergencySmoke) ? new EmergencySmoke(Vitals, gameData.AugmentSkills.EmergencySmoke) : null;
+        RevivalTopUp = Skills.Has(GameNames.SkillTags.RevivalTopUp) ? new RevivalTopUp(Vitals, gameData.AugmentSkills.RevivalTopUp) : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
-        Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
-        Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
+        double regenRate = Math.Max(
+            Skills.Has(GameNames.SkillTags.HealthRegeneration) ? CriticalHealthRegeneration.HealthPerPeriod : 0,
+            Math.Max(
+                Skills.Value(GameNames.SkillTags.HealthRegenerationBasic) ?? 0,
+                Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? 0));
+        Regeneration = regenRate > 0 ? new HealthRegeneration(Vitals, regenRate) : null;
+        DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
+        Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog, Skills.Has(GameNames.SkillTags.MobileRepair));
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
-        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash };
+        double equipMultiplier = Skills.Has(GameNames.SkillTags.Quickdraw) ? RaidWeapons.DefaultQuickdrawEquipMultiplier : 1;
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash, EquipTimeMultiplier = equipMultiplier };
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
+            EquipTimeMultiplier = equipMultiplier,
             DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
             Struck = last.Struck,
@@ -181,8 +196,20 @@ public sealed class RaidPlayer
     /// <summary>The stamina hits give the character; null without the skill for it.</summary>
     public DamageStaminaBoost? StaminaBoost { get; }
 
+    /// <summary>The stamina a character gets when its shield breaks (Emergency Adrenaline); null without the skill for it.</summary>
+    public ShieldBreakStaminaBoost? ShieldBreakBoost { get; }
+
+    /// <summary>The protective smoke cloud trigger when the shield breaks (Emergency Smoke); null without the skill for it.</summary>
+    public EmergencySmoke? EmergencySmoke { get; }
+
+    /// <summary>The healing cloud and bonus health applied on revive (Cloud of Renewal); null without the skill for it.</summary>
+    public RevivalTopUp? RevivalTopUp { get; }
+
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }
+
+    /// <summary>The downed health that comes back while downed and stationary; null without the skill for it.</summary>
+    public DownedHealthRegeneration? DownedRegeneration { get; }
 
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }
@@ -410,6 +437,39 @@ public sealed class RaidPlayer
         {
             Volatile.Write(ref _spawnedAt, at);
         }
+    }
+
+    internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
+        IReadOnlyDictionary<long, Ares.Structs.Game.Inventory.AugmentDefinition> augments)
+    {
+        LoadoutContents parsed;
+        try
+        {
+            parsed = LoadoutTree.Parse(definitions, loadout);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new WorldPreparationException(error.Message);
+        }
+
+        if (parsed.Augment is not { } augment
+            || !augments.TryGetValue(augment.GameAssetId, out Ares.Structs.Game.Inventory.AugmentDefinition? definition)
+            || definition.AttachedSkillAssetIds.Count == 0)
+        {
+            return loadout.Skills;
+        }
+
+        List<SkillRank> combined = [.. loadout.Skills];
+        HashSet<long> present = [.. combined.Select(skill => skill.SkillAssetId)];
+        foreach (long skillAssetId in definition.AttachedSkillAssetIds)
+        {
+            if (present.Add(skillAssetId))
+            {
+                combined.Add(new SkillRank(skillAssetId, 1));
+            }
+        }
+
+        return combined;
     }
 }
 

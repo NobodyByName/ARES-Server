@@ -46,6 +46,7 @@ public sealed class ItemCatalog
             .ToDictionary(attacks => attacks.Key, attacks => attacks.ToImmutableArray(), StringComparer.Ordinal);
         PickupBodies = GameDataIndex.Unique(content.PickupBodies.Select(body => (body.Item, body)), "pickup body of item", StringComparer.Ordinal);
         Augments = content.Augments;
+        AugmentsByAssetId = GameDataIndex.Unique(Augments.Select(augment => (augment.AssetId, augment)), "augment with asset id");
         AugmentsByTechnicalName = GameDataIndex.Unique(Augments.Select(augment => (augment.TechnicalName, augment)), "augment", StringComparer.Ordinal);
         LoadoutFrames = content.LoadoutFrames;
         LoadoutFramesByAssetId = GameDataIndex.Unique(LoadoutFrames.Select(frame => (frame.AssetId, frame)), "loadout frame with asset id");
@@ -124,6 +125,9 @@ public sealed class ItemCatalog
 
     /// <summary>Every augment, by usable index.</summary>
     public ImmutableArray<AugmentDefinition> Augments { get; }
+
+    /// <summary>Augments by asset id.</summary>
+    public IReadOnlyDictionary<long, AugmentDefinition> AugmentsByAssetId { get; }
 
     /// <summary>Augments by technical name.</summary>
     public IReadOnlyDictionary<string, AugmentDefinition> AugmentsByTechnicalName { get; }

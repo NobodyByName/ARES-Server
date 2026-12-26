@@ -376,7 +376,7 @@ public sealed partial class RaidWeapons
     {
         HandItemFields.RaiderToolHandle => (_items.RaiderTool.UnequipSeconds, _items.RaiderTool.EquipSeconds),
         WeaponProtocol.UnarmedHandle => (_items.Unarmed.UnequipSeconds, _items.Unarmed.EquipSeconds),
-        _ => (Stats(Gun(item)).UnequipSeconds(GunItem(item).UnequipSeconds), Stats(Gun(item)).EquipSeconds(GunItem(item).EquipSeconds)),
+        _ => (Stats(Gun(item)).UnequipSeconds(GunItem(item).UnequipSeconds), Stats(Gun(item)).EquipSeconds(GunItem(item).EquipSeconds) * EquipTimeMultiplier),
     };
 
     /// <summary>Time to put a firearm or hand item away for a quick-use item (a firearm's from its node's offhand unequip time).</summary>
@@ -392,7 +392,7 @@ public sealed partial class RaidWeapons
     {
         HandItemFields.RaiderToolHandle => _items.RaiderTool.ReEquipFromItemSeconds,
         WeaponProtocol.UnarmedHandle => _items.Unarmed.ReEquipFromItemSeconds,
-        _ => Stats(Gun(item)).EquipSeconds(GunItem(item).ReEquipFromItemSeconds),
+        _ => Stats(Gun(item)).EquipSeconds(GunItem(item).ReEquipFromItemSeconds) * EquipTimeMultiplier,
     };
 
     private QuickUseTimes QuickUse(int asset) => _items.Traits.Of(asset).QuickUse ?? throw new InvalidOperationException("Not a quick-use item");

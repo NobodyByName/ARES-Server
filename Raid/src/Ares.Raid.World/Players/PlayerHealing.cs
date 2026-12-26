@@ -98,6 +98,7 @@ public sealed partial class PlayerHealing
     private const string Damaged = "damaged";
     private const string Removed = "removed";
     private const string Downed = "downed";
+    private const string Moved = "moved";
     private const int TickCapacity = 64;
 
     private readonly long _player;
@@ -116,12 +117,14 @@ public sealed partial class PlayerHealing
     /// <param name="vitals">The character's vitals the healing restores; damage to them ends the heals over time.</param>
     /// <param name="items">The item catalog that names the used items' asset ids.</param>
     /// <param name="log">The raid's healing log.</param>
-    public PlayerHealing(long player, PlayerVitals vitals, ItemCatalog items, PlayerHealingLog log)
+    /// <param name="allowMobileRepair">Whether shield repairs continue while the character moves (Running Repair, <c>DA_CharacterSkill_MobileRepair</c>).</param>
+    public PlayerHealing(long player, PlayerVitals vitals, ItemCatalog items, PlayerHealingLog log, bool allowMobileRepair = false)
     {
         _player = player;
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
         _items = items ?? throw new ArgumentNullException(nameof(items));
         _log = log ?? throw new ArgumentNullException(nameof(log));
+        AllowMobileRepair = allowMobileRepair;
         _vitals.Damaged += _ => CancelHealsOverTime();
         _vitals.StatusChanged += status =>
         {
@@ -130,6 +133,22 @@ public sealed partial class PlayerHealing
                 CancelHealing();
             }
         };
+    }
+
+    /// <summary>Whether shield repair over time continues without cancelling on movement (<c>bAllowMobileRepair</c>).</summary>
+    public bool AllowMobileRepair { get; }
+
+    /// <summary>Cancels any running shield repair if mobile repair is not allowed.</summary>
+    /// <returns>True when a running shield repair was cancelled.</returns>
+    public bool CancelShieldRepairOnMovement()
+    {
+        if (AllowMobileRepair || ShieldRepair is null)
+        {
+            return false;
+        }
+
+        EndRepair(Moved);
+        return true;
     }
 
     /// <summary>The heals over time running, oldest first.</summary>

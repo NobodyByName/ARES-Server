@@ -55,6 +55,7 @@ public sealed partial class PlayerVitals
     private readonly Func<double>? _clock;
     private PlayerDownedState? _downed;
     private bool _bleedHeld;
+    private bool _dbnoBleedBlocked;
 
     /// <summary>Raised when the character's life state changed (it went down, died or was revived), after the change.</summary>
     public event Action<PlayerStateStatus>? StatusChanged;
@@ -128,10 +129,18 @@ public sealed partial class PlayerVitals
     {
         double now = Now();
         Advance(now);
-        if (IsDbno && _downed is { } downed)
+        if (!IsDbno || _downed is not { } downed)
         {
-            downed.SetCrawling(crawling, now);
+            return;
         }
+
+        if (crawling && _dbnoBleedBlocked)
+        {
+            downed.RemoveBleedBlock(now);
+            _dbnoBleedBlocked = false;
+        }
+
+        downed.SetCrawling(crawling, now);
     }
 
     /// <summary>Holds the bleed of the character from now on while it is downed, also when it only goes down later, or lets it run again.</summary>
@@ -159,6 +168,48 @@ public sealed partial class PlayerVitals
         {
             downed.RemoveBleedBlock(now);
         }
+    }
+
+    /// <summary>
+    /// Restores up to <paramref name="amount"/> downed health, stopping at <paramref name="ceiling"/>.
+    /// Does nothing if the character is not downed or has no downed health left.
+    /// </summary>
+    /// <param name="amount">Downed health to restore.</param>
+    /// <param name="ceiling">Maximum downed health this heal may reach.</param>
+    public void HealDbno(double amount, double ceiling)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || _downed is not { } downed || DbnoHealth <= 0)
+        {
+            return;
+        }
+
+        _ = downed.Heal(amount, ceiling, now);
+        DbnoHealth = downed.DbnoHealth;
+    }
+
+    /// <summary>Pauses or resumes downed bleed-out (for example while Emergency Tourniquet stabilizes a stationary character).</summary>
+    /// <param name="blocked">Whether bleed-out is paused.</param>
+    public void SetDbnoBleedBlocked(bool blocked)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || _downed is not { } downed || blocked == _dbnoBleedBlocked)
+        {
+            return;
+        }
+
+        if (blocked)
+        {
+            downed.AddBleedBlock(now);
+        }
+        else
+        {
+            downed.RemoveBleedBlock(now);
+        }
+
+        _dbnoBleedBlocked = blocked;
     }
 
     /// <summary>Downs the character now with its full downed health, whatever the damage rules (an operator's command).</summary>
@@ -217,6 +268,9 @@ public sealed partial class PlayerVitals
         return true;
     }
 
+    /// <summary>Raised after a downed character is revived back to <see cref="PlayerStateStatus.Alive"/>.</summary>
+    public event Action? Revived;
+
     /// <summary>Revives the downed character now: it gets up with <see cref="PlayerDowning.ReviveHealth"/> and its bleed ends.</summary>
     /// <returns>False when the character is not downed.</returns>
     public bool Revive() => ReviveAt(PlayerDowning.ReviveHealth(MaxHealth));
@@ -231,8 +285,10 @@ public sealed partial class PlayerVitals
         }
 
         _downed = null;
+        _dbnoBleedBlocked = false;
         Health = Math.Min(MaxHealth, Math.Max(0, health));
         SetStatus(PlayerStateStatus.Alive);
+        Revived?.Invoke();
         return true;
     }
 
@@ -294,6 +350,7 @@ public sealed partial class PlayerVitals
 
     private void Die(double at, PlayerDeathCause cause, long? killer = null)
     {
+        _dbnoBleedBlocked = false;
         DbnoHealth = 0;
         Death = new PlayerDeath(at, cause, killer);
         SetStatus(PlayerStateStatus.Dead);
