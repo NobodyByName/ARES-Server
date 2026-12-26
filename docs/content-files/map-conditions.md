@@ -163,7 +163,7 @@ ARES's guesses:
 - A bullet counts for a weak point when it lands within five metres of it.
 - A power cell put into a box gives 200 experience, set in `experience.json`.
 
-The core's shockwave is missing. The Queen is there and walks, but fires nothing yet.
+The core's shockwave is missing. The Queen is there and fights, but without her lasers.
 
 ## ARC Frigate
 
