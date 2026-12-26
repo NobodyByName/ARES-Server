@@ -68,8 +68,8 @@ public sealed class GameDataRealTests
         Assert.Equal(["Emergency Tourniquet"], Skills("DA_Item_Augment_Looting_T3_DBNO"));
         Assert.Empty(Skills(Names.CombatMk1.TechnicalName));
 
-        static string[] Skills(string augment) =>
-            [.. Data.Items.AugmentsByTechnicalName[augment].AttachedSkillAssetIds.Select(id => Data.Skills.Find(id)!.DisplayName)];
+        static string?[] Skills(string augment) =>
+            [.. Data.Items.AugmentsByTechnicalName[augment].AttachedSkillAssetIds.Select(id => Data.Skills.Find(id)?.DisplayName)];
     }
 
     [RealDataFact]
