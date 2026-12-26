@@ -1,5 +1,6 @@
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
@@ -36,7 +37,7 @@ public sealed class RaidPlayer
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
-        Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Skills = new CharacterSkills(gameData.Data, gameData.Skills, CombineSkills(loadout, gameData.Items.Definitions, gameData.Data.Items.AugmentsByAssetId));
         Observed = new ObservedStates(Skills.InFrames);
         Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance));
         Stamina = SkilledCharacter.Stamina(Skills);
@@ -420,6 +421,39 @@ public sealed class RaidPlayer
         {
             Volatile.Write(ref _spawnedAt, at);
         }
+    }
+
+    internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
+        IReadOnlyDictionary<long, Ares.Structs.Game.Inventory.AugmentDefinition> augments)
+    {
+        LoadoutContents parsed;
+        try
+        {
+            parsed = LoadoutTree.Parse(definitions, loadout);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new WorldPreparationException(error.Message);
+        }
+
+        if (parsed.Augment is not { } augment
+            || !augments.TryGetValue(augment.GameAssetId, out Ares.Structs.Game.Inventory.AugmentDefinition? definition)
+            || definition.AttachedSkillAssetIds.Count == 0)
+        {
+            return loadout.Skills;
+        }
+
+        List<SkillRank> combined = [.. loadout.Skills];
+        HashSet<long> present = [.. combined.Select(skill => skill.SkillAssetId)];
+        foreach (long skillAssetId in definition.AttachedSkillAssetIds)
+        {
+            if (present.Add(skillAssetId))
+            {
+                combined.Add(new SkillRank(skillAssetId, 1));
+            }
+        }
+
+        return combined;
     }
 }
 
