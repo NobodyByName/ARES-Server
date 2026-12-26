@@ -36,7 +36,16 @@ public sealed record ArcAnimationSet(int Slot, int Count, IReadOnlyList<ArcAlert
 
     /// <summary>The animation that raises its gun while it shoots, and played backward lowers it again; null for an ARC that has none.</summary>
     public int? Shooting { get; init; }
+
+    /// <summary>The cover over its core that opens now and then; null for an ARC that has none.</summary>
+    public ArcCoreCover? CoreCover { get; init; }
 }
+
+/// <summary>The armour over a giant's core, which opens and closes again.</summary>
+/// <param name="Animation">The animation that opens it, and played backward closes it.</param>
+/// <param name="ShockwaveSeconds">How long at most it is open for a shockwave of its ARC, from the moment that one starts; zero for not at all.</param>
+/// <param name="WhileStunned">Whether it is open while its ARC is stunned.</param>
+public sealed record ArcCoreCover(int Animation, double ShockwaveSeconds = 0, bool WhileStunned = false);
 
 /// <summary>A side of a rolling ARC's ball that opens while the ball lies on it.</summary>
 /// <param name="Up">What points up then, in the ball's own axes (a unit vector across its axle).</param>

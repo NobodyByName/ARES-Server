@@ -142,7 +142,8 @@ public sealed partial class WorldArcs
         motion.WreckSettled = ground.AtRest;
     }
 
-    // A ball opens the half that faces its target while it burns, and closes afterwards or when it dies.
+    // A ball opens the half that faces its target while it burns, and closes afterwards or when it dies. The cover of a
+    // giant's core stays as it was when it dies: the core is searched there.
     private void Animate(WorldArc arc, ArcAnimator animator, ArcMotion motion, ArcGround ground, ArcPerception perception, double now)
     {
         bool dead = IsWreck(arc);
@@ -150,6 +151,10 @@ public sealed partial class WorldArcs
         {
             animator.Update(now, perception.Alertness);
             animator.Shoot(motion.Gun is { Fires: true });
+            if (arc.Class.Animations is { CoreCover: not null })
+            {
+                animator.CoverCore(now, motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps, Idle: false }), motion.Stunned);
+            }
         }
 
         if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)
