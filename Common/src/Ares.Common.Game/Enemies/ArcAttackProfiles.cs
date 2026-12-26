@@ -5,7 +5,8 @@ namespace Ares.Common.Game.Enemies;
 /// <param name="MaxDistance">Farthest target it starts for, as seen from above, in centimetres.</param>
 /// <param name="SensedSeconds">It starts only for a target sensed at most this many seconds ago.</param>
 /// <param name="AgainSeconds">It starts at the earliest this many seconds after it last went off.</param>
-public sealed record ArcShockwaveProfile(int CapabilityId, double MaxDistance, double SensedSeconds, double AgainSeconds = 0);
+/// <param name="ShakeOff">When true, it starts only while a living or downed player stands above the ARC within <paramref name="MaxDistance"/>.</param>
+public sealed record ArcShockwaveProfile(int CapabilityId, double MaxDistance, double SensedSeconds, double AgainSeconds = 0, bool ShakeOff = false);
 
 /// <summary>When an ARC jumps; how it jumps comes from the game data (<see cref="Ares.Common.GameData.ArcJump"/>). Distances are as seen from above.</summary>
 /// <param name="Attack">When it jumps at a target it senses.</param>

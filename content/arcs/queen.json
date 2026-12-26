@@ -59,7 +59,8 @@
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
   },
   "shockwaves": [
-    { "capability": 2, "maxDistance": 2500, "sensedSeconds": 5, "againSeconds": 8 }
+    { "capability": 2, "maxDistance": 2500, "sensedSeconds": 5, "againSeconds": 8 },
+    { "capability": 7, "maxDistance": 600, "sensedSeconds": 5, "againSeconds": 8, "shakeOff": true }
   ],
   "awareness": {
     "sightRange": 4971,

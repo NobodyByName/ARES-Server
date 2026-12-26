@@ -22,10 +22,15 @@ public static class QueenArc
     public const byte StompCapabilityId = 1;
 
     /// <summary>
-    /// The capability id of the shockwave it lets out at who is close. It has the same one a second time, which belongs to
-    /// certain places of the map.
+    /// The capability id of the shockwave it lets out at who is close.
     /// </summary>
     public const byte ShockwaveCapabilityId = 2;
+
+    /// <summary>
+    /// The capability id of the shockwave it lets out without a ground target (<c>SmartObjectShockwave</c>), used to shake off
+    /// players standing on top of it.
+    /// </summary>
+    public const byte SmartObjectShockwaveCapabilityId = 7;
 
     /// <summary>Slot of its head (<see cref="ArcPartPoses"/>).</summary>
     public const int PartPosesSlot = 2;
@@ -73,7 +78,11 @@ public static class QueenArc
         Feet = new ArcFeetSlots(FeetSlot, StepCycleSlot, [57, 24, 35, 68, 79, 46]),
         HeadPartId = HeadPartId,
         SearchedPart = ("Core", CorePartId),
-        Shockwaves = [new ArcAbility(ShockwaveCapabilityId, LeaperArc.ShockwaveStates)],
+        Shockwaves =
+        [
+            new ArcAbility(ShockwaveCapabilityId, LeaperArc.ShockwaveStates),
+            new ArcAbility(SmartObjectShockwaveCapabilityId, LeaperArc.ShockwaveStates),
+        ],
         // Its state machine numbers its states like that of a shockwave.
         Stomp = new ArcAbility(StompCapabilityId, LeaperArc.ShockwaveStates),
         OneAttackAtATime = true,
