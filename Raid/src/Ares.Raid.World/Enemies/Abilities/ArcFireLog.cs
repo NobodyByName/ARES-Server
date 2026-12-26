@@ -28,6 +28,12 @@ public sealed record ArcActivationMessage(double Time, ProceduralActivationCall 
 /// <param name="CapabilityId">The capability.</param>
 public sealed record ArcCustomActivationMessage(double Time, byte CapabilityId) : ArcFireMessage(Time);
 
+/// <summary>Where a capability shoots that does not shoot right at its target, such as one of several laser beams.</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="CapabilityId">The capability.</param>
+/// <param name="Location">The place, in world centimetres.</param>
+public sealed record ArcTargetLocationMessage(double Time, byte CapabilityId, Vector3D Location) : ArcFireMessage(Time);
+
 /// <summary>One bullet the ARC fires.</summary>
 /// <param name="Time">Raid clock, in seconds.</param>
 /// <param name="Start">Muzzle position, world centimetres.</param>

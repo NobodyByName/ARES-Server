@@ -167,7 +167,7 @@ public sealed partial class WorldArcs
 
             if (arc.Class.Animations is { CoreCover: not null })
             {
-                animator.CoverCore(now, motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps, Idle: false }), motion.Stunned);
+                animator.CoverCore(now, motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps or ArcAbilityKind.Laser, Idle: false }), motion.Stunned);
             }
         }
 

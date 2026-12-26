@@ -83,6 +83,7 @@ internal sealed class WalkerYard
             BlastLanded = Blasts.Add,
             BumpLanded = Bumps.Add,
             BurnLanded = Burns.Add,
+            LaserLanded = Lasers.Add,
             Change = change,
         }.Build();
         Arc = shutIn
@@ -124,6 +125,8 @@ internal sealed class WalkerYard
     public List<ArcBumpLanding> Bumps { get; } = [];
 
     public List<ArcBurnLanding> Burns { get; } = [];
+
+    public List<ArcLaserLanding> Lasers { get; } = [];
 
     public double Now => _frame * Step;
 

@@ -36,6 +36,9 @@ internal enum ArcAbilityKind
     /// <summary>Shockwaves around itself and jumps (<see cref="ArcShockwavesAndJumps"/>).</summary>
     ShockwavesAndJumps,
 
+    /// <summary>Laser beams from its head (<see cref="ArcLasers"/>), after the stomp and the shockwaves: those reach only who is near.</summary>
+    Laser,
+
     /// <summary>A jump at its target, which it holds on to (<see cref="ArcPounce"/>).</summary>
     Pounce,
 

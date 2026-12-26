@@ -36,7 +36,7 @@ public static class ArcCapabilityService
     /// <summary>The calls of one moment of fire, each in a content block of its own, in order.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="channel">The ARC's channel.</param>
-    /// <param name="messages">The capability messages (events, states, activations).</param>
+    /// <param name="messages">The capability messages (events, states, activations, target locations).</param>
     /// <returns>The bunch.</returns>
     public static ChannelBunch CallBunch(WorldArc arc, int channel, IReadOnlyList<ArcFireMessage> messages)
     {
@@ -53,9 +53,9 @@ public static class ArcCapabilityService
 
     /// <summary>Whether a message is a call on the capability service (the shots go as bullet effects instead).</summary>
     /// <param name="message">The message.</param>
-    /// <returns>True for events, states and activations.</returns>
+    /// <returns>True for events, states, activations and target locations.</returns>
     public static bool IsCall(ArcFireMessage message) =>
-        message is ArcCapabilityEventMessage or ArcCapabilityStatesMessage or ArcActivationMessage or ArcCustomActivationMessage;
+        message is ArcCapabilityEventMessage or ArcCapabilityStatesMessage or ArcActivationMessage or ArcCustomActivationMessage or ArcTargetLocationMessage;
 
     private static ActorFieldPayload Call(ArcFireMessage message) => message switch
     {
@@ -63,6 +63,7 @@ public static class ArcCapabilityService
         ArcCapabilityStatesMessage states => CapabilityService.States(states.States),
         ArcActivationMessage activation => CapabilityService.Activation(activation.Activation),
         ArcCustomActivationMessage activation => CapabilityService.CustomActivation(activation.CapabilityId),
+        ArcTargetLocationMessage place => CapabilityService.TargetLocation(place.CapabilityId, place.Location),
         _ => throw new ArgumentException("Not a capability service call", nameof(message)),
     };
 }

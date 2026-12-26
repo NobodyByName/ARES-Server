@@ -279,11 +279,12 @@ public sealed partial class WorldArcs
         ArcBackup? backup = BackupOf(arc.Class, sequence, log);
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
         ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, ground, gun, sequence, log);
+        ArcLasers? lasers = LasersOf(arc.Class, ground, gun, sequence, log, ~seed);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
-            throwingOff,
+            throwingOff, lasers,
         ];
         return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
         {
@@ -299,6 +300,7 @@ public sealed partial class WorldArcs
             Caller = caller,
             Backup = backup,
             ThrowingOff = throwingOff,
+            Lasers = lasers,
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision, seed),
@@ -764,6 +766,9 @@ public sealed partial class WorldArcs
         public ArcSelfDestruct? SelfDestruct { get; init; }
 
         public bool Exploded { get; set; }
+
+        // Its lasers; none for an ARC without any.
+        public ArcLasers? Lasers { get; init; }
 
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }

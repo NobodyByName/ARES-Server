@@ -204,6 +204,7 @@ public sealed partial class RaidWorld
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
             RamLanded = hit => ApplyArcRam(hit),
+            LaserLanded = hit => ApplyArcLaser(hit),
             BumpLanded = hit => ApplyArcBump(hit),
             BurnLanded = ApplyArcBurn,
             ThrowLanded = hit => PlayerOf(hit.Target)?.Shove(hit.Push),

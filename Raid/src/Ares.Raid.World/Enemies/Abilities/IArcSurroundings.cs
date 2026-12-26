@@ -156,6 +156,10 @@ internal interface IArcSurroundings
     /// <param name="landing">The hit.</param>
     void Land(ArcRamLanding landing);
 
+    /// <summary>An ARC's laser hurts a player.</summary>
+    /// <param name="landing">The hit.</param>
+    void Land(ArcLaserLanding landing);
+
     /// <summary>A walking ARC's body or leg runs into a player.</summary>
     /// <param name="landing">The hit.</param>
     void Land(ArcBumpLanding landing);
