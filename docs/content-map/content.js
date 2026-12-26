@@ -13666,7 +13666,8 @@ globalThis.AresContent = {
             {
               "name": "Moss",
               "technical": "DA_LootContainer_Moss",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run."
             },
             {
               "name": "Antenaa XL 01 Lid 01 A",
@@ -14222,22 +14223,26 @@ globalThis.AresContent = {
             {
               "name": "Moss Rock",
               "technical": "DA_LootContainer_Moss_Rock",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run."
             },
             {
               "name": "Agave",
               "technical": "DA_LootContainer_Agave",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run."
             },
             {
               "name": "Resin",
               "technical": "DA_LootContainer_Resin",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run."
             },
             {
               "name": "Mushroom Cluster 01 A",
               "technical": "DA_LootContainer_MushroomCluster_01_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run."
             },
             {
               "name": "Volcanic Rock Temp",

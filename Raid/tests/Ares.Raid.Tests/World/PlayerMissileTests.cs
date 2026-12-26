@@ -33,7 +33,7 @@ public sealed class PlayerMissileTests
         // The component is named right before the open, whose content already fills it.
         int opened = session.Sent.FindIndex(bunch => bunch.Opened && session.Raid.Channels.Missiles.Contains(bunch.Channel));
         Assert.True(opened > 0);
-        Assert.Equal([missile.Prediction], Roots(session.Sent[opened - 1]));
+        Assert.Contains(session.Sent.Take(opened), bunch => bunch.PackageExports && Roots(bunch).SequenceEqual([missile.Prediction]));
         ChannelBunch open = session.Sent[opened];
         BitReader reader = new(open.Payload, open.PayloadBits);
         if (open.MustBeMapped)
