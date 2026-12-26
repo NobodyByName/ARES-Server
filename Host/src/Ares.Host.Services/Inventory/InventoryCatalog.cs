@@ -557,7 +557,7 @@ public sealed class InventoryCatalog
             }
 
             GameDataResponse data = BackendContent.GameData([.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table,
-                [.. Quests.Select(quest => quest.ToDescription())]);
+                Quests.Count == 0 ? null : [.. Quests.Select(quest => quest.ToDescription())]);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

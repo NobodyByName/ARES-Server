@@ -222,10 +222,6 @@ public sealed class BackendRoutes
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
         Player(Post, ProgressionPaths.ReconcileQuests, (_, player) => player.Inventory.ReconcileQuests(time.GetUtcNow()), TimeSpan.FromSeconds(20));
-        Player(Post, ProgressionPaths.AcceptQuest, (request, player, _) =>
-            Task.FromResult(player.Inventory.AcceptQuest(request.Read<QuestActionRequest>().GameAssetId, time.GetUtcNow())));
-        Player(Post, ProgressionPaths.ClaimQuest, (request, player, _) =>
-            Task.FromResult(player.Inventory.ClaimQuest(request.Read<QuestActionRequest>().GameAssetId, time.GetUtcNow())));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));

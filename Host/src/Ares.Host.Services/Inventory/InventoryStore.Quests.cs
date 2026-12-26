@@ -1,5 +1,4 @@
 using Ares.Common.Game.Quests;
-using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Inventory;
@@ -40,47 +39,6 @@ public sealed partial class InventoryStore
         }
     }
 
-    /// <summary>Accepts an available quest if all prerequisites are completed or claimed.</summary>
-    public ServiceReply AcceptQuest(int questId, DateTimeOffset now)
-    {
-        if (Catalog.Quest(questId) is not { } definition)
-        {
-            return ServiceReply.Error(404, "unknown_quest");
-        }
-
-        lock (_lock)
-        {
-            Refresh();
-            PlayerQuestState? existing = _state.Quests.FirstOrDefault(quest => quest.GameAssetId == questId);
-            if (existing is { Status: QuestStatuses.Active or QuestStatuses.Completed or QuestStatuses.Claimed })
-            {
-                return ServiceReply.Error(409, "quest_already_accepted");
-            }
-
-            if (!PrerequisitesMet(definition, _state.Quests))
-            {
-                return ServiceReply.Error(400, "quest_prerequisites_not_met");
-            }
-
-            long timestamp = now.ToUnixTimeMilliseconds();
-            PlayerQuestState accepted = new(
-                questId,
-                QuestStatuses.Active,
-                [.. definition.Objectives.Select(objective => new PlayerQuestObjectiveState(objective.Id, 0))])
-            {
-                AcceptedAt = timestamp,
-            };
-            IReadOnlyList<PlayerQuestState> updated = UpsertQuest(_state.Quests, accepted);
-            Save(_state with { Revision = checked(_state.Revision + 1), Quests = updated });
-
-            QuestState dto = ToDto(definition, accepted);
-            return ServiceReply.Ok(new QuestActionResponse(dto, Changeset.Empty with
-            {
-                Quests = new QuestChanges([dto], [], dto.Objectives, []),
-            }));
-        }
-    }
-
     /// <summary>
     /// Advances matching active quest objectives for a gameplay event and saves atomically if anything changed.
     /// </summary>
@@ -104,96 +62,6 @@ public sealed partial class InventoryStore
 
             return completed;
         }
-    }
-
-    /// <summary>
-    /// Claims a completed quest's rewards (XP, currency, and items) atomically so rewards cannot be double-claimed.
-    /// </summary>
-    public ServiceReply ClaimQuest(int questId, DateTimeOffset now)
-    {
-        if (Catalog.Quest(questId) is not { } definition)
-        {
-            return ServiceReply.Error(404, "unknown_quest");
-        }
-
-        lock (_lock)
-        {
-            Refresh();
-            if (_state.RaidTicketId is not null)
-            {
-                return ServiceReply.Error(409, "inventory_reserved_for_raid");
-            }
-
-            PlayerQuestState? existing = _state.Quests.FirstOrDefault(quest => quest.GameAssetId == questId);
-            if (existing is null || existing.Status == QuestStatuses.Available)
-            {
-                return ServiceReply.Error(400, "quest_not_accepted");
-            }
-
-            if (existing.Status == QuestStatuses.Claimed)
-            {
-                return ServiceReply.Error(409, "quest_already_claimed");
-            }
-
-            if (existing.Status != QuestStatuses.Completed)
-            {
-                return ServiceReply.Error(400, "quest_not_completed");
-            }
-
-            long revision = checked(_state.Revision + 1);
-            string etag = ItemETag(revision);
-            long timestamp = now.ToUnixTimeMilliseconds();
-            PlayerInventory candidate = _state with
-            {
-                Revision = revision,
-                Experience = _state.Experience + Math.Min(definition.Reward.Experience, LevelTracks.MaximumAmount - _state.Experience),
-            };
-
-            candidate = definition.Reward.Items.Aggregate(
-                candidate,
-                (current, reward) => GrantQuestRewardItem(current, reward.Item, reward.Amount, etag, timestamp));
-
-            PlayerQuestState claimed = existing with
-            {
-                Status = QuestStatuses.Claimed,
-                ClaimedAt = timestamp,
-            };
-            IReadOnlyList<PlayerQuestState> quests = WithAutoAcceptedQuests(UpsertQuest(_state.Quests, claimed), timestamp);
-            candidate = candidate with { Quests = quests };
-
-            Dictionary<string, InventoryItem> before = _projection.Snapshot.Items.ToDictionary(item => item.InstanceId, StringComparer.Ordinal);
-            Save(candidate);
-            IReadOnlyList<InventoryItem> after = _projection.Snapshot.Items;
-
-            QuestState dto = ToDto(definition, claimed);
-            return ServiceReply.Ok(new QuestActionResponse(dto, Changeset.Empty with
-            {
-                Items = new ItemChanges(
-                    [.. after.Where(item => !before.ContainsKey(item.InstanceId))],
-                    [.. after.Where(item => before.TryGetValue(item.InstanceId, out InventoryItem? previous) && previous.ETag != item.ETag)],
-                    []),
-                Quests = new QuestChanges([], [dto], [], dto.Objectives),
-            }));
-        }
-    }
-
-    private PlayerInventory GrantQuestRewardItem(PlayerInventory state, string technicalName, long amount, string etag, long updatedAt)
-    {
-        ItemDescription definition = Catalog.ByAsset[Catalog.AssetId(technicalName)];
-        if (Catalog.IsCurrency(technicalName))
-        {
-            OwnedItem? owned = state.Wallet.SingleOrDefault(stack => stack.Type == technicalName);
-            long nextAmount = owned is null
-                ? Math.Min(amount, definition.MaxAmount)
-                : Math.Min(owned.Quantity + Math.Min(amount, definition.MaxAmount - owned.Quantity), definition.MaxAmount);
-            OwnedItem stack = owned is null
-                ? new OwnedItem(Guid.NewGuid().ToString("D"), technicalName, nextAmount, OwnedItem.FullDurability, OwnedItem.FullDurability, etag, updatedAt)
-                : owned with { Quantity = nextAmount, ETag = etag, UpdatedAt = updatedAt };
-            return state with { Wallet = [.. state.Wallet.Where(other => other.Type != technicalName), stack] };
-        }
-
-        OwnedItem item = new(Guid.NewGuid().ToString("D"), technicalName, amount, OwnedItem.FullDurability, OwnedItem.FullDurability, etag, updatedAt);
-        return state with { Stash = state.Stash with { Items = [.. state.Stash.Items, item] } };
     }
 
     private IReadOnlyList<PlayerQuestState> WithAutoAcceptedQuests(IReadOnlyList<PlayerQuestState> current, long timestamp)

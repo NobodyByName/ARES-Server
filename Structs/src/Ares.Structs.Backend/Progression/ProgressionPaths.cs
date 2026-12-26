@@ -57,12 +57,6 @@ public static class ProgressionPaths
     /// <summary><c>POST</c>; reply <see cref="ReconcileResponse"/>.</summary>
     public const string ReconcileQuests = "/v1/pioneer/quests/reconcile";
 
-    /// <summary><c>POST</c> <see cref="QuestActionRequest"/>; reply <see cref="QuestActionResponse"/>.</summary>
-    public const string AcceptQuest = "/v1/pioneer/quests/accept";
-
-    /// <summary><c>POST</c> <see cref="QuestActionRequest"/>; reply <see cref="QuestActionResponse"/>.</summary>
-    public const string ClaimQuest = "/v1/pioneer/quests/claim";
-
     /// <summary><c>GET</c>; reply format not decoded yet.</summary>
     public const string QuestRerollCost = "/v1/pioneer/quests/reroll-cost";
 

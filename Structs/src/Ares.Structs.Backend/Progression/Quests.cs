@@ -27,12 +27,3 @@ public sealed record QuestState(
     [property: JsonPropertyName("acceptedAt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? AcceptedAt = null,
     [property: JsonPropertyName("completedAt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? CompletedAt = null,
     [property: JsonPropertyName("claimedAt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? ClaimedAt = null);
-
-/// <summary>Request of <c>POST /v1/pioneer/quests/accept</c> and <c>POST /v1/pioneer/quests/claim</c>.</summary>
-public sealed record QuestActionRequest(
-    [property: JsonPropertyName("gameAssetId")] int GameAssetId);
-
-/// <summary>Response of <c>POST /v1/pioneer/quests/accept</c> and <c>POST /v1/pioneer/quests/claim</c>.</summary>
-public sealed record QuestActionResponse(
-    [property: JsonPropertyName("quest")] QuestState Quest,
-    [property: JsonPropertyName("changeset")] Changeset Changeset);

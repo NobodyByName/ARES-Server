@@ -1,7 +1,7 @@
 using System.Text.Json;
+using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Quests;
-using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
@@ -10,114 +10,71 @@ namespace Ares.Host.Tests;
 
 public sealed class QuestTests : IDisposable
 {
-    private const int FirstFootholdId = 1000001;
-    private const int ClearerSkiesId = 1000002;
-    private const int ScrapRunId = 1000003;
+    private const int ExtractQuestId = 1000001;
+    private const int CollectQuestId = 1000002;
 
     private readonly TestDatabase _database = new();
-    private readonly InventoryCatalog _catalog;
-
-    public QuestTests()
-    {
-        _catalog = SyntheticHost.Catalog(Path.Combine(_database.Directory, "content"));
-    }
 
     public void Dispose() => _database.Dispose();
 
     [Fact]
+    public void Shipped_quests_are_empty_until_extracted_from_game_data()
+    {
+        InventoryCatalog shipped = SyntheticHost.Catalog(Path.Combine(_database.Directory, "shipped-content"));
+        InventoryStore store = new(_database.Store, TestDatabase.UserId, shipped);
+        store.InitializeLayout(DateTimeOffset.UnixEpoch);
+
+        Assert.Empty(shipped.Quests);
+        Assert.Empty(store.QuestsResponse().Quests);
+
+        ReconcileResponse reconciled = store.ReconcileQuests(DateTimeOffset.UnixEpoch.AddMinutes(5));
+        Assert.Empty(reconciled.Changeset.Quests.Updated);
+        Assert.Empty(reconciled.Changeset.Quests.Created);
+        Assert.Empty(reconciled.Changeset.Quests.UpdatedObjectives);
+    }
+
+    [Fact]
     public void Auto_accepted_quest_starts_active_and_reconcile_is_stable()
     {
-        InventoryStore store = Create();
+        InventoryCatalog catalog = CreateCatalogWithTestQuests();
+        InventoryStore store = Create(catalog);
         DateTimeOffset now = DateTimeOffset.UnixEpoch.AddMinutes(5);
 
         QuestsResponse listed = store.QuestsResponse();
-        Assert.Equal([FirstFootholdId, ClearerSkiesId, ScrapRunId], [.. listed.Quests.Select(quest => quest.GameAssetId)]);
-        Assert.Equal(QuestStatuses.Active, listed.Quests.Single(quest => quest.GameAssetId == FirstFootholdId).Status);
-        Assert.Equal(QuestStatuses.Available, listed.Quests.Single(quest => quest.GameAssetId == ClearerSkiesId).Status);
-        Assert.Equal(QuestStatuses.Available, listed.Quests.Single(quest => quest.GameAssetId == ScrapRunId).Status);
+        Assert.Equal([ExtractQuestId, CollectQuestId], [.. listed.Quests.Select(quest => quest.GameAssetId)]);
+        Assert.Equal(QuestStatuses.Active, listed.Quests.Single(quest => quest.GameAssetId == ExtractQuestId).Status);
+        Assert.Equal(QuestStatuses.Active, listed.Quests.Single(quest => quest.GameAssetId == CollectQuestId).Status);
 
         ReconcileResponse first = store.ReconcileQuests(now);
         ReconcileResponse second = store.ReconcileQuests(now.AddSeconds(30));
         string firstJson = JsonSerializer.Serialize(first, BackendJson.Options);
         string secondJson = JsonSerializer.Serialize(second, BackendJson.Options);
         Assert.Equal(firstJson, secondJson);
-        QuestState updated = Assert.Single(first.Changeset.Quests.Updated);
-        Assert.Equal(FirstFootholdId, updated.GameAssetId);
+        Assert.Equal(2, first.Changeset.Quests.Updated.Count);
     }
 
     [Fact]
     public void Quest_state_and_progress_persist_across_reloads()
     {
         DateTimeOffset now = DateTimeOffset.UnixEpoch.AddMinutes(10);
-        InventoryStore store = Create();
+        InventoryCatalog catalog = CreateCatalogWithTestQuests();
+        InventoryStore store = Create(catalog);
 
-        ServiceReply accepted = store.AcceptQuest(ScrapRunId, now);
-        Assert.Equal(200, accepted.StatusCode);
         Assert.Equal(0, store.RecordQuestEvent(new QuestProgressEvent(QuestObjectiveKinds.CollectItem, 2, TargetItem: ItemTechnicalNames.MetalParts), now));
 
-        InventoryStore reloaded = Create();
-        QuestState scrap = reloaded.QuestsResponse().Quests.Single(quest => quest.GameAssetId == ScrapRunId);
-        Assert.Equal(QuestStatuses.Active, scrap.Status);
-        Assert.Equal(2, Assert.Single(scrap.Objectives).Progress);
-        Assert.False(Assert.Single(scrap.Objectives).Completed);
-    }
-
-    [Fact]
-    public void Prerequisites_gate_acceptance_until_completed()
-    {
-        DateTimeOffset now = DateTimeOffset.UnixEpoch.AddMinutes(15);
-        InventoryStore store = Create();
-
-        ServiceReply blocked = store.AcceptQuest(ClearerSkiesId, now);
-        Assert.Equal(400, blocked.StatusCode);
-        Assert.Equal("quest_prerequisites_not_met", Assert.IsType<ErrorResponse>(blocked.Body).Error);
-
-        Assert.Equal(1, store.RecordQuestEvent(new QuestProgressEvent(QuestObjectiveKinds.ExtractRaid), now));
-
-        ServiceReply allowed = store.AcceptQuest(ClearerSkiesId, now);
-        Assert.Equal(200, allowed.StatusCode);
-        Assert.Equal(QuestStatuses.Active, Assert.IsType<QuestActionResponse>(allowed.Body).Quest.Status);
-
-        ServiceReply duplicate = store.AcceptQuest(ClearerSkiesId, now);
-        Assert.Equal(409, duplicate.StatusCode);
-        Assert.Equal("quest_already_accepted", Assert.IsType<ErrorResponse>(duplicate.Body).Error);
-    }
-
-    [Fact]
-    public void Claim_grants_rewards_atomically_and_prevents_double_claiming()
-    {
-        DateTimeOffset now = DateTimeOffset.UnixEpoch.AddMinutes(20);
-        InventoryStore store = Create();
-
-        ServiceReply tooEarly = store.ClaimQuest(FirstFootholdId, now);
-        Assert.Equal(400, tooEarly.StatusCode);
-        Assert.Equal("quest_not_completed", Assert.IsType<ErrorResponse>(tooEarly.Body).Error);
-
-        Assert.Equal(1, store.RecordQuestEvent(new QuestProgressEvent(QuestObjectiveKinds.ExtractRaid), now));
-
-        long xpBefore = store.Inventory.Experience;
-        long coinsBefore = CoinAmount(store.Inventory);
-
-        ServiceReply claimed = store.ClaimQuest(FirstFootholdId, now);
-        Assert.Equal(200, claimed.StatusCode);
-        QuestActionResponse action = Assert.IsType<QuestActionResponse>(claimed.Body);
-        Assert.Equal(QuestStatuses.Claimed, action.Quest.Status);
-        Assert.Equal(xpBefore + 250, store.Inventory.Experience);
-        Assert.Equal(coinsBefore + 500, CoinAmount(store.Inventory));
-
-        ServiceReply doubleClaim = store.ClaimQuest(FirstFootholdId, now.AddSeconds(5));
-        Assert.Equal(409, doubleClaim.StatusCode);
-        Assert.Equal("quest_already_claimed", Assert.IsType<ErrorResponse>(doubleClaim.Body).Error);
-        Assert.Equal(xpBefore + 250, store.Inventory.Experience);
-        Assert.Equal(coinsBefore + 500, CoinAmount(store.Inventory));
+        InventoryStore reloaded = Create(catalog);
+        QuestState collect = reloaded.QuestsResponse().Quests.Single(quest => quest.GameAssetId == CollectQuestId);
+        Assert.Equal(QuestStatuses.Active, collect.Status);
+        Assert.Equal(2, Assert.Single(collect.Objectives).Progress);
+        Assert.False(Assert.Single(collect.Objectives).Completed);
     }
 
     [Fact]
     public void Raid_settlement_advances_extract_complete_and_collect_objectives()
     {
         DateTimeOffset now = DateTimeOffset.UnixEpoch.AddMinutes(25);
-        InventoryStore store = Create();
-        Assert.Equal(200, store.AcceptQuest(ScrapRunId, now).StatusCode);
+        InventoryCatalog catalog = CreateCatalogWithTestQuests();
+        InventoryStore store = Create(catalog);
 
         string ticket = Guid.NewGuid().ToString("D");
         PlayerLoadout loadout = store.Reserve(ticket);
@@ -131,20 +88,67 @@ public sealed class QuestTests : IDisposable
         Assert.Equal(RaidSettlement.Saved, store.Settle(result, now));
 
         QuestsResponse after = store.QuestsResponse();
-        QuestState foothold = after.Quests.Single(quest => quest.GameAssetId == FirstFootholdId);
-        QuestState scrap = after.Quests.Single(quest => quest.GameAssetId == ScrapRunId);
-        Assert.Equal(QuestStatuses.Completed, foothold.Status);
-        Assert.Equal(QuestStatuses.Completed, scrap.Status);
-        Assert.Equal(3, Assert.Single(scrap.Objectives).Progress);
+        QuestState extract = after.Quests.Single(quest => quest.GameAssetId == ExtractQuestId);
+        QuestState collect = after.Quests.Single(quest => quest.GameAssetId == CollectQuestId);
+        Assert.Equal(QuestStatuses.Completed, extract.Status);
+        Assert.Equal(QuestStatuses.Completed, collect.Status);
+        Assert.Equal(3, Assert.Single(collect.Objectives).Progress);
     }
 
-    private InventoryStore Create()
+    private InventoryCatalog CreateCatalogWithTestQuests()
     {
-        InventoryStore store = new(_database.Store, TestDatabase.UserId, _catalog);
+        string contentDir = Path.Combine(_database.Directory, "content");
+        SyntheticHost.Catalog(contentDir);
+        File.WriteAllText(Path.Combine(contentDir, AresContent.QuestsFile), JsonSerializer.Serialize(new
+        {
+            quests = new object[]
+            {
+                new
+                {
+                    gameAssetId = ExtractQuestId,
+                    title = "Test Extract",
+                    description = "Synthetic test quest",
+                    trader = "Shani",
+                    tags = new[] { "test" },
+                    prerequisiteQuestIds = Array.Empty<int>(),
+                    objectives = new object[]
+                    {
+                        new { id = "extract_once", kind = QuestObjectiveKinds.ExtractRaid, target = 1, description = "Extract once" },
+                    },
+                    reward = new { experience = 0, items = Array.Empty<object>() },
+                    autoAccept = true,
+                },
+                new
+                {
+                    gameAssetId = CollectQuestId,
+                    title = "Test Collect",
+                    description = "Synthetic test quest",
+                    trader = "Tian Wen",
+                    tags = new[] { "test" },
+                    prerequisiteQuestIds = Array.Empty<int>(),
+                    objectives = new object[]
+                    {
+                        new
+                        {
+                            id = "collect_metal",
+                            kind = QuestObjectiveKinds.CollectItem,
+                            target = 3,
+                            targetItem = ItemTechnicalNames.MetalParts,
+                            description = "Collect metal",
+                        },
+                    },
+                    reward = new { experience = 0, items = Array.Empty<object>() },
+                    autoAccept = true,
+                },
+            },
+        }));
+        return SyntheticHost.CatalogOf(AresContent.Load(contentDir));
+    }
+
+    private InventoryStore Create(InventoryCatalog catalog)
+    {
+        InventoryStore store = new(_database.Store, TestDatabase.UserId, catalog);
         store.InitializeLayout(DateTimeOffset.UnixEpoch);
         return store;
     }
-
-    private static long CoinAmount(PlayerInventory inventory) =>
-        inventory.Wallet.Where(item => item.Type == ItemTechnicalNames.Coins).Sum(item => item.Quantity);
 }

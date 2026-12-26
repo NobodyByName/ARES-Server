@@ -69,7 +69,7 @@ internal static class QuestContent
     {
         if (document.Quests.Count == 0)
         {
-            throw invalid("must define at least one quest (game startup needs at least one quest definition)");
+            return [];
         }
 
         Dictionary<int, QuestDefinition> byId = [];
