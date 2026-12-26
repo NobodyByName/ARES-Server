@@ -483,7 +483,7 @@ internal sealed class PlayerLoot : ILootingFamily
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
     }
 
-    // Puts what the container holds into the backpack at the end of its hold. What does not fit stays inside, for a next
+    // Puts what the container holds into the inventory at the end of its hold, as a pickup goes there. What does not fit stays inside, for a next
     // search; when nothing fits, the search was for nothing.
     private void Collect(IPlayerChannelsContext player, ReliableSender sender, LootContainer container, double now)
     {

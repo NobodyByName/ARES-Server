@@ -174,9 +174,11 @@ public sealed class FullInventoryTests
     {
         ScriptedPlayer session = Joined(GameNames.Items.LootingMk1, guns: true);
         RaidInventory inventory = session.Member.Inventory;
-        for (ushort slot = 0; slot < 2; slot++)
+        // Two guns go from the backpack into the weapon slots, so a crafted one has only the backpack to go to.
+        foreach ((ushort from, int to) in (ReadOnlySpan<(ushort, int)>)[(0, InventoryBlackboard.Firearm1Slot), (1, InventoryBlackboard.Firearm2Slot)])
         {
-            Assert.True(inventory.Apply(InventoryTests.Drop(inventory.Backpack, slot)));
+            Assert.True(inventory.Apply(new InventoryCommand(InventoryCommandType.SwapItems, new ItemContainerSlot(new ItemContainerHandle(inventory.Backpack, 0), from),
+                new ItemContainerSlot(new ItemContainerHandle(inventory.Loadout, 0), checked((ushort)to)), 0, new ItemContainerHandle(-1, ushort.MaxValue))));
         }
 
         FieldRecipe gun = new([], [new ItemAssetAmount(TestGameData.Items.FerroI.AssetId, 1)], []);

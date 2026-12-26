@@ -78,7 +78,7 @@ public sealed class WeaponModHandoffTests
         Assert.Equal(0, session.Raid.Pickups.PickUp(pickup.Index, 43, picker, 1, 1));
         Assert.Equal(before + full - bare.Weight, picker.Weight, precision: 9);
         Assert.Equal(samePlayer ? containers : containers + 1, picker.Containers.Count);
-        ContainerItem held = Assert.Single(picker.Containers[picker.Backpack].Items.OfType<ContainerItem>(), item => item.Id.ToString("D") == weaponId);
+        ContainerItem held = Assert.Single(picker.Containers[picker.Loadout].Items.OfType<ContainerItem>(), item => item.Id.ToString("D") == weaponId);
         Assert.Null(held.Mods);
         Assert.Equal(Values(stats), Values(picker.Firearm(held)!));
         _ = ItemContainerState.Encode(picker.Containers);
@@ -110,11 +110,8 @@ public sealed class WeaponModHandoffTests
             WorldPickup theirs = Drop(session, other);
             Assert.Equal(1, session.Raid.Pickups.PickUp(mine.Index, 42, other, 1, 1));
             Assert.Equal(1, session.Raid.Pickups.PickUp(theirs.Index, 43, holder, 1, 1));
-            foreach ((RaidInventory inventory, Guid weapon) in ((RaidInventory Inventory, Guid Weapon)[])[(holder, theirs.Item.Id), (other, mine.Item.Id)])
-            {
-                int slot = inventory.Containers[inventory.Backpack].Items.ToList().FindIndex(item => item?.Id == weapon);
-                Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Backpack, slot, inventory.Loadout, InventoryBlackboard.Firearm1Slot)));
-            }
+            // Each goes into the slot the other one left.
+            Assert.Equal((theirs.Item.Id.ToString("D"), mine.Item.Id.ToString("D")), (MainWeapon(holder).Weapon, MainWeapon(other).Weapon));
         }
 
         // Three exchanges: each holds the other's weapon, with the mod that came on it.

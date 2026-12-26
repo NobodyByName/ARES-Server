@@ -368,7 +368,7 @@ globalThis.AresContent = {
               "name": "Dropping and picking up items",
               "id": "dropping",
               "status": "working",
-              "note": "Dropped items fall, bounce and come to rest on the ground. They do not collide with each other, and the weapon in hand cannot be dropped."
+              "note": "Dropped items fall, bounce and come to rest on the ground. A picked-up item goes into a free weapon, shield or quick slot first where it belongs in one, which is not yet shown in a live run. Dropped items do not collide with each other, and the weapon in hand cannot be dropped."
             },
             {
               "name": "Inventory management",

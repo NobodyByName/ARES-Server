@@ -246,7 +246,7 @@ items each door and container can give, and the odds. `breach-items.json` decide
 | Field | Meaning |
 | --- | --- |
 | `draws` | How many stacks a breach gives: a random number from `min` to `max`, up to 10. With 1, a breach gives the 1 or 2 materials of the official game. |
-| `placement` | `ground` drops them in front of the player. `backpack` puts them in the backpack and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
+| `placement` | `ground` drops them in front of the player. `backpack` puts them in the player's inventory, like items picked up, and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
 
 ## Checking your changes
 

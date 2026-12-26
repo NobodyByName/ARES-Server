@@ -218,7 +218,10 @@ public sealed class FieldWorkTests
     public void What_a_salvage_gives_beyond_the_room_lands_at_the_raiders_feet()
     {
         ScriptedPlayer session = Ready(GameNames.FieldWorkTags.ExpertScavenging);
-        (long item, IReadOnlyList<ItemAssetAmount> outputs) = TestGameData.Items.Definitions.CarriedItems.Select(entry => (entry.AssetId, Rules.Yield(entry.AssetId, true) ?? []))
+        // An item that lies in the backpack, where what it gives can go.
+        (long item, IReadOnlyList<ItemAssetAmount> outputs) = TestGameData.Items.Definitions.CarriedItems
+            .Where(entry => entry.Category is ItemCategory.Misc or ItemCategory.CraftingPart or ItemCategory.CraftingReagent)
+            .Select(entry => (entry.AssetId, Rules.Yield(entry.AssetId, true) ?? []))
             .First(entry => entry.Item2.Count > 1 && entry.Item2.All(output => output.GameAssetId != entry.AssetId));
         // No room but the slot the item leaves.
         Give(session, [new ItemAssetAmount(item, 1)]);

@@ -472,16 +472,15 @@ public sealed class InventoryTests
     }
 
     [Fact]
-    public void Picking_up_with_a_full_backpack_takes_only_what_tops_up_stacks()
+    public void Picking_up_with_a_full_inventory_takes_only_what_tops_up_stacks()
     {
         RaidInventory inventory = new(TestGameData.Items, new PlayerLoadout(43, 0, []));
         int maximum = checked((int)TestGameData.Items.Definitions.ByAsset[TestGameData.RubberDuck.AssetId].MaxAmount);
-        int slots = inventory.Containers[inventory.Backpack].Items.Count;
-        for (int slot = 0; slot < slots; slot++)
+        for (int pick = 0; pick < 200 && inventory.PickUp(LootDuck(maximum)) == maximum; pick++)
         {
-            Assert.Equal(maximum, inventory.PickUp(LootDuck(maximum)));
         }
 
+        Assert.All(inventory.Containers[inventory.Backpack].Items, Assert.NotNull);
         uint version = inventory.Version;
         Assert.Equal(0, inventory.PickUp(LootDuck(4)));
         Assert.Equal(version, inventory.Version);
@@ -755,6 +754,18 @@ public sealed class InventoryTests
         {
         }
 
+        // Only the backpack's stacks count here.
+        foreach (int container in (int[])[inventory.Belt, inventory.SafePouch])
+        {
+            for (int slot = 0; slot < inventory.Containers[container].Items.Count; slot++)
+            {
+                if (inventory.Containers[container].Items[slot] is not null)
+                {
+                    Assert.True(inventory.Apply(Drop(container, checked((ushort)slot))));
+                }
+            }
+        }
+
         Assert.DoesNotContain(null, inventory.Containers[inventory.Backpack].Items);
         IReadOnlyList<CarriedItem> carried = CarriedHome(inventory, RaidOutcomes.Extracted, out int lost);
         Assert.Equal(1, lost);
@@ -762,7 +773,9 @@ public sealed class InventoryTests
         Assert.DoesNotContain(carried, item => item.Place is CarriedPlaces.QuickUse or CarriedPlaces.SafePockets);
 
         Assert.True(inventory.Apply(Split(inventory.Backpack, 5, inventory.SafePouch, 0, 1)));
-        Assert.Equal(1, inventory.PickUp(LootAmmo(1)));
+        int loot = inventory.OpenWorldContainer([LootAmmo(1)], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Split(loot, 0, inventory.Backpack, 5, 1)));
+        Assert.Null(inventory.CloseWorldContainer()[0]);
         carried = CarriedHome(inventory, RaidOutcomes.Extracted, out lost);
         Assert.Equal(0, lost);
         Assert.Equal(2, Ammo(carried).Single(item => item.Place == CarriedPlaces.SafePockets).Item.Amount);
