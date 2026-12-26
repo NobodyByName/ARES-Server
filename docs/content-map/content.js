@@ -359,7 +359,8 @@ globalThis.AresContent = {
             {
               "name": "Augment skills",
               "id": "augment-skills",
-              "status": "missing"
+              "status": "present",
+              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++ and Emergency Tourniquet, not yet shown in a live run. The other six do nothing yet."
             }
           ]
         },
@@ -9919,10 +9920,7 @@ globalThis.AresContent = {
               "name": "Health Regen++",
               "technical": "DA_CharacterSkill_HealthRegen2",
               "status": "present",
-              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Aggressive). Raid reads attached augment skills and applies its 2 HP/period rate (tested server-side, ceiling 40 from CriticalHealthRegeneration); not yet verified in a live raid.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Aggressive). 2 health come back every 5 seconds, up to full health, once the raider took no damage for 30 seconds; not yet shown in a live run."
             },
             {
               "name": "Quickdraw",
@@ -9954,11 +9952,8 @@ globalThis.AresContent = {
             {
               "name": "Emergency Tourniquet",
               "technical": "DA_CharacterSkill_FullBodyTourniquet",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Looting Mk. 3 (Survivor). It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Looting Mk. 3 (Survivor). A downed raider who lies still stops bleeding out and recovers up to 75% of their downed health, 1 every second; not yet shown in a live run."
             },
             {
               "name": "Emergency Smoke",
@@ -9973,10 +9968,7 @@ globalThis.AresContent = {
               "name": "Health Regen",
               "technical": "DA_CharacterSkill_HealthRegen1",
               "status": "present",
-              "note": "Not in the skill tree: it comes with an augment. Raid reads attached augment skills and applies its 1 HP/period rate (tested server-side, ceiling 40 from CriticalHealthRegeneration); not yet verified in a live raid.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "note": "Not in the skill tree: it comes with the augments Combat Mk. 2 and Tactical Mk. 3 (Revival). 1 health comes back every 5 seconds, up to full health, once the raider took no damage for 30 seconds; not yet shown in a live run."
             },
             {
               "name": "Running Repair",

@@ -7,6 +7,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -53,12 +54,10 @@ public sealed class RaidPlayer
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
-        double regenRate = Math.Max(
-            Skills.Has(GameNames.SkillTags.HealthRegeneration) ? CriticalHealthRegeneration.HealthPerPeriod : 0,
-            Math.Max(
-                Skills.Value(GameNames.SkillTags.HealthRegenerationBasic) ?? 0,
-                Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? 0));
-        Regeneration = regenRate > 0 ? new HealthRegeneration(Vitals, regenRate) : null;
+        Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
+        AugmentRegeneration = (Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? Skills.Value(GameNames.SkillTags.HealthRegenerationBasic)) is { } health
+            ? new HealthRegeneration(Vitals, health, AugmentHealthRegeneration.PeriodSeconds, Vitals.MaxHealth)
+            : null;
         DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
@@ -192,7 +191,10 @@ public sealed class RaidPlayer
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }
 
-    /// <summary>The downed health that comes back while downed and stationary; null without the skill for it.</summary>
+    /// <summary>The health that comes back to the character on its own, up to full health; null without an augment for it.</summary>
+    public HealthRegeneration? AugmentRegeneration { get; }
+
+    /// <summary>The downed health that comes back to the downed character while it lies still; null without an augment for it.</summary>
     public DownedHealthRegeneration? DownedRegeneration { get; }
 
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
@@ -423,8 +425,9 @@ public sealed class RaidPlayer
         }
     }
 
+    // The skills of the skill tree, and those the worn augment brings.
     internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
-        IReadOnlyDictionary<long, Ares.Structs.Game.Inventory.AugmentDefinition> augments)
+        IReadOnlyDictionary<long, AugmentDefinition> augments)
     {
         LoadoutContents parsed;
         try
@@ -437,7 +440,7 @@ public sealed class RaidPlayer
         }
 
         if (parsed.Augment is not { } augment
-            || !augments.TryGetValue(augment.GameAssetId, out Ares.Structs.Game.Inventory.AugmentDefinition? definition)
+            || !augments.TryGetValue(augment.GameAssetId, out AugmentDefinition? definition)
             || definition.AttachedSkillAssetIds.Count == 0)
         {
             return loadout.Skills;
