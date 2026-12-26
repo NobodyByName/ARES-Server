@@ -42,6 +42,9 @@ public static class ComponentCollisionDefaults
         ["/Script/Engine.Default__CapsuleComponent"] = new ComponentCollisionDefault("OverlapAllDynamic", false),
         ["/Script/Engine.Default__TriggerBox:CollisionComp"] = new ComponentCollisionDefault("Trigger", false),
 
+        // The box in a volume no raider may enter; it stands from the start and nothing takes it away.
+        ["/Script/Angelscript.Default__PlayableAreaExclusionVolume:Barrier"] = new ComponentCollisionDefault("BlockPlayerAndClimbable", false),
+
         // The heat inside a Harvester, the smoke of a distant wreck and the fog of a flash freeze: nothing stops at them.
         ["/Script/Angelscript.Default__HarvesterCore:DamageVolume"] = new ComponentCollisionDefault("OverlapOnlyPlayerPawn", false),
         ["/Script/Angelscript.Default__DistantArcActivityManager:SmokePlumeMesh"] = new ComponentCollisionDefault("NoCollision", false),
