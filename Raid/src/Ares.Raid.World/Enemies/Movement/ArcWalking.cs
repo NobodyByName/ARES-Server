@@ -164,6 +164,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     Double3 IArcCharger.Velocity => Stride.Velocity;
 
     /// <inheritdoc/>
+    public bool Moves => Stride.SpeedLeft > 0;
+
+    /// <inheritdoc/>
     public double ChaseSpeed => _profile.ChaseSpeed;
 
     /// <summary>Its body.</summary>
@@ -292,7 +295,7 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     /// <inheritdoc/>
     public bool Straight(Vector3D place)
     {
-        if (Stride.LegsLeft <= 0)
+        if (!Moves)
         {
             return false;
         }

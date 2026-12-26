@@ -74,6 +74,20 @@ public sealed class WalkerWeakPointTests
         Assert.Equal(charges, yard.States().Contains(Arcs.Bully.Ram!.States.WindUp));
     }
 
+    [Fact]
+    public void A_bully_that_loses_its_last_leg_while_it_winds_up_does_not_charge()
+    {
+        WalkerYard yard = new(Arcs.Bully, shutIn: false);
+        yard.Run(1);
+        yard.Player(5000);
+        yard.Fight();
+        yard.Until(() => yard.States().Contains(Arcs.Bully.Ram!.States.WindUp), 10);
+        Lose(yard, s_bullyWeakPoints.Length);
+        yard.Run(8);
+        Assert.Contains(Arcs.Bully.Ram!.States.Failure, yard.States());
+        Assert.DoesNotContain(Arcs.Bully.Ram!.States.Success, yard.States());
+    }
+
     // How fast it runs at a player far away once it lost so many legs, in centimetres per second.
     private static double Speed(int lost)
     {
