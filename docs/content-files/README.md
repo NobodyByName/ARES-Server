@@ -72,6 +72,8 @@ change your server.
 | Whom a Bombardier or a Matriarch calls to its side, and when | `arcs/bombardier.json`, `arcs/matriarch.json`, `backup` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |
 | When a Leaper jumps or lets out a shockwave | `arcs/leaper.json`, `jump` and `shockwaves` | [ARC combat](arc-combat.md#shockwaves-and-long-jumps) |
+| Which laser a Queen fires, and when | `arcs/queen.json`, `lasers` | [ARC combat](arc-combat.md#lasers) |
+| When a Matriarch shields herself | `arcs/matriarch.json`, `shield` | [ARC combat](arc-combat.md#shield) |
 | When a Queen or a Matriarch stomps | `arcs/queen.json`, `arcs/matriarch.json`, `stomp` | [ARC combat](arc-combat.md#stomping) |
 | How the feet of a Queen or a Matriarch hurt | `arcs/queen.json`, `arcs/matriarch.json`, `trample` | [ARC combat](arc-combat.md#trampling) |
 | What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
