@@ -1194,6 +1194,7 @@ public static class PropertyNames
     public const string HasAdditiveSources = "bHasAdditiveSources";
     public const string HasAnimRootMotion = "bHasAnimRootMotion";
     public const string HasBase = "bHasBase";
+    public const string HasBeenDeployed = "bHasBeenDeployed";
     public const string HasBeenOpened = "bHasBeenOpened";
     public const string HasClientStoppedGrenade = "bHasClientStoppedGrenade";
     public const string HasEntryLandingTransform = "bHasEntryLandingTransform";
@@ -1202,6 +1203,7 @@ public static class PropertyNames
     public const string HasOverrideSources = "bHasOverrideSources";
     public const string HasOverrideSourcesWithIgnoreZAccumulate = "bHasOverrideSourcesWithIgnoreZAccumulate";
     public const string HasSpawnedActor = "bHasSpawnedActor";
+    public const string HasSpawnedCable = "bHasSpawnedCable";
     public const string HasStartedCountingDown = "bHasStartedCountingDown";
     public const string HasTriggeredEffect = "bHasTriggeredEffect";
     public const string Hidden = "bHidden";
@@ -1300,6 +1302,7 @@ public static class PropertyNames
     public const string ShouldSnapScaleWhenAttached = "bShouldSnapScaleWhenAttached";
     public const string ShowPlayerDebugInfo = "bShowPlayerDebugInfo";
     public const string ShowPlayerXpDebugInfo = "bShowPlayerXPDebugInfo";
+    public const string ShowSecondAnchor = "bShowSecondAnchor";
     public const string SimulatedPhysicSleep = "bSimulatedPhysicSleep";
     public const string SkipCloseOnError = "bSkipCloseOnError";
     public const string SkipLocalCauser = "bSkipLocalCauser";

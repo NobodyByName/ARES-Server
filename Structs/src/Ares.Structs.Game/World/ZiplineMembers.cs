@@ -18,8 +18,27 @@ public static class ZiplineClasses
     /// <summary>Class whose replication layout the line Blueprints use.</summary>
     public const string LineClass = "/Script/Angelscript.ZippableLine";
 
-    /// <summary>Class whose replication layout the launcher Blueprint uses.</summary>
-    public const string LauncherClass = "/Script/Angelscript.ActivatableStaticZipline";
+    /// <summary>Class whose replication layout a launcher uses on the wire: the Blueprint itself, which has replicated members.</summary>
+    public const string LauncherClass = Replication.ClassPaths.BpActivatableZiplineC;
+
+    /// <summary>Package of the line Blueprint a launcher spawns unless it names another.</summary>
+    public const string LauncherLinePackage = "/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZiplineObject";
+
+    /// <summary>Name of a launcher's component where its line starts, on its cannon.</summary>
+    public const string LineStart = "AttachmentPointBase";
+
+    /// <summary>Name of a launcher's component where its line ends, on its anchor.</summary>
+    public const string LineEnd = "AttachmentPointAnchor";
+
+    /// <summary>Seconds between a launcher's activation and its line (the timer of its Blueprint, in step with the animation).</summary>
+    public const double LaunchSeconds = 0.433;
+
+    /// <summary>
+    /// Distance from the end of a launched line within which a character attaching to it rides back towards the start
+    /// (<c>ForcedTravelDirectionThresholdHome</c>): the script default, which the launchers' line classes keep and
+    /// <see cref="LineBlueprint"/> does not (<see cref="ZiplineLineDefaults"/>).
+    /// </summary>
+    public const double LaunchedThresholdHome = 200;
 
     /// <summary>Name of a line's interaction component that attaches a character.</summary>
     public const string AttachInteraction = "AttachInteraction";
@@ -44,6 +63,11 @@ public static class ZiplineClasses
 
     /// <summary>Components every placed launcher actor has.</summary>
     public static IReadOnlyList<string> LauncherComponents { get; } = [ActivationInteraction, "DeployAnimation", DefaultSceneRoot];
+
+    /// <summary>
+    /// Components of a launcher that its deployment puts at their parents: the legs and the cannon, which are folded away before.
+    /// </summary>
+    public static IReadOnlyList<string> DeployedComponents { get; } = ["SM_Zipline_Foot_02", "SM_Zipline_Foot_03", "SM_Zipline_Canon"];
 }
 
 /// <summary>

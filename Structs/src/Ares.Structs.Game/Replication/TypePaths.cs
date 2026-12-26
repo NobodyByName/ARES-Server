@@ -8,6 +8,7 @@ public static class ClassPaths
     public const string BpPioneerPlayerStateC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerState.BP_PioneerPlayerState_C";
     public const string BpArcRaidersGameModeSalvageC = "/Game/Pioneer/Core/GameModes/BP_ArcRaidersGameModeSalvage.BP_ArcRaidersGameModeSalvage_C";
     public const string BpPioneerGameModeC = "/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C";
+    public const string BpActivatableZiplineC = "/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C";
     public const string BpDbnoFlareActorC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareActor.BP_DBNO_FlareActor_C";
     public const string BpDbnoFlareLauncherC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareLauncher.BP_DBNO_FlareLauncher_C";
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
@@ -19,6 +20,7 @@ public static class ClassPaths
     public const string BpMobilityGadgetSnapHookC = "/Game/Pioneer/Items/MobilityGadgets/SnapHook/BP_MobilityGadget_SnapHook.BP_MobilityGadget_SnapHook_C";
     public const string BpWItemDeployableJumpMineBaseC = "/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C";
     public const string BpItemBasicMeleeWeaponC = "/Game/Pioneer/Items/_GENERATED_/P2Prototype/BasicMeleeWeapon/BP_Item_BasicMeleeWeapon.BP_Item_BasicMeleeWeapon_C";
+    public const string ActivatableStaticZipline = "/Script/Angelscript.ActivatableStaticZipline";
     public const string ActorAudioDataComponent = "/Script/Angelscript.ActorAudioDataComponent";
     public const string AnnouncementHandlerComponent = "/Script/Angelscript.AnnouncementHandlerComponent";
     public const string AutobotModule = "/Script/Angelscript.AutobotModule";
@@ -178,6 +180,8 @@ public static class ClassPaths
     public const string WorldItem = "/Script/Angelscript.WorldItem";
     public const string WorldItemBase = "/Script/Angelscript.WorldItemBase";
     public const string WorldItemInterface = "/Script/Angelscript.WorldItemInterface";
+    public const string ZiplineAnchorActor = "/Script/Angelscript.ZiplineAnchorActor";
+    public const string ZiplineAnchorBase = "/Script/Angelscript.ZiplineAnchorBase";
     public const string AngelscriptAbilitySystemComponent = "/Script/AngelscriptGAS.AngelscriptAbilitySystemComponent";
     public const string AngelscriptAttributeSet = "/Script/AngelscriptGAS.AngelscriptAttributeSet";
     public const string Object = "/Script/CoreUObject.Object";
