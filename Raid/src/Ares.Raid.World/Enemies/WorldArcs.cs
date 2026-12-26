@@ -558,7 +558,7 @@ public sealed partial class WorldArcs
         int despawned = 0;
         _called.Clear();
         _arrivals.Clear();
-        _firePatches.Clear();
+        _fires.Clear();
         _missiles.Clear();
         for (int index = 0; index < _arcs.Count; index++)
         {

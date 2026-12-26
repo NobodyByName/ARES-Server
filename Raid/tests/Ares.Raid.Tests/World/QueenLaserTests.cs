@@ -3,6 +3,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -175,6 +176,33 @@ public sealed class QueenLaserTests
     private static bool Done(WalkerYard yard, ArcLaser laser) => yard.States().Contains(States(laser).Idle);
 
     private static void Fire(WalkerYard yard, ArcLaser laser) => yard.Until(() => Done(yard, laser), 30);
+
+    [Fact]
+    public void A_beam_scorches_the_ground_it_goes_over_for_five_seconds()
+    {
+        (WalkerYard yard, ArcLaser laser) = Yard(QueenLasers.SwipeCapabilityId);
+        yard.Until(() => yard.Arcs.Fires.Count > 0, 20);
+        WorldScorch ground = Assert.IsType<WorldScorch>(Assert.Single(yard.Arcs.Fires));
+        yard.Until(() => yard.States().Contains(States(laser).WindDown), 10);
+        double over = yard.Now;
+
+        // None behind the player while the beam ends at them.
+        Assert.InRange(ground.Flames.Count, 3, 6);
+        Assert.All(ground.Flames, flame => Assert.InRange(flame.Z, WalkerYard.FloorHeight - 1, WalkerYard.FloorHeight + 1));
+        Assert.All(ground.Flames.Zip(ground.Flames.Skip(1)).SkipLast(1), pair => Assert.True(ArcRoutes.Distance(pair.First, pair.Second) > laser.Scorch!.Radius));
+        yard.Until(() => yard.Arcs.Fires.Count == 0, 10);
+        Assert.InRange(yard.Now - over, 2, laser.Scorch!.Seconds + 0.1);
+    }
+
+    [Fact]
+    public void The_ground_cools_down_when_she_dies_in_the_middle_of_a_beam()
+    {
+        (WalkerYard yard, _) = Yard(QueenLasers.SwipeCapabilityId);
+        yard.Until(() => yard.Arcs.Fires.Count > 0, 20);
+        Assert.NotNull(yard.Arcs.Break(yard.Arc, TestGameData.Raid.Data.ArcDamage.ByClass[Arcs.Queen.Class.Class].Parts[QueenArc.FramePartId].Bone));
+        yard.Run(6);
+        Assert.Empty(yard.Arcs.Fires);
+    }
 
     // The Queen with one laser and nothing else, fighting a player ahead of her.
     private static (WalkerYard Yard, ArcLaser Laser) Yard(byte capability, Func<ArcLaserProfile, ArcLaserProfile>? change = null, params (Vector3D At, Vector3 Half)[] walls)

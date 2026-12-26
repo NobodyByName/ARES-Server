@@ -76,6 +76,11 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
     private double _movedAt;
     private int _hits;
 
+    // The ground the beam scorches, the last place it did, and where it meets the ground now.
+    private WorldScorch? _scorched;
+    private Double3 _scorchedAt;
+    private CollisionHit? _met;
+
     /// <inheritdoc/>
     public ArcAbilityKind Kind => ArcAbilityKind.Laser;
 
@@ -113,6 +118,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
                 return;
             }
 
+            Cool(now, arc, running.Laser, world);
             _runs = null;
             ground.Aim = null;
             world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"fired {_beams} of its {running.Laser.Name}, hurting players {_hits} times"), now);
@@ -121,6 +127,16 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         if (situation is { Dead: false, Held: false, TargetVisible: true, Target: not 0, TargetLocation: { } feet } && Best(now, situation, Double3.From(feet), world) is { } best)
         {
             Start(now, best, situation, world.Collision);
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Abandon(double now, WorldArc arc, IArcSurroundings world)
+    {
+        if (_runs is { Laser: var laser })
+        {
+            _met = null;
+            Cool(now, arc, laser, world);
         }
     }
 
@@ -214,6 +230,10 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
             Move(now, laser, muzzle, world.Collision);
             Touch(now, arc, option, muzzle, world);
         }
+        else if (run.WindsDown)
+        {
+            Cool(now, arc, laser, world);
+        }
         else if (run.Prepares && laser.Chase is null)
         {
             _place = Middle(_feet);
@@ -305,6 +325,44 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         {
             _hits += touch.Doses;
             world.Land(new ArcLaserLanding(arc, touch.Target, option.Laser, muzzle.ToVector3D(), touch.Entry.Point, touch.Entry.Normal, touch.Doses));
+        }
+
+        _met = touch.World;
+        if (option.Laser.Scorch is { } scorch && _met is { } met && (_scorched is null || (Double3.From(met.Point) - _scorchedAt).Length() > scorch.Radius))
+        {
+            Scorch(now, arc, scorch, met, world);
+        }
+    }
+
+    // The beam is over: it scorches the place it went out at too, and no more.
+    private void Cool(double now, WorldArc arc, ArcLaser laser, IArcSurroundings world)
+    {
+        if (laser.Scorch is { } scorch && _met is { } met)
+        {
+            Scorch(now, arc, scorch, met, world);
+        }
+
+        _scorched?.Finish();
+        (_scorched, _met) = (null, null);
+    }
+
+    // Only ground that is not too steep.
+    private void Scorch(double now, WorldArc arc, ArcLaserScorch scorch, CollisionHit met, IArcSurroundings world)
+    {
+        Double3 normal = Double3.From(met.Normal);
+        if (normal.Z <= Math.Cos(scorch.MaxSlope * Math.PI / 180))
+        {
+            return;
+        }
+
+        _scorchedAt = Double3.From(met.Point);
+        if (_scorched is null)
+        {
+            _scorched = world.Scorch(arc, scorch, body, met.Point, normal, now);
+        }
+        else
+        {
+            _scorched.Add(met.Point, normal, now);
         }
     }
 
