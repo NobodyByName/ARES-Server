@@ -96,6 +96,29 @@ public sealed class ArcDamageTests
         Assert.Equal((applied + 1, events), (((ArcHitReactions)sink).Applied, arcs.DamageEvents.Count));
     }
 
+    /// <summary>The client sends a bone whose name ends in a number as a text and that number.</summary>
+    [Fact]
+    public void Every_armor_plate_of_a_rocketeers_thrusters_takes_the_hits_on_it()
+    {
+        ScriptedPlayer session = new(loadout: WeaponTests.WithWeapons());
+        session.Possess();
+        WorldArcs arcs = session.Raid.Arcs;
+        Vector3D feet = session.Member.Spawn.Location;
+        Vector3D at = feet with { Z = feet.Z + 1500 };
+        WorldArc arc = arcs.Spawn(Arcs.Rocketeer, at, default)!;
+        arcs.Advance(1000);
+        IBulletHitSink sink = session.Raid.BulletHits.Sink!;
+        ArcHealth health = arcs.Health(arc)!;
+        ArcDamagePart[] plates = [.. health.Model.Parts.Where(part => part.Bone.StartsWith("ThrusterArmor_", StringComparison.Ordinal))];
+        Assert.Equal(16, plates.Length);
+        foreach (ArcDamagePart plate in plates)
+        {
+            sink.Hit(Shot(session.Member.Id, arc, at, 300, plate.Bone).FromHand(session.Raid));
+        }
+
+        Assert.All(plates, plate => Assert.True(health.Health[plate.PartId] < plate.MaxHealth, plate.Bone));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -402,7 +425,7 @@ public sealed class ArcDamageTests
     {
         Vector3D start = at with { X = at.X - distance };
         Vector3D end = at with { X = at.X + 1000 };
-        HitResult result = new() { BlockingHit = true, Location = at, ImpactPoint = at, TraceStart = start, TraceEnd = end, BoneName = new NetworkName(bone, 0) };
+        HitResult result = new() { BlockingHit = true, Location = at, ImpactPoint = at, TraceStart = start, TraceEnd = end, BoneName = NetworkName.Split(bone) };
         return new BulletHit(shooter, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Arc, arc.Guid, arc, result, 19000, at, 0);
     }
 

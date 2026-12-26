@@ -120,10 +120,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
 
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(who?.Location ?? hit.TraceStart)).Length();
         uint pawn = checked((uint)(who?.Pawn ?? 0));
-        _arcs.Shoot(arc, hit.Hit.BoneName.Text, hit.Shot, distance, point.ToVector3D(), pawn);
+        string bone = hit.Hit.BoneName.FullName;
+        _arcs.Shoot(arc, bone, hit.Shot, distance, point.ToVector3D(), pawn);
         if (hit.Shot?.Burn is { } burn)
         {
-            _ = _arcs.Ignite(arc, hit.Hit.BoneName.Text, burn, pawn, hit.At);
+            _ = _arcs.Ignite(arc, bone, burn, pawn, hit.At);
         }
     }
 }

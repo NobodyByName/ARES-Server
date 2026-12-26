@@ -118,7 +118,7 @@ public sealed class BulletHits
             _ => "unresolved",
         };
         return string.Create(CultureInfo.InvariantCulture,
-            $"{hit.Shooter} {hit.Function} bullet {hit.BulletId}: {target} 0x{hit.Actor:x} {hit.Component} bone {hit.Hit.BoneName.Text} "
+            $"{hit.Shooter} {hit.Function} bullet {hit.BulletId}: {target} 0x{hit.Actor:x} {hit.Component} bone {hit.Hit.BoneName.FullName} "
             + $"at {Describe(hit.Hit.ImpactPoint)} from {Describe(hit.Hit.TraceStart)} range {hit.RangeLeft:0}");
     }
 
