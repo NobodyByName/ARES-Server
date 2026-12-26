@@ -50,6 +50,7 @@ internal static partial class MapWorldExtractor
         SceneResolver scenes = new ComponentReader(packages).Scenes;
         LootLimiterReader limiters = new(scenes, layouts, mapPackage);
         DynamicLootSpawnerReader spawners = new(scenes, new CarryableClasses(packages, layouts), layouts, mapPackage);
+        BuriedSpawnerReader buried = new(new MapRuleSources(packages, layouts), scenes, mapPackage, dataLayers);
         PointOfInterestReader areas = new(scenes, layouts);
         List<CookedPackage> levels = [];
         foreach (MapCell cell in cells)
@@ -57,11 +58,12 @@ internal static partial class MapWorldExtractor
             CookedPackage package = packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives");
             limiters.ReadCell(cell, package);
             spawners.ReadCell(cell, package);
+            buried.ReadCell(cell, package);
             areas.ReadCell(cell, package);
             levels.Add(package);
         }
 
-        ImmutableArray<DynamicLootSpawner> spawnerRows = spawners.Build();
+        ImmutableArray<DynamicLootSpawner> spawnerRows = spawners.Build(buried.Rows);
         ImmutableArray<DynamicLootSpawner> carryableRows = spawners.BuildCarryables();
         ImmutableArray<DynamicLootSpawner> crashedArcRows = spawners.BuildCrashedArcs();
         ActivityTreeLoot groups = new ActivityTreeReader(layouts, mapPackage).Read(levels, spawnerRows, carryableRows, crashedArcRows, areas.LootValueOf);

@@ -257,6 +257,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.HealingItems, items.HealingItems, json.HealingItemDefinition);
         writer.WriteTable(GameTables.JumpMines, items.JumpMines, json.JumpMineDefinition);
         writer.WriteTable(GameTables.EmperorBeacons, items.EmperorBeacons, json.EmperorBeaconDefinition);
+        writer.WriteTable(GameTables.BuriedLoot, [items.BuriedLoot], json.BuriedLoot);
         writer.WriteTable(GameTables.MeleeAttacks, items.MeleeAttacks, json.MeleeAttackDefinition);
         writer.WriteTable(GameTables.PickupBodies, items.PickupBodies, json.PickupBody);
         writer.WriteTable(GameTables.ItemPingInfos, items.PingInfos, json.ItemPingInfo);

@@ -96,6 +96,9 @@ public static class GameTables
     /// </summary>
     public const string CrashedArcs = "crashed-arcs.json";
 
+    /// <summary>The loot that lies buried on the maps, its mine and the metal detectors (<see cref="Ares.Structs.Game.World.BuriedLoot"/>), one row.</summary>
+    public const string BuriedLoot = "buried-loot.json";
+
     /// <summary>
     /// The kinds of ARC Probes that land during raids (<see cref="Ares.Structs.Game.World.LandedProbe"/>), in the order of
     /// <see cref="Ares.Structs.Game.World.LandedProbeClasses.Blueprints"/>.

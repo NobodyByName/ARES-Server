@@ -69,6 +69,7 @@ internal static class GameDataReader
         LandedProbes = directory.Contains(GameTables.LandedProbes) || directory.Contains(GameTables.MapConditions)
             ? directory.ReadTable(GameTables.LandedProbes, s_json.LandedProbe)
             : [],
+        BuriedLoot = directory.Contains(GameTables.BuriedLoot) ? Single(directory, GameTables.BuriedLoot, s_json.BuriedLoot) : null,
         PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
         ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),

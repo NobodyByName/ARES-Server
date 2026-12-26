@@ -79,6 +79,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.LandedProbes"/>, empty when the table is missing: no ARC Probes land during raids then.</summary>
     public ImmutableArray<LandedProbe> LandedProbes { get; init; } = [];
 
+    /// <summary><see cref="GameTables.BuriedLoot"/>, null when the table is missing: nothing is buried then.</summary>
+    public BuriedLoot? BuriedLoot { get; init; }
+
     /// <summary><see cref="GameTables.PingInfos"/>, empty when the table is missing: pings then have no name or icon of their target.</summary>
     public ImmutableArray<PingInfo> PingInfos { get; init; } = [];
 
