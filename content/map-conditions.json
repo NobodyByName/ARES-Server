@@ -86,7 +86,7 @@
         null, "Ceasefire", null, null, null, null,
         null, "Frostbite", "Ceasefire", null, "NightRaid", null,
         "Ceasefire", null, null, null, "Ceasefire", null,
-        null, null, null, "Ceasefire", "NightRaid", "Frostbite"
+        null, "BuriedTreasure", null, "Ceasefire", "NightRaid", "Frostbite"
       ],
       "offRotation": ["ProbeHeist"]
     },

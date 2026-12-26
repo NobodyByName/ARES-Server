@@ -253,8 +253,12 @@ globalThis.AresContent = {
             },
             {
               "name": "Beachcombing",
-              "status": "missing",
-              "note": "Not in the menu: the dig spots, mines and detectors are missing."
+              "status": "present",
+              "note": "One hour a day on Riven Tides, with loot buried at every place the map has for some; how much more than in a regular raid is a guess. The game itself no longer runs it. The detectors to loot and the extra birds its menu entry promises are missing. Covered by server-side tests only; not yet shown in a live run.",
+              "waitingOn": [
+                "map-conditions",
+                "gadgets"
+              ]
             },
             {
               "name": "Ceasefire",
@@ -334,7 +338,7 @@ globalThis.AresContent = {
               "name": "Gadgets",
               "id": "gadgets",
               "status": "working",
-              "note": "The Snap Hook works. The Grappling Hook can be used too, not yet shown in a live run. The others are missing."
+              "note": "The Snap Hook works. The Grappling Hook and the two metal detectors can be used too, not yet shown in a live run. The others are missing."
             },
             {
               "name": "Healing and shield recharging",
@@ -3662,7 +3666,7 @@ globalThis.AresContent = {
               "name": "Dockmaster's Detector",
               "technical": "DA_Item_MetalDetector_01",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Finds buried loot while it is on, which takes gadget power and wears it. How its signal grows is a guess. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -3671,7 +3675,7 @@ globalThis.AresContent = {
               "name": "Mountaineer’s Detector",
               "technical": "DA_Item_MetalDetector_02",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Finds buried loot like the Dockmaster's, and also shows the way; how it does is a guess. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -14261,6 +14265,15 @@ globalThis.AresContent = {
               "technical": "BP_Probe_01_B",
               "status": "present",
               "note": "Come down during most raids on every map but Stella Montis and Pendola Pass, and take off again when nobody breaches them. Raiders breach the hatch, then anyone can search the three sides. A breach is loud and may call ARCs. What they hold is a guess. One that lands hurts nobody yet. Not yet shown in a live run."
+            },
+            {
+              "name": "Buried loot",
+              "technical": "BP_BuriedDetectableItemBase",
+              "status": "present",
+              "note": "Ammo boxes, medical bags, weapon cases, suitcases and single items under the ground of every map but Stella Montis. Raiders find them with a metal detector and dig them up; some bring up a Tick or a mine that goes off under who steps off it. What a suitcase holds is a guess, and the places with the key of the Storm Huts give nothing yet. Not yet shown in a live run.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Weapon racks",

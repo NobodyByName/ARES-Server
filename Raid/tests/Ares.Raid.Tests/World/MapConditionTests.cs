@@ -161,7 +161,7 @@ public sealed class MapConditionTests
             ["ElectromagneticStorm", "Harvester", "Spearmint", "WindStorm"], ["Frigate", "NightRaid", "ProbeHeist"]
         },
         { Structs.Game.GameNames.Maps.StellaMontis, [], ["NightRaid"], [] },
-        { Structs.Game.GameNames.Maps.RivenTides, ["Frostbite", "HarvestSeason", "ProbeHeist"], ["NightRaid", "ProbeHeist"], [] },
+        { Structs.Game.GameNames.Maps.RivenTides, ["BuriedTreasure", "Frostbite", "HarvestSeason", "ProbeHeist"], ["BuriedTreasure", "NightRaid", "ProbeHeist"], [] },
         { Structs.Game.GameNames.Maps.PendolaPass, [], ["Ceasefire", "NightRaid", "Redirection"], [] },
     };
 
