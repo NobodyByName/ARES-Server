@@ -105,6 +105,34 @@ public sealed class ArcShotDeliveryTests
     }
 
     [Fact]
+    public void What_follows_a_start_that_had_to_wait_comes_a_weapon_step_of_the_client_after_it()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        (uint frame, double time) = Ready(session, at);
+        WorldArc arc = Idle(session, at with { X = at.X + 800, Z = at.Z + 300 });
+        (_, time) = Stand(session, frame, time, at, 3);
+        int channel = ArcChannel(session, arc);
+        ulong target = session.Player.AiTarget;
+
+        // The start waits for the target's names while the weapon goes on.
+        ArcFireLog log = session.Raid.Arcs.FireLog(arc);
+        session.HoldAcknowledgements = true;
+        log.Add(new ArcCapabilityEventMessage(time, new CapabilityEvent(CapabilityEventType.Start, target, at, WaspRifle.CapabilityId, 1)));
+        session.Service(time);
+        log.Add(new ArcCapabilityStatesMessage(time + 0.03, [State(WaspRifle.States.Windup, 2)]));
+        session.HoldAcknowledgements = false;
+        session.AcknowledgeSent();
+
+        session.Service(time + 0.1);
+        Assert.Equal([CapabilityService.EventsField], Calls(session, channel, arc).Select(bunch => Assert.Single(bunch.Calls).Index));
+        session.Service(time + 0.11);
+        Assert.Single(Calls(session, channel, arc));
+        session.Service(time + 0.1 + (1.0 / 30));
+        Assert.Equal([CapabilityService.EventsField, CapabilityService.StatesField], Calls(session, channel, arc).Select(bunch => Assert.Single(bunch.Calls).Index));
+    }
+
+    [Fact]
     public void Fire_before_an_arc_s_channel_opens_does_not_reach_the_client()
     {
         ScriptedPlayer session = new();

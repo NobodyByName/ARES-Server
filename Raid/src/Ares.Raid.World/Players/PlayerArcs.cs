@@ -231,7 +231,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
     // reset is on its way), and the frames whose delivery is not known yet. Once the ARC is dead: whether its search
     // interaction is named and its death sent, and the last move of that interaction (its bunch, when and where to).
     // Evicted: it gives its channel up to a nearer ARC at its next update. FireCursor: the position in its fire log up to
-    // which the client has its calls.
+    // which the client has its calls. StartSentAt: when it was last sent a start of one of its weapons.
     private readonly record struct ArcLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink
     {
         public uint Sent { get; init; }
@@ -267,6 +267,8 @@ internal sealed partial class PlayerArcs : ILootingFamily
         public int SearchesAt { get; init; }
 
         public long FireCursor { get; init; }
+
+        public double StartSentAt { get; init; } = double.NegativeInfinity;
 
         // The number of the flame this client is shown (0 for none), and the keys of its list of gameplay cues.
         public int FlameShown { get; init; }
@@ -345,7 +347,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
                 return link;
             }
 
-            link = SendFlame(sender, World, arc, arcs.SendFire(player, sender, arc, link));
+            link = SendFlame(sender, World, arc, arcs.SendFire(player, sender, arc, link, now));
             if (World.IsWreck(arc) && !link.DeathSent)
             {
                 return Die(sender, arc, link);
