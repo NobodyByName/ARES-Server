@@ -4,6 +4,7 @@ using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -44,6 +45,7 @@ internal sealed class MapRuleSources
         {
             LevelScriptMembers.TimerHandlePath => LevelScriptMembers.TimerHandle,
             SplineComponentMembers.ClassPath => SplineComponentMembers.Schema,
+            ClassPaths.Actor => ActorMembers.Schema(ClassPaths.Actor, 0),
             _ => schemas.ForPath(path),
         });
         _defaults = new ObjectDefaults(packages, _classes.ForObject);

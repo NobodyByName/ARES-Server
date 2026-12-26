@@ -158,6 +158,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.Bridges"/>, empty when the table is missing.</summary>
     public ImmutableArray<BridgeGroup> Bridges { get; init; } = [];
 
+    /// <summary><see cref="MapTables.BirdFlocks"/>, empty when the table is missing.</summary>
+    public ImmutableArray<BirdFlock> BirdFlocks { get; init; } = [];
+
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
     public MultiProbeModel? MultiProbeModel { get; init; }
 

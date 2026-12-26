@@ -233,6 +233,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.QuestObjects(Name), rules.QuestObjects, json.QuestObject);
         }
 
+        if (!rules.BirdFlocks.IsEmpty)
+        {
+            writer.WriteTable(MapTables.BirdFlocks(Name), rules.BirdFlocks, json.BirdFlock);
+        }
+
         if (!rules.Bridges.IsEmpty)
         {
             writer.WriteTable(MapTables.Bridges(Name), rules.Bridges, json.BridgeGroup);

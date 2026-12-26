@@ -202,6 +202,7 @@ internal static class GameDataReader
             FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
             QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
+            BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

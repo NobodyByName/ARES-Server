@@ -12,6 +12,7 @@ public static class ClassPaths
     public const string BpDbnoFlareActorC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareActor.BP_DBNO_FlareActor_C";
     public const string BpDbnoFlareLauncherC = "/Game/Pioneer/Core/Gameplay/BP_DBNO_FlareLauncher.BP_DBNO_FlareLauncher_C";
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
+    public const string BpAmbientBirdsChaffinchC = "/Game/Pioneer/Effects/Blueprints/Animals/BP_AmbientBirds_Chaffinch.BP_AmbientBirds_Chaffinch_C";
     public const string BpDistantArcActivityManagerC = "/Game/Pioneer/Effects/DistantActivity/BP_DistantArcActivityManager.BP_DistantArcActivityManager_C";
     public const string BpFlashFreezeLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";

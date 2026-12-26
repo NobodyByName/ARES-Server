@@ -66,7 +66,7 @@ public static class GameReplication
         ];
 }
 
-/// <summary>Entries 0 to 247 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 248 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart0
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -74,6 +74,7 @@ internal static class GameReplicationPropertiesPart0
         new("/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C.bHasBeenDeployed", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL) { LayoutIndex = 1 },
         new("/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C.bHasSpawnedCable", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL),
         new("/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C.bShowSecondAnchor", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL) { LayoutIndex = 2 },
+        new("/Game/Pioneer/Effects/Blueprints/Animals/BP_AmbientBirds_Chaffinch.BP_AmbientBirds_Chaffinch_C.Overlapping", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL),
         new("/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C.bIsOpen", PropertyKind.BoolProperty, "bool", (PropertyFlags)0x8001140000220UL),
         new("/Script/ActorBlackBoard.ABBWeakPtr.MemberObj", PropertyKind.WeakObjectProperty, "TWeakObjectPtr<UObject>", (PropertyFlags)0x1C001040010205UL) { TypePath = "/Script/CoreUObject.Object" },
         new("/Script/ActorBlackBoard.ABInt.Quantization", PropertyKind.StructProperty, "FABIntQuantization", (PropertyFlags)0x48001000000000UL) { TypePath = "/Script/ActorBlackBoard.ABIntQuantization", StructFlags = (StructFlags)0x1201U, Children = ["/Script/ActorBlackBoard.ABIntQuantization.MaxVal", "/Script/ActorBlackBoard.ABIntQuantization.MinVal", "/Script/ActorBlackBoard.ABIntQuantization.SmallChangeBitCount"] },
@@ -322,7 +323,7 @@ internal static class GameReplicationPropertiesPart0
     ];
 }
 
-/// <summary>Entries 248 to 468 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 249 to 469 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart1
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -551,7 +552,7 @@ internal static class GameReplicationPropertiesPart1
     ];
 }
 
-/// <summary>Entries 469 to 652 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 470 to 653 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart2
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -743,7 +744,7 @@ internal static class GameReplicationPropertiesPart2
     ];
 }
 
-/// <summary>Entries 653 to 911 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 654 to 912 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart3
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1010,7 +1011,7 @@ internal static class GameReplicationPropertiesPart3
     ];
 }
 
-/// <summary>Entries 912 to 1181 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 913 to 1182 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart4
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1288,7 +1289,7 @@ internal static class GameReplicationPropertiesPart4
     ];
 }
 
-/// <summary>Entries 1182 to 1461 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1183 to 1462 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart5
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1576,7 +1577,7 @@ internal static class GameReplicationPropertiesPart5
     ];
 }
 
-/// <summary>Entries 1462 to 1649 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1463 to 1650 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart6
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1772,7 +1773,7 @@ internal static class GameReplicationPropertiesPart6
     ];
 }
 
-/// <summary>Entries 1650 to 1852 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1651 to 1853 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart7
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1983,7 +1984,7 @@ internal static class GameReplicationPropertiesPart7
     ];
 }
 
-/// <summary>Entries 1853 to 1900 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1854 to 1901 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart8
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -2039,7 +2040,7 @@ internal static class GameReplicationPropertiesPart8
     ];
 }
 
-/// <summary>Entries 0 to 125 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 126 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart0
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2050,6 +2051,7 @@ internal static class GameReplicationClassesPart0
         new("/Game/Pioneer/Core/GameModes/BP_ArcRaidersGameModeSalvage.BP_ArcRaidersGameModeSalvage_C", (ClassFlags)0xC4080CU, "/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C", [], [], 0x295E1466U),
         new("/Game/Pioneer/Core/GameModes/BP_PioneerGameMode.BP_PioneerGameMode_C", (ClassFlags)0xC4080DU, "/Script/Angelscript.PioneerGameModeSalvage", [], [], 0x295E1466U),
         new("/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C", (ClassFlags)0xC40804U, "/Script/Angelscript.ActivatableStaticZipline", ["/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C.bHasSpawnedCable", "/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C.bHasBeenDeployed", "/Game/Pioneer/Core/Gameplay/ActivatableZiplines/BP_ActivatableZipline.BP_ActivatableZipline_C.bShowSecondAnchor"], [], 0x2704983FU),
+        new("/Game/Pioneer/Effects/Blueprints/Animals/BP_AmbientBirds_Chaffinch.BP_AmbientBirds_Chaffinch_C", (ClassFlags)0xC40804U, "/Script/Engine.Actor", ["/Game/Pioneer/Effects/Blueprints/Animals/BP_AmbientBirds_Chaffinch.BP_AmbientBirds_Chaffinch_C.Overlapping"], [], 0xF193F594U),
         new("/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C", (ClassFlags)0xC40804U, "/Script/Engine.Actor", ["/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C.bIsOpen"], [], 0x2ED09B51U),
         new("/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [],
             [
@@ -2345,7 +2347,7 @@ internal static class GameReplicationClassesPart0
     ];
 }
 
-/// <summary>Entries 126 to 224 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 127 to 225 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2622,7 +2624,7 @@ internal static class GameReplicationClassesPart1
     ];
 }
 
-/// <summary>Entries 225 to 228 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 226 to 229 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart2
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =

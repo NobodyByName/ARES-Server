@@ -73,6 +73,7 @@ public sealed class MapData
         FlashFreezes = content.FlashFreezes;
         QuestObjects = content.QuestObjects;
         Bridges = content.Bridges;
+        BirdFlocks = content.BirdFlocks;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -294,6 +295,9 @@ public sealed class MapData
 
     /// <summary>The bridges that move, with their levers; none on most maps, and in game data older than them.</summary>
     public ImmutableArray<BridgeGroup> Bridges { get; }
+
+    /// <summary>The flocks of birds; empty on a map without any, and in game data older than them.</summary>
+    public ImmutableArray<BirdFlock> BirdFlocks { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

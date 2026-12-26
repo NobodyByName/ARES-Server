@@ -697,6 +697,7 @@ public static class PropertyNames
     public const string OutTotalPackets = "OutTotalPackets";
     public const string OutTotalPacketsLost = "OutTotalPacketsLost";
     public const string OutgoingHealingModifier = "OutgoingHealingModifier";
+    public const string Overlapping = "Overlapping";
     public const string OverrideIcon = "OverrideIcon";
     public const string OverrideText = "OverrideText";
     public const string Owner = "Owner";

@@ -28,6 +28,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="LaunchTowerBoxes">The boxes on the launch towers, or null on a map without any.</param>
 /// <param name="Husks">The wrecks of ARCs placed in the persistent level and the cells, or null on a map without any.</param>
 /// <param name="SupplyDepots">The supply depots placed in the persistent level and the cells, or null on a map without any.</param>
+/// <param name="BirdFlocks">The flocks of birds placed in the persistent level and the cells.</param>
 /// <param name="FlashFreezes">The flash freezes, or null on a map without any.</param>
 /// <param name="QuestObjects">The objects only players on a quest may use, placed in the persistent level and the cells.</param>
 /// <param name="DistantLandings">The distant ARC activity actors placed in the persistent level and the cells.</param>
@@ -57,6 +58,7 @@ internal sealed record MapRulesData(
     LaunchTowerBoxes? LaunchTowerBoxes,
     Husks? Husks,
     SupplyDepots? SupplyDepots,
+    ImmutableArray<BirdFlock> BirdFlocks,
     FlashFreezes? FlashFreezes,
     ImmutableArray<QuestObject> QuestObjects,
     ImmutableArray<DistantLandingsPlacement> DistantLandings,
@@ -115,6 +117,7 @@ internal static class MapRulesExtractor
         LaunchTowerBoxReader towerBoxes = new(sources, scenes);
         HuskReader husks = new(sources, scenes);
         SupplyDepotReader depots = new(sources, scenes);
+        BirdFlockReader birds = new(sources, scenes);
         FlashFreezeReader freezes = new(sources, components);
         QuestObjectReader questObjects = new(sources);
         DistantLandingsReader landings = new(sources, scenes);
@@ -150,6 +153,7 @@ internal static class MapRulesExtractor
             towerBoxes.ReadLevel(cell, package);
             husks.ReadLevel(cell, package);
             depots.ReadLevel(cell, package);
+            birds.ReadLevel(cell, package);
             freezes.ReadLevel(cell, package);
             questObjects.ReadLevel(cell.PackageName, package);
             landings.ReadLevel(cell.PackageName, package);
@@ -179,6 +183,7 @@ internal static class MapRulesExtractor
             towerBoxes.Build(),
             husks.Build(),
             depots.Build(),
+            birds.Build(),
             freezes.Build(),
             questObjects.Build(),
             landings.Build(),

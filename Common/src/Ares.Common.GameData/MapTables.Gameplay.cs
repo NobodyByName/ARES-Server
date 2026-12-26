@@ -153,6 +153,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string Bridges(string mapName) => GameDataFiles.MapFile(mapName, "bridges.json");
 
+    /// <summary>The flocks of birds the map places (<see cref="BirdFlock"/>), ordered by level and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string BirdFlocks(string mapName) => GameDataFiles.MapFile(mapName, "bird-flocks.json");
+
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string MultiProbeModel(string mapName) => GameDataFiles.MapFile(mapName, "multi-probe-model.json");
