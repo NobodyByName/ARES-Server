@@ -85,7 +85,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-70"></a>CUL Museum Crate 01 A | Present | Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-71"></a>CUL Museum Crate 02 A | Present | Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-72"></a>Fertilizer | Not implemented |  |
-| <a id="content-root-14-0-73"></a>Moss | Not implemented |  |
+| <a id="content-root-14-0-73"></a>Moss | Present | Not yet shown in a live run. |
 | <a id="content-root-14-0-74"></a>Antenaa XL 01 Lid 01 A | Not implemented |  |
 | <a id="content-root-14-0-75"></a>Antenaa XL 01 Lid 02 A | Not implemented |  |
 | <a id="content-root-14-0-76"></a>Gvt Bin Trash 01 A | Working | Drop rates are provisional. |
@@ -180,10 +180,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-165"></a>Wrh Wall Add M 02 A | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-166"></a>Wrh Wall Add S 01 A Panel Large | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-167"></a>Wrh Wall Add S 01 A Panel Small | Working | Drop rates are provisional. |
-| <a id="content-root-14-0-168"></a>Moss Rock | Not implemented |  |
-| <a id="content-root-14-0-169"></a>Agave | Not implemented |  |
-| <a id="content-root-14-0-170"></a>Resin | Not implemented |  |
-| <a id="content-root-14-0-171"></a>Mushroom Cluster 01 A | Not implemented |  |
+| <a id="content-root-14-0-168"></a>Moss Rock | Present | Not yet shown in a live run. |
+| <a id="content-root-14-0-169"></a>Agave | Present | Not yet shown in a live run. |
+| <a id="content-root-14-0-170"></a>Resin | Present | Not yet shown in a live run. |
+| <a id="content-root-14-0-171"></a>Mushroom Cluster 01 A | Present | Not yet shown in a live run. |
 | <a id="content-root-14-0-172"></a>Volcanic Rock Temp | Not implemented |  |
 | <a id="content-root-14-0-173"></a>Snow piles | Present | Can be searched in Cold Snap and Snowblind raids, and a few in every raid on Pendola Pass. They fill up again a few seconds after they were emptied. What they hold is a guess; not yet shown in a live run. |
 | <a id="content-root-14-0-174"></a>ARC husks | Present | The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run. |
