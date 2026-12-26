@@ -91,6 +91,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 : null),
         Offers,
         Experience,
+        Level,
         Skills,
         Friends,
         Voice,

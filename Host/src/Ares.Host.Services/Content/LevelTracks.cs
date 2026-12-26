@@ -55,6 +55,14 @@ public sealed class LevelTracks
         new(PlayerLevelGroupId, _levels.At(experience), experience, []),
     ];
 
+    /// <summary>The last player level.</summary>
+    public int LastPlayerLevel => _levels.Totals.Length;
+
+    /// <summary>The total experience at which a player reaches a level.</summary>
+    /// <param name="level">The level: 0 for a player who has not reached level 1, up to <see cref="LastPlayerLevel"/>.</param>
+    /// <returns>The total.</returns>
+    public long ExperienceAt(int level) => level == 0 ? 0 : _levels.Totals[level - 1];
+
     /// <summary>The player level <paramref name="experience"/> in total reaches, and the total the next one needs (null at the last level).</summary>
     public (int Level, long? NextTotal) PlayerLevel(long experience)
     {

@@ -97,6 +97,8 @@ The official value isn't known for:
 | --- | --- |
 | `experience <account>` | Shows the player's total and level. |
 | `experience <account> set <total>` | Replaces the total. The player sees it from their next sign-in or raid. |
+| `level <account>` | Shows the player's level and total. |
+| `level <account> set <level>` | Moves the player to the start of a level, up or down: 0 to the last one in `levels`. The player sees it from their next sign-in or raid. |
 
 ## Skill tree
 
