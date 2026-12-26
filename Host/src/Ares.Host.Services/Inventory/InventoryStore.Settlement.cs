@@ -89,15 +89,13 @@ public sealed partial class InventoryStore
                 items.Add(item);
             }
 
-            long gainedExperience = Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience);
             PlayerInventory candidate = _state with
             {
                 Revision = revision,
                 Loadout = PlayerInventory.Empty.Loadout,
                 RaidTicketId = null,
-                Experience = _state.Experience + gainedExperience,
+                Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
                 RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
-                Stats = UpdateStats(_state.KnownStats, result, lost, gainedExperience, placed.Values.SelectMany(items => items), brought),
                 Scrappy = _state.Scrappy is { } scrappy ? _rules.AfterRaid(scrappy, result.Seconds, result.Outcome == RaidOutcomes.Extracted, now.ToUnixTimeSeconds()) : null,
             };
             foreach ((InventoryArea area, List<OwnedItem> items) in placed)
@@ -151,48 +149,6 @@ public sealed partial class InventoryStore
 
         IEnumerable<InventoryItem> Records(bool safe) => carried.Where(item => item.Place == CarriedPlaces.SafePockets == safe)
             .SelectMany(item => (IEnumerable<InventoryItem>)[item.Item, .. item.Mods.Select(mod => mod.Item)]);
-    }
-
-    private static PlayerStats UpdateStats(
-        PlayerStats current,
-        RaidResult result,
-        bool lost,
-        long gainedExperience,
-        IEnumerable<OwnedItem> keptItems,
-        Dictionary<string, (InventoryArea Area, OwnedItem Item)> brought)
-    {
-        HashSet<string> broughtIds = brought.Values
-            .SelectMany(entry => (IEnumerable<OwnedItem>)[entry.Item, .. entry.Item.Mods ?? []])
-            .Select(item => item.InstanceId)
-            .ToHashSet(StringComparer.Ordinal);
-
-        long lootedStacks = 0;
-        long lootedQuantity = 0;
-        foreach (OwnedItem item in keptItems.SelectMany(entry => (IEnumerable<OwnedItem>)[entry, .. entry.Mods ?? []]))
-        {
-            if (broughtIds.Contains(item.InstanceId))
-            {
-                continue;
-            }
-
-            lootedStacks++;
-            lootedQuantity += item.Quantity;
-        }
-
-        bool isLost = lost || result.Outcome == RaidOutcomes.Lost;
-        bool isExtracted = !isLost && result.Outcome == RaidOutcomes.Extracted;
-        bool isReturned = !isLost && result.Outcome == RaidOutcomes.Returned;
-
-        return new PlayerStats
-        {
-            RaidsExtracted = current.RaidsExtracted + (isExtracted ? 1 : 0),
-            RaidsLost = current.RaidsLost + (isLost ? 1 : 0),
-            RaidsReturned = current.RaidsReturned + (isReturned ? 1 : 0),
-            SecondsInRaids = current.SecondsInRaids + result.Seconds,
-            ExperienceEarned = current.ExperienceEarned + gainedExperience,
-            ItemsLooted = current.ItemsLooted + lootedStacks,
-            ItemQuantityLooted = current.ItemQuantityLooted + lootedQuantity,
-        };
     }
 
     private static InventoryArea CarriedArea(string place) => place switch
