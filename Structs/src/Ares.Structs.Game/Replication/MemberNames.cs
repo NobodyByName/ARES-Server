@@ -1486,6 +1486,7 @@ public static class FunctionNames
     public const string MulticastSendAnimEventNetworkedPredicted = "MulticastSendAnimEventNetworked_Predicted";
     public const string MulticastAddFire = "Multicast_AddFire";
     public const string MulticastAddFireAttached = "Multicast_AddFireAttached";
+    public const string MulticastAddLocation = "Multicast_AddLocation";
     public const string MulticastArmorBreak = "Multicast_ArmorBreak";
     public const string MulticastBeginPredictiveDrop = "Multicast_BeginPredictiveDrop";
     public const string MulticastBroadcastServerError = "Multicast_BroadcastServerError";

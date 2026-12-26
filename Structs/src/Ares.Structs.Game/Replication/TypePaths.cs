@@ -153,6 +153,7 @@ public static class ClassPaths
     public const string PowerSwitchDropzoneActivatable = "/Script/Angelscript.PowerSwitchDropzoneActivatable";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
+    public const string ReplicatedMultiSphereDamageActor = "/Script/Angelscript.ReplicatedMultiSphereDamageActor";
     public const string SalvageExtractionMultiProbeContainer = "/Script/Angelscript.SalvageExtractionMultiProbeContainer";
     public const string SalvageExtractionPoint = "/Script/Angelscript.SalvageExtractionPoint";
     public const string SalvageExtractionPointBase = "/Script/Angelscript.SalvageExtractionPointBase";
