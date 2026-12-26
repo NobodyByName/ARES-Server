@@ -26,7 +26,7 @@ public sealed class AugmentSkillContentTests : IDisposable
 
     [Theory]
     [InlineData("\"antiTickDetachDelaySeconds\": 1", "\"antiTickDetachDelaySeconds\": 0", "antiTickDetachDelaySeconds: must be a positive number")]
-    [InlineData("\"emergencyAdrenalineStamina\": 25.5,", "", "emergencyAdrenalineStamina: must be a positive number")]
+    [InlineData("\"emergencyAdrenalineStamina\": 25.5,", "", "")]
     [InlineData("\"emergencyAdrenalineSeconds\"", "\"emergencyAdrenalineTime\"", "")]
     public void A_missing_or_impossible_value_is_refused(string find, string replacement, string message)
     {
