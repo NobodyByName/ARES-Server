@@ -184,6 +184,21 @@ pools are a guess.
 
 A pile has six husks, each with contents of its own. A Baron's hatch must be breached before anyone can search it.
 
+### Crashed ARC Couriers and Probes
+
+ARC Couriers and Probes lie crashed under a plume of smoke on every map but Stella Montis; Frozen Trail has only Couriers.
+The game files say where they can lie and how many a raid has, which depends on the map condition: about 20 to 25 in a
+regular raid on the Dam or the Spaceport, and 5 to 10 on the Buried City. Raiders breach the hatch, 10 seconds for a Courier
+and 15 for a Probe, then anyone can search the wreck.
+
+| Tag | Wrecks |
+| --- | --- |
+| `Loot.Activity.CourierWreckage` | ARC Couriers |
+| `Loot.Activity.ARCProbeCrashed` | ARC Probes |
+
+Each has a pool of `typePools`. The game files don't say what is in them, so both are a guess, with ARC Alloy, Powercells
+and, in a Courier, Spotter Relays.
+
 ### Loose items
 
 Each socket holds one stack. By default it's an item of the listed `tables` that is allowed at that spot, drawn by tier,

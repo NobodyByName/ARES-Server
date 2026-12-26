@@ -95,6 +95,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         Skills,
         Friends,
         Voice,
+        SharedLogs,
     ];
 
     /// <summary>Help lines shown after the commands.</summary>

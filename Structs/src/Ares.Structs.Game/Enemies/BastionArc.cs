@@ -57,6 +57,9 @@ public static class BastionArc
         SearchedPart = ("Scavengeable Part", HeadPartId),
         OtherSearchedParts = [4, 5, 6, 7, 16, 17, 22, 23, 28, 29, 34, 35, 40, 41, 46, 47],
         ThrowOff = new ArcThrowOff(ThrowOffCapabilityId, HeadPivotPartId),
+
+        // The weak point of its head takes what is behind it along, that of each leg the lower half of the leg.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [11] = [10], [21] = [17], [27] = [23], [33] = [29], [39] = [35], [45] = [41], [51] = [47] },
     };
 }
 

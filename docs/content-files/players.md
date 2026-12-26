@@ -275,6 +275,7 @@ on its rope are the game's own rules, which players' games run themselves, so th
 | --- | --- |
 | `durabilityPerHook` | Durability lost for each hook that held on to something, once it is back in hand, as a share of a new item's durability: from `0` (never wears) to `1` (gone after one). |
 
-A throw that catches nothing costs nothing. At no durability the hook can't be thrown any more.
+A throw that catches nothing costs nothing. At no durability the hook can't be thrown any more. The setting `gear-wear-rate`
+in `ares-host.conf` multiplies this loss, as it does that of weapons and shields: with `0` nothing wears.
 
 The value is a guess: the game gives a wear of 0.02 for a use of this item, but not what counts as a use.

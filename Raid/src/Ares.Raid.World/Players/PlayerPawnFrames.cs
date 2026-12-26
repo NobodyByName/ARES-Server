@@ -377,7 +377,14 @@ internal sealed partial class PlayerPawnFrames
             exhaustedShown = character.Exhausted;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
-            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(InSeat(member, character, frame, raid.WorldSeconds(now)), position, before, yaw, input.ActionRotation(frame)) with { Cold = cold, Grabbed = grabbed }, focus, member.Inventory.Blackboard,
+            double world = raid.WorldSeconds(now);
+            PawnMotion motion = Motion(InSeat(member, character, frame, world), position, before, yaw, input.ActionRotation(frame)) with
+            {
+                Cold = cold,
+                Grabbed = grabbed,
+                Held = raid.MultiProbeStates.Seat(member.Id, world),
+            };
+            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, motion, focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame), member.Skills.InFrames);
@@ -726,7 +733,13 @@ internal sealed partial class PlayerPawnFrames
         member.Grabs.Moves(EscapesOf(character), world);
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
         (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
-        _published = new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)) with { Cold = member.Cold?.Levels, Grabbed = member.Grabs.Sides },
+        PawnMotion motion = Motion(character, position, before, yaw, input.ActionRotation(tick)) with
+        {
+            Cold = member.Cold?.Levels,
+            Grabbed = member.Grabs.Sides,
+            Held = player.Raid.MultiProbeStates.Seat(member.Id, world),
+        };
+        _published = new PlayerMotion(tick, motion,
             [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
         {
             Client = member.Client,

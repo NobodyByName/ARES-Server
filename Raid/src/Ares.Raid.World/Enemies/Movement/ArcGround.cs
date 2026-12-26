@@ -109,7 +109,8 @@ internal abstract class ArcGround
 
     /// <summary>Tells it that a part of it broke, so it can go on without what is gone.</summary>
     /// <param name="attached">Whether a part is still on it.</param>
-    public virtual void Broke(Func<int, bool> attached)
+    /// <param name="broken">Whether a part broke itself; one that did not may still be gone with what it sat on.</param>
+    public virtual void Broke(Func<int, bool> attached, Func<int, bool> broken)
     {
     }
 

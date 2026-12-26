@@ -503,14 +503,10 @@ public sealed partial class PlayerChannels
     /// The wrecks of ARCs the map places: those this client has, the hatches this player breached, the containers they were the
     /// first to look into, and the breaches and searches they broke off; empty in a raid without any.
     /// </summary>
-    public string Husks
-    {
-        get
-        {
-            PlayerHusks own = _families.Of<PlayerHusks>();
-            return _raid.Husks is null ? "" : $"ready={own.Ready} breached={own.Breached} opened={own.Opened} cancelled={own.Cancelled}";
-        }
-    }
+    public string Husks => _raid.Husks is null ? "" : Wrecks(_families.Of<PlayerHusks>());
+
+    /// <summary>The same of the crashed ARC Couriers and Probes; empty in a raid without any.</summary>
+    public string CrashedArcs => _raid.CrashedArcs is null ? "" : Wrecks(_families.Of<PlayerCrashedArcs>());
 
     /// <summary>
     /// The map's supply depots: those this client has, the crates raiders brought in the raid and this player's among them, the
@@ -626,4 +622,6 @@ public sealed partial class PlayerChannels
     /// counted together under <c>other</c>.
     /// </summary>
     public IReadOnlyDictionary<string, int> IgnoredCalls => _ignoredCalls;
+
+    private static string Wrecks(PlayerWrecks own) => $"ready={own.Ready} breached={own.Breached} opened={own.Opened} cancelled={own.Cancelled}";
 }
