@@ -47,8 +47,29 @@ public sealed class RaidItems
         SnapHookIndex = checked((ushort)SnapHook.UsableIndex);
         GrapplingHookIndex = checked((ushort)names.GrapplingHook.UsableIndex);
         RubberDuckIndex = checked((ushort)Definitions.UsableIndex(Definitions.AssetIds[ItemTechnicalNames.RubberDuck]));
-        HeldItemClasses = Traits.All.Where(traits => traits.HeldClass is not null)
+        Gadgets = Definitions.CarriedItems
+            .Where(item => GadgetCatalog.KindsByTechnicalName.ContainsKey(item.TechnicalName)
+                && data.Items.GadgetItemsByTechnicalName.ContainsKey(item.TechnicalName))
+            .ToDictionary(item => checked((ushort)item.UsableIndex), item =>
+            {
+                GadgetItemDefinition extracted = data.Items.GadgetItemsByTechnicalName[item.TechnicalName];
+                GadgetKind kind = GadgetCatalog.KindsByTechnicalName[item.TechnicalName];
+                return new GadgetDefinition(
+                    item.TechnicalName,
+                    kind,
+                    extracted.ActivationCost / GadgetCatalog.MaxEnergy,
+                    extracted.ContinuousCost / GadgetCatalog.MaxEnergy,
+                    SuppressesArcSight: kind == GadgetKind.PhotoelectricCloak,
+                    extracted.GrantedAbility);
+            });
+        Dictionary<ushort, string> heldClasses = Traits.All.Where(traits => traits.HeldClass is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.HeldClass!);
+        foreach ((ushort index, _) in Gadgets)
+        {
+            heldClasses.TryAdd(index, data.Items.All[index].ItemClass);
+        }
+
+        HeldItemClasses = heldClasses;
         HealingItems = Traits.All.Where(traits => traits.Healing is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Healing!);
         Mines = Traits.All.Where(traits => traits.Mine is not null)
@@ -116,6 +137,17 @@ public sealed class RaidItems
 
     /// <summary>The shield class of each shield item, by usable index.</summary>
     public IReadOnlyDictionary<ushort, ShieldDefinition> Shields { get; }
+
+    /// <summary>Supported server-side gadgets, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, GadgetDefinition> Gadgets { get; private set; }
+
+    /// <summary>Returns a shallow copy with the specified gadget definitions (for tests running before gadget-items.json extraction).</summary>
+    internal RaidItems WithGadgets(IReadOnlyDictionary<ushort, GadgetDefinition> gadgets)
+    {
+        RaidItems copy = (RaidItems)MemberwiseClone();
+        copy.Gadgets = gadgets;
+        return copy;
+    }
 
     /// <summary>Usable index of the empty-handed item.</summary>
     public ushort UnarmedIndex { get; }
