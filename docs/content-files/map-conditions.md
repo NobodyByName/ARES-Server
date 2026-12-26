@@ -75,15 +75,13 @@ What the timetable doesn't say:
 
 The maps in `offRotation` follow the game files, which hold ARCs, loot and places for the condition there.
 
-Some conditions are only placeholders or in no list, because what sets them apart is not in ARES yet and they would play like a
-plain raid:
+Some conditions are in no list, because what sets them apart is not in ARES yet and they would play like a plain raid:
 
-| Name | What is missing | In the rotation |
-| --- | --- | --- |
-| `CacheThemAll` | The raider caches that destroy themselves. | No |
-| `ProbeHeist` | The ARC probes that land during the raid. | Placeholder |
-| `HuskusPocus` | The husks that shock whoever searches them. | No |
-| `BuriedTreasure` | The dig spots, mines and detectors. | No |
+| Name | What is missing |
+| --- | --- |
+| `CacheThemAll` | The raider caches that destroy themselves. |
+| `HuskusPocus` | The husks that shock whoever searches them. |
+| `BuriedTreasure` | The dig spots, mines and detectors. |
 
 What works of the others is in the [content map](../content-map/README.md).
 
@@ -195,6 +193,11 @@ they keep in it, from 0 to 1. How much the game takes is not known, so half is a
 
 A lightning strike stuns the ARCs near it. How near is in the game files; how long is not, so ARES takes the time of a
 [Jolt Mine](players.md#mines).
+
+## Prospecting Probes
+
+ARC Probes come down one after another, far more often than in a regular raid, and some of them have better loot. How that works, what
+is a guess and what is missing: [ARC Probes](arc-probes.md).
 
 ## Redirection
 

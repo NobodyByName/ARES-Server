@@ -159,7 +159,7 @@ globalThis.AresContent = {
               "name": "Raids under a map condition",
               "id": "map-conditions",
               "status": "present",
-              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Prospecting Probes are plain raids until ARES has it."
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess."
             },
             {
               "name": "Night Raid",
@@ -243,8 +243,8 @@ globalThis.AresContent = {
             },
             {
               "name": "Prospecting Probes",
-              "status": "missing",
-              "note": "Not in the menu: the ARC probes that land during the raid are missing, and without them it is a plain raid."
+              "status": "present",
+              "note": "The ARCs and the loot of a regular raid, a little less loot on Blue Gate, and ARC Probes that come down one after another, some with better loot. Raiders breach one, which is loud and may call ARCs, then anyone can search it; one nobody breaches takes off again. When its states change, how far ARCs hear it, how they come and what is inside are guesses. A probe that lands hurts nobody yet. Not yet shown in a live run."
             },
             {
               "name": "Husk Graveyard",
@@ -14254,7 +14254,13 @@ globalThis.AresContent = {
               "name": "Crashed ARC Probes",
               "technical": "BP_ProbeCrashed_02",
               "status": "present",
-              "note": "Wrecks under a plume of smoke on every map but Stella Montis and Pendola Pass, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. What it holds is a guess. The noise and the waves of ARCs that belong to them in the game are missing. Not yet shown in a live run."
+              "note": "Wrecks under a plume of smoke on every map but Stella Montis and Pendola Pass, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. A breach is loud, and a third of them call a Hornet and a Wasp. What it holds, how far ARCs hear it and how they come are guesses. Not yet shown in a live run."
+            },
+            {
+              "name": "Landed ARC Probes",
+              "technical": "BP_Probe_01_B",
+              "status": "present",
+              "note": "Come down during most raids on every map but Stella Montis and Pendola Pass, and take off again when nobody breaches them. Raiders breach the hatch, then anyone can search the three sides. A breach is loud and may call ARCs. What they hold is a guess. One that lands hurts nobody yet. Not yet shown in a live run."
             },
             {
               "name": "Weapon racks",
