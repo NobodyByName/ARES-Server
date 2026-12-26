@@ -18,7 +18,8 @@ public sealed class ArcHoverTiltTests
     private const double Height = 20;
     private const double Slope = 20;
 
-    private static readonly ArcCrawlingProfile s_skulker = (ArcCrawlingProfile)TestGameData.Raid.ArcBuilds[Arcs.Skulker].Profile.Movement!;
+    // Read by each test, not once for the class: without game data that would fail them all instead of skipping them.
+    private static ArcCrawlingProfile Skulker => (ArcCrawlingProfile)TestGameData.Raid.ArcBuilds[Arcs.Skulker].Profile.Movement!;
 
     [Theory]
     [InlineData(0)]
@@ -147,7 +148,7 @@ public sealed class ArcHoverTiltTests
     {
         ArcCrawlerBody body = Placed(Ground((new Vector3(200, 2000, 10), new Vector3D(0, 0, -10), Quaternion.Identity), (new Vector3(4000, 4000, 10), new Vector3D(0, 0, -210), Quaternion.Identity)), 0);
         body.Tilt!.Keep(Working(lost));
-        body.Drive = lost.Length == 0 ? ArcCrawlingMultipliers.Unbroken : s_skulker.BrokenThrusterMultipliers[lost.Length - 1];
+        body.Drive = lost.Length == 0 ? ArcCrawlingMultipliers.Unbroken : Skulker.BrokenThrusterMultipliers[lost.Length - 1];
         Run(body, 1);
         for (int step = 0; step < 12 / Step; step++)
         {
@@ -167,7 +168,7 @@ public sealed class ArcHoverTiltTests
 
     [Fact]
     public void Its_file_places_as_many_thrusters_as_it_has() =>
-        Assert.Equal(Arcs.Skulker.Blackboard.Thrusters, s_skulker.Tilt!.Thrusters.Count);
+        Assert.Equal(Arcs.Skulker.Blackboard.Thrusters, Skulker.Tilt!.Thrusters.Count);
 
     private static bool[] Working(int[] lost) => [.. Enumerable.Range(0, 4).Select(thruster => !lost.Contains(thruster))];
 
@@ -181,11 +182,11 @@ public sealed class ArcHoverTiltTests
         }
     }
 
-    private static void Walk(ArcCrawlerBody body, Double3 goal) => body.Walk(Step, goal, s_skulker.AlertSpeed, 10000);
+    private static void Walk(ArcCrawlerBody body, Double3 goal) => body.Walk(Step, goal, Skulker.AlertSpeed, 10000);
 
     private static ArcCrawlerBody Placed(CollisionWorld ground, double yaw)
     {
-        ArcCrawlerBody body = new(s_skulker, ground);
+        ArcCrawlerBody body = new(Skulker, ground);
         body.Place(new Double3(0, 0, 100), yaw * Math.PI / 180);
         return body;
     }
