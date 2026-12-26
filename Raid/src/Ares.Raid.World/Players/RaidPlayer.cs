@@ -48,12 +48,12 @@ public sealed class RaidPlayer
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
         Gas = new PlayerGas(Vitals);
-        Grabs = new PlayerGrabs(Vitals, Skills.Has(GameNames.SkillTags.AutomaticTickDetach) ? PlayerGrabs.AntiTickDetachDelaySeconds : null);
+        Grabs = new PlayerGrabs(Vitals, Skills.Has(GameNames.SkillTags.AutomaticTickDetach) ? gameData.AugmentSkills.AntiTickDetachDelaySeconds : null);
         StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
-            ? new ShieldBreakStaminaBoost(Vitals, blocked: () => StaminaLeft is { RechargeBlockedByFumes: true })
+            ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         double regenRate = Math.Max(

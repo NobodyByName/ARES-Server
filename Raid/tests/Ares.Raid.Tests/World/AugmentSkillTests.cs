@@ -248,21 +248,21 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        PlayerGrabs grabs = new(vitals, PlayerGrabs.AntiTickDetachDelaySeconds);
+        PlayerGrabs grabs = new(vitals, TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds);
 
         Assert.True(grabs.Grab(1, Start));
         Assert.True(grabs.Grab(2, Start + 0.1));
         Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + 0.1));
 
-        grabs.Advance(Start + PlayerGrabs.AntiTickDetachDelaySeconds - 0.01);
-        Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + PlayerGrabs.AntiTickDetachDelaySeconds - 0.01));
+        grabs.Advance(Start + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds - 0.01);
+        Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(Start + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds - 0.01));
 
-        const double DetachAt = Start + PlayerGrabs.AntiTickDetachDelaySeconds;
-        grabs.Advance(DetachAt);
-        Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(DetachAt));
+        double detachAt = Start + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds;
+        grabs.Advance(detachAt);
+        Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(detachAt));
         Assert.False(grabs.HeldBy(1));
         Assert.False(grabs.HeldBy(2));
-        Assert.False(grabs.Grab(3, DetachAt + 0.1));
+        Assert.False(grabs.Grab(3, detachAt + 0.1));
     }
 
     [Fact]
@@ -286,8 +286,8 @@ public sealed class AugmentSkillTests
         (_, double atWithout) = withoutSkill.Settle(30, 100);
         double worldAtWithout = withoutSkill.Raid.WorldSeconds(atWithout);
         Assert.True(withoutSkill.Member.Grabs.Grab(1, worldAtWithout));
-        withoutSkill.Raid.Tick(atWithout + PlayerGrabs.AntiTickDetachDelaySeconds + 1);
-        Assert.Equal(GrabbedPhase.Held, withoutSkill.Member.Grabs.PhaseAt(withoutSkill.Raid.WorldSeconds(atWithout + PlayerGrabs.AntiTickDetachDelaySeconds + 1)));
+        withoutSkill.Raid.Tick(atWithout + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds + 1);
+        Assert.Equal(GrabbedPhase.Held, withoutSkill.Member.Grabs.PhaseAt(withoutSkill.Raid.WorldSeconds(atWithout + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds + 1)));
 
         SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.AutomaticTickDetach))];
         ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
@@ -295,8 +295,8 @@ public sealed class AugmentSkillTests
         (_, double atWith) = withSkill.Settle(30, 100);
         double worldAt = withSkill.Raid.WorldSeconds(atWith);
         Assert.True(withSkill.Member.Grabs.Grab(1, worldAt));
-        withSkill.Raid.Tick(atWith + PlayerGrabs.AntiTickDetachDelaySeconds + 0.05);
-        Assert.NotEqual(GrabbedPhase.Held, withSkill.Member.Grabs.PhaseAt(withSkill.Raid.WorldSeconds(atWith + PlayerGrabs.AntiTickDetachDelaySeconds + 0.05)));
+        withSkill.Raid.Tick(atWith + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds + 0.05);
+        Assert.NotEqual(GrabbedPhase.Held, withSkill.Member.Grabs.PhaseAt(withSkill.Raid.WorldSeconds(atWith + TestGameData.Raid.AugmentSkills.AntiTickDetachDelaySeconds + 0.05)));
     }
 
     [Fact]
@@ -317,7 +317,7 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        ShieldBreakStaminaBoost boost = new(vitals);
+        ShieldBreakStaminaBoost boost = new(vitals, TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina);
 
         // Non-breaking hit does not trigger.
         PlayerDamageOutcome chip = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 1, ArmorZone.Body));
@@ -328,7 +328,7 @@ public sealed class AugmentSkillTests
         double fullShield = vitals.Shield.MaxHealth;
         PlayerDamageOutcome firstBreak = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body));
         Assert.True(firstBreak.ShieldBroke);
-        Assert.Equal((float)ShieldBreakStaminaBoost.DefaultStaminaBoost, boost.Take());
+        Assert.Equal((float)TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, boost.Take());
         Assert.Equal(0, boost.Take());
 
         // Second break during cooldown is ignored.
@@ -343,7 +343,7 @@ public sealed class AugmentSkillTests
         Assert.True(vitals.SetShieldHealth(fullShield));
         clock[0] = Start + ShieldBreakStaminaBoost.DefaultCooldownSeconds;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
-        Assert.Equal((float)ShieldBreakStaminaBoost.DefaultStaminaBoost, boost.Take());
+        Assert.Equal((float)TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, boost.Take());
     }
 
     [Fact]
@@ -353,7 +353,7 @@ public sealed class AugmentSkillTests
         bool[] fumes = [true];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        ShieldBreakStaminaBoost boost = new(vitals, blocked: () => fumes[0]);
+        ShieldBreakStaminaBoost boost = new(vitals, TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, blocked: () => fumes[0]);
 
         double fullShield = vitals.Shield.MaxHealth;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
@@ -365,7 +365,7 @@ public sealed class AugmentSkillTests
         Assert.True(vitals.SetShieldHealth(fullShield));
         clock[0] = Start + 1;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
-        Assert.Equal((float)ShieldBreakStaminaBoost.DefaultStaminaBoost, boost.Take());
+        Assert.Equal((float)TestGameData.Raid.AugmentSkills.EmergencyAdrenalineStamina, boost.Take());
     }
 
     [Fact]

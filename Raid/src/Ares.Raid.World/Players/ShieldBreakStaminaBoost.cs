@@ -7,15 +7,12 @@ namespace Ares.Raid.World.Players;
 /// <c>DA_CharacterSkill_EmergencyADDS</c>).
 /// <para>
 /// Note: <c>GE_CharacterSkill_EmergencyADDS</c> exports no magnitude or cooldown modifiers in game data, so the boost
-/// defaults to <see cref="DefaultStaminaBoost"/> and the cooldown to <see cref="DefaultCooldownSeconds"/>.
+/// comes from <c>content/augment-skills.json</c> and the cooldown defaults to <see cref="DefaultCooldownSeconds"/>.
 /// </para>
 /// <para>Not thread-safe: the raid's game loop owns it.</para>
 /// </summary>
 public sealed class ShieldBreakStaminaBoost
 {
-    /// <summary>Default stamina granted when the shield breaks (a full stamina bar).</summary>
-    public const double DefaultStaminaBoost = 100;
-
     /// <summary>Default cooldown in seconds before another shield break may grant the boost.</summary>
     public const double DefaultCooldownSeconds = StaminaParameters.DamageBoostCooldownSeconds;
 
@@ -27,7 +24,7 @@ public sealed class ShieldBreakStaminaBoost
     /// <param name="amount">Stamina granted when the shield breaks.</param>
     /// <param name="cooldownSeconds">Seconds before another shield break can trigger the boost.</param>
     /// <param name="blocked">Whether something keeps the character from getting stamina now: the boost is skipped and stays ready.</param>
-    public ShieldBreakStaminaBoost(PlayerVitals vitals, double amount = DefaultStaminaBoost,
+    public ShieldBreakStaminaBoost(PlayerVitals vitals, double amount,
         double cooldownSeconds = DefaultCooldownSeconds, Func<bool>? blocked = null)
     {
         ArgumentNullException.ThrowIfNull(vitals);

@@ -68,12 +68,6 @@ public readonly record struct GrabRemoval(long By, double CompletesAt, double Se
 /// </summary>
 public sealed class PlayerGrabs
 {
-    /// <summary>
-    /// Default seconds before Anti-Tick Field (<c>DA_CharacterSkill_AntiTickField</c>) automatically detaches grabbing Ticks.
-    /// Game data exports no duration modifier for this switched skill.
-    /// </summary>
-    public const double AntiTickDetachDelaySeconds = 0.5;
-
     private static readonly double s_releaseSeconds = GrabbedEffects.Release.Duration ?? throw new InvalidOperationException("The release has no duration");
 
     // Where an ARC holds on, with the heading the place faces relative to the character's, in radians.
