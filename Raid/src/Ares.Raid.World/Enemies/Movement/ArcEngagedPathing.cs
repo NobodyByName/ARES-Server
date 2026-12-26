@@ -18,6 +18,9 @@ internal sealed class ArcEngagedPathing
     // It leaves its path when it is this far from it, in centimetres.
     private const double LeaveDistance = 500;
 
+    // A point this far from the one it was asked for a step before is another one, not the same one moving, in centimetres.
+    private const double OtherPointDistance = 100;
+
     // Steps between checks that a straight way is still clear, and the steps it waits after a search found no path.
     private const int RecheckSteps = 5;
     private const int FailedPauseSteps = 150;
@@ -29,6 +32,7 @@ internal sealed class ArcEngagedPathing
     private readonly ArcFlightSafety _safety;
     private readonly double _speed;
     private Double3? _goal;
+    private Double3? _asked;
     private Double3? _failed;
     private AirPathSearch? _search;
     private AirPath? _path;
@@ -55,8 +59,11 @@ internal sealed class ArcEngagedPathing
     /// <param name="goal">The point.</param>
     public bool Failed(Double3 goal) => _failed is { } failed && (failed - goal).Length() < 1;
 
+    /// <summary>Whether it has no way to where it flies, as its latest search found none, and does not look for one now.</summary>
+    public bool Lost => _failed is not null && _path is null && _search is null && !_straight;
+
     /// <summary>Forgets the way it was on.</summary>
-    public void Reset() => (_goal, _search, _path, _straight) = (null, null, null, false);
+    public void Reset() => (_goal, _asked, _search, _path, _straight) = (null, null, null, null, false);
 
     /// <summary>Spends one step's search budget.</summary>
     public void Step()
@@ -89,12 +96,13 @@ internal sealed class ArcEngagedPathing
         if (Moved(goal) || (_path is null && _search is null && ++_recheck >= RecheckSteps))
         {
             _recheck = 0;
-            _goal = goal;
+            (_goal, _failed) = (goal, null);
             _straight = Straight(position, goal);
             _search = _straight ? null : _finder.Begin(position, goal, _speed);
             _path = _straight ? null : _path;
         }
 
+        _asked = goal;
         if (_path is not { } path)
         {
             return _straight ? (goal, (goal - position).Length()) : null;
@@ -126,12 +134,18 @@ internal sealed class ArcEngagedPathing
     }
 
     // Whether it has to look for a way to a point: a new one, or the one it is on its way to moved out of clear sight of its
-    // path's end, or far where it cannot tell (the point lies in blocked space, or it is still looking).
+    // path's end, or far where it cannot tell (the point lies in blocked space, or it is still looking). While it waits for
+    // the search for its first way, only another point counts: one starting over as its point moves would never end.
     private bool Moved(Double3 goal)
     {
-        if (_goal is not { } previous)
+        if (_goal is not { } previous || _asked is not { } asked)
         {
             return true;
+        }
+
+        if (_path is null && !_straight)
+        {
+            return (asked - goal).Length() > OtherPointDistance || (_search is null && (previous - goal).Length() > LeaveDistance);
         }
 
         AirOctree octree = _finder.Octree;

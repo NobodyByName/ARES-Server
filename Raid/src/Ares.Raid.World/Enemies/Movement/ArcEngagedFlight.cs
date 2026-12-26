@@ -42,8 +42,8 @@ public enum ArcEngagedMode
 /// where the way is clear for its body with its clearance (<see cref="ArcFlightSafety"/>) and along a path of the air
 /// navigation where it is not (<see cref="ArcEngagedPathing"/>). The points it looks from are vantage points
 /// (<see cref="ArcVantageFinder"/>) that see what it looks at, such as through a door or a hole into a building, never
-/// over a roof its target is under. Every point it flies to while engaged lies within its leash of its home. Once it is
-/// idle again it flies back to its home, the point of its route it left, and <see cref="Returned"/> says when it is there to
+/// over a roof its target is under; one that is under cover itself also looks from points inside. Every point it flies to
+/// while engaged lies within its leash of its home. Once it is idle again it flies back to its home, the point of its route it left, and <see cref="Returned"/> says when it is there to
 /// hand back to its idle movement. It is deterministic for its seed.
 /// </summary>
 public sealed class ArcEngagedFlight : IArcPilot
@@ -381,7 +381,7 @@ public sealed class ArcEngagedFlight : IArcPilot
             return _pilot.Steer(location, state.Velocity, state.Yaw, location, 0, _goalVelocity, facing, cap);
         }
 
-        Double3? spot = _wayOut?.Toward(location, point, _pathing?.Failed(point) == true, Body.StuckSeconds, state.Clock);
+        Double3? spot = _wayOut?.Toward(location, point, _pathing?.Lost == true, Body.StuckSeconds, state.Clock);
         BackingOut = spot?.ToVector3D();
         _pilot.BacksOut = spot is not null;
         if (spot is { } open)
@@ -601,10 +601,15 @@ public sealed class ArcEngagedFlight : IArcPilot
     // null while its finder searches or when it found none.
     private Double3? Vantage(Double3 location, double clock)
     {
-        if (_vantage is { } point && (_pathing?.Failed(point) == true || _stuck.Update(clock, location, !At(point, location))))
+        if (_vantage is { } point)
         {
-            _vantages.Reject(point);
-            _vantage = null;
+            // The next point has its own time to be reached.
+            bool unreachable = _pathing?.Failed(point) == true;
+            if (_stuck.Update(clock, location, !unreachable && !At(point, location)) || unreachable)
+            {
+                _vantages.Reject(point);
+                _vantage = null;
+            }
         }
 
         if (_vantage is null && _vantages.Best is { } best)
@@ -615,10 +620,10 @@ public sealed class ArcEngagedFlight : IArcPilot
         return _vantage;
     }
 
-    // Returning: back to its home at its idle cruise speed; there it is returned.
+    // Returning: back to its home at its idle cruise speed; there it is returned, or where it is when there is no way home.
     private ArcEngagedLeg Returning(Double3 location)
     {
-        Returned |= (_home - location).Length() <= _settings.ReturnDistance;
+        Returned |= (_home - location).Length() <= _settings.ReturnDistance || _pathing?.Failed(_home) == true;
         return new ArcEngagedLeg(_home, null, _profile.CruiseSpeed);
     }
 

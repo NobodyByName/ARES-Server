@@ -265,10 +265,15 @@ internal sealed class ArcEngagedSearch
     // time; null while its finder searches or when it found none.
     private Double3? Vantage(Double3 location, double clock)
     {
-        if (_point is { } point && (_unreachable(point) || _stuck.Update(clock, location, (point - location).Length() > ArriveDistance)))
+        if (_point is { } point)
         {
-            _finder.Reject(point);
-            _point = null;
+            // The next point has its own time to be reached.
+            bool unreachable = _unreachable(point);
+            if (_stuck.Update(clock, location, !unreachable && (point - location).Length() > ArriveDistance) || unreachable)
+            {
+                _finder.Reject(point);
+                _point = null;
+            }
         }
 
         if (_point is null && _finder.Best is { } best)
