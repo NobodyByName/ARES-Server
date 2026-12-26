@@ -33,7 +33,7 @@ public sealed class PlayerArrivalTests
         ChannelBunch[] sent = [.. session.Sent.Where(bunch => Trail(session, bunch)).OrderBy(bunch => bunch.Sequence)];
         Assert.Equal(2, sent.Length);
 
-        // The component is named right before the open, whose content already fills it.
+        // The component is named before the open, whose content already fills it.
         int opened = session.Sent.IndexOf(sent[0]);
         Assert.Contains(session.Sent.Take(opened), bunch => bunch.PackageExports && Roots(bunch).SequenceEqual([arrival.Spline]));
         BitReader reader = new(sent[0].Payload, sent[0].PayloadBits);

@@ -29,7 +29,7 @@ public sealed class PlayerShellTests
         WorldMissile shell = Launch(session, arc, at, 2000);
         Fly(session, at += 0.001);
 
-        // The component is named right before the open, whose content already gives it the velocity.
+        // The component is named before the open, whose content already gives it the velocity.
         int opened = session.Sent.FindIndex(bunch => bunch.Opened && session.Raid.Channels.Missiles.Contains(bunch.Channel));
         Assert.True(opened > 0);
         Assert.Contains(session.Sent.Take(opened), bunch => bunch.PackageExports && ObjectExports.Read(Reader(bunch)).Roots.SequenceEqual([shell.Prediction]));
