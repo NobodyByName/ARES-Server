@@ -173,16 +173,18 @@ public sealed class PropertyReaderTests
             new PropertyField("Tags", PropertyType.StructOf(EngineStructs.GameplayTagContainer)),
             new PropertyField("Turn", PropertyType.StructOf(EngineStructs.Rotator)),
             new PropertyField("Small", PropertyType.StructOf(EngineStructs.Vector3F)),
+            new PropertyField("Changed", PropertyType.StructOf(StructSchema.NativeStruct("OnChanged", NativeLayout.MulticastDelegate))),
         ]);
         byte[] block =
         [
-            .. PropertyBlocks.Header(0, 1, 2, 3, 4, 5),
+            .. PropertyBlocks.Header(0, 1, 2, 3, 4, 5, 6),
             .. PropertyBlocks.Header(0, 1), .. PropertyBlocks.Header(0), .. PropertyBlocks.Name(Name("Tag.A")), .. BitConverter.GetBytes(9),
             .. PropertyBlocks.Vector(1, 2, 3),
             .. PropertyBlocks.Name(Name("/Game/Other")), .. PropertyBlocks.Name(Name("Other")), .. PropertyBlocks.String(""),
             .. BitConverter.GetBytes(2), .. PropertyBlocks.Name(Name("Tag.A")), .. PropertyBlocks.Name(Name("Tag.B")),
             .. PropertyBlocks.Vector(10, 20, 30),
             .. BitConverter.GetBytes(1f), .. BitConverter.GetBytes(2f), .. BitConverter.GetBytes(3f),
+            .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(5), .. PropertyBlocks.Name(Name("Alpha")),
         ];
 
         PropertyBag bag = Read(block, schema, out int end);
@@ -195,6 +197,7 @@ public sealed class PropertyReaderTests
         Assert.Equal(["Tag.A", "Tag.B"], bag.Get<string[]>("Tags"));
         Assert.Equal(new Rotator(10, 20, 30), bag.Get<Rotator>("Turn"));
         Assert.Equal(new Vector3D(1, 2, 3), bag.Get<Vector3D>("Small"));
+        Assert.Equal([new DelegateValue(new ObjectReference(5), "Alpha")], bag.Get<object[]>("Changed"));
         Assert.Equal(block.Length, end);
     }
 

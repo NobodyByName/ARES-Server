@@ -36,6 +36,9 @@ public enum NativeLayout
     /// <summary>A key of a rich curve: three mode bytes, then six floats (<see cref="AnimationFormats.RichCurveKeySize"/> bytes).</summary>
     RichCurveKey,
 
+    /// <summary>A delegate many can listen to: a four-byte count, then each listener's object and the name of its function.</summary>
+    MulticastDelegate,
+
     /// <summary>No bytes at all: a stored value of it holds nothing.</summary>
     Nothing,
 
