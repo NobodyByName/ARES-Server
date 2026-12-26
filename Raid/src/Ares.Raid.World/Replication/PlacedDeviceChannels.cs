@@ -41,6 +41,10 @@ internal interface IPlacedDevices<in TState>
 internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
     where TState : struct, IEquatable<TState>
 {
+    // Devices whose exports may wait for the client at the same time. All exports share the control channel, whose queue has an
+    // end: a client that takes long to load has a whole map to get at once, and would be dropped when it is full.
+    private const int MaxExporting = 8;
+
     private readonly Dictionary<int, (Stage Stage, ReliableKey[] Keys, TState Shown)> _devices = [];
     private readonly HashSet<int> _failed = [];
 
@@ -111,6 +115,8 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
         int channel = channels.Channel(device);
         switch (stage)
         {
+            case Stage.Closed when present && _devices.Values.Count(other => other.Stage == Stage.Exporting && Array.Exists(other.Keys, sender.Pending)) >= MaxExporting:
+                return;
             case Stage.Closed when present:
                 (stage, keys) = (Stage.Exporting, [.. devices.ExportBunches(device).Select(sender.Queue)]);
                 break;
