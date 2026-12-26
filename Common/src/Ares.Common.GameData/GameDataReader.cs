@@ -197,6 +197,7 @@ internal static class GameDataReader
             LaunchTowerBoxes = directory.Contains(MapTables.LaunchTowerBoxes(map)) ? Single(directory, MapTables.LaunchTowerBoxes(map), s_json.LaunchTowerBoxes) : null,
             Husks = directory.Contains(MapTables.Husks(map)) ? Single(directory, MapTables.Husks(map), s_json.Husks) : null,
             FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
+            QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

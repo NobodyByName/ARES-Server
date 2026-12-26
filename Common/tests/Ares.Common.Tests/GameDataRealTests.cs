@@ -503,6 +503,27 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_objects_placed_for_quests_are_in_the_maps_levels_and_name_what_they_count_for()
+    {
+        MapData[] maps = [.. Data.Maps.Where(map => !map.QuestObjects.IsEmpty)];
+        Assert.SkipWhen(maps.Length == 0, "The game data was extracted before it held the quest objects, or without their maps.");
+
+        Assert.All(maps, map =>
+        {
+            Assert.Equal(map.QuestObjects.Length, map.QuestObjects.Select(item => (item.Cell, item.Actor)).Distinct().Count());
+            Assert.All(map.QuestObjects, item =>
+            {
+                Assert.True(item.Cell == map.MapPackage || map.StreamingCells.Contains(item.Cell), item.Cell);
+                Assert.NotEmpty(item.Interactions);
+                Assert.All(item.Interactions, interaction => Assert.NotEmpty(interaction.Quests));
+
+                // Everyone may search the containers the map places, whatever a search counts for.
+                Assert.DoesNotContain(map.PlacedLoot, loot => loot.Cell == item.Cell && loot.Actor == item.Actor);
+            });
+        });
+    }
+
+    [RealDataFact]
     public void The_wrecks_a_map_places_are_searched_with_a_hold_and_a_Baron_after_its_breach()
     {
         MapData[] maps = [.. Data.Maps.Where(map => map.Husks is not null)];

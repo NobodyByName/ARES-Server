@@ -149,6 +149,9 @@ public sealed record MapContent
     /// <summary>The one row of <see cref="MapTables.FlashFreezes"/>, or null when the table is missing.</summary>
     public FlashFreezes? FlashFreezes { get; init; }
 
+    /// <summary><see cref="MapTables.QuestObjects"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestObject> QuestObjects { get; init; } = [];
+
     /// <summary>The one row of <see cref="MapTables.MultiProbeModel"/>, or null when the table is missing.</summary>
     public MultiProbeModel? MultiProbeModel { get; init; }
 

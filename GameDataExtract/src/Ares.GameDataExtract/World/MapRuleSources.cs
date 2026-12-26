@@ -38,6 +38,7 @@ internal sealed class MapRuleSources
             [FrigateMembers.EffectHandleName] = FrigateMembers.EffectHandle,
             [BunkerEntranceMembers.AudioGrainName] = BunkerEntranceMembers.AudioGrain,
             [LootContainerBlueprintMembers.ComponentSelectionStruct] = LootContainerBlueprintMembers.ComponentSelection,
+            [InteractQuestMembers.EventName] = InteractQuestMembers.Event,
         });
         _classes = new ClassSchemas(packages, path => path switch
         {

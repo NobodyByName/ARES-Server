@@ -70,6 +70,7 @@ public sealed class MapData
         LaunchTowerBoxes = content.LaunchTowerBoxes;
         Husks = content.Husks;
         FlashFreezes = content.FlashFreezes;
+        QuestObjects = content.QuestObjects;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -282,6 +283,9 @@ public sealed class MapData
 
     /// <summary>The blizzards that come and go in raids on the map; null on a map without any, and in game data older than them.</summary>
     public FlashFreezes? FlashFreezes { get; }
+
+    /// <summary>The placed objects only players on a quest may use; none in game data older than them.</summary>
+    public ImmutableArray<QuestObject> QuestObjects { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }
