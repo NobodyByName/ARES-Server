@@ -403,11 +403,13 @@ public sealed class PingTests
         Ping ping = Spawned(mate);
         Assert.Equal((PingCategory.None, true, false), (ping.Information.Category, ping.OnStranger, ping.RequiresSight));
         Assert.Equal([Tag(GameNames.PingTags.EnemyRaider), Tag(GameNames.PingTags.Dead)], ping.Tags);
-        if (TestGameData.Data.PingInfos.TryGetValue(GameNames.DeadRaiderClass, out PingInfo? deadInfo))
+        if (!TestGameData.Data.PingInfos.TryGetValue(GameNames.DeadRaiderClass, out PingInfo? deadInfo))
         {
-            Assert.Equal(deadInfo.Icon, ping.Information.Icon);
-            Assert.Equal(new StringTableText(deadInfo.Title!.Table, deadInfo.Title.Key), ping.Information.Description);
+            return;
         }
+
+        Assert.Equal(deadInfo.Icon, ping.Information.Icon);
+        Assert.Equal(new StringTableText(deadInfo.Title!.Table, deadInfo.Title.Key), ping.Information.Description);
     }
 
     [Fact]

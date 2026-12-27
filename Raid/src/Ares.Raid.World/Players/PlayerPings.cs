@@ -356,21 +356,23 @@ internal sealed class PlayerPings : IPlayerFamily
 
             foreach (PingAnswer answer in ping.Answers.Where(answer => answer.Broadcast == PingBroadcast.Global && !_heard.Contains(answer.Id)).OrderBy(answer => answer.Id))
             {
-                if (PingIntents.DialogueIntentTag(answer.Intent) is { } replyTag
-                    && player.Raid.State.FindPlayer(answer.Player) is { } from && player.Mapped(from.Pawn))
+                if (PingIntents.DialogueIntentTag(answer.Intent) is not { } replyTag
+                    || player.Raid.State.FindPlayer(answer.Player) is not { } from || !player.Mapped(from.Pawn))
                 {
-                    DialoguePing dialogue = new(
-                        answer.Id,
-                        player.Raid.GameData.Data.GameplayTags.Find(replyTag),
-                        null,
-                        ping.Position,
-                        from.Pawn,
-                        0,
-                        from.Squad,
-                        []);
-                    calls.Send(PingCalls.Dialogue(dialogue, calls.TagCount));
-                    _heard.Add(answer.Id);
+                    continue;
                 }
+
+                DialoguePing dialogue = new(
+                    answer.Id,
+                    player.Raid.GameData.Data.GameplayTags.Find(replyTag),
+                    null,
+                    ping.Position,
+                    from.Pawn,
+                    0,
+                    from.Squad,
+                    []);
+                calls.Send(PingCalls.Dialogue(dialogue, calls.TagCount));
+                _heard.Add(answer.Id);
             }
         }
     }
