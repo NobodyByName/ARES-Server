@@ -14,7 +14,7 @@
         null, "HarvestSeason", "Harvester", "Spearmint", null, "Spearmint"
       ],
       "optional": [
-        "Ceasefire", null, "NightRaid", null, null, null,
+        "Ceasefire", null, "NightRaid", "HuskusPocus", null, null,
         null, "Frigate", null, "Ceasefire", null, "Frostbite",
         null, null, "NightRaid", null, "ElectromagneticStorm", null,
         null, null, "Ceasefire", null, "Extractor", null
@@ -34,7 +34,7 @@
         null, null, "Ceasefire", "Frigate", null, null,
         "NightRaid", null, null, "Frostbite", null, "Ceasefire"
       ],
-      "offRotation": ["WindStorm", "Extractor", "ProbeHeist"]
+      "offRotation": ["WindStorm", "Extractor", "ProbeHeist", "HuskusPocus"]
     },
     "Spaceport": {
       "regular": [
@@ -64,7 +64,7 @@
         null, "Ceasefire", null, "Ceasefire", null, null,
         "LockedGate", "Frostbite", null, null, "Ceasefire", null
       ],
-      "offRotation": ["NightRaid", "WindStorm"]
+      "offRotation": ["NightRaid", "WindStorm", "HuskusPocus"]
     },
     "MountainCompound": {
       "regular": [null],
@@ -98,7 +98,7 @@
         null, "Blizzard", null, null, null, "Blizzard",
         null, "Ceasefire", null, "Blizzard", null, "Blizzard"
       ],
-      "offRotation": ["NightRaid"]
+      "offRotation": ["NightRaid", "HuskusPocus"]
     }
   }
 }

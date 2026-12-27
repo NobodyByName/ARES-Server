@@ -254,8 +254,11 @@ globalThis.AresContent = {
             },
             {
               "name": "Husk Graveyard",
-              "status": "missing",
-              "note": "Not in the menu: the husks that shock whoever searches them are missing, and without them it is a plain raid."
+              "status": "present",
+              "note": "One hour a day on Dam Battlegrounds and off rotation on Buried City, Spaceport, The Blue Gate and Cold Trail: searching an unopened placed ARC husk shocks the raider with the Hornet stun. Covered by server-side tests only; not yet shown in a live run.",
+              "waitingOn": [
+                "map-conditions"
+              ]
             },
             {
               "name": "Beachcombing",

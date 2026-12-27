@@ -88,7 +88,7 @@ public sealed class MapConditionContentTests : IDisposable
     [InlineData("\"stormArcSight\": 0.5", "\"stormArcSight\": 1.5", "stormArcSight")]
     [InlineData("\"stormArcHearing\": 0.5", "\"stormArcHearing\": -1", "stormArcHearing")]
     [InlineData("\"regular\": [null],", "\"regular\": [\" \"],", "MountainCompound")]
-    [InlineData("\"offRotation\": [\"NightRaid\"]", "\"offRotation\": [\" \"]", "FrozenTrail")]
+    [InlineData("\"offRotation\": [\"NightRaid\", \"HuskusPocus\"]", "\"offRotation\": [\" \"]", "FrozenTrail")]
     [InlineData("\"turnMinutes\": 60", "\"turnMinutes\": 60, \"extra\": 1", "")]
     public void Values_out_of_range_are_refused(string find, string replacement, string message)
     {

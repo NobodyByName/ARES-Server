@@ -221,6 +221,34 @@ public sealed class HuskTests
         Assert.Null(player.Raid.Husks.Get(Rocketeer).Containers[0].Shared.Player);
     }
 
+    [RealDataFact]
+    public void Husk_graveyard_shocks_the_first_search_of_a_placed_husk()
+    {
+        ScriptedRaiders plain = new(Player());
+        ScriptedPlayer unshocked = plain.First;
+        Assert.False(unshocked.Raid.HuskGraveyard);
+        plain.Press(unshocked, At(plain, unshocked, Rocketeer));
+        plain.Run(6.5);
+        Assert.Equal("ready=3 breached=0 opened=1 cancelled=0", unshocked.Channels.Husks);
+        Assert.Equal(ElectrifiedPhase.None, unshocked.Member.Electrification.PhaseAt(unshocked.Raid.WorldSeconds(unshocked.Raid.Clock())));
+
+        RoundConfiguration condition = RealGameData.Require().MapConditions["HuskusPocus"];
+        ScriptedRaiders graveyard = new(Player(condition));
+        ScriptedPlayer shocked = graveyard.First;
+        Assert.True(shocked.Raid.HuskGraveyard);
+        graveyard.Press(shocked, At(graveyard, shocked, Rocketeer));
+        graveyard.Run(6.0);
+        Assert.Equal("ready=3 breached=0 opened=1 cancelled=0", shocked.Channels.Husks);
+        Assert.Equal(ElectrifiedPhase.Stunned, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
+
+        // A second search of an opened husk after the shock wears off does not shock again.
+        graveyard.Run(5.0);
+        Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
+        graveyard.Press(shocked, Use(shocked, Rocketeer, 0));
+        graveyard.Run(2.0);
+        Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
+    }
+
     private static Husks Design(Vector3D start)
     {
         string above = SyntheticHarvester.Animation("DA_InteractionAnimation_PryFromAbove");
@@ -249,10 +277,10 @@ public sealed class HuskTests
         new(new BeaconContainer(search, items, default, alignment, null, hold, false, hold > 0, null, animation, lootType, 8, []), HoldsEverySearch: false);
 
     // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player()
+    private static ScriptedPlayer Player(RoundConfiguration? condition = null)
     {
         _ = RealGameData.Require();
-        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value) { Member = { Vanished = true } };
+        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition) { Member = { Vanished = true } };
     }
 
     // Puts a player at a container of a wreck, with its level; the interaction there.

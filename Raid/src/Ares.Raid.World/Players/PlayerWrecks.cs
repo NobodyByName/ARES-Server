@@ -216,6 +216,8 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
         {
             GiveItems(player, list, player.Raid.Clock());
         }
+
+        OnOpened(player, target.Husk, world);
     }
 
     /// <inheritdoc />
@@ -259,6 +261,14 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
 
     /// <summary>Gives a new copy of the family channels of its own.</summary>
     protected abstract void CopyChannels();
+
+    /// <summary>Called the first time a container of this wreck is opened.</summary>
+    /// <param name="player">The player who opened it.</param>
+    /// <param name="husk">Wreck index.</param>
+    /// <param name="world">World time.</param>
+    protected virtual void OnOpened(IPlayerChannelsContext player, int husk, double world)
+    {
+    }
 
     private static bool Breaching(HuskStates husks, long player, int husk) => husks.Get(husk).Hold is { } hold && hold.Player == player;
 

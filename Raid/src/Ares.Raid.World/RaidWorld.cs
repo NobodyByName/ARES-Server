@@ -63,6 +63,7 @@ public sealed partial class RaidWorld
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
         Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
+        HuskGraveyard = round.ContentQuery.Matches([RoundConfigurationAssets.HuskusPocusContentTag]);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
@@ -407,6 +408,9 @@ public sealed partial class RaidWorld
 
     /// <summary>Whether players cannot hurt or knock out each other in this raid.</summary>
     public bool Ceasefire { get; }
+
+    /// <summary>Whether searching a placed ARC husk shocks the player in this raid.</summary>
+    public bool HuskGraveyard { get; }
 
     /// <summary>Lighting tag.</summary>
     public string Lighting { get; }

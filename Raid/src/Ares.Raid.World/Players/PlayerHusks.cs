@@ -36,4 +36,13 @@ internal sealed class PlayerHusks(ChannelRange channels) : PlayerWrecks
 
     /// <inheritdoc />
     protected override void CopyChannels() => _husks = _husks.Copy();
+
+    /// <inheritdoc />
+    protected override void OnOpened(IPlayerChannelsContext player, int husk, double world)
+    {
+        if (player.Raid.HuskGraveyard)
+        {
+            player.Member.Electrification.Electrify(world);
+        }
+    }
 }
