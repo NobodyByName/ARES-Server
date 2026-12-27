@@ -91,6 +91,18 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ItemPingInfos"/>, empty when the table is missing: pings on items then have no name or icon.</summary>
     public ImmutableArray<ItemPingInfo> ItemPingInfos { get; init; } = [];
 
+    /// <summary><see cref="GameTables.QuestTargets"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestTarget> QuestTargets { get; init; } = [];
+
+    /// <summary><see cref="GameTables.QuestEnemies"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestEnemy> QuestEnemies { get; init; } = [];
+
+    /// <summary><see cref="GameTables.QuestItemGroups"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestItemGroups> QuestItemGroups { get; init; } = [];
+
+    /// <summary><see cref="GameTables.QuestClasses"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestClass> QuestClasses { get; init; } = [];
+
     /// <summary><see cref="GameTables.MenuAugments"/>.</summary>
     public ImmutableArray<MenuItem> MenuAugments { get; init; } = [];
 

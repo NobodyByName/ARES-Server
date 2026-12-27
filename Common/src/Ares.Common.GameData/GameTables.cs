@@ -118,6 +118,21 @@ public static class GameTables
     public const string ItemPingInfos = "item-ping-infos.json";
 
     /// <summary>
+    /// The objects, areas and photo targets the goals of quests can name (<see cref="Ares.Structs.Game.World.QuestTarget"/>), ordered
+    /// by name (ordinal).
+    /// </summary>
+    public const string QuestTargets = "quest-targets.json";
+
+    /// <summary>What the goals of quests can name each ARC by (<see cref="Ares.Structs.Game.World.QuestEnemy"/>), ordered by class path (ordinal).</summary>
+    public const string QuestEnemies = "quest-enemies.json";
+
+    /// <summary>The groups of every item that is in one for quests (<see cref="Ares.Structs.Game.World.QuestItemGroups"/>), by usable index.</summary>
+    public const string QuestItemGroups = "quest-item-groups.json";
+
+    /// <summary>The classes whose objects count for quests when used (<see cref="Ares.Structs.Game.World.QuestClass"/>), ordered by class path (ordinal).</summary>
+    public const string QuestClasses = "quest-classes.json";
+
+    /// <summary>
     /// Menu definitions (<see cref="MenuItem"/>) of every augment and the inventory structures of their loadout
     /// frames and augment slot, ordered by asset id.
     /// </summary>

@@ -73,6 +73,10 @@ internal static class GameDataReader
         BuriedLoot = directory.Contains(GameTables.BuriedLoot) ? Single(directory, GameTables.BuriedLoot, s_json.BuriedLoot) : null,
         PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
         ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
+        QuestTargets = directory.Contains(GameTables.QuestTargets) ? directory.ReadTable(GameTables.QuestTargets, s_json.QuestTarget) : [],
+        QuestEnemies = directory.Contains(GameTables.QuestEnemies) ? directory.ReadTable(GameTables.QuestEnemies, s_json.QuestEnemy) : [],
+        QuestItemGroups = directory.Contains(GameTables.QuestItemGroups) ? directory.ReadTable(GameTables.QuestItemGroups, s_json.QuestItemGroups) : [],
+        QuestClasses = directory.Contains(GameTables.QuestClasses) ? directory.ReadTable(GameTables.QuestClasses, s_json.QuestClass) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),
         MenuGadgets = directory.ReadTable(GameTables.MenuGadgets, s_json.MenuItem),
@@ -215,6 +219,10 @@ internal static class GameDataReader
             SupplyDepots = directory.Contains(MapTables.SupplyDepots(map)) ? Single(directory, MapTables.SupplyDepots(map), s_json.SupplyDepots) : null,
             FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
             QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
+            QuestAreas = directory.Contains(MapTables.QuestAreas(map)) ? directory.ReadTable(MapTables.QuestAreas(map), s_json.QuestArea) : [],
+            QuestPhotoTargets = directory.Contains(MapTables.QuestPhotoTargets(map))
+                ? directory.ReadTable(MapTables.QuestPhotoTargets(map), s_json.QuestPhotoTarget)
+                : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
             BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))

@@ -164,6 +164,12 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.QuestObjects"/>, empty when the table is missing.</summary>
     public ImmutableArray<QuestObject> QuestObjects { get; init; } = [];
 
+    /// <summary><see cref="MapTables.QuestAreas"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestArea> QuestAreas { get; init; } = [];
+
+    /// <summary><see cref="MapTables.QuestPhotoTargets"/>, empty when the table is missing.</summary>
+    public ImmutableArray<QuestPhotoTarget> QuestPhotoTargets { get; init; } = [];
+
     /// <summary><see cref="MapTables.Bridges"/>, empty when the table is missing.</summary>
     public ImmutableArray<BridgeGroup> Bridges { get; init; } = [];
 

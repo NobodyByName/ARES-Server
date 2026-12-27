@@ -63,6 +63,9 @@ internal sealed class SceneResolver
         _placedLevels = placedLevels ?? ImmutableDictionary<string, Transform>.Empty;
     }
 
+    /// <summary>Whether <paramref name="export"/> is a component of one of the supported scene component classes.</summary>
+    public bool IsScene(ZenExport export) => s_sceneClasses.ContainsKey(export.Class);
+
     /// <summary>The class path, scene part index and native tail of a scene component class.</summary>
     /// <exception cref="InvalidDataException">The export's class is not a supported scene component class.</exception>
     public (string ClassPath, int ScenePart, NativeTail Tail) SceneClass(ZenExport export)

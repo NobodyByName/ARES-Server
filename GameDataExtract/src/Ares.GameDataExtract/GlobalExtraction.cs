@@ -123,6 +123,9 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.CrashedArcs, assets.CrashedArcs, json.CrashedArc);
         writer.WriteTable(GameTables.LandedProbes, assets.LandedProbes, json.LandedProbe);
         writer.WriteTable(GameTables.PingInfos, assets.PingInfos, json.PingInfo);
+        writer.WriteTable(GameTables.QuestTargets, assets.QuestTargets, json.QuestTarget);
+        writer.WriteTable(GameTables.QuestEnemies, assets.QuestEnemies, json.QuestEnemy);
+        writer.WriteTable(GameTables.QuestClasses, assets.QuestClasses, json.QuestClass);
         writer.WriteTable(GameTables.RaidMaps, assets.RaidMaps, json.RaidMap);
         writer.WriteTable(GameTables.MapConditions, assets.MapConditions, json.RoundConfiguration);
         writer.WriteTable(GameTables.ZiplineDefaults, [assets.ZiplineDefaults], json.ZiplineLineDefaults);
@@ -200,6 +203,9 @@ internal sealed record GlobalExtraction
             Table(GameTables.CrashedArcs, () => new CrashedArcReader(rules).Read()),
             Table(GameTables.LandedProbes, () => new LandedProbeReader(rules).Read()),
             Table(GameTables.PingInfos, () => new PingInfoReader(sources).Read()),
+            Table(GameTables.QuestTargets, () => QuestTargetReader.Targets(registry)),
+            Table(GameTables.QuestEnemies, () => QuestTargetReader.Enemies(sources, arcs)),
+            Table(GameTables.QuestClasses, () => new QuestClassReader(sources, rules).Read()),
             RaidMapReader.Read(sources, [.. maps.Select(map => map.World)], scenarios),
             [.. RoundConfigurationAssets.MapConditions.Select(conditions.Read)],
             ZiplineDefaultsReader.Read(rules),
@@ -264,6 +270,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.MeleeAttacks, items.MeleeAttacks, json.MeleeAttackDefinition);
         writer.WriteTable(GameTables.PickupBodies, items.PickupBodies, json.PickupBody);
         writer.WriteTable(GameTables.ItemPingInfos, items.PingInfos, json.ItemPingInfo);
+        writer.WriteTable(GameTables.QuestItemGroups, items.QuestGroups, json.QuestItemGroups);
         writer.WriteTable(GameTables.MenuAugments, items.Menu.Augments, json.MenuItem);
         writer.WriteTable(GameTables.MenuCurrency, items.Menu.Currency, json.MenuItem);
         writer.WriteTable(GameTables.MenuGadgets, items.Menu.Gadgets, json.MenuItem);
@@ -296,6 +303,9 @@ internal sealed record GlobalExtraction
         ImmutableArray<CrashedArc> CrashedArcs,
         ImmutableArray<LandedProbe> LandedProbes,
         ImmutableArray<PingInfo> PingInfos,
+        ImmutableArray<QuestTarget> QuestTargets,
+        ImmutableArray<QuestEnemy> QuestEnemies,
+        ImmutableArray<QuestClass> QuestClasses,
         ImmutableArray<RaidMap> RaidMaps,
         ImmutableArray<RoundConfiguration> MapConditions,
         ZiplineLineDefaults ZiplineDefaults,

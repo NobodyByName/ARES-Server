@@ -34,6 +34,7 @@ internal sealed record ItemTables(
     ImmutableArray<MeleeAttackDefinition> MeleeAttacks,
     ImmutableArray<PickupBody> PickupBodies,
     ImmutableArray<ItemPingInfo> PingInfos,
+    ImmutableArray<QuestItemGroups> QuestGroups,
     MenuItemTables Menu,
     ImmutableArray<string> ItemsDestroyedWithOwner);
 
@@ -77,6 +78,7 @@ internal static class ItemExtractor
             MeleeAttackReader.Read(sources, items),
             PickupBodyReader.Read(packages, items),
             GlobalExtraction.Table(GameTables.ItemPingInfos, () => ItemPingInfoReader.Read(sources, items)),
+            QuestTargetReader.ItemGroups(items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),
             PlayerDownedReader.ItemsDestroyedWithOwner(sources, items));
     }
