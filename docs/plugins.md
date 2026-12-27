@@ -294,11 +294,13 @@ A raid can't use the database. Send what matters to Host with `ResultFor`.
 
 - **Several plugins on one hook** run in load order. When a hook changes something, each gets what the one before it returned. When a hook
   asks something, the last answer that isn't `null` wins, and the log says once that two plugins disagree.
-- **Errors:** what your constructor, `OnStarted` or `Commands` throws stops the server, with your plugin's id. In a raid that means the raid
-  doesn't start, while Host runs on. A hook that throws later is logged, and ARES goes on as if your plugin had said nothing. The log has
-  the full error the first time, and once a minute if it keeps happening.
+- **Errors:** what your constructor, `OnStarted` or `Commands` throws stops Host, with your plugin's id. A hook that throws later is logged,
+  and ARES goes on as if your plugin had said nothing. The log has the full error the first time, and once a minute if it keeps happening.
+- **`OnStarted` of a `RaidPlugin` runs once more:** Host tries it when it starts, on one map and without a raid. If it still fails for a
+  raid, on another map for example, that raid doesn't start, and `plugin_exception` in the log says why.
 - **Be quick.** The server waits for a hook: Host sometimes while a player's inventory is locked, and a raid with everybody in it. No files,
-  network or waiting there. `Store` is quick enough for Host.
+  network or waiting there. `Store` is quick enough for Host. ARES can't stop a hook that hangs. After five seconds, `stuck_seconds` in the
+  log names the plugin and the hook.
 - **Threads:** several requests can call a hook of Host at the same time, so be careful with fields you change. In a raid the hooks run
   one after the other. Don't touch the raid from a thread or task of your own.
 - **A raid ends, its plugin too.** Every raid makes a new object of your class. What you keep in its fields is gone afterwards, and other
@@ -308,7 +310,8 @@ A raid can't use the database. Send what matters to Host with `ResultFor`.
   your folder are ignored.
 - **Shared logs:** `share-log` leaves out the text of `Plugin.Log` and your exceptions. It keeps your id and the name of the hook.
 - **Updates of ARES:** hooks that are out don't change, new ones only raise the level (`hooks`). Everything else you can reach in ARES's
-  DLLs may change with any version. The more of it you use, the sooner you have to build your plugin again.
+  DLLs may change with any version. The more of it you use, the sooner you have to build your plugin again. Host
+  [checks that](#after-an-update-of-ares) as far as it can.
 - **Debugging:** start ARES-Host yourself, then attach your debugger to it. The build puts the `.pdb` next to your DLL.
 
 ## When Host refuses to start
@@ -317,10 +320,22 @@ Host checks the plugins before it starts and names the one at fault: a missing o
 or off, two plugins that don't work together, a value or a setting that is refused, or code that can't be loaded or throws. Update the plugin,
 or add its id to `plugins-off`. A plugin that is off isn't read at all.
 
-After an update of ARES, a plugin can change something that no longer exists, or need a newer version of itself. Host names that too.
-
-Host doesn't load a plugin's DLL for the raids, each raid does. If that fails, Host runs but no raid starts, and `plugin_exception` in the
-log names the plugin and the reason. So start a raid once after you install or update such a plugin.
+Plugins for the raids are checked too. When you have one, Host runs ARES-Raid once at the start, only to load and start the plugins, which
+takes about two seconds. `plugin_check` in the log says that it passed.
 
 "Cannot use the folder … ares-host.run" means that another Host already runs with the same `ares-host.conf`. Each Host needs a configuration
 file of its own, in a folder of its own or with another name.
+
+### After an update of ARES
+
+A plugin may use something in ARES that is gone. Host then refuses to start, with the plugin's name and what it misses. Get a newer version
+of the plugin, or build it again if it's yours.
+
+Host finds what can be seen in the DLL: a class, method or property that was removed, renamed or changed its parameters, and a hook that's
+gone. It can't see these:
+
+- Something still exists, but does something else now.
+- A constant, a value of an `enum` or the default of a parameter changed. The compiler wrote the old one into the plugin.
+- The plugin looks something up by its name while it runs (reflection), or uses it only through type parameters.
+
+So after an update, have a look at what your plugins do, and at the log.
