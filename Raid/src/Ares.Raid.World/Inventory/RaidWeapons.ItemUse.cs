@@ -17,8 +17,9 @@ public sealed record CompletedUse(HealingItemDefinition Item, Guid ItemId, uint 
 /// <summary>A standard timed grenade thrown by a raider, waiting to spawn in the raid world.</summary>
 /// <param name="Definition">Extracted game data for the grenade.</param>
 /// <param name="ItemId">Inventory identity of the consumed grenade item.</param>
-/// <param name="Frame">Input frame the throw completed on.</param>
-public sealed record ThrownGrenade(ThrowableDefinition Definition, Guid ItemId, uint Frame);
+/// <param name="Frame">Input frame the throw was released on.</param>
+/// <param name="ChargeFactor">Normalized throw charge in <c>[0, 1]</c> when fire was released.</param>
+public sealed record ThrownGrenade(ThrowableDefinition Definition, Guid ItemId, uint Frame, double ChargeFactor = 1);
 
 /// <summary>The use state of an item as its item object shares it (<c>BeingUsedData</c>).</summary>
 /// <param name="Item">Inventory identity of the item.</param>
@@ -94,6 +95,12 @@ public sealed partial class RaidWeapons
 
     /// <summary>Item uses that ran to their end.</summary>
     public int CompletedItemUses { get; private set; }
+
+    /// <summary>
+    /// Seconds of holding fire to reach full throw charge when no charge curve is extracted.
+    /// Defaults to <see cref="Ares.Common.Game.Players.GrenadeRules.ChargeSeconds"/>.
+    /// </summary>
+    public double GrenadeChargeSeconds { get; set; } = Ares.Common.Game.Players.GrenadeRules.Default.ChargeSeconds;
 
     /// <summary>
     /// Supplies the vitals of the downed player a revive item targets (<see cref="HealingEffectKind.Revive"/>). When null,
@@ -189,8 +196,15 @@ public sealed partial class RaidWeapons
             }
             else if (_fireDown && !input.FireDown)
             {
-                // A release ends the use; a use started from a press released before the item could take it runs on.
-                End(node, running, frame, running.Item.ReleaseReason, timed: false);
+                if (running.Item.Throwable is { } throwable)
+                {
+                    ReleaseThrowable(node, running, frame, throwable);
+                }
+                else
+                {
+                    // A release ends the use; a use started from a press released before the item could take it runs on.
+                    End(node, running, frame, running.Item.ReleaseReason, timed: false);
+                }
             }
         }
 
@@ -290,6 +304,26 @@ public sealed partial class RaidWeapons
         CompletedItemUses++;
         End(node, use, frame, ItemEndUseReason.Finished, timed: true);
         use.TakenAt = item.Consumes ? use.NodeEnd : null;
+    }
+
+    // Releases a held throwable: throws when charged to at least LowestLaunchVelocityFactor, otherwise cancels without consuming.
+    private void ReleaseThrowable(ItemNode node, NodeUse use, uint frame, ThrowableDefinition throwable)
+    {
+        double chargeSeconds = (frame - use.Start) * PawnBlackboard.TickSeconds;
+        double chargeFactor = GrenadeChargeSeconds > 0 ? Math.Clamp(chargeSeconds / GrenadeChargeSeconds, 0, 1) : 1;
+        if (chargeFactor < throwable.LowestLaunchVelocityFactor
+            || !MayUse(use.Item, node.Item, frame)
+            || (use.Item.Consumes && !inventory.TakeFrom(node.Item, 1)))
+        {
+            End(node, use, frame, ItemEndUseReason.Cancelled, timed: false);
+            return;
+        }
+
+        _lastCompletion[node.Item] = frame;
+        _thrownGrenades.Add(new ThrownGrenade(throwable, node.Item, frame, chargeFactor));
+        CompletedItemUses++;
+        End(node, use, frame, ItemEndUseReason.Finished, timed: false);
+        use.TakenAt = use.NodeEnd;
     }
 
     private void End(ItemNode node, NodeUse use, uint frame, ItemEndUseReason reason, bool timed)

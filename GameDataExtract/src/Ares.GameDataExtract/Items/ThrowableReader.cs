@@ -28,6 +28,12 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
     private const string TriggersMember = "ServerTriggers";
     private const string NoTrigger = "None";
 
+    // UThrowableItem class defaults when the blueprint omits a property.
+    internal const double DefaultThrowingDuration = 1;
+    internal const double DefaultMaxLaunchVelocity = 800;
+    internal const double DefaultLowestLaunchVelocityFactor = 0.05;
+    internal const bool DefaultSpawnOnThrow = true;
+
     private readonly ArcBlueprints _blueprints = new(sources);
     private readonly ArcExplosionReader _explosions = new(sources);
     private readonly DamageEffectReader _effects = new(sources);
@@ -57,10 +63,10 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
             item.Row.AssetId,
             actor.Path,
             remoteTrigger,
-            sources.Number(values, ItemScript, "ThrowingDuration", 0),
-            sources.Number(values, ItemScript, "MaxLaunchVelocity", 0),
-            sources.Number(values, ItemScript, "LowestLaunchVelocityFactor", 1),
-            sources.Flag(values, ItemScript, "bSpawnOnThrow", false),
+            sources.Number(values, ItemScript, "ThrowingDuration", DefaultThrowingDuration),
+            sources.Number(values, ItemScript, "MaxLaunchVelocity", DefaultMaxLaunchVelocity),
+            sources.Number(values, ItemScript, "LowestLaunchVelocityFactor", DefaultLowestLaunchVelocityFactor),
+            sources.Flag(values, ItemScript, "bSpawnOnThrow", DefaultSpawnOnThrow),
             triggerType,
             fuseSeconds,
             Blast(actor),
