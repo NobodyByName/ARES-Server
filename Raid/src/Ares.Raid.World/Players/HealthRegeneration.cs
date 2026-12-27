@@ -27,6 +27,7 @@ public sealed class HealthRegeneration
         double periodSeconds = CriticalHealthRegeneration.PeriodSeconds, double ceiling = CriticalHealthRegeneration.Ceiling)
     {
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(healthPerPeriod);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(periodSeconds);
         _healthPerPeriod = healthPerPeriod;
         _periodSeconds = periodSeconds;
@@ -61,13 +62,14 @@ public sealed class HealthRegeneration
             return;
         }
 
+        double ceiling = Math.Min(_ceiling, _vitals.MaxHealth);
         double next = _nextAt ?? now;
-        while (next <= now && _vitals.Health < _ceiling)
+        while (next <= now && _vitals.Health < ceiling)
         {
             _vitals.Heal(_healthPerPeriod);
             next += _periodSeconds;
         }
 
-        _nextAt = _vitals.Health < _ceiling ? next : null;
+        _nextAt = _vitals.Health < ceiling ? next : null;
     }
 }
