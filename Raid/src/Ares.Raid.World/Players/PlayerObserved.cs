@@ -155,6 +155,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             PlayerAppearance? look = member.Appearance;
             if (observed.Stage == ObservedStage.Visible)
             {
+                observed = ShowShield(player, sender, other, member.Vitals, pawnChannel, observed);
                 observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
                 observed = ShowEmote(raid, sender, other, member.Emote, pawnChannel, observed);
                 observed = ShowFieldWork(raid, sender, other, member.FieldWork, pawnChannel, observed);
@@ -278,8 +279,40 @@ internal sealed class PlayerObserved : IPlayerFamily
         return observed with { Crouched = crouched };
     }
 
-    // The hit reactions of the hits the observed player took since the last ones shown, reliable on the character's health
-    // component; the component is named to this client first, once per opening of the character.
+    // Replicates the observed player's shield health and capacity on their character's health component so other players
+    // (such as shooters) see active shields and shield changes.
+    private static ObservedPlayer ShowShield(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, PlayerVitals vitals, int channel,
+        ObservedPlayer observed)
+    {
+        ShieldVitals shield = vitals.Shield;
+        if (observed.ShieldSent ? shield == observed.Shield : shield is { Health: 0, MaxHealth: 0 })
+        {
+            return observed;
+        }
+
+        if (observed.HealthNaming is not { } naming)
+        {
+            return observed with { HealthNaming = sender.Queue(Bunches.Exports(player.Raid.State.InventoryExports(other), [other.Health])) };
+        }
+
+        if (sender.Pending(naming))
+        {
+            return observed;
+        }
+
+        StableSubobjectContent? content = observed.ShieldSent
+            ? player.Raid.State.ShieldChangeContent(other, observed.Shield, shield)
+            : player.Raid.State.ShieldContent(other, vitals);
+        if (content is not null)
+        {
+            sender.Queue(Bunches.Actor(channel, content.Write));
+        }
+
+        return observed with { Shield = shield, ShieldSent = true };
+    }
+
+    // The hit reactions (and shield break) of the hits the observed player took since the last ones shown, reliable on the
+    // character's health component; the component is named to this client first, once per opening of the character.
     private static ObservedPlayer ShowHits(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, PlayerHitLog hits, int channel,
         ObservedPlayer observed)
     {
@@ -298,13 +331,29 @@ internal sealed class PlayerObserved : IPlayerFamily
             return observed;
         }
 
-        ActorFieldPayload[] reactions = [.. hits.Since(observed.HitCursor).Select(hit => PlayerHitMessages.HitReact(hit, player.HitNames(sender, hit.Source).Causer).ToPayload())];
+        IReadOnlyList<PlayerHitReport> taken = hits.Since(observed.HitCursor);
+        ActorFieldPayload[] reactions = [.. taken.Select(hit => PlayerHitMessages.HitReact(hit, player.HitNames(sender, hit.Source).Causer).ToPayload())];
         foreach (ActorFieldPayload[] batch in reactions.Chunk(ReactionsPerBunch))
         {
             sender.Queue(Bunches.Actor(channel, new StableSubobjectContent(other.Health, HealthComponentCalls.Block(batch)).Write));
         }
 
+        ShowShieldBreak(player, sender, other, taken, channel);
         return observed with { HitCursor = hits.End };
+    }
+
+    // The break of the observed player's shield, when one of the hits broke it.
+    private static void ShowShieldBreak(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, IReadOnlyList<PlayerHitReport> taken, int channel)
+    {
+        if (taken.LastOrDefault(hit => hit.Outcome.ShieldBroke) is not { } broke)
+        {
+            return;
+        }
+
+        NetObjectReference instigator = broke.Source.Instigator != 0 && player.Mapped(broke.Source.Instigator)
+            ? new NetObjectReference(broke.Source.Instigator)
+            : player.HitNames(sender, broke.Source).Instigator;
+        sender.Queue(Bunches.Actor(channel, new StableSubobjectContent(other.Health, HealthComponentCalls.Block([new ArmorBreakCall(instigator).ToPayload()])).Write));
     }
 
     // The observed player's emote once it changed: a new activation sends the emote component's update (animation and
@@ -516,6 +565,10 @@ internal sealed class PlayerObserved : IPlayerFamily
         public ObservedFrame[] InFlight { get; init; } = [];
 
         public long HitCursor { get; init; }
+
+        public ShieldVitals Shield { get; init; }
+
+        public bool ShieldSent { get; init; }
 
         public ReliableKey? HealthNaming { get; init; }
 
