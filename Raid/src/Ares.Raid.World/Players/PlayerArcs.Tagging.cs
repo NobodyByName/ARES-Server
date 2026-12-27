@@ -1,3 +1,4 @@
+using Ares.Raid.Transport;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game;
