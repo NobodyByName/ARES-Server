@@ -31,10 +31,17 @@ internal static class QuestContent
         QuestActionTypes.VisitPoi,
     };
 
-    /// <summary>The checked quests, in the order of the file.</summary>
+    /// <summary>The checked quests with their English texts, in the order of the file.</summary>
     /// <exception cref="AresContentException">A quest contradicts itself or another one.</exception>
-    internal static IReadOnlyList<QuestDefinition> Resolve(IReadOnlyList<QuestDescription> descriptions, Func<string, AresContentException> invalid)
+    internal static IReadOnlyList<QuestDefinition> Resolve(IReadOnlyList<QuestDescription?> file, QuestTexts texts, Func<string, AresContentException> invalid)
     {
+        // Looked for first, since everything after this reads the lists.
+        if (file.Select((quest, index) => (index, List: NullIn(quest))).FirstOrDefault(quest => quest.List is not null) is { List: { } list } empty)
+        {
+            throw invalid($"has a null in the {list}, at quest number {empty.index + 1}");
+        }
+
+        QuestDescription[] descriptions = [.. file.OfType<QuestDescription>().Select(texts.WithEnglish)];
         if (descriptions.GroupBy(quest => quest.GameAssetId).FirstOrDefault(group => group.Key == 0 || group.Count() > 1) is { } repeated)
         {
             throw invalid($"defines quest {repeated.Key} twice, or it is 0");
@@ -50,17 +57,35 @@ internal static class QuestContent
         return Array.AsReadOnly(quests);
     }
 
+    // The list with a null in it, or null when there is none.
+    private static string? NullIn(QuestDescription? quest)
+    {
+        return quest is null ? "list of quests"
+            : Holds(quest.QuestObjectiveNodes) ? "questObjectiveNodes"
+            : quest.QuestObjectiveNodes.Any(node => Holds(node.Action?.Parameters)) ? "parameters"
+            : Holds(quest.QuestEdges) ? "questEdges"
+            : new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }.Any(package => Holds(package?.RewardedItems)) ? "rewardedItems"
+            : null;
+
+        static bool Holds(IEnumerable<object?>? list) => list?.Contains(null) == true;
+    }
+
     private static QuestDefinition Quest(QuestDescription quest, Func<string, AresContentException> invalid)
     {
         if (string.IsNullOrWhiteSpace(quest.Title))
         {
-            throw invalid("must have a title");
+            throw invalid($"must have an English title in {AresContent.QuestTextsFile}");
         }
 
         if (new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }
             .Any(package => package?.RewardedItems?.Any(item => item.GameAssetId == 0 || item.Amount <= 0) == true))
         {
             throw invalid("must give positive amounts of items");
+        }
+
+        if (new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }.Any(package => package?.RandomRewards.Pools is [_, ..]))
+        {
+            throw invalid("has random rewards, which are not supported yet");
         }
 
         if (quest.AutoAccept || quest.AutoComplete)
@@ -72,6 +97,13 @@ internal static class QuestContent
         Dictionary<int, QuestGoal> goals = [];
         HashSet<int> seen = [];
         QuestGoal root = Goal(quest.RootObjectiveGameAssetId);
+        // Each of them would count the same items, but they can be handed in only once.
+        if (goals.Values.Where(goal => goal.Action?.Type == QuestActionTypes.Deliver).GroupBy(goal => goal.Action!.Number(QuestParameters.Item))
+                .FirstOrDefault(item => item.Count() > 1) is { } repeated)
+        {
+            throw invalid($"has more than one {QuestActionTypes.Deliver} goal for item {repeated.Key}");
+        }
+
         return goals.Count == nodes.Count ? new QuestDefinition(quest, root, goals.AsReadOnly())
             : throw invalid($"has goal {nodes.Keys.First(id => !goals.ContainsKey(id))}, which no group holds");
 
@@ -147,9 +179,9 @@ internal static class QuestContent
         HashSet<int> known = [.. quests.Select(quest => quest.GameAssetId)];
         foreach (QuestDescription quest in quests)
         {
-            if (quest.QuestEdges.FirstOrDefault(edge => !known.Contains(edge.QuestGameAssetId) || edge.RequiredState != QuestStatuses.Completed) is { } edge)
+            if (quest.QuestEdges.FirstOrDefault(edge => !known.Contains(edge.QuestGameAssetId) || edge.RequiredState != QuestStatuses.Completed) is { } wrong)
             {
-                throw invalid($"quest {quest.GameAssetId} waits for quest {edge.QuestGameAssetId} in state {edge.RequiredState}: it must be a quest of this file, in state {QuestStatuses.Completed}");
+                throw invalid($"quest {quest.GameAssetId} waits for quest {wrong.QuestGameAssetId} in state {wrong.RequiredState}: it must be a quest of this file, in state {QuestStatuses.Completed}");
             }
         }
 

@@ -7,12 +7,11 @@ public sealed record QuestDescriptionTable(
 
 /// <summary>
 /// The definition of a quest: who gives it, what it takes, what it gives and which quests come before it. Texts are keys into
-/// the backend's quest strings (<c>ST_QuestDescription</c>).
+/// the backend's quest strings (<see cref="Platform.LocalizationNamespaces.Quest"/>); the client shows a key it has no string
+/// for as it is.
 /// </summary>
 /// <param name="GameAssetId">The quest's id.</param>
 /// <param name="OwnerGameAssetId">Item asset id of the trader who gives the quest; zero for none.</param>
-/// <param name="Title">Text key of the name.</param>
-/// <param name="Description">Text key of what the trader says about it.</param>
 /// <param name="RootObjectiveGameAssetId">The node of <paramref name="QuestObjectiveNodes"/> the goal tree starts at.</param>
 /// <param name="QuestObjectiveNodes">Every node of the goal tree.</param>
 /// <param name="QuestEdges">The quests that must be in a state before this one opens.</param>
@@ -21,14 +20,20 @@ public sealed record QuestDescriptionTable(
 public sealed record QuestDescription(
     [property: JsonPropertyName("gameAssetId")] int GameAssetId,
     [property: JsonPropertyName("ownerGameAssetId")] long OwnerGameAssetId,
-    [property: JsonPropertyName("title")] string Title,
-    [property: JsonPropertyName("description")] string Description,
     [property: JsonPropertyName("rootObjectiveGameAssetId")] int RootObjectiveGameAssetId,
     [property: JsonPropertyName("questObjectiveNodes")] IReadOnlyList<QuestObjectiveNode> QuestObjectiveNodes,
     [property: JsonPropertyName("questEdges")] IReadOnlyList<QuestEdge> QuestEdges,
     [property: JsonPropertyName("acceptRewardPackage")] QuestRewardPackage AcceptRewardPackage,
     [property: JsonPropertyName("completeRewardPackage")] QuestRewardPackage CompleteRewardPackage)
 {
+    /// <summary>Text key of the name.</summary>
+    [JsonPropertyName("title")]
+    public string Title { get; init; } = "";
+
+    /// <summary>Text key of what the trader says about it.</summary>
+    [JsonPropertyName("description")]
+    public string Description { get; init; } = "";
+
     /// <summary>What completing the quest gives on top when its optional goals are done too; null for nothing.</summary>
     [JsonPropertyName("optionalsCompleteRewardPackage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public QuestRewardPackage? OptionalsCompleteRewardPackage { get; init; }
@@ -115,11 +120,11 @@ public sealed record QuestObjectiveNode(
     [JsonPropertyName("action"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public QuestObjectiveAction? Action { get; init; }
 
-    /// <summary>Text key of the line in the quest tracker; empty for none.</summary>
+    /// <summary>Text key of its line; empty for none, which shows <see cref="Description"/>.</summary>
     [JsonPropertyName("title")]
     public string Title { get; init; } = "";
 
-    /// <summary>Text key of the line in the menu; empty for none.</summary>
+    /// <summary>Text key of what the menu shows with the mouse on it; empty for none.</summary>
     [JsonPropertyName("description")]
     public string Description { get; init; } = "";
 

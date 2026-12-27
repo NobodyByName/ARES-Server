@@ -29,16 +29,28 @@ public static class TestQuests
     /// <param name="after">The quests that come before it.</param>
     /// <param name="nodes">Its goals and groups.</param>
     public static QuestDescription Quest(int id, IReadOnlyList<int> after, params IReadOnlyList<QuestObjectiveNode> nodes) =>
-        new(id, 1, $"Quest {id}", $"About quest {id}", nodes[0].GameAssetId, nodes, [.. after.Select(before => new QuestEdge(before, QuestStatuses.Completed))],
-            new QuestRewardPackage([]), new QuestRewardPackage([]));
+        new(id, 1, nodes[0].GameAssetId, nodes, [.. after.Select(before => new QuestEdge(before, QuestStatuses.Completed))],
+            new QuestRewardPackage([]), new QuestRewardPackage([]))
+        {
+            Title = $"Quest {id}",
+            Description = $"About quest {id}",
+        };
 
     /// <summary>A reward of <paramref name="items"/>, given as asset id and amount.</summary>
     public static QuestRewardPackage Reward(params IReadOnlyList<(long Item, long Amount)> items) =>
         new([.. items.Select(item => new OfferRewardedItem(item.Item, item.Amount, 1.0, [], "", 0, HideInUi: false))]);
 
-    /// <summary>Replaces the quests of a content folder.</summary>
+    /// <summary>Replaces the quests of a content folder, whose own texts are the only ones.</summary>
     /// <param name="directory">The content folder.</param>
     /// <param name="quests">Its new quests.</param>
-    public static void Write(string directory, params IReadOnlyList<QuestDescription> quests) =>
+    public static void Write(string directory, params IReadOnlyList<QuestDescription> quests)
+    {
         File.WriteAllText(Path.Combine(directory, AresContent.QuestsFile), JsonSerializer.Serialize(quests));
+        WriteTexts(directory, """{"en":{}}""");
+    }
+
+    /// <summary>Replaces the quest texts of a content folder.</summary>
+    /// <param name="directory">The content folder.</param>
+    /// <param name="json">The new texts, by language.</param>
+    public static void WriteTexts(string directory, string json) => File.WriteAllText(Path.Combine(directory, AresContent.QuestTextsFile), json);
 }

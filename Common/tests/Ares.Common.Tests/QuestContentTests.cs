@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Quests;
 using Ares.Common.Testing;
@@ -73,7 +74,7 @@ public sealed class QuestContentTests : IDisposable
 
         Refused("defines quest 1 twice", quest, TestQuests.Quest(1, [], TestQuests.Goal(11, QuestActionTypes.Ping)));
         Refused("defines goal 10 twice", quest, TestQuests.Quest(2, [], goal));
-        Refused("must have a title", quest with { Title = " " });
+        Refused("must have an English title", quest with { Title = " " });
         Refused("positive amounts", quest with { CompleteRewardPackage = TestQuests.Reward((5, 0)) });
         Refused("autoAccept", quest with { AutoAccept = true });
         Refused("names goal 9", quest with { RootObjectiveGameAssetId = 9 });
@@ -88,6 +89,39 @@ public sealed class QuestContentTests : IDisposable
         Refused("no whole number", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 1, ("Location", "north"))));
         Refused("parameter Location twice", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 1, ("Location", "1"), ("Location", "2"))));
         Refused("must name an item", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain)));
+        Refused("Deliver goal for item 77", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10, 11),
+            TestQuests.Goal(10, QuestActionTypes.Deliver, 1, (QuestParameters.Item, "77")), TestQuests.Goal(11, QuestActionTypes.Deliver, 2, (QuestParameters.Item, "77"))));
+        Refused("random rewards", quest with { CompleteRewardPackage = new QuestRewardPackage([]) { RandomRewards = new QuestRandomRewards(1, [new UnknownRewardPool()]) } });
+    }
+
+    [Theory]
+    [InlineData("list of quests, at quest number 2", "null")]
+    [InlineData("questObjectiveNodes", """{"questObjectiveNodes":[null]}""")]
+    [InlineData("parameters", """{"questObjectiveNodes":[{"gameAssetId":20,"kind":"ATOMIC","childGameAssetIds":[],"action":{"type":"Ping","amount":1,"mapIds":[],"parameters":[null]}}]}""")]
+    [InlineData("questEdges", """{"questEdges":[null]}""")]
+    [InlineData("rewardedItems", """{"completeRewardPackage":{"rewardedItems":[null]}}""")]
+    public void A_null_in_a_list_is_refused(string problem, string changes)
+    {
+        ShippedContent.CopyTo(_directory);
+        TestQuests.Write(_directory, TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping)), TestQuests.Quest(2, [], TestQuests.Goal(20, QuestActionTypes.Ping)));
+        string path = Path.Combine(_directory, AresContent.QuestsFile);
+        JsonArray quests = JsonNode.Parse(File.ReadAllText(path))!.AsArray();
+        if (JsonNode.Parse(changes) is JsonObject members)
+        {
+            foreach ((string name, JsonNode? value) in members)
+            {
+                quests[1]![name] = value?.DeepClone();
+            }
+        }
+        else
+        {
+            quests[1] = null;
+        }
+
+        File.WriteAllText(path, quests.ToJsonString());
+
+        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+        Assert.Contains("a null in the " + problem, error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -101,6 +135,38 @@ public sealed class QuestContentTests : IDisposable
         Refused("waits for quest 3", first, second);
         Refused("quest 2 never opens", first, second, third);
         Refused("in state ACCEPTED", first, second with { QuestEdges = [new QuestEdge(1, QuestStatuses.Accepted)] });
+    }
+
+    [Fact]
+    public void Every_shipped_quest_has_its_words()
+    {
+        IReadOnlyList<QuestDefinition> quests = ShippedContent.Value.Quests;
+
+        Assert.Equal(123, quests.Count);
+        Assert.All(quests, quest => Assert.NotEmpty(quest.Description.Description));
+        // The client shows the description of a goal without a title, and writes no line of its own.
+        Assert.All(quests.SelectMany(quest => quest.Description.QuestObjectiveNodes).Where(node => node.Action is not null), node => Assert.NotEmpty(node.Title + node.Description));
+    }
+
+    [Fact]
+    public void Texts_for_quests_and_goals_there_are_not_are_refused()
+    {
+        ShippedContent.CopyTo(_directory);
+        TestQuests.Write(_directory, TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping)));
+
+        RefusedTexts("language en", "{}");
+        RefusedTexts("texts for quest 2", """{"en":{"2":{}}}""");
+        RefusedTexts("text for goal 11", """{"en":{},"fr":{"1":{"goals":{"11":{}}}}}""");
+        RefusedTexts("fr must have", """{"en":{},"fr":null}""");
+        RefusedTexts("the language en twice", """{"en":{},"EN":{}}""");
+    }
+
+    private void RefusedTexts(string problem, string json)
+    {
+        TestQuests.WriteTexts(_directory, json);
+        AresContentException error = Assert.Throws<AresContentException>(() => AresContent.Load(_directory));
+        Assert.Contains(AresContent.QuestTextsFile, error.Message, StringComparison.Ordinal);
+        Assert.Contains(problem, error.Message, StringComparison.Ordinal);
     }
 
     private IReadOnlyList<QuestDefinition> Load(params IReadOnlyList<QuestDescription> quests)

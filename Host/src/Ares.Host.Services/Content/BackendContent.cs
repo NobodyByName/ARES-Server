@@ -25,7 +25,7 @@ public static class BackendContent
         SkillTreeTable skillTree) => new(
         new QuestDescriptionTable(quests.Count > 0 ? quests :
             [
-                new QuestDescription(1000001, 0, "Local bootstrap", "Synthetic local quest definition", 0, [], [], new QuestRewardPackage([]), new QuestRewardPackage([])),
+                new QuestDescription(1000001, 0, 0, [], [], new QuestRewardPackage([]), new QuestRewardPackage([])) { Title = "Local bootstrap" },
             ]),
         new OfferDescriptionTable(offers),
         new ItemDescriptionTable(

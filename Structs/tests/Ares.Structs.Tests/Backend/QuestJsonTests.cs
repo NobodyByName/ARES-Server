@@ -9,7 +9,7 @@ public sealed class QuestJsonTests
     [Fact]
     public void A_quest_definition_keeps_every_member_through_json()
     {
-        string json = """
+        const string Json = """
             {"gameAssetId":1,"ownerGameAssetId":-5,"title":"t","description":"d","rootObjectiveGameAssetId":10,"questObjectiveNodes":[
             {"gameAssetId":10,"kind":"N_OF","childGameAssetIds":[11],"title":"","description":"","hidden":false,"optional":false,"requiredCount":1,"roundConstraint":"IN_ONE_ROUND","music":"UNSPECIFIED","voiceOver":""},
             {"gameAssetId":11,"kind":"ATOMIC","childGameAssetIds":[],"action":{"type":"Deliver","amount":2,"mapIds":[7],"parameters":[{"name":"Item","value":"77"}]},"title":"g","description":"","hidden":true,"optional":true,"requiredCount":0,"roundConstraint":"UNSPECIFIED","music":"UNSPECIFIED","voiceOver":"v"}],
@@ -18,9 +18,9 @@ public sealed class QuestJsonTests
             "completeRewardPackage":{"rewardedItems":[],"randomRewards":{"maxAmount":0,"pools":null},"displayItems":null},
             "cadence":"NARRATIVE","autoAccept":false,"autoComplete":false,"hidden":false,"imageId":3,"mapIds":[7],"map":"m","voiceOver":"q","onOpenVideoTag":"a","onClaimVideoTag":"b","videoTag":"a","toolTip":"","questObjectives":[],"tags":null}
             """;
-        QuestDescription quest = JsonSerializer.Deserialize<QuestDescription>(json, BackendJson.Options)!;
+        QuestDescription quest = JsonSerializer.Deserialize<QuestDescription>(Json, BackendJson.Options)!;
 
-        Assert.Equal(Members(json), Members(JsonSerializer.Serialize(quest, BackendJson.Options)));
+        Assert.Equal(Members(Json), Members(JsonSerializer.Serialize(quest, BackendJson.Options)));
         Assert.Null(quest.OptionalsCompleteRewardPackage);
     }
 

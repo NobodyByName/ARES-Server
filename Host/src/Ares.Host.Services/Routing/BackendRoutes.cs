@@ -235,7 +235,7 @@ public sealed class BackendRoutes
         Add(Get, PlatformPaths.IsRestricted, new RestrictionsResponse([]));
         Add(Get, PlatformPaths.VideoEncryptionKeys, new VideoEncryptionKeysResponse(new UnknownVideoEncryptionKeys()));
         Player(Get, PlatformPaths.GameSettings, (_, player) => player.Inventory.Catalog.GameSettings);
-        Add(Post, PlatformPaths.Localizations, new EntriesResponse([]));
+        Player(Post, PlatformPaths.Localizations, (request, player) => player.Inventory.Catalog.QuestLocalization(request.Read<LocalizationRequest>().Locale));
 
         // Accepted with an empty object; their reply formats are not decoded yet.
         foreach ((string method, string path) in s_emptyReplies)
