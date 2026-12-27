@@ -202,7 +202,7 @@ public sealed record HostConfiguration
             throw new CommandLineException("--port must be 1-65535");
         }
 
-        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < raidControlPort + Math.Max(raidCapacity, 1))
+        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < (long)raidControlPort + Math.Max(raidCapacity, 1))
         {
             throw new CommandLineException("--admin-port must be 0-65535, not --port and not in the --raid-control-port range");
         }
@@ -442,12 +442,12 @@ public sealed record HostConfiguration
         }
 
         int last = Math.Max(capacity, 1) - 1;
-        if (gamePort < 1 || gamePort + last > 65535 || controlPort < 1 || controlPort + last > 65535)
+        if (gamePort < 1 || (long)gamePort + last > 65535 || controlPort < 1 || (long)controlPort + last > 65535)
         {
             throw new CommandLineException("--raid-port and --raid-control-port must leave one port from 1 to 65535 for each raid of --raid-capacity");
         }
 
-        if (hostPort >= controlPort && hostPort <= controlPort + last)
+        if (hostPort >= controlPort && hostPort <= (long)controlPort + last)
         {
             throw new CommandLineException("--raid-control-port range must not include the Host --port");
         }
