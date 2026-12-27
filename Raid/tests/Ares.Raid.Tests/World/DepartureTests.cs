@@ -284,6 +284,12 @@ public sealed class DepartureTests
             }
             else
             {
+                NetGuid.Read(peek);
+                if (!peek.ReadBit())
+                {
+                    continue;
+                }
+
                 StableSubobjectContent content = StableSubobjectContent.Read(reader);
                 if (content.Guid != session.Player.EndOfRound)
                 {
