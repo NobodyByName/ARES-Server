@@ -476,7 +476,7 @@ public sealed partial class RaidWorld
     public DoorStates DoorStates { get; }
 
     /// <summary>The map's breakable/meltable ice blockers, or null on a map without any.</summary>
-    public IceBlockerStates? IceBlockers { get; }
+    private IceBlockerStates? IceBlockers { get; }
 
     private double? _lastIceBlockerWorld;
 
@@ -731,16 +731,6 @@ public sealed partial class RaidWorld
 
         _lastIceBlockerWorld = world;
     }
-
-    /// <summary>Applies damage to a raid ice blocker if the map has any.</summary>
-    /// <param name="index">Zero-based blocker index.</param>
-    /// <param name="amount">Raw damage amount.</param>
-    /// <param name="kind">Damage kind (<see cref="IceBlockerDamageKind.Fire"/> melts; blunt/melee resist).</param>
-    /// <returns>The hit outcome, or null if the map has no ice blockers or the index is out of range.</returns>
-    public IceBlockerHitOutcome? DamageIceBlocker(int index, double amount, IceBlockerDamageKind kind = IceBlockerDamageKind.Physical) =>
-        IceBlockers is { } blockers && index >= 0 && index < blockers.Count
-            ? blockers.ApplyDamage(index, amount, kind)
-            : null;
 
     // Lets what rested on a part of a door or on something that landed fall once that is gone.
     private void DropFromGone(double now)

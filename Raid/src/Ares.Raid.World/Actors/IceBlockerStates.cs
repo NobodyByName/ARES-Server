@@ -61,13 +61,13 @@ public sealed record IceBlockerRules
     public const double DefaultRefreezeDelaySeconds = 420.0;
 
     /// <summary>Default <c>AIceBlockerActor.BluntResistAmount</c> (damage share removed).</summary>
-    public const double DefaultBluntResist = 0.75;
+    private const double DefaultBluntResist = 0.75;
 
     /// <summary>Default <c>AIceBlockerActor.MeleeResistAmount</c> (damage share removed).</summary>
-    public const double DefaultMeleeResist = 0.5;
+    private const double DefaultMeleeResist = 0.5;
 
     /// <summary>Default <c>AIceBlockerActor.FireResistAmount</c> (negative so fire deals extra damage).</summary>
-    public const double DefaultFireResist = -0.75;
+    private const double DefaultFireResist = -0.75;
 
     /// <summary>Default fraction of max health at or below which a wall enters <see cref="IceBlockerState.Damaged"/>.</summary>
     private const double DefaultDamagedThresholdFraction = 0.5;
@@ -257,7 +257,7 @@ public sealed class IceBlockerStates
     /// <summary>Creates ice blocker state where each wall carries its own rules.</summary>
     /// <param name="placements">The ice blockers to track.</param>
     /// <param name="rules">Per-wall rules; must match <paramref name="placements"/> in length.</param>
-    public IceBlockerStates(IReadOnlyList<IceBlockerPlacement> placements, IReadOnlyList<IceBlockerRules> rules)
+    private IceBlockerStates(IReadOnlyList<IceBlockerPlacement> placements, IReadOnlyList<IceBlockerRules> rules)
     {
         ArgumentNullException.ThrowIfNull(placements);
         ArgumentNullException.ThrowIfNull(rules);
@@ -312,15 +312,17 @@ public sealed class IceBlockerStates
         IceBlockerStates states = new(placements, perWallRules);
         for (int index = 0; index < extracted.Count; index++)
         {
-            if (extracted[index].CurrentIceBlockerState is { } initial)
+            if (extracted[index].CurrentIceBlockerState is not { } initial)
             {
-                states._states[index] = initial switch
-                {
-                    IceBlockerInitialState.Damaged => IceBlockerState.Damaged,
-                    IceBlockerInitialState.Destroyed => IceBlockerState.Broken,
-                    _ => IceBlockerState.Intact,
-                };
+                continue;
             }
+
+            states._states[index] = initial switch
+            {
+                IceBlockerInitialState.Damaged => IceBlockerState.Damaged,
+                IceBlockerInitialState.Destroyed => IceBlockerState.Broken,
+                _ => IceBlockerState.Intact,
+            };
         }
 
         return states;
@@ -636,8 +638,7 @@ public sealed class IceBlockerStates
 
         if (remaining > 0)
         {
-            double damagedThreshold = rules.MaxHealth * rules.DamagedThresholdFraction;
-            IceBlockerState next = remaining <= damagedThreshold ? IceBlockerState.Damaged : IceBlockerState.Intact;
+            IceBlockerState next = remaining <= rules.MaxHealth * rules.DamagedThresholdFraction ? IceBlockerState.Damaged : IceBlockerState.Intact;
             _states[index] = next;
             return new IceBlockerHitOutcome(true, previous, next, remaining, false);
         }
