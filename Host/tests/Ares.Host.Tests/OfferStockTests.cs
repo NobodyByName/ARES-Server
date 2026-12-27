@@ -22,23 +22,23 @@ public sealed class OfferStockTests
     public void Periodic_offer_tracks_purchases_within_period_and_resets_next_period()
     {
         OfferDescription offer = Offer(id: 10, maxAmount: 3, refreshInterval: DailySeconds);
-        long dayStart = 1_700_006_400; // aligned to 86400
+        const long DayStart = 1_700_006_400; // aligned to 86400
 
-        IReadOnlyList<PlayerOfferTransaction>? afterFirst = OfferStock.Buy([], offer, times: 2, now: dayStart + 100);
+        IReadOnlyList<PlayerOfferTransaction>? afterFirst = OfferStock.Buy([], offer, times: 2, now: DayStart + 100);
         Assert.NotNull(afterFirst);
         PlayerOfferTransaction tx = Assert.Single(afterFirst);
-        Assert.Equal(dayStart, tx.StartTime);
+        Assert.Equal(DayStart, tx.StartTime);
         Assert.Equal(2, tx.Amount);
-        Assert.Equal(2, OfferStock.Bought(tx, offer, dayStart + DailySeconds - 1));
-        Assert.True(OfferStock.Lasts(tx, offer, dayStart + DailySeconds - 1));
+        Assert.Equal(2, OfferStock.Bought(tx, offer, DayStart + DailySeconds - 1));
+        Assert.True(OfferStock.Lasts(tx, offer, DayStart + DailySeconds - 1));
 
-        Assert.Equal(0, OfferStock.Bought(tx, offer, dayStart + DailySeconds));
-        Assert.False(OfferStock.Lasts(tx, offer, dayStart + DailySeconds));
+        Assert.Equal(0, OfferStock.Bought(tx, offer, DayStart + DailySeconds));
+        Assert.False(OfferStock.Lasts(tx, offer, DayStart + DailySeconds));
 
-        IReadOnlyList<PlayerOfferTransaction>? afterReset = OfferStock.Buy(afterFirst, offer, times: 1, now: dayStart + DailySeconds + 50);
+        IReadOnlyList<PlayerOfferTransaction>? afterReset = OfferStock.Buy(afterFirst, offer, times: 1, now: DayStart + DailySeconds + 50);
         Assert.NotNull(afterReset);
         PlayerOfferTransaction resetTx = Assert.Single(afterReset);
-        Assert.Equal(dayStart + DailySeconds, resetTx.StartTime);
+        Assert.Equal(DayStart + DailySeconds, resetTx.StartTime);
         Assert.Equal(1, resetTx.Amount);
     }
 
@@ -46,12 +46,12 @@ public sealed class OfferStockTests
     public void Periodic_offer_rejects_purchase_exceeding_remaining_stock()
     {
         OfferDescription offer = Offer(id: 11, maxAmount: 2, refreshInterval: DailySeconds);
-        long now = DailySeconds * 10 + 500;
+        const long Now = DailySeconds * 10 + 500;
 
-        IReadOnlyList<PlayerOfferTransaction>? afterFirst = OfferStock.Buy([], offer, times: 1, now: now);
+        IReadOnlyList<PlayerOfferTransaction>? afterFirst = OfferStock.Buy([], offer, times: 1, now: Now);
         Assert.NotNull(afterFirst);
-        Assert.Null(OfferStock.Buy(afterFirst, offer, times: 2, now: now + 10));
-        IReadOnlyList<PlayerOfferTransaction>? afterExact = OfferStock.Buy(afterFirst, offer, times: 1, now: now + 10);
+        Assert.Null(OfferStock.Buy(afterFirst, offer, times: 2, now: Now + 10));
+        IReadOnlyList<PlayerOfferTransaction>? afterExact = OfferStock.Buy(afterFirst, offer, times: 1, now: Now + 10);
         Assert.NotNull(afterExact);
         Assert.Equal(2, Assert.Single(afterExact).Amount);
     }
@@ -59,24 +59,24 @@ public sealed class OfferStockTests
     [Fact]
     public void Non_restocking_offer_scopes_purchases_to_its_start_date_window()
     {
-        long firstStart = 1_700_000_000;
-        long secondStart = 1_700_500_000;
-        OfferDescription firstWindow = Offer(id: 20, maxAmount: 2, refreshInterval: 0, startDate: firstStart, endDate: firstStart + 10_000);
-        OfferDescription secondWindow = Offer(id: 20, maxAmount: 2, refreshInterval: 0, startDate: secondStart, endDate: secondStart + 10_000);
+        const long FirstStart = 1_700_000_000;
+        const long SecondStart = 1_700_500_000;
+        OfferDescription firstWindow = Offer(id: 20, maxAmount: 2, refreshInterval: 0, startDate: FirstStart, endDate: FirstStart + 10_000);
+        OfferDescription secondWindow = Offer(id: 20, maxAmount: 2, refreshInterval: 0, startDate: SecondStart, endDate: SecondStart + 10_000);
 
-        IReadOnlyList<PlayerOfferTransaction>? boughtFirst = OfferStock.Buy([], firstWindow, times: 2, now: firstStart + 50);
+        IReadOnlyList<PlayerOfferTransaction>? boughtFirst = OfferStock.Buy([], firstWindow, times: 2, now: FirstStart + 50);
         Assert.NotNull(boughtFirst);
         PlayerOfferTransaction tx = Assert.Single(boughtFirst);
-        Assert.Equal(firstStart, tx.StartTime);
-        Assert.Equal(2, OfferStock.Bought(tx, firstWindow, firstStart + 9_999));
-        Assert.Null(OfferStock.Buy(boughtFirst, firstWindow, times: 1, now: firstStart + 9_999));
+        Assert.Equal(FirstStart, tx.StartTime);
+        Assert.Equal(2, OfferStock.Bought(tx, firstWindow, FirstStart + 9_999));
+        Assert.Null(OfferStock.Buy(boughtFirst, firstWindow, times: 1, now: FirstStart + 9_999));
 
         // Same offer sold again in a later window has full stock again.
-        Assert.False(OfferStock.Lasts(tx, secondWindow, secondStart + 10));
-        Assert.Equal(0, OfferStock.Bought(tx, secondWindow, secondStart + 10));
-        IReadOnlyList<PlayerOfferTransaction>? boughtSecond = OfferStock.Buy(boughtFirst, secondWindow, times: 1, now: secondStart + 10);
+        Assert.False(OfferStock.Lasts(tx, secondWindow, SecondStart + 10));
+        Assert.Equal(0, OfferStock.Bought(tx, secondWindow, SecondStart + 10));
+        IReadOnlyList<PlayerOfferTransaction>? boughtSecond = OfferStock.Buy(boughtFirst, secondWindow, times: 1, now: SecondStart + 10);
         Assert.NotNull(boughtSecond);
-        Assert.Equal(secondStart, Assert.Single(boughtSecond).StartTime);
+        Assert.Equal(SecondStart, Assert.Single(boughtSecond).StartTime);
         Assert.Equal(1, Assert.Single(boughtSecond).Amount);
     }
 
@@ -116,8 +116,8 @@ public sealed class OfferStockTests
         Assert.NotNull(updated);
 
         Assert.Equal(2, updated.Count);
-        Assert.Contains(updated, tx => tx.OfferId == 99 && tx.Amount == 2);
-        Assert.Contains(updated, tx => tx.OfferId == 40 && tx.Amount == 3 && tx.StartTime == 0);
+        Assert.Contains(updated, tx => tx is { OfferId: 99, Amount: 2 });
+        Assert.Contains(updated, tx => tx is { OfferId: 40, Amount: 3, StartTime: 0 });
     }
 
     private static OfferDescription Offer(
