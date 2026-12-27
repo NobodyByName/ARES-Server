@@ -83,11 +83,13 @@ public sealed partial class RaidWorld
             Double3 ball = start + (way * along);
             double halfAxis = Math.Max(halfHeight - PlayerStartCapsule.Group.Radius, 0);
             Double3 axis = middle with { Z = Math.Clamp(ball.Z, middle.Z - halfAxis, middle.Z + halfAxis) };
-            if ((axis - ball).Length() <= PlayerStartCapsule.Group.Radius + radius && along < earliest)
+            if ((axis - ball).Length() > PlayerStartCapsule.Group.Radius + radius || along >= earliest)
             {
-                earliest = along;
-                hitAt = ball;
+                continue;
             }
+
+            earliest = along;
+            hitAt = ball;
         }
 
         foreach (ArcBlastBody arc in Arcs.Bodies)
@@ -95,11 +97,13 @@ public sealed partial class RaidWorld
             Double3 centre = Double3.From(arc.Centre);
             double along = squared > 0 ? Math.Clamp(Double3.Dot(centre - start, way) / squared, 0, 1) : 0;
             Double3 ball = start + (way * along);
-            if ((centre - ball).Length() <= arc.Radius + radius && along < earliest)
+            if ((centre - ball).Length() > arc.Radius + radius || along >= earliest)
             {
-                earliest = along;
-                hitAt = ball;
+                continue;
             }
+
+            earliest = along;
+            hitAt = ball;
         }
 
         return double.IsFinite(earliest) ? hitAt.ToVector3D() : null;

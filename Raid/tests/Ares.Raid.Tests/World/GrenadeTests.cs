@@ -183,7 +183,7 @@ public sealed class GrenadeTests
         RaidGrenade fired = Assert.Single(detonated);
         Assert.Same(thrown, fired);
         Assert.True(thrown.Detonated);
-        Assert.True(thrown.Location.Z >= 0 && thrown.Location.Z <= 20, $"expected impact near floor, got z={thrown.Location.Z}");
+        Assert.True(thrown.Location.Z is >= 0 and <= 20, $"expected impact near floor, got z={thrown.Location.Z}");
 
         grenades.Tick(5.0);
         Assert.Single(detonated);
@@ -204,7 +204,7 @@ public sealed class GrenadeTests
         WorldGrenades grenades = new(
             collision: null,
             detonated.Add,
-            bodyHit: (from, to, radius, owner) => to.X >= 50 ? contact : null);
+            bodyHit: (_, to, _, _) => to.X >= 50 ? contact : null);
         RaidGrenade thrown = grenades.Throw(s_owner, impact, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 7, now: 0);
 
         grenades.Tick(0.1);
