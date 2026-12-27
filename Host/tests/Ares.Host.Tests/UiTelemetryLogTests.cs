@@ -124,22 +124,5 @@ public sealed class UiTelemetryLogTests
         target.Add((byte)value);
     }
 
-    private static byte[] Concat(byte[][] parts)
-    {
-        int total = 0;
-        foreach (byte[] part in parts)
-        {
-            total += part.Length;
-        }
-
-        byte[] result = new byte[total];
-        int offset = 0;
-        foreach (byte[] part in parts)
-        {
-            part.CopyTo(result, offset);
-            offset += part.Length;
-        }
-
-        return result;
-    }
+    private static byte[] Concat(byte[][] parts) => [.. parts.SelectMany(part => part)];
 }
