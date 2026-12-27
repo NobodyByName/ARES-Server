@@ -10,7 +10,6 @@ using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
-using Ares.Raid.World.Plugins;
 using Ares.Raid.World.Quests;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
@@ -407,9 +406,6 @@ public sealed partial class RaidWorld
     /// <summary>Session seed.</summary>
     public int Seed { get; }
 
-    // The code of the plugins, which the raid calls at its hooks.
-    private RaidPlugins Plugins { get; }
-
     /// <summary>Whether players cannot hurt or knock out each other in this raid, unless a plugin lets them.</summary>
     public bool Ceasefire { get; }
 
@@ -709,6 +705,7 @@ public sealed partial class RaidWorld
         AdvanceShared(now);
         Populate(now);
         Plugins.Tick(this, now);
+        CompleteResults();
     }
 
     private void AdvanceShared(double now)

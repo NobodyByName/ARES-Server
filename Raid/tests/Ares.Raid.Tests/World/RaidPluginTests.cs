@@ -1,4 +1,7 @@
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Raid.World;
@@ -141,6 +144,52 @@ public sealed class RaidPluginTests : IDisposable
     }
 
     [Fact]
+    public void Plugins_add_to_a_result_once_the_character_is_dead_and_never_change_the_rest_of_it()
+    {
+        ChangesNothing counts = new();
+        JsonObject sent = new() { ["kills"] = 3 };
+        JsonValue tooLarge = JsonValue.Create(new string('x', PluginResults.MaximumBytes));
+        ScriptedPlayer session = new(loadout: InventoryTests.StandardLoadout(), plugins: Plugins(new Throws(), new Sends(tooLarge), new Sends(sent), counts));
+        session.Possess();
+        string matchId = session.Raid.MatchId;
+        session.Raid.Tick(session.Now);
+        Assert.Empty(counts.Results);
+
+        session.Worlds.Leave(matchId, [42]);
+        PlayerRaidEnd without = session.Worlds.Result(matchId, 42)!;
+        Assert.False(session.Worlds.HasFinalResult(matchId, 42));
+        session.Raid.Tick(session.Now + 0.1);
+        session.Raid.Tick(session.Now + 0.2);
+
+        Assert.True(session.Worlds.HasFinalResult(matchId, 42));
+        Assert.Equal([(session.Member, true)], counts.Results);
+        PlayerRaidEnd result = session.Worlds.Result(matchId, 42)!;
+        Assert.Equal(without, result with { Plugins = null });
+        KeyValuePair<string, JsonElement> added = Assert.Single(result.Plugins!);
+        Assert.Equal(("Sends-2", """{"kills":3}"""), (added.Key, added.Value.GetRawText()));
+        Assert.Contains("\"plugin\":\"Sends-1\",\"hook\":\"ResultFor\"", _log.ToString(), StringComparison.Ordinal);
+        Assert.Contains("the most is 4096", _log.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_result_does_not_wait_long_for_plugins_and_not_at_all_without_them()
+    {
+        ScriptedPlayer hangs = new(plugins: Plugins(new ChangesNothing()));
+        ScriptedPlayer without = new();
+        Assert.All(new[] { hangs, without }, session =>
+        {
+            session.Possess();
+            session.Worlds.Leave(session.Raid.MatchId, [42]);
+        });
+
+        Assert.True(without.Worlds.HasFinalResult(without.Raid.MatchId, 42));
+        Assert.False(hangs.Worlds.HasFinalResult(hangs.Raid.MatchId, 42));
+        hangs.Now += 6;
+        Assert.True(hangs.Worlds.HasFinalResult(hangs.Raid.MatchId, 42));
+        Assert.Equal(RaidOutcomes.Lost, hangs.Worlds.Result(hangs.Raid.MatchId, 42)!.Outcome);
+    }
+
+    [Fact]
     public void What_a_plugin_throws_while_the_server_starts_names_it() =>
         Assert.StartsWith("plugin Throws-0: OnStarted threw InvalidOperationException: on purpose",
             Assert.Throws<PluginException>(() => Plugins(new Throws()).Start(TestGameData.Raid)).Message, StringComparison.Ordinal);
@@ -218,6 +267,19 @@ public sealed class RaidPluginTests : IDisposable
         public override void OnPlayerDied(RaidWorld raid, RaidPlayer player, PlayerDeath death) => Died.Add((player, death));
 
         public override void OnArcDamaged(RaidWorld raid, ArcDamageTaken damage) => Damaged.Add(damage);
+
+        public List<(RaidPlayer Player, bool Dead)> Results { get; } = [];
+
+        public override JsonNode? ResultFor(RaidWorld raid, RaidPlayer player)
+        {
+            Results.Add((player, player.Vitals.IsDead));
+            return null;
+        }
+    }
+
+    private sealed class Sends(JsonNode value) : RaidPlugin
+    {
+        public override JsonNode ResultFor(RaidWorld raid, RaidPlayer player) => value;
     }
 
     private sealed class Says(bool? answer) : RaidPlugin
@@ -234,6 +296,8 @@ public sealed class RaidPluginTests : IDisposable
         public override void OnPlayerDied(RaidWorld raid, RaidPlayer player, PlayerDeath death) => throw new InvalidOperationException("on purpose");
 
         public override void OnArcDamaged(RaidWorld raid, ArcDamageTaken damage) => throw new InvalidOperationException("on purpose");
+
+        public override JsonNode ResultFor(RaidWorld raid, RaidPlayer player) => throw new InvalidOperationException("on purpose");
     }
 
     private sealed class NamedContext(string id) : IPluginContext

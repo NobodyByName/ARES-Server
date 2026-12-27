@@ -344,6 +344,15 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     }
 
     /// <inheritdoc />
+    public bool HasFinalResult(string matchId, long player)
+    {
+        lock (_lock)
+        {
+            return _current?.MatchId == matchId && _current.Player(player) is { Left: true } member && _current.HasFinalResult(member);
+        }
+    }
+
+    /// <inheritdoc />
     public PlayerRaidEnd? Result(string matchId, long player)
     {
         lock (_lock)

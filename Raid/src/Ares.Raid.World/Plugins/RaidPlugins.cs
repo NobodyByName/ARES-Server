@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Raid.World.Enemies;
@@ -14,6 +15,7 @@ public sealed class RaidPlugins
     private readonly PluginHook<RaidPlugin> _canHurt;
     private readonly PluginHook<RaidPlugin> _playerDied;
     private readonly PluginHook<RaidPlugin> _arcDamaged;
+    private readonly PluginHook<RaidPlugin> _resultFor;
 
     /// <summary>Creates the hooks.</summary>
     /// <param name="plugins">The loaded plugins, in load order.</param>
@@ -27,6 +29,7 @@ public sealed class RaidPlugins
         _canHurt = Hook(nameof(RaidPlugin.CanHurt));
         _playerDied = Hook(nameof(RaidPlugin.OnPlayerDied));
         _arcDamaged = Hook(nameof(RaidPlugin.OnArcDamaged));
+        _resultFor = Hook(nameof(RaidPlugin.ResultFor));
         return;
 
         PluginHook<RaidPlugin> Hook(string name) => new(name, plugins, failures);
@@ -76,4 +79,21 @@ public sealed class RaidPlugins
     /// <summary>An ARC took damage (<see cref="RaidPlugin.OnArcDamaged"/>).</summary>
     internal void ArcDamaged(RaidWorld raid, ArcDamageTaken damage) =>
         _arcDamaged.Tell((raid, damage), static (plugin, on) => plugin.OnArcDamaged(on.raid, on.damage));
+
+    /// <summary>Whether a plugin adds to the results of players (<see cref="RaidPlugin.ResultFor"/>).</summary>
+    internal bool GiveResults => !_resultFor.IsUnused;
+
+    /// <summary>What the plugins add to a player's result, by plugin id; null for nothing (<see cref="RaidPlugin.ResultFor"/>).</summary>
+    internal IReadOnlyDictionary<string, JsonElement>? ResultFor(RaidWorld raid, RaidPlayer player)
+    {
+        Dictionary<string, JsonElement> results = new(StringComparer.Ordinal);
+        _resultFor.Tell((raid, player, results), static (plugin, on) =>
+        {
+            if (plugin.ResultFor(on.raid, on.player) is { } value)
+            {
+                PluginResults.Add(on.results, plugin.Plugin.Id, value);
+            }
+        });
+        return results.Count == 0 ? null : results;
+    }
 }

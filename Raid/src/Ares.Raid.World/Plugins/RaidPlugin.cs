@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Plugins;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Players;
@@ -58,4 +59,17 @@ public abstract class RaidPlugin : AresPlugin
     public virtual void OnArcDamaged(RaidWorld raid, ArcDamageTaken damage)
     {
     }
+
+    /// <summary>
+    /// What the plugin's half in Host gets to know about a player, with the player's result (<c>ChangeSettledInventory</c> of its
+    /// <c>HostPlugin</c>). Asked once for each player, when they have left the raid for good and their character is dead or gone, so after
+    /// <see cref="OnPlayerDied"/>. Nobody asks about a player who never connected, and a raid that crashes has no results.
+    /// </summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="player">The player. <see cref="RaidPlayer.End"/> says how their raid ended.</param>
+    /// <returns>
+    /// Any JSON value of at most <see cref="PluginResults.MaximumBytes"/> bytes, or null for nothing. One that is too large is logged and left
+    /// out; the rest of the result goes to Host in any case.
+    /// </returns>
+    public virtual JsonNode? ResultFor(RaidWorld raid, RaidPlayer player) => null;
 }
