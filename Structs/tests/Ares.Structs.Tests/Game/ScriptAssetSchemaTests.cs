@@ -1,7 +1,9 @@
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Scripts;
+using Ares.Structs.Game.World;
 
 namespace Ares.Structs.Tests.Game;
 
@@ -44,6 +46,21 @@ public sealed class ScriptAssetSchemaTests
         string[] members = ReflectedChain("U" + ItemAssetSchemas.UiGameplayItemMetaDataItemClass[ScriptTypeSchemas.ScriptPackage.Length..]);
 
         Assert.Equal(members.Take(schema.Members.Count), schema.Members.Select(member => member!.Name));
+    }
+
+    [Fact]
+    public void PhysicsSpreadEffectWorldItemChainsToPreloadableEmbarkActorRootComponent()
+    {
+        StructSchema schema = new ScriptTypeSchemas(ItemAssetSchemas.Natives).ForPath(ArcFirePatches.ActorClass)!;
+
+        Assert.Equal(45 + DoorClasses.NativeBaseMembers + ActorMembers.RootComponent, schema.ChainLength - 5);
+        Assert.Equal("RootComponent", schema.At(45 + DoorClasses.NativeBaseMembers + ActorMembers.RootComponent).Field!.Name);
+        Assert.Equal("ApplyGameplayEffectTickRate", schema.At(0).Field!.Name);
+        Assert.Equal("GameplayEffect", schema.At(1).Field!.Name);
+        Assert.Equal("InstanceRadius", schema.At(4).Field!.Name);
+        Assert.Equal("MaxParticles", schema.At(5).Field!.Name);
+        Assert.Equal("SpreadSpawnSpeed", schema.At(10).Field!.Name);
+        Assert.Equal("Lifetime", schema.At(17).Field!.Name);
     }
 
     private static string[] ReflectedChain(string name)

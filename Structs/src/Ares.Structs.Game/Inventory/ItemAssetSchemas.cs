@@ -1,4 +1,5 @@
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.World;
 
 namespace Ares.Structs.Game.Inventory;
 
@@ -122,6 +123,7 @@ public static class ItemAssetSchemas
         ["UItemDataAssetBaseNative"] = ItemDataAssetBaseNative,
         ["UOptionalPrimaryDataAsset"] = OptionalPrimaryDataAsset,
         ["UDataAsset"] = DataAsset,
+        [DoorClasses.NativeBase] = ActorMembers.Schema(DoorClasses.NativeBase, DoorClasses.NativeBaseMembers),
         ["FWeaponStatModifier"] = WeaponStatModifier,
         ["FGameplayAttribute"] = GameplayAttribute,
     };
