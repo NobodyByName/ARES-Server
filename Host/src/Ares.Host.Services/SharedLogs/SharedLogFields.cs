@@ -59,7 +59,7 @@ internal static class SharedLogFields
         extraction_point_changes extraction_point_states extraction_points_ready extraction_requests extractor_version file fill_seconds finds
         fingerprint_matches first_byte flash_freezes food forced free_standing from from_target game_build game_data game_sign_in gc gen0 gen1 gen2
         grab_removals grounded harvester_core harvester_lockers hatch_exits hatch_states hatch_unlocks hatches_ready header_bytes height
-        height_fields held_back hidden_fields hidden_line hidden_lines high hits hook_throws http_error husks identity_tokens ignored_door_requests input
+        height_fields held_back hidden_fields hidden_line hidden_lines high hits hook_throws http_error husks ice_walls identity_tokens ignored_door_requests input
         input_ahead_of_clock input_decode_error input_decode_failures input_equip_change input_equip_target input_frame input_position
         input_weapon_flags input_yaw_degrees interrupted interrupted_grab_removals interrupted_knockouts inventory_moves inventory_reservation issued
         items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors landed_probes largest_oversized_bits largest_oversized_channel

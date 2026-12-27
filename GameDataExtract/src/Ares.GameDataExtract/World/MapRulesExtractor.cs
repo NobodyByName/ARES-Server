@@ -31,6 +31,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="SupplyDepots">The supply depots placed in the persistent level and the cells, or null on a map without any.</param>
 /// <param name="BirdFlocks">The flocks of birds placed in the persistent level and the cells.</param>
 /// <param name="FlashFreezes">The flash freezes, or null on a map without any.</param>
+/// <param name="IceBlockers">The ice walls placed in the persistent level and the cells.</param>
 /// <param name="QuestObjects">The objects whose use counts for a quest, placed in the persistent level and the cells.</param>
 /// <param name="QuestAreas">The areas quests refer to, placed in the persistent level and the cells.</param>
 /// <param name="QuestPhotoTargets">What photos for quests have to show, placed in the persistent level and the cells.</param>
@@ -64,6 +65,7 @@ internal sealed record MapRulesData(
     SupplyDepots? SupplyDepots,
     ImmutableArray<BirdFlock> BirdFlocks,
     FlashFreezes? FlashFreezes,
+    ImmutableArray<IceBlocker> IceBlockers,
     ImmutableArray<QuestObject> QuestObjects,
     ImmutableArray<QuestArea> QuestAreas,
     ImmutableArray<QuestPhotoTarget> QuestPhotoTargets,
@@ -78,7 +80,7 @@ internal sealed record MapRulesData(
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
 /// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the bridges that move, the generators, the Harvesters, the landed extractors, the ARC Probes that land, the panels with an Emperor Beacon,
-/// the boxes on the launch towers, the wrecks of ARCs, the supply depots, the flash freezes, the objects, areas and photo targets of quests, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
+/// the boxes on the launch towers, the wrecks of ARCs, the supply depots, the flash freezes, the ice walls, the objects, areas and photo targets of quests, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
 {
@@ -126,6 +128,7 @@ internal static class MapRulesExtractor
         SupplyDepotReader depots = new(sources, scenes);
         BirdFlockReader birds = new(sources, scenes);
         FlashFreezeReader freezes = new(sources, components);
+        IceBlockerReader iceBlockers = new(sources, scenes);
         QuestObjectReader questObjects = new(sources, scenes);
         QuestPlaceReader questPlaces = new(sources, components);
         DistantLandingsReader landings = new(sources, scenes);
@@ -166,6 +169,7 @@ internal static class MapRulesExtractor
             depots.ReadLevel(cell, package);
             birds.ReadLevel(cell, package);
             freezes.ReadLevel(cell, package);
+            iceBlockers.ReadLevel(cell, package);
             questObjects.ReadLevel(cell.PackageName, package);
             questPlaces.ReadLevel(cell.PackageName, package);
             landings.ReadLevel(cell.PackageName, package);
@@ -198,6 +202,7 @@ internal static class MapRulesExtractor
             depots.Build(),
             birds.Build(),
             freezes.Build(),
+            iceBlockers.Build(),
             questObjects.Build(),
             questPlaces.Areas(),
             questPlaces.PhotoTargets(),
