@@ -115,7 +115,7 @@ public sealed class ArcJumpPlanTests
             Contacts: 1,
             HitEffects: [],
             Damage: [],
-            Area: new BlastArea("Test", 300, [], false, null));
+            Area: new BlastArea("Test", 300, [], false));
 
     private static FloatCurveKey[] Curve(double value) => [new(0, (float)value, CurveInterpolation.Constant, 0, 0)];
 }
