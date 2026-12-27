@@ -130,13 +130,13 @@ globalThis.AresContent = {
               "name": "Death",
               "id": "death",
               "status": "working",
-              "note": "The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet."
+              "note": "The round ends as lost (the Safe Pocket is kept), the body stays for other players to loot, and the defeat call sends the start-of-round and post-defeat loadouts."
             },
             {
               "name": "End-of-raid results",
               "id": "raid-results",
               "status": "working",
-              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. The quest progress and the summary of the journey stay empty, and after a death the loadout is missing."
+              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. On defeat it includes the start-of-round and post-defeat loadouts (Safe Pocket kept, broken augment removed); quest progress and the summary of the journey stay empty."
             },
             {
               "name": "Raid timer",
