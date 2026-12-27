@@ -36,6 +36,7 @@ public sealed class IceBlockerStatesTests
     [InlineData(-10.0, 2.0, 25.0, 0.5, 0.5, 0.5, 420.0)]
     [InlineData(double.NaN, 2.0, 25.0, 0.5, 0.5, 0.5, 420.0)]
     [InlineData(100.0, double.PositiveInfinity, 25.0, 0.5, 0.5, 0.5, 420.0)]
+    [InlineData(100.0, -0.5, 25.0, 0.5, 0.5, 0.5, 420.0)]
     [InlineData(100.0, 2.0, -5.0, 0.5, 0.5, 0.5, 420.0)]
     [InlineData(100.0, 2.0, double.NaN, 0.5, 0.5, 0.5, 420.0)]
     [InlineData(100.0, 2.0, 25.0, -0.1, 0.5, 0.5, 420.0)]
@@ -266,7 +267,7 @@ public sealed class IceBlockerStatesTests
         Assert.True(Blocked(world, 0));
         Assert.Empty(world.TakeGone());
 
-        states.ApplyDamage(0, 25, IceBlockerDamageKind.Fire);
+        states.ApplyDamage(0, 30, IceBlockerDamageKind.Fire);
         Assert.False(Blocked(world, 0));
         Assert.True(Blocked(world, 2000));
         Assert.Equal([0], world.TakeGone());
@@ -287,7 +288,7 @@ public sealed class IceBlockerStatesTests
                 new Vector3D(10, 20, 30),
                 BluntResistAmount: 0.4,
                 MeleeResistAmount: 0.3,
-                FireResistAmount: 2.5,
+                FireResistAmount: -0.75,
                 RefreezeDelay: 300.0,
                 RefreezeAmount: 10.0,
                 RefreezeInterval: 5.0,
@@ -317,23 +318,51 @@ public sealed class IceBlockerStatesTests
         Assert.Equal(IceBlockerState.Intact, states.StateOf(0));
         Assert.Equal(IceBlockerState.Damaged, states.StateOf(1));
         Assert.Equal(0.5, states.BlockFractionOf(1));
-        Assert.Equal(92.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Blunt).HealthRemaining, 6);
-        Assert.Equal(86.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Melee).HealthRemaining, 6);
-        Assert.Equal(61.0, states.ApplyDamage(0, 10, IceBlockerDamageKind.Fire).HealthRemaining, 6);
+        Assert.Equal(88.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Blunt).HealthRemaining, 6);
+        Assert.Equal(74.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Melee).HealthRemaining, 6);
+        Assert.Equal(56.5, states.ApplyDamage(0, 10, IceBlockerDamageKind.Fire).HealthRemaining, 6);
         Assert.Equal(IceBlockerState.Melted, states.ApplyDamage(0, 50, IceBlockerDamageKind.Fire).NewState);
         Assert.Equal(300.0, states.RefreezeRemainingOf(0), 6);
     }
 
     [Fact]
-    public void Negative_fire_resist_is_allowed_and_increases_fire_damage()
+    public void Class_defaults_apply_one_minus_resist_uniformly()
+    {
+        IceBlocker row = new(
+            Cell,
+            "IceBlockerActor_Default",
+            new Vector3D(10, 20, 30),
+            BluntResistAmount: null,
+            MeleeResistAmount: null,
+            FireResistAmount: null,
+            RefreezeDelay: null,
+            RefreezeAmount: null,
+            RefreezeInterval: null,
+            FlashFreezeRefreezeDelay: null,
+            CollisionBoxWhole: null,
+            CollisionBoxHalf: null,
+            CurrentIceBlockerState: null);
+
+        IceBlockerStates states = IceBlockerStates.FromExtracted([row]);
+        Assert.Equal(0.25, IceBlockerRules.Default.BluntDamageMultiplier, 6);
+        Assert.Equal(0.5, IceBlockerRules.Default.MeleeDamageMultiplier, 6);
+        Assert.Equal(1.75, IceBlockerRules.Default.FireDamageMultiplier, 6);
+
+        Assert.Equal(95.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Blunt).HealthRemaining, 6);
+        Assert.Equal(85.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Melee).HealthRemaining, 6);
+        Assert.Equal(50.0, states.ApplyDamage(0, 20, IceBlockerDamageKind.Fire).HealthRemaining, 6);
+    }
+
+    [Fact]
+    public void Negative_fire_resist_uses_one_minus_resist_multiplier()
     {
         IceBlocker row = new(
             Cell,
             "IceBlockerActor_NegFire",
             new Vector3D(10, 20, 30),
-            BluntResistAmount: 0.5,
+            BluntResistAmount: 0.75,
             MeleeResistAmount: 0.5,
-            FireResistAmount: -15.0,
+            FireResistAmount: -0.75,
             RefreezeDelay: 420.0,
             RefreezeAmount: null,
             RefreezeInterval: null,
@@ -346,6 +375,23 @@ public sealed class IceBlockerStatesTests
         IceBlockerHitOutcome hit = states.ApplyDamage(0, 20, IceBlockerDamageKind.Fire);
         Assert.True(hit.Applied);
         Assert.Equal(65.0, hit.HealthRemaining, 6);
+    }
+
+    [Fact]
+    public void FindNearestBlocking_returns_closest_blocking_wall_in_range()
+    {
+        IceBlockerStates states = new([
+            new IceBlockerPlacement("ice-0", Cell, "IceBlockerActor_0", Location: new Vector3D(0, 0, 0)),
+            new IceBlockerPlacement("ice-1", Cell, "IceBlockerActor_1", Location: new Vector3D(100, 0, 0)),
+            new IceBlockerPlacement("ice-2", Cell, "IceBlockerActor_2", Location: null),
+        ]);
+
+        Assert.Equal(0, states.FindNearestBlocking(new Vector3D(20, 0, 0), 250.0));
+        Assert.Equal(1, states.FindNearestBlocking(new Vector3D(90, 0, 0), 250.0));
+        Assert.Equal(-1, states.FindNearestBlocking(new Vector3D(500, 0, 0), 100.0));
+
+        states.ApplyDamage(0, 100.0);
+        Assert.Equal(1, states.FindNearestBlocking(new Vector3D(20, 0, 0), 250.0));
     }
 
     private static IceBlockerPlacement[] PendolaWalls() =>

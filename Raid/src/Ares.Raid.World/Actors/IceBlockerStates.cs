@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Actors;
@@ -43,19 +44,29 @@ public enum IceBlockerDamageKind
 /// <param name="Cell">World Partition cell package holding the actor, if known.</param>
 /// <param name="Actor">Actor name in the cell, if known.</param>
 /// <param name="Placement">Optional index in <c>MapCollision.Placements</c>; <c>-1</c> when no collision body is linked.</param>
-public sealed record IceBlockerPlacement(string Id, string Cell, string Actor, int Placement = -1);
+/// <param name="Location">Optional world location of the actor in centimetres.</param>
+public sealed record IceBlockerPlacement(string Id, string Cell, string Actor, int Placement = -1, Vector3D? Location = null);
 
 /// <summary>Server-side tuning for ice blocker health, damage scaling, melting, and refreezing.</summary>
 /// <remarks>
-/// The structural rules (damaged stage from 50% health, blunt/melee resistance, fire weakness, and a 7-minute
-/// default refreeze delay) match the review notes from the game files. Exact asset health, multipliers, and melt
-/// rate remain defaults until a <c>GameDataExtract</c> reader extracts the wall placements and tuning directly
-/// from <c>FrozenTrail_01_P</c>.
+/// Defaults match the <c>AIceBlockerActor</c> class defaults from the game files: <c>BluntResistAmount = 0.75</c>,
+/// <c>MeleeResistAmount = 0.5</c>, and <c>FireResistAmount = -0.75</c>, applied uniformly as <c>1 - resist</c>
+/// (<c>0.25</c>, <c>0.5</c>, and <c>1.75</c> damage multipliers), with a damaged stage from 50% health and a
+/// 7-minute default refreeze delay.
 /// </remarks>
 public sealed record IceBlockerRules
 {
     /// <summary>Default refreeze delay in seconds (7 minutes).</summary>
     public const double DefaultRefreezeDelaySeconds = 420.0;
+
+    /// <summary>Default <c>AIceBlockerActor.BluntResistAmount</c> (damage share removed).</summary>
+    public const double DefaultBluntResist = 0.75;
+
+    /// <summary>Default <c>AIceBlockerActor.MeleeResistAmount</c> (damage share removed).</summary>
+    public const double DefaultMeleeResist = 0.5;
+
+    /// <summary>Default <c>AIceBlockerActor.FireResistAmount</c> (negative so fire deals extra damage).</summary>
+    public const double DefaultFireResist = -0.75;
 
     /// <summary>Default fraction of max health at or below which a wall enters <see cref="IceBlockerState.Damaged"/>.</summary>
     private const double DefaultDamagedThresholdFraction = 0.5;
@@ -71,10 +82,10 @@ public sealed record IceBlockerRules
     /// <exception cref="ArgumentOutOfRangeException">A value is not finite or violates its range.</exception>
     public IceBlockerRules(
         double maxHealth = 100.0,
-        double fireDamageMultiplier = 2.0,
+        double fireDamageMultiplier = 1.0 - DefaultFireResist,
         double meltPerSecond = 25.0,
-        double bluntDamageMultiplier = 0.5,
-        double meleeDamageMultiplier = 0.5,
+        double bluntDamageMultiplier = 1.0 - DefaultBluntResist,
+        double meleeDamageMultiplier = 1.0 - DefaultMeleeResist,
         double damagedThresholdFraction = DefaultDamagedThresholdFraction,
         double refreezeDelaySeconds = DefaultRefreezeDelaySeconds)
     {
@@ -83,9 +94,9 @@ public sealed record IceBlockerRules
             throw new ArgumentOutOfRangeException(nameof(maxHealth), maxHealth, "Max health must be finite and positive.");
         }
 
-        if (!double.IsFinite(fireDamageMultiplier))
+        if (!double.IsFinite(fireDamageMultiplier) || fireDamageMultiplier < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(fireDamageMultiplier), fireDamageMultiplier, "Fire damage multiplier must be finite.");
+            throw new ArgumentOutOfRangeException(nameof(fireDamageMultiplier), fireDamageMultiplier, "Fire damage multiplier must be finite and non-negative.");
         }
 
         if (!double.IsFinite(meltPerSecond) || meltPerSecond < 0)
@@ -149,19 +160,23 @@ public sealed record IceBlockerRules
     /// <summary>Creates rules populated from an extracted <see cref="IceBlocker"/> record, falling back to <paramref name="fallback"/> for unset values.</summary>
     /// <param name="blocker">Extracted <c>AIceBlockerActor</c> data.</param>
     /// <param name="fallback">Default rules for any field not set on the extracted actor; defaults to <see cref="Default"/>.</param>
+    /// <remarks>Resist values represent the damage share removed, converted uniformly with <c>1 - resist</c>.</remarks>
     public static IceBlockerRules FromExtracted(IceBlocker blocker, IceBlockerRules? fallback = null)
     {
         ArgumentNullException.ThrowIfNull(blocker);
         IceBlockerRules basis = fallback ?? Default;
         return new IceBlockerRules(
             maxHealth: basis.MaxHealth,
-            fireDamageMultiplier: blocker.FireResistAmount ?? basis.FireDamageMultiplier,
+            fireDamageMultiplier: MultiplierFromResist(blocker.FireResistAmount, basis.FireDamageMultiplier),
             meltPerSecond: basis.MeltPerSecond,
-            bluntDamageMultiplier: blocker.BluntResistAmount ?? basis.BluntDamageMultiplier,
-            meleeDamageMultiplier: blocker.MeleeResistAmount ?? basis.MeleeDamageMultiplier,
+            bluntDamageMultiplier: MultiplierFromResist(blocker.BluntResistAmount, basis.BluntDamageMultiplier),
+            meleeDamageMultiplier: MultiplierFromResist(blocker.MeleeResistAmount, basis.MeleeDamageMultiplier),
             damagedThresholdFraction: basis.DamagedThresholdFraction,
             refreezeDelaySeconds: blocker.RefreezeDelay ?? basis.RefreezeDelaySeconds);
     }
+
+    private static double MultiplierFromResist(double? resist, double fallback) =>
+        resist is { } value ? Math.Max(0.0, 1.0 - value) : fallback;
 }
 
 /// <summary>Result of applying damage or melting to one ice blocker.</summary>
@@ -264,7 +279,7 @@ public sealed class IceBlockerStates
         for (int index = 0; index < extracted.Count; index++)
         {
             IceBlocker blocker = extracted[index];
-            placements[index] = new IceBlockerPlacement($"{blocker.Cell}:{blocker.Actor}", blocker.Cell, blocker.Actor);
+            placements[index] = new IceBlockerPlacement($"{blocker.Cell}:{blocker.Actor}", blocker.Cell, blocker.Actor, Location: blocker.Location);
         }
 
         IceBlockerRules effectiveRules = rules ?? (extracted.Count > 0 ? IceBlockerRules.FromExtracted(extracted[0]) : IceBlockerRules.Default);
@@ -311,6 +326,40 @@ public sealed class IceBlockerStates
     /// <returns>The zero-based index, or <c>-1</c> if not found.</returns>
     public int FindByActor(string cell, string actor) => _byActor.GetValueOrDefault((cell, actor), -1);
 
+    /// <summary>Finds the nearest blocking wall within <paramref name="maxDistance"/> centimetres of <paramref name="point"/>.</summary>
+    /// <param name="point">World-space hit position in centimetres.</param>
+    /// <param name="maxDistance">Maximum distance from the wall's placement location in centimetres.</param>
+    /// <returns>The zero-based wall index, or <c>-1</c> if no blocking wall with a known location is in range.</returns>
+    public int FindNearestBlocking(Vector3D point, double maxDistance)
+    {
+        if (!double.IsFinite(maxDistance) || maxDistance < 0)
+        {
+            return -1;
+        }
+
+        double bestDistanceSq = maxDistance * maxDistance;
+        int best = -1;
+        for (int index = 0; index < _placements.Length; index++)
+        {
+            if (!IsBlockingState(_states[index]) || _placements[index].Location is not { } location)
+            {
+                continue;
+            }
+
+            double dx = point.X - location.X;
+            double dy = point.Y - location.Y;
+            double dz = point.Z - location.Z;
+            double distanceSq = (dx * dx) + (dy * dy) + (dz * dz);
+            if (distanceSq <= bestDistanceSq)
+            {
+                bestDistanceSq = distanceSq;
+                best = index;
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>Current state of a blocker.</summary>
     /// <param name="index">Zero-based blocker index.</param>
     public IceBlockerState StateOf(int index) => _states[index];
@@ -344,15 +393,13 @@ public sealed class IceBlockerStates
             return new IceBlockerHitOutcome(false, current, current, _health[index], false);
         }
 
-        double scaled = kind == IceBlockerDamageKind.Fire && Rules.FireDamageMultiplier < 0
-            ? amount - Rules.FireDamageMultiplier
-            : amount * (kind switch
-            {
-                IceBlockerDamageKind.Blunt => Rules.BluntDamageMultiplier,
-                IceBlockerDamageKind.Melee => Rules.MeleeDamageMultiplier,
-                IceBlockerDamageKind.Fire => Rules.FireDamageMultiplier,
-                _ => 1.0,
-            });
+        double scaled = amount * (kind switch
+        {
+            IceBlockerDamageKind.Blunt => Rules.BluntDamageMultiplier,
+            IceBlockerDamageKind.Melee => Rules.MeleeDamageMultiplier,
+            IceBlockerDamageKind.Fire => Rules.FireDamageMultiplier,
+            _ => 1.0,
+        });
         IceBlockerState cleared = kind == IceBlockerDamageKind.Fire ? IceBlockerState.Melted : IceBlockerState.Broken;
         return ApplyHealthLoss(index, scaled, cleared);
     }

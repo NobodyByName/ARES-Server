@@ -56,6 +56,26 @@ public sealed partial class RaidWorld
         HitMine(hit);
         HitBuriedMine(hit);
         HurtWeakPoint(hit);
+        HitIceBlocker(hit);
+    }
+
+    // Lands a player's bullet on the nearest blocking ice wall at the impact point, if any.
+    private void HitIceBlocker(BulletHit hit)
+    {
+        if (IceBlockers is not { } blockers || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
+        {
+            return;
+        }
+
+        const double IceBlockerHitRadiusCm = 250.0;
+        int index = blockers.FindNearestBlocking(hit.ImpactPoint, IceBlockerHitRadiusCm);
+        if (index < 0)
+        {
+            return;
+        }
+
+        IceBlockerDamageKind kind = shot.Burn is not null ? IceBlockerDamageKind.Fire : IceBlockerDamageKind.Physical;
+        blockers.ApplyDamage(index, damage.Damage.Physical, kind);
     }
 
     /// <summary>What a client's hit on an object landed on.</summary>

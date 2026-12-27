@@ -28,7 +28,6 @@ internal sealed class IceBlockerReader(MapRuleSources sources, ComponentReader c
     private readonly List<IceBlocker> _blockers = [];
 
     /// <summary>Reads the <c>AIceBlockerActor</c> walls placed in <paramref name="package"/> for <paramref name="cell"/>.</summary>
-    /// <remarks>A wall that cannot be decoded is skipped so it never drops the whole map from the extract.</remarks>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
@@ -38,14 +37,7 @@ internal sealed class IceBlockerReader(MapRuleSources sources, ComponentReader c
                 continue;
             }
 
-            try
-            {
-                _blockers.Add(ReadBlocker(cell, new ExportRef(package, actor)));
-            }
-            catch (InvalidDataException)
-            {
-                // Skip unreadable walls rather than failing the entire map extract.
-            }
+            _blockers.Add(ReadBlocker(cell, new ExportRef(package, actor)));
         }
     }
 
