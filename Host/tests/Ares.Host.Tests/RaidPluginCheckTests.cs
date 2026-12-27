@@ -38,6 +38,17 @@ public sealed class RaidPluginCheckTests : IDisposable
         Assert.DoesNotContain("game_data", log, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Only_raids_with_patches_run_without_what_loses_them()
+    {
+        const string Script = """
+            echo "{\"plugin\":\"tested\",\"patched_methods\":\"Some.Method $DOTNET_ReadyToRun $DOTNET_TieredCompilation\"}"
+            """;
+
+        Assert.Equal("Some.Method 0 0", Check(Script, patches: true)["tested"]);
+        Assert.Equal("Some.Method", Check(Script)["tested"].Trim());
+    }
+
     [Theory]
     [InlineData("""echo '{"level":"ERROR","plugin_exception":"plugin tested: broken"}'; echo 'ARES-Raid: cannot start' >&2; exit 2""", "plugin tested: broken")]
     [InlineData("echo 'ARES-Raid: cannot start: no game data' >&2; exit 2", "could not check the plugins with code for raids: ARES-Raid: cannot start: no game data")]
@@ -55,18 +66,18 @@ public sealed class RaidPluginCheckTests : IDisposable
         Assert.Contains("could not be started", Assert.Throws<PluginException>(() => RaidPluginCheck.Run(Launch("missing"), Scenarios(), new JsonEventLog(_log))).Message, StringComparison.Ordinal);
     }
 
-    private void Check(string script, int limit = 60)
+    private IReadOnlyDictionary<string, string> Check(string script, int limit = 60, bool patches = false)
     {
         if (OperatingSystem.IsWindows())
         {
             Assert.Skip("The stand-in for ARES-Raid is a shell script.");
-            return;
+            return null!;
         }
 
         string file = Path.Combine(_directory, "raid.sh");
         File.WriteAllText(file, "#!/bin/sh\n" + script);
         File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        RaidPluginCheck.Run(Launch(file), Scenarios(), new JsonEventLog(_log), TimeSpan.FromSeconds(limit));
+        return RaidPluginCheck.Run(Launch(file) with { HasPatches = patches }, Scenarios(), new JsonEventLog(_log), TimeSpan.FromSeconds(limit));
     }
 
     private static RaidScenarios Scenarios() => RaidScenarios.Of(SyntheticGameData.Create(), MapConditionPlan.None);

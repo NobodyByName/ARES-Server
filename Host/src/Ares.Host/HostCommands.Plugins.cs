@@ -21,6 +21,10 @@ internal sealed partial class HostCommands
         foreach (PluginManifest manifest in plugins.On.Select(plugin => plugin.Manifest))
         {
             reply($"  {manifest.Id}: {manifest.Name} {manifest.Version}{(manifest.HasCode ? " (runs code)" : "")}");
+            if (Services.RaidPatches?.GetValueOrDefault(manifest.Id) is { } methods)
+            {
+                reply($"    changes in raids: {methods}");
+            }
         }
 
         foreach (string id in plugins.Off)

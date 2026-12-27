@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Control;
 using Ares.Common.Game;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Host.Services.Matchmaking;
 
@@ -42,6 +43,9 @@ public sealed record RaidLaunch(
 {
     /// <summary>Absolute path of the folder with the copies of the plugins, or null when none has code for raids.</summary>
     public string? PluginsDirectory { get; init; }
+
+    /// <summary>Whether a plugin changes ARES's methods in raids (<see cref="HarmonyUse"/>).</summary>
+    public bool HasPatches { get; init; }
 }
 
 /// <summary>Starts ARES-Raid as child processes and forwards their events to the Host log.</summary>
@@ -89,14 +93,27 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
     /// <summary>What starts an ARES-Raid, with its input and output in Host's hands.</summary>
     /// <param name="launch">How Host starts them.</param>
     /// <param name="arguments">Its command line.</param>
-    internal static ProcessStartInfo StartInfo(RaidLaunch launch, IEnumerable<string> arguments) => new(launch.Executable, arguments)
+    internal static ProcessStartInfo StartInfo(RaidLaunch launch, IEnumerable<string> arguments)
     {
-        UseShellExecute = false,
-        // Kept open for the Raid's lifetime: it stops once the Host is gone.
-        RedirectStandardInput = true,
-        RedirectStandardOutput = true,
-        RedirectStandardError = true,
-    };
+        ProcessStartInfo info = new(launch.Executable, arguments)
+        {
+            UseShellExecute = false,
+            // Kept open for the Raid's lifetime: it stops once the Host is gone.
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        if (!launch.HasPatches)
+        {
+            return info;
+        }
+
+        // A patch reaches neither the methods compiled ahead that have the old one inside them, nor always the one .NET makes when
+        // it optimizes a method again. So everything is compiled once, when it is first used: the raid starts later.
+        info.Environment["DOTNET_ReadyToRun"] = "0";
+        info.Environment["DOTNET_TieredCompilation"] = "0";
+        return info;
+    }
 
     /// <summary>The command line of an ARES-Raid.</summary>
     /// <param name="launch">How Host starts them.</param>

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Reflection;
+using System.Reflection.Emit;
 using Ares.Common.Archives;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Plugins;
@@ -73,6 +75,25 @@ public sealed class HostPluginTests : IDisposable
         // The plugin asks for the item definitions by type: with a second copy of that type it would find none.
         using ServiceProvider services = new ServiceCollection().AddSingleton(SyntheticHost.Catalog(Path.Combine(_directory, "content")).Items).BuildServiceProvider();
         Assert.Contains("is no item of this version of the game", Assert.Throws<PluginException>(() => plugins.Start(services, _ => null!)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Harmony_is_refused_in_Host()
+    {
+        string folder = Path.Combine(_directory, "plugins", "patches");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), """{"id": "patches", "name": "Patches", "version": "1.0", "hooks": 1, "host": "Patches.dll"}""");
+        PersistedAssemblyBuilder harmony = new(new AssemblyName(HarmonyUse.AssemblyName), typeof(object).Assembly);
+        Type used = harmony.DefineDynamicModule("harmony").DefineType("Harmony", TypeAttributes.Public).CreateType();
+        PersistedAssemblyBuilder plugin = new(new AssemblyName("Patches"), typeof(object).Assembly);
+        plugin.DefineDynamicModule("patches").DefineType("Uses", TypeAttributes.Public, used).CreateType();
+        plugin.Save(Path.Combine(folder, "Patches.dll"));
+
+        InstalledPlugins installed = InstalledPlugins.Load(Path.Combine(_directory, "plugins"), []);
+
+        Assert.StartsWith("plugin patches: Patches.dll uses Harmony, which works only in the DLL for raids",
+            Assert.Throws<PluginException>(() => HostPlugins.Load(installed, new JsonEventLog(_output))).Message, StringComparison.Ordinal);
+        Assert.False(HarmonyUse.InRaids(installed.On[0]));
     }
 
     [Fact]

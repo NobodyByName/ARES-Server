@@ -664,10 +664,11 @@ public sealed class ConsoleTests
         Assert.Contains("No plugins are installed.", output.ToString(), StringComparison.Ordinal);
 
         InstalledPlugin[] on = [new(new PluginManifest("zebra", "First", "1.2"), ""), new(new PluginManifest("apple", "Second", "3"), "")];
-        console.Attach(new HostServices(new AccountDirectory(database.Store, TimeProvider.System), players, null, Plugins: new InstalledPlugins(on, ["pear"])));
+        console.Attach(new HostServices(new AccountDirectory(database.Store, TimeProvider.System), players, null, Plugins: new InstalledPlugins(on, ["pear"]),
+            RaidPatches: new Dictionary<string, string> { ["zebra"] = "Some.Method" }));
         console.ExecuteCommand("plugins", () => { });
 
-        Assert.Matches(@"(?s)2 plugin\(s\) loaded, 1 off:.*zebra: First 1\.2.*apple: Second 3.*pear: off", output.ToString());
+        Assert.Matches(@"(?s)2 plugin\(s\) loaded, 1 off:.*zebra: First 1\.2.*changes in raids: Some\.Method.*apple: Second 3.*pear: off", output.ToString());
     }
 
     // Attaches Host services that serve the real catalogue (a real-data test).

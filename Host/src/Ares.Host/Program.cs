@@ -96,7 +96,7 @@ HostServices services = new(app.Services.GetRequiredService<AccountDirectory>(),
     app.Services.GetRequiredService<RaidScenarios>().All.ToDictionary(scenario => scenario.Name, scenario => arcSpawners.GetValueOrDefault(scenario.Map, [])),
     [.. gameData.ArcDamage.All.SelectMany(model => model.Parts.Select(part => part.Bone)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
     app.Services.GetRequiredService<SocialService>(), app.Services.GetService<VoiceServer>(), app.Services.GetRequiredService<InviteDirectory>(),
-    configuration.Plugins, app.Services.GetRequiredService<HostPlugins>().Commands);
+    configuration.Plugins, app.Services.GetRequiredService<HostPlugins>().Commands, app.Services.GetRequiredService<HostPlugins>().RaidPatches);
 try
 {
     console.Attach(services);

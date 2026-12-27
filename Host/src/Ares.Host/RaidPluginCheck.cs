@@ -19,6 +19,7 @@ internal sealed class RaidPluginCheck
 
     private readonly JsonEventLog _log;
     private readonly Lock _lock = new();
+    private readonly Dictionary<string, string> _patches = new(StringComparer.Ordinal);
     private string? _problem;
     private string? _stuck;
     private string? _lastError;
@@ -30,18 +31,21 @@ internal sealed class RaidPluginCheck
     /// <param name="scenarios">What it offers. The plugins are tried on the map of the first one.</param>
     /// <param name="log">Host's log.</param>
     /// <param name="limit">The longest it may take; null for the usual time.</param>
+    /// <returns>The methods of ARES each plugin patches, by the plugin's id.</returns>
     /// <exception cref="PluginException">A plugin does not work, or ARES-Raid could not try.</exception>
-    public static void Run(RaidLaunch launch, RaidScenarios scenarios, JsonEventLog log, TimeSpan? limit = null)
+    public static IReadOnlyDictionary<string, string> Run(RaidLaunch launch, RaidScenarios scenarios, JsonEventLog log, TimeSpan? limit = null)
     {
+        RaidPluginCheck check = new(log);
         if (launch.PluginsDirectory is null || scenarios.All is not [var scenario, ..])
         {
-            return;
+            return check._patches;
         }
 
         long started = Stopwatch.GetTimestamp();
         ProcessStartInfo info = RaidProcesses.StartInfo(launch, [.. RaidProcesses.Arguments(launch, scenario, null, launch.GamePort, launch.ControlPort), "--check-plugins"]);
-        new RaidPluginCheck(log).Run(info, limit ?? s_limit);
+        check.Run(info, limit ?? s_limit);
         log.Write(new JsonObject { ["plugin_check"] = "passed", ["milliseconds"] = (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds });
+        return check._patches;
     }
 
     private void Run(ProcessStartInfo info, TimeSpan limit)
@@ -125,6 +129,11 @@ internal sealed class RaidPluginCheck
             if (raidEvent["stuck_seconds"] is not null)
             {
                 _stuck = $"plugin {plugin}: {raidEvent["hook"]}";
+            }
+
+            if (raidEvent["patched_methods"] is { } methods)
+            {
+                _patches[plugin.ToString()] = methods.ToString();
             }
         }
 

@@ -154,4 +154,4 @@ Start with [CONTRIBUTE.md](CONTRIBUTE.md): client integrity rules, architecture 
 ## License
 
 [GPL-3.0-or-later](LICENSE). Third-party material keeps its own licenses and notices
-([Host/THIRD-PARTY-NOTICES.txt](Host/THIRD-PARTY-NOTICES.txt)).
+([Host](Host/THIRD-PARTY-NOTICES.txt), [Raid](Raid/THIRD-PARTY-NOTICES.txt)).

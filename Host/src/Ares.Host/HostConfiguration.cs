@@ -290,7 +290,7 @@ public sealed record HostConfiguration
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
         if (raids is not null && plugins.On.Any(plugin => plugin.Manifest.Raid is not null))
         {
-            raids = raids with { PluginsDirectory = runFolder.Plugins };
+            raids = raids with { PluginsDirectory = runFolder.Plugins, HasPatches = plugins.On.Any(HarmonyUse.InRaids) };
         }
 
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);

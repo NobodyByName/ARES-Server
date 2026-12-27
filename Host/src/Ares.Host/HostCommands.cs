@@ -30,9 +30,10 @@ namespace Ares.Host;
 /// <param name="Invites">One-time registration invites; null where the invite command is unavailable.</param>
 /// <param name="Plugins">The operator's plugins, which the console lists.</param>
 /// <param name="PluginCommands">The commands of the plugins, which come after ARES's own.</param>
+/// <param name="RaidPatches">The methods each plugin patches in raids, by its id, which the console lists.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
     IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null,
-    InviteDirectory? Invites = null, InstalledPlugins? Plugins = null, IReadOnlyList<PluginCommand>? PluginCommands = null);
+    InviteDirectory? Invites = null, InstalledPlugins? Plugins = null, IReadOnlyList<PluginCommand>? PluginCommands = null, IReadOnlyDictionary<string, string>? RaidPatches = null);
 
 /// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
 /// <param name="StatusCode">HTTP status code of the raid's answer.</param>

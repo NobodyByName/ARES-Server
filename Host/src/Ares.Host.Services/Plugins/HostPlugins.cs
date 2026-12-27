@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Inventory;
@@ -38,12 +39,21 @@ public sealed class HostPlugins
     /// <summary>The commands of the plugins, once they are started.</summary>
     public IReadOnlyList<PluginCommand> Commands { get; private set; } = [];
 
+    /// <summary>The methods each plugin patches in raids, by its id. The check of the plugins for raids finds them out.</summary>
+    public IReadOnlyDictionary<string, string> RaidPatches { get; set; } = ReadOnlyDictionary<string, string>.Empty;
+
     /// <summary>Loads the Host DLLs of the plugins.</summary>
     /// <param name="plugins">The plugins to run.</param>
     /// <param name="log">Host's log.</param>
     /// <exception cref="PluginException">A plugin cannot be loaded.</exception>
     public static HostPlugins Load(InstalledPlugins plugins, JsonEventLog log)
     {
+        ArgumentNullException.ThrowIfNull(plugins);
+        if (plugins.On.FirstOrDefault(plugin => plugin.Manifest.Host is { } dll && HarmonyUse.In(Path.Combine(plugin.Directory, dll))) is { } patches)
+        {
+            throw new PluginException($"plugin {patches.Manifest.Id}: {patches.Manifest.Host} uses Harmony, which works only in the DLL for raids. In Host, patches would stop working while it runs.");
+        }
+
         PluginWatch watch = new(log);
         return new HostPlugins(PluginLoader.Load<HostPlugin>(plugins, manifest => manifest.Host, log, watch), log, watch);
     }

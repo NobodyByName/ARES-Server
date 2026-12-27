@@ -114,7 +114,7 @@ public static class HostApplication
 
         if (raidStarter is null && configuration.Raids is { } launch)
         {
-            RaidPluginCheck.Run(launch, scenarios, log);
+            plugins.RaidPatches = RaidPluginCheck.Run(launch, scenarios, log);
             raidStarter = new RaidProcesses(launch, scenarios, log);
         }
 

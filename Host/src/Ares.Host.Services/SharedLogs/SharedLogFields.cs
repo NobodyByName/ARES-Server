@@ -68,7 +68,7 @@ internal static class SharedLogFields
         loop_ms loose loot_channel_opens loot_channels loot_failed loot_failures loot_ready loot_requests loot_value loot_waiting low map map_collision
         map_condition map_conditions_without_map maps matchmaking max max_attempts max_channel max_ms max_players max_send_wait_ms medium members
         milliseconds missing_door_keys missing_hatch_keys missing_items missing_settings modal mode moves_over_limit moving_ground navigation network_clients
-        network_version next node notified observed off offer offline oldest_pending_ms outcome overruled_plugin oversized parent_area parts_destroyed payload_bytes
+        network_version next node notified observed off offer offline oldest_pending_ms outcome overruled_plugin oversized parent_area parts_destroyed patched_methods payload_bytes
         payload_type phase pickup_channels pickup_requests pickups_ready pickups_taken pid placed placements planned player_data player_phase plugin plugin_check plugin_settings plugins
         plugins_off plugins_with_code
         position_jump position_jumps position_reseed_detail position_reseed_kinds position_reseed_last position_reseed_worst position_reseeds

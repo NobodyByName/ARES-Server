@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Raid.World.Enemies;
@@ -10,6 +11,7 @@ namespace Ares.Raid.World.Plugins;
 public sealed class RaidPlugins
 {
     private readonly IReadOnlyList<RaidPlugin> _plugins;
+    private readonly JsonEventLog _log;
     private readonly PluginWatch _watch;
     private readonly PluginHook<RaidPlugin> _raidStarted;
     private readonly PluginHook<RaidPlugin> _tick;
@@ -18,6 +20,9 @@ public sealed class RaidPlugins
     private readonly PluginHook<RaidPlugin> _arcDamaged;
     private readonly PluginHook<RaidPlugin> _resultFor;
 
+    // Whether a plugin uses Harmony.
+    private bool _patches;
+
     /// <summary>Creates the hooks.</summary>
     /// <param name="plugins">The loaded plugins, in load order.</param>
     /// <param name="log">The server's log.</param>
@@ -25,6 +30,7 @@ public sealed class RaidPlugins
     public RaidPlugins(IReadOnlyList<RaidPlugin> plugins, JsonEventLog log, PluginWatch? watch = null)
     {
         _plugins = plugins;
+        _log = log;
         _watch = watch ?? new PluginWatch(log);
         PluginFailures failures = new(log);
         _raidStarted = Hook(nameof(RaidPlugin.OnRaidStarted));
@@ -48,7 +54,23 @@ public sealed class RaidPlugins
     public static RaidPlugins Load(InstalledPlugins plugins, JsonEventLog log)
     {
         PluginWatch watch = new(log);
-        return new RaidPlugins(PluginLoader.Load<RaidPlugin>(plugins, manifest => manifest.Raid, log, watch), log, watch);
+        RaidPlugins loaded = new(PluginLoader.Load<RaidPlugin>(plugins, manifest => manifest.Raid, log, watch), log, watch) { _patches = plugins.On.Any(HarmonyUse.InRaids) };
+
+        // Before a raid's code runs: what is compiled already can have the old method inside it.
+        foreach (RaidPlugin plugin in loaded._plugins.Where(PluginPatches.Has))
+        {
+            int call = watch.Enter(plugin.Plugin.Id, "patches");
+            try
+            {
+                PluginPatches.Apply(plugin);
+            }
+            finally
+            {
+                watch.Exit(call);
+            }
+        }
+
+        return loaded;
     }
 
     /// <summary>Tells the plugins that the server is ready for its raid (<see cref="RaidPlugin.OnStarted"/>).</summary>
@@ -71,6 +93,11 @@ public sealed class RaidPlugins
             {
                 _watch.Exit(call);
             }
+        }
+
+        foreach ((string plugin, string methods) in _patches ? PluginPatches.List(_plugins) : [])
+        {
+            _log.Write(new JsonObject { ["plugin"] = plugin, ["patched_methods"] = methods });
         }
     }
 
