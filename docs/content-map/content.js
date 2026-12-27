@@ -477,7 +477,7 @@ globalThis.AresContent = {
               "name": "Experience and levels",
               "id": "xp-levels",
               "status": "working",
-              "note": "Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience."
+              "note": "Levels give skill points but no other rewards. Selling, crafting and searching destroyed ARCs give no experience."
             },
             {
               "name": "Skill tree",
@@ -488,8 +488,8 @@ globalThis.AresContent = {
             {
               "name": "Quests",
               "id": "quests",
-              "status": "missing",
-              "note": "The objects the maps place for quests can't be used, and their prompts are switched off for everyone; not yet shown in a live run."
+              "status": "present",
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing and owning items, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as photos, count as done. Used objects don't change yet: recordings stay silent. None of it is shown in a live run yet. Daily, weekly, mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",
@@ -3557,7 +3557,7 @@ globalThis.AresContent = {
               "name": "Photoelectric Cloak",
               "technical": "DA_Item_ARCFriendifierGadgetV2",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Hides you from ARC sight while it is on and uses up gadget power. Not tried in a raid yet, and your own view of it is not synced.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -10041,97 +10041,104 @@ globalThis.AresContent = {
             {
               "name": "A First Foothold",
               "technical": "Quest_BlueGateIntroInfrastructure",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Warm Place To Rest",
               "technical": "Quest_FindingSurvivorsBuriedCity",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Bait, Fetch, Blast",
               "technical": "Quest_DestroyATarragon",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Battening Down",
               "technical": "Quest_RivenTidesIntroOceanWall",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Building a Library",
               "technical": "Quest_RareBooks",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Espresso",
               "technical": "Quest_Espresso",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Groundbreaking",
               "technical": "Quest_ReinforceToledoWhiteboard",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Movie Night",
               "technical": "Quest_MovieNight",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Nothing Gained",
               "technical": "Quest_QueensMatriarchsFight",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Nothing Ventured",
               "technical": "Quest_QueensMatriarchsPrepare",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Paving the Way",
               "technical": "Quest_ReinforceToledoResearch",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Safe Passage",
               "technical": "Quest_SafePassage",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Shoring Up Defenses",
               "technical": "Quest_RivenTidesIntroDefenses",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Sparks Fly",
               "technical": "Quest_SnapBlastHornet",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Test Case",
               "technical": "Quest_ArcOptimization",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The Clean Dream",
               "technical": "Quest_ApolloWaterFilters",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The League",
               "technical": "Quest_TheLeague",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "To The Skies",
               "technical": "Quest_SkybucketPrototype",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "What Goes Around",
               "technical": "Quest_FireballBurner",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             }
           ]
         },
@@ -10141,162 +10148,163 @@ globalThis.AresContent = {
             {
               "name": "A Bad Feeling",
               "technical": "Quest_InvestigateArcPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Balanced Harvest",
               "technical": "Quest_WheatPartOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Rising Tide",
               "technical": "Quest_DamExodusPower",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Symbol of Unification",
               "technical": "Quest_SymbolOfUnification",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Wrench in the Works",
               "technical": "Quest_MutinySpreadingSpaceport",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "After Rain Comes",
               "technical": "Quest_SolarPanelFlashFlood",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Bees!",
               "technical": "Quest_Bees",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Celeste's Teenage Rebellion",
               "technical": "Quest_TeenageRebellion",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Celeste’s Journals",
               "technical": "Quest_CelestesJournals",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Digging Up Dirt",
               "technical": "Quest_DiggingUpDirt",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Disrupting the Frigate",
               "technical": "Quest_DisruptingFrigate",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Echoes of Victory Ridge",
               "technical": "Quest_SearchVictoryRidge",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Exploring Pendola Pass",
               "technical": "Quest_ExploreFrozenTrail",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Flickering Threat",
               "technical": "Quest_PowerOutPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Greasing Her Palms",
               "technical": "Quest_GreasingHerPalms",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Keeping an Eye Out",
               "technical": "Quest_BilguunsEye",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Keeping the Memory",
               "technical": "Quest_KeepingTheMemory",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Line in the Sand",
               "technical": "Quest_MutinySpreadingBuriedCity",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Power Out",
               "technical": "Quest_PowerOutPartOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Ruins and Reverberations",
               "technical": "Quest_TestObservatoryTrap",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Sizing Things Up",
               "technical": "Quest_ScoutFallenCollector",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Someone Else's Shoes",
               "technical": "Quest_AndroidEmpathy",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Source of the Contamination",
               "technical": "Quest_SecureWaterPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Straight Record",
               "technical": "Quest_StraightRecord",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Switching the Supply",
               "technical": "Quest_SecureWaterPartThree",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The Root of the Matter",
               "technical": "Quest_WheatPartThree",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Tribute to Toledo",
               "technical": "Quest_ToledoTribute",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Turnabout",
               "technical": "Quest_Turnabout",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Untended Garden",
               "technical": "Quest_WheatPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Water Troubles",
               "technical": "Quest_SecureWaterPartOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Wires Crossed",
               "technical": "Quest_InvestigateFallenCollector",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Worth Your Salt",
               "technical": "Quest_SaltBattery",
-              "status": "missing"
+              "status": "present"
             }
           ]
         },
@@ -10306,57 +10314,58 @@ globalThis.AresContent = {
             {
               "name": "A New Type of Plant",
               "technical": "Quest_NewPlant",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Reveal in Ruins",
               "technical": "Quest_Analyzer",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Celeste’s Childhood Drawings",
               "technical": "Quest_ChildhoodDrawings",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Doctor's Orders",
               "technical": "Quest_LanceBandages",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Empathetic Prototypes",
               "technical": "Quest_PreciousCargo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "In My Image",
               "technical": "Quest_StellaMontisIntroOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Life of a Pharmacist",
               "technical": "Quest_DescribeThePharmacist",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Medical Merchandise",
               "technical": "Quest_LootMedicalAreas",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "On Deaf Ears",
               "technical": "Quest_EchostrideStella",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "On The Map",
               "technical": "Quest_EchostrideSpaceport",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Prescriptions of the Past",
               "technical": "Quest_Medicine",
-              "status": "missing"
+              "status": "present"
             }
           ]
         },
@@ -10366,197 +10375,201 @@ globalThis.AresContent = {
             {
               "name": "A Dead End",
               "technical": "Quest_MantikorSpeech",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Lay of the Land",
               "technical": "Quest_FindLidarScanners",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "A Prime Specimen",
               "technical": "Quest_DeforesterHusk",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "A Toxic Trail",
               "technical": "Quest_WaterSaboteur",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Belly of the Beast",
               "technical": "Quest_InsideFallenCollector",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Boarding the Frigate",
               "technical": "Quest_BoardingFrigate",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Bombing Run",
               "technical": "Quest_FightABombardier",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Clamoring for Attention",
               "technical": "Quest_NoiseTraps",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Clearer Skies",
               "technical": "Quest_OnboardingARCAlloy",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Cold Storage",
               "technical": "Quest_StellaMontisIntroTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Combat Recon",
               "technical": "Quest_PrepForBombardier",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Communication Hideout",
               "technical": "Quest_CommunicationHideout",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Deciphering The Data",
               "technical": "Quest_ReinforceToledoDecrypt",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Dormant Barons",
               "technical": "Quest_MoreArcPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Down to Earth",
               "technical": "Quest_DeliverFieldCrates",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Dust on the Wires",
               "technical": "Quest_ShaniScouts",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Eyes in the Sky",
               "technical": "Quest_PlaceLidarScanners",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Fragmented Logs",
               "technical": "Quest_DormantState",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Furtive Meetings",
               "technical": "Quest_OffRecord",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Hatch Repairs",
               "technical": "Quest_HatchRepairs",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Home to Roost",
               "technical": "Quest_MantikorJoinsMutiny",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Into the Fray",
               "technical": "Quest_FinalArcPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Last Entry",
               "technical": "Quest_LastEntry",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Lost in Transmission",
               "technical": "Quest_ControlTowerConnection",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Mixed Signals",
               "technical": "Quest_StunARollbot",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Off The Radar",
               "technical": "Quest_OnboardingFieldDepotAntennas",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Our Presence up There",
               "technical": "Quest_MarkPatternHouseTheDamPartTwo",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Out of the Shadows",
               "technical": "Quest_FinalArcPartOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Picking Up The Pieces",
               "technical": "Quest_OnboardingLootAreas",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Reduced to Rubble",
               "technical": "Quest_BlueGateIntroDestruction",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "The First Nomads",
               "technical": "Quest_NomadsOutskirtsBunker",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The Stench of Corruption",
               "technical": "Quest_FlushingTerminal",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The Trifecta",
               "technical": "Quest_MoreArcPartOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Tracks of the Beast",
               "technical": "Quest_ReconMeerkat",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Trash Into Treasure",
               "technical": "Quest_OnboardingRecycling",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Waking the Grid",
               "technical": "Quest_SensorGrid",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "When Everything Falls",
               "technical": "Quest_StormingSpaceport",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "With A Trace",
               "technical": "Quest_BlueGateIntroNomads",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "With a View",
               "technical": "Quest_CalibrationDevice",
-              "status": "missing"
+              "status": "present"
             }
           ]
         },
@@ -10566,92 +10579,94 @@ globalThis.AresContent = {
             {
               "name": "A Better Use",
               "technical": "Quest_LootSupplyDrop",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Armored Transports",
               "technical": "Quest_BlueGateArmoredTransports",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             },
             {
               "name": "Back on Top",
               "technical": "Quest_MarkPatternHouseTheDam",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Broken Monument",
               "technical": "Quest_BrokenMonument",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Collision Course",
               "technical": "Quest_DestroyAComet",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Eyes on the Prize",
               "technical": "Quest_EyesOnThePrize",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Industrial Espionage",
               "technical": "Quest_IndustrialEspionage",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Marked for Death",
               "technical": "Quest_MarkedForDeath",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Market Correction",
               "technical": "Quest_MarketCorrection",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Outstanding Balance",
               "technical": "Quest_DodgerStash",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Safe Harbor",
               "technical": "Quest_MutinySpreadingRivenTides",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Settled in Full",
               "technical": "Quest_BastionCell",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Snap and Salvage",
               "technical": "Quest_StellaMontisIntroThree",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Stable Housing",
               "technical": "Quest_VaultAndroid",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The Major’s Footlocker",
               "technical": "Quest_MajorsFootlocker",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "The Right Tool",
               "technical": "Quest_MoreArcPartThree",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Unexpected Initiative",
               "technical": "Quest_GreenhousePartOne",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "What We Left Behind",
               "technical": "Quest_LootRaiderCamps",
-              "status": "missing"
+              "status": "present"
             }
           ]
         },
@@ -10661,22 +10676,23 @@ globalThis.AresContent = {
             {
               "name": "A Path Not Yours",
               "technical": "Quest_NomadBilguunPath",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Clean Hands",
               "technical": "Quest_NomadCleanHands",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Divided",
               "technical": "Quest_NomadRadioVoices",
-              "status": "missing"
+              "status": "present"
             },
             {
               "name": "Taking Stock",
               "technical": "Quest_NomadTakingStock",
-              "status": "missing"
+              "status": "present",
+              "note": "Raids can't count all of its goals yet; those count as done."
             }
           ]
         },
@@ -10689,344 +10705,134 @@ globalThis.AresContent = {
                 {
                   "name": "POI The Dam Admin",
                   "technical": "DA_QuestArea_POI_TheDam_Admin",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Admin Staff Room",
-                  "technical": "DA_QuestArea_POI_TheDam_Admin_StaffRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Administration Reception",
-                  "technical": "DA_QuestArea_POI_TheDam_AdministrationReception",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Control Tower Top",
                   "technical": "DA_QuestArea_POI_TheDam_ControlTowerTop",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Deployment Tunnel Antenna",
-                  "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelAntenna",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Deployment Tunnel Bunker",
-                  "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelBunker",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Deployment Tunnel Dam",
-                  "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelDam",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Drainage Tunnel",
-                  "technical": "DA_QuestArea_POI_TheDam_DrainageTunnel",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Electrical Substation",
-                  "technical": "DA_QuestArea_POI_TheDam_ElectricalSubstation",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Flood Access Tunnel",
                   "technical": "DA_QuestArea_POI_TheDam_FloodAccessTunnel",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Flood Access Tunnel Water",
                   "technical": "DA_QuestArea_POI_TheDam_FloodAccessTunnel_Water",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Generator Complex",
                   "technical": "DA_QuestArea_POI_TheDam_GeneratorComplex",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Bens Sunroof",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchBensSunroof",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Pumphouse",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchPumphouse",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Pumphouse Barons",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchPumphouseBarons",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Spillway",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchSpillway",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hydroponic Dome",
-                  "technical": "DA_QuestArea_POI_TheDam_HydroponicDome",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Hydroponic Dome Complex",
                   "technical": "DA_QuestArea_POI_TheDam_HydroponicDomeComplex",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Loading Bay",
-                  "technical": "DA_QuestArea_POI_TheDam_LoadingBay",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Maintenance",
-                  "technical": "DA_QuestArea_POI_TheDam_Maintenance",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Old Battleground",
                   "technical": "DA_QuestArea_POI_TheDam_OldBattleground",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI The Dam Pattern House",
                   "technical": "DA_QuestArea_POI_TheDam_PatternHouse",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Primary Facilities",
-                  "technical": "DA_QuestArea_POI_TheDam_PrimaryFacilities",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Raider Outpost East",
-                  "technical": "DA_QuestArea_POI_TheDam_RaiderOutpostEast",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Red Lake Electrical Tower",
-                  "technical": "DA_QuestArea_POI_TheDam_RedLake_ElectricalTower",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Red Lakes",
                   "technical": "DA_QuestArea_POI_TheDam_RedLakes",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI The Dam Research Lab",
                   "technical": "DA_QuestArea_POI_TheDam_ResearchLab",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Research Station",
-                  "technical": "DA_QuestArea_POI_TheDam_ResearchStation",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam South Swamp Outpost",
                   "technical": "DA_QuestArea_POI_TheDam_SouthSwampOutpost",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Spillway Gates",
-                  "technical": "DA_QuestArea_POI_TheDam_SpillwayGates",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Spilway Gates",
-                  "technical": "DA_QuestArea_POI_TheDam_SpilwayGates",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Swamp Flood Spill Intake",
                   "technical": "DA_QuestArea_POI_TheDam_Swamp_FloodSpillIntake",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Swampside Elevator Courtyard",
-                  "technical": "DA_QuestArea_POI_TheDam_SwampsideElevatorCourtyard",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Flooded Cellar",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_FloodedCellar",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Information",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_Information",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Locked Room A",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_LockedRoomA",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Locked Room B",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_LockedRoomB",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Monitoringroom1",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_Monitoringroom1",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam The Breach",
-                  "technical": "DA_QuestArea_POI_TheDam_TheBreach",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Wasabi Wreckage",
-                  "technical": "DA_QuestArea_POI_TheDam_WasabiWreckage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Water Control Building",
                   "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Water Control Building Control Room",
-                  "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding_ControlRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Water Control Building Locked Room",
                   "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Water Saboteur",
                   "technical": "DA_QuestArea_POI_TheDam_WaterSaboteur",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Water Towers",
-                  "technical": "DA_QuestArea_POI_TheDam_WaterTowers",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "The Dam Admin Medical Bay",
                   "technical": "DA_QuestArea_TheDam_Admin_MedicalBay",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "The Dam Control Tower Room",
-                  "technical": "DA_QuestArea_TheDam_ControlTowerRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "The Dam Creek Water Source",
-                  "technical": "DA_QuestArea_TheDam_CreekWaterSource",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "The Dam Generator Room",
                   "technical": "DA_QuestArea_TheDam_GeneratorRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "The Dam Swamp",
                   "technical": "DA_QuestArea_TheDam_Swamp",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "The Dam Ventilation Shaft",
                   "technical": "DA_QuestArea_TheDam_VentilationShaft",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "The Dam Victory Ridge",
                   "technical": "DA_QuestArea_TheDam_VictoryRidge",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "The Dam Water Control Room",
-                  "technical": "DA_QuestArea_TheDam_WaterControlRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Dam Power Control",
                   "technical": "DA_QuestArea_Dam_PowerControl",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Dam",
-                  "technical": "DA_QuestArea_FrigateVolume_Dam",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Gondola Prototype Dam",
                   "technical": "DA_QuestArea_GondolaPrototype_Dam",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             },
@@ -11036,242 +10842,134 @@ globalThis.AresContent = {
                 {
                   "name": "Buried City",
                   "technical": "DA_QuestArea_BuriedCity",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Apartment Building B2",
-                  "technical": "DA_QuestArea_BuriedCity_ApartmentBuildingB2",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Breachable Parking Garage",
                   "technical": "DA_QuestArea_BuriedCity_BreachableParkingGarage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Breachable Space Travel",
                   "technical": "DA_QuestArea_BuriedCity_BreachableSpaceTravel",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Digging Up Dirt",
                   "technical": "DA_QuestArea_BuriedCity_DiggingUpDirt",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Flooded Sun Cells",
                   "technical": "DA_QuestArea_BuriedCity_FloodedSunCells",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Galleria",
                   "technical": "DA_QuestArea_BuriedCity_Galleria",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Gas Station",
                   "technical": "DA_QuestArea_BuriedCity_GasStation",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Grandioso Apartments",
                   "technical": "DA_QuestArea_BuriedCity_GrandiosoApartments",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Grandioso Apartments Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_GrandiosoApartments_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Hospital",
                   "technical": "DA_QuestArea_BuriedCity_Hospital",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Hospital Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_Hospital_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Library",
                   "technical": "DA_QuestArea_BuriedCity_Library",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Main Street Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_MainStreet_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Marked For Death",
                   "technical": "DA_QuestArea_BuriedCity_MarkedForDeath",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Market Correction",
                   "technical": "DA_QuestArea_BuriedCity_MarketCorrection",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Mutiny Block Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_MutinyBlock_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Buried City Old Town",
                   "technical": "DA_QuestArea_BuriedCity_OldTown",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Buried City Piazza Arbusto Pharmacy",
                   "technical": "DA_QuestArea_BuriedCity_PiazzaArbusto_Pharmacy",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Piazza Roma",
                   "technical": "DA_QuestArea_BuriedCity_PiazzaRoma",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Plaza Rosa",
-                  "technical": "DA_QuestArea_BuriedCity_PlazaRosa",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Plaza Rosa Farmacia",
-                  "technical": "DA_QuestArea_BuriedCity_PlazaRosa_Farmacia",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Red Tower",
                   "technical": "DA_QuestArea_BuriedCity_RedTower",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Soaking Up The Sun",
                   "technical": "DA_QuestArea_BuriedCity_SoakingUpTheSun",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Solar Tampering",
-                  "technical": "DA_QuestArea_BuriedCity_SolarTampering",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Space Travel Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_SpaceTravel_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Town Hall",
-                  "technical": "DA_QuestArea_BuriedCity_TownHall",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City West Village",
-                  "technical": "DA_QuestArea_BuriedCity_WestVillage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City WV Apt Building A1",
-                  "technical": "DA_QuestArea_BuriedCity_WV_AptBuildingA1",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City WV Apt Building A2",
-                  "technical": "DA_QuestArea_BuriedCity_WV_AptBuildingA2",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City WV Trattoria Piccolo",
-                  "technical": "DA_QuestArea_BuriedCity_WV_TrattoriaPiccolo",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Buried City Abandoned Highway Camp",
                   "technical": "DA_QuestArea_POI_BuriedCity_AbandonedHighwayCamp",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Buried City Research Building",
                   "technical": "DA_QuestArea_POI_BuriedCity_ResearchBuilding",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Buried City Research Lab",
-                  "technical": "DA_QuestArea_POI_BuriedCity_ResearchLab",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Barricaded Room",
                   "technical": "DA_QuestArea_BuriedCity_BarricadedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Main Street Depot",
-                  "technical": "DA_QuestArea_BuriedCity_MainStreetDepot",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "BC POI Derailed Train",
                   "technical": "DA_QuestArea_BC_POI_DerailedTrain",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "BC POI Market Ruins",
                   "technical": "DA_QuestArea_BC_POI_MarketRuins",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "BC POI Resistance HQ",
-                  "technical": "DA_QuestArea_BC_POI_ResistanceHQ",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Buried City",
-                  "technical": "DA_QuestArea_FrigateVolume_BuriedCity",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             },
@@ -11282,463 +10980,163 @@ globalThis.AresContent = {
                   "name": "POI Spaceport",
                   "technical": "DA_QuestArea_POI_Spaceport",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI Spaceport Admin Building",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Admin Building Lockers",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_Lockers",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Admin Building Medical Exam Room",
                   "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_MedicalExamRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Admin Building Security",
-                  "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_Security",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Arrival Building",
                   "technical": "DA_QuestArea_POI_Spaceport_ArrivalBuilding",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Arrival Building Data Storage",
-                  "technical": "DA_QuestArea_POI_Spaceport_ArrivalBuilding_DataStorage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Broken Pipeline",
-                  "technical": "DA_QuestArea_POI_Spaceport_BrokenPipeline",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Colony Field Depot",
                   "technical": "DA_QuestArea_POI_Spaceport_ColonyFieldDepot",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Comm Tower",
                   "technical": "DA_QuestArea_POI_Spaceport_CommTower",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Container Storage Locked Room",
-                  "technical": "DA_QuestArea_POI_Spaceport_ContainerStorageLockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Container Storage Room",
-                  "technical": "DA_QuestArea_POI_Spaceport_ContainerStorageRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Container Yard",
-                  "technical": "DA_QuestArea_POI_Spaceport_ContainerYard",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Control Tower",
                   "technical": "DA_QuestArea_POI_Spaceport_ControlTower",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Control Tower Top",
                   "technical": "DA_QuestArea_POI_Spaceport_ControlTower_Top",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Control Tower Top",
-                  "technical": "DA_QuestArea_POI_Spaceport_ControlTowerTop",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport East Plains",
-                  "technical": "DA_QuestArea_POI_Spaceport_EastPlains",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Electrical Substation",
                   "technical": "DA_QuestArea_POI_Spaceport_ElectricalSubstation",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Encampment Wasabi",
-                  "technical": "DA_QuestArea_POI_Spaceport_EncampmentWasabi",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Encampment Wasabi Baron Husk",
-                  "technical": "DA_QuestArea_POI_Spaceport_EncampmentWasabi_BaronHusk",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support Container Storage",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_ContainerStorage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support Vehicle Maintenance",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_VehicleMaintenance",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support Vehicle Maintenance Control Room",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_VehicleMaintenance_ControlRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Food Court",
-                  "technical": "DA_QuestArea_POI_Spaceport_FoodCourt",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Fuel Pipeline Baron Husk",
-                  "technical": "DA_QuestArea_POI_Spaceport_FuelPipeline_BaronHusk",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Gas Station",
-                  "technical": "DA_QuestArea_POI_Spaceport_GasStation",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch",
-                  "technical": "DA_QuestArea_POI_Spaceport_Hatch",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Control",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchControl",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Trench East",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchTrenchEast",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Trench West",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchTrenchWest",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Tunnels",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchTunnels",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Inside Walls",
                   "technical": "DA_QuestArea_POI_Spaceport_InsideWalls",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport La Chiesa",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaChiesa",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Launch Tower Launch Pad",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaunchTower_LaunchPad",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI Spaceport Launch Towers",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTowers",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Launch Towers East",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaunchTowersEast",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Launch Towers West",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaunchTowersWest",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI Spaceport Medical Bay",
                   "technical": "DA_QuestArea_POI_Spaceport_MedicalBay",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Outside Walls",
-                  "technical": "DA_QuestArea_POI_Spaceport_OutsideWalls",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Security Checkpoints",
-                  "technical": "DA_QuestArea_POI_Spaceport_SecurityCheckpoints",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport The Spaceport",
-                  "technical": "DA_QuestArea_POI_Spaceport_TheSpaceport",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Transit Bunker",
-                  "technical": "DA_QuestArea_POI_Spaceport_TransitBunker",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Transit Bunker West",
-                  "technical": "DA_QuestArea_POI_Spaceport_TransitBunker_West",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Transit Bunker South",
-                  "technical": "DA_QuestArea_POI_Spaceport_TransitBunkerSouth",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Trench",
-                  "technical": "DA_QuestArea_POI_Spaceport_Trench",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Tunnels",
                   "technical": "DA_QuestArea_POI_Spaceport_Tunnels",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Wasabi Wreckage",
-                  "technical": "DA_QuestArea_POI_Spaceport_WasabiWreckage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Water Towers",
                   "technical": "DA_QuestArea_POI_Spaceport_WaterTowers",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Bunker Interior",
-                  "technical": "DA_QuestArea_Spaceport_BunkerInterior",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Departure Building Lobby",
                   "technical": "DA_QuestArea_Spaceport_DepartureBuilding_Lobby",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Flight Control Building Upper Floor",
-                  "technical": "DA_QuestArea_Spaceport_FlightControlBuilding_UpperFloor",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Jiangsu Warehouse",
                   "technical": "DA_QuestArea_Spaceport_JiangsuWarehouse",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Jiangsu Warehouse Locked Room",
-                  "technical": "DA_QuestArea_Spaceport_JiangsuWarehouse_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Outskirts Bunker",
                   "technical": "DA_QuestArea_Spaceport_OutskirtsBunker",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Top Of Launch Towers",
-                  "technical": "DA_QuestArea_Spaceport_TopOfLaunchTowers",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Trench Tower D1 Locked Room",
-                  "technical": "DA_QuestArea_Spaceport_TrenchTowerD1_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Trench Tower D2",
                   "technical": "DA_QuestArea_Spaceport_TrenchTowerD2",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Trench Tower D2 Locked Room",
-                  "technical": "DA_QuestArea_Spaceport_TrenchTowerD2_LockedRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Rocket Assembly",
                   "technical": "DA_QuestArea_Spaceport_RocketAssembly",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Spaceport",
-                  "technical": "DA_QuestArea_FrigateVolume_Spaceport",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Gondola Prototype Spaceport",
                   "technical": "DA_QuestArea_GondolaPrototype_Spaceport",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Arrival",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_Arrival",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Broken Wall",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_BrokenWall",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Bus",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_Bus",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Launch Towers Control",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersControl",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Launch Towers Platform",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersPlatform",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Launch Towers Port A",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersPortA",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Security Booth",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_SecurityBooth",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Water Tower",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_WaterTower",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Hidden Bunker Entrance",
-                  "technical": "DA_QuestArea_Spaceport_HiddenBunker_Entrance",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Flooded Cellar",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_FloodedCellar",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Monitoring Room",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_MonitoringRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Power Room",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_PowerRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Server Hall",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_ServerHall",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Sphere",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_Sphere",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Spaceport Trench Towers",
                   "technical": "DA_QuestArea_Spaceport_TrenchTowers",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             },
@@ -11748,206 +11146,128 @@ globalThis.AresContent = {
                 {
                   "name": "BG Olive Grove",
                   "technical": "DA_QuestArea_BG_OliveGrove",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate",
                   "technical": "DA_QuestArea_BlueGate",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Blue Gate The Clean Dream",
                   "technical": "DA_QuestArea_BlueGate_TheCleanDream",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Abandoned Housing Project",
                   "technical": "DA_QuestArea_POI_BG_AbandonedHousingProject",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG ARCDeforestation Zone",
                   "technical": "DA_QuestArea_POI_BG_ARCDeforestationZone",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Broken Earth",
                   "technical": "DA_QuestArea_POI_BG_BrokenEarth",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Broken Earth Deforester",
                   "technical": "DA_QuestArea_POI_BG_BrokenEarth_Deforester",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Checkpoint",
                   "technical": "DA_QuestArea_POI_BG_Checkpoint",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Communication Tower",
-                  "technical": "DA_QuestArea_POI_BG_CommunicationTower",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Farmlands",
-                  "technical": "DA_QuestArea_POI_BG_Farmlands",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Gate Proper",
-                  "technical": "DA_QuestArea_POI_BG_GateProper",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Highway Collapse",
-                  "technical": "DA_QuestArea_POI_BG_HighwayCollapse",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Loading Dock",
-                  "technical": "DA_QuestArea_POI_BG_LoadingDock",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Logistics Office",
-                  "technical": "DA_QuestArea_POI_BG_LogisticsOffice",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Mantikor Site Entrance",
                   "technical": "DA_QuestArea_POI_BG_MantikorSiteEntrance",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI BG Modified Wreck",
                   "technical": "DA_QuestArea_POI_BG_ModifiedWreck",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Raiders Refuge",
-                  "technical": "DA_QuestArea_POI_BG_RaidersRefuge",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Research Center",
                   "technical": "DA_QuestArea_POI_BG_ResearchCenter",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Ridgeline",
-                  "technical": "DA_QuestArea_POI_BG_Ridgeline",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Station Office",
-                  "technical": "DA_QuestArea_POI_BG_StationOffice",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG The Forest",
-                  "technical": "DA_QuestArea_POI_BG_TheForest",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG The Mountains",
-                  "technical": "DA_QuestArea_POI_BG_TheMountains",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Traffic Tunnel",
                   "technical": "DA_QuestArea_POI_BG_TrafficTunnel",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Warehouse Complex",
-                  "technical": "DA_QuestArea_POI_BG_WarehouseComplex",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "BG Security Wing",
                   "technical": "DA_QuestArea_BG_SecurityWing",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "BG Security Wing Strong Room",
                   "technical": "DA_QuestArea_BG_SecurityWing_StrongRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate Keeping An Eye Out Hideout",
                   "technical": "DA_QuestArea_BlueGate_KeepingAnEyeOut_Hideout",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "BG Back Of Tunnel",
                   "technical": "DA_QuestArea_BG_BackOfTunnel",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "BG Home To Roost Locker Room",
                   "technical": "DA_QuestArea_BG_HomeToRoost_LockerRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate Mantikor Office",
                   "technical": "DA_QuestArea_BlueGate_Mantikor_Office",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate Pilgrims Peak Antenna",
                   "technical": "DA_QuestArea_BlueGate_PilgrimsPeak_Antenna",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate Security Wing Control Room",
                   "technical": "DA_QuestArea_BlueGate_SecurityWing_ControlRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Blue Gate",
-                  "technical": "DA_QuestArea_FrigateVolume_BlueGate",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Gondola Prototype Blue Gate",
                   "technical": "DA_QuestArea_GondolaPrototype_BlueGate",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             },
@@ -11958,79 +11278,61 @@ globalThis.AresContent = {
                   "name": "Riven Tides Beaches",
                   "technical": "DA_QuestArea_RivenTides_Beaches",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Riven Tides Hotel",
                   "technical": "DA_QuestArea_RivenTides_Hotel",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Riven Tides POI",
                   "technical": "DA_QuestArea_RivenTides_POI",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "RT POI Safe Harbor Secret Dig Spot",
                   "technical": "DA_QuestArea_RT_POI_SafeHarbor_SecretDigSpot",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "RT POI Seabed",
-                  "technical": "DA_QuestArea_RT_POI_Seabed",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "RT POI Wave Breaker Compound",
                   "technical": "DA_QuestArea_RT_POI_Wave_Breaker_Compound",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Riven Tides",
-                  "technical": "DA_QuestArea_FrigateVolume_RivenTides",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Gondola Prototype Riven Tides",
                   "technical": "DA_QuestArea_GondolaPrototype_RivenTides",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides Young Celestes Antenna",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_Antenna",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Riven Tides Young Celestes Hideout",
-                  "technical": "DA_QuestArea_RivenTides_YoungCelestes_Hideout",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides Young Celestes Practice Area",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_PracticeArea",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides Young Celestes Raider Camp",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_RaiderCamp",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides Young Celestes Room",
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_Room",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             },
@@ -12040,212 +11342,122 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Supermarket Interior",
                   "technical": "DA_QuestArea_FrozenTrails_SupermarketInterior",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Collector Area 01",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_01",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Collector Area 02",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_02",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Collector Area 03",
-                  "technical": "DA_QuestArea_FrozenTrails_Collector_Area_03",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Collector Area 03 Top",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_03_Top",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Collector Area 04",
-                  "technical": "DA_QuestArea_FrozenTrails_Collector_Area_04",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Collector Area 05",
-                  "technical": "DA_QuestArea_FrozenTrails_Collector_Area_05",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Collector Area 06",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_06",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Fallen ARCLeg 01",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_01",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Fallen ARCLeg 02",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_02",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Fallen ARCLeg 03",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_03",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Fallen ARCWreckage",
                   "technical": "DA_QuestArea_FrozenTrails_FallenARCWreckage",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Fallen Collector Balcony",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenCollector_Balcony",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Train Tracks South01",
                   "technical": "DA_QuestArea_FrozenTrails_TrainTracks_South01",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Frozen Trail",
-                  "technical": "DA_QuestArea_FrigateVolume_FrozenTrail",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Emergency Shelter",
-                  "technical": "DA_QuestArea_FrozenTrails_EmergencyShelter",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Fallen Collector",
                   "technical": "DA_QuestArea_FrozenTrails_FallenCollector",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Industrial East Bank",
-                  "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank Gas Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_GasStation",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank Sub Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_SubStation",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Loading Platform",
-                  "technical": "DA_QuestArea_FrozenTrails_LoadingPlatform",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Main POI",
                   "technical": "DA_QuestArea_FrozenTrails_MainPOI",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Northen Tracks",
                   "technical": "DA_QuestArea_FrozenTrails_NorthenTracks",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Northen Tracks Researcher Lodgings",
                   "technical": "DA_QuestArea_FrozenTrails_NorthenTracks_ResearcherLodgings",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Observatory",
                   "technical": "DA_QuestArea_FrozenTrails_Observatory",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Observatory Hill",
-                  "technical": "DA_QuestArea_FrozenTrails_ObservatoryHill",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Radio Tower",
                   "technical": "DA_QuestArea_FrozenTrails_RadioTower",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Railyard",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Railyard Sewers",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard_Sewers",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Southern Pass",
-                  "technical": "DA_QuestArea_FrozenTrails_SouthernPass",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Village",
-                  "technical": "DA_QuestArea_FrozenTrails_Village",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Village Central Station",
                   "technical": "DA_QuestArea_FrozenTrails_Village_CentralStation",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Village Church",
-                  "technical": "DA_QuestArea_FrozenTrails_Village_Church",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Village Old Town",
                   "technical": "DA_QuestArea_FrozenTrails_Village_OldTown",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Village Supermarket",
                   "technical": "DA_QuestArea_FrozenTrails_Village_Supermarket",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 }
               ]
             },
@@ -12253,58 +11465,40 @@ globalThis.AresContent = {
               "name": "Stella Montis",
               "children": [
                 {
-                  "name": "SM Cafeteria",
-                  "technical": "DA_QuestArea_SM_Cafeteria",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "SM Loading Bay",
-                  "technical": "DA_QuestArea_SM_LoadingBay",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
                   "name": "Stella Montis",
                   "technical": "DA_QuestArea_StellaMontis",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Stella Montis Medical Research",
                   "technical": "DA_QuestArea_StellaMontis_MedicalResearch",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "SM Assembly Control Rooms",
                   "technical": "DA_QuestArea_SM_Assembly_ControlRooms",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "SM Medical Area",
-                  "technical": "DA_QuestArea_SM_MedicalArea",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Stella Montis Security Checkpoint",
                   "technical": "DA_QuestArea_StellaMontis_SecurityCheckpoint",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Stella Montis Security Checkpoint Control Room",
                   "technical": "DA_QuestArea_StellaMontis_SecurityCheckpoint_ControlRoom",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Stella Montis Hidden Bunker Comms",
                   "technical": "DA_QuestArea_StellaMontis_HiddenBunker_Comms",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             },
@@ -12312,130 +11506,94 @@ globalThis.AresContent = {
               "name": "Any map or not resolved",
               "children": [
                 {
-                  "name": "Any Map",
-                  "technical": "DA_QuestArea_AnyMap",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
                   "name": "AWarm Place To Rest Grave",
                   "technical": "DA_QuestArea_AWarmPlaceToRest_Grave",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Bilguns Raider Camp",
                   "technical": "DA_QuestArea_Bilguns_RaiderCamp",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Broken Monument Hallowed Grounds",
                   "technical": "DA_QuestArea_BrokenMonument_HallowedGrounds",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Formicia Outpost",
                   "technical": "DA_QuestArea_FormiciaOutpost",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Harvester",
                   "technical": "DA_QuestArea_Harvester",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Highlighted Loot Area",
                   "technical": "DA_QuestArea_HighlightedLootArea",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Offer Refuse Caches",
                   "technical": "DA_QuestArea_OfferRefuse_Caches",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Offer Refuse Fort",
-                  "technical": "DA_QuestArea_OfferRefuse_Fort",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Alcantara",
                   "technical": "DA_QuestArea_POI_Alcantara",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Practice Range",
                   "technical": "DA_QuestArea_POI_PracticeRange",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Raider Camp",
-                  "technical": "DA_QuestArea_RaiderCamp",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Raider Memorial Husk",
                   "technical": "DA_QuestArea_RaiderMemorial_Husk",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "The Storm Find Shelter",
-                  "technical": "DA_QuestArea_TheStorm_FindShelter",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Water Siphoning",
-                  "technical": "DA_QuestArea_WaterSiphoning",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Locked Gate Tunnel Interior",
                   "technical": "DA_QuestArea_LockedGate_TunnelInterior",
                   "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Enelica Buildings",
                   "technical": "DA_QuestArea_EnelicaBuildings",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Researchers Floor",
                   "technical": "DA_QuestArea_ResearchersFloor",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
-                },
-                {
-                  "name": "Project Echo2 1",
-                  "technical": "DA_QuestArea_ProjectEcho2_1",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Field Depot Dust On The Wire",
                   "technical": "DA_QuestArea_POI_FieldDepot_DustOnTheWire",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frigate Volume Any Map",
                   "technical": "DA_QuestArea_FrigateVolume_AnyMap",
-                  "status": "missing",
-                  "note": "There are no quests yet, so nothing happens there."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 }
               ]
             }

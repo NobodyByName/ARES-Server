@@ -504,7 +504,7 @@ internal sealed class PlayerLoot : ILootingFamily
             return;
         }
 
-        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, !states.WasOpened(container.Index));
+        raid.Searched(player.Member, container.Class, container.Interaction, !states.WasOpened(container.Index));
         states.Open(container.Index, raid.WorldSeconds(now));
         states.Store(container.Index, left);
         states.Release(container.Index, player.Member.Id);
@@ -524,7 +524,7 @@ internal sealed class PlayerLoot : ILootingFamily
             player.Member.LootReveal.DurationMultiplier);
         int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval, takeOnly: container.Class.TakeOnly);
         bool first = raid.LootStates.OpenedAt(container.Index) is null;
-        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, first);
+        raid.Searched(player.Member, container.Class, container.Interaction, first);
         raid.LootStates.Open(container.Index, raid.WorldSeconds(now));
         raid.LootStates.SetSound(container.Index, _reveal.Sound(now));
         _search = null;

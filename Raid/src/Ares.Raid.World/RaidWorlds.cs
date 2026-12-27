@@ -108,7 +108,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         AreaLootValues = AreaLootValueCatalog.Of(Replication, paths, gameData.Map);
         Husks = HuskCatalog.Of(Replication, paths, gameData.Map);
         SupplyDepots = SupplyDepotCatalog.Of(Replication, paths, gameData.Map);
-        QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map);
+        QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map, gameData.QuestTargets);
         BirdFlocks = BirdFlockCatalog.Of(Replication, paths, gameData.Map);
     }
 

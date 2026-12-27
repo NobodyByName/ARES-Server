@@ -50,6 +50,7 @@ public sealed class GameDataSet
         BuriedLoot = content.BuriedLoot;
         PingInfos = GameDataIndex.Unique(content.PingInfos.Select(info => (info.Class, info)), "class with ping information", StringComparer.Ordinal);
         ItemPingInfos = GameDataIndex.Unique(content.ItemPingInfos.Select(info => (info.AssetId, info)), "item with ping information");
+        QuestTargets = new QuestTargets(content);
         Maps = [.. content.Maps.Select(map => new MapData(map)).OrderBy(map => map.WorldName, StringComparer.Ordinal)];
         LeftOutMaps = content.LeftOutMaps;
         OtherMaps = content.OtherMaps;
@@ -84,6 +85,9 @@ public sealed class GameDataSet
 
     /// <summary>What a ping on an item shows, by the item's asset id.</summary>
     public IReadOnlyDictionary<long, ItemPingInfo> ItemPingInfos { get; }
+
+    /// <summary>What the numbers in the goals of quests stand for.</summary>
+    public QuestTargets QuestTargets { get; }
 
     /// <summary>The menu item tables.</summary>
     public MenuItemTables Menu { get; }

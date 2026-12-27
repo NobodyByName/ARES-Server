@@ -74,7 +74,17 @@ public sealed class MapData
         Husks = content.Husks;
         SupplyDepots = content.SupplyDepots;
         FlashFreezes = content.FlashFreezes;
-        QuestObjects = content.QuestObjects;
+        QuestUses = content.QuestObjects;
+        QuestObjects =
+        [
+            .. from item in QuestUses
+               let limited = item.Interactions.Where(interaction => interaction.Limited).ToImmutableArray()
+               where !limited.IsEmpty
+               select item with { Interactions = limited },
+        ];
+        QuestAreas = MapQuestAreas.Of(content.QuestAreas, PointsOfInterest)
+            ?? throw Malformed("a quest area without a shape is no point of interest");
+        QuestPhotoTargets = content.QuestPhotoTargets;
         Bridges = content.Bridges;
         BirdFlocks = content.BirdFlocks;
         DistantLandings = content.DistantLandings;
@@ -302,8 +312,20 @@ public sealed class MapData
     /// <summary>The blizzards that come and go in raids on the map; null on a map without any, and in game data older than them.</summary>
     public FlashFreezes? FlashFreezes { get; }
 
-    /// <summary>The placed objects only players on a quest may use; none in game data older than them.</summary>
+    /// <summary>The placed objects only players on a quest may use, with those interactions alone; none in game data older than them.</summary>
     public ImmutableArray<QuestObject> QuestObjects { get; }
+
+    /// <summary>
+    /// Every placed object whose use counts for a quest, <see cref="QuestObjects"/> and those everyone may use; only the former in
+    /// game data older than the others.
+    /// </summary>
+    public ImmutableArray<QuestObject> QuestUses { get; }
+
+    /// <summary>The areas quests refer to; none in game data older than them.</summary>
+    public MapQuestAreas QuestAreas { get; }
+
+    /// <summary>What photos for quests have to show; none in game data older than them.</summary>
+    public ImmutableArray<QuestPhotoTarget> QuestPhotoTargets { get; }
 
     /// <summary>The bridges that move, with their levers; none on most maps, and in game data older than them.</summary>
     public ImmutableArray<BridgeGroup> Bridges { get; }

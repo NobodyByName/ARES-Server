@@ -3,6 +3,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Raids;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
@@ -12,6 +13,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
@@ -31,9 +33,11 @@ public sealed class RaidGameData
     /// <param name="content">The ARES content.</param>
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
     /// <param name="appliedSkills">A tag of each character skill the raids act on; <see cref="AppliedSkills.Tags"/> by default.</param>
+    /// <param name="questTargets">What the numbers in the goals of quests stand for; the game data's by default.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
     /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, lacks an experience category, or lacks a skill the raids act on.</exception>
-    public RaidGameData(GameDataSet data, MapData map, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null)
+    public RaidGameData(GameDataSet data, MapData map, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null,
+        QuestTargets? questTargets = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
         Map = map ?? throw new ArgumentNullException(nameof(map));
@@ -47,6 +51,10 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcLoot = content.ArcLoot(data, Items.Definitions);
         BreachItems = content.BreachItems;
+        Quests = content.Quests.ToDictionary(quest => quest.Id);
+        QuestMap = data.RaidMaps.FirstOrDefault(known => known.World == map.WorldName)?.LocationAssetId;
+        QuestTargets = questTargets ?? data.QuestTargets;
+        QuestPlaces = QuestPlaces.Of(QuestTargets, map);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
@@ -116,6 +124,18 @@ public sealed class RaidGameData
 
     /// <summary>How a breach gives a raider with the skill for it items.</summary>
     public BreachItemSettings BreachItems { get; }
+
+    /// <summary>The quests raiders may be on, by id.</summary>
+    public IReadOnlyDictionary<int, QuestDefinition> Quests { get; }
+
+    /// <summary>The number goals of quests have for the map; null for a map the game starts no raids on.</summary>
+    public long? QuestMap { get; }
+
+    /// <summary>What the numbers in the goals of quests stand for.</summary>
+    public QuestTargets QuestTargets { get; }
+
+    /// <summary>The areas of the map that goals of quests name.</summary>
+    public QuestPlaces QuestPlaces { get; }
 
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }

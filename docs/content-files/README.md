@@ -33,6 +33,8 @@ change your server.
 | Damage to players, going down, dying | `player-damage.json` | [Players](players.md#damage-and-death) |
 | Experience and player levels | `experience.json` | [Players](players.md#experience) |
 | Skill points and the skill tree | `skill-tree.json` | [Players](players.md#skill-tree) |
+| Quests: their goals, rewards and order | `quests.json` | [Quests](quests.md) |
+| What quests and their goals are called, in each language | `quest-texts.json` | [Quests](quests.md#texts) |
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
