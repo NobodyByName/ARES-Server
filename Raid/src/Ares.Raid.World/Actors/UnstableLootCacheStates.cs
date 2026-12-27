@@ -51,11 +51,7 @@ public sealed class UnstableLootCacheStates
         _caches = [.. contents.Select(items => new Cache(items, timing.TickingDurationMin + (random.NextDouble() * span)))];
     }
 
-    /// <summary>Timing parameters shared by these caches.</summary>
-    public UnstableLootCacheTiming Timing { get; }
-
-    /// <summary>Number of caches.</summary>
-    public int Count => _caches.Length;
+    private UnstableLootCacheTiming Timing { get; }
 
     /// <summary>A cache as it is now.</summary>
     /// <param name="cache">Cache index.</param>
@@ -65,11 +61,6 @@ public sealed class UnstableLootCacheStates
         Cache entry = _caches[cache];
         return new UnstableLootCacheView(entry.State, entry.TickingEndServerTime, entry.FusingEndServerTime, entry.Container.State);
     }
-
-    /// <summary>What is inside a cache.</summary>
-    /// <param name="cache">Cache index.</param>
-    /// <returns>Its slots.</returns>
-    public IReadOnlyList<ContainerItem?> Items(int cache) => _caches[cache].Container.Items;
 
     /// <summary>Starts the ticking countdown on an armed cache (for example when a raider enters proximity).</summary>
     /// <param name="cache">Cache index.</param>
@@ -112,16 +103,6 @@ public sealed class UnstableLootCacheStates
     /// <returns>True while they are at it.</returns>
     public bool Searches(int cache, long player) => _caches[cache].Container.State.Player == player;
 
-    /// <summary>The raider who is at a cache looks inside.</summary>
-    /// <param name="cache">Cache index.</param>
-    /// <param name="world">Server world time.</param>
-    public void LookInside(int cache, double world) => _caches[cache].Container.LookInside(world);
-
-    /// <summary>Keeps what a raider left inside a cache.</summary>
-    /// <param name="cache">Cache index.</param>
-    /// <param name="items">Its slots.</param>
-    public void Store(int cache, IReadOnlyList<ContainerItem?> items) => _caches[cache].Container.Store(items);
-
     /// <summary>A raider lets go of a cache. The countdown keeps running.</summary>
     /// <param name="cache">Cache index.</param>
     /// <param name="player">User id of the raider.</param>
@@ -140,16 +121,18 @@ public sealed class UnstableLootCacheStates
                 entry.FusingEndServerTime = entry.TickingEndServerTime + Timing.FusingDuration;
             }
 
-            if (entry.State == UnstableLootContainerState.Fusing && world >= entry.FusingEndServerTime)
+            if (entry.State != UnstableLootContainerState.Fusing || world < entry.FusingEndServerTime)
             {
-                entry.State = UnstableLootContainerState.Detonated;
-                if (entry.Container.State.Player is long raider)
-                {
-                    entry.Container.Release(raider);
-                }
-
-                _detonated.Enqueue(index);
+                continue;
             }
+
+            entry.State = UnstableLootContainerState.Detonated;
+            if (entry.Container.State.Player is { } raider)
+            {
+                entry.Container.Release(raider);
+            }
+
+            _detonated.Enqueue(index);
         }
     }
 
