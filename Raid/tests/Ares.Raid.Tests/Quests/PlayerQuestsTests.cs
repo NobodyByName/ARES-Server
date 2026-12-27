@@ -179,10 +179,12 @@ public sealed class PlayerQuestsTests
         Assert.True(Read(QuestActionTypes.Interact, (Squad, Yes)).SquadCounts);
         Assert.False(Read(QuestActionTypes.Ping, (Squad, Yes)).SquadCounts);
 
-        // Damage has to be about ARCs, and nobody can take photos yet.
+        // Damage has to be about ARCs, and a photo has names of its own for the place, the squad and the direction.
         Assert.Equal(RaidGoalKind.Damage, Read(QuestActionTypes.Damage, ("EnemyTargetType", "1")).Kind);
         Assert.Equal(RaidGoalKind.None, Read(QuestActionTypes.Damage, ("EnemyTargetType", "2")).Kind);
-        Assert.Equal(RaidGoalKind.None, Read(QuestActionTypes.Photo).Kind);
+        RaidGoal photo = Read(QuestActionTypes.Photo, (Target, "7"), ("POIVolumeFilter", "5"), ("SquadMatePhotosCount", Yes), ("CameraMode", "2"));
+        Assert.Equal((RaidGoalKind.Photo, 7, 5, true, PhotoDirection.Selfie), (photo.Kind, photo.Target, photo.Place, photo.SquadCounts, photo.PhotoDirection));
+        Assert.Equal((false, PhotoDirection.Any), (Read(QuestActionTypes.Photo, (Squad, Yes)).SquadCounts, Read(QuestActionTypes.Photo).PhotoDirection));
 
         // What a visit is about is its place.
         Assert.Equal((5, 0), (Read(QuestActionTypes.VisitPoi, (Place, "5")).Target, Read(QuestActionTypes.VisitPoi, (Place, "5")).Place));

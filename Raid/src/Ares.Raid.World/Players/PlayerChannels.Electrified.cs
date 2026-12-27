@@ -99,6 +99,11 @@ public sealed partial class PlayerChannels
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || carrying || (movement?.EquipBlocked ?? false), stunned || held || carrying || (movement?.ReloadBlocked ?? false),
             carrying ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim,
             _member.Weapons.PutsDownInHand(input.Frame) ? _raid.PlacingFor(_input.View(input.Frame), now) : null);
+        foreach (TakenPhoto photo in _member.Weapons.TakePhotos())
+        {
+            _raid.Photographed(_member, photo, _input.PhotoView(photo.Frame));
+        }
+
         // A fall on an earlier tick of the same packet may have downed the character.
         EndBlockedAttack(stunned, held);
         if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)

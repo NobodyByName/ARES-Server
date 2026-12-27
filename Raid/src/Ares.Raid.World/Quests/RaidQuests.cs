@@ -199,6 +199,27 @@ public sealed class RaidQuests(QuestPlaces places)
         }
     }
 
+    /// <summary>A player took a photo.</summary>
+    /// <param name="player">User id.</param>
+    /// <param name="selfie">Whether the camera looked at the player.</param>
+    /// <param name="shown">Where the photo shows a target, by the target's id: one place for each time it is on it.</param>
+    public void Photographed(long player, bool selfie, Func<long, IEnumerable<Vector3D>> shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        PhotoDirection taken = selfie ? PhotoDirection.Selfie : PhotoDirection.Ahead;
+        foreach (OpenGoal open in For(RaidGoalKind.Photo, player))
+        {
+            RaidGoal goal = open.Goal;
+            if (goal.PhotoDirection != PhotoDirection.Any && goal.PhotoDirection != taken)
+            {
+                continue;
+            }
+
+            int times = shown(goal.Target).Count(at => InPlace(goal, at));
+            Change(open, progress => progress.Advance(times));
+        }
+    }
+
     /// <summary>What a player owns of the items their goals ask for changed.</summary>
     /// <param name="player">User id.</param>
     /// <param name="owned">How many of an item they own, by its id, and how many of those they keep whatever happens.</param>
