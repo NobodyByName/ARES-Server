@@ -26,7 +26,7 @@ public sealed class ObservedShieldTests
         }
 
         List<StableSubobjectContent> contents = [];
-        foreach (ChannelBunch bunch in observer.Sent.Where(bunch => bunch is { Opened: false, PackageExports: false } && bunch.Channel != 6 && (bunch.Payload[0] & 2) == 0))
+        foreach (ChannelBunch bunch in observer.Sent.Where(bunch => bunch is { Opened: false, PackageExports: false } && bunch.Channel != 6 && bunch.PayloadBits > 2 && (bunch.Payload[0] & 2) == 0))
         {
             BitReader reader = new(bunch.Payload, bunch.PayloadBits);
             reader.ReadBits(2);
