@@ -14,7 +14,13 @@ public static class ClassPaths
     public const string BpPioneerHudC = "/Game/Pioneer/Core/UI/BP_PioneerHUD.BP_PioneerHUD_C";
     public const string BpAmbientBirdsChaffinchC = "/Game/Pioneer/Effects/Blueprints/Animals/BP_AmbientBirds_Chaffinch.BP_AmbientBirds_Chaffinch_C";
     public const string BpDistantArcActivityManagerC = "/Game/Pioneer/Effects/DistantActivity/BP_DistantArcActivityManager.BP_DistantArcActivityManager_C";
+    public const string BpMultiPowerStationC = "/Game/Pioneer/Environment/Props/Interactables/MultiPowerStation_01/BP_MultiPowerStation.BP_MultiPowerStation_C";
+    public const string BpPowerStationC = "/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation.BP_PowerStation_C";
+    public const string BpPowerStationCleanC = "/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation_Clean.BP_PowerStation_Clean_C";
     public const string BpFlashFreezeLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C";
+    public const string BpSignalDropzoneC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalDropzone.BP_SignalDropzone_C";
+    public const string BpSignalMultiDropzoneC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalMultiDropzone.BP_SignalMultiDropzone_C";
+    public const string BpSignalRelayTripleC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Triple.BP_SignalRelay_Triple_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
@@ -103,6 +109,7 @@ public static class ClassPaths
     public const string MineBase = "/Script/Angelscript.MineBase";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
     public const string MovablePlatform = "/Script/Angelscript.MovablePlatform";
+    public const string MultiPowerStation = "/Script/Angelscript.MultiPowerStation";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
     public const string PoiMapMarkerComponent = "/Script/Angelscript.POIMapMarkerComponent";
     public const string PhysicsSpreadEffectWorldItem = "/Script/Angelscript.PhysicsSpreadEffectWorldItem";
@@ -148,6 +155,7 @@ public static class ClassPaths
     public const string PioneerTraversalAttributeSet = "/Script/Angelscript.PioneerTraversalAttributeSet";
     public const string PlayableAreaAgentComponent = "/Script/Angelscript.PlayableAreaAgentComponent";
     public const string PlayableAreaLimiter = "/Script/Angelscript.PlayableAreaLimiter";
+    public const string PowerStation = "/Script/Angelscript.PowerStation";
     public const string PowerSwitch = "/Script/Angelscript.PowerSwitch";
     public const string PowerSwitchBase = "/Script/Angelscript.PowerSwitchBase";
     public const string PowerSwitchDropzoneActivatable = "/Script/Angelscript.PowerSwitchDropzoneActivatable";
@@ -165,6 +173,9 @@ public static class ClassPaths
     public const string SalvageExtractionPointMetro = "/Script/Angelscript.SalvageExtractionPoint_Metro";
     public const string SalvageExtractionPointMinor = "/Script/Angelscript.SalvageExtractionPoint_Minor";
     public const string SequencePuzzleRelay = "/Script/Angelscript.SequencePuzzleRelay";
+    public const string SignalComponent = "/Script/Angelscript.SignalComponent";
+    public const string SignalDropzone = "/Script/Angelscript.SignalDropzone";
+    public const string SignalRelay = "/Script/Angelscript.SignalRelay";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SimpleLootActivity = "/Script/Angelscript.SimpleLootActivity";
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
@@ -344,6 +355,7 @@ public static class StructPaths
     public const string ServerStatus = "/Script/Angelscript.ServerStatus";
     public const string SessionInfoEord = "/Script/Angelscript.SessionInfoEORD";
     public const string SessionModifierEntry = "/Script/Angelscript.SessionModifierEntry";
+    public const string SignalProgress = "/Script/Angelscript.SignalProgress";
     public const string StageInfo = "/Script/Angelscript.StageInfo";
     public const string StageTimeAnnouncementInfoData = "/Script/Angelscript.StageTimeAnnouncementInfoData";
     public const string SyncedAnimationTriggerData = "/Script/Angelscript.SyncedAnimationTriggerData";
@@ -492,6 +504,7 @@ public static class EnumPaths
     public const string EPowerCellState = "/Script/Angelscript.EPowerCellState";
     public const string EPowerSwitchBaseEnabledState = "/Script/Angelscript.EPowerSwitchBaseEnabledState";
     public const string EPowerSwitchBaseSwitchState = "/Script/Angelscript.EPowerSwitchBaseSwitchState";
+    public const string ESignalState = "/Script/Angelscript.ESignalState";
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
     public const string ESimpleLootActivityState = "/Script/Angelscript.ESimpleLootActivityState";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";

@@ -15,10 +15,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-0-0"></a>A First Foothold | Present |  |
 | <a id="content-root-10-0-1"></a>A Warm Place To Rest | Present |  |
 | <a id="content-root-10-0-2"></a>Bait, Fetch, Blast | Present |  |
-| <a id="content-root-10-0-3"></a>Battening Down | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-3"></a>Battening Down | Present |  |
 | <a id="content-root-10-0-4"></a>Building a Library | Present |  |
 | <a id="content-root-10-0-5"></a>Espresso | Present |  |
-| <a id="content-root-10-0-6"></a>Groundbreaking | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-6"></a>Groundbreaking | Present |  |
 | <a id="content-root-10-0-7"></a>Movie Night | Present |  |
 | <a id="content-root-10-0-8"></a>Nothing Gained | Present |  |
 | <a id="content-root-10-0-9"></a>Nothing Ventured | Present |  |
@@ -28,7 +28,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-0-13"></a>Sparks Fly | Present | Its optional goal, a kill with a sticky grenade, can't be done yet. |
 | <a id="content-root-10-0-14"></a>Test Case | Present |  |
 | <a id="content-root-10-0-15"></a>The Clean Dream | Present |  |
-| <a id="content-root-10-0-16"></a>The League | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-16"></a>The League | Present |  |
 | <a id="content-root-10-0-17"></a>To The Skies | Present | Raids can't count all of its goals yet; those count as done. |
 | <a id="content-root-10-0-18"></a>What Goes Around | Present | Raids can't count all of its goals yet; those count as done. |
 
@@ -83,7 +83,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-2-3"></a>Doctor's Orders | Present |  |
 | <a id="content-root-10-2-4"></a>Empathetic Prototypes | Present |  |
 | <a id="content-root-10-2-5"></a>In My Image | Present |  |
-| <a id="content-root-10-2-6"></a>Life of a Pharmacist | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-2-6"></a>Life of a Pharmacist | Present |  |
 | <a id="content-root-10-2-7"></a>Medical Merchandise | Present |  |
 | <a id="content-root-10-2-8"></a>On Deaf Ears | Present |  |
 | <a id="content-root-10-2-9"></a>On The Map | Present |  |
@@ -124,14 +124,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-3-26"></a>Our Presence up There | Present |  |
 | <a id="content-root-10-3-27"></a>Out of the Shadows | Present |  |
 | <a id="content-root-10-3-28"></a>Picking Up The Pieces | Present |  |
-| <a id="content-root-10-3-29"></a>Reduced to Rubble | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-3-29"></a>Reduced to Rubble | Present |  |
 | <a id="content-root-10-3-30"></a>The First Nomads | Present |  |
 | <a id="content-root-10-3-31"></a>The Stench of Corruption | Present |  |
 | <a id="content-root-10-3-32"></a>The Trifecta | Present |  |
 | <a id="content-root-10-3-33"></a>Tracks of the Beast | Present |  |
 | <a id="content-root-10-3-34"></a>Trash Into Treasure | Present |  |
 | <a id="content-root-10-3-35"></a>Waking the Grid | Present |  |
-| <a id="content-root-10-3-36"></a>When Everything Falls | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-3-36"></a>When Everything Falls | Present |  |
 | <a id="content-root-10-3-37"></a>With A Trace | Present |  |
 | <a id="content-root-10-3-38"></a>With a View | Present |  |
 
@@ -169,7 +169,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-5-0"></a>A Path Not Yours | Present |  |
 | <a id="content-root-10-5-1"></a>Clean Hands | Present |  |
 | <a id="content-root-10-5-2"></a>Divided | Present |  |
-| <a id="content-root-10-5-3"></a>Taking Stock | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-5-3"></a>Taking Stock | Present |  |
 
 <a id="content-root-10-6"></a>
 

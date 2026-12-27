@@ -54,6 +54,12 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
             });
         }
 
+        // Photos, with what they showed of what quests ask for.
+        foreach (string entry in raid.Photos.Take())
+        {
+            log.Write("raid_photo", entry);
+        }
+
         foreach (string entry in raid.Pickups.Events.Skip(_raid.Pickups))
         {
             log.Write("raid_pickup", entry);

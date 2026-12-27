@@ -96,6 +96,12 @@ public static class PendulumInput
     /// </summary>
     public const int CameraPositionXField = 4;
 
+    /// <summary>
+    /// Field of the position slot holding the rotation of the camera (<c>CameraRotation</c>): that of the control rotation,
+    /// but for a selfie, which looks at the character.
+    /// </summary>
+    public const int CameraRotationField = 0;
+
     /// <summary>Distance either way from the character's feet that the camera location fields span.</summary>
     public const double CameraPositionRange = 400;
 

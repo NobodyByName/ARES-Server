@@ -26,6 +26,10 @@ public sealed class GameDataRealTests
     private static ResolvedGameNames Names => Data.Names;
 
     [RealDataFact]
+    public void The_extractor_writes_every_table() =>
+        Assert.Null(GameDataStartup.MissingTables(GameDataDirectory.Open(RealGameData.Directory!).Manifest));
+
+    [RealDataFact]
     public void Item_lookups_cover_every_quality_level_and_the_world_item_list()
     {
         ItemCatalog items = Data.Items;
@@ -154,6 +158,22 @@ public sealed class GameDataRealTests
         Assert.Equal(new JumpMineBurst(null, new JumpMinePush(ForceMagnitude.Heavy, ForceMagnitude.Medium, false)), impulse.Burst);
         Assert.True(gas.Burst is { Blast: null, Push: null, Leaves: not null });
         Assert.True(jolt.Burst is { Blast: { Area.Radius: 500, Damage: null, Effects.Count: 2 }, Push: null, Leaves: null });
+    }
+
+    [RealDataFact]
+    public void Cameras_hold_what_their_controls_do()
+    {
+        ItemCatalog items = Data.Items;
+        Assert.SkipWhen(items.Cameras.IsEmpty, "The game data was extracted before it held the cameras.");
+        CameraItemDefinition basic = items.Cameras.Single(camera => camera.TechnicalName == "DA_Item_BasicCamera");
+        CameraItemDefinition advanced = items.Cameras.Single(camera => camera.TechnicalName == "DA_Item_Camera");
+
+        Assert.Equal(2, items.Cameras.Length);
+        Assert.All(items.Cameras, camera => Assert.Equal(items.ByTechnicalName[camera.TechnicalName].ItemClass, camera.ItemClass));
+        Assert.All(items.Cameras, camera => Assert.Equal((24.0, 200.0, 40.0, 36.0), (camera.FocalLength.Minimum, camera.FocalLength.Maximum, camera.DefaultFocalLength, camera.SensorWidth)));
+        Assert.All(items.Cameras, camera => Assert.Contains(camera.DefaultAperture, camera.Apertures));
+        Assert.Equal((false, false, 2), (basic.ManualFocus, basic.ApertureControl, basic.Filters));
+        Assert.Equal((true, true, 4), (advanced.ManualFocus, advanced.ApertureControl, advanced.Filters));
     }
 
     [RealDataFact]

@@ -33,11 +33,13 @@ public sealed class RaidQuestPlayTests
     private const string RadioAsset = "DA_InteractQuest_Radio";
     private const string SwitchAsset = "DA_InteractQuest_Switch";
     private const string YardAsset = "DA_WorldQuest_Yard";
+    private const string TowerAsset = "DA_PhotoQuest_Tower";
 
     private const long Radio = 9;
     private const long Switch = 10;
     private const long Yard = 5;
     private const long WaspId = 20;
+    private const long Tower = 30;
 
     private const long Mate = 43;
     private const long Stranger = 50;
@@ -56,9 +58,12 @@ public sealed class RaidQuestPlayTests
     private const int OwnDucks = 31;
     private const int Marathon = 4;
     private const int FirstLap = 1001;
-    private const int Demolition = 5;
-    private const int GrenadeWasp = 51;
-    private const int OtherwiseWasp = 52;
+    private const int Snapshots = 5;
+    private const int ShootTower = 51;
+    private const int ShootSelfie = 52;
+    private const int Demolition = 6;
+    private const int GrenadeWasp = 61;
+    private const int OtherwiseWasp = 62;
 
     // More goals than a client's four lists hold, and more objects for one goal than it takes as usable.
     private const int Laps = (4 * PropertyCodec.MaxArrayElements) + 8;
@@ -79,6 +84,8 @@ public sealed class RaidQuestPlayTests
     private static Vector3D SwitchPlace => Start with { X = Start.X + 2000 };
 
     private static Vector3D YardPlace => Start with { Y = Start.Y + 3000 };
+
+    private static Vector3D TowerPlace => new(Start.X + 1200, Start.Y, Start.Z + 170);
 
     private static ItemDefinition Grenade => TestGameData.Data.Items.ByTechnicalName["DA_Item_HEGrenade"];
 
@@ -285,6 +292,37 @@ public sealed class RaidQuestPlayTests
         Assert.Equal((1, 1), player.Member.Quests.Amount(PingWasp));
     }
 
+    // The camera may look where the character doesn't.
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(Math.PI, 0, true)]
+    [InlineData(0, Math.PI, false)]
+    public void A_photo_of_a_target_counts_and_is_logged(double yaw, double cameraYaw, bool shown)
+    {
+        RaidGameData data = Data();
+        Assert.SkipWhen(TestGameData.Data.Items.Cameras.IsEmpty, "The game data was extracted before it held the cameras.");
+        ItemDefinition camera = TestGameData.Data.Items.ByTechnicalName[TestGameData.Data.Items.Cameras[0].TechnicalName];
+        PlayerLoadout loadout = GadgetTests.AddGadget(WeaponTests.WithWeapons(), camera.AssetId, 0) with { Quests = [new AcceptedQuest(Snapshots, [])] };
+        ScriptedPlayer player = new(gameData: data, loadout: loadout) { Yaw = yaw, Camera = (170, 0), CameraYaw = cameraYaw };
+        ScriptedRaiders raid = new(player);
+        Assert.True(player.Raid.Quests.Listens(RaidGoalKind.Photo));
+
+        // The tower stands some way ahead of where the player starts.
+        raid.StandAt(player, Start);
+        raid.Equip(player, player.Member.Inventory.Containers[player.Member.Inventory.Belt].Items[0]!);
+        raid.Run(3);
+        const ulong Allowed = 1UL << FirearmProtocol.AllowSecondaryBit;
+        raid.Control(player, Allowed | (1UL << WeaponProtocol.SecondaryDownBit));
+        raid.Control(player, Allowed | (1UL << WeaponProtocol.SecondaryOldBit));
+        raid.Control(player, Allowed | (1UL << (CameraInput.ShutterOldBit + 1)));
+        raid.Run(0.5);
+
+        Assert.Equal(1, player.Member.Weapons.PhotosTaken);
+        Assert.Contains($"{TowerAsset} {(shown ? PhotoVerdict.Shown : PhotoVerdict.OutOfFrame)}", Assert.Single(player.Raid.Photos), StringComparison.Ordinal);
+        Assert.Equal(shown ? (1, 1) : (0, 0), player.Member.Quests.Amount(ShootTower));
+        Assert.Equal((0, 0), player.Member.Quests.Amount(ShootSelfie));
+    }
+
     [Fact]
     public void Items_carried_and_in_the_stash_count_as_owned_and_change_with_the_backpack()
     {
@@ -392,6 +430,7 @@ public sealed class RaidQuestPlayTests
                 new QuestTarget(Yard, YardAsset, QuestTargetKind.Area),
                 new QuestTarget(Radio, RadioAsset, QuestTargetKind.Interaction),
                 new QuestTarget(Switch, SwitchAsset, QuestTargetKind.Interaction),
+                new QuestTarget(Tower, TowerAsset, QuestTargetKind.Photo),
             ],
             QuestEnemies = [new QuestEnemy(Arcs.Wasp.Class.Class, WaspId, [])],
             QuestClasses = [new QuestClass(Container.Container.Class, [new QuestInteraction(LootContainerBlueprintMembers.InteractionComponent, [RadioAsset], Limited: false)])],
@@ -400,6 +439,7 @@ public sealed class RaidQuestPlayTests
         {
             PointsOfInterest = [new PointOfInterest(Cell, "Yard", null, null, default, [], [QuestGoals.Cube(YardPlace, 300)])],
             QuestAreas = [new QuestArea(Cell, "Yard", [YardAsset])],
+            QuestPhotoTargets = [new QuestPhotoTarget(Cell, "Tower", [TowerAsset], TowerPlace, TowerPlace, new Vector3D(200, 200, 200))],
             QuestObjects =
             [
                 .. Enumerable.Range(1, radios).Select(radio => new QuestObject(Cell, $"Radio{radio}",
@@ -431,8 +471,12 @@ public sealed class RaidQuestPlayTests
                 TestQuests.Goal(PingWasp, QuestActionTypes.Ping, 1, (QuestGoals.Target, wasp))),
             TestQuests.Quest(Collection, [],
                 TestQuests.Goal(OwnDucks, QuestActionTypes.Obtain, 20, (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
+            TestQuests.Quest(Snapshots, [],
+                TestQuests.Group(50, QuestObjectiveNodeKinds.AllOf, ShootTower, ShootSelfie),
+                TestQuests.Goal(ShootTower, QuestActionTypes.Photo, 1, (QuestGoals.Target, "30"), ("CameraMode", "0")),
+                TestQuests.Goal(ShootSelfie, QuestActionTypes.Photo, 1, (QuestGoals.Target, "30"), ("CameraMode", "2"))),
             TestQuests.Quest(Demolition, [],
-                TestQuests.Group(50, QuestObjectiveNodeKinds.AllOf, GrenadeWasp, OtherwiseWasp),
+                TestQuests.Group(60, QuestObjectiveNodeKinds.AllOf, GrenadeWasp, OtherwiseWasp),
                 TestQuests.Goal(GrenadeWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, Grenade.AssetId.ToString(CultureInfo.InvariantCulture))),
                 TestQuests.Goal(OtherwiseWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
             TestQuests.Quest(Marathon, [],

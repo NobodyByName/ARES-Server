@@ -196,6 +196,25 @@ public sealed class RaidQuestsTests
     }
 
     [Fact]
+    public void A_photo_counts_for_what_it_shows_where_it_is_and_which_way_the_camera_looks()
+    {
+        (RaidQuests raid, Dictionary<long, PlayerQuests> quests) = Raid(
+            Goal(1, QuestActionTypes.Photo, 3, (Target, "50"), ("CameraMode", "0"), ("SquadMatePhotosCount", Yes)),
+            Goal(2, QuestActionTypes.Photo, 3, (Target, "50"), ("CameraMode", "1")),
+            Goal(3, QuestActionTypes.Photo, 3, (Target, "50"), ("CameraMode", "2")),
+            Goal(4, QuestActionTypes.Photo, 3, (Target, "50"), ("POIVolumeFilter", "5")),
+            Goal(5, QuestActionTypes.Photo, 3, (Target, "51")));
+        Dictionary<long, Vector3D[]> shown = new() { [50] = [s_named, s_elsewhere] };
+        raid.Photographed(Player, selfie: false, target => shown.GetValueOrDefault(target, []));
+        Assert.Equal([2, 2, 0, 1, 0], quests[Player].Goals.Select(goal => goal.Total));
+        Assert.Equal([2, 0, 0, 0, 0], quests[Mate].Goals.Select(goal => goal.Total));
+        Assert.All(quests[Stranger].Goals, goal => Assert.Equal(0, goal.Total));
+
+        raid.Photographed(Player, selfie: true, _ => [s_elsewhere]);
+        Assert.Equal([3, 2, 1, 1, 1], quests[Player].Goals.Select(goal => goal.Total));
+    }
+
+    [Fact]
     public void What_a_player_owns_counts_while_they_are_in_the_raid()
     {
         (RaidQuests raid, Dictionary<long, PlayerQuests> quests) = Raid(Goal(1, QuestActionTypes.Obtain, 5, (QuestParameters.Item, "30")));
