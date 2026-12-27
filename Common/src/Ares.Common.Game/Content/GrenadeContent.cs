@@ -25,27 +25,27 @@ internal static class GrenadeContent
     /// <returns>The rules.</returns>
     public static GrenadeRules Rules(GrenadeDocument document, Func<string, AresContentException> invalid)
     {
-        if (!(document.CullDistance > 0) || !double.IsFinite(document.CullDistance))
+        if (document.CullDistance is not > 0 || !double.IsFinite(document.CullDistance))
         {
             throw invalid("cullDistance must be a finite positive distance");
         }
 
-        if (!(document.Radius > 0) || !double.IsFinite(document.Radius))
+        if (document.Radius is not > 0 || !double.IsFinite(document.Radius))
         {
             throw invalid("radius must be a finite positive number");
         }
 
-        if (!(document.Bounciness >= 0 && document.Bounciness <= 1) || !double.IsFinite(document.Bounciness))
+        if (document.Bounciness is not (>= 0 and <= 1) || !double.IsFinite(document.Bounciness))
         {
             throw invalid("bounciness must be between 0 and 1");
         }
 
-        if (!(document.Friction >= 0) || !double.IsFinite(document.Friction))
+        if (document.Friction is not >= 0 || !double.IsFinite(document.Friction))
         {
             throw invalid("friction must be a finite number from 0 up");
         }
 
-        if (!(document.MovementInterval > 0) || !double.IsFinite(document.MovementInterval))
+        if (document.MovementInterval is not > 0 || !double.IsFinite(document.MovementInterval))
         {
             throw invalid("movementInterval must be a finite positive number");
         }
@@ -55,7 +55,7 @@ internal static class GrenadeContent
             throw invalid("upwardBoost must be a finite number");
         }
 
-        if (!(document.ChargeSeconds > 0) || !double.IsFinite(document.ChargeSeconds))
+        if (document.ChargeSeconds is not > 0 || !double.IsFinite(document.ChargeSeconds))
         {
             throw invalid("chargeSeconds must be a finite positive number");
         }

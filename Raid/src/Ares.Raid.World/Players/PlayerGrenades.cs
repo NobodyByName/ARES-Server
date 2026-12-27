@@ -125,20 +125,20 @@ internal sealed class PlayerGrenades : IPlayerFamily
         public GrenadeLink Update(ReliableSender sender, int index, GrenadeLink link, bool waiting)
         {
             RaidGrenade grenade = Grenade(index);
-            if (!grenade.Detonated)
+            if (grenade.Detonated)
             {
-                double interval = player.Raid.GameData.Grenades.MovementInterval;
-                if (!waiting && now - link.SentAt >= interval)
-                {
-                    sender.QueueUnreliable(Bunch.MovementBunch(grenade, link.Channel), UnreliableContent.MissileFrame);
-                    return link with { SentAt = now };
-                }
-
-                return link;
+                sender.Queue(Bunch.ExplodeBunch(link.Channel));
+                return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
             }
 
-            sender.Queue(Bunch.ExplodeBunch(link.Channel));
-            return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
+            double interval = player.Raid.GameData.Grenades.MovementInterval;
+            if (!waiting && now - link.SentAt >= interval)
+            {
+                sender.QueueUnreliable(Bunch.MovementBunch(grenade, link.Channel), UnreliableContent.MissileFrame);
+                return link with { SentAt = now };
+            }
+
+            return link;
         }
 
         public void Closed(int index, GrenadeLink link)
