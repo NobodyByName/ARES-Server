@@ -202,6 +202,7 @@ public static class HostApplication
         _ = content.ArcSpawners(gameData);
         content.FieldCrafting.Check(catalog.Items);
         _ = content.VisibilityBlockers(gameData);
+        content.CheckCarrying(gameData);
         _ = MapConditionPlan.Of(gameData, content.MapConditions, settings.MapConditions);
         return catalog;
     }

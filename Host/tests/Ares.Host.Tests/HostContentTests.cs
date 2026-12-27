@@ -88,6 +88,7 @@ public sealed class HostContentTests : IDisposable
     [InlineData(AresContent.VisibilityBlockersFile, """{"defaultRadius": 0, "radii": {}}""", "defaultRadius")]
     [InlineData(AresContent.BulletImpactsFile, """{"default": "verySmall", "firearms": {"DA_Item_NoSuchGun": "small"}}""", "DA_Item_NoSuchGun")]
     [InlineData(AresContent.RecyclingFile, """[{"gameAssetId": 456, "outputs": [{"gameAssetId": 123, "amount": 1}]}]""", "item 456 gives item 123")]
+    [InlineData(AresContent.CarryingFile, """{"lettingGoSeconds": 0.2, "cullDistance": 15000, "leftOut": ["NoSuchObject"], "depotsRefill": true}""", "NoSuchObject")]
     public void Host_does_not_start_with_a_file_that_is_wrong_for_the_game_data(string file, string text, string named)
     {
         _ = SyntheticHost.Content(_directory);
