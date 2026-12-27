@@ -85,7 +85,7 @@ public sealed class BulletPath
         _left -= chord.Length();
         _stretch = step;
         Seconds = step < end - Seconds ? Seconds + step : end;
-        Ended = _left <= RangeEnd;
+        Ended = _left <= RangeEnd || (Impact is { } hit && Seconds >= hit.Seconds);
         stretch = (_from.ToVector3D(), _position.ToVector3D());
         return true;
     }
