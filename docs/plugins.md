@@ -81,6 +81,7 @@ harder-arcs/
 | `name`, `version` | What operators see |
 | `hooks` | Only with code: the level of ARES's hooks it was made for, `1` today. An ARES with a lower level refuses the plugin |
 | `host` | Only with code: the name of its DLL for Host |
+| `raid` | Only with code: the name of its DLL for the raids. A plugin can have one for each, but not one DLL for both |
 | `requires` | Ids of plugins it doesn't work without. They load before it. Optional |
 | `after` | Ids of plugins that load before it if they are installed. Optional |
 | `incompatible` | Ids of plugins it doesn't work with. Optional |
@@ -194,10 +195,35 @@ There are bigger examples in [`SamplePlugins`](../SamplePlugins/), to read and t
 | Example | Shows |
 | --- | --- |
 | [Extended free loadout](../SamplePlugins/ExtendedFreeLoadout/) (Host) | Changing a value, bigger settings, checking item names, a console command |
+| [PvE only](../SamplePlugins/PveOnly/) (Raid) | Players can't hurt each other: answering a question of ARES |
+
+### A plugin for the raids
+
+ARES has two servers. Host keeps accounts, stashes and quests; what happens in a raid is in Raid, and Host starts a process of it for each
+raid. A plugin that changes a raid needs a DLL for Raid. It's made like the one above, with these differences:
+
+- The project uses the DLLs of your ARES-Raid (`/path/to/out/raid/Ares.*.dll`), and needs no `FrameworkReference`.
+- `plugin.json` names the DLL as `raid` instead of `host`.
+- The class extends `RaidPlugin`, from `Ares.Raid.World.Plugins`.
+
+It's installed in the same place, Host's `plugins` folder, and Host passes it on to every raid. This is all the code of a plugin without PvP:
+
+```csharp
+using Ares.Raid.World;
+using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
+
+public sealed class PveOnlyPlugin : RaidPlugin
+{
+    public override bool? CanHurt(RaidWorld raid, RaidPlayer attacker, RaidPlayer victim) => false;
+}
+```
+
+A plugin for both servers has two projects and two DLLs in one folder, and one `settings.json` for both.
 
 ### What a plugin's code can do
 
-You write one class that extends `HostPlugin`, with a constructor without parameters. Override the hooks you need.
+You write one class per DLL, with a constructor without parameters. It extends `HostPlugin` or `RaidPlugin`. Override the hooks you need.
 The others cost nothing.
 
 | `HostPlugin` | When, and what for |
@@ -206,19 +232,33 @@ The others cost nothing.
 | `Commands` | Your commands in Host's console and its operator API. Read once, after `OnStarted`. The name must be free |
 | `ChangeFreeLoadout` | A free loadout is made. Return the one to give |
 
+| `RaidPlugin` | When, and what for |
+| --- | --- |
+| `OnStarted` | The raid's process starts and has no raid yet. Read and check your settings here. `gameData` has the map, the items, the ARCs |
+| `OnRaidStarted` | The raid begins |
+| `OnTick` | Many times a second, for what your plugin does over time |
+| `CanHurt` | A player is about to hurt another with a shot, a blast or fire, or to knock out a downed one. Answer `true` (also in a ceasefire), `false`, or `null` to leave it to ARES. Nobody asks about players who hurt themselves |
+| `OnPlayerDied` | A player's character died: when, of what, and by whom |
+| `OnArcDamaged` | An ARC took damage, or was destroyed by it |
+
 In every hook, `Plugin` has your id, `Plugin.Log(…)` and `Plugin.Settings<T>()`. The settings are read into a type of yours: every name in
 `settings.json` needs a member in it, and the other way round, unless the member has a default.
 
 Good to know:
 
-- **Several plugins on one hook** run in load order, and each gets what the one before it returned.
-- **Errors:** what your constructor, `OnStarted` or `Commands` throws stops Host, with your plugin's id. A hook that throws later is
-  logged, and ARES goes on as if your plugin had said nothing. The log has the full error the first time, and once a minute if it
-  keeps happening.
-- **Be quick.** Host waits for a hook, sometimes while a player's inventory is locked. No files, network or waiting there. Several requests can
-  call a hook at the same time, so be careful with fields you change.
+- **Several plugins on one hook** run in load order. When a hook changes something, each gets what the one before it returned. When a hook
+  asks something, the last answer that isn't `null` wins, and the log says once that two plugins disagree.
+- **Errors:** what your constructor, `OnStarted` or `Commands` throws stops the server, with your plugin's id. In a raid that means the raid
+  doesn't start, while Host runs on. A hook that throws later is logged, and ARES goes on as if your plugin had said nothing. The log has
+  the full error the first time, and once a minute if it keeps happening.
+- **Be quick.** The server waits for a hook: Host sometimes while a player's inventory is locked, and a raid with everybody in it. No files,
+  network or waiting there.
+- **Threads:** several requests can call a hook of Host at the same time, so be careful with fields you change. In a raid the hooks run
+  one after the other. Don't touch the raid from a thread or task of your own.
+- **A raid ends, its plugin too.** Every raid makes a new object of your class. What you keep in its fields is gone afterwards, and other
+  raids don't see it.
 - **Files:** your DLL runs from a copy (`ares-host.run/plugins/<id>`) that every start makes anew. Don't write there.
-- **Libraries:** NuGet packages work, their DLLs go next to yours. If Host has the same library, Host's version is used. ARES's own DLLs in
+- **Libraries:** NuGet packages work, their DLLs go next to yours. If the server has the same library, its version is used. ARES's own DLLs in
   your folder are ignored.
 - **Shared logs:** `share-log` leaves out the text of `Plugin.Log` and your exceptions. It keeps your id and the name of the hook.
 - **Updates of ARES:** hooks that are out don't change, new ones only raise the level (`hooks`). Everything else you can reach in ARES's
@@ -232,6 +272,9 @@ or off, two plugins that don't work together, a value or a setting that is refus
 or add its id to `plugins-off`. A plugin that is off isn't read at all.
 
 After an update of ARES, a plugin can change something that no longer exists, or need a newer version of itself. Host names that too.
+
+Host doesn't load a plugin's DLL for the raids, each raid does. If that fails, Host runs but no raid starts, and `plugin_exception` in the
+log names the plugin and the reason. So start a raid once after you install or update such a plugin.
 
 "Cannot use the folder … ares-host.run" means that another Host already runs with the same `ares-host.conf`. Each Host needs a configuration
 file of its own, in a folder of its own or with another name.
