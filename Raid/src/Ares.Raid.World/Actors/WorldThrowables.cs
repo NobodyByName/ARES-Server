@@ -237,8 +237,6 @@ public sealed class WorldThrowables(CollisionWorld? collision, ThrowableRules ru
                             attached = true;
                             armed = true;
                             return null;
-                        default:
-                            break;
                     }
 
                     Vector3D bounced = BouncingBall.Bounced(entry.Ball.Velocity, normal, bounciness, friction);
