@@ -20,7 +20,7 @@ public sealed class PromptReachTests
     [Fact]
     public void Of_with_zero_prompt_distance_still_includes_leeway_and_margin()
     {
-        PromptReach reach = PromptReach.Of(new(0, 0, 0), 0);
+        PromptReach reach = PromptReach.Of(new Vector3D(0, 0, 0), 0);
 
         Assert.Equal(InteractionMovementParameters.DistanceLeeway + 100, reach.Distance, 6);
     }
@@ -42,7 +42,7 @@ public sealed class PromptReachTests
     {
         Vector3D location = new(0, 0, 50);
         PromptReach stationary = PromptReach.Of(location, 100);
-        PromptReach loose = PromptReach.OfLoose(location, new(0, 0, 0), 100);
+        PromptReach loose = PromptReach.OfLoose(location, new Vector3D(0, 0, 0), 100);
 
         Assert.Equal(stationary.Distance + PlayerStartCapsule.Group.HalfHeight, loose.Distance, 6);
     }
