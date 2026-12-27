@@ -183,10 +183,18 @@ internal static class MapRulesExtractor
         }
 
         ImmutableArray<ExploitPreventionAreaPlacement> placedAreas = areas.Build();
+        ImmutableArray<PowerCircuit> placedCircuits = circuits.Build();
+        ImmutableArray<PowerGenerator> placedGenerators = generators.Build();
+        ImmutableArray<PowerStation> placedStations = powerStations.Build();
+        ImmutableArray<SignalCircuit> placedSignals = signalCircuits.Build();
+        IEnumerable<PoweredDoor> poweredDoors = placedCircuits.SelectMany(circuit => circuit.Doors)
+            .Concat(placedGenerators.SelectMany(generator => generator.Doors))
+            .Concat(placedStations.SelectMany(station => station.Doors))
+            .Concat(placedSignals.SelectMany(signal => signal.Doors));
         return new MapRulesData(
             gameMode,
             new ArcSpawnNodeReader(layouts).Read(persistent, cellPackages.Select(sources.Load)),
-            doors.Build(placedAreas),
+            doors.Build(placedAreas, poweredDoors),
             placedAreas,
             paths.Build(),
             playable.Build(),
@@ -194,11 +202,11 @@ internal static class MapRulesExtractor
             storms.Build(),
             frigate.Build(),
             bunker.Build(),
-            circuits.Build(),
+            placedCircuits,
             bridges.Build(),
-            generators.Build(),
-            powerStations.Build(),
-            signalCircuits.Build(),
+            placedGenerators,
+            placedStations,
+            placedSignals,
             harvesters.Build(),
             extractors.Build(),
             probes.Build(),
