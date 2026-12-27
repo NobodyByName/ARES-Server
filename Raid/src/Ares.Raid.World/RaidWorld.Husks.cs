@@ -45,6 +45,11 @@ public sealed partial class RaidWorld
         }
 
         LandedProbes.Advance(world, Timer.Elapsed(now));
+        while (LandedProbes.TryTakeLanding(out Vector3D place))
+        {
+            DisturbBirds(place);
+        }
+
         Raise("landed probe", LandedProbes.Alarms, LandedProbeSalt, now);
     }
 

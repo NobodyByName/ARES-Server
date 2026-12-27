@@ -36,6 +36,7 @@ public sealed class LandedProbes
     private readonly ImmutableArray<LandedProbe> _kinds;
     private readonly Phase?[] _phases;
     private readonly bool[] _gone;
+    private readonly Queue<Vector3D> _landed = new();
 
     private LandedProbes(ImmutableArray<ProbeLanding> landings, ImmutableArray<LandedProbe> kinds, Husks wrecks, HuskStates states, int seed)
     {
@@ -167,7 +168,13 @@ public sealed class LandedProbes
 
             while (_phases[probe] is { } phase && Changes(probe, phase, world))
             {
-                _phases[probe] = Next(probe, phase, world);
+                Phase? next = Next(probe, phase, world);
+                if (phase.State == LandedProbeState.Landing && next is { State: LandedProbeState.Active })
+                {
+                    _landed.Enqueue(_landings[probe].Place.Location);
+                }
+
+                _phases[probe] = next;
                 _gone[probe] = _phases[probe] is null;
                 States.SetLocked(probe, !Stands(probe));
             }
@@ -175,6 +182,11 @@ public sealed class LandedProbes
 
         Alarms.Advance(world);
     }
+
+    /// <summary>Takes the oldest probe location that finished landing and has not been reported yet.</summary>
+    /// <param name="location">Where it landed, in centimetres.</param>
+    /// <returns>True when one was taken.</returns>
+    public bool TryTakeLanding(out Vector3D location) => _landed.TryDequeue(out location);
 
     private static double Between(Random random, double min, double max) => min + ((max - min) * random.NextDouble());
 

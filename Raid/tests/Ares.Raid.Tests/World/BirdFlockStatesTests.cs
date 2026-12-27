@@ -43,9 +43,42 @@ public sealed class BirdFlockStatesTests
         without.Advance(0, [s_near]);
         Assert.Equal((false, false), (without.Scared(0), without.Known(0)));
 
+        without.Disturb(s_near, radius: 5000);
+        Assert.Equal((false, false), (without.Scared(0), without.Known(0)));
+
         BirdFlockStates with = Flocks("Birds", "Birds");
         with.Advance(0, [s_near]);
         Assert.True(with.Scared(0));
+    }
+
+    [Fact]
+    public void An_impact_scares_a_flock_within_its_trigger_radius_or_the_impact_radius()
+    {
+        BirdFlockStates flocks = Flocks(null);
+        flocks.Advance(0, [s_far]);
+        Assert.Equal((false, false), (flocks.Scared(0), flocks.Known(0)));
+
+        // Outside both trigger radius (1000) and impact radius (500): unaffected.
+        flocks.Disturb(s_far, radius: 500);
+        Assert.Equal((false, false), (flocks.Scared(0), flocks.Known(0)));
+
+        // Inside trigger radius with default radius (0): scared immediately and survives the next Advance check.
+        flocks.Disturb(s_near);
+        Assert.Equal((true, true, 1), (flocks.Scared(0), flocks.Known(0), flocks.Disturbed));
+        flocks.Advance(1, [s_far]);
+        Assert.Equal((true, true), (flocks.Scared(0), flocks.Known(0)));
+
+        // Clears on the following check when no raider is near.
+        flocks.Advance(1 + BirdFlockStates.CheckSeconds, [s_far]);
+        Assert.Equal((false, true), (flocks.Scared(0), flocks.Known(0)));
+
+        // Outside trigger radius (1000) but inside impact radius (1500): scared.
+        flocks.Disturb(s_far, radius: 1500);
+        Assert.True(flocks.Scared(0));
+        flocks.Advance(2, [s_far]);
+        Assert.True(flocks.Scared(0));
+        flocks.Advance(2 + BirdFlockStates.CheckSeconds, [s_far]);
+        Assert.False(flocks.Scared(0));
     }
 
     [Fact]

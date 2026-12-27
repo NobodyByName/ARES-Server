@@ -208,7 +208,11 @@ public sealed partial class RaidWorld
             GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
             BulletLanded = hit => ApplyArcBullet(hit),
             WorldStruck = HurtWall,
-            Blasted = BlastWalls,
+            Blasted = (explosion, origin) =>
+            {
+                BlastWalls(explosion, origin);
+                DisturbBirds(origin, explosion.Area.Radius);
+            },
             FlameLanded = ApplyArcFlame,
             GroundFireLanded = ApplyGroundFire,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),

@@ -6,8 +6,8 @@ using Ares.Structs.Game.World;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// The flocks of birds in one raid. One is scared while a raider is within its radius; ARCs don't scare it. Clients need nothing
-/// of a flock until it is scared for the first time.
+/// The flocks of birds in one raid. One is scared while a raider is within its radius, or by an explosion, landing, or big
+/// impact nearby; ARCs moving past don't scare it. Clients need nothing of a flock until it is scared for the first time.
 /// </summary>
 public sealed class BirdFlockStates
 {
@@ -18,6 +18,7 @@ public sealed class BirdFlockStates
     private readonly bool[] _present;
     private readonly bool[] _scared;
     private readonly bool[] _known;
+    private readonly bool[] _disturbed;
     private double _nextCheck = double.NegativeInfinity;
 
     private BirdFlockStates(ImmutableArray<BirdFlock> flocks, IReadOnlyCollection<string> activeDataLayers)
@@ -26,6 +27,7 @@ public sealed class BirdFlockStates
         _present = [.. flocks.Select(flock => flock.DataLayer is not { } layer || activeDataLayers.Contains(layer))];
         _scared = new bool[flocks.Length];
         _known = new bool[flocks.Length];
+        _disturbed = new bool[flocks.Length];
     }
 
     /// <summary>Flocks the map places, those of data layers the raid does not use among them.</summary>
@@ -59,6 +61,32 @@ public sealed class BirdFlockStates
     /// <returns>True once it was.</returns>
     public bool Known(int flock) => _known[flock];
 
+    /// <summary>
+    /// Scares every present flock within its trigger radius (or <paramref name="radius"/>, whichever is larger) of an explosion,
+    /// landing, or big impact. Each scared flock stays scared through the next check of <see cref="Advance"/> so clients receive it.
+    /// </summary>
+    /// <param name="location">Where it happened, in centimetres.</param>
+    /// <param name="radius">How far the event reaches, in centimetres (0 to use each flock's trigger radius).</param>
+    public void Disturb(Vector3D location, double radius = 0)
+    {
+        for (int flock = 0; flock < _flocks.Length; flock++)
+        {
+            if (!_present[flock])
+            {
+                continue;
+            }
+
+            BirdFlock placed = _flocks[flock];
+            double reach = Math.Max(placed.TriggerRadius, radius);
+            if ((Double3.From(location) - Double3.From(placed.Location)).Length() <= reach)
+            {
+                _scared[flock] = true;
+                _known[flock] = true;
+                _disturbed[flock] = true;
+            }
+        }
+    }
+
     /// <summary>Looks which flocks have a raider near, unless it did so just before.</summary>
     /// <param name="now">World time, in seconds.</param>
     /// <param name="raiders">Where the raiders in the raid are, in centimetres.</param>
@@ -80,8 +108,10 @@ public sealed class BirdFlockStates
             }
 
             BirdFlock placed = _flocks[flock];
-            _scared[flock] = Array.Exists(places, place => (Double3.From(place) - Double3.From(placed.Location)).Length() <= placed.TriggerRadius);
+            bool near = Array.Exists(places, place => (Double3.From(place) - Double3.From(placed.Location)).Length() <= placed.TriggerRadius);
+            _scared[flock] = near || _disturbed[flock];
             _known[flock] |= _scared[flock];
+            _disturbed[flock] = false;
         }
     }
 }
