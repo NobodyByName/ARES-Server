@@ -61,7 +61,7 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
             Mine = mine,
         },
         // Throwables charge while fire is held and leave when released; ThrowingDuration is the post-throw cooldown.
-        { Throwable: { } throwable } when WorldGrenades.IsStandardTimed(throwable) => new HandItemUse(double.PositiveInfinity, true, false, false)
+        { Throwable: { } throwable } when WorldGrenades.IsSupported(throwable) => new HandItemUse(double.PositiveInfinity, true, false, false)
         {
             Throwable = throwable,
         },

@@ -62,6 +62,8 @@ public sealed class RaidGrenade(
     internal Vector3D Spin { get; set; }
 
     internal int Stepped { get; set; }
+
+    internal bool DetonateOnImpact { get; init; }
 }
 
 /// <summary>
@@ -111,6 +113,23 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
             && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null };
     }
 
+    /// <summary>Whether a throwable definition is a supported impact-triggered blast grenade.</summary>
+    /// <param name="definition">Extracted definition.</param>
+    /// <returns>True when it is not remote-triggered, triggers on <c>Impact</c>, has positive launch speed, and has blast damage.</returns>
+    public static bool IsImpactBlast(ThrowableDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        return !definition.RemoteTrigger
+            && string.Equals(definition.TriggerType, "Impact", StringComparison.Ordinal)
+            && definition is { MaxLaunchVelocity: > 0, Blast.Damage: not null };
+    }
+
+    /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
+    /// <param name="definition">Extracted definition.</param>
+    /// <returns>True for standard timed blast grenades and impact-triggered blast grenades.</returns>
+    public static bool IsSupported(ThrowableDefinition definition) =>
+        IsStandardTimed(definition) || IsImpactBlast(definition);
+
     /// <summary>
     /// How far from the raider's hand a throwable starts (<c>UThrowableItem.GetThrowableOffset_Shared</c>): ahead along the
     /// aim, or level and a little down when aiming down, and farther ahead the faster the raider moves.
@@ -146,7 +165,7 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     /// <c>UThrowableItem.CalculateLaunchVelocity</c>.
     /// </summary>
     /// <param name="owner">Who threw it.</param>
-    /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsStandardTimed"/>).</param>
+    /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsSupported"/>).</param>
     /// <param name="origin">World start location in centimetres.</param>
     /// <param name="direction">Aim direction (normalized internally).</param>
     /// <param name="radius">Its radius, in centimetres.</param>
@@ -157,9 +176,9 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double radius, double now, double chargeFactor = 1, Vector3D takenAlong = default)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        if (!IsStandardTimed(definition))
+        if (!IsSupported(definition))
         {
-            throw new ArgumentException($"{definition.TechnicalName} is not a standard timed blast grenade.", nameof(definition));
+            throw new ArgumentException($"{definition.TechnicalName} is not a supported blast grenade.", nameof(definition));
         }
 
         double length = Math.Sqrt((direction.X * direction.X) + (direction.Y * direction.Y) + (direction.Z * direction.Z));
@@ -170,10 +189,13 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
         Vector3D velocity = new((unit.X * speed) + takenAlong.X, (unit.Y * speed) + takenAlong.Y, (unit.Z * speed) + UpwardVelocity + takenAlong.Z);
         Rotator rotation = new(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0);
 
-        RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity)
+        bool impact = IsImpactBlast(definition);
+        double fuseSeconds = impact ? double.PositiveInfinity : definition.FuseSeconds!.Value;
+        RaidGrenade grenade = new(_all.Count, owner, definition, now, fuseSeconds, origin, rotation, velocity)
         {
             Ball = new BouncingBall(origin, velocity, radius, collision, Damping),
             Radius = radius,
+            DetonateOnImpact = impact,
         };
         _all.Add(grenade);
         return grenade;
@@ -220,25 +242,35 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     {
         foreach (RaidGrenade grenade in _all.Where(grenade => !grenade.Detonated))
         {
+            bool impacted = false;
             if (grenade.Ball is { } ball)
             {
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
                 while (grenade.Stepped < target)
                 {
                     grenade.Spin = Slowed(grenade.Spin);
-                    ball.Step(normal =>
+                    impacted = ball.Step(normal =>
                     {
+                        if (grenade.DetonateOnImpact)
+                        {
+                            return null;
+                        }
+
                         (Vector3D velocity, grenade.Spin) = Rolled(BouncingBall.Bounced(ball.Velocity, normal, Bounciness), grenade.Spin, normal, grenade.Radius);
                         return velocity;
                     });
                     grenade.Stepped++;
+                    if (impacted)
+                    {
+                        break;
+                    }
                 }
 
                 grenade.Location = ball.Location;
                 grenade.Velocity = ball.Velocity;
             }
 
-            if (now - grenade.ThrownAt < grenade.FuseSeconds)
+            if (!impacted && now - grenade.ThrownAt < grenade.FuseSeconds)
             {
                 continue;
             }

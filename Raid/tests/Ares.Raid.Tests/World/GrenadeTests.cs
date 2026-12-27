@@ -90,7 +90,9 @@ public sealed class GrenadeTests
         Assert.Equal(1.5, use.Cooldown);
         Assert.Equal(he, use.Throwable);
 
-        Assert.Null(HandItemUse.Of(new ItemTraits(146) { Throwable = he with { TriggerType = "Impact" } }));
+        Assert.NotNull(HandItemUse.Of(new ItemTraits(146) { Throwable = he with { TriggerType = "Impact", FuseSeconds = null } }));
+        Assert.Null(HandItemUse.Of(new ItemTraits(147) { Throwable = he with { TriggerType = "Impact", Blast = null } }));
+        Assert.Null(HandItemUse.Of(new ItemTraits(148) { Throwable = he with { TriggerType = "Manual" } }));
     }
 
     [Fact]
@@ -370,5 +372,108 @@ public sealed class GrenadeTests
         Assert.Single(detonated);
         Assert.True(live.Detonated);
         Assert.True(targetHealth < 100);
+    }
+
+    private static ThrowableDefinition LightImpactGrenade() => new(
+        "DA_Item_Throwable_ImpactGrenade_Small",
+        "/Game/Pioneer/Items/Throwable/ImpactGrenade_Small/BP_Item_ImpactGrenade_Small.BP_Item_ImpactGrenade_Small_C",
+        0,
+        "/Game/Pioneer/Items/Throwable/ImpactGrenade_Small/BP_WItem_ImpactGrenade_Small.BP_WItem_ImpactGrenade_Small_C",
+        RemoteTrigger: false,
+        ThrowingDuration: 1,
+        MaxLaunchVelocity: 2160,
+        LowestLaunchVelocityFactor: 0.05,
+        SpawnOnThrow: true,
+        TriggerType: "Impact",
+        FuseSeconds: null,
+        Blast: new JumpMineBlast(
+            new BlastArea("GETT_ImpactGrenade_Small_C", 250, [], true),
+            true,
+            [],
+            new ArcAttackDamage(ArcDamageType.Explosive, 30)));
+
+    private static ThrowableDefinition ExplosiveMixture() => new(
+        "DA_Item_Salvage_ExplosiveMixture",
+        "/Game/Pioneer/Items/Salvage/ExplosiveMixture/BP_Item_Salvage_ExplosiveMixture.BP_Item_Salvage_ExplosiveMixture_C",
+        0,
+        "/Game/Pioneer/Items/Salvage/ExplosiveMixture/BP_WItem_Salvage_ExplosiveMixture.BP_WItem_Salvage_ExplosiveMixture_C",
+        RemoteTrigger: false,
+        ThrowingDuration: 1,
+        MaxLaunchVelocity: 2160,
+        LowestLaunchVelocityFactor: 0.05,
+        SpawnOnThrow: true,
+        TriggerType: "Impact",
+        FuseSeconds: null,
+        Blast: new JumpMineBlast(
+            new BlastArea("GETT_Salvage_ExplosiveMixture_Small_C", 150, [], true),
+            true,
+            [],
+            new ArcAttackDamage(ArcDamageType.Explosive, 15)));
+
+    [Fact]
+    public void Impact_blast_filter_accepts_verified_damaging_impact_and_rejects_incomplete_or_remote()
+    {
+        ThrowableDefinition small = LightImpactGrenade();
+        ThrowableDefinition mixture = ExplosiveMixture();
+
+        Assert.True(WorldGrenades.IsImpactBlast(small));
+        Assert.True(WorldGrenades.IsImpactBlast(mixture));
+        Assert.True(WorldGrenades.IsSupported(small));
+        Assert.True(WorldGrenades.IsSupported(mixture));
+        Assert.False(WorldGrenades.IsStandardTimed(small));
+        Assert.False(WorldGrenades.IsStandardTimed(mixture));
+
+        Assert.False(WorldGrenades.IsImpactBlast(small with { RemoteTrigger = true }));
+        Assert.False(WorldGrenades.IsImpactBlast(small with { TriggerType = "Start" }));
+        Assert.False(WorldGrenades.IsImpactBlast(small with { TriggerType = "Manual" }));
+        Assert.False(WorldGrenades.IsImpactBlast(small with { MaxLaunchVelocity = 0 }));
+        Assert.False(WorldGrenades.IsImpactBlast(small with { Blast = null }));
+        Assert.False(WorldGrenades.IsImpactBlast(small with { Blast = small.Blast! with { Damage = null } }));
+    }
+
+    [Fact]
+    public void Impact_grenade_detonates_once_on_first_surface_contact_and_does_not_bounce()
+    {
+        List<RaidGrenade> detonated = [];
+        WorldGrenades grenades = new(Floor(), detonated.Add);
+        ThrowableDefinition small = LightImpactGrenade();
+
+        RaidGrenade thrown = grenades.Throw(s_owner, small, new Vector3D(0, 0, 150), new Vector3D(0, 0, -1), radius: 7, now: 1.0);
+        Assert.True(double.IsPositiveInfinity(thrown.FuseSeconds));
+        Assert.False(thrown.Detonated);
+
+        double now = 1.0;
+        while (now < 2.0 && !thrown.Detonated)
+        {
+            grenades.Tick(now += BouncingBall.StepSeconds);
+        }
+
+        Assert.True(thrown.Detonated);
+        Assert.Single(detonated);
+        Assert.Equal(now, thrown.DetonatedAt);
+        Assert.Equal(default, thrown.Velocity);
+        Assert.InRange(thrown.Location.Z, 6.9, 8.0);
+
+        grenades.Tick(5.0);
+        Assert.Single(detonated);
+    }
+
+    [Fact]
+    public void Impact_grenade_bunches_and_hand_item_use_support_both_verified_items()
+    {
+        ThrowableDefinition[] impacts = [ExplosiveMixture(), LightImpactGrenade()];
+        GrenadeBunches bunches = new(CreateReplication(), state: null, impacts);
+        WorldGrenades grenades = new(collision: null, _ => { });
+
+        foreach (ThrowableDefinition item in impacts)
+        {
+            HandItemUse? use = HandItemUse.Of(new ItemTraits(200) { Throwable = item });
+            Assert.NotNull(use);
+            Assert.True(use.Consumes);
+            Assert.Equal(item, use.Throwable);
+
+            RaidGrenade thrown = grenades.Throw(s_owner, item, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 7, now: 0);
+            Assert.True(bunches.OpenBunch(thrown, channel: 100, sequence: 1, named: false).Opened);
+        }
     }
 }
