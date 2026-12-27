@@ -46,7 +46,8 @@ internal sealed class RaidPluginCheck
 
     private void Run(ProcessStartInfo info, TimeSpan limit)
     {
-        using Process process = new() { StartInfo = info };
+        using Process process = new();
+        process.StartInfo = info;
         process.OutputDataReceived += (_, line) => Read(line.Data);
         process.ErrorDataReceived += (_, line) => ReadError(line.Data);
         try
@@ -132,12 +133,14 @@ internal sealed class RaidPluginCheck
 
     private void ReadError(string? line)
     {
-        if (!string.IsNullOrWhiteSpace(line))
+        if (string.IsNullOrWhiteSpace(line))
         {
-            lock (_lock)
-            {
-                _lastError = line;
-            }
+            return;
+        }
+
+        lock (_lock)
+        {
+            _lastError = line;
         }
     }
 }

@@ -106,8 +106,9 @@ public sealed class HostPlugins
             JsonNode? fromRaid = with.FromRaid is { } values && values.TryGetValue(plugin.Plugin.Id, out JsonElement value) ? value.Deserialize<JsonNode>() : null;
             PlayerInventory changed = plugin.ChangeSettledInventory(inventory, with.Result, fromRaid);
 
-            // Null is refused by the hook itself.
-            return changed is null || ReferenceEquals(changed, inventory) ? changed! : with.Complete(changed);
+            // Plugins may be compiled without null checks.
+            ArgumentNullException.ThrowIfNull(changed);
+            return ReferenceEquals(changed, inventory) ? changed : with.Complete(changed);
         });
     }
 

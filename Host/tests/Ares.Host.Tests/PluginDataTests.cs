@@ -92,8 +92,11 @@ public sealed class PluginDataTests : IDisposable
     [Fact]
     public void Each_plugin_keeps_data_of_its_own()
     {
-        PluginStore one = new("one", _database.Store);
-        PluginStore two = new("two", _database.Store);
+        Settles first = new((inventory, _, _) => inventory);
+        Settles second = new((inventory, _, _) => inventory);
+        Started(first, second).Start(null!, id => new PluginStore(id, _database.Store));
+        IPluginStore one = first.Store;
+        IPluginStore two = second.Store;
         Assert.Null(one.Read<Losses>("season"));
         Assert.Null(one.ReadPlayer<Losses>(TestDatabase.UserId));
 
@@ -103,12 +106,15 @@ public sealed class PluginDataTests : IDisposable
         two.WritePlayer(TestDatabase.UserId, new Losses(4, "", 0));
         one.Write("season", new Losses(5, "x", long.MaxValue));
 
-        Assert.Equal((new Losses(5, "x", long.MaxValue), new Losses(2, "", 0)), (one.Read<Losses>("season"), two.Read<Losses>("season")));
+        Losses season = one.Read<Losses>("season")!;
+        Assert.Equal((5, "x", long.MaxValue), (season.Raiders, season.LastCause, season.Number));
+        Assert.Equal(new Losses(2, "", 0), two.Read<Losses>("season"));
         Assert.Equal((3, 4), (one.ReadPlayer<Losses>(TestDatabase.UserId)!.Raiders, two.ReadPlayer<Losses>(TestDatabase.UserId)!.Raiders));
 
         // A version of the plugin that knows less, and one that knows other things.
-        Assert.Equal(5, one.Read<Fewer>("season")!.Raiders);
-        Assert.Contains("the stored data for \"season\" does not fit Other", Assert.Throws<PluginException>(() => one.Read<Other>("season")).Message, StringComparison.Ordinal);
+        Fewer fewer = new(5);
+        Assert.Equal(fewer.Raiders, one.Read<Fewer>("season")!.Raiders);
+        Assert.Contains("the stored data for \"season\" does not fit String", Assert.Throws<PluginException>(() => one.Read<string>("season")).Message, StringComparison.Ordinal);
 
         one.Write<Losses>("season", null);
         one.WritePlayer<Losses>(TestDatabase.UserId, null);
@@ -194,8 +200,6 @@ public sealed class PluginDataTests : IDisposable
     private sealed record Losses(int Raiders, string LastCause, long Number);
 
     private sealed record Fewer(int Raiders);
-
-    private sealed record Other(string Name);
 
     private sealed class Settles(Func<PlayerInventory, RaidResult, JsonNode?, PlayerInventory> change) : HostPlugin
     {

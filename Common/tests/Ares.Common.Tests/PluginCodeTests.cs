@@ -174,11 +174,9 @@ public sealed class PluginCodeTests : IDisposable
             Method(plugin, "OnOldHook", MethodAttributes.Virtual | MethodAttributes.NewSlot);
             Method(plugin, "get_Old");
             plugin.CreateType();
-            foreach (string name in new[] { "Gone", "PluginLoadContext", "Zone" })
-            {
-                Static(module, Plugins + name, "Use");
-            }
-
+            Static(module, Plugins + "Gone", "Use");
+            Static(module, Plugins + "PluginLoadContext", "Use");
+            Static(module, Plugins + "Zone", "Use");
             Static(module, Plugins + "PluginResults", "Add");
         });
         Install("tested", dll: folder => Emit(folder, "Tested", module =>
@@ -200,9 +198,9 @@ public sealed class PluginCodeTests : IDisposable
 
         string message = Assert.Throws<PluginException>(() => LoadCode()).Message;
 
-        string missing = $"{Plugins}AresPlugin.Old, {Plugins}AresPlugin.OnOldHook, {Plugins}Gone, {Plugins}PluginLoadContext (not public), {Plugins}PluginResults.Add (changed) and 1 more.";
+        const string Missing = $"{Plugins}AresPlugin.Old, {Plugins}AresPlugin.OnOldHook, {Plugins}Gone, {Plugins}PluginLoadContext (not public), {Plugins}PluginResults.Add (changed) and 1 more.";
         Assert.StartsWith("plugin tested: Tested.dll was made for another version of ARES", message, StringComparison.Ordinal);
-        Assert.Contains(missing, message, StringComparison.Ordinal);
+        Assert.Contains(Missing, message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -309,6 +307,7 @@ public sealed class PluginCodeTests : IDisposable
 
         Assert.Equal(["a", "full-1", "full-2", "full-3"], results.Keys.Order());
         Assert.Equal("""{"kills":3}""", results["a"].GetRawText());
+        return;
 
         static JsonNode Text(int bytes) => JsonValue.Create(new string('x', bytes - 2));
     }

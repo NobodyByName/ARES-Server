@@ -176,7 +176,7 @@ public sealed class RaidPluginTests : IDisposable
     {
         ScriptedPlayer hangs = new(plugins: Plugins(new ChangesNothing()));
         ScriptedPlayer without = new();
-        Assert.All(new[] { hangs, without }, session =>
+        Assert.All([hangs, without], session =>
         {
             session.Possess();
             session.Worlds.Leave(session.Raid.MatchId, [42]);

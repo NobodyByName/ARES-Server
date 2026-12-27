@@ -40,7 +40,7 @@ public sealed class RaidPluginCheckTests : IDisposable
 
     [Theory]
     [InlineData("""echo '{"level":"ERROR","plugin_exception":"plugin tested: broken"}'; echo 'ARES-Raid: cannot start' >&2; exit 2""", "plugin tested: broken")]
-    [InlineData("""echo 'ARES-Raid: cannot start: no game data' >&2; exit 2""", "could not check the plugins with code for raids: ARES-Raid: cannot start: no game data")]
+    [InlineData("echo 'ARES-Raid: cannot start: no game data' >&2; exit 2", "could not check the plugins with code for raids: ARES-Raid: cannot start: no game data")]
     [InlineData("exit 7", "it ended with code 7")]
     [InlineData("""echo '{"plugin":"tested","hook":"OnStarted","stuck_seconds":5}'; exec sleep 60""", "plugin tested: OnStarted did not finish within 2 seconds", 2)]
     public void A_check_that_fails_stops_Host_and_says_why(string script, string expected, int limit = 60) =>

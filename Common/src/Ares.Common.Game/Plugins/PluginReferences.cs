@@ -19,6 +19,9 @@ internal sealed class PluginReferences
     // Lets a plugin use what is not public, which its author has asked the compiler for.
     private const string IgnoresAccessChecks = "IgnoresAccessChecksToAttribute";
 
+    // How the methods of properties and events start.
+    private static readonly string[] s_accessors = ["get_", "set_", "add_", "remove_"];
+
     private readonly SortedSet<string> _missing = new(StringComparer.Ordinal);
     private readonly HashSet<Assembly> _checked = [];
     private readonly AssemblyLoadContext _context;
@@ -148,14 +151,19 @@ internal sealed class PluginReferences
         foreach (MethodInfo method in methods.Where(method => method.IsVirtual && !method.Attributes.HasFlag(MethodAttributes.NewSlot)
             && method.GetBaseDefinition().DeclaringType == method.DeclaringType))
         {
-            for (Type? type = method.DeclaringType!.BaseType; type is not null; type = type.BaseType)
+            if (BaseTypes(method.DeclaringType!).FirstOrDefault(type => type.Assembly.GetName().Name!.StartsWith(OwnAssemblies, StringComparison.Ordinal)
+                && AssemblyLoadContext.GetLoadContext(type.Assembly) != _context) is { } extended)
             {
-                if (type.Assembly.GetName().Name!.StartsWith(OwnAssemblies, StringComparison.Ordinal) && AssemblyLoadContext.GetLoadContext(type.Assembly) != _context)
-                {
-                    _missing.Add($"{type.FullName}.{Plain(method.Name)}");
-                    break;
-                }
+                _missing.Add($"{extended.FullName}.{Plain(method.Name)}");
             }
+        }
+    }
+
+    private static IEnumerable<Type> BaseTypes(Type type)
+    {
+        for (Type? extended = type.BaseType; extended is not null; extended = extended.BaseType)
+        {
+            yield return extended;
         }
     }
 
@@ -181,20 +189,22 @@ internal sealed class PluginReferences
     // The type a member belongs to; for one of a generic type, the type without its arguments.
     private static TypeReferenceHandle? OwnerOf(MetadataReader reader, EntityHandle parent)
     {
-        if (parent.Kind == HandleKind.TypeSpecification)
-        {
-            BlobReader signature = reader.GetBlobReader(reader.GetTypeSpecification((TypeSpecificationHandle)parent).Signature);
-            if (signature.ReadSignatureTypeCode() != SignatureTypeCode.GenericTypeInstance)
-            {
-                return null;
-            }
+        EntityHandle type = parent.Kind == HandleKind.TypeSpecification
+            ? GenericTypeOf(reader.GetBlobReader(reader.GetTypeSpecification((TypeSpecificationHandle)parent).Signature))
+            : parent;
+        return type.Kind == HandleKind.TypeReference ? (TypeReferenceHandle)type : null;
+    }
 
-            // Whether it is a class or a struct.
-            _ = signature.ReadCompressedInteger();
-            parent = signature.ReadTypeHandle();
+    private static EntityHandle GenericTypeOf(BlobReader signature)
+    {
+        if (signature.ReadSignatureTypeCode() != SignatureTypeCode.GenericTypeInstance)
+        {
+            return default;
         }
 
-        return parent.Kind == HandleKind.TypeReference ? (TypeReferenceHandle)parent : null;
+        // Whether it is a class or a struct.
+        _ = signature.ReadCompressedInteger();
+        return signature.ReadTypeHandle();
     }
 
     private static string NameOf(MetadataReader reader, TypeReferenceHandle handle, string? member = null)
@@ -221,5 +231,5 @@ internal sealed class PluginReferences
 
     // The name a property or event has in code.
     private static string Plain(string method) =>
-        new[] { "get_", "set_", "add_", "remove_" }.FirstOrDefault(prefix => method.StartsWith(prefix, StringComparison.Ordinal)) is { } prefix ? method[prefix.Length..] : method;
+        s_accessors.FirstOrDefault(accessor => method.StartsWith(accessor, StringComparison.Ordinal)) is { } prefix ? method[prefix.Length..] : method;
 }

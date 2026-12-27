@@ -56,15 +56,23 @@ public sealed class PermadeathHostPlugin : HostPlugin
             return inventory;
         }
 
-        // Host asks again when it could not save, so the same raid may come twice.
-        Losses losses = Store.ReadPlayer<Losses>(result.UserId) ?? new Losses(0, "", "");
-        if (losses.LastRaid != result.TicketId)
-        {
-            Store.WritePlayer(result.UserId, new Losses(losses.Raiders + 1, death.Cause, result.TicketId));
-            Plugin.Log($"player {result.UserId} lost their raider ({death.Cause}) and starts over");
-        }
+        Count(result, death);
 
         // Host adds what every new account starts with.
         return PlayerInventory.Empty with { Cosmetics = _settings.KeepCosmetics ? inventory.Cosmetics : null };
+    }
+
+    private void Count(RaidResult result, Death death)
+    {
+        Losses losses = Store.ReadPlayer<Losses>(result.UserId) ?? new Losses(0, "", "");
+
+        // Host asks again when it could not save, so the same raid may come twice.
+        if (losses.LastRaid == result.TicketId)
+        {
+            return;
+        }
+
+        Store.WritePlayer(result.UserId, new Losses(losses.Raiders + 1, death.Cause, result.TicketId));
+        Plugin.Log($"player {result.UserId} lost their raider ({death.Cause}) and starts over");
     }
 }
