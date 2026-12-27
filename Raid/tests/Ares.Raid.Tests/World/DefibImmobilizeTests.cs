@@ -47,7 +47,7 @@ public sealed class DefibImmobilizeTests
         (ActiveEffectKeys keys, int[] ids) = StartDefib(victim, medic, ref frame, ref at);
 
         medic.Channels.Closed();
-        victim.Service(at += 0.05);
+        victim.Service(at + 0.05);
 
         Assert.False(victim.Member.Vitals.DefibInProgress);
         Assert.True(victim.Member.Vitals.IsDbno);

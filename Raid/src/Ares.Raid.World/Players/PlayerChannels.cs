@@ -825,8 +825,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     // same character may have ended and let go of it.
     private void UpdateDefibTarget()
     {
-        if (_member.Weapons.UseState is { BeingUsed: true, Item: Guid itemId }
-            && _member.Inventory.Carried.SelectMany(container => container.Items).OfType<ContainerItem>().FirstOrDefault(item => item.Id == itemId) is { } held
+        if (_member.Weapons.UseState is { BeingUsed: true } use
+            && _member.Inventory.Carried.SelectMany(container => container.Items).OfType<ContainerItem>().FirstOrDefault(item => item.Id == use.Item) is { } held
             && _member.Inventory.Items.HealingItems.TryGetValue(held.AssetIndex, out HealingItemDefinition? healing)
             && healing.Kind == HealingEffectKind.Revive
             && DefibTarget(healing) is { } target)
