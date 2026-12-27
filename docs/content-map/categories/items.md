@@ -33,20 +33,20 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-4-1-0"></a>Snap Blast Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-1"></a>Crash Mat | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-1"></a>Crash Mat | Present | Thrown and pushes back on impact. Not yet shown in a live run. |
 | <a id="content-root-4-1-2"></a>Blaze Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-3"></a>Firecracker | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-4"></a>Cloud of Renewal | Present | Part of the augment Tactical Mk. 3 (Healing), whose skill is missing. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14). |
-| <a id="content-root-4-1-5"></a>Heavy Fuze Grenade | Present | Thrown, bounces and goes off after its time. It rolls on after it lands, and it doesn't push anyone away yet. Not yet shown in a live run. |
+| <a id="content-root-4-1-5"></a>Heavy Fuze Grenade | Present | Thrown, bounces, goes off after its time, hurts players and ARCs, and pushes them away. It rolls on after it lands. Not yet shown in a live run. |
 | <a id="content-root-4-1-6"></a>Seeker Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-7"></a>Wolfpack | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-8"></a>Smoke Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-9"></a>Showstopper | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-9"></a>Showstopper | Present | Thrown, bounces, goes off after its time, and stuns nearby raiders and ARCs. It rolls on after it lands. Not yet shown in a live run. |
 | <a id="content-root-4-1-10"></a>Blue Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-11"></a>Green Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-12"></a>Red Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-13"></a>Yellow Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-14"></a>Light Impact Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-14"></a>Light Impact Grenade | Present | Thrown, goes off on impact, hurts players and ARCs, and pushes them away. Not yet shown in a live run. |
 | <a id="content-root-4-1-15"></a>Shrapnel Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-16"></a>Li'l Smoke Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-17"></a>Gas Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
@@ -55,7 +55,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-1-20"></a>Trailblazer | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-21"></a>Lure Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-22"></a>Unkown item | Present | Not an item players carry: the game files list it among the missiles that ARCs fire. |
-| <a id="content-root-4-1-23"></a>Volcanic Rock | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-23"></a>Volcanic Rock | Present | Thrown and pushes back on impact. Not yet shown in a live run. |
 
 <a id="content-root-4-2"></a>
 
@@ -525,7 +525,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-9-9"></a>Fossilized Lightning | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-9-10"></a>Roots | Almost complete | Waiting on: [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-9-11"></a>Assorted Seeds | Almost complete | Waiting on: [Crafting in raids](core-mechanics.md#content-root-0-5-4). |
-| <a id="content-root-4-9-12"></a>Snowball | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-9-12"></a>Snowball | Present | Thrown and pushes back on impact. Not yet shown in a live run. |
 
 <a id="content-root-4-10"></a>
 
