@@ -128,7 +128,7 @@ public sealed class TrackerRoundsTests
         watcher.Service(at += 0.1);
         Assert.Contains(watcher.Sent, bunch => !bunch.PackageExports && Contains(bunch.Payload, added));
 
-        watcher.Service(at += TaggingSeconds);
+        watcher.Service(at + TaggingSeconds);
         Assert.Contains(watcher.Sent, bunch => !bunch.PackageExports && Contains(bunch.Payload, removed));
     }
 

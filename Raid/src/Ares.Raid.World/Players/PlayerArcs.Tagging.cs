@@ -25,7 +25,7 @@ internal sealed partial class PlayerArcs
 
         NetGameplayTag[] removed = tagged ? [] : [tag];
         NetGameplayTag[] added = tagged ? [tag] : [];
-        ActorContentBlock block = arcs.TagChangeContent(arc, removed, added);
+        ActorContentBlock block = WorldArcs.TagChangeContent(removed, added);
         sender.Queue(Bunches.Actor(link.Channel, new StableSubobjectContent(arc.AbilitySystem, block).Write));
         return link with { TagShown = tagged };
     }

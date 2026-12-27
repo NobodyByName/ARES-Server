@@ -17,7 +17,7 @@ public sealed partial class WorldArcs
     /// <param name="durationSeconds">How long the mark lasts, in seconds.</param>
     /// <param name="now">World time, in seconds.</param>
     /// <returns>True if the mark was applied or extended.</returns>
-    public bool Tag(WorldArc arc, double durationSeconds, double now)
+    private bool Tag(WorldArc arc, double durationSeconds, double now)
     {
         ArgumentNullException.ThrowIfNull(arc);
         if (durationSeconds <= 0 || !double.IsFinite(durationSeconds) || !double.IsFinite(now))
@@ -46,13 +46,11 @@ public sealed partial class WorldArcs
     }
 
     /// <summary>Builds a tag-count update on an ARC's ability system component.</summary>
-    /// <param name="arc">The ARC.</param>
     /// <param name="removed">Tags to remove.</param>
     /// <param name="added">Tags to add.</param>
     /// <returns>The content block for the ARC's ability system.</returns>
-    public ActorContentBlock TagChangeContent(WorldArc arc, IReadOnlyList<NetGameplayTag> removed, IReadOnlyList<NetGameplayTag> added)
+    public static ActorContentBlock TagChangeContent(IReadOnlyList<NetGameplayTag> removed, IReadOnlyList<NetGameplayTag> added)
     {
-        ArgumentNullException.ThrowIfNull(arc);
         GameplayTagCountDelta delta = new(removed, added);
         BitWriter writer = new();
         delta.Write(writer);

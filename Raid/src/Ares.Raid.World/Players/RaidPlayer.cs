@@ -461,7 +461,7 @@ public sealed class RaidPlayer
 
     // The skills of the skill tree, and those the worn augment brings.
     /// <summary>When the player's Tracker Rounds mark ends, in world seconds; negative infinity while unmarked.</summary>
-    public double TaggedUntil
+    private double TaggedUntil
     {
         get
         {
