@@ -338,7 +338,7 @@ globalThis.AresContent = {
               "name": "Gadgets",
               "id": "gadgets",
               "status": "working",
-              "note": "The Snap Hook works. The Grappling Hook and the two metal detectors can be used too, not yet shown in a live run. The others are missing."
+              "note": "The Snap Hook works. The Grappling Hook, the two metal detectors and the two cameras can be used too, not yet shown in a live run. The others are missing."
             },
             {
               "name": "Healing and shield recharging",
@@ -489,7 +489,7 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "present",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing and owning items, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as photos, count as done. Used objects don't change yet: recordings stay silent. None of it is shown in a live run yet. Daily, weekly, mastery, project and Outpost quests are missing."
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. None of it is shown in a live run yet. Daily, weekly, mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",
@@ -3566,7 +3566,7 @@ globalThis.AresContent = {
               "name": "Basic Camera",
               "technical": "DA_Item_BasicCamera",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Takes photos, zooms and turns around for selfies; photos count for quests. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -3575,7 +3575,7 @@ globalThis.AresContent = {
               "name": "Advanced Camera",
               "technical": "DA_Item_Camera",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Works like the Basic Camera, with focus and aperture set by hand. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -10056,8 +10056,7 @@ globalThis.AresContent = {
             {
               "name": "Battening Down",
               "technical": "Quest_RivenTidesIntroOceanWall",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "Building a Library",
@@ -10072,8 +10071,7 @@ globalThis.AresContent = {
             {
               "name": "Groundbreaking",
               "technical": "Quest_ReinforceToledoWhiteboard",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "Movie Night",
@@ -10125,8 +10123,7 @@ globalThis.AresContent = {
             {
               "name": "The League",
               "technical": "Quest_TheLeague",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "To The Skies",
@@ -10344,8 +10341,7 @@ globalThis.AresContent = {
             {
               "name": "Life of a Pharmacist",
               "technical": "Quest_DescribeThePharmacist",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "Medical Merchandise",
@@ -10522,8 +10518,7 @@ globalThis.AresContent = {
             {
               "name": "Reduced to Rubble",
               "technical": "Quest_BlueGateIntroDestruction",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "The First Nomads",
@@ -10558,8 +10553,7 @@ globalThis.AresContent = {
             {
               "name": "When Everything Falls",
               "technical": "Quest_StormingSpaceport",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "With A Trace",
@@ -10691,8 +10685,7 @@ globalThis.AresContent = {
             {
               "name": "Taking Stock",
               "technical": "Quest_NomadTakingStock",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             }
           ]
         },
