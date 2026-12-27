@@ -81,7 +81,7 @@ public sealed class ByteReaderTests
     [Fact]
     public void ReadString_handles_utf8_utf16_and_empty_strings()
     {
-        byte[] utf8 = "hello\0"u8.ToArray();
+        byte[] utf8 = [.. "hello\0"u8];
         byte[] utf16 = Encoding.Unicode.GetBytes("hi!\0");
         byte[] data = new byte[4 + utf8.Length + 4 + utf16.Length + 4];
         int offset = 0;
