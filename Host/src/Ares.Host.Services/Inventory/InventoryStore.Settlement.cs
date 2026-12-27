@@ -271,6 +271,7 @@ public sealed partial class InventoryStore
         CarriedPlaces.Backpack => InventoryArea.Backpack,
         CarriedPlaces.QuickUse => InventoryArea.QuickUse,
         CarriedPlaces.SafePockets => InventoryArea.SafePockets,
+        CarriedPlaces.Auxiliary => InventoryArea.Auxiliary,
         _ => throw new InvalidDataException("Invalid carried item place"),
     };
 }

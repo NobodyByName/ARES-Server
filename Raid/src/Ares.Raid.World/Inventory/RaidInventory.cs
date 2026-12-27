@@ -89,10 +89,9 @@ public sealed partial class RaidInventory
         Add(nameof(Backpack), Branch(places.Backpack), places.Backpack);
         Add(nameof(Belt), Branch(places.QuickUse), places.QuickUse);
         Add(nameof(SafePouch), Branch(places.SafePockets), places.SafePockets);
-        // The Auxiliary grenade slot of the augment tiers above 1 is sized like the frame has it, and stays empty: no
-        // equipment maps to it, so nothing can be moved in or carried home from it.
+        // The Auxiliary grenade slot of the augment tiers above 1 is sized and allowed like the frame has it.
         IReadOnlyList<long> extra = rules.ExtraBranches(FrameAssetId);
-        Add(nameof(Auxiliary), extra.Count > 0 ? Branch(extra[0]) : []);
+        Add(nameof(Auxiliary), extra.Count > 0 ? Branch(extra[0]) : [], extra.Count > 0 ? extra[0] : null);
         for (int container = 0, count = containers.Count; container < count; container++)
         {
             ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : Equip(item))];
@@ -420,11 +419,6 @@ public sealed partial class RaidInventory
             RaidOutcomes.Lost => false,
             _ => throw new ArgumentException("Unknown raid outcome", nameof(outcome)),
         };
-        if (Containers[Auxiliary].Items.Any(item => item is not null))
-        {
-            throw new InvalidOperationException("Auxiliary items cannot be carried home");
-        }
-
         List<CarriedItem> carried = [];
         Dictionary<ushort, int> unloaded = [];
         if (wholeLoadout)
@@ -439,6 +433,7 @@ public sealed partial class RaidInventory
             Equipped(CarriedPlaces.SecondaryWeapon, InventoryBlackboard.Firearm2Slot);
             Listed(CarriedPlaces.Backpack, Backpack);
             Listed(CarriedPlaces.QuickUse, Belt);
+            Listed(CarriedPlaces.Auxiliary, Auxiliary);
         }
 
         Listed(CarriedPlaces.SafePockets, SafePouch);

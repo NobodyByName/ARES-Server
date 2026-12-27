@@ -5,7 +5,7 @@ namespace Ares.Common.Game.Inventory;
 
 /// <summary>One item a player carries out of a raid, with where it sits.</summary>
 /// <param name="Place">See <see cref="CarriedPlaces"/>.</param>
-/// <param name="Slot">Zero-based position in the backpack, quick-use or safe pocket places; 0 for single equipment places.</param>
+/// <param name="Slot">Zero-based position in the backpack, quick-use, safe pocket or auxiliary places; 0 for single equipment places.</param>
 /// <param name="Item">The item, without nested slot references.</param>
 public sealed record CarriedItem(string Place, int Slot, InventoryItem Item)
 {
@@ -41,6 +41,9 @@ public static class CarriedPlaces
 
     /// <summary>Safe pocket slots; these items survive a lost raid.</summary>
     public const string SafePockets = "safePockets";
+
+    /// <summary>Auxiliary slots added by higher augment tiers.</summary>
+    public const string Auxiliary = "auxiliary";
 }
 
 /// <summary>How a player's raid ended.</summary>
@@ -97,6 +100,7 @@ public static class RaidResults
         CarriedPlaces.Backpack,
         CarriedPlaces.QuickUse,
         CarriedPlaces.SafePockets,
+        CarriedPlaces.Auxiliary,
     };
 
     /// <summary>Checks a result for internal consistency.</summary>

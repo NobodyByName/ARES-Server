@@ -43,7 +43,11 @@ public sealed record PlayerItemContainer(IReadOnlyList<OwnedItem> Items);
 
 /// <summary>Equipped items and carried containers. Single equipment slots are null when empty.</summary>
 public sealed record PlayerLoadoutState(OwnedItem? Augment, OwnedItem? Shield, OwnedItem? MainWeapon, OwnedItem? SecondaryWeapon,
-    PlayerItemContainer Backpack, PlayerItemContainer QuickUse, PlayerItemContainer SafePockets);
+    PlayerItemContainer Backpack, PlayerItemContainer QuickUse, PlayerItemContainer SafePockets)
+{
+    /// <summary>Occupied positions in the augment's Auxiliary container; empty when unpopulated or for older saves.</summary>
+    public PlayerItemContainer Auxiliary { get; init; } = new([]);
+}
 
 /// <summary>
 /// Owned cosmetic items and the item chosen for each slot of the customization trees. The inventory's customization
@@ -147,6 +151,7 @@ internal enum InventoryArea
     Backpack,
     QuickUse,
     SafePockets,
+    Auxiliary,
     Wallet,
 }
 

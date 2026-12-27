@@ -90,6 +90,11 @@ public sealed class InventoryCatalog
         _branches[_carried.MainWeapon] = new InventoryPosition(InventoryArea.MainWeapon, 0);
         _branches[_carried.SecondaryWeapon] = new InventoryPosition(InventoryArea.SecondaryWeapon, 0);
         _branches[_carried.Shield] = new InventoryPosition(InventoryArea.Shield, 0);
+        // The Auxiliary grenade slot branches of augment tiers above 1 map to the Auxiliary loadout area.
+        foreach (long extra in Items.AugmentFrames.SelectMany(Items.ExtraBranches).Distinct())
+        {
+            _branches[extra] = new InventoryPosition(InventoryArea.Auxiliary, 0);
+        }
         StashSlotAssetId = content.Stash.SlotAssetId;
         FirstStashContainerAssetId = content.Stash.FirstContainerAssetId;
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
@@ -481,7 +486,8 @@ public sealed class InventoryCatalog
             .OfType<OwnedItem>()
             .Concat(loadout.Backpack.Items)
             .Concat(loadout.QuickUse.Items)
-            .Concat(loadout.SafePockets.Items);
+            .Concat(loadout.SafePockets.Items)
+            .Concat(loadout.Auxiliary.Items);
         foreach (OwnedItem item in carried)
         {
             long assetId = AssetId(item.Type);
@@ -504,8 +510,7 @@ public sealed class InventoryCatalog
         : throw new InvalidDataException($"Unsupported inventory item asset: {assetId}");
 
     /// <summary>
-    /// The place an equipment branch holds; null for a branch that stays empty: the melee branch, and a place only an
-    /// augment's frame has (the Auxiliary grenade slot of the tiers above 1), which no equipment of this loadout maps to.
+    /// The place an equipment branch holds; null for a branch that stays empty: the melee branch.
     /// </summary>
     internal InventoryPosition? Branch(long assetId) => _branches.GetValueOrDefault(Items.StandardBranch(assetId));
 
