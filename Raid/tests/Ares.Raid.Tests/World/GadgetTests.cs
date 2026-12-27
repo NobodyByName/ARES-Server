@@ -510,10 +510,9 @@ public sealed class GadgetTests
         }
 
         // Throw the Snap Hook on frame 160 (power drops from max).
-        ulong maxPower = QuickItemProtocol.GadgetPowerMaximum;
         weapons.Apply(new WeaponInput(frame++, (1UL << WeaponProtocol.AllowPrimaryBit) | (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.FirePressedBit), Hook, change), objects);
-        ulong afterThrow = Inventory(weapons.Variables(frame - 1, objects), QuickItemProtocol.GadgetPowerField);
-        Assert.True(afterThrow < maxPower);
+        Assert.True(weapons.GadgetPower < SnapHookParameters.PowerMaximum);
+        Assert.True(weapons.HoldsFrames(frame - 1));
 
         // Immediately switch to the other quick-use item (with AllowPrimary cleared, so only !itemInHand can release the hook).
         change++;
@@ -522,8 +521,8 @@ public sealed class GadgetTests
             weapons.Apply(new WeaponInput(frame, 0, bandage, change), objects);
         }
 
-        ulong afterSwitch = Inventory(weapons.Variables(frame - 1, objects), QuickItemProtocol.GadgetPowerField);
-        Assert.Equal(maxPower, afterSwitch);
+        Assert.False(weapons.HoldsFrames(frame - 1));
+        Assert.Equal(SnapHookParameters.PowerMaximum, weapons.GadgetPower);
     }
 
     private static (RaidInventory Inventory, RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(long durability = 50)
