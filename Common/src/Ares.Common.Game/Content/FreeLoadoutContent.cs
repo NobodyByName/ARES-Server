@@ -119,38 +119,37 @@ internal static class FreeLoadoutContent
             throw invalid("kits needs at least one kit, each with a positive weight");
         }
 
-        FreeLoadoutExtendedRules? extended = null;
-        if (document.Extended is { } ext)
-        {
-            if (ext.Weapons.Count == 0 || ext.Weapons.Any(w =>
-                    string.IsNullOrWhiteSpace(w.Item) || string.IsNullOrWhiteSpace(w.AmmoItem)
-                    || w.Weight <= 0 || w.AmmoQuantity <= 0
-                    || w.MinAmmoStacks <= 0 || w.MaxAmmoStacks < w.MinAmmoStacks))
-            {
-                throw invalid("extended.weapons must contain valid entries with positive weights, quantities, and stack ranges");
-            }
-
-            if (ext.QuickUsePools.FirstOrDefault(pool =>
-                    pool.Items.Count == 0 || pool.MinQuantity <= 0 || pool.MaxQuantity < pool.MinQuantity
-                    || pool.Chance < 0 || pool.OutOf <= 0 || pool.Chance > pool.OutOf
-                    || pool.Items.Any(i => string.IsNullOrWhiteSpace(i.Item) || i.Weight <= 0)) is { } badPool)
-            {
-                throw invalid($"extended.quickUsePools '{badPool.Name}' has invalid items, chance, or quantity range");
-            }
-
-            extended = new FreeLoadoutExtendedRules(
-                [.. ext.QuickUsePools.Select(p => new FreeLoadoutQuickUsePool(
-                    p.Name, p.MinQuantity, p.MaxQuantity,
-                    [.. p.Items.Select(i => new FreeLoadoutItemOption(i.Item, i.Weight))],
-                    p.Chance, p.OutOf))],
-                [.. ext.Weapons.Select(w => new FreeLoadoutExtendedWeapon(
-                    w.Item, w.AmmoItem, w.AmmoQuantity, w.MinAmmoStacks, w.MaxAmmoStacks, w.Weight))],
-                ext.Enabled);
-        }
-
         return new FreeLoadoutRules(document.Augment, document.Shield,
             [.. document.Kits.Select(kit => new FreeLoadoutKit(kit.Weapon, Items(kit.Backpack), Items(kit.QuickUse), kit.Weight))],
-            extended);
+            document.Extended is { } extended ? ExtendedRules(extended, invalid) : null);
+    }
+
+    private static FreeLoadoutExtendedRules ExtendedRules(FreeLoadoutExtendedDocument document, Func<string, AresContentException> invalid)
+    {
+        if (document.Weapons.Count == 0 || document.Weapons.Any(w =>
+                string.IsNullOrWhiteSpace(w.Item) || string.IsNullOrWhiteSpace(w.AmmoItem)
+                || w.Weight <= 0 || w.AmmoQuantity <= 0
+                || w.MinAmmoStacks <= 0 || w.MaxAmmoStacks < w.MinAmmoStacks))
+        {
+            throw invalid("extended.weapons must contain valid entries with positive weights, quantities, and stack ranges");
+        }
+
+        if (document.QuickUsePools.FirstOrDefault(pool =>
+                pool.Items.Count == 0 || pool.MinQuantity <= 0 || pool.MaxQuantity < pool.MinQuantity
+                || pool.Chance < 0 || pool.OutOf <= 0 || pool.Chance > pool.OutOf
+                || pool.Items.Any(i => string.IsNullOrWhiteSpace(i.Item) || i.Weight <= 0)) is { } badPool)
+        {
+            throw invalid($"extended.quickUsePools '{badPool.Name}' has invalid items, chance, or quantity range");
+        }
+
+        return new FreeLoadoutExtendedRules(
+            [.. document.QuickUsePools.Select(p => new FreeLoadoutQuickUsePool(
+                p.Name, p.MinQuantity, p.MaxQuantity,
+                [.. p.Items.Select(i => new FreeLoadoutItemOption(i.Item, i.Weight))],
+                p.Chance, p.OutOf))],
+            [.. document.Weapons.Select(w => new FreeLoadoutExtendedWeapon(
+                w.Item, w.AmmoItem, w.AmmoQuantity, w.MinAmmoStacks, w.MaxAmmoStacks, w.Weight))],
+            document.Enabled);
     }
 
     public static void Check(FreeLoadoutRules rules, GameDataSet data, LoadoutDefinitions items, Func<string, AresContentException> invalid)
@@ -171,20 +170,22 @@ internal static class FreeLoadoutContent
             }
         }
 
-        if (rules.Extended is { } ext)
+        if (rules.Extended is not { } extended)
         {
-            foreach (FreeLoadoutExtendedWeapon weapon in ext.Weapons)
-            {
-                CheckItem(new FreeLoadoutItem(weapon.Item, 1), "extended.weapons.item");
-                CheckItem(new FreeLoadoutItem(weapon.AmmoItem, weapon.AmmoQuantity), "extended.weapons.ammoItem");
-            }
+            return;
+        }
 
-            foreach (FreeLoadoutQuickUsePool pool in ext.QuickUsePools)
+        foreach (FreeLoadoutExtendedWeapon weapon in extended.Weapons)
+        {
+            CheckItem(new FreeLoadoutItem(weapon.Item, 1), "extended.weapons.item");
+            CheckItem(new FreeLoadoutItem(weapon.AmmoItem, weapon.AmmoQuantity), "extended.weapons.ammoItem");
+        }
+
+        foreach (FreeLoadoutQuickUsePool pool in extended.QuickUsePools)
+        {
+            foreach (FreeLoadoutItemOption option in pool.Items)
             {
-                foreach (FreeLoadoutItemOption option in pool.Items)
-                {
-                    CheckItem(new FreeLoadoutItem(option.Item, pool.MaxQuantity), $"extended.quickUsePools.{pool.Name}");
-                }
+                CheckItem(new FreeLoadoutItem(option.Item, pool.MaxQuantity), $"extended.quickUsePools.{pool.Name}");
             }
         }
 

@@ -247,17 +247,17 @@ public sealed class FreeLoadoutTests
     [Fact]
     public void Extended_free_loadout_respects_enabled_flag_and_rolls_from_pools()
     {
-        FreeLoadoutKit standard = new("StandardWeapon", [new("StandardAmmo", 20)], [new("StandardMed", 1)], 1);
+        FreeLoadoutKit standard = new("StandardWeapon", [new FreeLoadoutItem("StandardAmmo", 20)], [new FreeLoadoutItem("StandardMed", 1)], 1);
         FreeLoadoutExtendedRules extended = new(
             QuickUsePools:
             [
-                new("always", 1, 3, [new("BandageA", 1), new("BandageB", 3)]),
-                new("maybe", 1, 1, [new("Gadget", 1)], Chance: 1, OutOf: 2),
+                new FreeLoadoutQuickUsePool("always", 1, 3, [new FreeLoadoutItemOption("BandageA"), new FreeLoadoutItemOption("BandageB", 3)]),
+                new FreeLoadoutQuickUsePool("maybe", 1, 1, [new FreeLoadoutItemOption("Gadget")], Chance: 1, OutOf: 2),
             ],
             Weapons:
             [
-                new("WeaponA", "AmmoA", 10, MinAmmoStacks: 1, MaxAmmoStacks: 3, Weight: 1),
-                new("WeaponB", "AmmoB", 5, MinAmmoStacks: 2, MaxAmmoStacks: 2, Weight: 3),
+                new FreeLoadoutExtendedWeapon("WeaponA", "AmmoA", 10, MinAmmoStacks: 1, MaxAmmoStacks: 3, Weight: 1),
+                new FreeLoadoutExtendedWeapon("WeaponB", "AmmoB", 5, MinAmmoStacks: 2, MaxAmmoStacks: 2, Weight: 3),
             ],
             Enabled: false);
         FreeLoadoutRules rules = new("Augment", "Shield", [standard], extended);
