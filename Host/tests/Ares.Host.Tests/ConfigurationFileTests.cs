@@ -352,6 +352,15 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Contains("unknown setting", Assert.Throws<CommandLineException>(() => Parse("--port", "18081")).Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Raid_port_ranges_reject_values_that_would_overflow_int32()
+    {
+        Write("raid-capacity = 2\nraid-port = 2147483647");
+        Assert.Contains("1 to 65535", Assert.Throws<CommandLineException>(() => Parse()).Message, StringComparison.Ordinal);
+        Write("raid-capacity = 2\nraid-control-port = 2147483647");
+        Assert.Contains("1 to 65535", Assert.Throws<CommandLineException>(() => Parse()).Message, StringComparison.Ordinal);
+    }
+
     private HostConfiguration Parse(params string[] args) => HostConfiguration.Parse(args, ArchiveKeysTests.DummySha256, _directory);
 
     private void Write(string text) => File.WriteAllText(Path.Combine(_directory, HostConfigurationFile.DefaultName), text + MongoConfiguration);
