@@ -107,12 +107,16 @@ public sealed class PluginCodeTests : IDisposable
     [InlineData(""", "hooks": 1, "host": "bin\\Tested.dll" """, "in the plugin's own folder")]
     [InlineData(""", "hooks": 1, "raid": "../Tested.dll" """, "in the plugin's own folder")]
     [InlineData(""", "raid": "Tested.dll" """, "needs \"hooks\"")]
-    [InlineData(""", "hooks": 1, "host": "Tested.exe" """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "host": "" """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "host": ".." """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "raid": "." """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "host": "Tested.exe" """, "has no folder Tested.exe")]
     [InlineData(""", "hooks": 1, "host": "Missing.dll" """, "has no Missing.dll")]
+    [InlineData(""", "hooks": 1, "host": "Missing.cs" """, "has no Missing.cs")]
     [InlineData(""", "host": "Tested.dll" """, "needs \"hooks\"")]
     [InlineData(""", "hooks": 0, "host": "Tested.dll" """, "needs \"hooks\"")]
     [InlineData(""", "hooks": 99, "host": "Tested.dll" """, "needs hook level 99")]
-    public void A_manifest_names_a_dll_in_its_folder_and_a_hook_level_this_ares_has(string members, string expected)
+    public void A_manifest_names_code_in_its_folder_and_a_hook_level_this_ares_has(string members, string expected)
     {
         Install("tested", members: members);
         string message = Assert.Throws<PluginException>(() => Load()).Message;

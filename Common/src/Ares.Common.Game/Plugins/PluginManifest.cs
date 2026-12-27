@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -25,8 +26,8 @@ public sealed class PluginException : Exception
 /// <param name="Name">What operators read.</param>
 /// <param name="Version">Its version, in whatever form its author likes.</param>
 /// <param name="Hooks">The hook level its code needs (<see cref="HookLevel"/>); null when it has no code.</param>
-/// <param name="Host">The DLL in its folder that Host loads, or null for none.</param>
-/// <param name="Raid">The DLL in its folder that every Raid loads, or null for none.</param>
+/// <param name="Host">The DLL in its folder that Host loads, or the source file or folder of source files to make it from; null for none.</param>
+/// <param name="Raid">The same for every Raid.</param>
 /// <param name="Requires">Ids of the plugins it does not work without. They load before it.</param>
 /// <param name="After">Ids of plugins that load before it when they are installed.</param>
 /// <param name="Incompatible">Ids of plugins it does not work with.</param>
@@ -44,6 +45,9 @@ public sealed partial record PluginManifest(
     /// <summary>The name of the file in a plugin's folder.</summary>
     public const string FileName = "plugin.json";
 
+    /// <summary>What the names of source files end with.</summary>
+    public const string SourceExtension = ".cs";
+
     /// <summary>The level of this ARES's hooks. It goes up when hooks are added; released hooks do not change.</summary>
     public const int HookLevel = 1;
 
@@ -58,6 +62,14 @@ public sealed partial record PluginManifest(
     /// <summary>Whether the plugin has code, which can do everything the server can.</summary>
     [JsonIgnore]
     public bool HasCode => Host is not null || Raid is not null;
+
+    /// <summary>Whether Host has to compile some of its code.</summary>
+    [JsonIgnore]
+    public bool HasSource => IsSource(Host) || IsSource(Raid);
+
+    /// <summary>Whether <see cref="Host"/> or <see cref="Raid"/> names source code instead of a DLL.</summary>
+    /// <param name="half">One of the two.</param>
+    public static bool IsSource([NotNullWhen(true)] string? half) => half is not null && !half.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Reads the manifest of the plugin in <paramref name="directory"/>.</summary>
     /// <exception cref="PluginException">There is none, or it is malformed.</exception>
@@ -110,29 +122,32 @@ public sealed partial record PluginManifest(
 
         if (HasCode && Hooks is null or < 1)
         {
-            throw new PluginException($"plugin {Id}: a plugin with a DLL needs \"hooks\" in {FileName}, the hook level it was made for (this ARES has {HookLevel}).");
+            throw new PluginException($"plugin {Id}: a plugin with code needs \"hooks\" in {FileName}, the hook level it was made for (this ARES has {HookLevel}).");
         }
 
-        CheckDll("host", Host);
-        CheckDll("raid", Raid);
+        CheckHalf("host", Host);
+        CheckHalf("raid", Raid);
         return;
 
-        void CheckDll(string member, string? dll)
+        void CheckHalf(string member, string? name)
         {
-            if (dll is null)
+            if (name is null)
             {
                 return;
             }
 
-            // Only a file right in the folder: both kinds of separators are refused on every system.
-            if (dll.IndexOfAny(['/', '\\', ':']) >= 0 || !dll.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            // Only what is right in the folder: both kinds of separators are refused on every system.
+            if (name is "" or "." or ".." || name.IndexOfAny(['/', '\\', ':']) >= 0)
             {
-                throw new PluginException($"plugin {Id}: \"{member}\" in {FileName} is \"{dll}\". It must be the name of a DLL in the plugin's own folder.");
+                throw new PluginException($"plugin {Id}: \"{member}\" in {FileName} is \"{name}\". It must be the name of a DLL, of a {SourceExtension} file or of a folder "
+                    + $"with {SourceExtension} files, in the plugin's own folder.");
             }
 
-            if (!File.Exists(Path.Combine(directory, dll)))
+            string path = Path.Combine(directory, name);
+            bool isFile = !IsSource(name) || name.EndsWith(SourceExtension, StringComparison.OrdinalIgnoreCase);
+            if (!(isFile ? File.Exists(path) : Directory.Exists(path)))
             {
-                throw new PluginException($"plugin {Id}: {directory} has no {dll}, which {FileName} names as \"{member}\".");
+                throw new PluginException($"plugin {Id}: {directory} has no {(isFile ? "" : "folder ")}{name}, which {FileName} names as \"{member}\".");
             }
         }
     }

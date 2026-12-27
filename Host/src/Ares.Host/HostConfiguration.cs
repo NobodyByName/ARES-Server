@@ -288,6 +288,11 @@ public sealed record HostConfiguration
             overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
+        if (plugins.On.Any(plugin => plugin.Manifest.HasSource))
+        {
+            plugins = PluginCompiler.Compile(plugins, Path.GetDirectoryName(raids?.Executable));
+        }
+
         if (raids is not null && plugins.On.Any(plugin => plugin.Manifest.Raid is not null))
         {
             raids = raids with { PluginsDirectory = runFolder.Plugins, HasPatches = plugins.On.Any(HarmonyUse.InRaids) };

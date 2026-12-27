@@ -32,11 +32,12 @@ public sealed class PermadeathSampleTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_dead_raider_starts_over_like_a_new_account(bool freeLoadout)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_dead_raider_starts_over_like_a_new_account(bool freeLoadout, bool source)
     {
-        HostPlugins plugins = Load();
+        HostPlugins plugins = Load(source);
         InventoryStore store = new(_database.Store, TestDatabase.UserId, TestCatalog.Real, plugins: plugins);
         store.InitializeLayout(s_now);
         PlayerInventory fresh = store.Inventory;
@@ -84,19 +85,28 @@ public sealed class PermadeathSampleTests : IDisposable
         return Assert.Single(replies);
     }
 
-    // As its build leaves it, in a plugins folder.
-    private HostPlugins Load()
+    // In a plugins folder, as its build leaves it or as source code.
+    private HostPlugins Load(bool source)
     {
-        string folder = Path.Combine(_directory, Sample);
-        Directory.CreateDirectory(folder);
-        foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, Sample)))
+        if (source)
         {
-            File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
+            PluginCompilerTests.InstallSource(_directory, Sample);
+        }
+        else
+        {
+            string folder = Path.Combine(_directory, Sample);
+            Directory.CreateDirectory(folder);
+            foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, Sample)))
+            {
+                File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
+            }
+
+            // Its half for raids, which Host does not load.
+            File.WriteAllText(Path.Combine(folder, "Permadeath.Raid.dll"), "");
         }
 
-        // Its half for raids, which Host does not load.
-        File.WriteAllText(Path.Combine(folder, "Permadeath.Raid.dll"), "");
-        HostPlugins plugins = HostPlugins.Load(InstalledPlugins.Load(_directory, []), new JsonEventLog(_log));
+        InstalledPlugins installed = InstalledPlugins.Load(_directory, []);
+        HostPlugins plugins = HostPlugins.Load(source ? PluginCompiler.Compile(installed, raid: null) : installed, new JsonEventLog(_log));
         using ServiceProvider services = new ServiceCollection().AddSingleton(new AccountDirectory(_database.Store, TimeProvider.System)).BuildServiceProvider();
         plugins.Start(services, id => new PluginStore(id, _database.Store));
         return plugins;

@@ -86,7 +86,7 @@ public sealed class PluginPatchTests : IDisposable
         ProcessStartInfo info = new(Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "ARES-Raid.exe" : "ARES-Raid"),
         [
             "--map", TestGameData.Dam.WorldName, "--scenario", "TheDam", "--port", "7777", "--bind", "127.0.0.1", "--advertise-host", "127.0.0.1", "--control-port", "17778",
-            "--control-token-file", token, "--console", "json", "--game-data-dir", Environment.GetEnvironmentVariable(RealGameData.DirectoryVariable)!,
+            "--control-token-file", token, "--console", "json", "--game-data-dir", RealGameData.Directory!,
             "--content-dir", ShippedContent.Directory, "--plugins-dir", _directory, "--check-plugins",
         ])
         {

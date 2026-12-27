@@ -472,6 +472,30 @@ public sealed class ConfigurationFileTests : IDisposable
     }
 
     [Fact]
+    public void A_plugin_with_source_code_is_compiled_in_its_copy()
+    {
+        string folder = Path.Combine(_directory, "plugins", "source");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "Source.cs"), "class Source : Ares.Host.Services.Plugins.HostPlugin;");
+        string manifest = Path.Combine(folder, PluginManifest.FileName);
+        File.WriteAllText(manifest, """{"id": "source", "name": "Source", "version": "1", "hooks": 1, "host": "Source.cs"}""");
+        Write("");
+
+        InstalledPlugin plugin = Assert.Single(Parse().Plugins.On);
+
+        Assert.Equal("AresHostPlugin.dll", plugin.Manifest.Host);
+        Assert.True(File.Exists(Path.Combine(plugin.Directory, "AresHostPlugin.dll")));
+        Assert.Equal(["Source.cs", PluginManifest.FileName], Directory.GetFiles(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        // The half for raids needs an ARES-Raid.
+        File.WriteAllText(manifest, """{"id": "source", "name": "Source", "version": "1", "hooks": 1, "raid": "Source.cs"}""");
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+        Write("raid-executable = ARES-Raid\nsession-control-token-file = operator-token\n");
+        Assert.Contains("needs the DLLs of ARES-Raid", Assert.Throws<PluginException>(() => Parse()).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_second_Host_with_the_same_configuration_file_is_refused_when_they_would_share_a_run_folder()
     {
         Write("");

@@ -43,6 +43,11 @@ public static class PluginLoader
         where TPlugin : AresPlugin
     {
         string id = plugin.Manifest.Id;
+        if (PluginManifest.IsSource(dll))
+        {
+            throw new PluginException($"plugin {id}: {dll} is source code. Only Host compiles it, for itself and for the raids it starts.");
+        }
+
         int call = watch.Enter(id, "constructor");
         try
         {
