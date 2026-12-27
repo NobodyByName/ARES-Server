@@ -81,7 +81,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 HiddenBunkerClasses.AntennaState, BunkerDownloadClasses.ConsoleState, Carryables.InteractionAccess, ExtractorClasses.StateEnum,
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
                 HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
-                PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum, LandedProbeClasses.StateEnum, StepOnMineClasses.StateEnum],
+                PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum, LandedProbeClasses.StateEnum, StepOnMineClasses.StateEnum,
+                IceBlockerClasses.StateEnum, IceBlockerClasses.CollisionEnum, IceBlockerClasses.HealthChangeEnum, SignalCircuitClasses.SignalStateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -94,6 +95,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         BunkerDownloads = BunkerDownloadCatalog.Of(Replication, paths, gameData.Map);
         PowerCircuits = PowerCircuitCatalog.Of(Replication, paths, gameData.Map, keys);
         PowerGenerators = PowerGeneratorCatalog.Of(Replication, paths, gameData.Map);
+        PowerStations = PowerStationCatalog.Of(Replication, paths, gameData.Map);
+        SignalCircuits = SignalCircuitCatalog.Of(Replication, paths, gameData.Map);
         HarvesterLockers = HarvesterLockerCatalog.Of(Replication, paths, gameData.Map);
         HarvesterCore = HarvesterCoreCatalogs.Of(Replication, paths, gameData.Map);
         LandedExtractors = LandedExtractorCatalog.Of(Replication, gameData.Map);
@@ -110,6 +113,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         SupplyDepots = SupplyDepotCatalog.Of(Replication, paths, gameData.Map);
         QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map, gameData.QuestTargets);
         BirdFlocks = BirdFlockCatalog.Of(Replication, paths, gameData.Map);
+        IceBlockers = IceBlockerCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -157,6 +161,12 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <summary>How clients get the map's generators, or null on a map without any.</summary>
     internal PowerGeneratorCatalog? PowerGenerators { get; }
 
+    /// <summary>How clients get the map's power stations, or null on a map without any.</summary>
+    internal PowerStationCatalog? PowerStations { get; }
+
+    /// <summary>How clients get the map's signal drop zone circuits, or null on a map without any.</summary>
+    internal SignalCircuitCatalog? SignalCircuits { get; }
+
     /// <summary>How clients get the lockers in the map's Harvesters, or null on a map without any.</summary>
     internal HarvesterLockerCatalog? HarvesterLockers { get; }
 
@@ -194,6 +204,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the map's bridges that move and their levers, or null on a map without any.</summary>
     internal BridgeCatalog? Bridges { get; }
+
+    /// <summary>How clients get the map's walls of ice, or null on a map without any.</summary>
+    internal IceBlockerCatalog? IceBlockers { get; }
 
     /// <summary>Where those bridges lie on the ground of each body size, or null without them or without the map's collision.</summary>
     internal IReadOnlyDictionary<string, GroundDecks>? BridgeDecks { get; }

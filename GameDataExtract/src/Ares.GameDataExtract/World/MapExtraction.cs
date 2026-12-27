@@ -230,6 +230,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.FlashFreezes(Name), [freezes], json.FlashFreezes);
         }
 
+        if (!rules.IceBlockers.IsEmpty)
+        {
+            writer.WriteTable(MapTables.IceBlockers(Name), rules.IceBlockers, json.IceBlocker);
+        }
+
         if (!rules.QuestObjects.IsEmpty)
         {
             writer.WriteTable(MapTables.QuestObjects(Name), rules.QuestObjects, json.QuestObject);
@@ -257,6 +262,15 @@ internal sealed record MapExtraction
 
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
+        if (!rules.PowerStations.IsEmpty)
+        {
+            writer.WriteTable(MapTables.PowerStations(Name), rules.PowerStations, json.PowerStation);
+        }
+
+        if (!rules.SignalCircuits.IsEmpty)
+        {
+            writer.WriteTable(MapTables.SignalCircuits(Name), rules.SignalCircuits, json.SignalCircuit);
+        }
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);
         writer.WriteTable(MapTables.LandedExtractors(Name), rules.LandedExtractors, json.ExtractorLandings);
         if (!rules.ProbeLandings.IsEmpty)

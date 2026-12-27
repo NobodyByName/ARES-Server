@@ -111,6 +111,20 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string PowerGenerators(string mapName) => GameDataFiles.MapFile(mapName, "power-generators.json");
 
+    /// <summary>
+    /// The map's power stations and the doors they power (<see cref="PowerStation"/>), ordered by level and actor name (ordinal);
+    /// missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string PowerStations(string mapName) => GameDataFiles.MapFile(mapName, "power-stations.json");
+
+    /// <summary>
+    /// The map's signal drop zone circuits (<see cref="SignalCircuit"/>), ordered by level and actor name (ordinal);
+    /// missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string SignalCircuits(string mapName) => GameDataFiles.MapFile(mapName, "signal-circuits.json");
+
     /// <summary>The map's Harvesters (<see cref="Harvester"/>), ordered by level (ordinal); no rows on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string Harvesters(string mapName) => GameDataFiles.MapFile(mapName, "harvesters.json");
@@ -148,6 +162,10 @@ public static partial class MapTables
     /// <summary>The map's flash freezes (<see cref="Structs.Game.World.FlashFreezes"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string FlashFreezes(string mapName) => GameDataFiles.MapFile(mapName, "flash-freezes.json");
+
+    /// <summary>The ice blockers the map places (<see cref="IceBlocker"/>), ordered by cell and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string IceBlockers(string mapName) => GameDataFiles.MapFile(mapName, "ice-blockers.json");
 
     /// <summary>The objects whose use counts for a quest (<see cref="QuestObject"/>), ordered by cell and actor name (ordinal); missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>

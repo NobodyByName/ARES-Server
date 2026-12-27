@@ -204,6 +204,12 @@ internal static class GameDataReader
             PowerGenerators = directory.Contains(MapTables.PowerGenerators(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.PowerGenerators(map), s_json.PowerGenerator)
                 : [],
+            PowerStations = directory.Contains(MapTables.PowerStations(map))
+                ? directory.ReadTable(MapTables.PowerStations(map), s_json.PowerStation)
+                : [],
+            SignalCircuits = directory.Contains(MapTables.SignalCircuits(map))
+                ? directory.ReadTable(MapTables.SignalCircuits(map), s_json.SignalCircuit)
+                : [],
 
             // And for what there is to loot in a Harvester.
             Harvesters = directory.Contains(MapTables.Harvesters(map)) || directory.Contains(GameTables.MapConditions)
@@ -220,6 +226,7 @@ internal static class GameDataReader
             Husks = directory.Contains(MapTables.Husks(map)) ? Single(directory, MapTables.Husks(map), s_json.Husks) : null,
             SupplyDepots = directory.Contains(MapTables.SupplyDepots(map)) ? Single(directory, MapTables.SupplyDepots(map), s_json.SupplyDepots) : null,
             FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
+            IceBlockers = directory.Contains(MapTables.IceBlockers(map)) ? directory.ReadTable(MapTables.IceBlockers(map), s_json.IceBlocker) : [],
             QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
             QuestAreas = directory.Contains(MapTables.QuestAreas(map)) ? directory.ReadTable(MapTables.QuestAreas(map), s_json.QuestArea) : [],
             QuestPhotoTargets = directory.Contains(MapTables.QuestPhotoTargets(map))
