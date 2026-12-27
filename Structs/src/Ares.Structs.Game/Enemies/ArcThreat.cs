@@ -14,7 +14,6 @@ public static class ArcThreat
         [Arcs.Turret] = 4,
         [Arcs.Sentinel] = 20,
         [Arcs.Hydra] = 25,
-        [Arcs.FrigateCannon] = 30,
         [Arcs.Fireball] = 6,
         [Arcs.Tick] = 2,
         [Arcs.Comet] = 13,

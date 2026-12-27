@@ -1645,8 +1645,7 @@ globalThis.AresContent = {
             {
               "name": "Frigate Cannon",
               "technical": "DA_EnemyType_Rose",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: heavy barrage turret with its barrage state machine. Its target acquisition struct layout is not yet decoded."
+              "status": "missing"
             }
           ]
         }

@@ -163,9 +163,6 @@ public static class Arcs
     /// <summary>The Hydra, a three-tier gatling turret column that stands where it spawned.</summary>
     public static ArcClass Hydra => HydraArc.Class;
 
-    /// <summary>The Frigate Cannon, a heavy barrage turret that stands where it spawned.</summary>
-    public static ArcClass FrigateCannon => FrigateCannonArc.Class;
-
     /// <summary>The Fireball, an armored ball with a flamethrower.</summary>
     public static ArcClass Fireball => FireballArc.Class;
 
@@ -207,7 +204,7 @@ public static class Arcs
 
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Hydra, FrigateCannon, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch];
+        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Hydra, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

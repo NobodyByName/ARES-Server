@@ -59,4 +59,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-3-0"></a>Turret | Present | Built, but not yet seen in a live run: guards its post on a floor, wall or ceiling and shoots at players. How fast it turns in combat is a guess. |
 | <a id="content-root-2-3-1"></a>Sentinel | Working | Guards its post and snipes at players from afar. Destroyed, it lets go of the wall or ceiling and falls. How fast it turns in combat is a guess. |
 | <a id="content-root-2-3-2"></a>Hydra | Present | Built, but not yet seen in a live run: three-tier gatling turret column with its gun state machine and scavenge parts. |
-| <a id="content-root-2-3-3"></a>Frigate Cannon | Present | Built, but not yet seen in a live run: heavy barrage turret with its barrage state machine. Its target acquisition struct layout is not yet decoded. |
+| <a id="content-root-2-3-3"></a>Frigate Cannon | Not implemented |  |
