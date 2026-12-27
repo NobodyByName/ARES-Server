@@ -132,7 +132,7 @@ public static class HealingRules
     /// </summary>
     internal static int StepsDueBy(double elapsedSeconds, double firstAt, double period, int count)
     {
-        if (elapsedSeconds < firstAt - StepTolerance)
+        if (count <= 0 || double.IsNaN(elapsedSeconds) || double.IsNaN(firstAt) || elapsedSeconds < firstAt - StepTolerance)
         {
             return 0;
         }
@@ -143,6 +143,6 @@ public static class HealingRules
         }
 
         double due = Math.Floor(((elapsedSeconds - firstAt) / period) + StepTolerance) + 1;
-        return (int)Math.Min(count, due);
+        return (int)Math.Clamp(due, 0, count);
     }
 }

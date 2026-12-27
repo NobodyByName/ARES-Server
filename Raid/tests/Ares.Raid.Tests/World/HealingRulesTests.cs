@@ -276,6 +276,14 @@ public sealed class HealingRulesTests
         return shield;
     }
 
+    [Fact]
+    public void Steps_due_by_returns_zero_for_nan_elapsed_or_negative_count()
+    {
+        Assert.Equal(0, new HealOverTime(3, 10, 30).ExecutionsDueBy(double.NaN));
+        Assert.Equal(0, new HealOverTime(-1, 10, 0).ExecutionsDueBy(1));
+        Assert.Equal(0, new ShieldRepair(-15, 10, 1, 0, 0).StepsDueBy(1));
+    }
+
     /// <summary>The one place tests build healing items; parameters the tests do not vary keep neutral values.</summary>
     private static HealingItemDefinition Item(
         HealingEffectKind kind,
