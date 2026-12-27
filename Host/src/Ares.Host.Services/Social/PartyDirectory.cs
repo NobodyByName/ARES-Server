@@ -104,14 +104,16 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
                 return ServiceReply.Ok(EmptyResponse.Instance);
             }
 
-            IReadOnlyDictionary<string, JsonElement> modified = request.Attributes ?? new Dictionary<string, JsonElement>();
-            foreach ((string key, JsonElement value) in modified)
+            Dictionary<string, JsonElement> modified = new(StringComparer.Ordinal);
+            foreach ((string key, JsonElement value) in request.Attributes ?? new Dictionary<string, JsonElement>())
             {
-                party.Attributes[key] = value.Clone();
+                JsonElement cloned = value.Clone();
+                party.Attributes[key] = cloned;
+                modified[key] = cloned;
             }
 
             party.NotifyAll(outbox, new PartyAttributesChangedNotification(self.UserId, party.Id,
-                new Dictionary<string, JsonElement>(modified), new Dictionary<string, JsonElement>(party.Attributes)));
+                modified, new Dictionary<string, JsonElement>(party.Attributes)));
         }
 
         outbox.Publish(Changed);

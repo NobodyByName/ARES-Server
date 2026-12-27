@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ares.Common.Logging;
 using Ares.Host.Services;
 using Ares.Host.Services.Social;
@@ -53,6 +54,27 @@ public sealed class PartyDirectoryTests
         Assert.Equal([3L], afterSecond.Members.Select(item => item.UserId));
         Assert.Null(parties.RosterOf(players[1].UserId));
         Assert.NotEqual(partyId, parties.RosterOf(players[0].UserId)!.PartyId);
+    }
+
+    [Fact]
+    public async Task Update_attributes_clones_modified_json_elements_for_notifications()
+    {
+        PartyDirectory parties = new(2, s_log);
+        PartyIdentity leader = Identity(1);
+        string partyId = parties.Get(leader).Party.PartyId;
+
+        using (JsonDocument doc = JsonDocument.Parse("""{"mode":"raid"}"""))
+        {
+            Dictionary<string, JsonElement> attributes = new() { ["mode"] = doc.RootElement.GetProperty("mode") };
+            Assert.Equal(200, parties.UpdateAttributes(leader, new UpdatePartyAttributesRequest(partyId, null, attributes)).StatusCode);
+        }
+
+        ServiceReply reply = await leader.Notifications.PollAsync(new NotificationsRequest("0"), CancellationToken.None);
+        NotificationsResponse response = Assert.IsType<NotificationsResponse>(reply.Body);
+        PartyAttributesChangedNotification changed = response.Notifications.Select(n => n.Payload).OfType<PartyAttributesChangedNotification>().Single();
+
+        Assert.Equal("raid", changed.Modified["mode"].GetString());
+        Assert.Equal("raid", changed.Current["mode"].GetString());
     }
 
     private static JoinPartyRequest JoinRequest(string partyId) => new(partyId, null, null, null, null, null, null);
