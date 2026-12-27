@@ -77,11 +77,13 @@ public sealed class RevivalHealingCloud
         {
             target.Heal(_healthPerPeriod);
             _nextAt += _period;
-            if (target.IsFullHealth)
+            if (!target.IsFullHealth)
             {
-                _target = null;
-                return;
+                continue;
             }
+
+            _target = null;
+            return;
         }
 
         if (now >= _endsAt)

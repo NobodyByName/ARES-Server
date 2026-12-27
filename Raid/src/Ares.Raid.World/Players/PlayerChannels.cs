@@ -424,11 +424,13 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 if (use.Item.Kind == HealingEffectKind.Revive && DefibTarget(use.Item) is { } target)
                 {
-                    if (_member.Healing.CompleteDefib(use, target.Id, target.Vitals))
+                    if (!_member.Healing.CompleteDefib(use, target.Id, target.Vitals))
                     {
-                        _member.RevivalCloud?.Trigger(target.Vitals, _raid.WorldSeconds(now));
-                        _raid.Healed(_member, target.Id, use.Item.TechnicalName);
+                        continue;
                     }
+
+                    _member.RevivalCloud?.Trigger(target.Vitals, _raid.WorldSeconds(now));
+                    _raid.Healed(_member, target.Id, use.Item.TechnicalName);
                 }
                 else
                 {

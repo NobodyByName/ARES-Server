@@ -11,7 +11,6 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 public sealed class ShieldBreakSmoke
 {
-    private readonly double _cooldownSeconds;
     private double _readyAt = double.NegativeInfinity;
     private bool _pending;
 
@@ -22,7 +21,7 @@ public sealed class ShieldBreakSmoke
     {
         ArgumentNullException.ThrowIfNull(vitals);
         ArgumentNullException.ThrowIfNull(rules);
-        _cooldownSeconds = rules.EmergencySmokeCooldownSeconds;
+        double cooldownSeconds = rules.EmergencySmokeCooldownSeconds;
         vitals.Damaged += outcome =>
         {
             if (!outcome.ShieldBroke || vitals.Status != PlayerStateStatus.Alive || vitals.Time < _readyAt)
@@ -30,7 +29,7 @@ public sealed class ShieldBreakSmoke
                 return;
             }
 
-            _readyAt = vitals.Time + _cooldownSeconds;
+            _readyAt = vitals.Time + cooldownSeconds;
             TriggeredAt = vitals.Time;
             TriggerCount++;
             _pending = true;
