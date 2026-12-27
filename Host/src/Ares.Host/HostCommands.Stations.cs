@@ -64,7 +64,7 @@ internal sealed partial class HostCommands
 
                 try
                 {
-                    inventory.AddItem(technicalName, DateTimeOffset.UtcNow, 1);
+                    inventory.AddItem(technicalName, DateTimeOffset.UtcNow);
                     reply(menuInventorySync
                         ? $"Set {accountName} station to {technicalName}. Clients at the main menu show it within 15 seconds."
                         : $"Set {accountName} station to {technicalName}. Start a fresh client to refresh inventory.");
