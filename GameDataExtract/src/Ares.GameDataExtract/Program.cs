@@ -15,6 +15,16 @@ if (args[0] == "--version")
     return ExtractCommand.Success;
 }
 
+if (args[0] == InspectCommand.ListName)
+{
+    return InspectCommand.RunList(args[1..], Console.Out, Console.Error);
+}
+
+if (args[0] == InspectCommand.InspectName)
+{
+    return InspectCommand.RunInspect(args[1..], Console.Out, Console.Error);
+}
+
 if (args[0] != ExtractCommand.Name)
 {
     Console.Error.WriteLine(ExtractCommand.Usage);
