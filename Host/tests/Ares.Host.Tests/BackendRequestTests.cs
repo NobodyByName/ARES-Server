@@ -11,7 +11,7 @@ public sealed class BackendRequestTests
     [Fact]
     public void Parses_valid_json_object_and_preserves_metadata()
     {
-        byte[] body = Encoding.UTF8.GetBytes("""{"name":"alpha","count":3}""");
+        byte[] body = """{"name":"alpha","count":3}"""u8.ToArray();
         BackendRequest request = new("POST", "/test", "Bearer tok", body, null);
 
         Assert.Equal("POST", request.Method);
@@ -35,21 +35,17 @@ public sealed class BackendRequestTests
         BackendRequest request = new("POST", "/test", null, Encoding.UTF8.GetBytes(raw), null);
 
         Assert.Null(request.Json);
-        SampleBody parsed = request.Read<SampleBody>();
-        Assert.Null(parsed.Name);
-        Assert.Null(parsed.Count);
+        Assert.Equal(new SampleBody(null, null), request.Read<SampleBody>());
     }
 
     [Fact]
     public void Read_returns_empty_object_when_json_field_has_wrong_type()
     {
-        byte[] body = Encoding.UTF8.GetBytes("""{"name":"alpha","count":"not-a-number"}""");
+        byte[] body = """{"name":"alpha","count":"not-a-number"}"""u8.ToArray();
         BackendRequest request = new("POST", "/test", null, body, null);
 
         Assert.NotNull(request.Json);
-        SampleBody parsed = request.Read<SampleBody>();
-        Assert.Null(parsed.Name);
-        Assert.Null(parsed.Count);
+        Assert.Equal(new SampleBody(null, null), request.Read<SampleBody>());
     }
 
     [Fact]
