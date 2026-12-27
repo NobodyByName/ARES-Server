@@ -85,9 +85,6 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
 
     private IEnumerable<StaticSubobjectContent> Components(int device, SignalDevice? previous, SignalDevice state)
     {
-        SignalState shown = previous is not null && !previous.Value.Satisfied && state.Satisfied
-            ? SignalState.Transitioning
-            : state.State;
         yield return new StaticSubobjectContent(_signals[device], _replication.Encode(SignalCircuitClasses.SignalComponentClass, new Dictionary<string, object?>
         {
             [PropertyNames.Progress] = new Dictionary<string, object?>
@@ -96,7 +93,7 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
                 [PropertyNames.Required] = state.Required,
                 [PropertyNames.Satisfied] = state.Satisfied,
             },
-            [PropertyNames.State] = (ulong)shown,
+            [PropertyNames.State] = (ulong)state.State,
             [PropertyNames.LastStateChangeTime] = state.ChangedAt,
         }));
 

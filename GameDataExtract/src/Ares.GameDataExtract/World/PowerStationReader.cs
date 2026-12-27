@@ -20,8 +20,8 @@ internal sealed class PowerStationReader(MapRuleSources sources, SceneResolver s
     private readonly DropBoxReader _boxes = new(sources, scenes);
     private readonly List<PowerStation> _stations = [];
 
-    /// <summary>Reads the power stations placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">A station does not decode as expected, or powers nothing.</exception>
+    /// <summary>Reads the power stations placed in <paramref name="package"/>, the level of <paramref name="cell"/>, that power doors.</summary>
+    /// <exception cref="InvalidDataException">A station does not decode as expected.</exception>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => PoweredActors.Is(package, actor.Class, PowerStationClasses.Stations)))
@@ -35,7 +35,7 @@ internal sealed class PowerStationReader(MapRuleSources sources, SceneResolver s
             }
 
             (int slots, DropBox box) = ReadBox(package, actor, blueprint);
-            _stations.Add(new PowerStation(MapCells.DataLayer(cell), cell.PackageName, actor.Name, blueprint, slots, box, [.. doors]));
+            _stations.Add(new PowerStation(MapCells.DataLayer(cell), cell.PackageName, actor.Name, blueprint, slots, HatchSeconds(sources, blueprint), box, [.. doors]));
         }
     }
 
@@ -60,6 +60,10 @@ internal sealed class PowerStationReader(MapRuleSources sources, SceneResolver s
             ? throw new InvalidDataException($"{package.Header.ExportPath(actor.Index)} has no {PowerStationClasses.MultiBoxPrefix}1")
             : (slots, _boxes.Read(package, actor, $"{PowerStationClasses.MultiBoxPrefix}1", PowerStationClasses.BoxInteraction));
     }
+
+    /// <summary>Seconds the hatch of a station or signal drop zone takes to shut.</summary>
+    internal static double HatchSeconds(MapRuleSources sources, string blueprint) =>
+        SequenceLengthReader.Seconds(sources, BeaconContainerReader.Component(sources.Load(blueprint[..blueprint.LastIndexOf('.')]), PowerStationClasses.HatchAnimation));
 
     internal static string BlueprintPath(CookedPackage package, PackageObjectIndex index)
     {

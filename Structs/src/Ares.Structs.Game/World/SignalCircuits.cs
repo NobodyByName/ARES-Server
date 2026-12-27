@@ -51,7 +51,8 @@ public sealed record SignalRelayPlacement(string Cell, string Actor, string Blue
 /// <param name="Blueprint">Its Blueprint class path.</param>
 /// <param name="Box">Its drop box.</param>
 /// <param name="Required">Number of carried objects required to satisfy this drop zone.</param>
-public sealed record SignalDropzonePlacement(string Cell, string Actor, string Blueprint, DropBox Box, int Required);
+/// <param name="HatchSeconds">Seconds its hatch takes to shut once it is satisfied, after which it is active.</param>
+public sealed record SignalDropzonePlacement(string Cell, string Actor, string Blueprint, DropBox Box, int Required, double HatchSeconds);
 
 /// <summary>The classes of the signal drop zones and relays ARES serves and their component/member names.</summary>
 public static class SignalCircuitClasses

@@ -43,7 +43,8 @@ internal sealed class SignalCircuitReader(MapRuleSources sources, SceneResolver 
 
                 ExportRef[] targets = ReadTargets(package, bag);
                 DropBox box = _boxes.Read(package, actor, SignalCircuitClasses.BoxComponent, SignalCircuitClasses.InteractionComponent);
-                _dropzones.Add((new SignalDropzonePlacement(cell.PackageName, actor.Name, blueprint, box, required), layer, targets));
+                _dropzones.Add((new SignalDropzonePlacement(cell.PackageName, actor.Name, blueprint, box, required, PowerStationReader.HatchSeconds(sources, blueprint)),
+                    layer, targets));
             }
             else if (PoweredActors.Is(package, actor.Class, SignalCircuitClasses.Relays))
             {

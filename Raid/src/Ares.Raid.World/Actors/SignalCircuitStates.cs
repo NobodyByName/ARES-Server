@@ -27,7 +27,7 @@ public readonly record struct SignalDevice(
 
 /// <summary>
 /// The signal drop zone circuits of one raid, shared by its connections. A player carrying an accepted object inserts it
-/// into a drop zone; once satisfied, it turns active and either advances its relay (such as the Ancient Fort triple relay)
+/// into a drop zone; once satisfied, its hatch shuts, and then it turns active and either advances its relay (such as the Ancient Fort triple relay)
 /// or powers its doors directly (such as a standalone <c>BP_SignalMultiDropzone</c>).
 /// </summary>
 public sealed class SignalCircuitStates
@@ -129,6 +129,13 @@ public sealed class SignalCircuitStates
         for (int device = 0; device < _devices.Dropzones; device++)
         {
             SignalDevice state = _states[device];
+            if (state.State == SignalState.Transitioning && state.ChangedAt + _devices.Dropzone(device).HatchSeconds is var shut && world >= shut)
+            {
+                _states[device] = state with { State = SignalState.Active, ChangedAt = shut };
+                Activate(_devices.Circuit(device), shut);
+                continue;
+            }
+
             if (state.Hold is not { } hold || world < _devices.Dropzone(device).Box.Interaction.EndsAt(hold.PressedAt))
             {
                 continue;
@@ -142,15 +149,12 @@ public sealed class SignalCircuitStates
 
             int progress = state.Progress + 1;
             bool satisfied = progress >= state.Required;
-            _states[device] = new SignalDevice(progress, state.Required, satisfied, satisfied ? SignalState.Active : SignalState.Inactive,
+            _states[device] = new SignalDevice(progress, state.Required, satisfied, satisfied ? SignalState.Transitioning : SignalState.Inactive,
                 satisfied ? world : state.ChangedAt);
-            if (satisfied)
-            {
-                Activate(_devices.Circuit(device), world);
-            }
         }
     }
 
+    // A relay only counts the drop zones that are active, and has no hatch, so it is active as soon as it has them all.
     private void Activate(int circuit, double world)
     {
         if (_devices.Relay(circuit) is { } relay)

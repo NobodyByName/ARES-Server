@@ -21,9 +21,9 @@ public sealed class PowerStationStatesTests
 
     private static readonly ImmutableArray<PowerStation> s_stations =
     [
-        new(null, Cell, "SingleStation", ClassPaths.BpPowerStationCleanC, 1,
+        new(null, Cell, "SingleStation", ClassPaths.BpPowerStationCleanC, 1, 1.5,
             new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), [new PoweredDoor(Cell, "SingleDoor", true)]),
-        new(null, Cell, "MultiStation", ClassPaths.BpMultiPowerStationC, 3,
+        new(null, Cell, "MultiStation", ClassPaths.BpMultiPowerStationC, 3, 1,
             new DropBox(default, s_press, ["Carryable.MultiPowerStation", "Carryable.ColonyFieldCrate"], "/Game/Crate.Crate"), [new PoweredDoor(Cell, "MultiDoor", true)]),
     ];
 
@@ -40,10 +40,15 @@ public sealed class PowerStationStatesTests
         Assert.Equal(DoorPowerState.Unpowered, doors.Get(0).State.Power);
 
         stations.Advance(10.5);
-        Assert.Equal((1, 10.5), (stations.Get(0).Drops, stations.Get(0).ChangedAt));
+        Assert.Equal((1, 10.5, SupplyHatchState.MovingToEnd), (stations.Get(0).Drops, stations.Get(0).ChangedAt, stations.Get(0).Hatch));
         Assert.Equal(CurrentInteractionState.SuccessDisabled, stations.Get(0).Interaction(1));
         Assert.Equal(DoorPowerState.Powered, doors.Get(0).State.Power);
         Assert.False(stations.Hold(0, Player, 11));
+
+        stations.Advance(11.9);
+        Assert.Equal(SupplyHatchState.MovingToEnd, stations.Get(0).Hatch);
+        stations.Advance(12);
+        Assert.Equal(SupplyHatchState.End, stations.Get(0).Hatch);
     }
 
     [Fact]

@@ -12,9 +12,11 @@ namespace Ares.Structs.Game.World;
 /// <param name="Actor">Its actor's name.</param>
 /// <param name="Blueprint">Its Blueprint class path (<see cref="PowerStationClasses"/>).</param>
 /// <param name="Slots">Number of carried objects it takes before giving power to its doors.</param>
+/// <param name="HatchSeconds">Seconds its hatch takes to shut once it is full.</param>
 /// <param name="Box">Its drop box description (shared across slots for a multi-slot station).</param>
 /// <param name="Doors">The doors it powers, in its order.</param>
-public sealed record PowerStation(string? DataLayer, string Cell, string Actor, string Blueprint, int Slots, DropBox Box, ImmutableArray<PoweredDoor> Doors)
+public sealed record PowerStation(string? DataLayer, string Cell, string Actor, string Blueprint, int Slots, double HatchSeconds, DropBox Box,
+    ImmutableArray<PoweredDoor> Doors)
 {
     /// <summary>Whether this station uses the <c>AMultiPowerStation</c> replication layout.</summary>
     public bool IsMulti => Blueprint == ClassPaths.BpMultiPowerStationC;
@@ -39,6 +41,9 @@ public static class PowerStationClasses
 
     /// <summary>The interaction that puts a carried object into the station.</summary>
     public const string BoxInteraction = "DropInteractionComponent";
+
+    /// <summary>The component that shuts the hatch of a station or of a signal drop zone.</summary>
+    public const string HatchAnimation = "HatchAnimationComponent";
 
     /// <summary>The component by which the station powers doors.</summary>
     public const string Power = "PowerComponent";

@@ -72,7 +72,7 @@ public sealed class PowerStationCatalog : IPlacedDevices<PowerStationState>
     public ChannelBunch OpenBunch(int device, int channel, int sequence, PowerStationState state)
     {
         PowerStation station = _stations[device];
-        Dictionary<string, object?> values = Values(station, state, animate: false);
+        Dictionary<string, object?> values = Values(station, state);
         values[PropertyNames.Role] = (ulong)NetRole.Authority;
         values[PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy;
         return new StaticActorInitialization(new StaticActorReference(_actors[device]), [_replication.Encode(station.Blueprint, values)])
@@ -85,8 +85,7 @@ public sealed class PowerStationCatalog : IPlacedDevices<PowerStationState>
     public ChannelBunch UpdateBunch(int device, int channel, PowerStationState previous, PowerStationState state)
     {
         PowerStation station = _stations[device];
-        bool animate = !previous.Full(station.Slots) && state.Full(station.Slots);
-        ActorContentBlock? actor = previous.Drops == state.Drops ? null : _replication.Encode(station.Blueprint, Values(station, state, animate));
+        ActorContentBlock? actor = previous.Drops == state.Drops && previous.Hatch == state.Hatch ? null : _replication.Encode(station.Blueprint, Values(station, state));
         StaticSubobjectContent[] components = [.. Components(device, previous, state)];
         return Bunches.Actor(channel, writer =>
         {
@@ -95,7 +94,7 @@ public sealed class PowerStationCatalog : IPlacedDevices<PowerStationState>
         });
     }
 
-    private static Dictionary<string, object?> Values(PowerStation station, PowerStationState state, bool animate) => station.IsMulti
+    private static Dictionary<string, object?> Values(PowerStation station, PowerStationState state) => station.IsMulti
         ? new Dictionary<string, object?>
         {
             [PropertyNames.Drops] = state.Drops,
@@ -103,9 +102,7 @@ public sealed class PowerStationCatalog : IPlacedDevices<PowerStationState>
         }
         : new Dictionary<string, object?>
         {
-            [PropertyNames.HatchState] = (ulong)(state.Full(station.Slots)
-                ? animate ? SupplyHatchState.MovingToEnd : SupplyHatchState.End
-                : SupplyHatchState.Start),
+            [PropertyNames.HatchState] = (ulong)state.Hatch,
             [PropertyNames.Activations] = state.Drops,
         };
 

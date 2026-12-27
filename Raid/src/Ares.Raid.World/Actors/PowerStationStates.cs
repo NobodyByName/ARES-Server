@@ -7,7 +7,8 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Drops">Number of carried objects inserted so far.</param>
 /// <param name="ChangedAt">Server world time of the last drop; 0 before any.</param>
 /// <param name="Hold">The player inserting a carried object now, or null.</param>
-public readonly record struct PowerStationState(int Drops = 0, double ChangedAt = 0, BunkerHold? Hold = null)
+/// <param name="Hatch">Its hatch: shut once every slot is filled.</param>
+public readonly record struct PowerStationState(int Drops = 0, double ChangedAt = 0, BunkerHold? Hold = null, SupplyHatchState Hatch = SupplyHatchState.Start)
 {
     /// <summary>Whether every slot of the station is filled.</summary>
     /// <param name="slots">Total slots on the station.</param>
@@ -24,7 +25,8 @@ public readonly record struct PowerStationState(int Drops = 0, double ChangedAt 
 /// <summary>
 /// The power stations of one raid, shared by its connections. A player who carries an accepted object (fuel cell or field
 /// crate) puts it into a station's drop box, taking it out of their hands. Once every slot of the station is filled, it
-/// gives power to its doors.
+/// gives power to its doors. Whether the official game does that at the last drop or only when the hatch has shut isn't
+/// known; here it is at the drop.
 /// </summary>
 public sealed class PowerStationStates
 {
@@ -110,6 +112,12 @@ public sealed class PowerStationStates
         for (int station = 0; station < _states.Length; station++)
         {
             PowerStationState state = _states[station];
+            if (state.Hatch == SupplyHatchState.MovingToEnd && world >= state.ChangedAt + _stations[station].HatchSeconds)
+            {
+                _states[station] = state with { Hatch = SupplyHatchState.End };
+                continue;
+            }
+
             if (state.Hold is not { } hold || world < _stations[station].Box.Interaction.EndsAt(hold.PressedAt))
             {
                 continue;
@@ -122,11 +130,13 @@ public sealed class PowerStationStates
             }
 
             int drops = state.Drops + 1;
-            _states[station] = new PowerStationState(drops, world);
             if (drops < _stations[station].Slots)
             {
+                _states[station] = new PowerStationState(drops, world);
                 continue;
             }
+
+            _states[station] = new PowerStationState(drops, world, Hatch: SupplyHatchState.MovingToEnd);
 
             foreach ((int door, bool opens) in _powered[station])
             {

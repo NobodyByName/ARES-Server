@@ -25,16 +25,16 @@ public sealed class SignalCircuitStatesTests
             null,
             new SignalRelayPlacement(Cell, "TripleRelay", ClassPaths.BpSignalRelayTripleC, 3),
             [
-                new SignalDropzonePlacement(Cell, "Box1", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
-                new SignalDropzonePlacement(Cell, "Box2", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
-                new SignalDropzonePlacement(Cell, "Box3", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
+                new SignalDropzonePlacement(Cell, "Box1", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1, 1.5),
+                new SignalDropzonePlacement(Cell, "Box2", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1, 1.5),
+                new SignalDropzonePlacement(Cell, "Box3", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1, 1.5),
             ],
             [new PoweredDoor(Cell, "RootCellar", true)]),
         new(
             null,
             null,
             [
-                new SignalDropzonePlacement(Cell, "MultiBox", ClassPaths.BpSignalMultiDropzoneC, new DropBox(default, s_press, ["Carryable.MultiPowerStation"], "/Game/Crate.Crate"), 1),
+                new SignalDropzonePlacement(Cell, "MultiBox", ClassPaths.BpSignalMultiDropzoneC, new DropBox(default, s_press, ["Carryable.MultiPowerStation"], "/Game/Crate.Crate"), 3, 1),
             ],
             [new PoweredDoor(Cell, "StandaloneDoor", true)]),
     ];
@@ -54,8 +54,11 @@ public sealed class SignalCircuitStatesTests
             double at = (box + 1) * 10;
             Assert.True(circuits.Hold(box, Player, at));
             circuits.Advance(at + 0.5);
-            Assert.True(circuits.Get(box).Satisfied);
-            Assert.Equal(SignalState.Active, circuits.Get(box).State);
+            Assert.Equal((true, SignalState.Transitioning), (circuits.Get(box).Satisfied, circuits.Get(box).State));
+            circuits.Advance(at + 1.9);
+            Assert.Equal((SignalState.Transitioning, box), (circuits.Get(box).State, circuits.Get(4).Progress));
+            circuits.Advance(at + 2);
+            Assert.Equal((SignalState.Active, at + 2), (circuits.Get(box).State, circuits.Get(box).ChangedAt));
             Assert.Equal(box + 1, circuits.Get(4).Progress);
             Assert.Equal(SignalState.Inactive, circuits.Get(4).State);
             Assert.Equal(DoorPowerState.Unpowered, doors.Get(0).State.Power);
@@ -63,21 +66,32 @@ public sealed class SignalCircuitStatesTests
 
         Assert.True(circuits.Hold(2, Player, 30));
         circuits.Advance(30.5);
-        Assert.Equal((3, true, SignalState.Active, 30.5),
+        Assert.Equal((2, DoorPowerState.Unpowered), (circuits.Get(4).Progress, doors.Get(0).State.Power));
+        circuits.Advance(32.1);
+        Assert.Equal((3, true, SignalState.Active, 32.0),
             (circuits.Get(4).Progress, circuits.Get(4).Satisfied, circuits.Get(4).State, circuits.Get(4).ChangedAt));
         Assert.Equal(DoorPowerState.Powered, doors.Get(0).State.Power);
         Assert.False(circuits.Hold(4, Player, 40));
     }
 
     [Fact]
-    public void Standalone_signal_dropzone_powers_its_door_directly()
+    public void Standalone_drop_zone_powers_its_door_once_its_three_slots_are_full_and_its_hatch_is_shut()
     {
         DoorStates doors = new(s_doors, []);
         SignalCircuitStates circuits = SignalCircuitStates.Of(s_circuits, s_doors, doors, [], static (_, _) => true)!;
 
-        Assert.True(circuits.Hold(3, Player, 10));
-        circuits.Advance(10.5);
-        Assert.True(circuits.Get(3).Satisfied);
+        for (int drop = 1; drop <= 3; drop++)
+        {
+            Assert.Equal((drop - 1, SignalState.Inactive), (circuits.Get(3).Progress, circuits.Get(3).State));
+            Assert.True(circuits.Hold(3, Player, drop * 10));
+            circuits.Advance((drop * 10) + 0.5);
+        }
+
+        Assert.Equal((3, SignalState.Transitioning), (circuits.Get(3).Progress, circuits.Get(3).State));
+        Assert.False(circuits.Hold(3, Player, 31));
+        Assert.Equal(DoorPowerState.Unpowered, doors.Get(1).State.Power);
+
+        circuits.Advance(31.5);
         Assert.Equal(SignalState.Active, circuits.Get(3).State);
         Assert.Equal(DoorPowerState.Powered, doors.Get(1).State.Power);
     }
