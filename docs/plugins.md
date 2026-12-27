@@ -2,10 +2,14 @@
 
 [Back to ARES-Server](../README.md) · [Your changes](content-files/my-changes.md)
 
-A plugin is a folder of changes that somebody made for others to use: harder ARCs, other prices, more loot. For changes of your own
-server you don't need one, [`my-changes/`](content-files/my-changes.md) is simpler.
+A plugin is a folder of changes that somebody made for others to use: harder ARCs, other prices, more loot, other rules. For other values
+on your own server you don't need one, [`my-changes/`](content-files/my-changes.md) is simpler.
 
-Plugins hold values only for now. This version of ARES can't load plugins with code and refuses their `plugin.json`.
+A plugin can change values only, or bring code of its own.
+
+> [!WARNING]
+> A plugin with code (a `.dll`) can do everything your server can: read its files and keys, change every account, use the network. ARES
+> can't hold it back. Install one only if you trust its author.
 
 ## Install a plugin
 
@@ -15,10 +19,11 @@ Plugins hold values only for now. This version of ARES can't load plugins with c
 
 | To | Do |
 | --- | --- |
-| See what is loaded | Type `plugins` in Host's console. The start of the log lists them too |
+| See what is loaded | Type `plugins` in Host's console. It says which ones run code. The start of the log lists them too |
 | Turn one off | Add its id to `plugins-off` in `ares-host.conf`, separated by commas, and restart Host |
-| Update one | Replace its folder |
-| Change a value of one | Set it in [`my-changes/`](content-files/my-changes.md), not in the plugin's folder: your changes survive its updates |
+| Update one | Replace its folder and restart Host. You can replace it while Host runs: Host and its raids work with a copy |
+| Change a setting of one | Write it into `my-changes/plugins/<id>.json`, [see below](#change-a-plugins-settings) |
+| Change a content value of one | Set it in [`my-changes/`](content-files/my-changes.md), not in the plugin's folder: your changes survive its updates |
 | Keep the folder somewhere else | Set `plugins-dir` in `ares-host.conf` |
 
 An update of ARES doesn't touch the folder.
@@ -33,7 +38,21 @@ Three layers set the values, and the later one wins:
 
 So you always have the last word. When two plugins change the same value, the one that loads later wins.
 
+### Change a plugin's settings
+
+A plugin with settings has them all in its `settings.json`. Leave that file alone, an update replaces it. Make a file
+`my-changes/plugins/<id>.json` with only what should be different. For a plugin `extra-bandages`:
+
+```json
+{ "bandages": 5 }
+```
+
+Names inside `{ … }` merge one by one, and a list is replaced as a whole. A setting the plugin doesn't have stops Host, so a typo doesn't
+go unnoticed. The settings of a plugin that is off may stay, but take the file out when you delete the plugin.
+
 ## Make a plugin
+
+This part is for plugins that change values. [With code](#write-your-first-plugin) comes after it.
 
 ```text
 harder-arcs/
@@ -60,6 +79,8 @@ harder-arcs/
 | --- | --- |
 | `id` | Lowercase letters, digits and hyphens. The folder has the same name |
 | `name`, `version` | What operators see |
+| `hooks` | Only with code: the level of ARES's hooks it was made for, `1` today. An ARES with a lower level refuses the plugin |
+| `host` | Only with code: the name of its DLL for Host |
 | `requires` | Ids of plugins it doesn't work without. They load before it. Optional |
 | `after` | Ids of plugins that load before it if they are installed. Optional |
 | `incompatible` | Ids of plugins it doesn't work with. Optional |
@@ -70,10 +91,147 @@ The files in `content/` are written exactly like those in `my-changes/`: the nam
 differ. [Your changes](content-files/my-changes.md#how-a-file-is-merged) explains it. Change as little as you can, then your plugin keeps
 working for longer and gets on better with others.
 
+## Write your first plugin
+
+You need to know some C#, and have the [.NET 10 SDK](https://dotnet.microsoft.com/download) and an installed ARES. The plugin below puts
+more bandages into every free loadout.
+
+Make a folder with these four files, anywhere you like.
+
+`ExtraBandages.csproj` uses the DLLs of your ARES, so you don't need its source:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <!-- The folder of your ARES-Host -->
+    <AresHost Condition="'$(AresHost)' == ''">/path/to/out/host</AresHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(AresHost)/Ares.*.dll" Private="false" />
+    <None Update="plugin.json;settings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
+```
+
+`plugin.json` says what it is and which DLL Host loads:
+
+```json
+{
+  "id": "extra-bandages",
+  "name": "Extra bandages",
+  "version": "1.0.0",
+  "hooks": 1,
+  "host": "ExtraBandages.dll"
+}
+```
+
+`settings.json` holds what operators may change, every setting with its normal value:
+
+```json
+{ "bandages": 3 }
+```
+
+`ExtraBandagesPlugin.cs` is the code:
+
+```csharp
+using Ares.Common.Game.Plugins;
+using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Plugins;
+
+namespace ExtraBandages;
+
+public sealed record Settings(int Bandages);
+
+public sealed class ExtraBandagesPlugin : HostPlugin
+{
+    private int _bandages;
+
+    // Host is ready and lets nobody in yet. What you throw here stops it, with your message.
+    public override void OnStarted(IServiceProvider services)
+    {
+        _bandages = Plugin.Settings<Settings>().Bandages;
+        if (_bandages is < 1 or > 5)
+        {
+            throw new PluginException("bandages must be from 1 to 5");
+        }
+
+        Plugin.Log($"every free loadout gets {_bandages} more bandages");
+    }
+
+    // ARES made a loadout. Return the one the player should get.
+    public override PlayerLoadoutState ChangeFreeLoadout(PlayerLoadoutState loadout, DateTimeOffset now)
+    {
+        OwnedItem bandages = new(Guid.NewGuid().ToString("D"), "DA_Item_HealingHoT_Small", _bandages,
+            OwnedItem.FullDurability, OwnedItem.FullDurability, Plugin.Id, now.ToUnixTimeMilliseconds())
+        {
+            Slot = loadout.Backpack.Items.Count, // The next free place.
+        };
+        return loadout with { Backpack = new PlayerItemContainer([.. loadout.Backpack.Items, bandages]) };
+    }
+}
+```
+
+Build it right into your plugins folder and restart Host:
+
+```bash
+dotnet build -c Release -o /path/to/out/host/plugins/extra-bandages
+```
+
+`plugins` in Host's console now lists it with "runs code", and the log has your line. Start a raid with the free loadout to see the
+bandages. When you change the code, build and restart Host again.
+
+There are bigger examples in [`SamplePlugins`](../SamplePlugins/), to read and to copy. No server loads them unless you install them:
+
+| Example | Shows |
+| --- | --- |
+| [Extended free loadout](../SamplePlugins/ExtendedFreeLoadout/) (Host) | Changing a value, bigger settings, checking item names, a console command |
+
+### What a plugin's code can do
+
+You write one class that extends `HostPlugin`, with a constructor without parameters. Override the hooks you need.
+The others cost nothing.
+
+| `HostPlugin` | When, and what for |
+| --- | --- |
+| `OnStarted` | Host is ready and lets nobody in yet. Read and check your settings here. `services` gives you Host's services, such as `LoadoutDefinitions`, the items |
+| `Commands` | Your commands in Host's console and its operator API. Read once, after `OnStarted`. The name must be free |
+| `ChangeFreeLoadout` | A free loadout is made. Return the one to give |
+
+In every hook, `Plugin` has your id, `Plugin.Log(…)` and `Plugin.Settings<T>()`. The settings are read into a type of yours: every name in
+`settings.json` needs a member in it, and the other way round, unless the member has a default.
+
+Good to know:
+
+- **Several plugins on one hook** run in load order, and each gets what the one before it returned.
+- **Errors:** what your constructor, `OnStarted` or `Commands` throws stops Host, with your plugin's id. A hook that throws later is
+  logged, and ARES goes on as if your plugin had said nothing. The log has the full error the first time, and once a minute if it
+  keeps happening.
+- **Be quick.** Host waits for a hook, sometimes while a player's inventory is locked. No files, network or waiting there. Several requests can
+  call a hook at the same time, so be careful with fields you change.
+- **Files:** your DLL runs from a copy (`ares-host.run/plugins/<id>`) that every start makes anew. Don't write there.
+- **Libraries:** NuGet packages work, their DLLs go next to yours. If Host has the same library, Host's version is used. ARES's own DLLs in
+  your folder are ignored.
+- **Shared logs:** `share-log` leaves out the text of `Plugin.Log` and your exceptions. It keeps your id and the name of the hook.
+- **Updates of ARES:** hooks that are out don't change, new ones only raise the level (`hooks`). Everything else you can reach in ARES's
+  DLLs may change with any version. The more of it you use, the sooner you have to build your plugin again.
+- **Debugging:** start ARES-Host yourself, then attach your debugger to it. The build puts the `.pdb` next to your DLL.
+
 ## When Host refuses to start
 
 Host checks the plugins before it starts and names the one at fault: a missing or broken `plugin.json`, a required plugin that is missing
-or off, two plugins that don't work together, or a value that ARES refuses. Update the plugin, or add its id to `plugins-off`. A plugin that
-is off isn't read at all.
+or off, two plugins that don't work together, a value or a setting that is refused, or code that can't be loaded or throws. Update the plugin,
+or add its id to `plugins-off`. A plugin that is off isn't read at all.
 
-After an update of ARES, a plugin can change something that no longer exists. Host names that too.
+After an update of ARES, a plugin can change something that no longer exists, or need a newer version of itself. Host names that too.
+
+"Cannot use the folder … ares-host.run" means that another Host already runs with the same `ares-host.conf`. Each Host needs a configuration
+file of its own, in a folder of its own or with another name.

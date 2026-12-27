@@ -121,7 +121,8 @@ content-dir = content
 # to this file (ares-host.run) and passes that one to the raids.
 my-changes-dir = my-changes
 # Folder with the plugins (see docs/plugins.md). Every folder in it is a plugin and is on. Your own changes above win
-# over them. ARES never writes to this folder. No folder: no plugins.
+# over them. A plugin with a DLL can do everything Host can: install one only if you trust its author.
+# ARES never writes to this folder. No folder: no plugins.
 plugins-dir = plugins
 # Ids of the plugins to leave out, separated by commas.
 plugins-off =

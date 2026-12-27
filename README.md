@@ -63,6 +63,7 @@ flowchart LR
 | [Common](Common/) | Server logic shared by Host and Raid, and the map file format. |
 | [Structs](Structs/) | Standalone library of decoded ARC Raiders structures, wire formats and protocol, for any community project. |
 | [GameDataExtract](GameDataExtract/) | ARES-GameDataExtract: pulls the game data ARES needs out of an installed game. |
+| [SamplePlugins](SamplePlugins/) | Example [plugins](docs/plugins.md) to read and copy. No server loads them by itself. |
 
 ## Status
 
@@ -133,7 +134,7 @@ To show somebody a log, [make a copy without personal data](Host/README.md#shari
 | --- | --- |
 | [Game data and archive keys](docs/game-data.md) | Key files, every extractor option, exit codes, servers without the game, checking it loaded. |
 | [ARES content files](docs/content-files/README.md) | What you can change and how: stash, traders, loot, players, experience, ARC behaviour. [Your changes](docs/content-files/my-changes.md) survive updates. |
-| [Plugins](docs/plugins.md) | Installing changes others made, and making your own plugin. |
+| [Plugins](docs/plugins.md) | Installing changes others made, and making your own plugin, with or without code. |
 | [Content map](docs/content-map/README.md) | Status of every piece of game content, and how to update the map. |
 | [`ares-host.conf.dist`](Host/ares-host.conf.dist) | Every Host option, with defaults. |
 

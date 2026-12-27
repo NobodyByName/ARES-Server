@@ -119,7 +119,8 @@ Files that don't end in `.json` are ignored, so you can keep notes or backups in
 
 ## Good to know
 
-- **Changes somebody else made** come as [plugins](../plugins.md). Yours win over them.
+- **Changes somebody else made** come as [plugins](../plugins.md). Yours win over them. The settings of a plugin go into
+  `my-changes/plugins/<id>.json`, [with only what differs](../plugins.md#change-a-plugins-settings).
 - **Updating ARES:** replace `content/` and the programs, and keep `my-changes/`, `plugins/` and `ares-host.conf`. If you build ARES yourself, delete the
   old `content/` first, so that no file from the old version stays behind.
 - **You edited `content/` before:** copy only the values you changed into `my-changes/`, then put the shipped `content/`
