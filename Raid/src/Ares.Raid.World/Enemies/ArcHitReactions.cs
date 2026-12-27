@@ -129,7 +129,7 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
         _arcs.Shoot(arc, bone, hit.Shot, distance, point.ToVector3D(), pawn);
         if (hit.Shot?.Burn is { } burn)
         {
-            _ = _arcs.Ignite(arc, bone, burn, pawn, hit.At);
+            _ = _arcs.Ignite(arc, bone, burn, pawn, hit.At, hit.Shot.Firearm);
         }
     }
 }
