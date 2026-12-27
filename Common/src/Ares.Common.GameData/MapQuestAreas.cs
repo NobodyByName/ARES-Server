@@ -40,9 +40,10 @@ public sealed class MapQuestAreas
     /// <summary>The areas with their shapes, or null when one without a shape of its own is no point of interest.</summary>
     internal static MapQuestAreas? Of(ImmutableArray<QuestArea> areas, ImmutableArray<PointOfInterest> named)
     {
-        Dictionary<string, IReadOnlyList<LootVolumeHull>> shapes = named.ToDictionary(area => area.Actor, area => area.Hulls, StringComparer.Ordinal);
-        return areas.All(area => area.Hulls is not null || shapes.ContainsKey(area.Actor))
-            ? new MapQuestAreas([.. areas.Select(area => new MapQuestArea(area.Actor, area.Quests, area.Hulls ?? shapes[area.Actor], area.Hulls is null))])
+        ILookup<string, LootVolumeHull> shapes = named.SelectMany(area => area.Hulls.Select(hull => (area.Actor, hull)))
+            .ToLookup(part => part.Actor, part => part.hull, StringComparer.Ordinal);
+        return areas.All(area => area.Hulls is not null || shapes.Contains(area.Actor))
+            ? new MapQuestAreas([.. areas.Select(area => new MapQuestArea(area.Actor, area.Quests, area.Hulls ?? [.. shapes[area.Actor]], area.Hulls is null))])
             : null;
     }
 }

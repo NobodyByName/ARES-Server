@@ -8,6 +8,10 @@ namespace Ares.Common.GameData;
 /// What the numbers in the goals of quests stand for: an asset of the maps' objects, areas and photo targets, an ARC, an item, or a
 /// group of them. 0 stands for anything.
 /// </summary>
+/// <remarks>
+/// Only the groups and parts in <see cref="QuestGroups.Ids"/> have a known number. A goal with the number of another one matches
+/// nothing, like a goal for something else.
+/// </remarks>
 public sealed class QuestTargets
 {
     /// <summary>The number of a goal that anything matches.</summary>
