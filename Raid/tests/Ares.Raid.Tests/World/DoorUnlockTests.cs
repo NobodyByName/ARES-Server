@@ -38,6 +38,32 @@ public sealed class DoorUnlockTests
     }
 
     [Fact]
+    public void Patrol_car_door_starts_locked_and_unlocks_by_consuming_one_patrol_car_key()
+    {
+        const string Cell = "/Game/Pioneer/Maps/Onboarding/LI_PatrolCar_01";
+        const string Actor = "BP_InteractivePatrolCar_01_C_0";
+        const string KeyClass = "/Game/Pioneer/Items/Salvage/PatrolCarKey/BP_Item_Salvage_PatrolCarKey.BP_Item_Salvage_PatrolCarKey_C";
+
+        DoorPlacement placement = new(Cell, Actor)
+        {
+            StartAsLocked = true,
+            UnlockItems = [new DoorUnlockItem(KeyClass, 1, Consume: true)],
+        };
+        DoorStates states = new([placement], []);
+
+        Assert.Equal(DoorLockState.Locked, states.Get(0).State.Lock);
+        Assert.Equal(new DoorButtons(CurrentInteractionState.Disabled, CurrentInteractionState.Disabled, CurrentInteractionState.Idle), states.Buttons(0));
+        Assert.False(states.Press(0, 1.0));
+        Assert.True(states.Unlockable(0));
+
+        Assert.True(states.Unlock(0));
+        Assert.False(states.Unlock(0));
+        Assert.Equal((DoorLockState.Unlocked, 1), (states.Get(0).State.Lock, states.Get(0).Revision));
+        Assert.Equal(new DoorButtons(CurrentInteractionState.Idle, CurrentInteractionState.Disabled, CurrentInteractionState.SuccessDisabled), states.Buttons(0));
+        Assert.True(states.Press(0, 2.0));
+    }
+
+    [Fact]
     public void An_armed_area_fires_while_a_player_is_inside_and_resets_after_the_last_one_left()
     {
         (ExploitAreaStates areas, DoorStates doors) = Trap(resetSeconds: 10);

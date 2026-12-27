@@ -17,4 +17,11 @@ public sealed class LootOpenDelayTests
         Assert.Equal(0.2, LootOpenDelay.Seconds(useLidAnimation: true, minSeconds: 0.1, lidEnd: 0.4f, waitSeconds: 9.0));
         Assert.Equal(0.5, LootOpenDelay.Seconds(useLidAnimation: true, minSeconds: 0.5, lidEnd: 0.4f, waitSeconds: 9.0));
     }
+
+    [Fact]
+    public void Seconds_preserves_extracted_patrol_car_weapon_case_wait_delay()
+    {
+        const double ExtractedWaitDelay = 0.4166666567325592;
+        Assert.Equal(ExtractedWaitDelay, LootOpenDelay.Seconds(useLidAnimation: false, minSeconds: 0.0, lidEnd: null, waitSeconds: ExtractedWaitDelay));
+    }
 }
