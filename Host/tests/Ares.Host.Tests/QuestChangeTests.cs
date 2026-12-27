@@ -3,16 +3,20 @@ using System.Net;
 using System.Text.Json;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Quests;
+using Ares.Common.Logging;
 using Ares.Common.Testing;
 using Ares.Host.Services;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Matchmaking;
+using Ares.Host.Services.Players;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Tests;
 
-/// <summary>Accepting and completing quests.</summary>
+/// <summary>Accepting and completing quests, from the menu and from the operator console.</summary>
 public sealed class QuestChangeTests : IDisposable
 {
     private const int First = 1;
@@ -270,6 +274,35 @@ public sealed class QuestChangeTests : IDisposable
         Assert.Equal(expected, response.StatusCode);
         Assert.Contains("unknown_quest_request", host.Log, StringComparison.Ordinal);
         Assert.Equal(expected == HttpStatusCode.OK ? QuestStatuses.Accepted : QuestStatuses.Awaiting, store.QuestsResponse().Quests[0].State);
+    }
+
+    [Fact]
+    public void The_console_lists_and_moves_a_players_quests()
+    {
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        AccountDirectory accounts = new(_database.Store, TimeProvider.System);
+        using PlayerRegistry players = new(_database.Store, accounts, Catalog(), new RaidScenarios([]), null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
+        console.Attach(new HostServices(accounts, players, null));
+        InventoryStore store = players.Find(TestDatabase.UserId)!.Inventory;
+
+        foreach (string command in (string[])["list", "accept quest 2", "complete 1", "complete 1", "list all", "reset 1", "accept", "accept nothing", "reset all"])
+        {
+            console.ExecuteCommand("quest tester " + command, () => { });
+        }
+
+        string log = output.ToString();
+        Assert.Contains("tester has completed 0 of 2 quests.", log, StringComparison.Ordinal);
+        Assert.Contains("Quest 1 (1): open", log, StringComparison.Ordinal);
+        Assert.Contains("Quest 2 is accepted for tester.", log, StringComparison.Ordinal);
+        Assert.Contains("Quest 1 is completed for tester.", log, StringComparison.Ordinal);
+        Assert.Contains("Quest 1 is not completed: the player has completed it already.", log, StringComparison.Ordinal);
+        Assert.Contains("Quest 1 (1): completed", log, StringComparison.Ordinal);
+        Assert.Contains("Quest 1 is reset for tester.", log, StringComparison.Ordinal);
+        Assert.Contains("No quest nothing.", log, StringComparison.Ordinal);
+        Assert.Contains("Every quest is reset for tester.", log, StringComparison.Ordinal);
+        Assert.Empty(store.Inventory.Quests);
+        Assert.Equal(4, Stored(store, ItemTechnicalNames.Wires));
     }
 
     [RealDataFact]
