@@ -40,6 +40,7 @@ public sealed partial class RaidWorld
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
         Ignite(victim, hit.Shooter, shot, shown);
+        MarkTagged(victim, shot, hit.At);
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
@@ -99,6 +100,17 @@ public sealed partial class RaidWorld
             Attacker = shooter,
         };
         _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
+    }
+
+    // Marks a player when hit by a firearm with Tracker Rounds (TaggingTime > 0).
+    private void MarkTagged(RaidPlayer victim, FiredShot shot, double at)
+    {
+        if (Ceasefire || shot.Stats.TaggingSeconds <= 0)
+        {
+            return;
+        }
+
+        _ = victim.MarkTagged(shot.Stats.TaggingSeconds, WorldSeconds(at));
     }
 
     // The pellets of a player's energy shotgun hit ARCs, players, weak points and walls of ice: a bullet hit for each of them. The client says how

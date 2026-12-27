@@ -148,8 +148,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-0-7-2"></a>Amplified Osprey | Present | Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-7-3"></a>Amplified Osprey (Straight Bolt) | Present | Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-7-4"></a>Amplified Osprey (Straight Bolt, Anti Weak Point) | Present | Draws, aims, fires and reloads like the Osprey, with its own changes; not yet shown in a live run. |
-| <a id="content-root-3-0-7-5"></a>Amplified Osprey (Tracker Rounds) | Present | Its rounds don't mark what they hit. |
-| <a id="content-root-3-0-7-6"></a>Amplified Osprey (Tracker Rounds, Straight Bolt) | Present | Its rounds don't mark what they hit. |
+| <a id="content-root-3-0-7-5"></a>Amplified Osprey (Tracker Rounds) | Present | Marks hit ARCs and players with Status.Tagged for TaggingTime (5 s from firearms.json); not yet shown in a live run. |
+| <a id="content-root-3-0-7-6"></a>Amplified Osprey (Tracker Rounds, Straight Bolt) | Present | Marks hit ARCs and players with Status.Tagged for TaggingTime (5 s from firearms.json); not yet shown in a live run. |
 | <a id="content-root-3-0-7-7"></a>Jupiter | Present | Draws, aims, charges, fires, works its bolt and reloads; not yet shown in a live run. |
 | <a id="content-root-3-0-7-8"></a>Amplified Jupiter | Present | Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-7-9"></a>Amplified Jupiter (Bigger Mag) | Present | Draws, aims, fires and reloads like the Jupiter, with its own changes; not yet shown in a live run. |

@@ -2204,13 +2204,13 @@ globalThis.AresContent = {
                   "name": "Amplified Osprey (Tracker Rounds)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Marks hit ARCs and players with Status.Tagged for TaggingTime (5 s from firearms.json); not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Tracker Rounds, Straight Bolt)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds_StraightBolt",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Marks hit ARCs and players with Status.Tagged for TaggingTime (5 s from firearms.json); not yet shown in a live run."
                 },
                 {
                   "name": "Jupiter",

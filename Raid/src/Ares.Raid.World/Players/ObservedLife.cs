@@ -88,7 +88,7 @@ internal readonly record struct ObservedLife(
         GrabbedPhase grabbed = member.Grabs.PhaseAt(now);
         Condition cause = new(vitals.Status, vitals.Crawling, member.Electrification.PhaseAt(now), grabbed, member.Burning.IsBurning,
             member.Cold is { FreezingSince: not null } cold ? cold.Effect.Tag : null, member.Gas.SinceAt(now) is not null, member.Seated, vitals.HeldInPlace,
-            PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held }, HandsOf(raid, member));
+            PlayerChannels.LoadOf(raid, member) with { Grabbed = grabbed == GrabbedPhase.Held }, HandsOf(raid, member), member.IsTagged(now));
         HealthAttributes health = HealthAttributes.Of(vitals);
         WeightAttributes? weight = WeightOf(member);
         DownedInteractionStates wanted = DownedInteractionStates.Of(vitals);
@@ -229,7 +229,7 @@ internal readonly record struct ObservedLife(
     // What the effects on a character come from: its life state, whether it crawls, its electric shock, an ARC's hold on it, fire,
     // the tag of the cold it freezes in, gas, the seat of a capsule, a knockout or defibrillator holding it in place, its load, with the slow of that load or hold, and what it has in its hands.
     private readonly record struct Condition(PlayerStateStatus Status, bool Crawling, ElectrifiedPhase Shock, GrabbedPhase Grabbed, bool Burning, string? Freezing,
-        bool Gassed, bool Seated, bool HeldInPlace, CarriedMovement Load, ObservedHands Hands);
+        bool Gassed, bool Seated, bool HeldInPlace, CarriedMovement Load, ObservedHands Hands, bool Tagged);
 
     // Whether a raider has an object in their hands, whether they are putting it down and whether they vault with it.
     private readonly record struct ObservedHands(bool Full, bool Dropping, bool Vaults);

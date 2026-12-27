@@ -28,6 +28,8 @@ public sealed class RaidPlayer
     private FieldWorkState _fieldWork = FieldWorkState.None;
     private PlayerRaidEnd? _end;
     private double _spawnedAt = double.NegativeInfinity;
+    private double _taggedUntil = double.NegativeInfinity;
+    private readonly Lock _tagLock = new();
     private readonly Func<double> _clock;
     // Makes the weapon simulation of a new client, which tells the raid of its shots as the last one's did.
     private readonly Func<RaidWeapons, RaidWeapons> _newWeapons;
@@ -458,6 +460,41 @@ public sealed class RaidPlayer
     }
 
     // The skills of the skill tree, and those the worn augment brings.
+    /// <summary>When the player's Tracker Rounds mark ends, in world seconds; negative infinity while unmarked.</summary>
+    public double TaggedUntil
+    {
+        get
+        {
+            lock (_tagLock)
+            {
+                return _taggedUntil;
+            }
+        }
+    }
+
+    /// <summary>Whether the player is marked by Tracker Rounds at <paramref name="now"/> (world seconds).</summary>
+    /// <param name="now">World time, in seconds.</param>
+    /// <returns>True while the mark is active.</returns>
+    public bool IsTagged(double now) => now < TaggedUntil;
+
+    /// <summary>Marks the player as tracked for <paramref name="durationSeconds"/> from <paramref name="now"/>, extending any active mark.</summary>
+    /// <param name="durationSeconds">How long the mark lasts, in seconds.</param>
+    /// <param name="now">World time, in seconds.</param>
+    /// <returns>True if the mark was applied or extended.</returns>
+    public bool MarkTagged(double durationSeconds, double now)
+    {
+        if (durationSeconds <= 0 || !double.IsFinite(durationSeconds) || !double.IsFinite(now))
+        {
+            return false;
+        }
+
+        lock (_tagLock)
+        {
+            _taggedUntil = Math.Max(_taggedUntil, now + durationSeconds);
+            return true;
+        }
+    }
+
     internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
         IReadOnlyDictionary<long, AugmentDefinition> augments)
     {
