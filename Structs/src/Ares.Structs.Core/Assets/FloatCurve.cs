@@ -14,7 +14,7 @@ public static class FloatCurve
     public static double Evaluate(IReadOnlyList<FloatCurveKey> keys, double time, double fallback)
     {
         ArgumentNullException.ThrowIfNull(keys);
-        if (keys.Count == 0)
+        if (keys.Count == 0 || double.IsNaN(time))
         {
             return fallback;
         }
