@@ -1,6 +1,7 @@
 using Ares.Common.Game.Quests;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
@@ -17,11 +18,9 @@ public sealed class ShippedQuestTests
     // The goals that ask for something no raid has yet.
     private static readonly int[] s_missing =
     [
-        142010260, // Sparks Fly: destroy an ARC with a grenade
         246833053, // The Trifecta: destroy a Firefly's fuel tank
         287050823, // What Goes Around: destroy an ARC with a Fireball Burner
         302501732, // To The Skies: scan a crashed ARC Probe
-        324158970, // Safe Passage: destroy ARCs with a grenade
         429335775, // Disrupting the Frigate: loot its cargo
         514589778, // Boarding the Frigate: damage a Hydra
         557838337, // Disrupting the Frigate: destroy Vaporizers
@@ -133,9 +132,10 @@ public sealed class ShippedQuestTests
 
         private IEnumerable<ArcClass> Enemies(RaidGoal goal) => Arcs.All.Where(arc => data.QuestTargets.IsArc(goal.Target, arc.Class.Class));
 
-        // Raids have no thrown items: only weapons, with what they fire, and mines damage ARCs.
+        // Weapons, with what they fire, mines and the grenades raids have.
         private bool Damages(ItemDefinition item) =>
-            data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName);
+            data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName)
+            || (data.Items.ThrowablesByTechnicalName.TryGetValue(item.TechnicalName, out ThrowableDefinition? thrown) && WorldGrenades.IsStandardTimed(thrown));
 
         private bool Has(long item) => data.Items.All.Any(known => data.QuestTargets.IsItem(item, known));
     }
