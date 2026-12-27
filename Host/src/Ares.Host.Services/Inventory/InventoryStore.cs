@@ -135,8 +135,8 @@ public sealed partial class InventoryStore
                 Skills = Catalog.Skills.Tree.Fit(candidate.Skills),
             };
 
-            // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
-            // ARES does not grant.
+            // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, of which
+            // ARES grants only those of quests.
             if (Catalog.UnlockItems.Except(candidate.Unlocks).ToList() is [_, ..] missing)
             {
                 candidate = candidate with { Unlocks = [.. candidate.Unlocks, .. missing] };

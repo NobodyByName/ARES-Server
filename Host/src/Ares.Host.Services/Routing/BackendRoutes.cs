@@ -40,10 +40,10 @@ public delegate Task<ServiceReply> RouteHandler(BackendRequest request, Cancella
 public sealed record BackendRoute(RouteHandler Handler, bool RequiresIdentity = true, TimeSpan Delay = default);
 
 /// <summary>
-/// Every route Host serves, matched exactly on method and path: the game's backend API and ARES's own
-/// endpoints. Anything else is HTTP 501.
+/// Every route Host serves, matched exactly on method and path but for those below the quests' path: the game's
+/// backend API and ARES's own endpoints. Anything else is HTTP 501.
 /// </summary>
-public sealed class BackendRoutes
+public sealed partial class BackendRoutes
 {
     /// <summary>Path of the liveness check, answered for any method.</summary>
     private const string HealthPath = "/health";
@@ -172,7 +172,7 @@ public sealed class BackendRoutes
             key.Key == PersistentPlayerKeyNames.FirstStartupExtracted && string.Equals(key.Value, "true", StringComparison.OrdinalIgnoreCase))));
         Add(Get, ProgressionPaths.PcCafeList, _ => new PcCafeEventResponse([], [], new PcCafeAttendance(0, []),
             new PcCafeMission(0, []), time.GetUtcNow().ToUnixTimeSeconds(), StartAt: 0, EndAt: 0));
-        Player(Get, ProgressionPaths.Quests, (_, player) => player.Inventory.QuestsResponse());
+        AddQuests(log, time);
         Player(Get, ProgressionPaths.Inventory, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.InventoryAsync(token).ConfigureAwait(false)));
         Player(Post, ProgressionPaths.BatchOperation, async (request, player, token) =>
         {
@@ -222,7 +222,6 @@ public sealed class BackendRoutes
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
-        Player(Post, ProgressionPaths.ReconcileQuests, (_, player) => player.Inventory.ReconcileQuests(), TimeSpan.FromSeconds(20));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
@@ -246,11 +245,12 @@ public sealed class BackendRoutes
 
     /// <summary>
     /// The route for <paramref name="method"/> and <paramref name="path"/>, or one registered for any
-    /// method on that path, or null.
+    /// method on that path, or null. Every path below the quests' has one.
     /// </summary>
     public BackendRoute? Find(string method, string path)
     {
-        return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path));
+        return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path))
+            ?? (path.StartsWith(OtherQuestPaths, StringComparison.Ordinal) ? _otherQuests : null);
     }
 
     private static readonly (string Method, string Path)[] s_emptyReplies =

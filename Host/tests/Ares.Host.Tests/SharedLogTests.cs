@@ -14,7 +14,7 @@ public sealed partial class SharedLogTests : IDisposable
     private const string Raid = "0a1b2c3d-1111-2222-3333-444455556666";
 
     // Names of objects in the code that no log holds: tokens, stored documents and answers to the game.
-    private static readonly HashSet<string> s_notLogged = [.. "aud exp iat iss jti nbf sub requester since state_ settings inventory loadout skills _id played_at".Split(' ')];
+    private static readonly HashSet<string> s_notLogged = [.. "aud exp iat iss jti nbf sub requester since state_ settings inventory loadout skills quests _id played_at".Split(' ')];
 
     private static readonly JsonSerializerOptions s_relaxed = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -157,12 +157,14 @@ public sealed partial class SharedLogTests : IDisposable
             """{"status":200,"voice_join":{},"hidden_fields":2}""",
             """{"body_types":{"platform":"string","[hidden]":"string"},"undecoded_batch_operation":"[hidden]","players":3}""",
             """{"placeholder_classes":{"BP_Sock_C":2},"raid_bullet_call_hex":"[hidden]","game_port":"port-1"}""",
+            """{"refused_quest_change":"accept","quest_request_body":"[hidden]"}""",
             null,
         ], SharedLog.Rewrite(
         [
             """{"status":200,"home_address":"Main Street 1","voice_join":{"shoe_size":44}}""",
             """{"body_types":{"platform":"string","kaltorak":"string","velmira":"string"},"undecoded_batch_operation":{"name":"Kaltorak"},"players":3}""",
             """{"placeholder_classes":{"BP_Sock_C":2},"raid_bullet_call_hex":"00ff","game_port":7777}""",
+            """{"refused_quest_change":"accept","quest_request_body":{"kind":"Jane Doe","ids":[5]}}""",
             "ARES-Host: error: Kaltorak",
         ]));
     }

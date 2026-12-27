@@ -22,6 +22,45 @@ public sealed record QuestObjectiveState(
     [property: JsonPropertyName("amount")] int Amount,
     [property: JsonPropertyName("gameAssetId")] int GameAssetId);
 
+/// <summary>Request of <c>POST /v1/pioneer/quests/accept</c> and <c>/complete</c>.</summary>
+/// <param name="InstanceId">The player's own id of the quest.</param>
+public sealed record QuestRequest([property: JsonPropertyName("instanceId")] string? InstanceId);
+
+/// <summary>A quest a change opened.</summary>
+/// <param name="QuestInstanceId">The player's own id of the quest.</param>
+/// <param name="QuestGameAssetId">The quest's definition.</param>
+/// <param name="QuestState">See <see cref="QuestStatuses"/>.</param>
+/// <param name="QuestEtag">Version of the quest.</param>
+/// <param name="ExpiresAt">When the quest goes away; zero for never.</param>
+/// <param name="UpdatedAt">When it last changed.</param>
+public sealed record CreatedQuest(
+    [property: JsonPropertyName("questInstanceId")] string QuestInstanceId,
+    [property: JsonPropertyName("questGameAssetId")] int QuestGameAssetId,
+    [property: JsonPropertyName("questState")] string QuestState,
+    [property: JsonPropertyName("questEtag")] string QuestEtag,
+    [property: JsonPropertyName("expiresAt")] long ExpiresAt,
+    [property: JsonPropertyName("updatedAt")] long UpdatedAt);
+
+/// <summary>A quest a change moved to another state.</summary>
+/// <param name="QuestInstanceId">The player's own id of the quest.</param>
+/// <param name="QuestState">See <see cref="QuestStatuses"/>.</param>
+/// <param name="QuestEtag">Version of the quest.</param>
+/// <param name="UpdatedAt">When it last changed.</param>
+public sealed record UpdatedQuest(
+    [property: JsonPropertyName("questInstanceId")] string QuestInstanceId,
+    [property: JsonPropertyName("questState")] string QuestState,
+    [property: JsonPropertyName("questEtag")] string QuestEtag,
+    [property: JsonPropertyName("updatedAt")] long UpdatedAt);
+
+/// <summary>A goal whose amount a change set.</summary>
+/// <param name="QuestInstanceId">The player's own id of the goal's quest.</param>
+/// <param name="Amount">How much of the goal is done.</param>
+/// <param name="GameAssetId">The goal's node in the quest's definition.</param>
+public sealed record ChangedQuestObjective(
+    [property: JsonPropertyName("questInstanceId")] string QuestInstanceId,
+    [property: JsonPropertyName("amount")] int Amount,
+    [property: JsonPropertyName("gameAssetId")] int GameAssetId);
+
 /// <summary>A quest of the player that must be in a state before another one opens.</summary>
 /// <param name="QuestInstanceId">The player's own id of the quest that comes first.</param>
 /// <param name="RequiredState">The state it must be in, see <see cref="QuestStatuses"/>.</param>

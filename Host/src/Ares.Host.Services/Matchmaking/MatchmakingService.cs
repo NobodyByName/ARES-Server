@@ -77,6 +77,13 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         return inventory.TimedOfferTransactions(now);
     }
 
+    /// <summary><c>GET /v1/pioneer/quests</c> (<see cref="InventoryStore.QuestsResponse"/>), first reconciled like the inventory: a raid's result moves quests on.</summary>
+    public async Task<QuestsResponse> QuestsAsync(CancellationToken cancellationToken)
+    {
+        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        return inventory.QuestsResponse();
+    }
+
     // If Raid is unreachable or its reply is unusable, the saved inventory is served and the background reconcile retries.
     private async Task TryReconcileInventoryAsync(CancellationToken cancellationToken)
     {
@@ -222,6 +229,14 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <summary>Takes back the player's skill points (<see cref="InventoryStore.RefundSkills"/>) before the next allocation freezes the skills.</summary>
     public Task<ServiceReply> RefundSkillsAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         ChangeInventoryAsync(() => inventory.RefundSkills(now), cancellationToken);
+
+    /// <summary>Accepts a quest (<see cref="InventoryStore.AcceptQuest(string?, DateTimeOffset)"/>) before the next allocation freezes the quests.</summary>
+    public Task<ServiceReply> AcceptQuestAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.AcceptQuest(instanceId, now), cancellationToken);
+
+    /// <summary>Completes a quest (<see cref="InventoryStore.CompleteQuest(string?, DateTimeOffset)"/>) before the next allocation freezes the quests.</summary>
+    public Task<ServiceReply> CompleteQuestAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.CompleteQuest(instanceId, now), cancellationToken);
 
     // Makes one inventory change under the gate, once a raid result still held is settled and a lost raid's reservation released.
     private async Task<ServiceReply> ChangeInventoryAsync(Func<ServiceReply> change, CancellationToken cancellationToken)

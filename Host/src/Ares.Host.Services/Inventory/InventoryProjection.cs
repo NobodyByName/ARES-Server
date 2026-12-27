@@ -311,6 +311,14 @@ internal sealed class InventoryProjection
             throw new InvalidDataException($"The raids played must be 0 to {LevelTracks.MaximumAmount}");
         }
 
+        // Quests and goals the content no longer has are left out when they are shown, not refused here.
+        if (inventory.Quests.DistinctBy(quest => quest.QuestId).Count() != inventory.Quests.Count
+            || inventory.Quests.Any(quest => quest.State is not (QuestStatuses.Accepted or QuestStatuses.Completed)
+                || quest.Goals.Any(goal => goal.Amount < 0) || quest.Goals.DistinctBy(goal => goal.GoalId).Count() != quest.Goals.Count))
+        {
+            throw new InvalidDataException("Invalid quests");
+        }
+
         // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.
         _ = SkillRanks.Copy(inventory.Skills);
 

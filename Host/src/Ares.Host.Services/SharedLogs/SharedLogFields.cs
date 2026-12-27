@@ -76,7 +76,7 @@ internal static class SharedLogFields
         raid_arc_ground_fire raid_arc_inside raid_arc_jump raid_arc_laser raid_arc_leap raid_arc_missile raid_arc_part_destroyed raid_arc_ram raid_arc_shield
         raid_arc_shockwave raid_arc_shot raid_arc_shotgun raid_arc_shrapnel raid_arc_staggered raid_arc_stomp raid_arc_throw_off raid_arc_wreck_press_rejected raid_bullet_hit raid_capacity raid_carry raid_clock_pause raid_event raid_landing raid_loot
         raid_loot_open raid_pickup raid_player_damage raid_player_heal raid_player_life raid_players raid_results_unsettled raid_server raid_sky_lights
-        raid_slot raid_weather receive refused_downed_interactions refused_interaction_requests refused_skill_change refused_upgrade
+        raid_slot raid_weather receive refused_downed_interactions refused_interaction_requests refused_quest_change refused_skill_change refused_upgrade
         rejected_emote_calls rejected_inventory_log rejected_inventory_requests reload_log reloads_completed reported_speed requested round
         rtcp_received rtp_forwarded rtp_received rtp_rejected run runs scavenge scenario scrappy seed sequence service session_state shots shots_fired
         shoulder_swap_requests sideways simulated_airborne simulated_flashlight simulated_locomotion simulated_missing_frames simulated_shoulder_swap
@@ -92,7 +92,8 @@ internal static class SharedLogFields
     private const string Words = """
         admin_command arguments auth_scheme body_keys client_close console_error content_type database_error error event game_server grant host_admin
         local_matchmaking_cancel_error local_party message method party party_max_size path proximity query_keys raid raid_admin raid_error reason
-        received refused_offer response result rich_presence room shared_log_failed squad type unimplemented_local_route unknown_level warning
+        quest received refused_offer response result rich_presence room shared_log_failed squad type unimplemented_local_route
+        unknown_level unknown_quest_request warning
         """;
 
     private static readonly FrozenDictionary<string, SharedLogField> s_fields = new (SharedLogField Field, string Names)[]
@@ -108,7 +109,7 @@ internal static class SharedLogFields
         (SharedLogField.Trace, "exception"),
         (SharedLogField.Members, "not_sent placeholder_classes raid_traffic sections_ms unhandled_calls unreliable_not_sent"),
         (SharedLogField.SentMembers, "body_types nested_keys string_lengths"),
-        (SharedLogField.Hidden, "extension_hex mongodb_database raid_bullet_call_hex refused_batch_operations undecoded_batch_operation"),
+        (SharedLogField.Hidden, "extension_hex mongodb_database quest_request_body raid_bullet_call_hex refused_batch_operations undecoded_batch_operation"),
     }.SelectMany(group => group.Names.Split([' ', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries), (group, name) => KeyValuePair.Create(name, group.Field)).ToFrozenDictionary();
 
     /// <summary>The names of all fields.</summary>

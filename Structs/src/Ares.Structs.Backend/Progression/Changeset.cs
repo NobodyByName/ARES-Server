@@ -31,12 +31,12 @@ public sealed record ItemChanges(
     [property: JsonPropertyName("updated")] IReadOnlyList<InventoryItem> Updated,
     [property: JsonPropertyName("deleted")] IReadOnlyList<string> Deleted);
 
-/// <summary>Quests a change created or updated, each with all its goals; the element of the lists of single goals is not decoded yet.</summary>
+/// <summary>Quests a change opened or moved on, and the goals whose amounts it set for the first time or changed.</summary>
 public sealed record QuestChanges(
-    [property: JsonPropertyName("created")] IReadOnlyList<QuestState> Created,
-    [property: JsonPropertyName("updated")] IReadOnlyList<QuestState> Updated,
-    [property: JsonPropertyName("createdObjectives")] IReadOnlyList<UnknownQuestObjective> CreatedObjectives,
-    [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<UnknownQuestObjective> UpdatedObjectives);
+    [property: JsonPropertyName("created")] IReadOnlyList<CreatedQuest> Created,
+    [property: JsonPropertyName("updated")] IReadOnlyList<UpdatedQuest> Updated,
+    [property: JsonPropertyName("createdObjectives")] IReadOnlyList<ChangedQuestObjective> CreatedObjectives,
+    [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<ChangedQuestObjective> UpdatedObjectives);
 
 public sealed record StatChanges(
     [property: JsonPropertyName("scopedPlayerStats")] IReadOnlyList<UnknownScopedPlayerStat> ScopedPlayerStats);
@@ -53,7 +53,7 @@ public sealed record ProjectChanges(
     [property: JsonPropertyName("createdGoals")] IReadOnlyList<UnknownProjectGoal> CreatedGoals,
     [property: JsonPropertyName("updatedGoals")] IReadOnlyList<UnknownProjectGoal> UpdatedGoals);
 
-/// <summary>Response of <c>POST /v1/pioneer/quests/reconcile</c>.</summary>
+/// <summary>Response of <c>POST /v1/pioneer/quests/reconcile</c>, <c>/accept</c> and <c>/complete</c>.</summary>
 public sealed record ReconcileResponse([property: JsonPropertyName("changeset")] Changeset Changeset);
 
 /// <summary>Response of <c>POST /v1/pioneer/store/reconcile</c>.</summary>

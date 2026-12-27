@@ -14,9 +14,6 @@ internal sealed class QuestBook(IReadOnlyList<QuestDefinition> quests)
 
     private readonly Dictionary<int, QuestDefinition> _byId = quests.ToDictionary(quest => quest.Id);
 
-    /// <summary>The quest with <paramref name="questId"/>, or null.</summary>
-    internal QuestDefinition? Quest(int questId) => _byId.GetValueOrDefault(questId);
-
     /// <summary>The state the player has a quest in, see <see cref="QuestStatuses"/>; null while it is not open.</summary>
     internal static string? State(IReadOnlyList<PlayerQuestState> saved, QuestDefinition quest) =>
         saved.FirstOrDefault(state => state.QuestId == quest.Id)?.State
@@ -49,6 +46,33 @@ internal sealed class QuestBook(IReadOnlyList<QuestDefinition> quests)
     internal QuestDefinition? Find(long userId, string? instanceId) =>
         quests.FirstOrDefault(quest => string.Equals(InstanceId(userId, quest.Id), instanceId, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>What the client hears when <paramref name="quest"/> moved on from <paramref name="before"/> to <paramref name="after"/>: its state, the goals that got further and the quests that opened.</summary>
+    internal QuestChanges Changes(long userId, QuestDefinition quest, IReadOnlyList<PlayerQuestState> before, IReadOnlyList<PlayerQuestState> after)
+    {
+        string instance = InstanceId(userId, quest.Id);
+        PlayerQuestState state = after.First(changed => changed.QuestId == quest.Id);
+        Dictionary<int, int> known = (before.FirstOrDefault(old => old.QuestId == quest.Id)?.Goals ?? []).ToDictionary(goal => goal.GoalId, goal => goal.Amount);
+        ILookup<bool, ChangedQuestObjective> goals = Goals(quest, state).Where(goal => known.GetValueOrDefault(goal.GoalId) != goal.Amount)
+            .ToLookup(goal => known.ContainsKey(goal.GoalId), goal => new ChangedQuestObjective(instance, goal.Amount, goal.GoalId));
+        return new QuestChanges(
+            [.. quests.Where(other => other.Id != quest.Id && State(before, other) is null && State(after, other) is not null)
+                .Select(other => new CreatedQuest(InstanceId(userId, other.Id), other.Id, QuestStatuses.Awaiting, NoETag, 0, state.UpdatedAt))],
+            [new UpdatedQuest(instance, state.State, state.ETag, state.UpdatedAt)],
+            [.. goals[false]],
+            [.. goals[true]]);
+    }
+
+    /// <summary>
+    /// The goals a done quest was done with: of a group that needs only some of its nodes the first done ones, and optional ones
+    /// only when they are done.
+    /// </summary>
+    internal static IEnumerable<QuestGoal> DoneBy(QuestGoal goal, Func<int, int> amountOf) => goal.Kind switch
+    {
+        QuestGoalKind.Atomic => [goal],
+        QuestGoalKind.AllOf or QuestGoalKind.Sequence => goal.Children.Where(child => !child.Optional || child.IsDone(amountOf)).SelectMany(child => DoneBy(child, amountOf)),
+        _ => goal.Children.Where(child => child.IsDone(amountOf)).Take(Math.Max(goal.RequiredCount, 1)).SelectMany(child => DoneBy(child, amountOf)),
+    };
+
     /// <summary>The accepted quests, as a player takes them into a raid.</summary>
     internal IReadOnlyList<AcceptedQuest> Accepted(IReadOnlyList<PlayerQuestState> saved) =>
         [.. saved.Where(state => state.State == QuestStatuses.Accepted && _byId.ContainsKey(state.QuestId))
@@ -70,7 +94,7 @@ internal sealed class QuestBook(IReadOnlyList<QuestDefinition> quests)
 
         PlayerQuestState Advanced(PlayerQuestState state)
         {
-            if (state.State != QuestStatuses.Accepted || Quest(state.QuestId) is not { } quest)
+            if (state.State != QuestStatuses.Accepted || _byId.GetValueOrDefault(state.QuestId) is not { } quest)
             {
                 return state;
             }
@@ -85,11 +109,13 @@ internal sealed class QuestBook(IReadOnlyList<QuestDefinition> quests)
                 }
 
                 int amount = Math.Min(reported.Amount, action.Amount);
-                if (amount > amounts.GetValueOrDefault(reported.GoalId))
+                if (amount <= amounts.GetValueOrDefault(reported.GoalId))
                 {
-                    amounts[reported.GoalId] = amount;
-                    changed = true;
+                    continue;
                 }
+
+                amounts[reported.GoalId] = amount;
+                changed = true;
             }
 
             return changed ? state with { Goals = [.. amounts.Select(pair => new QuestGoalAmount(pair.Key, pair.Value))], ETag = etag, UpdatedAt = updatedAt } : state;

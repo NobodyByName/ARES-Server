@@ -1,10 +1,8 @@
-using System.Text.Json;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Quests;
 using Ares.Common.Testing;
 using Ares.Host.Services.Inventory;
-using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Tests;
@@ -45,16 +43,6 @@ public sealed class QuestTests : IDisposable
         Assert.Equal(new QuestInstanceEdge(quests[0].InstanceId, QuestStatuses.Completed), Assert.Single(quests[1].Edges));
 
         Assert.Equal([First, Second, Third], Create([Completed(First), Completed(Second)]).QuestsResponse().Quests.Select(quest => quest.GameAssetId));
-    }
-
-    [Fact]
-    public void Reconciling_gives_the_same_quests_and_changes_nothing()
-    {
-        InventoryStore store = Create([Accepted(First, 1)]);
-
-        QuestChanges changes = store.ReconcileQuests().Changeset.Quests;
-        Assert.Equal(JsonSerializer.Serialize(store.QuestsResponse().Quests, BackendJson.Options), JsonSerializer.Serialize(changes.Updated, BackendJson.Options));
-        Assert.Empty(changes.Created);
     }
 
     [Fact]
