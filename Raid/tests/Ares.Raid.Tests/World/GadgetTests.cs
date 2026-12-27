@@ -491,13 +491,13 @@ public sealed class GadgetTests
         long bandageAsset = TestGameData.Data.Items.ByTechnicalName[TestGameData.Items.HealingItems.First().Value.TechnicalName].AssetId;
         loadout = AddGadget(loadout, bandageAsset, 1, durability: 100);
         RaidInventory inventory = new(TestGameData.Items, loadout);
-        ulong bandage = 500;
+        const ulong Bandage = 500;
         Dictionary<Guid, ulong> objects = new()
         {
             [inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!.Id] = Ferro,
             [inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.UnarmedSlot]!.Id] = Unarmed,
             [inventory.Containers[inventory.Belt].Items[0]!.Id] = Hook,
-            [inventory.Containers[inventory.Belt].Items[1]!.Id] = bandage,
+            [inventory.Containers[inventory.Belt].Items[1]!.Id] = Bandage,
         };
         RaidWeapons weapons = new(inventory, TestGameData.Data);
 
@@ -518,7 +518,7 @@ public sealed class GadgetTests
         change++;
         for (int i = 0; i < 60; i++, frame++)
         {
-            weapons.Apply(new WeaponInput(frame, 0, bandage, change), objects);
+            weapons.Apply(new WeaponInput(frame, 0, Bandage, change), objects);
         }
 
         Assert.False(weapons.HoldsFrames(frame - 1));
