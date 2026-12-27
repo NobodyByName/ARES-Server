@@ -91,6 +91,21 @@ public sealed class MapRaidTests
 
     [Theory]
     [MemberData(nameof(Maps))]
+    public void Every_lighting_scenario_of_a_map_can_be_selected_explicitly(string name)
+    {
+        RaidGameData data = Load(name);
+        Assert.NotEmpty(data.Map.LightingScenarios);
+
+        foreach (LightingScenario scenario in data.Map.LightingScenarios)
+        {
+            RaidWorlds worlds = new(data, () => 0, lighting: scenario.Tag, random: () => 0);
+            worlds.Prepare(Guid.NewGuid().ToString(), [1]);
+            Assert.Equal(scenario.Tag, worlds.Current!.Lighting);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
     public void The_client_gets_every_way_out_once_its_levels_are_visible(string name)
     {
         ScriptedPlayer session = Playing(name);

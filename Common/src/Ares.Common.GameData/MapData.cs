@@ -255,6 +255,17 @@ public sealed class MapData
     /// <summary>The lighting choices of each round lighting group, in asset order.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<WeightedLighting>> RoundLightingGroups { get; }
 
+    /// <summary>Whether a round configuration specifies lighting choices of its own on this map.</summary>
+    /// <param name="round">The raid's round configuration.</param>
+    /// <returns>True when <paramref name="round"/> names a lighting group with at least one valid weighted choice on this map.</returns>
+    public bool HasRoundLightings(RoundConfiguration round)
+    {
+        ArgumentNullException.ThrowIfNull(round);
+        return round.LightingGroup is { } group
+            && RoundLightingGroups.TryGetValue(group, out IReadOnlyList<WeightedLighting>? choices)
+            && choices.Any(choice => choice.Weight > 0 && LightingScenarios.Any(row => row.Tag == choice.Tag));
+    }
+
     /// <summary>
     /// What a raid under a round configuration draws its lighting from: the choices of its lighting group, or the map's
     /// <see cref="RaidLightings"/> when it names none or the map has no choice for it.

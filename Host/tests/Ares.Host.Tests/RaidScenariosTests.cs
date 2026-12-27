@@ -70,11 +70,12 @@ public sealed class RaidScenariosTests
         }).Build();
 
         RaidScenarios scenarios = RaidScenarios.Of(data, MapConditionPlan.None);
-        Assert.Equal(["Lighting.Day", "Lighting.Elsewhere"], scenarios.Find("TheDam")!.Lightings);
+        Assert.Equal(["Lighting.Day", "Lighting.Night", "Lighting.Elsewhere"], scenarios.Find("TheDam")!.Lightings);
 
         scenarios.RequireLighting("Lighting.Day");
-        CommandLineException error = Assert.Throws<CommandLineException>(() => scenarios.RequireLighting("Lighting.Night"));
-        Assert.Contains("no offered map has Lighting.Night; they have Lighting.Day, Lighting.Elsewhere", error.Message, StringComparison.Ordinal);
+        scenarios.RequireLighting("Lighting.Night");
+        CommandLineException error = Assert.Throws<CommandLineException>(() => scenarios.RequireLighting("Lighting.Unknown"));
+        Assert.Contains("no offered map has Lighting.Unknown; they have Lighting.Day, Lighting.Elsewhere, Lighting.Night", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

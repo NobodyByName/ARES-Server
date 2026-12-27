@@ -669,8 +669,8 @@ globalThis.AresContent = {
                 {
                   "name": "Hazy Day",
                   "technical": "DA_SessionMod_Weather_TheDam_HazyDay",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
@@ -788,8 +788,8 @@ globalThis.AresContent = {
                 {
                   "name": "Golden Overcast",
                   "technical": "DA_SessionMod_Weather_BuriedCity_GoldenOvercast",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Misty Morning",
@@ -818,8 +818,8 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_BuriedCity_Thunderstorm",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Windy Storm",
@@ -935,8 +935,8 @@ globalThis.AresContent = {
                 {
                   "name": "Pink Morning",
                   "technical": "DA_SessionMod_Weather_Spaceport_PinkMorning",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Thunderstorm",
@@ -1182,8 +1182,8 @@ globalThis.AresContent = {
                 {
                   "name": "Red Dawn",
                   "technical": "DA_SessionMod_Weather_RivenTides_RedDawn",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Sand Storm",
@@ -1277,8 +1277,8 @@ globalThis.AresContent = {
                 {
                   "name": "Default Day",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_DefaultDay",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Frigate Overcast",
@@ -1307,8 +1307,8 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Thunderstorm",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 }
               ]
             },
@@ -1359,8 +1359,8 @@ globalThis.AresContent = {
                 {
                   "name": "Default Day",
                   "technical": "DA_SessionMod_Weather_MountainCompound_DefaultDay",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Emergency Eve",

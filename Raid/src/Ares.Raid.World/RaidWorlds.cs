@@ -57,14 +57,17 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         GameData = gameData ?? throw new ArgumentNullException(nameof(gameData));
         Clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _random = random ?? (() => RandomNumberGenerator.GetInt32(int.MaxValue));
-        if (lighting is not null && !gameData.Map.RaidLightings.Any(row => row.Tag == lighting))
+        if (lighting is not null && !gameData.Map.LightingScenarios.Any(row => row.Tag == lighting))
         {
             throw new ArgumentException("Not a lighting of this map.", nameof(lighting));
         }
 
         Condition = condition;
-        _lightings = gameData.Map.LightingsOf(condition ?? gameData.Map.Rounds[0]);
-        _lighting = _lightings.Any(choice => choice.Tag == lighting) ? lighting : null;
+        RoundConfiguration round = condition ?? gameData.Map.Rounds[0];
+        _lightings = gameData.Map.LightingsOf(round);
+        _lighting = lighting is not null && (!gameData.Map.HasRoundLightings(round) || _lightings.Any(choice => choice.Tag == lighting))
+            ? lighting
+            : null;
         Collision = trees ?? (collision is null ? null : new CollisionTrees(collision, arrivals is null ? null : ArrivalCollision.Without(arrivals, OtherShips(gameData.Data, condition))));
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
         ReplicationCatalog catalog = WorldImports.WithLevelScript(
