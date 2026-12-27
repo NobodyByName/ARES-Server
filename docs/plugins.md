@@ -196,6 +196,7 @@ There are bigger examples in [`SamplePlugins`](../SamplePlugins/), to read and t
 | --- | --- |
 | [Extended free loadout](../SamplePlugins/ExtendedFreeLoadout/) (Host) | Changing a value, bigger settings, checking item names, a console command |
 | [PvE only](../SamplePlugins/PveOnly/) (Raid) | Players can't hurt each other: answering a question of ARES |
+| [Permadeath](../SamplePlugins/Permadeath/) (both) | Who dies starts over: telling Host about a raid, changing what a player owns, storing data for each player |
 
 ### A plugin for the raids
 
@@ -219,7 +220,26 @@ public sealed class PveOnlyPlugin : RaidPlugin
 }
 ```
 
-A plugin for both servers has two projects and two DLLs in one folder, and one `settings.json` for both.
+### A plugin for both servers
+
+It has two projects, whose DLLs go into the same folder, and one `settings.json` for both. The halves run in different processes, so they
+can't call each other. What happens in a raid reaches Host with the result of each player:
+
+1. The half in the raid returns a JSON value from `ResultFor`, for each player when their raid is over.
+2. The half in Host gets it as `fromRaid` in `ChangeSettledInventory`, just before Host saves what the player owns now.
+
+What you can count on:
+
+- `fromRaid` is `null` when your half in the raid returned `null`, threw an error, or returned too much. Host saves the player's result all
+  the same. So let `null` mean "nothing special happened".
+- A raid that crashes has no results at all, and Host doesn't ask you anything. The same goes for a player who never connected. They keep
+  what they owned before the raid.
+- A value has at most 4 KB as JSON, and those of all plugins for one player 16 KB together. One that is too large is left out and logged.
+- A plugin only gets what its own half sent.
+- Host may ask you twice about the same raid if it couldn't save the first time. `result.TicketId` is the same then.
+
+You can change the inventory, but you can't get in the way of it: if your hook throws, or returns something Host can't save, the log says so
+and the player gets what ARES gave them.
 
 ### What a plugin's code can do
 
@@ -231,6 +251,7 @@ The others cost nothing.
 | `OnStarted` | Host is ready and lets nobody in yet. Read and check your settings here. `services` gives you Host's services, such as `LoadoutDefinitions`, the items |
 | `Commands` | Your commands in Host's console and its operator API. Read once, after `OnStarted`. The name must be free |
 | `ChangeFreeLoadout` | A free loadout is made. Return the one to give |
+| `ChangeSettledInventory` | A raid is over for a player, and Host is about to save what they own now. Return what to save. What every account has from the start, Host puts back if it's missing |
 
 | `RaidPlugin` | When, and what for |
 | --- | --- |
@@ -240,11 +261,36 @@ The others cost nothing.
 | `CanHurt` | A player is about to hurt another with a shot, a blast or fire, or to knock out a downed one. Answer `true` (also in a ceasefire), `false`, or `null` to leave it to ARES. Nobody asks about players who hurt themselves |
 | `OnPlayerDied` | A player's character died: when, of what, and by whom |
 | `OnArcDamaged` | An ARC took damage, or was destroyed by it |
+| `ResultFor` | A player has left the raid for good, and `OnPlayerDied` has run if they died. Return what your half in Host should know, or `null` |
 
 In every hook, `Plugin` has your id, `Plugin.Log(…)` and `Plugin.Settings<T>()`. The settings are read into a type of yours: every name in
 `settings.json` needs a member in it, and the other way round, unless the member has a default.
 
-Good to know:
+### Keep data
+
+A plugin in Host can keep data in Host's database, with `Store`:
+
+```csharp
+public sealed record Season(int Number, DateTimeOffset Started);
+public sealed record Score(int Kills, int Deaths = 0);
+
+Store.Write("season", new Season(1, DateTimeOffset.UtcNow)); // One value for each key.
+Season? season = Store.Read<Season>("season");               // null when there is none.
+
+Store.WritePlayer(userId, new Score(3));                     // One value for each player.
+Score? score = Store.ReadPlayer<Score>(userId);
+```
+
+- The data is your plugin's alone. Another plugin can use the same key without getting in your way.
+- What you keep for a player is deleted together with their account. So keep nothing about a player under a key of your own.
+- The data stays when the plugin is off, updated or deleted. Write `null` to delete a value.
+- A value has at most 256 KB as JSON. `Store` throws an error with the reason when one is too large, or when the player has no account.
+- In a newer version of your plugin, give a member you add a default value, like `Deaths` above. Then it can still read what the old one wrote.
+- Every call goes to the database. One or two in a hook are fine, but not one for every player in a loop.
+
+A raid can't use the database. Send what matters to Host with `ResultFor`.
+
+### Good to know
 
 - **Several plugins on one hook** run in load order. When a hook changes something, each gets what the one before it returned. When a hook
   asks something, the last answer that isn't `null` wins, and the log says once that two plugins disagree.
@@ -252,7 +298,7 @@ Good to know:
   doesn't start, while Host runs on. A hook that throws later is logged, and ARES goes on as if your plugin had said nothing. The log has
   the full error the first time, and once a minute if it keeps happening.
 - **Be quick.** The server waits for a hook: Host sometimes while a player's inventory is locked, and a raid with everybody in it. No files,
-  network or waiting there.
+  network or waiting there. `Store` is quick enough for Host.
 - **Threads:** several requests can call a hook of Host at the same time, so be careful with fields you change. In a raid the hooks run
   one after the other. Don't touch the raid from a thread or task of your own.
 - **A raid ends, its plugin too.** Every raid makes a new object of your class. What you keep in its fields is gone afterwards, and other
