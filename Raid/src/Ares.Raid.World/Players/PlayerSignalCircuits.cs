@@ -21,15 +21,6 @@ internal sealed class PlayerSignalCircuits : ITimedFamily, IHeldDevices<int>
     /// <summary>Creates the signal circuits of a connection that has none of them yet.</summary>
     public PlayerSignalCircuits(ChannelRange channels) => _devices = new PlacedDeviceChannels<SignalDevice>(channels);
 
-    /// <summary>Drop zones and relays whose state this client has.</summary>
-    public int Ready => _devices.Ready;
-
-    /// <summary>Objects this player inserted.</summary>
-    public int Filled { get; private set; }
-
-    /// <summary>Uses refused because the player carried nothing the drop zone takes.</summary>
-    public int EmptyHands { get; private set; }
-
     /// <inheritdoc />
     public IPlayerFamily Copy()
     {
@@ -55,11 +46,7 @@ internal sealed class PlayerSignalCircuits : ITimedFamily, IHeldDevices<int>
             return true;
         }
 
-        if (!raid.CarriesForSignalDropzone(player.Member.Id, device))
-        {
-            EmptyHands++;
-        }
-        else
+        if (raid.CarriesForSignalDropzone(player.Member.Id, device))
         {
             _progressBefore = raid.SignalCircuits.Get(device).Progress;
             _hold.Start(player, this, device, request, now);
@@ -109,16 +96,8 @@ internal sealed class PlayerSignalCircuits : ITimedFamily, IHeldDevices<int>
 
     void IHeldDevices<int>.LetGo(IPlayerChannelsContext player) => player.Raid.SignalCircuits!.Release(player.Member.Id);
 
-    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame)
-    {
-        if (player.Raid.SignalCircuits!.Get(device).Progress <= _progressBefore)
-        {
-            return false;
-        }
-
-        Filled++;
-        return true;
-    }
+    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame) =>
+        player.Raid.SignalCircuits!.Get(device).Progress > _progressBefore;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

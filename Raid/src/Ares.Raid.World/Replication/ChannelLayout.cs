@@ -124,14 +124,14 @@ public sealed class ChannelLayout
     /// <param name="birdFlocks">Number of flocks of birds.</param>
     /// <param name="crashedArcs">Number of crashed ARC Couriers and Probes.</param>
     /// <param name="landedProbes">Number of ARC Probes that land during the raid.</param>
+    /// <param name="iceBlockers">Number of walls of ice.</param>
     /// <param name="powerStations">Number of power stations.</param>
     /// <param name="signalDevices">Number of signal drop zones and relays.</param>
-    /// <param name="iceBlockers">Number of walls of ice.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
         int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
-        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int powerStations = 0, int signalDevices = 0, int iceBlockers = 0)
+        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -183,9 +183,9 @@ public sealed class ChannelLayout
         LandedProbeMotions = new ChannelRange(LandedProbes.End, landedProbes);
         BuriedMines = new ChannelRange(LandedProbeMotions.End, BuriedMineChannels);
         Grenades = new ChannelRange(BuriedMines.End, GrenadeChannels);
-        PowerStations = new ChannelRange(Grenades.End, powerStations);
+        IceBlockers = new ChannelRange(Grenades.End, iceBlockers);
+        PowerStations = new ChannelRange(IceBlockers.End, powerStations);
         SignalDevices = new ChannelRange(PowerStations.End, signalDevices);
-        IceBlockers = new ChannelRange(SignalDevices.End, iceBlockers);
     }
 
     private const int GrenadeChannels = 16;
@@ -349,14 +349,14 @@ public sealed class ChannelLayout
     /// <summary>The channels the standard timed grenades share.</summary>
     public ChannelRange Grenades { get; }
 
+    /// <summary>The map's walls of ice, one channel each; none on a map without any.</summary>
+    public ChannelRange IceBlockers { get; }
+
     /// <summary>The map's power stations, one channel each.</summary>
     public ChannelRange PowerStations { get; }
 
     /// <summary>The drop zones and relays of the map's signal circuits, one channel each.</summary>
     public ChannelRange SignalDevices { get; }
-
-    /// <summary>The map's walls of ice, one channel each; none on a map without any.</summary>
-    public ChannelRange IceBlockers { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
