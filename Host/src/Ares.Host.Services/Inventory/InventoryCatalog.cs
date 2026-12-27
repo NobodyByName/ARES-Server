@@ -309,7 +309,7 @@ public sealed class InventoryCatalog
     public long? StationAssetId(string technicalName) => _stations.TryGetValue(technicalName, out long station) ? station : null;
 
     /// <summary>Technical name of the workshop station level <paramref name="assetId"/>; null when it is not one.</summary>
-    public string? StationName(long assetId) => _technicalNames.GetValueOrDefault(assetId) is { } name && _stations.ContainsKey(name) ? name : null;
+    public string? StationName(long assetId) => _stations.FirstOrDefault(station => station.Value == assetId).Key;
 
     /// <summary>Technical names of Scrappy's levels, which an operator can give him.</summary>
     public IReadOnlyList<string> ScrappyNames => [.. _scrappyLevels.Keys];
