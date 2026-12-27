@@ -107,6 +107,24 @@ public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
         return database.InsertAccount(RandomUserId(), record) ? AccountCreateResult.Created : AccountCreateResult.NameTaken;
     }
 
+    /// <summary>Creates an account from a client-supplied SRP verifier without ever seeing the password.</summary>
+    internal AccountCreateResult CreateWithVerifier(string name, SrpVerifierRecord srp)
+    {
+        if (!IsValidName(name))
+        {
+            return AccountCreateResult.InvalidName;
+        }
+
+        string key = NameKey(name);
+        if (database.FindAccountByName(key) is not null)
+        {
+            return AccountCreateResult.NameTaken;
+        }
+
+        AccountRecord record = new(name, key, RandomUserId(), time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
+        return database.InsertAccount(RandomUserId(), record) ? AccountCreateResult.Created : AccountCreateResult.NameTaken;
+    }
+
     /// <summary>Deletes an account and all its player data.</summary>
     /// <returns>The deleted account, or null when none has that name.</returns>
     public Account? Delete(string name)

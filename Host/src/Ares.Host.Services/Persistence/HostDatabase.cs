@@ -82,6 +82,7 @@ public sealed partial class HostDatabase : IDisposable
             new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("launchKey.hash"), new CreateIndexOptions { Sparse = true }),
         ]));
         InitializeSocial();
+        InitializeInvites();
     }
 
     /// <summary>Stores a new account with empty game settings and inventory.</summary>

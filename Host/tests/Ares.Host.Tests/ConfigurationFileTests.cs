@@ -232,6 +232,7 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("skill-reset-coins = 1000001", "--skill-reset-coins must be 0-1000000")]
     [InlineData("client-feature-flags = Periodic", "--client-feature-flags expects flag names")]
     [InlineData("client-feature-flags = !", "--client-feature-flags expects flag names")]
+    [InlineData("registration = enabled", "--registration must be off, invite or open")]
     [InlineData("config = another.conf", "unknown setting")]
     public void Bad_files_fail_explicitly(string content, string expected)
     {
@@ -247,6 +248,16 @@ public sealed class ConfigurationFileTests : IDisposable
             Parse().Settings.ClientFeatureFlags);
         Write("client-feature-flags =");
         Assert.Empty(Parse().Settings.ClientFeatureFlags);
+    }
+
+    [Theory]
+    [InlineData("off", Ares.Host.Services.Accounts.RegistrationMode.Off)]
+    [InlineData("invite", Ares.Host.Services.Accounts.RegistrationMode.Invite)]
+    [InlineData("open", Ares.Host.Services.Accounts.RegistrationMode.Open)]
+    public void Registration_mode_accepts_off_invite_and_open(string value, Ares.Host.Services.Accounts.RegistrationMode expected)
+    {
+        Write($"registration = {value}");
+        Assert.Equal(expected, Parse().Settings.Registration);
     }
 
     [Fact]

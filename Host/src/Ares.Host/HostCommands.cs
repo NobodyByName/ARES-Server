@@ -25,8 +25,10 @@ namespace Ares.Host;
 /// <param name="ArcParts">The bone names of the ARCs' parts, which the console completes.</param>
 /// <param name="Social">Friends; null where the friend command is unavailable.</param>
 /// <param name="Voice">Host's voice server; null when voice chat is off.</param>
+/// <param name="Invites">One-time registration invites; null where the invite command is unavailable.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
-    IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null);
+    IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null,
+    InviteDirectory? Invites = null);
 
 /// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
 /// <param name="StatusCode">HTTP status code of the raid's answer.</param>
@@ -96,6 +98,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         Skills,
         Quests,
         Friends,
+        Invites,
         Voice,
         SharedLogs,
     ];
