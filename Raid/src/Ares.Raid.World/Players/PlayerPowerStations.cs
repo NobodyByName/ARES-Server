@@ -41,17 +41,14 @@ internal sealed class PlayerPowerStations : ITimedFamily, IHeldDevices<int>
             return false;
         }
 
-        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target))
+        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target)
+            || !raid.CarriesForPowerStation(player.Member.Id, station))
         {
             return true;
         }
 
-        if (raid.CarriesForPowerStation(player.Member.Id, station))
-        {
-            _dropsBefore = raid.PowerStations.Get(station).Drops;
-            _hold.Start(player, this, station, request, now);
-        }
-
+        _dropsBefore = raid.PowerStations.Get(station).Drops;
+        _hold.Start(player, this, station, request, now);
         return true;
     }
 

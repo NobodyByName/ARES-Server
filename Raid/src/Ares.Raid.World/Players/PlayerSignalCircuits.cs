@@ -41,17 +41,14 @@ internal sealed class PlayerSignalCircuits : ITimedFamily, IHeldDevices<int>
             return false;
         }
 
-        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target))
+        if (repeated || (request.Request & PendulumInput.PressRequest) == 0 || !Usable(player, request.Target)
+            || !raid.CarriesForSignalDropzone(player.Member.Id, device))
         {
             return true;
         }
 
-        if (raid.CarriesForSignalDropzone(player.Member.Id, device))
-        {
-            _progressBefore = raid.SignalCircuits.Get(device).Progress;
-            _hold.Start(player, this, device, request, now);
-        }
-
+        _progressBefore = raid.SignalCircuits.Get(device).Progress;
+        _hold.Start(player, this, device, request, now);
         return true;
     }
 
