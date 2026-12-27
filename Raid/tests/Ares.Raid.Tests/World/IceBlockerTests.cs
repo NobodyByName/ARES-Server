@@ -144,6 +144,34 @@ public sealed class IceBlockerTests
         Assert.Equal((IceBlockerHealthChange.Fire, true), (walls.View(Wall).Change, walls.View(Wall).Health < health));
     }
 
+    /// <summary>
+    /// A railgun's shot goes through characters, but ends in a wall. A client that says it hit the wall several times, such as
+    /// each of its boxes, or something behind it, is not believed.
+    /// </summary>
+    [Fact]
+    public void A_shot_that_goes_through_others_hurts_a_wall_once()
+    {
+        double once = Health(1);
+        Assert.InRange(once, 1, 99);
+        Assert.Equal(once, Health(3), 1e-6);
+        return;
+
+        static double Health(int hits)
+        {
+            ScriptedPlayer player = Doorway(FirearmRig.Loadout("DA_Item_Special_Railgun_01", 20));
+            player.Member.Weapons.Apply(new WeaponInput(FirearmRig.Drawn, 0, 0, 0));
+            BulletHitTests.Shoot(player, 1);
+            Vector3D shooter = Before(player, 200, 150);
+            player.Settle(30, player.Raid.Clock(), shooter);
+            Vector3D face = Before(player, 0, 150);
+            ActorInstanceHandle wall = ActorInstanceHandle.Of(player.Raid.IceBlockerCatalog!.Actor(Wall));
+            HitResult hit = new() { BlockingHit = true, Location = face, ImpactPoint = face, TraceStart = shooter, TraceEnd = face, HitObject = wall };
+            BulletHitTests.Call(player, new BulletHitReport(FunctionNames.ServerHandleClientPenetrationHits, 1, 5f, [.. Enumerable.Repeat(hit, hits)], []));
+            Assert.Equal(1, player.Member.Weapons.ShotsFired);
+            return player.Raid.IceBlockers!.View(Wall).Health;
+        }
+    }
+
     /// <summary>The client only says how far the pellets went.</summary>
     [Fact]
     public void The_pellets_of_an_energy_shotgun_break_a_wall()

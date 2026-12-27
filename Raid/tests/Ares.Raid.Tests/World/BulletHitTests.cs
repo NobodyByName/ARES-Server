@@ -306,7 +306,10 @@ public sealed class BulletHitTests
     // A hit whose trace is longer than any number.
     private static HitResult Endless(HitResult hit) => hit with { TraceStart = hit.TraceStart with { X = -1.7e308 }, TraceEnd = hit.TraceEnd with { X = 1.7e308 } };
 
-    private static void Call(ScriptedPlayer session, BulletProxyCall call) =>
+    /// <summary>A player's client makes a call about its bullets.</summary>
+    /// <param name="session">The player.</param>
+    /// <param name="call">The call.</param>
+    internal static void Call(ScriptedPlayer session, BulletProxyCall call) =>
         session.ComponentCall(ControllerChannel, session.Player.Controller, BulletProxyCall.ComponentName, Block(call));
 
     // A player whose gun has fired so many shots.
@@ -319,8 +322,11 @@ public sealed class BulletHitTests
         return session;
     }
 
-    // Holds the trigger, aiming, until the gun has fired so many shots, from the frame after the given one on.
-    private static void Shoot(ScriptedPlayer session, int shots, uint after = FirearmRig.Drawn)
+    /// <summary>Holds the trigger, aiming, until the gun has fired so many shots.</summary>
+    /// <param name="session">The player.</param>
+    /// <param name="shots">How many shots it has fired then, those before included.</param>
+    /// <param name="after">The input frame before the first one that does.</param>
+    internal static void Shoot(ScriptedPlayer session, int shots, uint after = FirearmRig.Drawn)
     {
         RaidWeapons weapons = session.Member.Weapons;
         for (uint frame = after + 1; weapons.ShotsFired < shots; frame++)

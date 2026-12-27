@@ -47,8 +47,10 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Whether a client's hit on an object landed on a wall of ice.
-    private bool IsIceWall(ulong actor) => IceBlockerCatalog?.Find(actor) is not null;
+    /// <summary>Whether a client's hit on an object landed on a wall of ice.</summary>
+    /// <param name="actor">The object's network id; 0 for none.</param>
+    /// <returns>Whether it is one.</returns>
+    internal bool IsIceWall(ulong actor) => IceBlockerCatalog?.Find(actor) is not null;
 
     // Lands a player's bullet on the wall of ice their client says it hit, if it landed there: the damage of the shot over its
     // distance, and the fire of an incendiary one.
