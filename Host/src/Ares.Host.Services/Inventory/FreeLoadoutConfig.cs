@@ -7,14 +7,12 @@ public sealed class FreeLoadoutConfig(FreeLoadoutRules rules)
 {
     /// <summary>
     /// Builds a fresh, isolated <see cref="PlayerLoadoutState"/> of one kit, picked using <paramref name="nextInt"/>, with newly generated
-    /// instance IDs. Uses the extended pools when <paramref name="extended"/> is true or when <c>extended.enabled</c> is set in
-    /// <c>free-loadout.json</c>.
+    /// instance IDs. Rolls from the extended pools instead when <c>extended.enabled</c> is set in <c>free-loadout.json</c>.
     /// </summary>
-    public PlayerLoadoutState BuildLoadoutState(DateTimeOffset now, Func<int, int>? nextInt = null, bool? extended = null)
+    public PlayerLoadoutState BuildLoadoutState(DateTimeOffset now, Func<int, int>? nextInt = null)
     {
-        bool useExtended = extended ?? rules.Extended?.Enabled ?? false;
-        return useExtended && rules.Extended is not null
-            ? BuildExtendedLoadoutState(now, rules.Extended, nextInt ?? Random.Shared.Next)
+        return rules.Extended is { Enabled: true } extended
+            ? BuildExtendedLoadoutState(now, extended, nextInt ?? Random.Shared.Next)
             : BuildStandardLoadoutState(now, nextInt);
     }
 
