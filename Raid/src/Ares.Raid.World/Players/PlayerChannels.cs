@@ -821,9 +821,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         return nearest;
     }
 
+    // The downed player a running defibrillator use is on is held in place. Set on every call: another player's use on the
+    // same character may have ended and let go of it.
     private void UpdateDefibTarget()
     {
-        if (_member.Weapons.UseState is { BeingUsed: true, Item: var itemId }
+        if (_member.Weapons.UseState is { BeingUsed: true, Item: Guid itemId }
             && _member.Inventory.Carried.SelectMany(container => container.Items).OfType<ContainerItem>().FirstOrDefault(item => item.Id == itemId) is { } held
             && _member.Inventory.Items.HealingItems.TryGetValue(held.AssetIndex, out HealingItemDefinition? healing)
             && healing.Kind == HealingEffectKind.Revive
@@ -833,9 +835,9 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 ClearDefibTarget();
                 _defibTargetId = target.Id;
-                target.Vitals.SetDefibInProgress(true);
             }
 
+            target.Vitals.SetDefibInProgress(true);
             return;
         }
 
