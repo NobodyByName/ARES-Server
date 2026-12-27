@@ -33,17 +33,18 @@ public sealed class AugmentSkillTests
     }
 
     [Theory]
-    [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, "CharacterSkillEffect.EmergencySmoke")]
-    [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, "CharacterSkillEffect.MobileRepair")]
-    [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, "CharacterSkillEffect.RevivalTopUp")]
-    public void Switched_augment_skills_load_with_expected_tags_and_remain_unapplied(string name, long assetId, string grantedTag)
+    [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, GameNames.SkillTags.EmergencySmoke)]
+    [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, GameNames.SkillTags.MobileRepair)]
+    [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, GameNames.SkillTags.RevivalTopUp)]
+    public void Switched_augment_skills_load_with_expected_tags_and_are_applied(string name, long assetId, string grantedTag)
     {
         CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(assetId);
         Assert.NotNull(skill);
         Assert.Equal(name, skill.Name);
         Assert.Null(skill.LevelTag);
         Assert.Equal([grantedTag], skill.Effect.GrantedTags);
-        Assert.False(TestGameData.Raid.Skills.Contains(skill));
+        Assert.Contains(grantedTag, AppliedSkills.Tags);
+        Assert.True(TestGameData.Raid.Skills.Contains(skill));
     }
 
     [Fact]
@@ -321,7 +322,7 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        AugmentSkillRules rules = new(1, 25.5, 5, 15);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 30, 10, 2, 1);
         ShieldBreakStaminaBoost boost = new(vitals, rules);
 
         // Non-breaking hit does not trigger.
@@ -460,5 +461,111 @@ public sealed class AugmentSkillTests
         ScriptedPlayer withSkill = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
         withSkill.Possess();
         Assert.Equal(RaidWeapons.DefaultQuickdrawEquipMultiplier, withSkill.Member.Weapons.EquipTimeMultiplier);
+    }
+
+    [Fact]
+    public void Emergency_smoke_triggers_on_shield_break_and_respects_cooldown()
+    {
+        double[] clock = [Start];
+        PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 30, 10, 2, 1);
+        ShieldBreakSmoke smoke = new(vitals, rules);
+
+        // Non-breaking hit does not trigger.
+        PlayerDamageOutcome chip = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 1, ArmorZone.Body));
+        Assert.False(chip.ShieldBroke);
+        Assert.Equal(0, smoke.TriggerCount);
+        Assert.False(smoke.TakeTrigger());
+
+        // First break deploys smoke once.
+        double fullShield = vitals.Shield.MaxHealth;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal(1, smoke.TriggerCount);
+        Assert.Equal(Start, smoke.TriggeredAt);
+        Assert.True(smoke.TakeTrigger());
+        Assert.False(smoke.TakeTrigger());
+
+        // Second break during cooldown is ignored.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + rules.EmergencySmokeCooldownSeconds - 0.1;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal(1, smoke.TriggerCount);
+        Assert.False(smoke.TakeTrigger());
+
+        // Break after cooldown triggers again.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        clock[0] = Start + rules.EmergencySmokeCooldownSeconds;
+        Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
+        Assert.Equal(2, smoke.TriggerCount);
+        Assert.True(smoke.TakeTrigger());
+
+        // Downed character does not deploy smoke on shield break.
+        vitals.Heal(vitals.MaxHealth);
+        Assert.True(vitals.SetShieldHealth(fullShield));
+        Assert.True(vitals.Down());
+        clock[0] += rules.EmergencySmokeCooldownSeconds;
+        vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body));
+        Assert.Equal(2, smoke.TriggerCount);
+    }
+
+    [Fact]
+    public void Revival_healing_cloud_heals_revived_target_until_duration_full_or_downed()
+    {
+        double[] clock = [Start];
+        PlayerVitals target = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
+            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 30, 10, 2, 1);
+        RevivalHealingCloud cloud = new(rules);
+
+        Assert.True(target.Down());
+        Assert.True(target.ReviveAt(30));
+        cloud.Trigger(target, Start);
+        Assert.True(cloud.IsActive);
+        Assert.Equal(rules.RevivalTopUpDurationSeconds, cloud.TakeEffectDuration());
+        Assert.Null(cloud.TakeEffectDuration());
+
+        cloud.Advance(Start + 0.5);
+        Assert.Equal(30, target.Health, 6);
+
+        cloud.Advance(Start + 1);
+        Assert.Equal(32, target.Health, 6);
+
+        cloud.Advance(Start + 10);
+        Assert.Equal(50, target.Health, 6);
+        Assert.False(cloud.IsActive);
+
+        // Going down ends an active cloud early.
+        Assert.True(target.Down());
+        Assert.True(target.ReviveAt(30));
+        cloud.Trigger(target, Start + 20);
+        Assert.True(cloud.IsActive);
+        Assert.True(target.Down());
+        cloud.Advance(Start + 21);
+        Assert.False(cloud.IsActive);
+    }
+
+    [Fact]
+    public void Raid_applies_remaining_augment_skills_only_when_equipped()
+    {
+        ScriptedPlayer withoutSkills = new(loadout: InventoryTests.StandardLoadout());
+        withoutSkills.Possess();
+        Assert.Null(withoutSkills.Member.ShieldBreakSmoke);
+        Assert.Null(withoutSkills.Member.RevivalCloud);
+        Assert.False(withoutSkills.Member.Skills.Has(GameNames.SkillTags.MobileRepair));
+
+        SkillRank[] skills =
+        [
+            PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.EmergencySmoke)),
+            PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.MobileRepair)),
+            PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.RevivalTopUp)),
+        ];
+        ScriptedPlayer withSkills = new(loadout: InventoryTests.StandardLoadout() with { Skills = skills });
+        withSkills.Possess();
+        Assert.NotNull(withSkills.Member.ShieldBreakSmoke);
+        Assert.NotNull(withSkills.Member.RevivalCloud);
+        Assert.True(withSkills.Member.Skills.Has(GameNames.SkillTags.MobileRepair));
     }
 }
