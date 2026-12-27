@@ -29,10 +29,10 @@ public sealed class RaidSessionTests
     // character opening with its properties and controller, the active playable area with the character's registration to it,
     // the raider hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at
     // rest, the gun's spread and recoil, which start from nothing, the character's crafting and repair components, the two
-    // wrecks of ARCs by the first door, the classes of the items a character can hold, the Grappling Hook's, the Adrenaline Shot's, the metal detectors', the cameras' and the Photoelectric Cloak's among them,
+    // wrecks of ARCs by the first door, the classes of the items a character can hold, the Grappling Hook's, the Adrenaline Shot's, the metal detectors', the cameras', the Photoelectric Cloak's and the throwables' among them,
     // the quest objects in the first levels, which are not for everyone, the zipline launcher in the first door's level, the bridges with their levers there, the supply depot there,
     // and the crashed ARC Couriers and Probes near the start.
-    private const string ReferenceTrace = "eed430c1824376fd3bf991765d947659022be1b6c658de8bd545433aff737714";
+    private const string ReferenceTrace = "65348497412e5d275f89b04e3390998aec8fa370d5332504746d568719ca33df";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

@@ -181,9 +181,12 @@ public sealed class ChannelLayout
         LandedProbes = new ChannelRange(CrashedArcs.End, landedProbes);
         LandedProbeMotions = new ChannelRange(LandedProbes.End, landedProbes);
         BuriedMines = new ChannelRange(LandedProbeMotions.End, BuriedMineChannels);
-        PowerStations = new ChannelRange(BuriedMines.End, powerStations);
+        Grenades = new ChannelRange(BuriedMines.End, GrenadeChannels);
+        PowerStations = new ChannelRange(Grenades.End, powerStations);
         SignalDevices = new ChannelRange(PowerStations.End, signalDevices);
     }
+
+    private const int GrenadeChannels = 16;
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
     /// <param name="index">The actor's index, below the few channels there are before the doors'.</param>
@@ -340,6 +343,9 @@ public sealed class ChannelLayout
 
     /// <summary>The mines that come up with buried loot, one channel each.</summary>
     public ChannelRange BuriedMines { get; }
+
+    /// <summary>The channels the standard timed grenades share.</summary>
+    public ChannelRange Grenades { get; }
 
     /// <summary>The map's power stations, one channel each.</summary>
     public ChannelRange PowerStations { get; }

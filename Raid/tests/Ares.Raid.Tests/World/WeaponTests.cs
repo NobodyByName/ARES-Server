@@ -570,7 +570,7 @@ public sealed class WeaponTests
     }
 
     [Fact]
-    public void Ammo_without_a_firearm_still_stages_and_registers_both_hand_items()
+    public void Without_a_firearm_ammo_still_stages_and_what_can_be_held_is_registered()
     {
         PlayerLoadout loadout = WithWeapons();
         InventoryItem gun = loadout.Items.Single(item => item.GameAssetId == TestGameData.Items.FerroI.AssetId);
@@ -583,7 +583,9 @@ public sealed class WeaponTests
         RaidInventory inventory = session.Member.Inventory;
         Assert.NotNull(inventory.InitialBlackboard);
         Assert.Equal(4.2, inventory.Weight, precision: 6);
-        Assert.Equal(2, session.Player.HeldItems.Count);
+        // The Raider Tool, empty hands and the rubber duck, which can be thrown.
+        Assert.Equal([TestGameData.Items.RaiderToolIndex, TestGameData.Items.UnarmedIndex, TestGameData.RubberDuck.UsableIndex],
+            inventory.Containers.SelectMany(container => container.Items).OfType<ContainerItem>().Where(item => session.Player.HeldItems.ContainsKey(item.Id)).Select(item => (int)item.AssetIndex));
         session.Possess();
         session.Settle(30, 100);
         Assert.Equal(0, session.Channels.InputDecodeFailures);
