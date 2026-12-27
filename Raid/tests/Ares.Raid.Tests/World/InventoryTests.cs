@@ -549,16 +549,34 @@ public sealed class InventoryTests
     }
 
     [Fact]
-    public void The_auxiliary_slots_a_higher_augment_tier_adds_are_sized_and_take_nothing()
+    public void The_auxiliary_slots_a_higher_augment_tier_adds_are_sized_and_hold_allowed_items()
     {
         long asset = TestGameData.AssetId("DA_Item_Augment_Combat_T2")!.Value;
         RaidInventory inventory = new(TestGameData.Items, StandardLoadout(asset));
         Assert.Equal(TestGameData.Data.Menu.Augments.FrameAssetIds[asset], inventory.FrameAssetId);
-        int slots = TestGameData.Items.Definitions.ContainerSlots(inventory.FrameAssetId, TestGameData.Items.Definitions.ExtraBranches(inventory.FrameAssetId)[0]);
-        Assert.Equal(slots, inventory.Containers[inventory.Auxiliary].Items.Count);
+        long auxBranch = TestGameData.Items.Definitions.ExtraBranches(inventory.FrameAssetId)[0];
+        ItemSlotArray auxLayout = TestGameData.Items.Definitions.Container(inventory.FrameAssetId, auxBranch);
+        Assert.Equal((int)auxLayout.NumberOfSlots, inventory.Containers[inventory.Auxiliary].Items.Count);
         Assert.All(inventory.Containers[inventory.Auxiliary].Items, Assert.Null);
+
+        // A disallowed item (rubber duck) cannot move into the Auxiliary slot.
         Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, inventory.Auxiliary, 0)));
         Assert.Equal(s_duckId, inventory.Containers[inventory.Backpack].Items[3]!.Id);
+
+        // An allowed item from the slot's definition moves into Auxiliary and comes home on extraction.
+        SingleItemSlot auxSlot = (SingleItemSlot)TestGameData.Items.Definitions.ByAsset[auxLayout.SlotAssetId].SlotConfig!;
+        long allowedAsset = auxSlot.AllowedSlotAssetIds.First(TestGameData.Items.Definitions.SupportsCarriedItem);
+        ushort allowedIndex = checked((ushort)TestGameData.Items.Definitions.UsableIndex(allowedAsset));
+        Guid grenadeId = Guid.NewGuid();
+        ContainerItem grenade = new(allowedIndex, grenadeId, 1, 1);
+        int loot = inventory.OpenWorldContainer([grenade], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Swap(loot, 0, inventory.Auxiliary, 0)));
+        Assert.Equal(grenadeId, inventory.Containers[inventory.Auxiliary].Items[0]!.Id);
+
+        IReadOnlyList<CarriedItem> extracted = CarriedHome(inventory, RaidOutcomes.Extracted);
+        Assert.Contains(extracted, item => item.Place == CarriedPlaces.Auxiliary && item.Slot == 0 && item.Item.InstanceId == grenadeId.ToString("D"));
+        IReadOnlyList<CarriedItem> lost = CarriedHome(inventory, RaidOutcomes.Lost);
+        Assert.DoesNotContain(lost, item => item.Place == CarriedPlaces.Auxiliary);
     }
 
     [Fact]
