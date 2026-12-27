@@ -1420,7 +1420,7 @@
     "completeRewardPackage": {"rewardedItems": [{"gameAssetId": -1268138127, "amount": 5, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 2121538320, "amount": 3, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1671732587, "amount": 3, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1672558715, "amount": 5000, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}]},
     "rootObjectiveGameAssetId": 324158970,
     "questObjectiveNodes": [
-      {"gameAssetId": 324158970, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}}
+      {"gameAssetId": 324158970, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}}
     ]
   },
   {
@@ -1469,7 +1469,7 @@
     "rootObjectiveGameAssetId": 880755088,
     "questObjectiveNodes": [
       {"gameAssetId": 880755088, "kind": "ALL_OF", "childGameAssetIds": [142010260, 826225862]},
-      {"gameAssetId": 142010260, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "664422097"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}},
+      {"gameAssetId": 142010260, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "664422097"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}},
       {"gameAssetId": 826225862, "kind": "ATOMIC", "childGameAssetIds": [], "optional": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "664422097"}, {"name": "Item", "value": "245433212"}], "type": "KillEnemy"}}
     ]
   },

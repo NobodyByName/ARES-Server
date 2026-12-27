@@ -325,8 +325,8 @@ globalThis.AresContent = {
             {
               "name": "Throwables",
               "id": "throwables",
-              "status": "missing",
-              "note": "Grenades and other throwables can be carried into a raid, but not thrown."
+              "status": "present",
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, goes off after its time, hurts players and ARCs, and counts for quests. It rolls on after it lands, and it doesn't push anyone away yet. Every other throwable can be carried, but not thrown. Not yet shown in a live run."
             },
             {
               "name": "Deployables and traps",
@@ -3227,10 +3227,7 @@ globalThis.AresContent = {
               "name": "Heavy Fuze Grenade",
               "technical": "DA_Item_HEGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown, bounces and goes off after its time. It rolls on after it lands, and it doesn't push anyone away yet. Not yet shown in a live run."
             },
             {
               "name": "Seeker Grenade",
@@ -10096,8 +10093,7 @@ globalThis.AresContent = {
             {
               "name": "Safe Passage",
               "technical": "Quest_SafePassage",
-              "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "status": "present"
             },
             {
               "name": "Shoring Up Defenses",
@@ -10108,7 +10104,7 @@ globalThis.AresContent = {
               "name": "Sparks Fly",
               "technical": "Quest_SnapBlastHornet",
               "status": "present",
-              "note": "Raids can't count all of its goals yet; those count as done."
+              "note": "Its optional goal, a kill with a sticky grenade, can't be done yet."
             },
             {
               "name": "Test Case",

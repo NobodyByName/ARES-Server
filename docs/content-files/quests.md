@@ -72,7 +72,7 @@ To translate the quests, add another language next to `en`, with the same ids: `
 ## Not like the official game
 
 - Raids can't count some goals yet. Where a quest needs one, it's marked `notCounted` and counts as done:
-  - Kills with something thrown: "Safe Passage", "What Goes Around" and "Sparks Fly".
+  - Kills with a thrown Fireball Burner: "What Goes Around".
   - The Frigate's guards, power cores and cargo: "Boarding the Frigate" and "Disrupting the Frigate".
   - Scans of crashed ARCs, Supply Drops, armored patrol cars and Deforesters: "To The Skies", "A Better Use", "Armored
     Transports" and "A Prime Specimen".
