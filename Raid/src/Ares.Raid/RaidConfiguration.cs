@@ -55,6 +55,8 @@ public sealed record RaidConfiguration
           --game-data-dir <dir>       Folder with the game data written by ARES-GameDataExtract (required to start)
           --content-dir <dir>         Folder with the ARES content files (required to start; ARES-Host passes its
                                       content-dir)
+          --plugins-dir <dir>         Folder with the plugins whose code the raid runs (default none; ARES-Host passes
+                                      its copy of the operator's plugins when one has code for raids)
           --log-file <path>           Also append JSON events to a file
           --console <mode>            Log output: plain (readable lines, default) or json. Raid takes no commands:
                                       operators control raids through ARES-Host's raid commands
@@ -107,6 +109,9 @@ public sealed record RaidConfiguration
     /// <summary>Folder with the operator's ARES content files, or null when none is configured; a raid needs one.</summary>
     public string? ContentDirectory { get; private init; }
 
+    /// <summary>Folder with the plugins, or null for none.</summary>
+    public string? PluginsDirectory { get; private init; }
+
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
 
@@ -141,6 +146,7 @@ public sealed record RaidConfiguration
         string? lighting = arguments.GetString("lighting");
         string? gameDataDirectory = arguments.GetString("game-data-dir");
         string? contentDirectory = arguments.GetString("content-dir");
+        string? pluginsDirectory = arguments.GetString("plugins-dir");
         int maxPlayers = arguments.GetInt32("max-players", 16);
         int? fillSeconds = arguments.GetString("fill-seconds") is null ? null : arguments.GetInt32("fill-seconds", 0);
         int lootCullDistance = arguments.GetInt32("loot-cull-distance", RaidSettings.DefaultLootCullDistance);
@@ -255,6 +261,7 @@ public sealed record RaidConfiguration
                 },
                 GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
                 ContentDirectory = contentDirectory is null ? null : Path.GetFullPath(contentDirectory),
+                PluginsDirectory = pluginsDirectory is null ? null : Path.GetFullPath(pluginsDirectory),
                 MaxPlayers = maxPlayers,
                 FillSeconds = fillSeconds,
                 StopOnInputClose = stopOnInputClose,
