@@ -418,32 +418,32 @@ internal sealed class PlayerLoot : ILootingFamily
             }
             else if (now >= opensAt && player.InteractorExported)
             {
-                if (container.Class.Acquisition == LootAcquisitionMethod.AutoFill)
+                switch (container.Class.Acquisition)
                 {
-                    // A loot screen closes for a player who is away; what is collected has no screen.
-                    if (InReach(player, container))
-                    {
-                        Collect(player, sender, container, now);
-                    }
-                    else
-                    {
-                        CancelSearch(player, sender, container);
-                    }
-                }
-                else if (container.Class.Acquisition == LootAcquisitionMethod.Dispenser)
-                {
-                    if (InReach(player, container))
-                    {
-                        Dispense(player, sender, container, now);
-                    }
-                    else
-                    {
-                        CancelSearch(player, sender, container);
-                    }
-                }
-                else
-                {
-                    Open(player, sender, container, requestedAt, now);
+                    case LootAcquisitionMethod.AutoFill:
+                        // A loot screen closes for a player who is away; what is collected has no screen.
+                        if (InReach(player, container))
+                        {
+                            Collect(player, sender, container, now);
+                        }
+                        else
+                        {
+                            CancelSearch(player, sender, container);
+                        }
+                        break;
+                    case LootAcquisitionMethod.Dispenser:
+                        if (InReach(player, container))
+                        {
+                            Dispense(player, sender, container, now);
+                        }
+                        else
+                        {
+                            CancelSearch(player, sender, container);
+                        }
+                        break;
+                    default:
+                        Open(player, sender, container, requestedAt, now);
+                        break;
                 }
             }
             else if (raid.WorldSeconds(now) >= holdStartsAt)
@@ -542,15 +542,15 @@ internal sealed class PlayerLoot : ILootingFamily
         PickupRelease release = new(container.Prompt, 0, container.Rotation.Yaw);
         foreach (ContainerItem? item in held)
         {
-            if (item is { } stack)
+            if (item is not null)
             {
-                raid.Pickups.Drop(player.Member.Id, playerId, stack, release, worldSeconds);
+                raid.Pickups.Drop(player.Member.Id, playerId, item, release, worldSeconds);
             }
         }
 
         raid.Searched(player.Member, container.Class, container.Interaction, !states.WasOpened(container.Index));
         states.Open(container.Index, worldSeconds);
-        states.Store(container.Index, [.. held.Select(_ => (ContainerItem?)null)]);
+        states.Store(container.Index, new ContainerItem?[held.Count]);
         states.Release(container.Index, player.Member.Id);
         _search = null;
         Opens++;
