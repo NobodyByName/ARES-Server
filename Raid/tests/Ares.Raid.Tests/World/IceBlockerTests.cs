@@ -3,6 +3,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
+using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -241,7 +242,7 @@ public sealed class IceBlockerTests
     }
 
     /// <summary>On the real map too: a doorway may have something else in it on one side of the wall, but never on both.</summary>
-    [Fact]
+    [RealDataFact]
     public void An_explosion_in_front_of_any_wall_of_the_map_reaches_it()
     {
         MapCollision map = RealMaps.Collision(GameNames.Maps.PendolaPass);
@@ -258,7 +259,7 @@ public sealed class IceBlockerTests
     }
 
     /// <summary>It bounces off the wall, and goes off on the floor in front of it.</summary>
-    [Fact]
+    [RealDataFact]
     public void A_grenade_thrown_at_a_wall_breaks_it()
     {
         MapCollision map = RealMaps.Collision(GameNames.Maps.PendolaPass);
