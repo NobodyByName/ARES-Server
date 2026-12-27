@@ -111,7 +111,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             // The gun may have left its slot since the latest input: nothing is in hand then.
             if (_active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || InSlot(active) is not { } item)
             {
-                return held;
+                return WithCamera(held, hand);
             }
 
             return Aimed(held, gun, Stats(item)) with
@@ -179,7 +179,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         DropFirearmsOutsideTheLoadout(frame);
         StartQueuedSwitch(frame);
         DrawPutAwayGun(frame);
-        if (!equipBlocked)
+        if (!equipBlocked && !CameraKeepsHands(frame))
         {
             TakeEquipRequest(input, frame, itemObjects);
         }
@@ -196,7 +196,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             Version++;
         }
 
-        UpdateGadget(input, frame, hand, previous == 0 ? 0 : (frame - first + 1) * PawnBlackboard.TickSeconds);
+        double elapsed = previous == 0 ? 0 : (frame - first + 1) * PawnBlackboard.TickSeconds;
+        UpdateGadget(input, frame, hand, elapsed);
+        UpdateCamera(input, frame, hand, mood, elapsed);
         UseItem(input, frame, hand, placing);
         UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
