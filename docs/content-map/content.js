@@ -1158,8 +1158,8 @@ globalThis.AresContent = {
                 {
                   "name": "Riventides Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_Riventides_Frigate_Overcast",
-                  "status": "missing",
-                  "note": "No raid draws it: the ARC Frigate condition doesn't come to this map."
+                  "status": "present",
+                  "note": "Raids under the ARC Frigate condition draw it; not yet checked in a live run."
                 },
                 {
                   "name": "Golden Overcast",

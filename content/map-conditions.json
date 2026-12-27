@@ -88,7 +88,7 @@
         "Ceasefire", null, null, null, "Ceasefire", null,
         null, "BuriedTreasure", null, "Ceasefire", "NightRaid", "Frostbite"
       ],
-      "offRotation": ["ProbeHeist"]
+      "offRotation": ["ProbeHeist", "Frigate"]
     },
     "FrozenTrail": {
       "regular": [null, "Redirection"],

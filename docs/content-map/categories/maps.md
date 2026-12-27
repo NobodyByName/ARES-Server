@@ -180,7 +180,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-4-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Not implemented | No raid draws it: the ARC Frigate condition doesn't come to this map. |
+| <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-2"></a>Golden Overcast | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-4"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
