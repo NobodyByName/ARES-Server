@@ -288,6 +288,11 @@ public sealed record HostConfiguration
             overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
+        if (raids is not null && plugins.On.Any(plugin => plugin.Manifest.Raid is not null))
+        {
+            raids = raids with { PluginsDirectory = runFolder.Plugins };
+        }
+
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
         EnvoyRotation envoyRotation = ReadEnvoyRotation(envoyRotationStart, envoyRotationDays);
         byte[]? identityKey = authKeyFile is null ? null : ReadIdentityKey(authKeyFile);

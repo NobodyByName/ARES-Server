@@ -450,16 +450,23 @@ public sealed class ConfigurationFileTests : IDisposable
         File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), """{"id": "coded", "name": "Coded", "version": "1", "hooks": 1, "host": "Coded.dll"}""");
         File.WriteAllText(Path.Combine(folder, InstalledPlugin.SettingsFile), """{"speed": 1}""");
         File.WriteAllText(Path.Combine(changes, "coded.json"), """{"speed": 2}""");
-        Write("");
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+        const string Raids = "raid-executable = ARES-Raid\nsession-control-token-file = operator-token\n";
+        Write(Raids);
 
         HostConfiguration configuration = Parse();
+        Assert.Null(configuration.Raids!.PluginsDirectory);
 
         string copy = Path.Combine(_directory, "ares-host.run", "plugins", "coded");
         Assert.Equal(copy, Assert.Single(configuration.Plugins.On).Directory);
         Assert.Equal("""{"speed":2}""", File.ReadAllText(Path.Combine(copy, InstalledPlugin.SettingsFile)));
         Assert.Equal(Path.Combine(_directory, "content"), configuration.Content.Directory);
 
-        Write("plugins-off = coded");
+        File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), """{"id": "coded", "name": "Coded", "version": "1", "hooks": 1, "raid": "Coded.dll"}""");
+        Assert.Equal(Path.GetDirectoryName(copy), Parse().Raids!.PluginsDirectory);
+
+        Write(Raids + "plugins-off = coded");
         Assert.Empty(Parse().Plugins.On);
         Assert.False(Directory.Exists(copy));
     }

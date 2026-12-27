@@ -38,7 +38,11 @@ public sealed record RaidLaunch(
     string? Lighting,
     RaidSettings Settings,
     string? GameDataDirectory,
-    string ContentDirectory);
+    string ContentDirectory)
+{
+    /// <summary>Absolute path of the folder with the copies of the plugins, or null when none has code for raids.</summary>
+    public string? PluginsDirectory { get; init; }
+}
 
 /// <summary>Starts ARES-Raid as child processes and forwards their events to the Host log.</summary>
 internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, JsonEventLog log) : IRaidStarter
@@ -120,6 +124,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         .. launch.Lighting is not null && scenario.Lightings.Contains(launch.Lighting) ? ["--lighting", launch.Lighting] : Array.Empty<string>(),
         .. launch.GameDataDirectory is not null ? ["--game-data-dir", launch.GameDataDirectory] : Array.Empty<string>(),
         "--content-dir", launch.ContentDirectory,
+        .. launch.PluginsDirectory is { } plugins ? ["--plugins-dir", plugins] : Array.Empty<string>(),
     ];
 
     private static string Text(double value) => value.ToString(CultureInfo.InvariantCulture);
