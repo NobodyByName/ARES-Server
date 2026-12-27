@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.Loader;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Plugins;
@@ -207,6 +208,32 @@ public sealed class PluginCodeTests : IDisposable
         Assert.Equal(["Throws", "ReturnsNull"], Logged.Select(line => (string)line["plugin"]!));
         Assert.All(Logged, line => Assert.Equal(("ERROR", "Name", 1), ((string)line["level"]!, (string)line["hook"]!, (int)line["times"]!)));
         Assert.Contains("on purpose", (string)Logged[0]["plugin_exception"]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void What_plugins_add_to_a_result_is_small_and_plain_json()
+    {
+        Dictionary<string, JsonElement> results = [];
+        JsonObject value = new() { ["kills"] = 3 };
+        PluginResults.Add(results, "a", value);
+        value["kills"] = 4;
+        PluginResults.Add(results, "full-1", Text(PluginResults.MaximumBytes));
+        PluginResults.Add(results, "full-2", Text(PluginResults.MaximumBytes));
+        PluginResults.Add(results, "full-3", Text(PluginResults.MaximumBytes));
+        JsonNode nested = new JsonArray();
+        for (int depth = 0; depth < 40; depth++)
+        {
+            nested = new JsonArray(nested);
+        }
+
+        Assert.Contains("has 4097 bytes", Assert.Throws<PluginException>(() => PluginResults.Add(results, "b", Text(PluginResults.MaximumBytes + 1))).Message, StringComparison.Ordinal);
+        Assert.Contains("more than 16384", Assert.Throws<PluginException>(() => PluginResults.Add(results, "b", Text(PluginResults.MaximumBytes))).Message, StringComparison.Ordinal);
+        Assert.ThrowsAny<JsonException>(() => PluginResults.Add(results, "b", nested));
+
+        Assert.Equal(["a", "full-1", "full-2", "full-3"], results.Keys.Order());
+        Assert.Equal("""{"kills":3}""", results["a"].GetRawText());
+
+        static JsonNode Text(int bytes) => JsonValue.Create(new string('x', bytes - 2));
     }
 
     private PluginHook<Hooked> Hook(params Hooked[] plugins)

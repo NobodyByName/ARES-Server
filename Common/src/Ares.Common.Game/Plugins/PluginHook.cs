@@ -26,6 +26,9 @@ public sealed class PluginHook<TPlugin>
         _failures = failures;
     }
 
+    /// <summary>Whether no plugin overrides the hook, for callers that have something to prepare for it.</summary>
+    public bool IsUnused => _plugins.Length == 0;
+
     /// <summary>
     /// Asks every plugin: the last one with an answer wins. When it overrules another answer, the log says so once for the two plugins.
     /// </summary>
