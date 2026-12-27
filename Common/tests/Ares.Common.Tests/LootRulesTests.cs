@@ -198,10 +198,12 @@ public sealed class LootRulesTests
         // The factor applies to the sockets a number fills, so a group of 1 counts 2 as 1: 6, 12, 27.
         Assert.Equal([6 / 45.0, 12 / 45.0, 27 / 45.0], Shares(fill.InArea(1, 3)), (left, right) => Math.Abs(left - right) < 1e-12);
 
-        // A factor of 0 leaves every group empty; a huge one fills it without overflowing.
+        // A factor of 0 leaves every group empty; a huge or infinite one fills it without overflowing or producing NaN.
         Random random = new(7);
         Assert.All(Enumerable.Range(0, 200), _ => Assert.Equal(0, fill.Draw(5, random, 0)));
         Assert.All(Enumerable.Range(0, 200), _ => Assert.Equal(2, fill.Draw(5, random, 1e300)));
+        Assert.Equal([(0, 0.0), (1, 0.0), (2, 9.0)], fill.InArea(5, double.PositiveInfinity));
+        Assert.Equal(2, fill.Draw(5, random, double.PositiveInfinity));
         return;
 
         static double[] Shares((int Count, double Weight)[] entries) => [.. entries.Select(entry => entry.Weight / entries.Sum(other => other.Weight))];

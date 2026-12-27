@@ -220,6 +220,12 @@ public sealed record LootFill(IReadOnlyDictionary<int, double> Weights)
             return [.. entries.Select(entry => (entry.Count, entry.Count == 0 ? entry.Weight : 0))];
         }
 
+        if (double.IsPositiveInfinity(areaMultiplier))
+        {
+            int highest = entries.Max(entry => entry.Count);
+            return [.. entries.Select(entry => (entry.Count, entry.Count == highest ? entry.Weight : 0))];
+        }
+
         // In logarithms, less the largest, so a high factor on a large group cannot overflow.
         double factor = Math.Log(areaMultiplier);
         double[] logs = [.. entries.Select(entry => Math.Log(entry.Weight) + (entry.Count * factor))];
