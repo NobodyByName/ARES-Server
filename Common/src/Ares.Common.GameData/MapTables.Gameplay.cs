@@ -186,6 +186,13 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string Bridges(string mapName) => GameDataFiles.MapFile(mapName, "bridges.json");
 
+    /// <summary>
+    /// The map's lifts and other non-bridge moving platforms and their switches (<see cref="LiftGroup"/>), ordered by the
+    /// level and actor name of their first lift (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Lifts(string mapName) => GameDataFiles.MapFile(mapName, "lifts.json");
+
     /// <summary>The flocks of birds the map places (<see cref="BirdFlock"/>), ordered by level and actor name (ordinal); missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string BirdFlocks(string mapName) => GameDataFiles.MapFile(mapName, "bird-flocks.json");

@@ -127,6 +127,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(QuestItemGroups))]
 [JsonSerializable(typeof(QuestClass))]
 [JsonSerializable(typeof(BridgeGroup))]
+[JsonSerializable(typeof(LiftGroup))]
 [JsonSerializable(typeof(BirdFlock))]
 [JsonSerializable(typeof(MultiProbeModel))]
 [JsonSerializable(typeof(MultiProbePlacement))]

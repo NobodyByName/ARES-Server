@@ -31,4 +31,4 @@ Stella Montis for flat.
 
 - ARCs on foot never cross the bridges of the Dam. The game's own map of the ground has no way over them.
 - An ARC on legs that stands on a bridge when it moves doesn't fall.
-- Lifts and other platforms that move.
+- Wiring the new lift/platform foundation (`MovableLifts`, `MovableLiftReader`, `LiftStates`, `LiftCatalog`, `PlayerLifts`) into map extraction and raid channels once open extraction/raid PRs land, and extracting `lifts.json` map data.

@@ -89,6 +89,7 @@ public sealed class MapData
             ?? throw Malformed("a quest area without a shape is no point of interest");
         QuestPhotoTargets = content.QuestPhotoTargets;
         Bridges = content.Bridges;
+        Lifts = content.Lifts;
         BirdFlocks = content.BirdFlocks;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
@@ -341,6 +342,9 @@ public sealed class MapData
 
     /// <summary>The bridges that move, with their levers; none on most maps, and in game data older than them.</summary>
     public ImmutableArray<BridgeGroup> Bridges { get; }
+
+    /// <summary>The lifts and other non-bridge moving platforms, with their switches; none on most maps, and in game data older than them.</summary>
+    public ImmutableArray<LiftGroup> Lifts { get; }
 
     /// <summary>The flocks of birds; empty on a map without any, and in game data older than them.</summary>
     public ImmutableArray<BirdFlock> BirdFlocks { get; }

@@ -233,6 +233,7 @@ internal static class GameDataReader
                 ? directory.ReadTable(MapTables.QuestPhotoTargets(map), s_json.QuestPhotoTarget)
                 : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
+            Lifts = directory.Contains(MapTables.Lifts(map)) ? directory.ReadTable(MapTables.Lifts(map), s_json.LiftGroup) : [],
             BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
