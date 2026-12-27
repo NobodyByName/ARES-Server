@@ -1,3 +1,4 @@
+using Ares.Common.Testing;
 using Ares.Host.Services.Inventory;
 
 namespace Ares.Host.Tests;
@@ -7,7 +8,7 @@ public sealed class HostCommandsStationsTests : IDisposable
 {
     private readonly TestDatabase _database = new();
 
-    [Fact]
+    [RealDataFact]
     public void Lists_owned_workshop_stations_in_slot_order()
     {
         InventoryStore store = Create();
@@ -21,7 +22,7 @@ public sealed class HostCommandsStationsTests : IDisposable
         Assert.Contains("DA_Item_Smelter_01", replies[1], StringComparison.Ordinal);
     }
 
-    [Fact]
+    [RealDataFact]
     public void Set_installs_new_station_and_changes_its_level_in_place()
     {
         InventoryStore store = Create();
@@ -48,7 +49,7 @@ public sealed class HostCommandsStationsTests : IDisposable
         Assert.Equal(installed.Slot, downgraded.Slot);
     }
 
-    [Fact]
+    [RealDataFact]
     public void Set_rejects_unknown_or_non_station_names_and_bad_usage()
     {
         InventoryStore store = Create();
