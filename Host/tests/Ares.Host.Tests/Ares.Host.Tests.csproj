@@ -16,6 +16,13 @@
     <ProjectReference Include="../../../SamplePlugins/ExtendedFreeLoadout/ExtendedFreeLoadout.csproj" />
   </ItemGroup>
 
+  <!-- The sample plugin for both servers, in a folder of its own as an operator installs it. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../SamplePlugins/Permadeath/Host/Permadeath.Host.csproj" ReferenceOutputAssembly="false" Private="false"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" TargetPath="permadeath/Permadeath.Host.dll" />
+    <Content Include="../../../SamplePlugins/Permadeath/*.json" LinkBase="permadeath" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- The real game data tier and synthetic game data. -->
   <ItemGroup>
     <ProjectReference Include="../../../Common/tests/Ares.Common.Testing/Ares.Common.Testing.csproj" />

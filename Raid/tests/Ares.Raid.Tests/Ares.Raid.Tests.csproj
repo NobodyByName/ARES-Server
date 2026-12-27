@@ -12,4 +12,11 @@
     <ProjectReference Include="../../../SamplePlugins/PveOnly/PveOnly.csproj" />
   </ItemGroup>
 
+  <!-- The sample plugin for both servers, in a folder of its own as an operator installs it. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../SamplePlugins/Permadeath/Raid/Permadeath.Raid.csproj" ReferenceOutputAssembly="false" Private="false"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" TargetPath="permadeath/Permadeath.Raid.dll" />
+    <Content Include="../../../SamplePlugins/Permadeath/*.json" LinkBase="permadeath" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
