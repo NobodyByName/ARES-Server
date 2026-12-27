@@ -25,7 +25,7 @@ internal sealed class DoubleActionFiring(DoubleActionMechanism mechanism) : Trig
             return;
         }
 
-        if (!tick.Loaded)
+        if (!tick.Loaded || tick.Broken)
         {
             tick.Gun.Settle(tick.Frame);
         }
