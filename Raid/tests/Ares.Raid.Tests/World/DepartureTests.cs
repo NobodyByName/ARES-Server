@@ -1,5 +1,6 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -41,12 +42,13 @@ public sealed class DepartureTests
         Assert.True(session.Member.Departed);
         Assert.Matches(@"^0@\d+\.\d{3}$", session.Channels.Departure);
 
-        // Once the client has it: quest progress, the experience (the time survived), no reconnect, the transition, an empty journey.
+        // Once the client has it: the inventory (start and surviving end loadout), quest progress, the experience (the time survived), no reconnect, the transition, an empty journey.
         session.Sent.Clear();
         session.Service(leaves + 0.1);
         List<(string Name, Dictionary<string, object?> Parameters)> calls = Calls(session);
         Assert.Equal(
         [
+            EndOfRoundPrefix + FunctionNames.ClientFinalizeInventory,
             EndOfRoundPrefix + FunctionNames.ClientFinalizeQuestProgress,
             FunctionNames.ReceiveXpData,
             FunctionNames.ClientClearReconnectData,
@@ -54,10 +56,10 @@ public sealed class DepartureTests
             FunctionNames.ReceiveEndOfRoundJourneySummary,
             FunctionNames.EndOfRoundJourneyDataTransferComplete,
         ], calls.Select(call => call.Name));
-        Assert.Equal(true, calls[0].Parameters[PropertyNames.PlayerWon]);
-        Assert.Single(Assert.IsType<object[]>(Members(calls[1].Parameters, PropertyNames.XpEventLog)[PropertyNames.Entries]));
-        Assert.Equal(true, calls[3].Parameters[PropertyNames.PlayerWon]);
-        Assert.All(Members(calls[4].Parameters, PropertyNames.Summary).Values, value => Assert.True(value is false or 0));
+        Assert.Equal(true, calls[1].Parameters[PropertyNames.PlayerWon]);
+        Assert.Single(Assert.IsType<object[]>(Members(calls[2].Parameters, PropertyNames.XpEventLog)[PropertyNames.Entries]));
+        Assert.Equal(true, calls[4].Parameters[PropertyNames.PlayerWon]);
+        Assert.All(Members(calls[5].Parameters, PropertyNames.Summary).Values, value => Assert.True(value is false or 0));
         Assert.Matches(@"^0@\d+\.\d{3} transition@\d+\.\d{3}$", session.Channels.Departure);
         Assert.False(session.Member.Left);
         Assert.False(session.Raid.Ended);
@@ -226,6 +228,40 @@ public sealed class DepartureTests
 
         session.Service(at + 0.1);
         Assert.Matches(@"^operator@\d+\.\d{3} transition@\d+\.\d{3}$", session.Channels.Departure);
+    }
+
+    [Fact]
+    public void Extraction_finalizes_inventory_with_start_loadout_and_full_surviving_loadout()
+    {
+        (ScriptedPlayer session, double leaves) = Departing(InventoryTests.StandardLoadout());
+        RaidInventory inventory = session.Member.Inventory;
+        session.Service(leaves + 0.05);
+        session.Sent.Clear();
+        session.Service(leaves + 0.1);
+
+        Dictionary<string, object?> parameters = Calls(session)
+            .Single(call => call.Name == EndOfRoundPrefix + FunctionNames.ClientFinalizeInventory).Parameters;
+        Dictionary<string, object?> inData = Assert.IsType<Dictionary<string, object?>>(parameters[PropertyNames.InData]);
+        Dictionary<string, object?> start = Assert.IsType<Dictionary<string, object?>>(inData["LoadoutStartOfRound"]);
+        Dictionary<string, object?> end = Assert.IsType<Dictionary<string, object?>>(inData["LoadoutEndOfRound"]);
+
+        // Start-of-round snapshot reflects the player's entered loadout.
+        Assert.Equal(inventory.FrameAssetId, start["LoadoutFrameItemAssetId"]);
+        Assert.Equal(inventory.AugmentAssetId ?? 0L, start["AugmentItemAssetId"]);
+        Assert.NotEmpty(Assert.IsType<object[]>(start["Items"]));
+        Assert.Equal(inventory.MaxWeight, start["MaxLoadoutWeight"]);
+
+        // End-of-round snapshot on extraction preserves the augment (no death loss transform) and every carried item.
+        Assert.Equal(inventory.FrameAssetId, end["LoadoutFrameItemAssetId"]);
+        Assert.Equal(inventory.AugmentAssetId ?? 0L, end["AugmentItemAssetId"]);
+        Assert.Equal(inventory.MaxWeight, end["MaxLoadoutWeight"]);
+        Assert.Equal(start["Weapon0Index"] is >= 0, end["Weapon0Index"] is >= 0);
+        Assert.Equal(start["ArmorIndex"] is >= 0, end["ArmorIndex"] is >= 0);
+        Assert.Equal(Assert.IsType<object[]>(start["BackpackIndices"]).Length, Assert.IsType<object[]>(end["BackpackIndices"]).Length);
+        Assert.Equal(Assert.IsType<object[]>(start["BeltIndices"]).Length, Assert.IsType<object[]>(end["BeltIndices"]).Length);
+        Assert.Equal(Assert.IsType<object[]>(start["SafePocketIndices"]).Length, Assert.IsType<object[]>(end["SafePocketIndices"]).Length);
+        Assert.Equal(Assert.IsType<object[]>(start["Items"]).Length, Assert.IsType<object[]>(end["Items"]).Length);
+        Assert.Equal(start["LoadoutWeight"], end["LoadoutWeight"]);
     }
 
     // A settled player standing inside elevator 0's zone, and when that elevator leaves on its own after a call

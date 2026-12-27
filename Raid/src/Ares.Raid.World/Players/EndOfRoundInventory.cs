@@ -10,11 +10,23 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// Builds the <c>FEndOfRoundInventoryData</c> payload for <c>ClientFinalizeInventory</c> from a player's start-of-round
-/// loadout and what remains at the end of a defeated raid.
+/// loadout and what remains at the end of a raid.
 /// </summary>
 internal static class EndOfRoundInventory
 {
     private const int EmptySlotIndex = -1;
+
+    /// <summary>Serializes the start-of-round and post-extraction loadout snapshots for <c>ClientFinalizeInventory</c>.</summary>
+    public static Dictionary<string, object?> ForExtraction(IPlayerChannelsContext player)
+    {
+        RaidInventory inventory = player.Member.Inventory;
+        LoadoutDefinitions rules = inventory.Items.Definitions;
+        return new Dictionary<string, object?>
+        {
+            ["LoadoutStartOfRound"] = StartSnapshot(player.Member.Loadout, inventory.Items, rules),
+            ["LoadoutEndOfRound"] = ExtractionSnapshot(player, inventory, rules),
+        };
+    }
 
     /// <summary>Serializes the start-of-round and post-defeat loadout snapshots for <c>ClientFinalizeInventory</c>.</summary>
     public static Dictionary<string, object?> ForDefeat(IPlayerChannelsContext player)
@@ -85,6 +97,74 @@ internal static class EndOfRoundInventory
 
         return Snapshot(frameAssetId, augmentAssetId ?? 0L, [.. trees], weapon0, weapon1, armor, backpack, belt, auxiliary, safePockets,
             weight, rules.MaximumWeight(augmentAssetId));
+    }
+
+    private static Dictionary<string, object?> ExtractionSnapshot(
+        IPlayerChannelsContext player,
+        RaidInventory inventory,
+        LoadoutDefinitions rules)
+    {
+        List<object?> trees = [];
+        long? survivingAugment = null;
+        int weapon0 = EmptySlotIndex;
+        int weapon1 = EmptySlotIndex;
+        int armor = EmptySlotIndex;
+        List<object?> backpack = [];
+        List<object?> belt = [];
+        List<object?> safePockets = [];
+        double weight = 0;
+
+        if (player.Member.End is { Items: { } carried })
+        {
+            foreach (CarriedItem entry in carried)
+            {
+                if (entry.Place == CarriedPlaces.Augment)
+                {
+                    survivingAugment = entry.Item.GameAssetId;
+                    continue;
+                }
+
+                InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(mod => (InventoryItem?)mod.Item)] : null;
+                int index = trees.Count;
+                trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
+
+                switch (entry.Place)
+                {
+                    case CarriedPlaces.MainWeapon:
+                        weapon0 = index;
+                        break;
+                    case CarriedPlaces.SecondaryWeapon:
+                        weapon1 = index;
+                        break;
+                    case CarriedPlaces.Shield:
+                        armor = index;
+                        break;
+                    case CarriedPlaces.Backpack:
+                        backpack.Add(index);
+                        break;
+                    case CarriedPlaces.QuickUse:
+                        belt.Add(index);
+                        break;
+                    case CarriedPlaces.SafePockets:
+                        safePockets.Add(index);
+                        break;
+                }
+            }
+        }
+
+        return Snapshot(
+            inventory.FrameAssetId,
+            survivingAugment ?? 0L,
+            [.. trees],
+            weapon0,
+            weapon1,
+            armor,
+            [.. backpack],
+            [.. belt],
+            [],
+            [.. safePockets],
+            weight,
+            rules.MaximumWeight(survivingAugment));
     }
 
     private static Dictionary<string, object?> DefeatSnapshot(

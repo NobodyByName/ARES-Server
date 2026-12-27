@@ -224,12 +224,15 @@ internal sealed class PlayerDeparture
         });
     }
 
-    // The extraction's end-of-round data once the client has the end-of-round component: quest progress, the experience
-    // earned, no reconnect, the transition, an empty journey.
+    // The extraction's end-of-round data once the client has the end-of-round component: the inventory (start-of-round loadout
+    // and full surviving carried items), quest progress, the experience earned, no reconnect, the transition, an empty journey.
     private static void ServiceExtraction(IPlayerChannelsContext player, ReliableSender sender)
     {
         RaidWorld raid = player.Raid;
-        sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
+        WorldState state = raid.State;
+        sender.Queue(Bunches.Actor(ChannelLayout.Controller, state.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeInventory,
+            new Dictionary<string, object?> { [PropertyNames.InData] = EndOfRoundInventory.ForExtraction(player) }).Write));
+        sender.Queue(Bunches.Actor(ChannelLayout.Controller, state.EndOfRoundCall(player.Player, FunctionNames.ClientFinalizeQuestProgress,
             new Dictionary<string, object?> { [PropertyNames.PlayerWon] = true }).Write));
         QueueExperience(player, sender);
         player.QueueControllerCall(sender, FunctionNames.ClientClearReconnectData, []);
