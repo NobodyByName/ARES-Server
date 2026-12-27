@@ -9,7 +9,7 @@ public sealed class StandingArcTests
     [Fact]
     public void Their_blackboard_has_neither_a_transform_nor_a_combat_record()
     {
-        Assert.All([Arcs.Turret, Arcs.Sentinel], arc => Assert.Same(ArcBlackboard.Standing, arc.Blackboard));
+        Assert.All([Arcs.Turret, Arcs.Sentinel, Arcs.Hydra, Arcs.FrigateCannon], arc => Assert.Same(ArcBlackboard.Standing, arc.Blackboard));
         ArcBlackboard blackboard = ArcBlackboard.Standing;
         Assert.Equal((-1, -1), (blackboard.TransformSlot, blackboard.CombatRecordSlot));
         int position = 0;
@@ -33,6 +33,11 @@ public sealed class StandingArcTests
         Assert.Equal((true, false), (turret.Loops, sentinel.Loops));
         Assert.Equal([5, 16], turret.Shot.Levels);
         Assert.Equal([31, 19], sentinel.Shot.Levels);
+
+        TurretStates hydra = Arcs.Hydra.TurretStates[HydraGatling.StateMachineClass];
+        TurretStates frigateCannon = Arcs.FrigateCannon.TurretStates[FrigateCannonBarrage.StateMachineClass];
+        Assert.Equal([8], hydra.Shot.Levels);
+        Assert.Equal([12], frigateCannon.Shot.Levels);
     }
 
     [Fact]

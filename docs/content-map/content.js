@@ -1639,12 +1639,14 @@ globalThis.AresContent = {
             {
               "name": "Hydra",
               "technical": "DA_EnemyType_Kebab_Gatling",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: three-tier gatling turret column with its gun state machine and scavenge parts."
             },
             {
               "name": "Frigate Cannon",
               "technical": "DA_EnemyType_Rose",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: heavy barrage turret with its barrage state machine. Its target acquisition struct layout is not yet decoded."
             }
           ]
         }

@@ -33,6 +33,7 @@
     "shredder": { "damagePerPoint": 2, "kill": 200, "killAssist": 200 },
     "skulker": { "damagePerPoint": 3, "kill": 200, "killAssist": 200 },
     "hydra": { "damagePerPoint": 2, "kill": 500, "killAssist": 500 },
+    "frigate-cannon": { "damagePerPoint": 2, "kill": 500, "killAssist": 500 },
     "vaporizer": { "damagePerPoint": 2, "kill": 500, "killAssist": 500 },
     "rocketeer": { "damagePerPoint": 2, "kill": 500, "killAssist": 500 },
     "bully": { "damagePerPoint": 2, "kill": 500, "killAssist": 500 },
