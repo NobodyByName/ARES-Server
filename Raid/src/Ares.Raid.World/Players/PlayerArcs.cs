@@ -280,6 +280,8 @@ internal sealed partial class PlayerArcs : ILootingFamily
         public int FlameShown { get; init; }
 
         public ActiveEffectKeys FlameKeys { get; init; } = ActiveEffectKeys.Initial;
+
+        public bool TagShown { get; init; }
     }
 
     // A blackboard frame sent to this client: unreliable, or riding in a reliable bunch (the death).
