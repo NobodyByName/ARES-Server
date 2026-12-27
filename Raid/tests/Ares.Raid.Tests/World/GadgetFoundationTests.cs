@@ -35,11 +35,47 @@ public sealed class GadgetFoundationTests
     }
 
     [Fact]
-    public void Supported_gadgets_include_only_photoelectric_cloak()
+    public void Supported_gadgets_include_photoelectric_cloak_and_binoculars()
     {
-        Assert.Equal([GadgetCatalog.PhotoelectricCloakTechnicalName], GadgetCatalog.KindsByTechnicalName.Keys);
-        Assert.DoesNotContain(GadgetCatalog.KindsByTechnicalName.Keys, name => name.Contains("Binocular", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(
+            [
+                GadgetCatalog.PhotoelectricCloakTechnicalName,
+                GadgetCatalog.CommonBinocularsTechnicalName,
+                GadgetCatalog.IntegratedBinocularsTechnicalName,
+            ],
+            GadgetCatalog.KindsByTechnicalName.Keys);
+        Assert.Equal(GadgetKind.PhotoelectricCloak, GadgetCatalog.KindsByTechnicalName[GadgetCatalog.PhotoelectricCloakTechnicalName]);
+        Assert.Equal(GadgetKind.CommonBinoculars, GadgetCatalog.KindsByTechnicalName[GadgetCatalog.CommonBinocularsTechnicalName]);
+        Assert.Equal(GadgetKind.IntegratedBinoculars, GadgetCatalog.KindsByTechnicalName[GadgetCatalog.IntegratedBinocularsTechnicalName]);
         Assert.DoesNotContain(GadgetCatalog.KindsByTechnicalName.Keys, name => name.Contains("Noise", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [RealDataTheory]
+    [InlineData(GadgetCatalog.CommonBinocularsTechnicalName, GadgetKind.CommonBinoculars, 0, 10)]
+    [InlineData(GadgetCatalog.IntegratedBinocularsTechnicalName, GadgetKind.IntegratedBinoculars, 0, 10)]
+    public void Binoculars_register_from_extracted_game_data_without_arc_sight_suppression(
+        string technicalName,
+        GadgetKind expectedKind,
+        double expectedActivationCost,
+        double expectedContinuousCost)
+    {
+        Assert.True(TestGameData.Data.Items.ByTechnicalName.TryGetValue(technicalName, out ItemDefinition? item));
+        ushort index = checked((ushort)item.UsableIndex);
+        if (TestGameData.Data.Items.GadgetItemsByTechnicalName.TryGetValue(technicalName, out GadgetItemDefinition? extracted))
+        {
+            GadgetDefinition definition = Assert.Contains(index, TestGameData.Items.Gadgets);
+            Assert.Equal(expectedKind, definition.Kind);
+            Assert.Equal(expectedActivationCost, definition.ActivationCost, precision: 6);
+            Assert.Equal(expectedContinuousCost, definition.DrainPerSecond, precision: 6);
+            Assert.Equal(extracted.ActivationCost, definition.ActivationCost, precision: 6);
+            Assert.Equal(extracted.ContinuousCost, definition.DrainPerSecond, precision: 6);
+            Assert.Equal(extracted.GrantedAbility, definition.GrantedAbility);
+            Assert.False(definition.SuppressesArcSight);
+        }
+        else
+        {
+            Assert.DoesNotContain(index, TestGameData.Items.Gadgets.Keys);
+        }
     }
 
     [RealDataFact]
