@@ -574,7 +574,7 @@ public sealed class InventoryTests
         Assert.Equal(grenadeId, inventory.Containers[inventory.Auxiliary].Items[0]!.Id);
 
         IReadOnlyList<CarriedItem> extracted = CarriedHome(inventory, RaidOutcomes.Extracted);
-        Assert.Contains(extracted, item => item.Place == CarriedPlaces.Auxiliary && item.Slot == 0 && item.Item.InstanceId == grenadeId.ToString("D"));
+        Assert.Contains(extracted, item => item is { Place: CarriedPlaces.Auxiliary, Slot: 0 } && item.Item.InstanceId == grenadeId.ToString("D"));
         IReadOnlyList<CarriedItem> lost = CarriedHome(inventory, RaidOutcomes.Lost);
         Assert.DoesNotContain(lost, item => item.Place == CarriedPlaces.Auxiliary);
     }

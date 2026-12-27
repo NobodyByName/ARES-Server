@@ -206,6 +206,60 @@ public sealed class EveryAugmentTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Removing_or_swapping_augment_with_item_in_auxiliary_slot_requires_moving_it_out()
+    {
+        InventoryStore store = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
+        string withAuxName = Augments.First(name => TestCatalog.Definitions.ExtraBranches(TestCatalog.AugmentFrames[TestCatalog.Asset(name)]).Count > 0);
+        string withoutAuxName = Augments.First(name => TestCatalog.Definitions.ExtraBranches(TestCatalog.AugmentFrames[TestCatalog.Asset(name)]).Count == 0);
+        long frame = TestCatalog.AugmentFrames[TestCatalog.Asset(withAuxName)];
+        long auxBranch = TestCatalog.Definitions.ExtraBranches(frame)[0];
+        ItemSlotArray auxLayout = TestCatalog.Definitions.Container(frame, auxBranch);
+        SingleItemSlot auxSlotDef = (SingleItemSlot)TestCatalog.Definitions.ByAsset[auxLayout.SlotAssetId].SlotConfig!;
+        string allowedType = TestCatalog.Real.TechnicalName(auxSlotDef.AllowedSlotAssetIds.First(TestCatalog.Definitions.SupportsCarriedItem));
+
+        OwnedItem augWithAux = Augment(withAuxName);
+        OwnedItem augWithoutAux = Augment(withoutAuxName);
+        OwnedItem grenade = new(Guid.NewGuid().ToString("D"), allowedType, 1, OwnedItem.FullDurability, OwnedItem.FullDurability, "initial", 0);
+        store.Import(PlayerInventory.Empty with
+        {
+            Stash = new PlayerStash(TestCatalog.StashContainer, [augWithoutAux, grenade]),
+            Loadout = PlayerInventory.Empty.Loadout with { Augment = augWithAux },
+        }, store.Inventory.Revision);
+
+        IReadOnlyList<InventoryItem> items = store.Snapshot.Items;
+        InventoryItem frameItem = items.Single(item => item.InstanceId == items.Single(node => node.GameAssetId == TestCatalog.FrameSlot).Slots[0]);
+        InventoryItem auxBranchNode = items.Single(item => frameItem.Slots.Contains(item.InstanceId) && item.GameAssetId == auxBranch);
+        string auxSlotId = items.Single(item => item.InstanceId == auxBranchNode.Slots[0]).Slots[0];
+        Assert.Equal(200, Move(store, grenade.InstanceId, auxSlotId));
+
+        // Taking off the augment alone leaves the Auxiliary item without a container, so it is refused.
+        Assert.Equal(400, PutAway(store, augWithAux.InstanceId));
+        Assert.Equal(augWithAux.InstanceId, store.Inventory.Loadout.Augment?.InstanceId);
+        Assert.Equal(grenade.InstanceId, store.Inventory.Loadout.Auxiliary.Items.Single().InstanceId);
+
+        // Swapping to an augment without an Auxiliary slot alone is also refused.
+        string augmentSlotId = store.Snapshot.Items.Single(item => item.GameAssetId == TestCatalog.AugmentContentSlot).InstanceId;
+        string stashSlotId = store.Snapshot.Items.Single(item => item.GameAssetId == TestCatalog.StashContainer).Slots[0];
+        int swapAlone = store.Commit(new InventoryOperationsRequest([
+            new SetItemParents(augWithAux.InstanceId, [stashSlotId]),
+            new SetItemParents(augWithoutAux.InstanceId, [augmentSlotId]),
+        ], Guid.NewGuid().ToString("D")), DateTimeOffset.UnixEpoch).StatusCode;
+        Assert.Equal(400, swapAlone);
+        Assert.Equal(augWithAux.InstanceId, store.Inventory.Loadout.Augment?.InstanceId);
+        Assert.Equal(grenade.InstanceId, store.Inventory.Loadout.Auxiliary.Items.Single().InstanceId);
+
+        // Moving the grenade out to stash in the same batch as removing the augment succeeds.
+        int removeBoth = store.Commit(new InventoryOperationsRequest([
+            new SetItemParents(grenade.InstanceId, [stashSlotId]),
+            new SetItemParents(augWithAux.InstanceId, [stashSlotId]),
+        ], Guid.NewGuid().ToString("D")), DateTimeOffset.UnixEpoch).StatusCode;
+        Assert.Equal(200, removeBoth);
+        Assert.Null(store.Inventory.Loadout.Augment);
+        Assert.Empty(store.Inventory.Loadout.Auxiliary.Items);
+        Assert.Contains(store.Inventory.Stash.Items, item => item.InstanceId == grenade.InstanceId);
+    }
+
     private static OwnedItem Augment(string type) => new(Guid.NewGuid().ToString("D"), type, 1, OwnedItem.FullDurability, OwnedItem.FullDurability, "initial", 0);
 
     private static long Branch(InventoryArea area) => area switch
