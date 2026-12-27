@@ -10,7 +10,7 @@ public sealed class ProfileFactoryTests
 {
     private sealed class ManualTime(DateTimeOffset now) : TimeProvider
     {
-        public DateTimeOffset Now { get; private set; } = now;
+        private DateTimeOffset Now { get; set; } = now;
 
         public override DateTimeOffset GetUtcNow() => Now;
 
@@ -62,14 +62,14 @@ public sealed class ProfileFactoryTests
     {
         DateTimeOffset start = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
         ManualTime time = new(start);
-        Account current = MakeAccount(userId: 7, name: "Before", embarkUserId: 100, createdAt: 1700000100);
-        ProfileFactory factory = new(() => current, time);
+        Account[] current = [MakeAccount(userId: 7, name: "Before", embarkUserId: 100, createdAt: 1700000100)];
+        ProfileFactory factory = new(() => current[0], time);
 
         EmbarkProfile first = factory.Create();
         Assert.Equal("Before", first.DisplayName.Name);
 
         time.Advance(TimeSpan.FromDays(5));
-        current = MakeAccount(userId: 7, name: "After", embarkUserId: 100, createdAt: 1700000100);
+        current[0] = MakeAccount(userId: 7, name: "After", embarkUserId: 100, createdAt: 1700000100);
 
         EmbarkProfile second = factory.Create();
         Assert.Equal("After", second.DisplayName.Name);

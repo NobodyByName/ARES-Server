@@ -11,39 +11,15 @@ public sealed class BackendGateTests
     {
         CancellationToken ct = TestContext.Current.CancellationToken;
         using BackendGate gate = new();
-        int inside = 0;
-        int maxInside = 0;
-        TaskCompletionSource firstEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        TaskCompletionSource releaseFirst = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        Task first = Task.Run(async () =>
+        Task<BackendGate.Releaser> second;
+        using (await gate.EnterAsync(ct))
         {
-            using BackendGate.Releaser releaser = await gate.EnterAsync(ct);
-            int current = Interlocked.Increment(ref inside);
-            maxInside = Math.Max(maxInside, current);
-            firstEntered.SetResult();
-            await releaseFirst.Task;
-            Interlocked.Decrement(ref inside);
-        }, ct);
+            second = gate.EnterAsync(ct);
+            await Task.Delay(50, ct);
+            Assert.False(second.IsCompleted);
+        }
 
-        await firstEntered.Task;
-
-        Task second = Task.Run(async () =>
-        {
-            using BackendGate.Releaser releaser = await gate.EnterAsync(ct);
-            int current = Interlocked.Increment(ref inside);
-            maxInside = Math.Max(maxInside, current);
-            Interlocked.Decrement(ref inside);
-        }, ct);
-
-        await Task.Delay(50, ct);
-        Assert.False(second.IsCompleted);
-
-        releaseFirst.SetResult();
-        await Task.WhenAll(first, second);
-
-        Assert.Equal(1, maxInside);
-        Assert.Equal(0, inside);
+        using BackendGate.Releaser entered = await second;
     }
 
     [Fact]
@@ -51,7 +27,7 @@ public sealed class BackendGateTests
     {
         CancellationToken ct = TestContext.Current.CancellationToken;
         using BackendGate gate = new();
-        using (BackendGate.Releaser held = await gate.EnterAsync(ct))
+        using (await gate.EnterAsync(ct))
         {
             using CancellationTokenSource cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromMilliseconds(30));
