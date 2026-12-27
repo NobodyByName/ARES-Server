@@ -1,7 +1,6 @@
 using Ares.Common.Game.Experience;
 using Ares.Common.Game.Players;
 using Ares.Raid.World.Players;
-using Ares.Structs.Net.GameplayTags;
 
 namespace Ares.Raid.Tests.World;
 
@@ -27,7 +26,7 @@ public sealed class PlayerDamageLogTests
     {
         PlayerDamageLog log = new(Experience());
         PlayerHit hit = new([], null);
-        PlayerHitSource source = new(0, null, null, default, default, default, default(NetGameplayTag));
+        PlayerHitSource source = new(0, null, null, default, default, default, default);
 
         Assert.Throws<ArgumentNullException>(() => log.Apply(null!, hit, "arc", source));
         Assert.Throws<ArgumentNullException>(() => log.Apply(null!, null!, "arc", source));
