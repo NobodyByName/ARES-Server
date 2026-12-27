@@ -228,6 +228,35 @@ public sealed class IceBlockerTests
         }
     }
 
+    /// <summary>It bounces off the wall, and goes off on the floor in front of it.</summary>
+    [Fact]
+    public void A_grenade_thrown_at_a_wall_breaks_it()
+    {
+        MapCollision map = RealMaps.Collision(GameNames.Maps.PendolaPass);
+        ScriptedPlayer player = new(gameData: Data(), collision: map);
+        ThrowableDefinition grenade = TestGameData.Data.Items.Throwables.First(WorldGrenades.IsStandardTimed);
+        IceBlockerStates walls = player.Raid.IceBlockers!;
+        for (int wall = 0; wall < walls.Count; wall++)
+        {
+            Vector3D foot = walls.Design(wall).Location;
+            (Vector3D one, Vector3D other) = IceWallCollisionTests.Through(map, player.Raid.Collision!.Doors!.Wall(wall, IceBlockerCollision.Full)[0], foot);
+            Throw(one, foot);
+            Throw(other, foot);
+            Assert.InRange(walls.View(wall).Health, 0, 99);
+        }
+
+        return;
+
+        void Throw(Vector3D place, Vector3D foot)
+        {
+            Vector3D hand = place with { Z = foot.Z + 120 };
+            RaidGrenade thrown = player.Raid.Grenades.Throw(new RoundShooter(0, 0, 0, hand, true), grenade, hand,
+                new Vector3D(foot.X - hand.X, foot.Y - hand.Y, 0), player.Raid.Radius(grenade), 0, 0.2);
+            player.Raid.Grenades.Tick(grenade.FuseSeconds!.Value + 0.1);
+            Assert.True(thrown.Detonated);
+        }
+    }
+
     [Fact]
     public void The_bullets_of_arcs_break_the_wall_they_end_at()
     {
