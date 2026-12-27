@@ -119,10 +119,10 @@ public sealed class TheiaFileTests : IDisposable
         string path = WriteEncryptedFile("cross.pak", plain, Seed(), [PageKey(1), PageKey(2)]);
         using TheiaFile file = new(path, ContainerKey());
 
-        int start = TheiaFile.PageSize - 100;
+        const int Start = TheiaFile.PageSize - 100;
         byte[] across = new byte[200];
-        file.Read(start, across);
-        Assert.Equal(plain.AsSpan(start, 200).ToArray(), across);
+        file.Read(Start, across);
+        Assert.Equal(plain.AsSpan(Start, 200).ToArray(), across);
     }
 
     private string WriteEncryptedFile(string name, byte[] plain, byte[] seed, uint[][] pageKeys)
