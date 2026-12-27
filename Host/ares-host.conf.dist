@@ -120,6 +120,11 @@ content-dir = content
 # leaves it alone. No folder: no changes. With changes, Host merges them at every start into a folder of its own next
 # to this file (ares-host.run) and passes that one to the raids.
 my-changes-dir = my-changes
+# Folder with the plugins (see docs/plugins.md). Every folder in it is a plugin and is on. Your own changes above win
+# over them. ARES never writes to this folder. No folder: no plugins.
+plugins-dir = plugins
+# Ids of the plugins to leave out, separated by commas.
+plugins-off =
 
 # ECONOMY
 # Coin price of each stash upgrade (tier 2 to tier 12, 64 to 328 slots, 24 more each),

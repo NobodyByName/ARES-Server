@@ -16,4 +16,5 @@ identity-key
 # writes at every start.
 ares-host.conf
 my-changes/
+/plugins/
 ares-host.run/

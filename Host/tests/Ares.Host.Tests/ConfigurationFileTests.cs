@@ -3,6 +3,7 @@ using System.Text.Json;
 using Ares.Common.CommandLine;
 using Ares.Common.Game;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Testing;
 using Ares.Host.Services;
 using Ares.Host.Services.Accounts;
@@ -323,11 +324,42 @@ public sealed class ConfigurationFileTests : IDisposable
     }
 
     [Fact]
-    public void A_changes_folder_that_somebody_named_must_be_there()
+    public void Plugins_come_between_the_content_and_the_operators_changes()
     {
-        Write("my-changes-dir = my-chagnes");
-        Assert.Contains("my-chagnes", Assert.Throws<AresContentException>(() => Parse()).Message, StringComparison.Ordinal);
-        Write("my-changes-dir =");
+        Plugin("one", """{"healthFloor": 2}""");
+        Plugin("two", """{"healthFloor": 3}""");
+        Write("");
+        Assert.Equal(3, Parse().Content.PlayerDamage.HealthFloor);
+
+        Write("plugins-off = two");
+        HostConfiguration configuration = Parse();
+        Assert.Equal(2, configuration.Content.PlayerDamage.HealthFloor);
+        Assert.Equal(["two"], configuration.Plugins.Off);
+
+        Directory.CreateDirectory(Path.Combine(_directory, "my-changes"));
+        File.WriteAllText(Path.Combine(_directory, "my-changes", AresContent.PlayerDamageFile), """{"healthFloor": 5}""");
+        Assert.Equal(5, Parse().Content.PlayerDamage.HealthFloor);
+        return;
+
+        void Plugin(string id, string playerDamage)
+        {
+            string folder = Path.Combine(_directory, "plugins", id);
+            Directory.CreateDirectory(Path.Combine(folder, "content"));
+            File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), $$"""{"id": "{{id}}", "name": "Plugin {{id}}", "version": "1"}""");
+            File.WriteAllText(Path.Combine(folder, "content", AresContent.PlayerDamageFile), playerDamage);
+        }
+    }
+
+    [Theory]
+    [InlineData("my-changes-dir")]
+    [InlineData("plugins-dir")]
+    public void A_folder_of_the_operators_that_somebody_named_must_be_there(string setting)
+    {
+        Write($"{setting} = mistyped");
+        string message = Assert.Throws<AresContentException>(() => Parse()).Message;
+        Assert.Contains(setting, message, StringComparison.Ordinal);
+        Assert.Contains("mistyped", message, StringComparison.Ordinal);
+        Write($"{setting} =");
         Assert.Equal(Path.Combine(_directory, "content"), Parse().Content.Directory);
     }
 

@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Control;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Common.Terminal;
 using Ares.Host.Services.Accounts;
@@ -26,9 +27,10 @@ namespace Ares.Host;
 /// <param name="Social">Friends; null where the friend command is unavailable.</param>
 /// <param name="Voice">Host's voice server; null when voice chat is off.</param>
 /// <param name="Invites">One-time registration invites; null where the invite command is unavailable.</param>
+/// <param name="Plugins">The operator's plugins, which the console lists.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
     IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null,
-    InviteDirectory? Invites = null);
+    InviteDirectory? Invites = null, InstalledPlugins? Plugins = null);
 
 /// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
 /// <param name="StatusCode">HTTP status code of the raid's answer.</param>
@@ -101,6 +103,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         Friends,
         Invites,
         Voice,
+        Plugins,
         SharedLogs,
     ];
 

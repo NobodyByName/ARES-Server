@@ -49,6 +49,16 @@ public static class HostApplication
             throw layers.Explain(error, content => CheckContent(content, gameData, settings));
         }
 
+        if (configuration.Plugins is { On.Count: > 0 } or { Off.Count: > 0 })
+        {
+            // Only the ids: a name is its author's text, and a shared log holds this event.
+            log.Write(new JsonObject
+            {
+                ["plugins"] = string.Join(", ", configuration.Plugins.On.Select(plugin => plugin.Manifest.Id)),
+                ["plugins_off"] = string.Join(", ", configuration.Plugins.Off),
+            });
+        }
+
         foreach (IGrouping<string, ContentLayerFile> layer in (configuration.ContentLayers?.Files ?? []).GroupBy(file => file.Layer))
         {
             log.Write(new JsonObject

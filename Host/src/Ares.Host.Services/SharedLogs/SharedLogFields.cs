@@ -69,7 +69,7 @@ internal static class SharedLogFields
         map_condition map_conditions_without_map maps matchmaking max max_attempts max_channel max_ms max_players max_send_wait_ms medium members
         milliseconds missing_door_keys missing_hatch_keys missing_items missing_settings modal mode moves_over_limit moving_ground navigation network_clients
         network_version next node notified observed off offer offline oldest_pending_ms outcome oversized parent_area parts_destroyed payload_bytes
-        payload_type phase pickup_channels pickup_requests pickups_ready pickups_taken pid placed placements planned player_data player_phase
+        payload_type phase pickup_channels pickup_requests pickups_ready pickups_taken pid placed placements planned player_data player_phase plugins plugins_off
         position_jump position_jumps position_reseed_detail position_reseed_kinds position_reseed_last position_reseed_worst position_reseeds
         power_circuits power_generators previous_navigation probe_states probe_use probes_ready purpose quest_goals quest_objects quick_item_frame_holds
         quick_item_last_hold quick_item_requests raid_appearance raid_arc_alertness raid_arc_back_out raid_arc_call raid_arc_damage raid_arc_died

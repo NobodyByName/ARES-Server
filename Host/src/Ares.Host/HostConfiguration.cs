@@ -5,6 +5,7 @@ using Ares.Common.CommandLine;
 using Ares.Common.Endpoints;
 using Ares.Common.Game;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Ipfs;
 using Ares.Common.Security;
 using Ares.Host.Services;
@@ -51,11 +52,14 @@ public sealed record HostConfiguration
     /// </summary>
     public string? GameDataDirectory { get; private init; }
 
-    /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>) with the operator's changes (<c>my-changes-dir</c>) on top.</summary>
+    /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>) with the plugins' and the operator's changes (<c>my-changes-dir</c>) on top.</summary>
     public required AresContent Content { get; init; }
 
     /// <summary>How <see cref="Content"/> was merged, or null when it was loaded as it is.</summary>
     public ContentLayers? ContentLayers { get; init; }
+
+    /// <summary>The operator's plugins (<c>plugins-dir</c>, <c>plugins-off</c>). Their content is part of <see cref="Content"/>.</summary>
+    public InstalledPlugins Plugins { get; private init; } = new([], []);
 
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
@@ -118,8 +122,9 @@ public sealed record HostConfiguration
         int raidStartElapsedSeconds = file.GetInt32(HostOptions.RaidStartElapsedSeconds);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
-        string? changesDirectory = file.GetPath(HostOptions.ChangesDirectory);
-        bool ownChangesDirectory = file.GetString(HostOptions.ChangesDirectory) != HostOptions.ChangesDirectory.Default;
+        string? changesDirectory = OperatorFolder(file, HostOptions.ChangesDirectory);
+        string? pluginsDirectory = OperatorFolder(file, HostOptions.PluginsDirectory);
+        string[] pluginsOff = (file.GetString(HostOptions.PluginsOff) ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
         IReadOnlyList<string> archiveKeySources = file.GetSources(HostOptions.ArchiveKeysFile) is { Count: > 0 } sources
             ? sources
@@ -257,14 +262,14 @@ public sealed record HostConfiguration
             throw new CommandLineException("A non-loopback --public-origin requires --allow-network-clients");
         }
 
-        // The default folder may be missing, but a folder somebody named and that is not there is a mistake.
-        if (ownChangesDirectory && changesDirectory is not null && !Directory.Exists(changesDirectory))
+        InstalledPlugins plugins = InstalledPlugins.Load(pluginsDirectory, pluginsOff);
+        List<ContentLayer> changes = [.. plugins.On.Select(plugin => plugin.Content)];
+        if (changesDirectory is not null)
         {
-            throw new AresContentException($"The folder {Path.GetFullPath(changesDirectory)} (my-changes-dir) does not exist.");
+            changes.Add(new ContentLayer("my-changes", changesDirectory));
         }
 
-        ContentLayers layers = new(contentDirectory, changesDirectory is null ? [] : [new ContentLayer("my-changes", Path.GetFullPath(changesDirectory))],
-            Path.Combine(Path.ChangeExtension(file.Path, ".run"), "content"));
+        ContentLayers layers = new(contentDirectory, changes, Path.Combine(Path.ChangeExtension(file.Path, ".run"), "content"));
         AresContent content = layers.Load();
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
             overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
@@ -320,10 +325,24 @@ public sealed record HostConfiguration
             GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
             Content = content,
             ContentLayers = layers,
+            Plugins = plugins,
         };
     }
 
     private static string? EmptyToNull(string? value) => value == "" ? null : value;
+
+    // A folder of the operator's. At its default place it may be missing, but one somebody named and that is not there is a mistake.
+    private static string? OperatorFolder(HostConfigurationFile file, HostOption option)
+    {
+        if (file.GetPath(option) is not { } path)
+        {
+            return null;
+        }
+
+        string folder = Path.GetFullPath(path);
+        return Directory.Exists(folder) || file.GetString(option) == option.Default ? folder
+            : throw new AresContentException($"The folder {folder} ({option.Key}) does not exist.");
+    }
 
     // An IPv4 literal, or a name resolved once at startup.
     private static IPAddress ReadVoiceAddress(string host)
