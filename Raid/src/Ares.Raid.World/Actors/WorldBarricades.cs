@@ -125,37 +125,14 @@ public sealed class WorldBarricades(int maxCount, Func<long, long, bool> friends
         return true;
     }
 
-    /// <summary>Removes a standing barricade.</summary>
-    /// <param name="index">Barricade index.</param>
-    /// <param name="world">Raid world time.</param>
-    /// <returns>True if it was standing and is now removed.</returns>
-    public bool Remove(int index, double world)
-    {
-        if (index < 0 || index >= _barricades.Count || !_barricades[index].Stands)
-        {
-            return false;
-        }
-
-        End(index, BarricadePhase.Removed, world);
-        return true;
-    }
-
     /// <summary>Whether the line segment from <paramref name="from"/> to <paramref name="to"/> hits any standing barricade.</summary>
     /// <param name="from">Start point in world centimetres.</param>
     /// <param name="to">End point in world centimetres.</param>
     /// <returns>The index of the first standing barricade hit, or null if clear.</returns>
-    public int? BlocksLine(Vector3D from, Vector3D to)
-    {
-        foreach (int index in _live)
-        {
-            if (Intersects(_barricades[index], from, to))
-            {
-                return index;
-            }
-        }
-
-        return null;
-    }
+    public int? BlocksLine(Vector3D from, Vector3D to) =>
+        _live.Where(index => Intersects(_barricades[index], from, to))
+            .Select(index => (int?)index)
+            .FirstOrDefault();
 
     private static bool Intersects(RaidBarricade barricade, Vector3D from, Vector3D to)
     {

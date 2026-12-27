@@ -42,9 +42,6 @@ public sealed record RaidPlacedZipline(
     /// <summary>Whether it still stands.</summary>
     public bool Stands => Phase == PlacedZiplinePhase.Standing;
 
-    /// <summary>Whether it is gone.</summary>
-    public bool Gone => Phase == PlacedZiplinePhase.Removed;
-
     /// <summary>Length of the cable span, in centimetres.</summary>
     public double Length => (Double3.From(End) - Double3.From(Start)).Length();
 
@@ -70,12 +67,7 @@ public sealed class WorldPlacedZiplines(int maxCount)
     /// <summary>Indices of the placed ziplines that are still standing, oldest first.</summary>
     public IReadOnlyList<int> Live => _live;
 
-    /// <summary>Whether the span from <paramref name="start"/> to <paramref name="end"/> satisfies <paramref name="definition"/>.</summary>
-    /// <param name="definition">Zipline definition.</param>
-    /// <param name="start">Start anchor in world centimetres.</param>
-    /// <param name="end">End anchor in world centimetres.</param>
-    /// <returns>True when the span is finite and within [MinLength, MaxLength].</returns>
-    public static bool IsValidSpan(DeployableZiplineDefinition definition, Vector3D start, Vector3D end)
+    private static bool IsValidSpan(DeployableZiplineDefinition definition, Vector3D start, Vector3D end)
     {
         ArgumentNullException.ThrowIfNull(definition);
         double length = (Double3.From(end) - Double3.From(start)).Length();

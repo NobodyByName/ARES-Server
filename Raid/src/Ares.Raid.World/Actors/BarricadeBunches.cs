@@ -10,8 +10,8 @@ namespace Ares.Raid.World.Actors;
 /// <summary>What clients are sent about the barricades raiders put down (<see cref="WorldBarricades"/>).</summary>
 public sealed class BarricadeBunches
 {
-    // Static ids of the classes' defaults: clear of MineBunches (0x3DF801).
-    private const ulong FirstExportGuid = 0x3DF901;
+    // Static ids of the classes' defaults: clear of GrenadeBunches (0x3E1801).
+    private const ulong FirstExportGuid = 0x3E2001;
 
     // Dynamic ids, clear of MineBunches (0x3F000000) and LaunchedZiplines (0x372000).
     private const ulong FirstGuid = 0x41000000;

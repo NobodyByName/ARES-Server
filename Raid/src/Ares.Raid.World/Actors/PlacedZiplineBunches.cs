@@ -13,8 +13,8 @@ namespace Ares.Raid.World.Actors;
 /// </summary>
 public sealed class PlacedZiplineBunches
 {
-    // Static ids of the classes' defaults: clear of BarricadeBunches (0x3DF901).
-    private const ulong FirstExportGuid = 0x3DFA01;
+    // Static ids of the classes' defaults: clear of BarricadeBunches (0x3E2001).
+    private const ulong FirstExportGuid = 0x3E2801;
 
     // Dynamic ids, clear of BarricadeBunches (0x41000000), MineBunches (0x3F000000) and LaunchedZiplines (0x372000).
     private const ulong FirstGuid = 0x42000000;
