@@ -2,11 +2,14 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -172,5 +175,124 @@ public sealed class GrenadeTests
             RpcDirection.Multicast);
         Assert.Equal(ArcGrenades.Destroy, function);
         Assert.Equal(ArcGrenades.Exploded, parameters[PropertyNames.DestructionTriggerType]);
+    }
+
+    [Fact]
+    public void Evaluate_throw_charge_follows_curve_and_cancels_past_halfway_down()
+    {
+        FloatCurveKey[] curve =
+        [
+            new(0.0f, 0.0f, CurveInterpolation.Linear, 0, 0),
+            new(1.0f, 1.0f, CurveInterpolation.Linear, 0, 0),
+            new(2.0f, 0.0f, CurveInterpolation.Linear, 0, 0),
+        ];
+        ThrowableDefinition curved = HeGrenade() with { LaunchVelocityChargeCurve = curve };
+
+        Assert.Null(RaidWeapons.EvaluateThrowCharge(curved, heldSeconds: 0.02, fallbackChargeSeconds: 0.75));
+        Assert.Equal(0.5, RaidWeapons.EvaluateThrowCharge(curved, heldSeconds: 0.5, fallbackChargeSeconds: 0.75)!.Value, precision: 3);
+        Assert.Equal(1.0, RaidWeapons.EvaluateThrowCharge(curved, heldSeconds: 1.0, fallbackChargeSeconds: 0.75)!.Value, precision: 3);
+        // Past the peak at 1.0s, still >= 0.5 (half of peak) throws.
+        Assert.Equal(0.6, RaidWeapons.EvaluateThrowCharge(curved, heldSeconds: 1.4, fallbackChargeSeconds: 0.75)!.Value, precision: 3);
+        // Dropped back down past halfway cancels without throwing.
+        Assert.Null(RaidWeapons.EvaluateThrowCharge(curved, heldSeconds: 1.6, fallbackChargeSeconds: 0.75));
+        Assert.Null(RaidWeapons.EvaluateThrowCharge(curved, heldSeconds: 2.0, fallbackChargeSeconds: 0.75));
+    }
+
+    [Fact]
+    public void Evaluate_throw_charge_falls_back_to_charge_timer_duration_then_rules()
+    {
+        ThrowableDefinition defaultTimer = HeGrenade();
+        Assert.Equal(5, defaultTimer.ChargeTimerDuration);
+        Assert.Equal(0.5, RaidWeapons.EvaluateThrowCharge(defaultTimer, heldSeconds: 2.5, fallbackChargeSeconds: 0.75)!.Value, precision: 3);
+
+        ThrowableDefinition noTimer = HeGrenade() with { ChargeTimerDuration = 0 };
+        Assert.Equal(0.5, RaidWeapons.EvaluateThrowCharge(noTimer, heldSeconds: 0.375, fallbackChargeSeconds: 0.75)!.Value, precision: 3);
+    }
+
+    [Fact]
+    public void Thrown_from_follows_shoulder_swap_and_crouch()
+    {
+        Vector3D feet = new(100, 200, 50);
+        double standingHalf = PlayerStartCapsule.Group.HalfHeight;
+        double crouchedHalf = GroundContactParameters.CrouchedHalfHeight;
+
+        Vector3D normal = GrapplingHookUse.ThrownFrom(feet, standingHalf, yawRadians: 0, shoulderSwapped: false);
+        Vector3D swapped = GrapplingHookUse.ThrownFrom(feet, standingHalf, yawRadians: 0, shoulderSwapped: true);
+        Vector3D crouched = GrapplingHookUse.ThrownFrom(feet, crouchedHalf, yawRadians: 0, shoulderSwapped: false);
+
+        Assert.Equal(feet.Y + GrapplingHookParameters.ThrowSide, normal.Y, precision: 3);
+        Assert.Equal(feet.Y - GrapplingHookParameters.ThrowSide, swapped.Y, precision: 3);
+        Assert.Equal(standingHalf - crouchedHalf, normal.Z - crouched.Z, precision: 3);
+        Assert.Equal(feet.Z + crouchedHalf + GrapplingHookParameters.ThrowHeight, crouched.Z, precision: 3);
+    }
+
+    [Fact]
+    public void End_to_end_hold_release_consumes_one_grenade_and_deals_blast_damage()
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.Throwables.IsEmpty, "The game data has no throwables.");
+        ThrowableDefinition grenade = TestGameData.Data.Items.Throwables.First(WorldGrenades.IsStandardTimed);
+
+        const ulong Ferro = 10;
+        const ulong Unarmed = 20;
+        const ulong Held = 30;
+        const ulong Allowed = 1UL << 0;
+        const ulong Primary = 1UL << 1;
+
+        RaidInventory inventory = new(TestGameData.Items,
+            HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, grenade.AssetId, 2));
+        ContainerItem?[] slots = [.. inventory.Containers[inventory.Loadout].Items];
+        Guid id = inventory.Containers[inventory.Belt].Items[0]!.Id;
+        Dictionary<Guid, ulong> objects = new()
+        {
+            [slots[InventoryBlackboard.Firearm1Slot]!.Id] = Ferro,
+            [slots[InventoryBlackboard.UnarmedSlot]!.Id] = Unarmed,
+            [id] = Held,
+        };
+        RaidWeapons weapons = new(inventory, TestGameData.Data)
+        {
+            GrenadeChargeSeconds = GrenadeRules.Default.ChargeSeconds,
+        };
+
+        // Draw the grenade into hand.
+        for (uint frame = 30; frame < 100; frame++)
+        {
+            bool asked = frame >= 40;
+            weapons.Apply(new WeaponInput(frame, Allowed, asked ? Held : 0, asked ? (byte)1 : (byte)0), objects);
+        }
+
+        // Hold fire for 0.5s, then release.
+        uint releaseFrame = 100 + (uint)Math.Ceiling(0.5 / PawnBlackboard.TickSeconds);
+        for (uint frame = 100; frame < releaseFrame; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, Allowed | Primary, Held, 1), objects);
+        }
+
+        weapons.Apply(new WeaponInput(releaseFrame, Allowed, Held, 1), objects);
+
+        IReadOnlyList<ThrownGrenade> thrown = weapons.TakeThrownGrenades();
+        ThrownGrenade released = Assert.Single(thrown);
+        Assert.Equal(id, released.ItemId);
+        Assert.Equal(1, inventory.Containers[inventory.Belt].Items.FirstOrDefault(item => item?.Id == id)?.Amount ?? 0);
+
+        double targetHealth = 100;
+        List<RaidGrenade> detonated = [];
+        WorldGrenades world = new(collision: null, GrenadeRules.Default, g =>
+        {
+            detonated.Add(g);
+            if (g.Definition.Blast is { Damage: { } damage })
+            {
+                targetHealth = Math.Max(0, targetHealth - damage.Amount);
+            }
+        });
+
+        Vector3D thrownFrom = GrapplingHookUse.ThrownFrom(default, PlayerStartCapsule.Group.HalfHeight, yawRadians: 0, shoulderSwapped: false);
+        Vector3D origin = new(thrownFrom.X + GrenadeRules.Default.ShoulderForward, thrownFrom.Y, thrownFrom.Z);
+        RaidGrenade live = world.Throw(s_owner, released.Definition, origin, new Vector3D(1, 0, 0), now: 0, chargeFactor: released.ChargeFactor);
+        Assert.False(live.Detonated);
+
+        world.Tick(released.Definition.FuseSeconds!.Value);
+        Assert.Single(detonated);
+        Assert.True(live.Detonated);
+        Assert.True(targetHealth < 100);
     }
 }
