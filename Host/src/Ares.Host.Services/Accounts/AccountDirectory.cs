@@ -20,6 +20,9 @@ public enum AccountCreateResult
 
     /// <summary>Another account has the same name (ignoring case).</summary>
     NameTaken,
+
+    /// <summary>The invite code was invalid or already used.</summary>
+    InvalidInvite,
 }
 
 /// <summary>Result of <see cref="AccountDirectory.Rename"/>.</summary>
@@ -46,8 +49,8 @@ public sealed record Account(long UserId, AccountRecord Record)
 }
 
 /// <summary>
-/// The operator-managed account table: names, SRP verifiers, bans and launch keys. Accounts are
-/// created on the Host console; players only sign in.
+/// The account table: names, SRP verifiers, bans and launch keys. Accounts are created on the Host console
+/// or through self-registration when enabled.
 /// </summary>
 public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
 {
@@ -123,6 +126,19 @@ public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
 
         AccountRecord record = new(name, key, RandomUserId(), time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
         return database.InsertAccount(RandomUserId(), record) ? AccountCreateResult.Created : AccountCreateResult.NameTaken;
+    }
+
+    /// <summary>Creates an account from a client-supplied SRP verifier while consuming <paramref name="inviteHash"/> atomically.</summary>
+    internal AccountCreateResult CreateWithVerifierAndInvite(string name, SrpVerifierRecord srp, string inviteHash)
+    {
+        if (!IsValidName(name))
+        {
+            return AccountCreateResult.InvalidName;
+        }
+
+        long userId = RandomUserId();
+        AccountRecord record = new(name, NameKey(name), userId, time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
+        return database.InsertAccountWithInvite(userId, record, inviteHash);
     }
 
     /// <summary>Deletes an account and all its player data.</summary>

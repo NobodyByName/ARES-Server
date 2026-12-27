@@ -38,7 +38,7 @@ public sealed class RegistrationTests : IDisposable
     }
 
     private RegistrationService NewService(RegistrationMode mode, RegistrationRateLimiter? limiter = null) =>
-        new(mode, _accounts, _invites, limiter ?? new RegistrationRateLimiter(_clock), new JsonEventLog(TextWriter.Null));
+        new(mode, _accounts, limiter ?? new RegistrationRateLimiter(_clock), new JsonEventLog(TextWriter.Null));
 
     [Fact]
     public void Off_mode_rejects_registration()
@@ -67,7 +67,7 @@ public sealed class RegistrationTests : IDisposable
     }
 
     [Fact]
-    public void Open_mode_validates_fields_and_rejects_duplicate_names()
+    public void Open_mode_validates_fields_requires_exact_iterations_and_rejects_duplicate_names()
     {
         RegistrationService service = NewService(RegistrationMode.Open);
         byte[] validSalt = RandomNumberGenerator.GetBytes(Srp.SaltBytes);
@@ -76,8 +76,9 @@ public sealed class RegistrationTests : IDisposable
         Assert.Equal(400, service.Register(new RegisterRequest("ab", Convert.ToBase64String(validSalt), Convert.ToBase64String(validVerifier), Srp.DefaultIterations), "198.51.100.3").StatusCode);
         Assert.Equal(400, service.Register(new RegisterRequest("Alice", "AA==", Convert.ToBase64String(validVerifier), Srp.DefaultIterations), "198.51.100.3").StatusCode);
         Assert.Equal(400, service.Register(new RegisterRequest("Alice", Convert.ToBase64String(validSalt), Convert.ToBase64String(new byte[Srp.ModulusBytes]), Srp.DefaultIterations), "198.51.100.3").StatusCode);
-        Assert.Equal(400, service.Register(new RegisterRequest("Alice", Convert.ToBase64String(validSalt), Convert.ToBase64String(validVerifier), 1000), "198.51.100.3").StatusCode);
-        Assert.Equal(400, service.Register(new RegisterRequest("Alice", Convert.ToBase64String(validSalt), Convert.ToBase64String(validVerifier), RegistrationService.MaximumIterations + 1), "198.51.100.3").StatusCode);
+        Assert.Equal(400, service.Register(new RegisterRequest("Alice", Convert.ToBase64String(validSalt), Convert.ToBase64String(validVerifier), Srp.DefaultIterations - 1), "198.51.100.3").StatusCode);
+        Assert.Equal(400, service.Register(new RegisterRequest("Alice", Convert.ToBase64String(validSalt), Convert.ToBase64String(validVerifier), Srp.DefaultIterations + 1), "198.51.100.3").StatusCode);
+        // Invalid requests do not start a throttle wait, so the duplicate check still runs immediately.
         Assert.Equal(409, service.Register(ValidRequest(TestDatabase.AccountName.ToUpperInvariant()), "198.51.100.3").StatusCode);
     }
 
@@ -87,6 +88,7 @@ public sealed class RegistrationTests : IDisposable
         RegistrationService service = NewService(RegistrationMode.Invite);
 
         ServiceReply missing = service.Register(ValidRequest(TestDatabase.AccountName), "198.51.100.4");
+        _clock.Advance(TimeSpan.FromSeconds(1));
         ServiceReply bogus = service.Register(ValidRequest(TestDatabase.AccountName, invite: "0000-0000-0000-0000"), "198.51.100.4");
 
         Assert.Equal(403, missing.StatusCode);
@@ -101,13 +103,14 @@ public sealed class RegistrationTests : IDisposable
         RegistrationService service = NewService(RegistrationMode.Invite);
         (_, string code) = _invites.Create();
 
-        // Valid invite + taken name -> 409 name_taken, invite stays usable.
+        // Valid invite + taken name -> 409 name_taken, invite stays usable and counts against throttle.
         ServiceReply taken = service.Register(ValidRequest(TestDatabase.AccountName, invite: code), "198.51.100.5");
         Assert.Equal(409, taken.StatusCode);
         Assert.Equal("name_taken", ErrorCode(taken));
         Assert.Single(_invites.List());
 
-        // Same invite + free name -> 200, invite consumed.
+        // After the 1 s wait, same invite + free name -> 200, invite consumed and wait rolled back.
+        _clock.Advance(TimeSpan.FromSeconds(1));
         ServiceReply created = service.Register(ValidRequest("Alice", invite: code.ToLowerInvariant()), "198.51.100.5");
         Assert.Equal(200, created.StatusCode);
         Assert.Empty(_invites.List());
@@ -121,7 +124,7 @@ public sealed class RegistrationTests : IDisposable
     [Fact]
     public async Task Invite_consumption_is_atomic_under_concurrency()
     {
-        RegistrationService service = NewService(RegistrationMode.Invite, new RegistrationRateLimiter(_clock, maxRegistrations: 100));
+        RegistrationService service = NewService(RegistrationMode.Invite);
         (_, string code) = _invites.Create();
         RegisterRequest first = ValidRequest("PlayerOne", invite: code);
         RegisterRequest second = ValidRequest("PlayerTwo", invite: code);
@@ -152,28 +155,111 @@ public sealed class RegistrationTests : IDisposable
     }
 
     [Fact]
-    public void Rate_limiter_throttles_registrations_and_failed_invites_per_ip()
+    public void Rate_limiter_backs_off_exponentially_returns_retry_after_and_resets_after_quiet_day()
     {
-        RegistrationRateLimiter limiter = new(_clock, maxRegistrations: 2, registrationWindow: TimeSpan.FromMinutes(10),
-            maxInviteFailures: 2, inviteFailureWindow: TimeSpan.FromMinutes(5));
-        RegistrationService open = NewService(RegistrationMode.Open, limiter);
-
-        Assert.Equal(200, open.Register(ValidRequest("UserOne"), "203.0.113.1").StatusCode);
-        Assert.Equal(200, open.Register(ValidRequest("UserTwo"), "203.0.113.1").StatusCode);
-        Assert.Equal(429, open.Register(ValidRequest("UserThree"), "203.0.113.1").StatusCode);
-        // Different IP is unaffected.
-        Assert.Equal(200, open.Register(ValidRequest("UserThree"), "203.0.113.2").StatusCode);
-        _clock.Advance(TimeSpan.FromMinutes(10));
-        Assert.Equal(200, open.Register(ValidRequest("UserFour"), "203.0.113.1").StatusCode);
-
+        RegistrationRateLimiter limiter = new(_clock);
         RegistrationService invite = NewService(RegistrationMode.Invite, limiter);
-        (_, string validCode) = _invites.Create();
+
+        // 1st counted failure -> 1 s wait.
         Assert.Equal(403, invite.Register(ValidRequest("UserFive", invite: "BAD-1"), "203.0.113.9").StatusCode);
+        ServiceReply blocked = invite.Register(ValidRequest("UserFive", invite: "BAD-2"), "203.0.113.9");
+        Assert.Equal(429, blocked.StatusCode);
+        Assert.Equal("rate_limited", ErrorCode(blocked));
+        Assert.Equal(1, RetryAfter(blocked));
+
+        // 2nd counted failure -> 2 s wait.
+        _clock.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal(403, invite.Register(ValidRequest("UserFive", invite: "BAD-2"), "203.0.113.9").StatusCode);
-        // Even a valid code is throttled once the IP hit the failed-invite limit.
-        Assert.Equal(429, invite.Register(ValidRequest("UserFive", invite: validCode), "203.0.113.9").StatusCode);
-        _clock.Advance(TimeSpan.FromMinutes(5));
-        Assert.Equal(200, invite.Register(ValidRequest("UserFive", invite: validCode), "203.0.113.9").StatusCode);
+        blocked = invite.Register(ValidRequest("UserFive", invite: "BAD-3"), "203.0.113.9");
+        Assert.Equal(429, blocked.StatusCode);
+        Assert.Equal(2, RetryAfter(blocked));
+
+        // Waiting 1 s and retrying during the wait does not change the counter.
+        _clock.Advance(TimeSpan.FromSeconds(1));
+        blocked = invite.Register(ValidRequest("UserFive", invite: "BAD-3"), "203.0.113.9");
+        Assert.Equal(429, blocked.StatusCode);
+        Assert.Equal(1, RetryAfter(blocked));
+
+        // 3rd counted failure -> 4 s wait.
+        _clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Equal(403, invite.Register(ValidRequest("UserFive", invite: "BAD-3"), "203.0.113.9").StatusCode);
+        blocked = invite.Register(ValidRequest("UserFive", invite: "BAD-4"), "203.0.113.9");
+        Assert.Equal(429, blocked.StatusCode);
+        Assert.Equal(4, RetryAfter(blocked));
+
+        // 24 hours after the end of the last wait resets back to 1 s.
+        _clock.Advance(TimeSpan.FromSeconds(4) + TimeSpan.FromHours(24));
+        Assert.Equal(403, invite.Register(ValidRequest("UserFive", invite: "BAD-4"), "203.0.113.9").StatusCode);
+        blocked = invite.Register(ValidRequest("UserFive", invite: "BAD-5"), "203.0.113.9");
+        Assert.Equal(429, blocked.StatusCode);
+        Assert.Equal(1, RetryAfter(blocked));
+
+        Assert.Equal(TimeSpan.FromHours(24), RegistrationRateLimiter.WaitDuration(30));
+    }
+
+    [Fact]
+    public void Successful_invite_rolls_back_wait_while_open_creation_counts()
+    {
+        RegistrationRateLimiter limiter = new(_clock);
+        RegistrationService invite = NewService(RegistrationMode.Invite, limiter);
+        (_, string code1) = _invites.Create();
+        (_, string code2) = _invites.Create();
+
+        Assert.Equal(200, invite.Register(ValidRequest("InviteOne", invite: code1), "203.0.113.20").StatusCode);
+        // No wait after successful invite sign-up.
+        Assert.Equal(200, invite.Register(ValidRequest("InviteTwo", invite: code2), "203.0.113.20").StatusCode);
+
+        RegistrationService open = NewService(RegistrationMode.Open, limiter);
+        Assert.Equal(200, open.Register(ValidRequest("OpenOne"), "203.0.113.21").StatusCode);
+        ServiceReply blocked = open.Register(ValidRequest("OpenTwo"), "203.0.113.21");
+        Assert.Equal(429, blocked.StatusCode);
+        Assert.Equal(1, RetryAfter(blocked));
+    }
+
+    [Fact]
+    public void Rate_limiter_normalizes_ipv6_to_64_and_ipv4_mapped_to_ipv4()
+    {
+        Assert.Equal("2001:db8:abcd:1::/64", RegistrationRateLimiter.NormalizeAddress("2001:0db8:abcd:0001:1111:2222:3333:4444"));
+        Assert.Equal("2001:db8:abcd:1::/64", RegistrationRateLimiter.NormalizeAddress("2001:db8:abcd:1::ffff"));
+        Assert.Equal("203.0.113.5", RegistrationRateLimiter.NormalizeAddress("::ffff:203.0.113.5"));
+
+        RegistrationRateLimiter limiter = new(_clock);
+        Assert.True(limiter.TryAcquire("2001:db8:abcd:1::1", out _, out _));
+        Assert.False(limiter.TryAcquire("2001:db8:abcd:1::2", out long retry, out _));
+        Assert.Equal(1, retry);
+
+        Assert.True(limiter.TryAcquire("::ffff:203.0.113.5", out _, out _));
+        Assert.False(limiter.TryAcquire("203.0.113.5", out retry, out _));
+        Assert.Equal(1, retry);
+    }
+
+    [Fact]
+    public void Rate_limiter_evicts_entry_whose_wait_ends_first_when_full()
+    {
+        RegistrationRateLimiter limiter = new(_clock, maxTrackedAddresses: 2);
+
+        // Address A gets a 1 s wait, then after 1 s a 2 s wait (ends at t=3).
+        Assert.True(limiter.TryAcquire("198.51.100.1", out _, out _));
+        _clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(limiter.TryAcquire("198.51.100.1", out _, out _));
+        // Address B gets a 1 s wait at t=1 (ends at t=2, earlier than A).
+        Assert.True(limiter.TryAcquire("198.51.100.2", out _, out _));
+
+        // Adding address C evicts B (wait ends at t=2) while keeping A (wait ends at t=3).
+        Assert.True(limiter.TryAcquire("198.51.100.3", out _, out _));
+        Assert.False(limiter.TryAcquire("198.51.100.1", out _, out _));
+        Assert.True(limiter.TryAcquire("198.51.100.2", out _, out _));
+    }
+
+    [Fact]
+    public void Host_commands_redact_invite_codes_in_command_and_reply()
+    {
+        Assert.Equal("invite revoke [redacted]", HostCommands.Redact("invite revoke ABCD-1234-EF56-7890"));
+        Assert.Equal("invite revoke 1a2b3c4d", HostCommands.Redact("invite revoke 1a2b3c4d"));
+        Assert.Equal("Invite 1a2b3c4d created: [redacted] (one-time use)",
+            HostCommands.RedactReply("invite create", "Invite 1a2b3c4d created: ABCD-1234-EF56-7890 (one-time use)"));
+        Assert.Equal("Invite [redacted] revoked.",
+            HostCommands.RedactReply("invite revoke ABCD-1234-EF56-7890", "Invite ABCD-1234-EF56-7890 revoked."));
     }
 
     [Fact]
@@ -202,6 +288,9 @@ public sealed class RegistrationTests : IDisposable
 
     private static string ErrorCode(ServiceReply reply) =>
         JsonSerializer.SerializeToElement(reply.Body).GetProperty("error").GetString()!;
+
+    private static long RetryAfter(ServiceReply reply) =>
+        JsonSerializer.SerializeToElement(reply.Body).GetProperty("retry_after").GetInt64();
 
     private sealed class ManualClock : TimeProvider
     {

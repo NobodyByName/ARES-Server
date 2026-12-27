@@ -89,15 +89,7 @@ public sealed partial class HostDatabase : IDisposable
     /// <returns>False when the user id or the account name is already taken.</returns>
     internal bool InsertAccount(long userId, AccountRecord account)
     {
-        BsonDocument document = Encode(account, AccountDirectory.SerializationOptions);
-        document.InsertAt(0, new BsonElement("_id", PlayerId(userId)));
-        document.AddRange(new BsonDocument
-        {
-            ["settingsVersion"] = 0L,
-            ["inventoryVersion"] = 0L,
-            ["settings"] = Encode(AccountStateDocument.Empty, AccountStore.SerializationOptions),
-            ["inventory"] = Encode(PlayerInventory.Empty, InventoryStore.SerializationOptions),
-        });
+        BsonDocument document = NewAccountDocument(userId, account);
         return Execute(() =>
         {
             try
@@ -110,6 +102,20 @@ public sealed partial class HostDatabase : IDisposable
                 return false;
             }
         });
+    }
+
+    private static BsonDocument NewAccountDocument(long userId, AccountRecord account)
+    {
+        BsonDocument document = Encode(account, AccountDirectory.SerializationOptions);
+        document.InsertAt(0, new BsonElement("_id", PlayerId(userId)));
+        document.AddRange(new BsonDocument
+        {
+            ["settingsVersion"] = 0L,
+            ["inventoryVersion"] = 0L,
+            ["settings"] = Encode(AccountStateDocument.Empty, AccountStore.SerializationOptions),
+            ["inventory"] = Encode(PlayerInventory.Empty, InventoryStore.SerializationOptions),
+        });
+        return document;
     }
 
     /// <summary>Removes an account with its game data and raid reservations.</summary>

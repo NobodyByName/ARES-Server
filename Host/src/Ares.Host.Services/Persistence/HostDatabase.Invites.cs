@@ -54,6 +54,46 @@ public sealed partial class HostDatabase
         return deleted is null ? null : DecodeInvite(deleted);
     }
 
+    /// <summary>
+    /// Atomically consumes the unused invite matching <paramref name="inviteHash"/> and inserts <paramref name="account"/>
+    /// in one transaction so a database failure or name collision never loses the invite.
+    /// </summary>
+    internal Accounts.AccountCreateResult InsertAccountWithInvite(long userId, Accounts.AccountRecord account, string inviteHash)
+    {
+        BsonDocument document = NewAccountDocument(userId, account);
+        return Execute(() =>
+        {
+            using IClientSessionHandle session = _client.StartSession();
+            return session.WithTransaction((transaction, cancellationToken) =>
+            {
+                BsonDocument? invite = Invites.Find(transaction, new BsonDocument("hash", inviteHash))
+                    .FirstOrDefault(cancellationToken);
+                if (invite is null)
+                {
+                    return Accounts.AccountCreateResult.InvalidInvite;
+                }
+
+                if (_accounts.Find(transaction, new BsonDocument("nameKey", account.NameKey)).FirstOrDefault(cancellationToken) is not null)
+                {
+                    return Accounts.AccountCreateResult.NameTaken;
+                }
+
+                try
+                {
+                    _accounts.InsertOne(transaction, document, cancellationToken: cancellationToken);
+                }
+                catch (MongoWriteException error) when (error.WriteError.Category == ServerErrorCategory.DuplicateKey)
+                {
+                    transaction.AbortTransaction(cancellationToken);
+                    return Accounts.AccountCreateResult.NameTaken;
+                }
+
+                Invites.DeleteOne(transaction, new BsonDocument("_id", invite["_id"]), cancellationToken: cancellationToken);
+                return Accounts.AccountCreateResult.Created;
+            });
+        });
+    }
+
     /// <summary>Every unused invite, oldest first.</summary>
     internal IReadOnlyList<InviteRecord> ListInvites()
     {
