@@ -1,4 +1,4 @@
-using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;

@@ -2,7 +2,6 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
-using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
