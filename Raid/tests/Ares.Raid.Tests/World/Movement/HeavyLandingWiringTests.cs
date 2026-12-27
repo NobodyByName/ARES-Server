@@ -138,7 +138,7 @@ public sealed class HeavyLandingWiringTests
     public void Reseat_keeps_unsettled_while_heavy_landing_ticks_remain_even_after_landing_state_clears()
     {
         Vector3D ground = new(0, 0, 0);
-        BodyState settled = BodyMotion.Start(s_floor, ground, default);
+        BodyState settled = BodyMotion.Start(s_floor, ground);
         CharacterSimulation simulation = CharacterSimulation.From(TestGameData.Data, new CharacterState(10, ground, false)
         {
             Body = settled,
