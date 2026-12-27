@@ -52,7 +52,7 @@ public sealed class QuestAreaTests
         Assert.Equal(2, QuestAreaCatalog.ForMapGroup(QuestAreaCatalog.BlueGate).Count);
         Assert.Equal(3, QuestAreaCatalog.ForMapGroup(QuestAreaCatalog.RivenTides).Count);
         Assert.Equal(9, QuestAreaCatalog.ForMapGroup(QuestAreaCatalog.PendolaPass).Count);
-        Assert.Equal(1, QuestAreaCatalog.ForMapGroup(QuestAreaCatalog.StellaMontis).Count);
+        Assert.Single(QuestAreaCatalog.ForMapGroup(QuestAreaCatalog.StellaMontis));
         Assert.Equal(3, QuestAreaCatalog.ForMapGroup(QuestAreaCatalog.AnyMapOrUnresolved).Count);
 
         QuestAreaEntry? observatory = QuestAreaCatalog.Find("DA_QuestArea_FrozenTrails_Observatory");
