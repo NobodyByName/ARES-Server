@@ -97,6 +97,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         Level,
         Skills,
         Quests,
+        Stations,
         Friends,
         Invites,
         Voice,
