@@ -136,9 +136,8 @@ public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
             return AccountCreateResult.InvalidName;
         }
 
-        long userId = RandomUserId();
-        AccountRecord record = new(name, NameKey(name), userId, time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
-        return database.InsertAccountWithInvite(userId, record, inviteHash);
+        AccountRecord record = new(name, NameKey(name), RandomUserId(), time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
+        return database.InsertAccountWithInvite(RandomUserId(), record, inviteHash);
     }
 
     /// <summary>Deletes an account and all its player data.</summary>

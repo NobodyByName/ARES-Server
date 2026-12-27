@@ -115,6 +115,10 @@ public sealed class RegistrationTests : IDisposable
         Assert.Equal(200, created.StatusCode);
         Assert.Empty(_invites.List());
 
+        // The player and their Embark account have ids of their own.
+        Account alice = _accounts.Find("Alice")!;
+        Assert.NotEqual(alice.UserId, alice.Record.EmbarkUserId);
+
         // Reusing the same invite -> 403 invalid_invite (even for an existing name).
         ServiceReply reused = service.Register(ValidRequest("Alice", invite: code), "198.51.100.6");
         Assert.Equal(403, reused.StatusCode);
@@ -254,11 +258,11 @@ public sealed class RegistrationTests : IDisposable
     [Fact]
     public void Host_commands_redact_invite_codes_in_command_and_reply()
     {
-        Assert.Equal("invite revoke [redacted]", HostCommands.Redact("invite revoke ABCD-1234-EF56-7890"));
+        Assert.Equal("invite revoke ********", HostCommands.Redact("invite revoke ABCD-1234-EF56-7890"));
         Assert.Equal("invite revoke 1a2b3c4d", HostCommands.Redact("invite revoke 1a2b3c4d"));
-        Assert.Equal("Invite 1a2b3c4d created: [redacted] (one-time use)",
+        Assert.Equal("Invite 1a2b3c4d created: ******** (one-time use)",
             HostCommands.RedactReply("invite create", "Invite 1a2b3c4d created: ABCD-1234-EF56-7890 (one-time use)"));
-        Assert.Equal("Invite [redacted] revoked.",
+        Assert.Equal("Invite ******** revoked.",
             HostCommands.RedactReply("invite revoke ABCD-1234-EF56-7890", "Invite ABCD-1234-EF56-7890 revoked."));
     }
 
