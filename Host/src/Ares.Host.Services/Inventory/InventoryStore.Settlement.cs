@@ -109,6 +109,7 @@ public sealed partial class InventoryStore
                 candidate = InventoryAreas.WithItems(candidate, area, items);
             }
 
+            candidate = WithFittingSafePockets(candidate, etag, updatedAt);
             Save(candidate);
             return lost ? RaidSettlement.SavedAsLost : RaidSettlement.Saved;
 
@@ -124,6 +125,54 @@ public sealed partial class InventoryStore
                     ? unchanged : settled;
             }
         }
+    }
+
+    // Safe Pocket items come home even from a lost raid, but the augment that gave the pockets does not, and the frame without
+    // it has fewer. Refusing the result would give back everything the player brought. Guess: an item without a pocket goes to
+    // a free one, then to the stash, and with a full stash to the backpack. One that fits nowhere stays for Save to refuse.
+    private PlayerInventory WithFittingSafePockets(PlayerInventory inventory, string etag, long updatedAt)
+    {
+        int pockets = Catalog.Capacity(inventory, InventoryArea.SafePockets);
+        List<OwnedItem> safe = [.. inventory.Loadout.SafePockets.Items.Where(item => item.Slot < pockets)];
+        OwnedItem[] homeless = [.. inventory.Loadout.SafePockets.Items.Where(item => item.Slot >= pockets).OrderBy(item => item.Slot)];
+        if (homeless.Length == 0)
+        {
+            return inventory;
+        }
+
+        List<OwnedItem> stash = [.. inventory.Stash.Items];
+        List<OwnedItem> backpack = [.. inventory.Loadout.Backpack.Items];
+        int stashSlots = Catalog.Capacity(inventory, InventoryArea.Stash);
+        int backpackSlots = Catalog.Capacity(inventory, InventoryArea.Backpack);
+        foreach (OwnedItem item in homeless)
+        {
+            OwnedItem moved = item with { Slot = null, ETag = etag, UpdatedAt = updatedAt };
+            if (FreeSlot(safe, pockets) is { } pocket)
+            {
+                safe.Add(moved with { Slot = pocket });
+            }
+            else if (stash.Count < stashSlots)
+            {
+                stash.Add(moved);
+            }
+            else if (FreeSlot(backpack, backpackSlots) is { } slot)
+            {
+                backpack.Add(moved with { Slot = slot });
+            }
+            else
+            {
+                safe.Add(item);
+            }
+        }
+
+        return inventory with
+        {
+            Stash = inventory.Stash with { Items = stash },
+            Loadout = inventory.Loadout with { SafePockets = new PlayerItemContainer(safe), Backpack = new PlayerItemContainer(backpack) },
+        };
+
+        static int? FreeSlot(List<OwnedItem> items, int slots) =>
+            Enumerable.Range(0, slots).Where(slot => items.All(item => item.Slot != slot)).Select(slot => (int?)slot).FirstOrDefault();
     }
 
     // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.

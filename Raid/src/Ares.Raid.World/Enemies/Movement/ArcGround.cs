@@ -102,6 +102,12 @@ internal abstract class ArcGround
     {
     }
 
+    /// <summary>Lets its head hang, or hold itself up again. An ARC whose head does not hang does nothing.</summary>
+    /// <param name="hangs">Whether it hangs.</param>
+    public virtual void Slump(bool hangs)
+    {
+    }
+
     /// <summary>Tells it which of its thrusters still push, after a part of it broke.</summary>
     /// <param name="working">Whether each of them does, in the order of their parts.</param>
     /// <returns>Whether that slows it down; false for an ARC that does not hover.</returns>

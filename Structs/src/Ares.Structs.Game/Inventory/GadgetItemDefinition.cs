@@ -10,8 +10,8 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="ContinuousCost">Cost drained per second while the gadget stays active, on the 0–100 energy scale.</param>
 /// <param name="GrantedAbility">Class path of the ability granted while active (<c>GrantedAbility</c>), or null when unset.</param>
 /// <param name="UseDynamicActivationCost">Whether activation cost is determined dynamically (<c>bUseDynamicActivationCost</c>).</param>
-/// <param name="UseActivationDelay">Whether activation waits for <paramref name="ActivationDelay"/> seconds (<c>bUseActivationDelay</c>).</param>
-/// <param name="ActivationDelay">Seconds to wait before activation completes when <paramref name="UseActivationDelay"/> is set (<c>ActivationDelay</c>).</param>
+/// <param name="UseActivationDelay">Whether the switch-on cost is charged at the end of <paramref name="ActivationDelay"/> instead of at the start of the use (<c>bUseActivationDelay</c>).</param>
+/// <param name="ActivationDelay">Seconds from the start of the use before anything drains; power keeps recharging until then. Read whether <paramref name="UseActivationDelay"/> is set or not (<c>ActivationDelay</c>).</param>
 /// <param name="ShouldAutomaticallyConsumeActivationCost">Whether starting the gadget automatically charges <paramref name="ActivationCost"/> (<c>bShouldAutomaticallyConsumeActivationCost</c>).</param>
 /// <param name="CancelAbilityOnStopUse">Whether stopping use cancels the active ability (<c>bCancelAbilityOnStopUse</c>).</param>
 /// <param name="StopUsingItemWhenAbilityEnds">Whether ending the ability also stops using the item (<c>bStopUsingItemWhenAbilityEnds</c>).</param>

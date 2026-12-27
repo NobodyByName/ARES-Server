@@ -93,6 +93,18 @@ public static class QuickItemNodes
         ItemCountField = GrapplingHookNodeFields.ItemCountField,
     };
 
+    /// <summary>A metal detector's item node; what it finds is in <see cref="MetalDetectorNodeFields"/>.</summary>
+    public static QuickItemNodeLayout MetalDetectorNode { get; } = new(MetalDetectorNodeFields.Descriptor, MetalDetectorNodeFields.Pages,
+        MetalDetectorNodeFields.NodeDataField, MetalDetectorNodeFields.AssetField, MetalDetectorNodeFields.DurabilityField,
+        MetalDetectorNodeFields.ItemInstanceField)
+    {
+        ItemCountField = MetalDetectorNodeFields.ItemCountField,
+        UseStartTimeField = MetalDetectorNodeFields.UseStartTimeField,
+        UseBitsField = MetalDetectorNodeFields.UseBitsField,
+        LastUseStateField = MetalDetectorNodeFields.LastUseStateField,
+        LastEndUseReasonField = MetalDetectorNodeFields.LastEndUseReasonField,
+    };
+
     /// <summary>The item node of any other quick-use item.</summary>
     public static QuickItemNodeLayout PlainItemNode { get; } = new(PlainItemNodeDescriptor, PlainItemNodePages, PlainItemNodeDataField,
         PlainItemNodeAssetField, PlainItemNodeDurabilityField, PlainItemNodeItemInstanceField)

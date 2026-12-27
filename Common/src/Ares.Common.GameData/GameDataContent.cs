@@ -79,6 +79,12 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.CrashedArcs"/>, empty when the table is missing: the maps then have no crashed ARCs.</summary>
     public ImmutableArray<CrashedArc> CrashedArcs { get; init; } = [];
 
+    /// <summary><see cref="GameTables.LandedProbes"/>, empty when the table is missing: no ARC Probes land during raids then.</summary>
+    public ImmutableArray<LandedProbe> LandedProbes { get; init; } = [];
+
+    /// <summary><see cref="GameTables.BuriedLoot"/>, null when the table is missing: nothing is buried then.</summary>
+    public BuriedLoot? BuriedLoot { get; init; }
+
     /// <summary><see cref="GameTables.PingInfos"/>, empty when the table is missing: pings then have no name or icon of their target.</summary>
     public ImmutableArray<PingInfo> PingInfos { get; init; } = [];
 
@@ -183,6 +189,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.ArcFlames"/>.</summary>
     public ImmutableArray<ArcFlameSet> ArcFlames { get; init; } = [];
+
+    /// <summary><see cref="GameTables.ArcLasers"/>; empty for game data extracted by a version without it.</summary>
+    public ImmutableArray<ArcLaserSet> ArcLasers { get; init; } = [];
 
     /// <summary><see cref="GameTables.ArcRams"/>.</summary>
     public ImmutableArray<ArcRamSet> ArcRams { get; init; } = [];

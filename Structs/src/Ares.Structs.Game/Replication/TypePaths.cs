@@ -89,6 +89,7 @@ public static class ClassPaths
     public const string ItemDataAsset = "/Script/Angelscript.ItemDataAsset";
     public const string ItemDataAssetBase = "/Script/Angelscript.ItemDataAssetBase";
     public const string LandedExtractor = "/Script/Angelscript.LandedExtractor";
+    public const string LandedProbe = "/Script/Angelscript.LandedProbe";
     public const string LaunchableSpawnOrchestrator = "/Script/Angelscript.LaunchableSpawnOrchestrator";
     public const string LockedRoomExploitPreventionArea = "/Script/Angelscript.LockedRoomExploitPreventionArea";
     public const string LootComponentBase = "/Script/Angelscript.LootComponentBase";
@@ -99,6 +100,7 @@ public static class ClassPaths
     public const string MapMarkerComponent = "/Script/Angelscript.MapMarkerComponent";
     public const string MapMarkerComponentInterface = "/Script/Angelscript.MapMarkerComponentInterface";
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
+    public const string MineBase = "/Script/Angelscript.MineBase";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
     public const string MovablePlatform = "/Script/Angelscript.MovablePlatform";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
@@ -149,8 +151,10 @@ public static class ClassPaths
     public const string PowerSwitch = "/Script/Angelscript.PowerSwitch";
     public const string PowerSwitchBase = "/Script/Angelscript.PowerSwitchBase";
     public const string PowerSwitchDropzoneActivatable = "/Script/Angelscript.PowerSwitchDropzoneActivatable";
+    public const string ProjectileDeflectService = "/Script/Angelscript.ProjectileDeflectService";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
+    public const string ReplicatedMultiSphereDamageActor = "/Script/Angelscript.ReplicatedMultiSphereDamageActor";
     public const string SalvageExtractionMultiProbeContainer = "/Script/Angelscript.SalvageExtractionMultiProbeContainer";
     public const string SalvageExtractionPoint = "/Script/Angelscript.SalvageExtractionPoint";
     public const string SalvageExtractionPointBase = "/Script/Angelscript.SalvageExtractionPointBase";
@@ -166,6 +170,7 @@ public static class ClassPaths
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";
+    public const string StepOnMine = "/Script/Angelscript.StepOnMine";
     public const string SupplyStation = "/Script/Angelscript.SupplyStation";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
@@ -287,6 +292,7 @@ public static class StructPaths
     public const string ConstructDamagedEord = "/Script/Angelscript.ConstructDamagedEORD";
     public const string ConstructPartDestroyedInfoEord = "/Script/Angelscript.ConstructPartDestroyedInfoEORD";
     public const string ConstructUniqueId = "/Script/Angelscript.ConstructUniqueId";
+    public const string DeflectServiceData = "/Script/Angelscript.DeflectServiceData";
     public const string DialoguePing = "/Script/Angelscript.DialoguePing";
     public const string DistantArcImpactEffectData = "/Script/Angelscript.DistantArcImpactEffectData";
     public const string DistantLightsData = "/Script/Angelscript.DistantLightsData";
@@ -469,6 +475,7 @@ public static class EnumPaths
     public const string EItemEndUseReason = "/Script/Angelscript.EItemEndUseReason";
     public const string EItemUseEffectPositionSource = "/Script/Angelscript.EItemUseEffectPositionSource";
     public const string ELandedExtractorState = "/Script/Angelscript.ELandedExtractorState";
+    public const string ELandedProbeOperatingState = "/Script/Angelscript.ELandedProbeOperatingState";
     public const string ELatejoinState = "/Script/Angelscript.ELatejoinState";
     public const string ELoadoutSlot = "/Script/Angelscript.ELoadoutSlot";
     public const string ELockedRoomExploitPreventionAreaState = "/Script/Angelscript.ELockedRoomExploitPreventionAreaState";
@@ -488,6 +495,7 @@ public static class EnumPaths
     public const string ESimpleAction = "/Script/Angelscript.ESimpleAction";
     public const string ESimpleLootActivityState = "/Script/Angelscript.ESimpleLootActivityState";
     public const string EStandardInteractionType = "/Script/Angelscript.EStandardInteractionType";
+    public const string EStepOnMineState = "/Script/Angelscript.EStepOnMineState";
     public const string ESupplyStationHatchState = "/Script/Angelscript.ESupplyStationHatchState";
     public const string ETetherEnd = "/Script/Angelscript.ETetherEnd";
     public const string ETetherKnockBackStrengthBias = "/Script/Angelscript.ETetherKnockBackStrengthBias";

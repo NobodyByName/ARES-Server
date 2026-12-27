@@ -75,6 +75,7 @@ public sealed class RaidGameData
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
         LandedExtractors = content.LandedExtractors;
+        ArcProbes = content.ArcProbes;
         EmperorBeacons = content.EmperorBeacons;
         FlashFreezes = content.FlashFreezes;
         Bridges = content.Bridges;
@@ -226,6 +227,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the extractors ARCs bring down (operator content).</summary>
     public LandedExtractorRules LandedExtractors { get; }
+
+    /// <summary>The rules of the ARC Probes that land or lie crashed (operator content).</summary>
+    public ArcProbeRules ArcProbes { get; }
 
     /// <summary>The rules of the Emperor Beacons and their panels (operator content).</summary>
     public EmperorBeaconRules EmperorBeacons { get; }

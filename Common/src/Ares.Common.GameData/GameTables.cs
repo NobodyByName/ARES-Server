@@ -99,6 +99,15 @@ public static class GameTables
     /// </summary>
     public const string CrashedArcs = "crashed-arcs.json";
 
+    /// <summary>The loot that lies buried on the maps, its mine and the metal detectors (<see cref="Ares.Structs.Game.World.BuriedLoot"/>), one row.</summary>
+    public const string BuriedLoot = "buried-loot.json";
+
+    /// <summary>
+    /// The kinds of ARC Probes that land during raids (<see cref="Ares.Structs.Game.World.LandedProbe"/>), in the order of
+    /// <see cref="Ares.Structs.Game.World.LandedProbeClasses.Blueprints"/>.
+    /// </summary>
+    public const string LandedProbes = "landed-probes.json";
+
     /// <summary>
     /// What a ping on an object of each class that has ping information shows (<see cref="Ares.Structs.Game.World.PingInfo"/>),
     /// ordered by class path (ordinal).
@@ -242,6 +251,11 @@ public static class GameTables
     /// The flamethrowers of the ARCs the servers spawn that have any (<see cref="ArcFlameSet"/>), ordered by ARC class path (ordinal).
     /// </summary>
     public const string ArcFlames = "arc-flames.json";
+
+    /// <summary>
+    /// The lasers of the ARCs the servers spawn that have any (<see cref="ArcLaserSet"/>), ordered by ARC class path (ordinal).
+    /// </summary>
+    public const string ArcLasers = "arc-lasers.json";
 
     /// <summary>
     /// The rams of the ARCs the servers spawn that charge at their target (<see cref="ArcRamSet"/>), ordered by ARC class path (ordinal).

@@ -19,17 +19,19 @@ public sealed class CrashedArcs
     // Salts of the random generators, so they differ from the raid's other draws of the same seed.
     private const int PickSalt = 0x43524153;
     private const int LootSalt = 0x57524543;
+    private const int AlarmSalt = 0x43524C41;
 
     // Wrecks a spawner places when it does not say how many (RandomActorCount).
     private const int DefaultCount = 1;
 
     private readonly ImmutableArray<DynamicLootPlacement> _places;
 
-    private CrashedArcs(ImmutableArray<DynamicLootPlacement> places, Husks wrecks, HuskStates states)
+    private CrashedArcs(ImmutableArray<DynamicLootPlacement> places, Husks wrecks, HuskStates states, ProbeAlarms alarms)
     {
         _places = places;
         States = states;
         Models = wrecks.Models;
+        Alarms = alarms;
     }
 
     /// <summary>The crashed ARCs of a raid. The same seed gives the same ones.</summary>
@@ -56,9 +58,20 @@ public sealed class CrashedArcs
                 .SelectMany(spawner => DynamicLootRuns.Run(spawner, round, DefaultCount, null, random, out _))
                 .Where(place => kinds.ContainsKey(place.Class)),
         ];
-        CrashedArc[] models = [.. places.Select(place => place.Class).Distinct(StringComparer.Ordinal).Select(type => kinds[type])];
-        Husks wrecks = new([.. models.Select(kind => kind.Husk)], [.. places.Select(place => Wreck(place, Array.FindIndex(models, kind => kind.Husk.Class == place.Class)))]);
-        return HuskStates.Of(wrecks, activeDataLayers, seed ^ LootSalt, fill) is { } states ? new CrashedArcs(places, wrecks, states) : null;
+        Husks wrecks = Wrecks(places, type => kinds[type]);
+        return HuskStates.Of(wrecks, activeDataLayers, seed ^ LootSalt, fill) is { } states
+            ? new CrashedArcs(places, wrecks, states, new ProbeAlarms(states, places, type => kinds[type].Alarm, once: false, seed ^ AlarmSalt))
+            : null;
+    }
+
+    /// <summary>Wrecks at some places as raiders use them.</summary>
+    /// <param name="places">Where they stand or lie, and their classes.</param>
+    /// <param name="kind">Finds the kind of a class.</param>
+    /// <returns>The wrecks, in the order of the places.</returns>
+    internal static Husks Wrecks(ImmutableArray<DynamicLootPlacement> places, Func<string, CrashedArc> kind)
+    {
+        CrashedArc[] models = [.. places.Select(place => place.Class).Distinct(StringComparer.Ordinal).Select(kind)];
+        return new Husks([.. models.Select(model => model.Husk)], [.. places.Select(place => Wreck(place, Array.FindIndex(models, model => model.Husk.Class == place.Class)))]);
 
         Husk Wreck(DynamicLootPlacement place, int model) =>
             new("", null, place.Class, model, InWorld(place, models[model].Breach), [.. models[model].Searches.Select(search => InWorld(place, search))]);
@@ -66,6 +79,9 @@ public sealed class CrashedArcs
 
     /// <summary>What raiders did with them, by wreck index.</summary>
     public HuskStates States { get; }
+
+    /// <summary>The noise of the Probes among them, and their calls for ARCs.</summary>
+    public ProbeAlarms Alarms { get; }
 
     /// <summary>The kinds of wreck in the raid.</summary>
     public ImmutableArray<HuskModel> Models { get; }
@@ -77,6 +93,14 @@ public sealed class CrashedArcs
     /// <param name="wreck">Wreck index.</param>
     /// <returns>The place.</returns>
     public DynamicLootPlacement Place(int wreck) => _places[wreck];
+
+    /// <summary>Moves the wrecks on, with what raiders did to them.</summary>
+    /// <param name="world">Server world time.</param>
+    public void Advance(double world)
+    {
+        States.Advance(world);
+        Alarms.Advance(world);
+    }
 
     /// <summary>Whether a player at a place gets a wreck.</summary>
     /// <param name="wreck">Wreck index.</param>

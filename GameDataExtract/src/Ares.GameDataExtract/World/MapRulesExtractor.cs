@@ -24,6 +24,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="PowerGenerators">The generators placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="Harvesters">The Harvesters placed in the persistent level and the cells.</param>
 /// <param name="LandedExtractors">The places extractors can land at, placed in the persistent level and the cells.</param>
+/// <param name="ProbeLandings">When and where ARC Probes land.</param>
 /// <param name="BeaconPanels">The panels that hold an Emperor Beacon, or null on a map without any.</param>
 /// <param name="LaunchTowerBoxes">The boxes on the launch towers, or null on a map without any.</param>
 /// <param name="Husks">The wrecks of ARCs placed in the persistent level and the cells, or null on a map without any.</param>
@@ -54,6 +55,7 @@ internal sealed record MapRulesData(
     ImmutableArray<PowerGenerator> PowerGenerators,
     ImmutableArray<Harvester> Harvesters,
     ImmutableArray<ExtractorLandings> LandedExtractors,
+    ImmutableArray<ProbeLandings> ProbeLandings,
     BeaconPanels? BeaconPanels,
     LaunchTowerBoxes? LaunchTowerBoxes,
     Husks? Husks,
@@ -71,7 +73,7 @@ internal sealed record MapRulesData(
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
-/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the bridges that move, the generators, the Harvesters, the landed extractors, the panels with an Emperor Beacon,
+/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the bridges that move, the generators, the Harvesters, the landed extractors, the ARC Probes that land, the panels with an Emperor Beacon,
 /// the boxes on the launch towers, the wrecks of ARCs, the supply depots, the flash freezes, the quest objects, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor
@@ -113,6 +115,7 @@ internal static class MapRulesExtractor
         PowerGeneratorReader generators = new(sources, scenes);
         HarvesterReader harvesters = new(sources, scenes);
         LandedExtractorReader extractors = new(sources, scenes);
+        ProbeLandingReader probes = new(sources, scenes, mapPackage);
         BeaconPanelReader beaconPanels = new(sources, components);
         LaunchTowerBoxReader towerBoxes = new(sources, scenes);
         HuskReader husks = new(sources, scenes);
@@ -149,6 +152,7 @@ internal static class MapRulesExtractor
             generators.ReadLevel(cell, package);
             harvesters.ReadLevel(cell, package);
             extractors.ReadLevel(cell, package);
+            probes.ReadLevel(cell, package);
             beaconPanels.ReadLevel(cell, package);
             towerBoxes.ReadLevel(cell, package);
             husks.ReadLevel(cell, package);
@@ -179,6 +183,7 @@ internal static class MapRulesExtractor
             generators.Build(),
             harvesters.Build(),
             extractors.Build(),
+            probes.Build(),
             beaconPanels.Build(),
             towerBoxes.Build(),
             husks.Build(),

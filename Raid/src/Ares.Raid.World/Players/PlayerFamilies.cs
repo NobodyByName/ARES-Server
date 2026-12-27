@@ -16,6 +16,8 @@ internal sealed class PlayerFamilies
 
             // Before the others that can be looted: it has to see every request, also one that closes their looting menu.
             new PlayerLoot(raid.Channels.Loot),
+            new PlayerDigs(),
+            new PlayerBuriedMines(raid.Channels.BuriedMines),
             new PlayerPickups(raid.Channels.Pickups),
             new PlayerCarryables(raid.Channels.Carryables),
             new PlayerMines(raid.Channels.Mines),
@@ -37,6 +39,7 @@ internal sealed class PlayerFamilies
             new PlayerLaunchTowerBoxes(raid.Channels.TowerBoxes),
             new PlayerHusks(raid.Channels.Husks),
             new PlayerCrashedArcs(raid.Channels.CrashedArcs),
+            new PlayerLandedProbes(raid.Channels.LandedProbes, raid.Channels.LandedProbeMotions),
             new PlayerSupplyDepots(raid.Channels.SupplyDepots),
             new PlayerBirdFlocks(raid.Channels.BirdFlocks),
             new PlayerBeacons(raid.Channels.Beacons),

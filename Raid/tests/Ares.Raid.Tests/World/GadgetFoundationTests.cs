@@ -1,10 +1,13 @@
+using System.Collections.Immutable;
 using Ares.Common.Game.Inventory;
+using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -20,7 +23,16 @@ public sealed class GadgetFoundationTests
     private const ulong Allowed = 1UL << WeaponProtocol.AllowPrimaryBit;
     private const double CloakActivationCost = 10;
     private const double CloakContinuousCost = 5;
-    private const string CloakAbilityClass = "/Game/Pioneer/Items/Gadgets/ARCFriendifierV2/GA_Gadget_ARCFriendifierV2.GA_Gadget_ARCFriendifierV2_C";
+
+    private static readonly Lazy<GameDataContent> s_content = new(ReadBaseContent, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static GameDataContent ReadBaseContent()
+    {
+        System.Reflection.MethodInfo read = typeof(GameDataSet).Assembly
+            .GetType("Ares.Common.GameData.GameDataReader", throwOnError: true)!
+            .GetMethod("Read", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)!;
+        return (GameDataContent)read.Invoke(null, [GameDataDirectory.Open(TestGameData.Data.Source!), MapSelection.Only(GameNames.Maps.Dam)])!;
+    }
 
     [Fact]
     public void Supported_gadgets_include_only_photoelectric_cloak()
@@ -73,7 +85,8 @@ public sealed class GadgetFoundationTests
     [RealDataFact]
     public void Photoelectric_cloak_drains_shared_gadget_power_leaves_durability_untouched_and_recharges_on_release()
     {
-        (RaidInventory inventory, Guid cloakId) = CreateWithCloak(durability: 1.0);
+        GadgetItemDefinition extracted = TestGameData.Data.Items.GadgetItemsByTechnicalName[GadgetCatalog.PhotoelectricCloakTechnicalName];
+        (RaidInventory inventory, Guid cloakId) = CreateWithCloak(durability: 1.0, DefaultCloakItem() with { CancelAbilityOnStopUse = true });
         RaidWeapons weapons = new(inventory, TestGameData.Data);
         Dictionary<Guid, ulong> objects = new() { [cloakId] = GadgetHandle };
 
@@ -83,21 +96,35 @@ public sealed class GadgetFoundationTests
         Assert.Equal(SnapHookParameters.PowerMaximum, weapons.GadgetPower, precision: 6);
 
         // Activation frame charges ActivationCost (10) from shared gadget power and exposes GrantedAbility.
+        // Without an explicit delay field in gadget-items.json, the default 0.35s ActivationDelay holds off continuous drain.
         frame++;
         weapons.Apply(Primary(frame, fireDown: true, firePressed: true), objects);
         Assert.True(weapons.Cloaked);
+        Assert.True(weapons.GadgetActivating);
         Assert.Equal(GadgetKind.PhotoelectricCloak, weapons.ActiveGadget?.Kind);
-        Assert.Equal(CloakAbilityClass, weapons.ActiveGadget?.GrantedAbility);
+        Assert.Equal(extracted.GrantedAbility, weapons.ActiveGadget?.GrantedAbility);
         double afterActivation = weapons.GadgetPower;
         Assert.Equal(SnapHookParameters.PowerMaximum - CloakActivationCost, afterActivation, precision: 6);
         Assert.Equal(1.0, BeltItem(inventory, cloakId).Durability, precision: 6);
+
+        // Wait through the default 0.35s activation delay until drain starts.
+        int delayFrames = (int)SimulationUnits.Frames(extracted.ActivationDelay);
+        for (int step = 0; step < delayFrames; step++)
+        {
+            frame++;
+            weapons.Apply(Primary(frame, fireDown: true, firePressed: false), objects);
+        }
+
+        Assert.True(weapons.Cloaked);
+        Assert.False(weapons.GadgetActivating);
+        double beforeDrainTick = weapons.GadgetPower;
 
         // Next held frame drains ContinuousCost (5/s) with recharge paused while active.
         frame++;
         weapons.Apply(Primary(frame, fireDown: true, firePressed: false), objects);
         Assert.True(weapons.Cloaked);
         double afterDrainTick = weapons.GadgetPower;
-        Assert.Equal(afterActivation - (CloakContinuousCost * PawnBlackboard.TickSeconds), afterDrainTick, precision: 6);
+        Assert.Equal(beforeDrainTick - (CloakContinuousCost * PawnBlackboard.TickSeconds), afterDrainTick, precision: 6);
         Assert.Equal(1.0, BeltItem(inventory, cloakId).Durability, precision: 6);
 
         // Release stops cloak; gadget power resumes recharging on the following frame.
@@ -115,10 +142,12 @@ public sealed class GadgetFoundationTests
     [RealDataFact]
     public void Photoelectric_cloak_deactivates_when_power_hits_zero_and_refuses_activation_below_cost()
     {
-        GadgetDefinition heavyDrain = DefaultCloakDefinition() with
+        GadgetItemDefinition heavyDrain = DefaultCloakItem() with
         {
             ActivationCost = 95,
-            DrainPerSecond = 200,
+            ContinuousCost = 200,
+            ActivationDelay = 0,
+            CancelAbilityOnStopUse = true,
         };
         (RaidInventory inventory, Guid cloakId) = CreateWithCloak(durability: 1.0, heavyDrain);
         RaidWeapons weapons = new(inventory, TestGameData.Data);
@@ -151,7 +180,7 @@ public sealed class GadgetFoundationTests
     [RealDataFact]
     public void Photoelectric_cloak_deactivates_on_release_cancel_or_fire_block()
     {
-        (RaidInventory inventory, Guid cloakId) = CreateWithCloak(durability: 1.0);
+        (RaidInventory inventory, Guid cloakId) = CreateWithCloak(durability: 1.0, DefaultCloakItem() with { CancelAbilityOnStopUse = true });
         RaidWeapons weapons = new(inventory, TestGameData.Data);
         Dictionary<Guid, ulong> objects = new() { [cloakId] = GadgetHandle };
 
@@ -216,10 +245,11 @@ public sealed class GadgetFoundationTests
     [RealDataFact]
     public void Gadget_activation_delay_waits_and_cancels_cleanly_on_early_release()
     {
-        GadgetDefinition delayed = DefaultCloakDefinition() with
+        GadgetItemDefinition delayed = DefaultCloakItem() with
         {
             UseActivationDelay = true,
-            ActivationDelaySeconds = PawnBlackboard.TickSeconds * 2.5,
+            ActivationDelay = PawnBlackboard.TickSeconds * 2.5,
+            CancelAbilityOnStopUse = true,
         };
         (RaidInventory inventory, Guid cloakId) = CreateWithCloak(durability: 1.0, delayed);
         RaidWeapons weapons = new(inventory, TestGameData.Data);
@@ -229,7 +259,7 @@ public sealed class GadgetFoundationTests
         frame++;
         weapons.Apply(Primary(frame, fireDown: true, firePressed: true), objects);
         Assert.True(weapons.GadgetActivating);
-        Assert.False(weapons.Cloaked);
+        Assert.True(weapons.Cloaked);
         Assert.Equal(SnapHookParameters.PowerMaximum, weapons.GadgetPower, precision: 6);
 
         // Releasing before delay completes cancels without charging activation cost.
@@ -243,7 +273,7 @@ public sealed class GadgetFoundationTests
         frame++;
         weapons.Apply(Primary(frame, fireDown: true, firePressed: true), objects);
         Assert.True(weapons.GadgetActivating);
-        for (int step = 0; step < 3 && !weapons.Cloaked; step++)
+        for (int step = 0; step < 3 && weapons.GadgetActivating; step++)
         {
             frame++;
             weapons.Apply(Primary(frame, fireDown: true, firePressed: false), objects);
@@ -257,7 +287,7 @@ public sealed class GadgetFoundationTests
     [RealDataFact]
     public void Gadget_still_charges_activation_cost_when_dynamic_cost_flag_is_set_but_skips_when_manual_consume()
     {
-        GadgetDefinition dynamicCost = DefaultCloakDefinition() with { UseDynamicActivationCost = true };
+        GadgetItemDefinition dynamicCost = DefaultCloakItem() with { UseDynamicActivationCost = true, CancelAbilityOnStopUse = true };
         (RaidInventory invDynamic, Guid idDynamic) = CreateWithCloak(durability: 1.0, dynamicCost);
         RaidWeapons weaponsDynamic = new(invDynamic, TestGameData.Data);
         Dictionary<Guid, ulong> objectsDynamic = new() { [idDynamic] = GadgetHandle };
@@ -268,7 +298,7 @@ public sealed class GadgetFoundationTests
         Assert.True(weaponsDynamic.Cloaked);
         Assert.Equal(SnapHookParameters.PowerMaximum - CloakActivationCost, weaponsDynamic.GadgetPower, precision: 6);
 
-        GadgetDefinition manualConsume = DefaultCloakDefinition() with { ShouldAutomaticallyConsumeActivationCost = false };
+        GadgetItemDefinition manualConsume = DefaultCloakItem() with { ShouldAutomaticallyConsumeActivationCost = false, CancelAbilityOnStopUse = true };
         (RaidInventory invManual, Guid idManual) = CreateWithCloak(durability: 1.0, manualConsume);
         RaidWeapons weaponsManual = new(invManual, TestGameData.Data);
         Dictionary<Guid, ulong> objectsManual = new() { [idManual] = GadgetHandle };
@@ -283,10 +313,11 @@ public sealed class GadgetFoundationTests
     [RealDataFact]
     public void Gadget_respects_cancel_on_stop_use_and_stop_item_when_ability_ends()
     {
-        GadgetDefinition toggleLike = DefaultCloakDefinition() with
+        GadgetItemDefinition toggleLike = DefaultCloakItem() with
         {
             ActivationCost = 95,
-            DrainPerSecond = 200,
+            ContinuousCost = 200,
+            ActivationDelay = 0,
             CancelAbilityOnStopUse = false,
             StopUsingItemWhenAbilityEnds = false,
         };
@@ -315,21 +346,27 @@ public sealed class GadgetFoundationTests
         Assert.False(weapons.GadgetUseStopped);
     }
 
-    private static GadgetDefinition DefaultCloakDefinition() => new(
-        GadgetCatalog.PhotoelectricCloakTechnicalName,
-        GadgetKind.PhotoelectricCloak,
-        CloakActivationCost,
-        CloakContinuousCost,
-        SuppressesArcSight: true,
-        CloakAbilityClass,
-        CancelAbilityOnStopUse: true);
+    private static GadgetItemDefinition DefaultCloakItem() =>
+        TestGameData.Data.Items.GadgetItemsByTechnicalName[GadgetCatalog.PhotoelectricCloakTechnicalName];
 
-    private static (RaidInventory Inventory, Guid ItemId) CreateWithCloak(double durability, GadgetDefinition? definition = null)
+    private static (RaidInventory Inventory, Guid ItemId) CreateWithCloak(double durability, GadgetItemDefinition? overrideDefinition = null)
     {
         ItemDefinition item = TestGameData.Data.Items.ByTechnicalName[GadgetCatalog.PhotoelectricCloakTechnicalName];
-        ushort index = checked((ushort)item.UsableIndex);
-        GadgetDefinition cloak = definition ?? DefaultCloakDefinition();
-        RaidItems items = TestGameData.Items.WithGadgets(new Dictionary<ushort, GadgetDefinition> { [index] = cloak });
+        RaidItems items;
+        if (overrideDefinition is null)
+        {
+            items = TestGameData.Items;
+        }
+        else
+        {
+            GameDataContent content = s_content.Value;
+            ImmutableArray<GadgetItemDefinition> gadgets =
+            [
+                .. content.GadgetItems.Where(entry => entry.TechnicalName != GadgetCatalog.PhotoelectricCloakTechnicalName),
+                overrideDefinition,
+            ];
+            items = new RaidItems(GameDataSet.Create(content with { GadgetItems = gadgets }), ShippedContent.Value);
+        }
         PlayerLoadout baseLoadout = InventoryTests.StandardLoadout();
         InventoryItem branch = baseLoadout.Items.Single(entry => items.Definitions.StandardBranch(entry.GameAssetId) == TestGameData.Loadout.Branches.QuickUse);
         InventoryItem container = baseLoadout.Items.Single(entry => entry.InstanceId == branch.Slots[0]);

@@ -163,11 +163,11 @@ public sealed partial class RaidWeapons
         if (_using is { } node && node.Uses[^1] is { End: null } running)
         {
             if (cancelled == node.Item || hand.Current.Node != node || hand.Phase == WeaponProtocol.EquipPhaseUnequipping || Belt(node.Item) is null
-                || input.FireBlocked)
+                || input.FireBlocked || (running.Item.Detector is { } detector && !KeepDetecting(detector, node.Item, frame)))
             {
                 End(node, running, frame, ItemEndUseReason.Cancelled, timed: false);
             }
-            else if (frame >= running.Start + Frames(running.Item.HoldDuration))
+            else if (running.Item.Completes(frame - running.Start))
             {
                 Complete(node, running, frame, placing);
             }
@@ -208,14 +208,18 @@ public sealed partial class RaidWeapons
             // The item gives up at once where it cannot go.
             End(held, started, frame, ItemEndUseReason.Cancelled, timed: false);
         }
-        else if (Frames(item.HoldDuration) == 0)
+        else if (item.Completes(0))
         {
             Complete(held, started, frame, placing);
         }
+        else if (item.Detector is { } switchedOn)
+        {
+            StartDetecting(switchedOn, held.Item, frame);
+        }
     }
 
-    private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Healing is { } healing
-        ? HealingRules.CanUse(healing,
+    private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Detector is { } detector ? MayDetect(detector, id)
+        : item.Healing is { } healing ? HealingRules.CanUse(healing,
             healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),
             SecondsSinceLastUse(id, frame)) == HealingRefusal.None
         : SecondsSinceLastUse(id, frame) >= item.Cooldown;
@@ -271,6 +275,11 @@ public sealed partial class RaidWeapons
     {
         use.Finish(frame, reason, timed);
         _using = _using == node ? null : _using;
+        if (use.Item.Detector is not null)
+        {
+            StopDetecting(node.Item, frame);
+        }
+
         Version++;
     }
 

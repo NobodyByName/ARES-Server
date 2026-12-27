@@ -37,7 +37,6 @@ internal static class GadgetItemReader
             {
                 PropertyBag values = classes.Defaults(item.Class);
                 string script = item.Class.ScriptClass;
-                bool useActivationDelay = sources.Flag(values, script, UseActivationDelayMember, false);
                 return new GadgetItemDefinition(
                     item.Row.TechnicalName,
                     item.Class.Path,
@@ -45,8 +44,9 @@ internal static class GadgetItemReader
                     sources.Number(values, script, ContinuousCostMember, DefaultContinuousCost),
                     GrantedAbility(sources, item.Class),
                     sources.Flag(values, script, UseDynamicActivationCostMember, false),
-                    useActivationDelay,
-                    useActivationDelay ? sources.Number(values, script, ActivationDelayMember, DefaultActivationDelay) : 0,
+                    sources.Flag(values, script, UseActivationDelayMember, false),
+                    // The delay gates the drain whatever the flag says; the flag only moves the switch-on cost to its end.
+                    sources.Number(values, script, ActivationDelayMember, DefaultActivationDelay),
                     sources.Flag(values, script, AutoConsumeActivationCostMember, true),
                     sources.Flag(values, script, CancelAbilityOnStopUseMember, false),
                     sources.Flag(values, script, StopUsingItemWhenAbilityEndsMember, true));

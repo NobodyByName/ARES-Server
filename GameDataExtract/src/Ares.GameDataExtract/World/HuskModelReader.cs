@@ -70,10 +70,9 @@ internal sealed class HuskModelReader(MapRuleSources sources, SceneResolver scen
         ExportRef interaction = BeaconContainerReader.Component(blueprint, search);
         PropertyBag settings = sources.Members(interaction, HuskClasses.SearchedContainer, B.DisableHoldAfterFirstOpen);
 
-        // With one container the selection may name some other component, such as the mesh.
-        string container = containers is [{ } only] ? only
-            : settings.Contains(HuskClasses.SearchedContainer) ? settings.Get<PropertyBag>(HuskClasses.SearchedContainer).Get(HuskClasses.SelectedComponent, B.ItemContainerComponent)
-            : B.ItemContainerComponent;
+        // The selection may name some other component, such as the mesh: the game then takes the first container the actor has.
+        string? selected = settings.Contains(HuskClasses.SearchedContainer) ? settings.Get<PropertyBag>(HuskClasses.SearchedContainer).Get(HuskClasses.SelectedComponent, B.ItemContainerComponent) : null;
+        string container = containers is [{ } only] ? only : containers.FirstOrDefault(name => name == selected) ?? B.ItemContainerComponent;
         if (!containers.Contains(container, StringComparer.Ordinal))
         {
             throw new InvalidDataException($"{interaction.Path} searches {container}, which is no item container");

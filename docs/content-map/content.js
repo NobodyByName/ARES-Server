@@ -159,7 +159,7 @@ globalThis.AresContent = {
               "name": "Raids under a map condition",
               "id": "map-conditions",
               "status": "present",
-              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess, and the hours of Prospecting Probes are plain raids until ARES has it."
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess."
             },
             {
               "name": "Night Raid",
@@ -189,12 +189,12 @@ globalThis.AresContent = {
             {
               "name": "Harvester",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. Its core vents, takes power cells, and opens for looting once its weak points are shot. What is in the lockers and the core is inferred, and so is the experience for a power cell; searching gives none, because the game files name none for it. The core's shockwave is missing. The Queen is there, walks, lobs grenades, stomps and lets out shockwaves, not yet seen in a live run; her lasers are missing."
+              "note": "Its ARCs, with the loot of a regular raid. The Harvester's doors are held open and close by themselves, and its lockers can be breached and searched. Its core vents, takes power cells, and opens for looting once its weak points are shot. What is in the lockers and the core is inferred, and so is the experience for a power cell; searching gives none, because the game files name none for it. The core's shockwave is missing. The Queen is there, walks, lobs grenades, fires lasers, stomps and lets out shockwaves, not yet seen in a live run."
             },
             {
               "name": "Matriarch",
               "status": "present",
-              "note": "Its ARCs, with the loot of a regular raid. The Matriarch is there, walks, stomps, fires homing missiles and calls other ARCs, not yet seen in a live run; her other weapons are missing."
+              "note": "Its ARCs, with the loot of a regular raid. The Matriarch is there, walks, stomps, fires homing missiles, shields herself and calls other ARCs, not yet seen in a live run; her gas, flashbangs and smoke are missing."
             },
             {
               "name": "ARC Frigate",
@@ -243,8 +243,8 @@ globalThis.AresContent = {
             },
             {
               "name": "Prospecting Probes",
-              "status": "missing",
-              "note": "Not in the menu: the ARC probes that land during the raid are missing, and without them it is a plain raid."
+              "status": "present",
+              "note": "The ARCs and the loot of a regular raid, a little less loot on Blue Gate, and ARC Probes that come down one after another, some with better loot. Raiders breach one, which is loud and may call ARCs, then anyone can search it; one nobody breaches takes off again. When its states change, how far ARCs hear it, how they come and what is inside are guesses. A probe that lands hurts nobody yet. Not yet shown in a live run."
             },
             {
               "name": "Husk Graveyard",
@@ -253,8 +253,12 @@ globalThis.AresContent = {
             },
             {
               "name": "Beachcombing",
-              "status": "missing",
-              "note": "Not in the menu: the dig spots, mines and detectors are missing."
+              "status": "present",
+              "note": "One hour a day on Riven Tides, with loot buried at every place the map has for some; how much more than in a regular raid is a guess. The game itself no longer runs it. The detectors to loot and the extra birds its menu entry promises are missing. Covered by server-side tests only; not yet shown in a live run.",
+              "waitingOn": [
+                "map-conditions",
+                "gadgets"
+              ]
             },
             {
               "name": "Ceasefire",
@@ -274,7 +278,7 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Shown live with the Ferro and the Aphelion, and so was aiming down the sights. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them."
+              "note": "Shown live with the Ferro and the Aphelion, and so was aiming down the sights. Every other firearm draws, aims, fires and reloads with its own ammunition and way of firing, not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them. A gun put away for the Raider Tool to open or search something comes back into the hands afterwards, not yet shown in a live run."
             },
             {
               "name": "Damaging ARCs",
@@ -286,7 +290,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run; the Queen has no lasers yet. The Matriarch fires homing missiles, stomps, tramples and calls other ARCs, not yet seen in a live run; her other weapons are missing. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, tramples, shields herself and calls other ARCs, not yet seen in a live run; her gas, flashbangs and smoke are missing. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -316,7 +320,7 @@ globalThis.AresContent = {
               "name": "Carried objects",
               "id": "carrying",
               "status": "present",
-              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it. One dropped in a Harvester lies on its floor and can be picked up again. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
+              "note": "Field crates, fuel cells and Harvester power cells stand where the map has them, are picked up, slow the raider down, keep them from fighting and are put down or thrown; other players see it, the reach for the object included. One dropped in a Harvester lies on its floor and can be picked up again. A supply depot takes a field crate and gives loot and experience for it; what is inside is a guess. Not yet shown in a live run."
             },
             {
               "name": "Throwables",
@@ -334,7 +338,7 @@ globalThis.AresContent = {
               "name": "Gadgets",
               "id": "gadgets",
               "status": "working",
-              "note": "The Snap Hook works. The Grappling Hook can be used too, not yet shown in a live run. The others are missing."
+              "note": "The Snap Hook works. The Grappling Hook and the two metal detectors can be used too, not yet shown in a live run. The others are missing."
             },
             {
               "name": "Healing and shield recharging",
@@ -360,7 +364,7 @@ globalThis.AresContent = {
               "name": "Augment skills",
               "id": "augment-skills",
               "status": "present",
-              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field and Emergency Adrenaline, not yet shown in a live run. The other four do nothing yet."
+              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field, Emergency Adrenaline and Quickdraw, not yet shown in a live run. The other three do nothing yet."
             }
           ]
         },
@@ -387,7 +391,7 @@ globalThis.AresContent = {
               "name": "Inventory management",
               "id": "inventory",
               "status": "working",
-              "note": "Whole-stack moves, splitting and merging only. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it."
+              "note": "Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it."
             },
             {
               "name": "Locked rooms and keys",
@@ -1227,7 +1231,7 @@ globalThis.AresContent = {
               "name": "Pendola Pass",
               "technical": "DA_Level_FrozenTrail_01",
               "status": "working",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. The server knows the unseen walls that keep raiders out of nine places, not yet shown in a live run.",
               "id": "pendola-pass"
             },
             {
@@ -1554,31 +1558,31 @@ globalThis.AresContent = {
               "name": "Bully",
               "technical": "DA_EnemyType_Tarragon_01",
               "status": "working",
-              "note": "Walks on four high legs, runs at players it noticed, lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, throws off players who stay on it or shoot it from there, leans in turns, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. That it goes to where it sees its target, draws back and comes again is not yet seen in a live run, nor that a leg falls off at its joint once the weak point there breaks. How it steps, leans and limps, how near it comes, when a player counts as on it and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up. Nothing but its own way moves its body: it doesn't stumble, slide or react to hits."
+              "note": "Walks on four high legs, runs at players it noticed, lobs shells that burst into small grenades, fires its shotgun at those near it, charges at players and burns those near it, hurts those it runs into, throws off players who stay on it or shoot it from there, leans in turns, loses legs and falls apart. Of the maps, only Pendola Pass spawns it. That it goes to where it sees its target, draws back and comes again is not yet seen in a live run, nor that a leg falls off at its joint once the weak point there breaks, that it staggers for a second when it loses part of a leg, or its animations: getting ready and calming down, raising and lowering its launcher, opening its head to fire. How it steps, leans and limps, how near it comes, when a player counts as on it and what its parts hold are estimates. At a run its feet can be off the ground up to 7 % of the time on Pendola Pass's slopes. It doesn't get enraged yet, so it doesn't leave fire on the ground, burn players who only stand near it or blow itself up. Nothing but its own way moves its body: it doesn't stumble, slide or react to hits."
             },
             {
               "name": "Bastion",
               "technical": "DA_EnemyType_Chonk",
               "status": "working",
-              "note": "Walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, shakes off players who stand on it, sways and leans as it walks, loses legs and falls apart. That it goes to where it sees its target is not yet seen in a live run, nor that a leg falls off at its joint once that breaks. How it limps, how well it aims, how fast it notices players, when a player counts as on it and what its parts hold are estimates. It has no attack for players right under it, and hardly hurts who it walks into. The parts that fly off it when it dies are missing."
+              "note": "Walks on six legs, turns its head and gun to players, fires bursts as it walks, pushes players it walks into, shakes off players who stand on it, sways and leans as it walks, loses legs and falls apart. That it goes to where it sees its target is not yet seen in a live run, nor that a leg falls off at its joint once that breaks, that it staggers with its head hanging when a weak point or a leg breaks, that the armor of its head falls to the ground, or its gun's animation as it cools down. How it limps, how well it aims, how fast it notices players, when a player counts as on it and what its parts hold are estimates. It has no attack for players right under it, and hardly hurts who it walks into. The parts that fly off it when it dies are missing."
             },
             {
               "name": "Bombardier",
               "technical": "DA_EnemyType_ChonkPlatform_Mortar",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, shakes off players who stand on it, calls two Spotters, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps, when a player counts as on it and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
+              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, shakes off players who stand on it, calls two Spotters, staggers with its head hanging when a weak point or a leg breaks, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps, when a player counts as on it and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
             },
             {
               "name": "Queen",
               "technical": "DA_EnemyType_Peppermint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. She lobs a rain of grenades, three or, at four or more players, six, stomps with a front foot at players it reaches, and lets out a shockwave at players near her, which drains shields, stuns and throws them back; the cover of her core opens for that. Out of sight of her target she goes to where she sees it. A leg falls off once its weak point breaks, and the armor on a leg falls to the ground. How far from her target she goes, how she limps, how fast she notices players, when she uses which attack and what her parts hold are estimates. Her lasers are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
+              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. She lobs a rain of grenades, three or, at four or more players, six, stomps with a front foot at players it reaches, and lets out a shockwave at players near her, which drains shields, stuns and throws them back; the cover of her core opens for that. Out of sight of her target she goes to where she sees it. A leg falls off once its weak point breaks, and she staggers then; the armor on a leg falls to the ground. How far from her target she goes, how she limps, how fast she notices players, when she uses which attack and what her parts hold are estimates. She fires three lasers from her head: one follows her target, one sweeps across it and one fires eight short beams. They end at walls, and the ground the first two run over burns players for a few seconds; when she uses which is derived from how the game weighs her attacks. Her core can be searched whether its cover is open or shut when she dies. She doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             },
             {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks, notices players, goes to where she sees them, tramples, stomps, loses legs and armor, falls apart and is searched like the Queen, with her own body and stance. Her core is covered unless she is stunned. How she limps, how fast she notices players, how often she stomps and what her parts hold are estimates. She fires salvos of three homing missiles, six at four or more players, which climb, dive at her target and can be shot; how fast they leave and from where on her head are estimates. While she fights she calls groups of other ARCs to her side, one of three kinds at a time, and calls again after a while once those left are no longer too dangerous together; how they arrive and how long she waits between two calls are estimates. Her gas, flashbangs, smoke and shield are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
+              "note": "Built, but not yet seen in a live run: walks, notices players, goes to where she sees them, tramples, stomps, staggers, loses legs and armor, falls apart and is searched like the Queen, with her own body and stance. While she fights she puts up a dome for 20 seconds, over and over, that stops bullets and launcher rounds from outside but no players; ARCs still see and shoot through it, which is not how the game does it, and she never uses her longer one of three minutes. Her core is covered unless that dome is up or she is stunned, and can be searched either way once she is dead. How she limps, how fast she notices players, how often she stomps and what her parts hold are estimates. She fires salvos of three homing missiles, six at four or more players, which climb, dive at her target and can be shot; how fast they leave and from where on her head are estimates. While she fights she calls groups of other ARCs to her side, one of three kinds at a time, and calls again after a while once those left are no longer too dangerous together; how they arrive and how long she waits between two calls are estimates. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
             }
           ]
         },
@@ -3662,7 +3666,7 @@ globalThis.AresContent = {
               "name": "Dockmaster's Detector",
               "technical": "DA_Item_MetalDetector_01",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Finds buried loot while it is on, which takes gadget power and wears it. How its signal grows is a guess. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -3671,7 +3675,7 @@ globalThis.AresContent = {
               "name": "Mountaineer’s Detector",
               "technical": "DA_Item_MetalDetector_02",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Finds buried loot like the Dockmaster's, and also shows the way; how it does is a guess. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -9925,11 +9929,8 @@ globalThis.AresContent = {
             {
               "name": "Quickdraw",
               "technical": "DA_CharacterSkill_Quickdraw",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Flanking). It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Combat Mk. 3 (Flanking). Pistols and hand cannons are drawn a third faster; not yet shown in a live run."
             },
             {
               "name": "Anti-Tick Field",
@@ -14257,7 +14258,22 @@ globalThis.AresContent = {
               "name": "Crashed ARC Probes",
               "technical": "BP_ProbeCrashed_02",
               "status": "present",
-              "note": "Wrecks under a plume of smoke on every map but Stella Montis and Pendola Pass, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. What it holds is a guess. The noise and the waves of ARCs that belong to them in the game are missing. Not yet shown in a live run."
+              "note": "Wrecks under a plume of smoke on every map but Stella Montis and Pendola Pass, as many as the map condition says. Raiders breach the hatch, then anyone can search the wreck. A breach is loud, and a third of them call a Hornet and a Wasp. What it holds, how far ARCs hear it and how they come are guesses. Not yet shown in a live run."
+            },
+            {
+              "name": "Landed ARC Probes",
+              "technical": "BP_Probe_01_B",
+              "status": "present",
+              "note": "Come down during most raids on every map but Stella Montis and Pendola Pass, and take off again when nobody breaches them. Raiders breach the hatch, then anyone can search the three sides. A breach is loud and may call ARCs. What they hold is a guess. One that lands hurts nobody yet. Not yet shown in a live run."
+            },
+            {
+              "name": "Buried loot",
+              "technical": "BP_BuriedDetectableItemBase",
+              "status": "present",
+              "note": "Ammo boxes, medical bags, weapon cases, suitcases and single items under the ground of every map but Stella Montis. Raiders find them with a metal detector and dig them up; some bring up a Tick or a mine that goes off under who steps off it. What a suitcase holds is a guess, and the places with the key of the Storm Huts give nothing yet. Not yet shown in a live run.",
+              "waitingOn": [
+                "gadgets"
+              ]
             },
             {
               "name": "Weapon racks",

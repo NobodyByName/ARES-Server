@@ -145,15 +145,7 @@ public sealed class RaidItems
     public IReadOnlyDictionary<ushort, ShieldDefinition> Shields { get; }
 
     /// <summary>Supported server-side gadgets, by usable index.</summary>
-    public IReadOnlyDictionary<ushort, GadgetDefinition> Gadgets { get; private set; }
-
-    /// <summary>Returns a shallow copy with the specified gadget definitions (for tests running before gadget-items.json extraction).</summary>
-    internal RaidItems WithGadgets(IReadOnlyDictionary<ushort, GadgetDefinition> gadgets)
-    {
-        RaidItems copy = (RaidItems)MemberwiseClone();
-        copy.Gadgets = gadgets;
-        return copy;
-    }
+    public IReadOnlyDictionary<ushort, GadgetDefinition> Gadgets { get; }
 
     /// <summary>Usable index of the empty-handed item.</summary>
     public ushort UnarmedIndex { get; }

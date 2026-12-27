@@ -508,6 +508,27 @@ public sealed partial class PlayerChannels
     /// <summary>The same of the crashed ARC Couriers and Probes; empty in a raid without any.</summary>
     public string CrashedArcs => _raid.CrashedArcs is null ? "" : Wrecks(_families.Of<PlayerCrashedArcs>());
 
+    /// <summary>The same of the ARC Probes that land, with what each is doing now; empty in a raid without any.</summary>
+    public string LandedProbes => _raid.LandedProbes is { } probes
+        ? $"{Wrecks(_families.Of<PlayerLandedProbes>())} states={string.Join(',', Enumerable.Range(0, probes.States.Count).Select(probe => probes.Get(probe)?.State.ToString() ?? "-"))}"
+        : "";
+
+    /// <summary>
+    /// The buried loot: the containers that lie or lay buried and how many raiders dug up, this player's finds and digs, and the
+    /// mines that came up, those this client has and those this player disarmed; empty in a raid without any.
+    /// </summary>
+    public string BuriedLoot
+    {
+        get
+        {
+            PlayerBuriedMines mines = _families.Of<PlayerBuriedMines>();
+            return _raid.Loot.Buried.Count == 0 && _raid.BuriedMines.All.Count == 0
+                ? ""
+                : $"buried={_raid.Loot.Buried.Count} dug={_raid.Buried.DugUp} found={_raid.Buried.FoundBy(_member.Id).Count()} own={_families.Of<PlayerDigs>().DugUp}"
+                    + $" mines={_raid.BuriedMines.All.Count} ready={mines.Ready} disarmed={mines.Disarmed}";
+        }
+    }
+
     /// <summary>
     /// The map's supply depots: those this client has, the crates raiders brought in the raid and this player's among them, the
     /// times this player looked into one, came to a hatch without a crate, and broke off; empty in a raid without any.

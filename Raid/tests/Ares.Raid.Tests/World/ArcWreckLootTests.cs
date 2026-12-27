@@ -391,6 +391,28 @@ public sealed class ArcWreckLootTests
         Assert.False(scene.Arcs.All[arc.Index].Destroyed);
     }
 
+    /// <summary>The client looks for what it can search past the ARC's own parts, so the cover is in nobody's way.</summary>
+    [Theory]
+    [InlineData("queen")]
+    [InlineData("matriarch")]
+    public void The_core_of_a_giant_that_dies_with_its_cover_shut_is_searched_where_it_is(string name)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        if (!TestGameData.Data.ArcWalkers.ByClass.ContainsKey(type.Class.Class))
+        {
+            Assert.Skip($"The game data was extracted before it had the {name}");
+        }
+
+        Scene scene = new(type);
+        ArcAnimationSet set = type.Animations!;
+        Assert.NotEqual(ArcAnimationPlayMode.Forward, ArcAnimations.Read(scene.Arcs.State(scene.Arc)[set.Slot].Value).Animations[set.CoreCover!.Animation].PlayMode);
+        Assert.Equal(type.SearchedPart!.Value.PartId, scene.Arcs.SearchedPartId(scene.Arc));
+        Assert.Equal(scene.Arcs.PartPlace(scene.Arc, type.SearchedPart.Value.PartId), scene.Arcs.WreckLocation(scene.Arc, 0));
+        scene.Press(scene.First, scene.Arc.PartInteraction(0));
+        scene.RunUntil(() => scene.First.Member.Inventory.OpenLoot is not null, 4);
+        Assert.Equal(42, scene.Loot.HolderOf(new WreckPart(scene.Arc.Index, 0)));
+    }
+
     [Fact]
     public void Each_part_of_a_bastion_s_wreck_is_searched_where_it_lies()
     {

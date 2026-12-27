@@ -122,9 +122,29 @@ internal sealed class SnapHookPower(GameDataSet data)
         double Refunded(double power) => Math.Min(SnapHookParameters.PowerMaximum, power + data.Movement.SnapHookItem.ActivationCost);
     }
 
-    /// <summary>One frame of gadget power recharge, paused for a thrown hook from the pause time on or while a gadget drains power.</summary>
+    /// <summary>Gadget power another gadget takes a second while it is on, in place of the recharge; 0 for none.</summary>
+    internal double Drain { get; set; }
+
+    /// <summary>Takes the gadget power that switching a gadget on costs.</summary>
+    /// <param name="cost">The power.</param>
+    /// <param name="frame">The input frame.</param>
+    internal void Spend(double cost, uint frame)
+    {
+        Power = Math.Max(0, Power - cost);
+        _unpausedPower = Power;
+        _powerByFrame[frame] = Power;
+    }
+
+    /// <summary>One frame of gadget power recharge, paused for a thrown hook from the pause time on or while a gadget drains power; or of <see cref="Drain"/>.</summary>
     internal void Recharge(uint frame, bool pauseRecharge = false)
     {
+        if (Drain > 0)
+        {
+            Spend(Drain * PawnBlackboard.TickSeconds, frame);
+            _powerByFrame.Remove(frame - 64);
+            return;
+        }
+
         if (!pauseRecharge)
         {
             _unpausedPower = Math.Min(SnapHookParameters.PowerMaximum, SnapHookThrow.RechargePower(_unpausedPower, PawnBlackboard.TickSeconds));

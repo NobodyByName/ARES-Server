@@ -292,6 +292,7 @@ public sealed class RpcCodec(ValueCodec values)
     {
         ValueCodec.GameplayTagStruct => new GameplayTag(""),
         ValueCodec.VectorStruct => default(Vector3D),
+        ValueCodec.RotatorStruct => default(Rotator),
         ValueCodec.LevelVisibilityStruct => new LevelVisibility("None", "None", false, false, new VisibilityTransaction(0, false)),
         ValueCodec.VisibilityTransactionStruct => new VisibilityTransaction(0, false),
         ValueCodec.PredictionKeyStruct => PredictionKey.None,

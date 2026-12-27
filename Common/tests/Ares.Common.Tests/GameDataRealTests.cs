@@ -491,6 +491,38 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Probes_land_on_five_maps()
+    {
+        Assert.SkipWhen(Data.LandedProbes.Count == 0, "The game data was extracted before it held the ARC Probes that land.");
+
+        Assert.Equal(LandedProbeClasses.Blueprints, Data.LandedProbes.Keys.Select(type => type[..type.LastIndexOf('.')]).Order(StringComparer.Ordinal));
+        Assert.All(Data.LandedProbes.Values, probe =>
+        {
+            Assert.InRange(probe.LandingSeconds, 36, 38);
+            Assert.InRange(probe.LiftoffSeconds, 19, 21);
+            Assert.Equal((15.0, true), (probe.Probe.Husk.Breach!.Interaction.HoldSeconds, probe.Probe.Husk.Breach.KeepsProgress));
+            Assert.Equal([8, 10, 10], probe.Probe.Husk.Containers.Select(container => container.Container.SlotCount));
+            Assert.Contains(probe.Probe.Husk.Containers[0].Container.LootType, LandedProbeClasses.LootTypes);
+            Assert.Contains(probe.Probe.Alarm!.EnemyTable, Data.EnemyTables.Keys);
+        });
+
+        MapData[] maps = [.. Data.Maps.Where(map => !map.ProbeLandings.IsEmpty)];
+        Assert.Equal(5, maps.Length);
+
+        // The condition has both kinds everywhere.
+        Assert.All(maps, map => Assert.Equal(2, map.ProbeLandings.Where(landings => landings.Rounds.Contains("ProbeHeist")).Select(landings => landings.Class).Distinct().Count()));
+        Assert.All(maps.SelectMany(map => map.ProbeLandings), landings =>
+        {
+            Assert.Contains(landings.Class, Data.LandedProbes.Keys);
+            Assert.True(landings.ActivationEvent is null or LandedProbeClasses.MidpointEvent);
+            Assert.InRange(landings.MinSeconds, 30, landings.MaxSeconds);
+            Assert.InRange(landings.ApproachSeconds, 0, 30);
+            Assert.InRange(landings.Spots.Length, 18, 32);
+            Assert.Equal(landings.Spots.Length, landings.Spots.Select(spot => spot.Location).Distinct().Count());
+        });
+    }
+
+    [RealDataFact]
     public void Ten_panels_in_two_groups_hold_an_Emperor_Beacon()
     {
         MapData[] maps = [.. Data.Maps.Where(map => map.BeaconPanels is not null)];

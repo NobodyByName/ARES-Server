@@ -51,7 +51,7 @@ internal static class SharedLogFields
     private const string Text = """
         action addresses admin air alive allocated_mb angle_deg arc arc_channels arc_damage arc_failures arc_frames arcs arcs_ready area area_loot_values
         arrival_collision assigned_ssrc attempts audio_level audio_levels audio_ssrc average average_ms awareness backlog beacon_debris beacon_drops
-        beacon_panels bird_flocks blackboard_frames breach_requests bridges bullet_hits bunker buttons bytes cancelled_breaches cancelled_descents cause
+        beacon_panels bird_flocks blackboard_frames breach_requests bridges bullet_hits bunker buried_loot buttons bytes cancelled_breaches cancelled_descents cause
         class classes clearness client_ui_event clock collisions completed_descents connections containers count crashed_arcs crowded_out csrc_count cursor deaths
         decided_by_rule declared_bytes delivered delivery departure descents distance_m door_breaches door_presses door_unlocks doors_held_open dtls_role
         dtls_started elevator_calls elevator_changes elevator_departures elevator_descents elevator_requests elevator_states elevators_ready
@@ -62,7 +62,7 @@ internal static class SharedLogFields
         height_fields held_back hidden_fields hidden_line hidden_lines high hits hook_throws http_error husks identity_tokens ignored_door_requests input
         input_ahead_of_clock input_decode_error input_decode_failures input_equip_change input_equip_target input_frame input_position
         input_weapon_flags input_yaw_degrees interrupted interrupted_grab_removals interrupted_knockouts inventory_moves inventory_reservation issued
-        items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors largest_oversized_bits largest_oversized_channel
+        items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors landed_probes largest_oversized_bits largest_oversized_channel
         largest_split_bits largest_split_channel largest_split_unreliable_bits largest_split_unreliable_channel launcher_friends launcher_sign_in level
         lighting lines load_ms local_matchmaking local_notification_created local_notification_delivery local_notifications_cleared location
         loop_ms loose loot_channel_opens loot_channels loot_failed loot_failures loot_ready loot_requests loot_value loot_waiting low map map_collision
@@ -73,8 +73,8 @@ internal static class SharedLogFields
         position_jump position_jumps position_reseed_detail position_reseed_kinds position_reseed_last position_reseed_worst position_reseeds
         power_circuits power_generators previous_navigation probe_states probe_use probes_ready purpose quest_objects quick_item_frame_holds
         quick_item_last_hold quick_item_requests raid_appearance raid_arc_alertness raid_arc_back_out raid_arc_call raid_arc_damage raid_arc_died
-        raid_arc_ground_fire raid_arc_inside raid_arc_jump raid_arc_leap raid_arc_missile raid_arc_part_destroyed raid_arc_ram raid_arc_shockwave
-        raid_arc_shot raid_arc_shotgun raid_arc_shrapnel raid_arc_stomp raid_arc_throw_off raid_arc_wreck_press_rejected raid_bullet_hit raid_capacity raid_carry raid_clock_pause raid_event raid_landing raid_loot
+        raid_arc_ground_fire raid_arc_inside raid_arc_jump raid_arc_laser raid_arc_leap raid_arc_missile raid_arc_part_destroyed raid_arc_ram raid_arc_shield
+        raid_arc_shockwave raid_arc_shot raid_arc_shotgun raid_arc_shrapnel raid_arc_staggered raid_arc_stomp raid_arc_throw_off raid_arc_wreck_press_rejected raid_bullet_hit raid_capacity raid_carry raid_clock_pause raid_event raid_landing raid_loot
         raid_loot_open raid_pickup raid_player_damage raid_player_heal raid_player_life raid_players raid_results_unsettled raid_server raid_sky_lights
         raid_slot raid_weather receive refused_downed_interactions refused_interaction_requests refused_skill_change refused_upgrade
         rejected_emote_calls rejected_inventory_log rejected_inventory_requests reload_log reloads_completed reported_speed requested round

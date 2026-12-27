@@ -140,6 +140,7 @@ public static class PropertyNames
     public const string BreakLength = "BreakLength";
     public const string Breakable = "Breakable";
     public const string BroadcastType = "BroadcastType";
+    public const string Buffer = "Buffer";
     public const string BunkerActivationState = "BunkerActivationState";
     public const string C = "C";
     public const string CachedStartServerWorldTime = "CachedStartServerWorldTime";
@@ -543,6 +544,7 @@ public static class PropertyNames
     public const string LastSendTime = "LastSendTime";
     public const string LastTickTime = "LastTickTime";
     public const string LatejoinState = "LatejoinState";
+    public const string LatestData = "LatestData";
     public const string LatestImpactHitCompVal = "LatestImpactHitCompVal";
     public const string LensEffectEmitterClass = "LensEffectEmitterClass";
     public const string Level = "Level";
@@ -612,6 +614,7 @@ public static class PropertyNames
     public const string MilestoneReached = "MilestoneReached";
     public const string MinRange = "MinRange";
     public const string MinVal = "MinVal";
+    public const string MineState = "MineState";
     public const string MinigameRunStart = "MinigameRunStart";
     public const string MinimalReplicationGameplayCues = "MinimalReplicationGameplayCues";
     public const string MinimalReplicationTags = "MinimalReplicationTags";
@@ -815,6 +818,7 @@ public static class PropertyNames
     public const string QualityLevel = "QualityLevel";
     public const string Quantization = "Quantization";
     public const string QuantizedDurability = "QuantizedDurability";
+    public const string QuantizedImpactLocation = "QuantizedImpactLocation";
     public const string QuantizedRecharge = "QuantizedRecharge";
     public const string QuestId = "QuestId";
     public const string QuestKey = "QuestKey";
@@ -960,6 +964,7 @@ public static class PropertyNames
     public const string SettledSpreadData = "SettledSpreadData";
     public const string SettledSpreadDataInner = "SettledSpreadData_Inner";
     public const string Shake = "Shake";
+    public const string ShieldDuration = "ShieldDuration";
     public const string Shots = "Shots";
     public const string SimulatedTasks = "SimulatedTasks";
     public const string SkinReplicationIndex = "SkinReplicationIndex";
@@ -1331,6 +1336,7 @@ public static class PropertyNames
     public const string UseWaitDelayForAnimationNonLocal = "bUseWaitDelayForAnimationNonLocal";
     public const string Visible = "bVisible";
     public const string Waiting = "bWaiting";
+    public const string WasDeactivatedFromBreaking = "bWasDeactivatedFromBreaking";
     public const string Base = "base";
     public const string Pitch = "pitch";
     public const string Position = "position";
@@ -1474,6 +1480,7 @@ public static class FunctionNames
     public const string MulticastDestroyFromImpactWithHitResult = "MulticastDestroyFromImpactWithHitResult";
     public const string MulticastDestroyReason = "MulticastDestroyReason";
     public const string MulticastDestroyReasonWithLocation = "MulticastDestroyReasonWithLocation";
+    public const string MulticastDetonate = "MulticastDetonate";
     public const string MulticastItemContainerSound = "MulticastItemContainerSound";
     public const string MulticastLoadoutSlotSound = "MulticastLoadoutSlotSound";
     public const string MulticastPlayHealingCloudEffect = "MulticastPlayHealingCloudEffect";
@@ -1484,12 +1491,14 @@ public static class FunctionNames
     public const string MulticastSendAnimEventNetworkedPredicted = "MulticastSendAnimEventNetworked_Predicted";
     public const string MulticastAddFire = "Multicast_AddFire";
     public const string MulticastAddFireAttached = "Multicast_AddFireAttached";
+    public const string MulticastAddLocation = "Multicast_AddLocation";
     public const string MulticastArmorBreak = "Multicast_ArmorBreak";
     public const string MulticastBeginPredictiveDrop = "Multicast_BeginPredictiveDrop";
     public const string MulticastBroadcastServerError = "Multicast_BroadcastServerError";
     public const string MulticastModdingSound = "Multicast_ModdingSound";
     public const string MulticastNextLandingImpact = "Multicast_NextLandingImpact";
     public const string MulticastOnCraftingSuccess = "Multicast_OnCraftingSuccess";
+    public const string MulticastOnDeflect = "Multicast_OnDeflect";
     public const string MulticastOnImpulse = "Multicast_OnImpulse";
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";
     public const string MulticastPlayItemFloatToInventory = "Multicast_PlayItemFloatToInventory";

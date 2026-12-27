@@ -87,6 +87,24 @@ public sealed partial class RaidInventory
         return true;
     }
 
+    /// <summary>
+    /// Takes the rounds out of a gun's magazine and gives them to the player as a pickup would; what finds no room is dropped.
+    /// </summary>
+    /// <param name="id">Inventory identity of the gun, in the player's containers or the open world container.</param>
+    /// <returns>False, with nothing changed, when no such gun is there, it is empty or one round fills its magazine.</returns>
+    public bool Unload(Guid id)
+    {
+        if (Find(id, true) is not { } position || Item(position) is not { } gun || Unloaded(gun, gun.AmmoInClip) is not { Count: > 0 } rounds)
+        {
+            return false;
+        }
+
+        ItemContainerState[] containers = [.. Containers];
+        Replace(containers, position, gun with { AmmoInClip = 0 });
+        Finish([.. containers], rounds);
+        return true;
+    }
+
     /// <summary>Pays for the repair of a carried item from the carried stacks and restores its durability, up to its greatest.</summary>
     /// <param name="id">Inventory identity of the item.</param>
     /// <param name="repairs">What repairing an item of an asset id takes and gives, or null when it cannot be repaired.</param>
