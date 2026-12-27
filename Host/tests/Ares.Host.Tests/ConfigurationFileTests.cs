@@ -298,6 +298,40 @@ public sealed class ConfigurationFileTests : IDisposable
     }
 
     [Fact]
+    public void Raids_get_the_content_with_the_operators_changes_merged_into_a_folder_of_its_own()
+    {
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+        string changes = Path.Combine(_directory, "my-changes");
+        string file = Path.Combine(changes, AresContent.PlayerDamageFile);
+        Write("raid-executable = ARES-Raid\nsession-control-token-file = operator-token");
+        Directory.CreateDirectory(changes);
+
+        Assert.Equal(Path.Combine(_directory, "content"), Parse().Raids!.ContentDirectory);
+
+        File.WriteAllText(file, """{"healthFloor": 5}""");
+        HostConfiguration configuration = Parse();
+        string merged = Path.Combine(_directory, "ares-host.run", "content");
+        Assert.Equal(merged, configuration.Raids!.ContentDirectory);
+        Assert.Equal(5, AresContent.Load(merged).PlayerDamage.HealthFloor);
+        Assert.Equal(1, ShippedContent.Value.PlayerDamage.HealthFloor);
+        Assert.Equal([file], Directory.GetFiles(changes));
+
+        File.Delete(file);
+        Assert.Equal(Path.Combine(_directory, "content"), Parse().Raids!.ContentDirectory);
+        Assert.False(Directory.Exists(merged));
+    }
+
+    [Fact]
+    public void A_changes_folder_that_somebody_named_must_be_there()
+    {
+        Write("my-changes-dir = my-chagnes");
+        Assert.Contains("my-chagnes", Assert.Throws<AresContentException>(() => Parse()).Message, StringComparison.Ordinal);
+        Write("my-changes-dir =");
+        Assert.Equal(Path.Combine(_directory, "content"), Parse().Content.Directory);
+    }
+
+    [Fact]
     public void Settings_left_out_of_the_file_are_reported_unless_given_on_the_command_line()
     {
         File.WriteAllText(Path.Combine(_directory, HostConfigurationFile.DefaultName),

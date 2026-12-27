@@ -39,18 +39,24 @@ public static class HostApplication
         ArgumentNullException.ThrowIfNull(gameData);
         time ??= TimeProvider.System;
         HostSettings settings = configuration.Settings;
-        InventoryCatalog catalog = new(gameData, configuration.Content, settings.StashUpgrades, settings.EnvoyRotation, settings.SkillResetCoins);
+        InventoryCatalog catalog;
+        try
+        {
+            catalog = CheckContent(configuration.Content, gameData, settings);
+        }
+        catch (AresContentException error) when (configuration.ContentLayers is { } layers)
+        {
+            throw layers.Explain(error, content => CheckContent(content, gameData, settings));
+        }
 
-        configuration.Content.CheckItems(gameData, catalog.Items);
-
-        // Every Raid reads these files; checking them here stops a bad one before the first raid.
-        _ = configuration.Content.LootSpawn(gameData);
-        _ = configuration.Content.LootContents(gameData);
-        _ = configuration.Content.LootRules(gameData, catalog.Items);
-        _ = configuration.Content.ArcLoot(gameData, catalog.Items);
-        _ = configuration.Content.ArcSpawners(gameData);
-        configuration.Content.FieldCrafting.Check(catalog.Items);
-        _ = configuration.Content.VisibilityBlockers(gameData);
+        foreach (IGrouping<string, ContentLayerFile> layer in (configuration.ContentLayers?.Files ?? []).GroupBy(file => file.Layer))
+        {
+            log.Write(new JsonObject
+            {
+                ["content_layer"] = layer.Key,
+                ["content_changes"] = string.Join(", ", layer.Select(file => $"{file.File}: {file.Changes}")),
+            });
+        }
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] });
         builder.Logging.ClearProviders();
@@ -182,6 +188,22 @@ public static class HostApplication
 
         app.Run(dispatcher.HandleAsync);
         return app;
+    }
+
+    // Builds the item catalogue, and checks the files every Raid reads too, so a bad one stops Host before the first raid.
+    private static InventoryCatalog CheckContent(AresContent content, GameDataSet gameData, HostSettings settings)
+    {
+        InventoryCatalog catalog = new(gameData, content, settings.StashUpgrades, settings.EnvoyRotation, settings.SkillResetCoins);
+        content.CheckItems(gameData, catalog.Items);
+        _ = content.LootSpawn(gameData);
+        _ = content.LootContents(gameData);
+        _ = content.LootRules(gameData, catalog.Items);
+        _ = content.ArcLoot(gameData, catalog.Items);
+        _ = content.ArcSpawners(gameData);
+        content.FieldCrafting.Check(catalog.Items);
+        _ = content.VisibilityBlockers(gameData);
+        _ = MapConditionPlan.Of(gameData, content.MapConditions, settings.MapConditions);
+        return catalog;
     }
 
     // A raid refuses a party larger than its squads, so a larger setting is held to their size, and the log says so.

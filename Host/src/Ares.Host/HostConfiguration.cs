@@ -51,8 +51,11 @@ public sealed record HostConfiguration
     /// </summary>
     public string? GameDataDirectory { get; private init; }
 
-    /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>).</summary>
+    /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>) with the operator's changes (<c>my-changes-dir</c>) on top.</summary>
     public required AresContent Content { get; init; }
+
+    /// <summary>How <see cref="Content"/> was merged, or null when it was loaded as it is.</summary>
+    public ContentLayers? ContentLayers { get; init; }
 
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
@@ -115,6 +118,8 @@ public sealed record HostConfiguration
         int raidStartElapsedSeconds = file.GetInt32(HostOptions.RaidStartElapsedSeconds);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
+        string? changesDirectory = file.GetPath(HostOptions.ChangesDirectory);
+        bool ownChangesDirectory = file.GetString(HostOptions.ChangesDirectory) != HostOptions.ChangesDirectory.Default;
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
         IReadOnlyList<string> archiveKeySources = file.GetSources(HostOptions.ArchiveKeysFile) is { Count: > 0 } sources
             ? sources
@@ -252,7 +257,15 @@ public sealed record HostConfiguration
             throw new CommandLineException("A non-loopback --public-origin requires --allow-network-clients");
         }
 
-        AresContent content = AresContent.Load(contentDirectory);
+        // The default folder may be missing, but a folder somebody named and that is not there is a mistake.
+        if (ownChangesDirectory && changesDirectory is not null && !Directory.Exists(changesDirectory))
+        {
+            throw new AresContentException($"The folder {Path.GetFullPath(changesDirectory)} (my-changes-dir) does not exist.");
+        }
+
+        ContentLayers layers = new(contentDirectory, changesDirectory is null ? [] : [new ContentLayer("my-changes", Path.GetFullPath(changesDirectory))],
+            Path.Combine(Path.ChangeExtension(file.Path, ".run"), "content"));
+        AresContent content = layers.Load();
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
             overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
@@ -306,6 +319,7 @@ public sealed record HostConfiguration
             Raids = raids,
             GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
             Content = content,
+            ContentLayers = layers,
         };
     }
 

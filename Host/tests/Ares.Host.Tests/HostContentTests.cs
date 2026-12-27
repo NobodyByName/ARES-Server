@@ -92,7 +92,32 @@ public sealed class HostContentTests : IDisposable
     {
         _ = SyntheticHost.Content(_directory);
         Write(file, text);
-        AresContent content = AresContent.Load(_directory);
+
+        string message = HostRefuses(AresContent.Load(_directory));
+        Assert.Contains(file, message, StringComparison.Ordinal);
+        Assert.Contains(named, message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(AresContent.BulletImpactsFile, """{"firearms": {"DA_Item_NoSuchGun": "small"}}""", "DA_Item_NoSuchGun")]
+    [InlineData(AresContent.LootRulesFile, """{"rules": [{"name": "Mine", "tags": ["No.Such.Tag"], "spawnChance": 1}]}""", "No.Such.Tag")]
+    [InlineData(AresContent.MapConditionsFile, """{"maps": {"NoSuchMap": {"regular": ["NightRaid"], "optional": [null]}}}""", "NoSuchMap")]
+    public void Host_names_the_changes_file_that_is_wrong_for_the_game_data(string file, string text, string named)
+    {
+        string content = Path.Combine(_directory, "content");
+        string changes = Path.Combine(_directory, "changes");
+        _ = SyntheticHost.Content(content);
+        Write(Path.Combine("changes", file), text);
+        Write(Path.Combine("changes", AresContent.PlayerDamageFile), """{"healthFloor": 5}""");
+        ContentLayers layers = new(content, [new ContentLayer("mine", changes)], Path.Combine(_directory, "merged"));
+
+        string message = HostRefuses(layers.Load(), layers);
+        Assert.StartsWith($"mine: {Path.Combine(changes, file)}: ", message, StringComparison.Ordinal);
+        Assert.Contains(named, message, StringComparison.Ordinal);
+    }
+
+    private static string HostRefuses(AresContent content, ContentLayers? layers = null)
+    {
         HostConfiguration configuration = new()
         {
             Settings = new HostSettings
@@ -104,18 +129,17 @@ public sealed class HostContentTests : IDisposable
                 StashUpgrades = StashUpgradePrices.Of(content.Stash),
             },
             Content = content,
+            ContentLayers = layers,
             Bind = IPAddress.Loopback,
             Port = 18080,
         };
-
-        string message = Assert.Throws<AresContentException>(() => HostApplication.Build(configuration, new JsonEventLog(TextWriter.Null), SyntheticHost.Data)).Message;
-        Assert.Contains(file, message, StringComparison.Ordinal);
-        Assert.Contains(named, message, StringComparison.Ordinal);
+        return Assert.Throws<AresContentException>(() => HostApplication.Build(configuration, new JsonEventLog(TextWriter.Null), SyntheticHost.Data)).Message;
     }
 
     private void Write(string file, string text)
     {
-        Directory.CreateDirectory(_directory);
-        File.WriteAllText(Path.Combine(_directory, file), text);
+        string path = Path.Combine(_directory, file);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
     }
 }
