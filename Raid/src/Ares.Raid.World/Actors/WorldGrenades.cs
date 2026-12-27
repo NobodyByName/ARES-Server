@@ -77,12 +77,10 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     private const double StraightDown = -0.97;
 
     // Of its body: the share of its speed the air takes in a second, and the share of its speed into a surface it bounces back with
-    // (its physical material's, the lowest that counts).
+    // (its physical material's, the lowest that counts). The material also makes it roll instead of slide. How far is not known, so
+    // nothing takes its speed along a surface yet.
     private const double Damping = 0.01;
     private const double Bounciness = 0.1;
-
-    // What a bounce takes of the speed along the surface, see BouncingBall.Bounced. A guess: the game's grenades roll on.
-    private const double Friction = 0.45;
 
     private readonly Action<RaidGrenade> _onDetonate = onDetonate ?? throw new ArgumentNullException(nameof(onDetonate));
     private readonly List<RaidGrenade> _all = [];
@@ -185,7 +183,7 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
                 while (grenade.Stepped < target)
                 {
-                    ball.Step(normal => BouncingBall.Bounced(ball.Velocity, normal, Bounciness, Friction));
+                    ball.Step(normal => BouncingBall.Bounced(ball.Velocity, normal, Bounciness));
                     grenade.Stepped++;
                 }
 

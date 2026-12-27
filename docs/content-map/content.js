@@ -326,7 +326,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "present",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, goes off after its time, hurts players and ARCs, and counts for quests. How it rolls after it lands is a guess, and it doesn't push anyone away yet. Every other throwable can be carried, but not thrown. Not yet shown in a live run."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, goes off after its time, hurts players and ARCs, and counts for quests. It slides on after it lands instead of rolling, and it doesn't push anyone away yet. Every other throwable can be carried, but not thrown. Not yet shown in a live run."
             },
             {
               "name": "Deployables and traps",
@@ -3227,7 +3227,7 @@ globalThis.AresContent = {
               "name": "Heavy Fuze Grenade",
               "technical": "DA_Item_HEGrenade",
               "status": "present",
-              "note": "Thrown, bounces and goes off after its time. How it rolls after it lands is a guess, and it doesn't push anyone away yet. Not yet shown in a live run."
+              "note": "Thrown, bounces and goes off after its time. It slides on after it lands instead of rolling, and it doesn't push anyone away yet. Not yet shown in a live run."
             },
             {
               "name": "Seeker Grenade",
