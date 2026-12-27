@@ -7,11 +7,13 @@ using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.Tests.World;
 
@@ -362,6 +364,37 @@ public sealed class GadgetFoundationTests
             Items = [.. baseLoadout.Items.Select(entry => entry.InstanceId == target ? entry with { Slots = [gadget.InstanceId] } : entry), gadget],
         };
         return (new RaidInventory(items, loadout), id);
+    }
+
+    [Fact]
+    public void Activatable_abilities_delta_writes_added_and_removed_headers_and_rejects_empty_lists()
+    {
+        BitWriter added = new();
+        ActivatableAbilities.WriteAdded(added, arrayKey: 2, baseKey: 1, [new GrantedAbility(7, 7, 0x190003)]);
+        BitReader addedReader = new(added.ToArray(), added.Length);
+        Assert.False(addedReader.ReadBit()); // deltaStruct = false
+        Assert.Equal(2, (int)addedReader.ReadBits(32)); // ArrayKey
+        Assert.Equal(1, (int)addedReader.ReadBits(32)); // BaseKey
+        Assert.False(addedReader.ReadBit()); // extra game header bit
+        Assert.Equal(0, (int)addedReader.ReadBits(32)); // Removed
+        Assert.Equal(1, (int)addedReader.ReadBits(32)); // Changed
+        Assert.Equal(7, (int)addedReader.ReadBits(32)); // ReplicationId
+        Assert.Equal(7, (int)addedReader.ReadBits(32)); // Handle
+        Assert.Equal(0x190003UL, NetGuid.Read(addedReader)); // Ability class default guid
+
+        BitWriter removed = new();
+        ActivatableAbilities.WriteRemoved(removed, arrayKey: 3, baseKey: 2, [7]);
+        BitReader removedReader = new(removed.ToArray(), removed.Length);
+        Assert.False(removedReader.ReadBit()); // deltaStruct = false
+        Assert.Equal(3, (int)removedReader.ReadBits(32)); // ArrayKey
+        Assert.Equal(2, (int)removedReader.ReadBits(32)); // BaseKey
+        Assert.False(removedReader.ReadBit()); // extra game header bit
+        Assert.Equal(1, (int)removedReader.ReadBits(32)); // Removed
+        Assert.Equal(0, (int)removedReader.ReadBits(32)); // Changed
+        Assert.Equal(7, (int)removedReader.ReadBits(32)); // ReplicationId
+
+        Assert.Throws<InvalidPacketException>(() => ActivatableAbilities.WriteAdded(new BitWriter(), 2, 1, []));
+        Assert.Throws<InvalidPacketException>(() => ActivatableAbilities.WriteRemoved(new BitWriter(), 3, 2, []));
     }
 
     private static ContainerItem BeltItem(RaidInventory inventory, Guid id) =>
