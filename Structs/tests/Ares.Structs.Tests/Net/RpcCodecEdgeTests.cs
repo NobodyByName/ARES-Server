@@ -122,20 +122,20 @@ public sealed class RpcCodecEdgeTests
     [Fact]
     public void Plain_struct_array_parameter_enforces_max_element_count()
     {
-        string elementPath = $"{TestClass}.ServerItems.Items.Items";
-        string memberPath = "/Script/Test.ItemEntry.Id";
+        const string ElementPath = $"{TestClass}.ServerItems.Items.Items";
+        const string MemberPath = "/Script/Test.ItemEntry.Id";
 
         RpcCodec codec = Codec(
             properties:
             [
-                new PropertyDefinition(memberPath, PropertyKind.IntProperty, "int32", PropertyFlags.None),
-                new PropertyDefinition(elementPath, PropertyKind.StructProperty, "FItemEntry", PropertyFlags.None)
+                new PropertyDefinition(MemberPath, PropertyKind.IntProperty, "int32", PropertyFlags.None),
+                new PropertyDefinition(ElementPath, PropertyKind.StructProperty, "FItemEntry", PropertyFlags.None)
                 {
-                    Children = [memberPath],
+                    Children = [MemberPath],
                 },
                 new PropertyDefinition($"{TestClass}.ServerItems.Items", PropertyKind.ArrayProperty, "TArray<FItemEntry>", PropertyFlags.Parameter)
                 {
-                    Inner = elementPath,
+                    Inner = ElementPath,
                 },
             ],
             functions:
