@@ -190,7 +190,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         _zoomed = false;
         FireBuffer buffer = _buffer;
         BufferFire(input, frame);
-        if (_hookPower.Update(input, frame, hand.Current.Node is not null, HookInHand(hand)))
+        if (_hookPower.Update(input, frame, hand.Current.Node?.Asset == _items.SnapHookIndex, HookInHand(hand)))
         {
             Version++;
         }

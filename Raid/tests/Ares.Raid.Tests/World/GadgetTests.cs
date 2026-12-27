@@ -484,6 +484,48 @@ public sealed class GadgetTests
         return string.Join(' ', [.. values.Select(value => value.ToString(CultureInfo.InvariantCulture)), items.Length == 0 ? "-" : items]);
     }
 
+    [Fact]
+    public void Switching_from_snap_hook_to_another_quick_use_item_releases_the_hook_and_refunds_power()
+    {
+        PlayerLoadout loadout = AddSnapHook(WeaponTests.WithWeapons(), 0, durability: 100);
+        long bandageAsset = TestGameData.Data.Items.ByTechnicalName[TestGameData.Items.HealingItems.First().Value.TechnicalName].AssetId;
+        loadout = AddGadget(loadout, bandageAsset, 1, durability: 100);
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+        ulong bandage = 500;
+        Dictionary<Guid, ulong> objects = new()
+        {
+            [inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!.Id] = Ferro,
+            [inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.UnarmedSlot]!.Id] = Unarmed,
+            [inventory.Containers[inventory.Belt].Items[0]!.Id] = Hook,
+            [inventory.Containers[inventory.Belt].Items[1]!.Id] = bandage,
+        };
+        RaidWeapons weapons = new(inventory, TestGameData.Data);
+
+        // Equip Snap Hook.
+        uint frame = 100;
+        byte change = 1;
+        for (; frame < 160; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, 1UL << WeaponProtocol.AllowPrimaryBit, Hook, change), objects);
+        }
+
+        // Throw the Snap Hook on frame 160 (power drops from max).
+        ulong maxPower = QuickItemProtocol.GadgetPowerMaximum;
+        weapons.Apply(new WeaponInput(frame++, (1UL << WeaponProtocol.AllowPrimaryBit) | (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.FirePressedBit), Hook, change), objects);
+        ulong afterThrow = Inventory(weapons.Variables(frame - 1, objects), QuickItemProtocol.GadgetPowerField);
+        Assert.True(afterThrow < maxPower);
+
+        // Immediately switch to the other quick-use item (with AllowPrimary cleared, so only !itemInHand can release the hook).
+        change++;
+        for (int i = 0; i < 60; i++, frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, 0, bandage, change), objects);
+        }
+
+        ulong afterSwitch = Inventory(weapons.Variables(frame - 1, objects), QuickItemProtocol.GadgetPowerField);
+        Assert.Equal(maxPower, afterSwitch);
+    }
+
     private static (RaidInventory Inventory, RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(long durability = 50)
     {
         RaidInventory inventory = new(TestGameData.Items, AddSnapHook(WeaponTests.WithWeapons(), 0, durability));
