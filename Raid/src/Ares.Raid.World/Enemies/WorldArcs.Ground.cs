@@ -91,7 +91,7 @@ public sealed partial class WorldArcs
 
     // Height of the surface above or below a place that is nearest to it, down to the landscape: a hill, a floor or a roof. The
     // place's own height without any.
-    internal static double GroundNear(CollisionWorld? collision, Vector3D place)
+    private static double GroundNear(CollisionWorld? collision, Vector3D place)
     {
         double? nearest = null;
         double from = place.Z + GroundReach;
