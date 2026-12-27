@@ -124,8 +124,9 @@ public sealed class AccountDirectory(HostDatabase database, TimeProvider time)
             return AccountCreateResult.NameTaken;
         }
 
-        AccountRecord record = new(name, key, RandomUserId(), time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
-        return database.InsertAccount(RandomUserId(), record) ? AccountCreateResult.Created : AccountCreateResult.NameTaken;
+        long userId = RandomUserId();
+        AccountRecord record = new(name, key, userId, time.GetUtcNow().ToUnixTimeSeconds(), Banned: false, srp, LaunchKey: null);
+        return database.InsertAccount(userId, record) ? AccountCreateResult.Created : AccountCreateResult.NameTaken;
     }
 
     /// <summary>Creates an account from a client-supplied SRP verifier while consuming <paramref name="inviteHash"/> atomically.</summary>
