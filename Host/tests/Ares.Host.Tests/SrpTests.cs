@@ -11,24 +11,24 @@ public sealed class SrpTests
     [Fact]
     public void Valid_client_proof_verifies_and_returns_expected_server_proof()
     {
-        string nameKey = "alice";
-        string password = "correct-horse-battery-staple";
+        const string NameKey = "alice";
+        const string Password = "correct-horse-battery-staple";
         byte[] salt = RandomNumberGenerator.GetBytes(Srp.SaltBytes);
-        byte[] verifier = Srp.Verifier(password, salt, FastIterations);
+        byte[] verifier = Srp.Verifier(Password, salt, FastIterations);
         (BigInteger b, byte[] serverPublic) = Srp.ServerChallenge(verifier);
 
         // Client side
         BigInteger a = Srp.Number(RandomNumberGenerator.GetBytes(32));
         byte[] clientPublic = Srp.Pad(BigInteger.ModPow(Srp.G, a, Srp.N));
         BigInteger u = Srp.Number(Srp.Hash(clientPublic, serverPublic));
-        BigInteger x = Srp.PrivateKey(password, salt, FastIterations);
+        BigInteger x = Srp.PrivateKey(Password, salt, FastIterations);
         BigInteger v = BigInteger.ModPow(Srp.G, x, Srp.N);
         BigInteger sharedBase = (Srp.Number(serverPublic) - ((Srp.K * v) % Srp.N) + Srp.N) % Srp.N;
         BigInteger clientShared = BigInteger.ModPow(sharedBase, a + (u * x), Srp.N);
         byte[] key = Srp.Hash(Srp.Pad(clientShared));
-        byte[] clientProof = Srp.ClientProof(nameKey, salt, clientPublic, serverPublic, key);
+        byte[] clientProof = Srp.ClientProof(NameKey, salt, clientPublic, serverPublic, key);
 
-        byte[]? serverProof = Srp.VerifyClient(nameKey, salt, verifier, clientPublic, b, serverPublic, clientProof);
+        byte[]? serverProof = Srp.VerifyClient(NameKey, salt, verifier, clientPublic, b, serverPublic, clientProof);
 
         Assert.NotNull(serverProof);
         Assert.Equal(Srp.Hash(clientPublic, clientProof, key), serverProof);
