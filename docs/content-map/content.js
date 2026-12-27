@@ -244,8 +244,8 @@ globalThis.AresContent = {
             },
             {
               "name": "Uncovered Caches",
-              "status": "missing",
-              "note": "Not in the menu: the raider caches that destroy themselves are missing, and without them it is a plain raid."
+              "status": "present",
+              "note": "In the optional rotation on Dam Battlegrounds, Buried City, Spaceport, Blue Gate and Riven Tides, and off-rotation on Frozen Trail. Adds the CacheThemAll round tag and the Armed -> Ticking -> Fusing -> Detonated self-destruct state machine for unstable loot caches. Cache extraction, proximity detonation damage and live-run verification are still pending."
             },
             {
               "name": "Prospecting Probes",

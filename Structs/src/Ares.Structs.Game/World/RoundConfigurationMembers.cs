@@ -14,6 +14,9 @@ public static class RoundConfigurationAssets
     /// <summary>The content tag that marks a Ceasefire round, where players cannot hurt or knock out each other.</summary>
     public const string CeasefireContentTag = ContentTagFamily + "Ceasefire";
 
+    /// <summary>The content tag that marks an Uncovered Caches round, whose raider caches self-destruct.</summary>
+    public const string CacheThemAllContentTag = ContentTagFamily + "CacheThemAll";
+
     /// <summary>
     /// The default round configuration: what a map runs when no other configuration of the default type names it, which none
     /// does for a raid map. The remaining configurations are map conditions.

@@ -63,6 +63,7 @@ public sealed partial class RaidWorld
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
         Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
+        CacheThemAll = round.ContentQuery.Matches([RoundConfigurationAssets.CacheThemAllContentTag]);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
@@ -407,6 +408,9 @@ public sealed partial class RaidWorld
 
     /// <summary>Whether players cannot hurt or knock out each other in this raid.</summary>
     public bool Ceasefire { get; }
+
+    /// <summary>Whether this raid runs under the Uncovered Caches condition.</summary>
+    public bool CacheThemAll { get; }
 
     /// <summary>Lighting tag.</summary>
     public string Lighting { get; }
