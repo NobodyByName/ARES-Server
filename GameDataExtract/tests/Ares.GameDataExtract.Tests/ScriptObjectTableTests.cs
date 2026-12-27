@@ -19,10 +19,10 @@ public sealed class ScriptObjectTableTests
         byte[] chunk = BuildChunk(
             ["/Script/Engine", "StaticMeshComponent", "Node"],
             [
-                (nameIndex: 0u, number: 0u, id: pkgId.Value, outer: nullId, defaultClass: nullId),
-                (nameIndex: 1u, number: 0u, id: classId.Value, outer: pkgId.Value, defaultClass: defaultId.Value),
-                (nameIndex: 2u, number: 3u, id: defaultId.Value, outer: classId.Value, defaultClass: nullId),
-                (nameIndex: 2u, number: 0u, id: missingOuterId.Value, outer: unknownId.Value, defaultClass: nullId),
+                (NameIndex: 0u, Number: 0u, Id: pkgId.Value, Outer: nullId, DefaultClass: nullId),
+                (NameIndex: 1u, Number: 0u, Id: classId.Value, Outer: pkgId.Value, DefaultClass: defaultId.Value),
+                (NameIndex: 2u, Number: 3u, Id: defaultId.Value, Outer: classId.Value, DefaultClass: nullId),
+                (NameIndex: 2u, Number: 0u, Id: missingOuterId.Value, Outer: unknownId.Value, DefaultClass: nullId),
             ]);
 
         ScriptObjectTable table = ScriptObjectTable.Parse(chunk);
@@ -38,24 +38,24 @@ public sealed class ScriptObjectTableTests
     [Fact]
     public void Parse_rejects_out_of_range_name_index_duplicate_id_and_trailing_bytes()
     {
-        byte[] badNameIndex = BuildChunk(["OnlyOne"], [(nameIndex: 1u, number: 0u, id: 10UL, outer: 0UL, defaultClass: 0UL)]);
+        byte[] badNameIndex = BuildChunk(["OnlyOne"], [(NameIndex: 1u, Number: 0u, Id: 10UL, Outer: 0UL, DefaultClass: 0UL)]);
         Assert.Throws<InvalidDataException>(() => ScriptObjectTable.Parse(badNameIndex));
 
         byte[] duplicateId = BuildChunk(
             ["A", "B"],
             [
-                (nameIndex: 0u, number: 0u, id: 10UL, outer: 0UL, defaultClass: 0UL),
-                (nameIndex: 1u, number: 0u, id: 10UL, outer: 0UL, defaultClass: 0UL),
+                (NameIndex: 0u, Number: 0u, Id: 10UL, Outer: 0UL, DefaultClass: 0UL),
+                (NameIndex: 1u, Number: 0u, Id: 10UL, Outer: 0UL, DefaultClass: 0UL),
             ]);
         Assert.Throws<InvalidDataException>(() => ScriptObjectTable.Parse(duplicateId));
 
-        byte[] withTrailing = [.. BuildChunk(["A"], [(nameIndex: 0u, number: 0u, id: 10UL, outer: 0UL, defaultClass: 0UL)]), 0xFF];
+        byte[] withTrailing = [.. BuildChunk(["A"], [(NameIndex: 0u, Number: 0u, Id: 10UL, Outer: 0UL, DefaultClass: 0UL)]), 0xFF];
         Assert.Throws<InvalidDataException>(() => ScriptObjectTable.Parse(withTrailing));
     }
 
     private static byte[] BuildChunk(
         string[] names,
-        (uint nameIndex, uint number, ulong id, ulong outer, ulong defaultClass)[] entries)
+        (uint NameIndex, uint Number, ulong Id, ulong Outer, ulong DefaultClass)[] entries)
     {
         using MemoryStream stream = new();
         using BinaryWriter writer = new(stream, Encoding.UTF8, leaveOpen: true);
@@ -85,13 +85,13 @@ public sealed class ScriptObjectTableTests
 
         writer.Write(entries.Length);
         Span<byte> buffer = stackalloc byte[32];
-        foreach ((uint nameIndex, uint number, ulong id, ulong outer, ulong defaultClass) entry in entries)
+        foreach ((uint nameIndex, uint number, ulong id, ulong outer, ulong defaultClass) in entries)
         {
-            BinaryPrimitives.WriteUInt32LittleEndian(buffer[..4], entry.nameIndex);
-            BinaryPrimitives.WriteUInt32LittleEndian(buffer[4..8], entry.number);
-            BinaryPrimitives.WriteUInt64LittleEndian(buffer[8..16], entry.id);
-            BinaryPrimitives.WriteUInt64LittleEndian(buffer[16..24], entry.outer);
-            BinaryPrimitives.WriteUInt64LittleEndian(buffer[24..32], entry.defaultClass);
+            BinaryPrimitives.WriteUInt32LittleEndian(buffer[..4], nameIndex);
+            BinaryPrimitives.WriteUInt32LittleEndian(buffer[4..8], number);
+            BinaryPrimitives.WriteUInt64LittleEndian(buffer[8..16], id);
+            BinaryPrimitives.WriteUInt64LittleEndian(buffer[16..24], outer);
+            BinaryPrimitives.WriteUInt64LittleEndian(buffer[24..32], defaultClass);
             writer.Write(buffer);
         }
 

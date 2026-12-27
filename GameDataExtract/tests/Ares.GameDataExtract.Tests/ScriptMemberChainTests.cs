@@ -8,10 +8,8 @@ public sealed class ScriptMemberChainTests
 {
     private static ScriptLayouts MakeLayouts(
         Dictionary<string, ScriptTypeDefinition>? types = null,
-        Dictionary<string, ScriptEnumDefinition>? enums = null)
-    {
-        return new ScriptLayouts(types ?? [], enums ?? []);
-    }
+        Dictionary<string, ScriptEnumDefinition>? enums = null) =>
+        new(types ?? [], enums ?? []);
 
     private static ScriptMemberDefinition Member(string name) =>
         new(name, ScriptMemberType.Bool);

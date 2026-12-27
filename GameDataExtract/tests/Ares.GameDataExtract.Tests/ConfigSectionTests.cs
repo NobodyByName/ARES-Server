@@ -8,7 +8,7 @@ public sealed class ConfigSectionTests
     public void Read_parses_matching_sections_operations_and_ignores_comments_and_bom()
     {
         const string Ini = """
-            ﻿[Other]
+            [Other]
             Ignored=1
 
             [Target]
@@ -27,7 +27,7 @@ public sealed class ConfigSectionTests
             SecondSection=Zeta
             """;
 
-        IReadOnlyList<ConfigLine> lines = ConfigSection.Read(Ini, "Target");
+        IReadOnlyList<ConfigLine> lines = ConfigSection.Read("\uFEFF" + Ini, "Target");
 
         Assert.Equal(
         [
