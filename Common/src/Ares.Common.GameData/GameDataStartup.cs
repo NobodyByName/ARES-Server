@@ -35,6 +35,21 @@ public static class GameDataStartup
             ["maps"] = string.Join(", ", data.Maps.Select(map => map.WorldName)),
             ["load_ms"] = (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds,
         };
+        if (MissingQuests(data) is { } missing)
+        {
+            loaded["warning"] = missing;
+        }
+
         return data;
+    }
+
+    /// <summary>Says that the game data does not know what the goals of quests are about, as in data from an earlier version of ARES.</summary>
+    /// <param name="data">The game data.</param>
+    /// <returns>The warning; null when nothing is missing.</returns>
+    public static string? MissingQuests(GameDataSet data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return data.QuestTargets.ById.Count > 0 ? null
+            : "raids do not count most goals of quests: the game data does not hold what they are about; extract the game data again";
     }
 }

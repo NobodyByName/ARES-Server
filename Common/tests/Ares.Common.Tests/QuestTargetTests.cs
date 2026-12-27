@@ -32,6 +32,14 @@ public sealed class QuestTargetTests
     }
 
     [Fact]
+    public void Game_data_from_before_quests_is_reported()
+    {
+        SyntheticGameData older = new();
+        Assert.Contains("extract the game data again", GameDataStartup.MissingQuests(older.Build()), StringComparison.Ordinal);
+        Assert.Null(GameDataStartup.MissingQuests(older.With(content => content with { QuestTargets = [new QuestTarget(9, "DA_Radio", QuestTargetKind.Interaction)] }).Build()));
+    }
+
+    [Fact]
     public void An_item_is_its_asset_and_its_groups()
     {
         GameDataSet data = new SyntheticGameData().AddItem(Grenade).With(content => content with { QuestItemGroups = [new QuestItemGroups(Grenade, [Sticky])] }).Build();
