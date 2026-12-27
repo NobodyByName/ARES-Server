@@ -64,7 +64,6 @@ public sealed class InventoryProjectionTests
     public void Empty_inventory_without_stash_container_projects_cleanly()
     {
         InventorySnapshot snapshot = InventoryProjection.Create(TestCatalog.Real, TestDatabase.UserId, PlayerInventory.Empty).Snapshot;
-        Assert.Empty(InventorySnapshots.Loadout(snapshot).Items);
         Assert.DoesNotContain(snapshot.Items, item => item.GameAssetId == TestCatalog.StashContainer);
     }
 

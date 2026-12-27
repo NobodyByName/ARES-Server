@@ -195,12 +195,12 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             return;
         }
 
-        if (raids is not null)
+        // A raid that still runs with the ticket settles the loadout itself.
+        if (raids is null || await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false))
         {
-            await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
+            inventory.Release(ticket.TicketId);
         }
 
-        inventory.Release(ticket.TicketId);
         _ticket = null;
     }
 
@@ -401,12 +401,12 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             return ServiceReply.Ok(new CancelMatchResponse(ticket.TicketId, HasAssignment: true));
         }
 
-        if (raids is not null)
+        // A raid that still runs with the ticket settles the loadout itself.
+        if (raids is null || await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false))
         {
-            await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
+            inventory.Release(ticket.TicketId);
         }
 
-        inventory.Release(ticket.TicketId);
         _ticket = null;
         _match = null;
         _assignment = null;

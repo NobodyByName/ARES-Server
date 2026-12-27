@@ -77,16 +77,17 @@ public sealed class RaidStartFailureTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Cancelling_a_solo_ticket_after_a_conflict_releases_the_inventory_reservation()
+    public async Task Cancelling_a_solo_ticket_after_a_failed_start_releases_the_inventory_reservation()
     {
         string bearer = await _host.SignIn();
         await _host.Post("/v1/shared/social/party/v2/create", new { });
         InventoryStore store = _host.HostInventory();
         string ticket = await _host.StartMatch(bearer);
-        _host.Raid.MaxPlayers = 0;
+        _host.Raid.Ready = false;
+        _host.Starter.Exited = true;
 
-        HttpResponseMessage conflict = await _host.Post("/v1/shared/match/status", new { ticketId = ticket }, bearer);
-        Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+        HttpResponseMessage failed = await _host.Post("/v1/shared/match/status", new { ticketId = ticket }, bearer);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, failed.StatusCode);
         Assert.Equal(ticket, store.ReservedTicketId);
         Assert.Equal(1, ReservationCount());
 
