@@ -464,6 +464,7 @@ public sealed class InventoryCatalog
         InventoryArea.Backpack => CapacityOf(loadout, _carried.Backpack),
         InventoryArea.QuickUse => CapacityOf(loadout, _carried.QuickUse),
         InventoryArea.SafePockets => CapacityOf(loadout, _carried.SafePockets),
+        InventoryArea.Auxiliary => Items.ExtraBranches(FrameAssetId(loadout)) is [long branch, ..] ? CapacityOf(loadout, branch) : 0,
         InventoryArea.Augment or InventoryArea.Shield or InventoryArea.MainWeapon or InventoryArea.SecondaryWeapon => 1,
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
