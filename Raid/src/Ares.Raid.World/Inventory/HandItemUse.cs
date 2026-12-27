@@ -40,8 +40,8 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     /// <returns>Whether it completes; never for one without an end.</returns>
     public bool Completes(uint frames) => double.IsFinite(HoldDuration) && frames >= SimulationUnits.Frames(HoldDuration);
 
-    /// <summary>Seconds between two uses of an item that puts something down.</summary>
-    public double Cooldown => Mine?.Cooldown ?? Beacon?.Cooldown ?? 0;
+    /// <summary>Seconds between two uses of an item that puts something down or throws.</summary>
+    public double Cooldown => Mine?.Cooldown ?? Beacon?.Cooldown ?? Throwable?.ThrowingDuration ?? 0;
 
     /// <summary>Why the use ends when the control is released too early: the data of all that is put down says it is cancelled then.</summary>
     public ItemEndUseReason ReleaseReason => PutsDown ? ItemEndUseReason.Cancelled : ItemUseProtocol.InputReleasedEndUseReason;
@@ -60,7 +60,8 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         {
             Mine = mine,
         },
-        { Throwable: { } throwable } when WorldGrenades.IsStandardTimed(throwable) => new HandItemUse(throwable.ThrowingDuration, true, false, false)
+        // Throwables charge while fire is held and leave when released; ThrowingDuration is the post-throw cooldown.
+        { Throwable: { } throwable } when WorldGrenades.IsStandardTimed(throwable) => new HandItemUse(double.PositiveInfinity, true, false, false)
         {
             Throwable = throwable,
         },

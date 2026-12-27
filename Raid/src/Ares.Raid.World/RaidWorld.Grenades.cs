@@ -14,24 +14,31 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the grenades.</summary>
     public GrenadeBunches GrenadeBunches { get; }
 
-    // Throws a standard timed grenade from the raider's view (or body position/facing when no view has been reported yet).
+    // Throws a standard timed grenade from the shoulder throw position next to the player with charge and ground velocity.
     internal void ThrowGrenade(RaidPlayer player, ThrownGrenade thrown, CameraView? view, double now)
     {
-        Vector3D origin;
+        Vector3D body = player.Motion?.Motion.Position ?? view?.From ?? default;
         Vector3D direction;
         if (view is { } looks)
         {
-            origin = looks.From;
             direction = looks.Aim.Rotate(new Vector3D(1, 0, 0));
         }
         else
         {
-            origin = player.Motion?.Motion.Position ?? default;
             double yaw = (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
             direction = new Vector3D(Math.Cos(yaw), Math.Sin(yaw), 0);
         }
 
-        Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, direction, WorldSeconds(now));
+        Vector3D origin = WorldGrenades.ShoulderSpawn(body, direction, GameData.Grenades);
+        Vector3D groundVelocity = player.Motion?.Motion.Velocity ?? default;
+        Grenades.Throw(
+            PlacedBy(player.Id, origin),
+            thrown.Definition,
+            origin,
+            direction,
+            WorldSeconds(now),
+            thrown.ChargeFactor,
+            groundVelocity);
     }
 
     // Applies blast damage when a standard timed grenade's fuse expires.

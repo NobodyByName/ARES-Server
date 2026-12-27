@@ -7,12 +7,11 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The standard timed grenades raiders throw as one player sees them, each on a channel of its own while live
-/// and briefly after detonation so clients receive the real <c>AGrenadeWorldItem</c> spawn and explosion RPC.
+/// and briefly after detonation so clients receive the real <c>AGrenadeWorldItem</c> spawn, unreliable movement
+/// updates, and explosion RPC.
 /// </summary>
 internal sealed class PlayerGrenades : IPlayerFamily
 {
-    private const double RelevanceRadius = 15000;
-
     private readonly ChannelRange _channels;
     private ActorChannelPool<GrenadeLink> _links;
     private Dictionary<ulong, ReliableKey> _exports = [];
@@ -64,7 +63,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
             return;
         }
 
-        GrenadeSteps steps = new(this, player);
+        GrenadeSteps steps = new(this, player, now);
         _links.Advance(sender, steps);
         foreach (RaidGrenade grenade in raid.Grenades.All)
         {
@@ -84,18 +83,18 @@ internal sealed class PlayerGrenades : IPlayerFamily
                 _exports[archetype] = sender.Queue(raid.GrenadeBunches.ExportBunch(archetype));
             }
 
-            _links.Set(grenade.Index, new GrenadeLink(ActorChannelStage.Exporting, channel, null));
+            _links.Set(grenade.Index, new GrenadeLink(ActorChannelStage.Exporting, channel, null, SentAt: now));
         }
 
         _links.Advance(sender, steps);
     }
 
     private static bool Relevant(IPlayerChannelsContext player, RaidGrenade grenade) =>
-        ArcRoutes.Distance(grenade.Location, player.RelevancePosition) <= RelevanceRadius;
+        ArcRoutes.Distance(grenade.Location, player.RelevancePosition) <= player.Raid.GameData.Grenades.CullDistance;
 
-    private readonly record struct GrenadeLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink;
+    private readonly record struct GrenadeLink(ActorChannelStage Stage, int Channel, ReliableKey? Key, double SentAt) : IActorChannelLink;
 
-    private readonly struct GrenadeSteps(PlayerGrenades grenades, IPlayerChannelsContext player) : IActorChannelSteps<GrenadeLink>
+    private readonly struct GrenadeSteps(PlayerGrenades grenades, IPlayerChannelsContext player, double now) : IActorChannelSteps<GrenadeLink>
     {
         private GrenadeBunches Bunch => player.Raid.GrenadeBunches;
 
@@ -113,6 +112,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
             {
                 Stage = ActorChannelStage.Spawning,
                 Key = sender.Queue(Bunch.OpenBunch(grenade, link.Channel, sender.NextSequence(link.Channel), named)),
+                SentAt = now,
             };
         }
 
@@ -127,6 +127,13 @@ internal sealed class PlayerGrenades : IPlayerFamily
             RaidGrenade grenade = Grenade(index);
             if (!grenade.Detonated)
             {
+                double interval = player.Raid.GameData.Grenades.MovementInterval;
+                if (!waiting && now - link.SentAt >= interval)
+                {
+                    sender.QueueUnreliable(Bunch.MovementBunch(grenade, link.Channel), UnreliableContent.MissileFrame);
+                    return link with { SentAt = now };
+                }
+
                 return link;
             }
 

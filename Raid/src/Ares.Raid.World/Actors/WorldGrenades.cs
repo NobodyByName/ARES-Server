@@ -1,7 +1,6 @@
+using Ares.Common.Game.Players;
 using Ares.Raid.World.Collision;
-using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
-using Ares.Common.GameData;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Actors;
@@ -54,22 +53,24 @@ public sealed class RaidGrenade(
 
     /// <summary>Raid world time (seconds) when it detonated, or null while live.</summary>
     public double? DetonatedAt { get; internal set; }
+
+    internal BouncingBall? Ball { get; set; }
+
+    internal int Stepped { get; set; }
 }
 
 /// <summary>
-/// Server-side simulation of standard timed grenades thrown by raiders: ballistic flight under world gravity,
-/// optional collision bounce when a <see cref="CollisionWorld"/> is available, fuse expiration, and detonation callback.
+/// Server-side simulation of standard timed grenades thrown by raiders: reuses <see cref="BouncingBall"/> for
+/// fixed-step ballistic flight and bounces, fuse expiration, and detonation callback.
 /// </summary>
 /// <param name="collision">The raid's collision world; null in collision-free synthetic tests.</param>
+/// <param name="rules">Grenade tuning values from <c>content/grenades.json</c>.</param>
 /// <param name="onDetonate">Invoked once when a grenade's fuse expires.</param>
-public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade> onDetonate)
+public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules, Action<RaidGrenade> onDetonate)
 {
-    private const double BounceRestitution = 0.35;
-    private const double SurfaceFriction = 0.65;
-    private const double StepSeconds = 1.0 / 60.0;
-
+    private readonly GrenadeRules _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+    private readonly Action<RaidGrenade> _onDetonate = onDetonate ?? throw new ArgumentNullException(nameof(onDetonate));
     private readonly List<RaidGrenade> _all = [];
-    private double _lastTime;
 
     /// <summary>Every grenade thrown in this raid (live and detonated).</summary>
     public IReadOnlyList<RaidGrenade> All => _all;
@@ -86,14 +87,43 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
             && definition.Blast is { Damage: not null };
     }
 
+    /// <summary>Computes the throw spawn position next to the player's shoulder rather than behind the camera.</summary>
+    /// <param name="bodyPosition">The player's world position in centimetres.</param>
+    /// <param name="aimDirection">Forward aim direction vector.</param>
+    /// <param name="rules">Shoulder offset tuning values.</param>
+    /// <returns>The shoulder throw position in world centimetres.</returns>
+    public static Vector3D ShoulderSpawn(Vector3D bodyPosition, Vector3D aimDirection, GrenadeRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        double horizontal = Math.Sqrt((aimDirection.X * aimDirection.X) + (aimDirection.Y * aimDirection.Y));
+        double fx = horizontal > 1e-6 ? aimDirection.X / horizontal : 1;
+        double fy = horizontal > 1e-6 ? aimDirection.Y / horizontal : 0;
+        // Unreal Z-up right-handed basis: right is perpendicular to forward in XY (+90° yaw).
+        double rx = -fy;
+        double ry = fx;
+        return new Vector3D(
+            bodyPosition.X + (rx * rules.ShoulderRight) + (fx * rules.ShoulderForward),
+            bodyPosition.Y + (ry * rules.ShoulderRight) + (fy * rules.ShoulderForward),
+            bodyPosition.Z + rules.ShoulderUp);
+    }
+
     /// <summary>Throws a standard timed grenade from <paramref name="origin"/> along <paramref name="direction"/>.</summary>
     /// <param name="owner">Who threw it.</param>
     /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsStandardTimed"/>).</param>
-    /// <param name="origin">World start location in centimetres.</param>
+    /// <param name="origin">World start location in centimetres (shoulder throw position).</param>
     /// <param name="direction">Aim direction (normalized internally).</param>
     /// <param name="now">Current raid world time in seconds.</param>
+    /// <param name="chargeFactor">Normalized throw charge in <c>[0, 1]</c>.</param>
+    /// <param name="groundVelocity">Player's ground velocity (XY used; Z ignored).</param>
     /// <returns>The spawned grenade.</returns>
-    public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double now)
+    public RaidGrenade Throw(
+        RoundShooter owner,
+        ThrowableDefinition definition,
+        Vector3D origin,
+        Vector3D direction,
+        double now,
+        double chargeFactor = 1,
+        Vector3D groundVelocity = default)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (!IsStandardTimed(definition))
@@ -105,33 +135,25 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
         Vector3D unit = length > 1e-6
             ? new Vector3D(direction.X / length, direction.Y / length, direction.Z / length)
             : new Vector3D(1, 0, 0);
-        double speed = definition.MaxLaunchVelocity;
-        Vector3D velocity = new(unit.X * speed, unit.Y * speed, unit.Z * speed);
+        double speed = definition.MaxLaunchVelocity * Math.Clamp(chargeFactor, 0, 1);
+        Vector3D velocity = new(
+            (unit.X * speed) + groundVelocity.X,
+            (unit.Y * speed) + groundVelocity.Y,
+            (unit.Z * speed) + _rules.UpwardBoost);
         Rotator rotation = new(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0);
 
-        if (_all.Count == 0)
+        RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity)
         {
-            _lastTime = now;
-        }
-
-        RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity);
+            Ball = new BouncingBall(origin, velocity, _rules.Radius, collision),
+        };
         _all.Add(grenade);
         return grenade;
     }
 
-    /// <summary>Advances live grenades to <paramref name="now"/> and detonates any whose fuse has expired.</summary>
+    /// <summary>Advances live grenades to <paramref name="now"/> using fixed-step <see cref="BouncingBall"/> motion and detonates expired fuses.</summary>
     /// <param name="now">Current raid world time in seconds.</param>
     public void Tick(double now)
     {
-        if (_all.Count == 0)
-        {
-            _lastTime = now;
-            return;
-        }
-
-        double dt = Math.Max(0, now - _lastTime);
-        _lastTime = now;
-
         foreach (RaidGrenade grenade in _all)
         {
             if (grenade.Detonated)
@@ -139,12 +161,17 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
                 continue;
             }
 
-            double remaining = dt;
-            while (remaining > 1e-9)
+            if (grenade.Ball is { } ball)
             {
-                double step = Math.Min(remaining, StepSeconds);
-                Advance(grenade, step);
-                remaining -= step;
+                int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
+                while (grenade.Stepped < target)
+                {
+                    ball.Step(normal => BouncingBall.Bounced(ball.Velocity, normal, _rules.Bounciness, _rules.Friction));
+                    grenade.Stepped++;
+                }
+
+                grenade.Location = ball.Location;
+                grenade.Velocity = ball.Velocity;
             }
 
             if (now - grenade.ThrownAt >= grenade.FuseSeconds)
@@ -152,30 +179,9 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
                 grenade.Detonated = true;
                 grenade.DetonatedAt = now;
                 grenade.Velocity = default;
-                onDetonate(grenade);
+                grenade.Ball = null;
+                _onDetonate(grenade);
             }
         }
-    }
-
-    private void Advance(RaidGrenade grenade, double step)
-    {
-        Double3 velocity = Double3.From(grenade.Velocity) + new Double3(0, 0, ArcHoverTuning.GravityZ * step);
-        Double3 start = Double3.From(grenade.Location);
-        Double3 path = velocity * step;
-        Double3 end = start + path;
-
-        if (path.LengthSquared() > 0 && collision?.Raycast(start.ToVector3D(), path.ToVector3(), path.Length(), ArcWeaponDefaults.BulletTraceChannel, CollisionComplexity.Complex) is { } hit)
-        {
-            Double3 normal = Double3.From(hit.Normal);
-            double vn = Double3.Dot(velocity, normal);
-            Double3 tangent = velocity - (normal * vn);
-            Double3 reflected = (tangent * SurfaceFriction) - (normal * (vn * BounceRestitution));
-            grenade.Location = (Double3.From(hit.Point) + (normal * 2.0)).ToVector3D();
-            grenade.Velocity = reflected.ToVector3D();
-            return;
-        }
-
-        grenade.Location = end.ToVector3D();
-        grenade.Velocity = velocity.ToVector3D();
     }
 }
