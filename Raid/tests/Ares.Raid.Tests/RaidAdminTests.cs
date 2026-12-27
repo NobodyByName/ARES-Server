@@ -24,6 +24,8 @@ public sealed class RaidAdminTests
     [InlineData("spawn-item", "42", "DA_Item_NoSuchItem")]
     [InlineData("spawn-arc", "wasp", "42")]
     [InlineData("spawn-arc", "WASP", "Alice")]
+    [InlineData("spawn-arc", "Queen", "Alice", "25")]
+    [InlineData("spawn-arc", "Wasp", "42", "12.5")]
     [InlineData("despawn-arcs")]
     [InlineData("arc-break", "0", "Thruster_L_01")]
     [InlineData("arc-break", "3", "5")]
@@ -124,7 +126,9 @@ public sealed class RaidAdminTests
         Assert.Equal(("Alice", ItemTechnicalNames.HeavyAmmo, (int?)1), (item.Player, item.Item, item.Quantity));
         Assert.Equal(30, RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-item", ["42", ItemTechnicalNames.HeavyAmmo, "30"])).Request!.Quantity);
         AdminRequest arc = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-arc", ["Wasp", "Alice"])).Request!;
-        Assert.Equal(("Alice", Arcs.Wasp), (arc.Player, arc.Arc));
+        Assert.Equal(("Alice", Arcs.Wasp, (double?)null), (arc.Player, arc.Arc, arc.DistanceMetres));
+        AdminRequest arcDist = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("spawn-arc", ["Queen", "Alice", "30"])).Request!;
+        Assert.Equal(("Alice", Arcs.Queen, (double?)30), (arcDist.Player, arcDist.Arc, arcDist.DistanceMetres));
         AdminRequest alert = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("arc-alert", ["3", "ALERT"])).Request!;
         Assert.Equal(((string?)null, 3, ArcAlertWord.Alert), (alert.Player, alert.ArcIndex!.Value, alert.Alertness!.Value));
         AdminRequest shoot = RaidAdmin.Parse(TestGameData.Loot, new AdminCommand("arc-shoot", ["2", "Alice"])).Request!;

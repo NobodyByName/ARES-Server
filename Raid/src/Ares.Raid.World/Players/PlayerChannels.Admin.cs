@@ -204,8 +204,9 @@ public sealed partial class PlayerChannels
     /// <summary>Spawns an ARC in front of the character at about head height, facing it.</summary>
     /// <param name="type">The ARC.</param>
     /// <param name="arc">The spawned ARC.</param>
+    /// <param name="distanceMetres">Optional distance in front of the character, in metres; null keeps the safe default for the ARC's size.</param>
     /// <returns>Why it could not, or <see cref="AdminRefusal.None"/>.</returns>
-    public AdminRefusal SpawnArc(ArcClass type, out WorldArc? arc)
+    public AdminRefusal SpawnArc(ArcClass type, out WorldArc? arc, double? distanceMetres = null)
     {
         ArgumentNullException.ThrowIfNull(type);
         arc = null;
@@ -219,7 +220,9 @@ public sealed partial class PlayerChannels
         IArcMovement? movement = _raid.GameData.ArcPopulation.MovementOf(type);
         double body = movement?.BodyRadius ?? 0;
         double legs = movement is ArcWalkingProfile walking ? walking.FeetRadius + body : 0;
-        double distance = Math.Max(Math.Max(SpawnedArcDistance, SpawnedArcBodies * body), legs);
+        double distance = distanceMetres is { } metres
+            ? metres * 100.0
+            : Math.Max(Math.Max(SpawnedArcDistance, SpawnedArcBodies * body), legs);
         arc = _raid.Arcs.SpawnAway(type, feet, yaw, distance, Math.Max(SpawnedArcHeight, SpawnedArcBodies / 2 * body));
         return arc is null ? AdminRefusal.NoArcIds : AdminRefusal.None;
     }
