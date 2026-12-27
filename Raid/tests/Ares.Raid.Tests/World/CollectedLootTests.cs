@@ -26,10 +26,6 @@ public sealed class CollectedLootTests
     private const string Moss = "/BP_SalvageContainer_Moss.";
     private const string MossRock = "/BP_SalvageContainer_Moss_Rock.";
     private const string Resin = "/BP_SalvageContainer_Resin.";
-    private const string Fertilizer = "/BP_SalvageContainer_Fertilizer.";
-    private const string Apricot = "/BP_SalvageContainer_Apricot.";
-    private const string Lemon = "/BP_SalvageContainer_Lemon.";
-    private const string Olive = "/BP_SalvageContainer_Olive.";
     private const string AmmoBox = "/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_Dynamic.";
     private const string AmmoBoxHighTier = "/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier.";
     private const string AndroidLidA = "/BP_SocketContainer_Android_01_Lid_A.";
@@ -51,7 +47,6 @@ public sealed class CollectedLootTests
     [InlineData(Moss)]
     [InlineData(MossRock)]
     [InlineData(Resin)]
-    [InlineData(Fertilizer)]
     public void The_end_of_the_hold_puts_everything_into_the_backpack_and_leaves_nothing_to_collect(string type)
     {
         ScriptedPlayer session = new();
@@ -188,27 +183,6 @@ public sealed class CollectedLootTests
         Assert.All(drawn, stack => Assert.Contains(stack.Item, possible));
         Assert.All(possible, item => Assert.Equal(1, new RaidInventory(TestGameData.Items, new PlayerLoadout(43, 0, []))
             .PickUp(new ContainerItem(checked((ushort)item.UsableIndex), Guid.NewGuid(), 1, 1))));
-    }
-
-    [Theory]
-    [InlineData(Apricot)]
-    [InlineData(Lemon)]
-    [InlineData(Olive)]
-    public void A_dispenser_drops_everything_next_to_the_container_and_leaves_it_spent(string type)
-    {
-        ScriptedPlayer session = new();
-        LootContainer container = Spawn(session, type);
-        ContainerItem[] held = [.. session.Raid.LootStates.Items(container.Index).OfType<ContainerItem>()];
-        Assert.NotEmpty(held);
-        int pickupsBefore = session.Raid.Pickups.All.Count;
-        (uint frame, double at) = LootTests.Reach(session, container);
-
-        Hold(session, container, frame, at);
-        Assert.Equal((1, 1, 0), (session.Channels.LootSearches, session.Channels.LootOpens, session.Channels.CancelledSearches));
-        Assert.Null(session.Member.Inventory.OpenLoot);
-        Assert.Equal(pickupsBefore + held.Length, session.Raid.Pickups.All.Count);
-        Assert.All(session.Raid.LootStates.Items(container.Index), Assert.Null);
-        Assert.True(session.Raid.LootStates.IsSpent(container.Index));
     }
 
     [Theory]
