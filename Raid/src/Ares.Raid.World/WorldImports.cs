@@ -179,6 +179,7 @@ public sealed class WorldImports
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(gameData);
         uint checksum = catalog.Class(ItemUseProtocol.HealingItemReplicatedClass).Checksum;
+        HashSet<string> seen = new(StringComparer.Ordinal);
         IEnumerable<ReferenceClass> healing = Unknown(gameData.Items.HealingItems.Values.Select(item => item.ItemClass))
             .Select(path => new ReferenceClass(path, ItemUseProtocol.HealingItemReplicatedClass, checksum));
         IEnumerable<ReferenceClass> firearms = Unknown(gameData.Items.HeldItemClasses.Where(held => gameData.Items.Firearms.ContainsKey(held.Key))
@@ -196,7 +197,7 @@ public sealed class WorldImports
             .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, catalog.Class(ClassPaths.ItemBase).Checksum));
         return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. putDown, .. gadgets]);
 
-        IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
+        IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Where(seen.Add)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));
     }
 
