@@ -43,7 +43,7 @@ public static class MovableLiftClasses
     ];
 
     /// <summary>Packages of the switches' Blueprints.</summary>
-    public static IReadOnlyList<string> Switches { get; } = MovableBridgeClasses.Levers;
+    public static IReadOnlyList<string> Switches => MovableBridgeClasses.Levers;
 
     /// <summary>The component that moves the platform (<c>AMovablePlatform.PlatformAnimationComponent</c>).</summary>
     public const string Animation = MovableBridgeClasses.Animation;

@@ -31,7 +31,7 @@ public readonly record struct LiftSwitchState(bool Engaged = false, BunkerHold? 
 public sealed class LiftStates
 {
     /// <summary>Default seconds a switch stays engaged before it can be pressed again.</summary>
-    public const double DefaultSwitchSeconds = 1.5;
+    private const double DefaultSwitchSeconds = 1.5;
 
     private readonly double _switchSeconds;
     private readonly bool[] _present;

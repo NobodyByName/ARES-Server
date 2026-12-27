@@ -41,7 +41,7 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<int>
     public int Switches => _switches.Ready;
 
     /// <summary>Switches this player pressed.</summary>
-    public int Pressed { get; private set; }
+    private int Pressed { get; set; }
 
     /// <inheritdoc />
     public IPlayerFamily Copy()
@@ -74,13 +74,13 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<int>
 
     /// <inheritdoc />
     public bool Usable(IPlayerChannelsContext player, ulong target) =>
-        player.Phase == DeliveryPhase.Possessed && !_hold.Running && _states is { } lifts && _catalog?.Switches is { } catalog
-        && catalog.Find(target) is { } switchIndex && _switches.Has(switchIndex) && lifts.Switch(switchIndex).Interaction == CurrentInteractionState.Idle;
+        player.Phase == DeliveryPhase.Possessed && !_hold.Running && _states is not null && _catalog?.Switches.Find(target) is { } switchIndex
+        && _switches.Has(switchIndex) && _states.Switch(switchIndex).Interaction == CurrentInteractionState.Idle;
 
     /// <inheritdoc />
     public PromptReach? ReachOf(IPlayerChannelsContext player, ulong target) =>
-        _states is { } lifts && _catalog?.Switches is { } catalog && catalog.Find(target) is { } switchIndex
-            ? PromptReach.Of(lifts.Devices.Switches[switchIndex].Switch.InteractionLocation, InteractionMovementParameters.StationaryPromptDistance)
+        _states is not null && _catalog?.Switches.Find(target) is { } switchIndex
+            ? PromptReach.Of(_states.Devices.Switches[switchIndex].Switch.InteractionLocation, InteractionMovementParameters.StationaryPromptDistance)
             : null;
 
     /// <inheritdoc />
@@ -123,25 +123,25 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<int>
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)
     {
-        if (_states is not { } lifts || _catalog is not { } catalog)
+        if (_states is null || _catalog is null)
         {
             return;
         }
 
-        for (int lift = 0; lift < lifts.Devices.Lifts.Length; lift++)
+        for (int lift = 0; lift < _states.Devices.Lifts.Length; lift++)
         {
-            int group = lifts.Devices.Lifts[lift].Group;
-            _lifts.Service(sender, catalog, lift, lifts.Get(group), lifts.Present(group) && player.LevelVisible(catalog.Cell(lift)));
+            int group = _states.Devices.Lifts[lift].Group;
+            _lifts.Service(sender, _catalog, lift, _states.Get(group), _states.Present(group) && player.LevelVisible(_catalog.Cell(lift)));
         }
 
-        for (int switchIndex = 0; switchIndex < lifts.Devices.Switches.Length; switchIndex++)
+        for (int switchIndex = 0; switchIndex < _states.Devices.Switches.Length; switchIndex++)
         {
             _switches.Service(
                 sender,
-                catalog.Switches,
+                _catalog.Switches,
                 switchIndex,
-                lifts.Switch(switchIndex),
-                lifts.Present(lifts.Devices.Switches[switchIndex].Group) && player.LevelVisible(catalog.Switches.Cell(switchIndex)));
+                _states.Switch(switchIndex),
+                _states.Present(_states.Devices.Switches[switchIndex].Group) && player.LevelVisible(_catalog.Switches.Cell(switchIndex)));
         }
     }
 }

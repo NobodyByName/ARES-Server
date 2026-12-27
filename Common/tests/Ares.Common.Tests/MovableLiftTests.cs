@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ares.Common.GameData;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
 namespace Ares.Common.Tests;
@@ -39,7 +40,7 @@ public sealed class MovableLiftTests
                 new PowerSwitchPlacement(
                     "/Game/Map/CellA",
                     "BP_PowerSwitch_Breaker_2_C_1",
-                    new(100, 200, 300),
+                    new Vector3D(100, 200, 300),
                     new BunkerInteraction(StandardInteractionType.Hold, 0, 0.5, null),
                     []),
             ]);
