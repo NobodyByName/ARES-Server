@@ -31,8 +31,8 @@ public sealed class SecretFilesTests : IDisposable
     [Fact]
     public void ReadKey_AcceptsMinimumAndMaximumDefaultBounds()
     {
-        byte[] minBytes = Enumerable.Range(0, 32).Select(i => (byte)i).ToArray();
-        byte[] maxBytes = Enumerable.Range(0, 4096).Select(i => (byte)(i % 251)).ToArray();
+        byte[] minBytes = [.. Enumerable.Range(0, 32).Select(i => (byte)i)];
+        byte[] maxBytes = [.. Enumerable.Range(0, 4096).Select(i => (byte)(i % 251))];
 
         Assert.Equal(minBytes, SecretFiles.ReadKey(WriteTempBytes("min.key", minBytes)));
         Assert.Equal(maxBytes, SecretFiles.ReadKey(WriteTempBytes("max.key", maxBytes)));
