@@ -77,6 +77,11 @@ internal sealed class PingTargets(RaidWorld raid)
             return raid.Doors.PlaceOf(found.Buttons[0]) is { } place ? new PingTarget(GameNames.DoorClass, place, default) : null;
         }
 
+        if (raid.Hatches.Hatches.FirstOrDefault(hatch => NamesHatch(anchor.Object, hatch)) is { } hatch)
+        {
+            return new PingTarget(null, hatch.Placement.Location, hatch.Placement.Rotation);
+        }
+
         return raid.Extraction.Points.FirstOrDefault(point => Names(anchor.Object, point)) is { } extraction
             ? new PingTarget(null, extraction.Placement.Location, extraction.Placement.Rotation)
             : null;
@@ -158,6 +163,22 @@ internal sealed class PingTargets(RaidWorld raid)
         for (NetObjectReference? named = reference; named is not null; named = named.Outer)
         {
             if (named.ByPath ? named.Path == point.Name : named.Guid == point.Guid)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // A raider hatch reaches the raid by its actor or component id, or for a placed hatch by its actor path.
+    private static bool NamesHatch(NetObjectReference reference, Hatch hatch)
+    {
+        for (NetObjectReference? named = reference; named is not null; named = named.Outer)
+        {
+            if (named.ByPath
+                ? hatch.Cell is not null && named.Path == hatch.Placement.Actor
+                : named.Guid == hatch.Guid || named.Guid == hatch.Unlock || named.Guid == hatch.Mesh || named.Guid == hatch.Extraction)
             {
                 return true;
             }
