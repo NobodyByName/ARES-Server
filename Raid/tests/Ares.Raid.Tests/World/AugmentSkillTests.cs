@@ -521,7 +521,7 @@ public sealed class AugmentSkillTests
         RevivalHealingCloud cloud = new(rules);
 
         Assert.True(target.Down());
-        Assert.True(target.ReviveAt(30));
+        Assert.True(target.DefibRevive(30));
         cloud.Trigger(target, Start);
         Assert.True(cloud.IsActive);
         Assert.Equal(rules.RevivalTopUpDurationSeconds, cloud.TakeEffectDuration());
@@ -539,7 +539,7 @@ public sealed class AugmentSkillTests
 
         // Going down ends an active cloud early.
         Assert.True(target.Down());
-        Assert.True(target.ReviveAt(30));
+        Assert.True(target.DefibRevive(30));
         cloud.Trigger(target, Start + 20);
         Assert.True(cloud.IsActive);
         Assert.True(target.Down());
