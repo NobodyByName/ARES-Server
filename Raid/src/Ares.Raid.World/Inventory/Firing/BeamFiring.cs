@@ -34,7 +34,7 @@ internal sealed class BeamFiring(BeamMechanism mechanism) : WindupFiring(windupS
     /// <inheritdoc/>
     internal override void Update(in FiringTick tick)
     {
-        if (tick.Stats.Damage.Damage.ByCharge.Count > 0)
+        if (tick.Stats.Damage.Damage.ByCharge.Count > 0 && (_rampAt is null || tick.Frame >= _rampAt))
         {
             (_ramp, _rampAt) = (Ramp(tick.Frame), tick.Frame);
         }
