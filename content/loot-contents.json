@@ -399,6 +399,7 @@
     {
       "name": "RaiderAmmo",
       "classes": [
+        "/Game/Pioneer/Environment/Props/Raider/AmmoBox_01/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_Dynamic.BP_SocketContainer_Raider_AmmoBox_01_Lid_A_Dynamic_C",
         "/Game/Pioneer/Environment/Props/Raider/AmmoBox_01/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier.BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier_C",
         "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_AmmoBox.BP_BuriedDetectableItem_AmmoBox_C",
         "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_AmmoBox_Frozen.BP_BuriedDetectableItem_AmmoBox_Frozen_C"
@@ -788,6 +789,82 @@
       "entries": [
         {
           "item": "DA_Item_Consumable_Resin",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fertilizer",
+      "tags": [
+        "Socket.LootContainer.Nature.Fertilizer"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Salvage_Fertilizer",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Apricot",
+      "tags": [
+        "Socket.LootContainer.Nature.Apricot"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Apricot",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lemon",
+      "tags": [
+        "Socket.LootContainer.Nature.Lemon"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Lemon",
+          "amount": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olive",
+      "tags": [
+        "Socket.LootContainer.Nature.Olive"
+      ],
+      "stacks": {
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "item": "DA_Item_Consumable_Olives",
           "amount": {
             "min": 1,
             "max": 1

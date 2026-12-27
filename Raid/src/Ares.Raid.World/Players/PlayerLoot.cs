@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
@@ -398,7 +399,7 @@ internal sealed class PlayerLoot : ILootingFamily
                 // A first search of a pried or kicked container plays it in the interact node.
                 InteractNodeSource? node = held
                     ? InteractNodeSource.Of(raid.GameData.Data, type.SearchAnimation, Offset(pressed.Location, pressed.Rotation.Rotate(type.SearchLocation)),
-                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: type.Acquisition != LootAcquisitionMethod.AutoFill)
+                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: type.Acquisition == LootAcquisitionMethod.LootUi)
                     : null;
                 player.ShowInteraction(new PawnInteraction(pressed.Interaction, LastInteractionEvent.AlignmentStarted, requested, requested,
                     requested + type.AlignmentSeconds, 0, type.SearchLocation, pressed.SearchAnimation, Immobilizes: true), null, node);
@@ -423,6 +424,17 @@ internal sealed class PlayerLoot : ILootingFamily
                     if (InReach(player, container))
                     {
                         Collect(player, sender, container, now);
+                    }
+                    else
+                    {
+                        CancelSearch(player, sender, container);
+                    }
+                }
+                else if (container.Class.Acquisition == LootAcquisitionMethod.Dispenser)
+                {
+                    if (InReach(player, container))
+                    {
+                        Dispense(player, sender, container, now);
                     }
                     else
                     {
@@ -463,7 +475,7 @@ internal sealed class PlayerLoot : ILootingFamily
     private static Vector3D Offset(Vector3D location, Vector3D offset) => new(location.X + offset.X, location.Y + offset.Y, location.Z + offset.Z);
 
     // Whether the player's client can take the container's loot screen now; one without a screen only needs no other to be open.
-    private static bool HasRoom(IPlayerChannelsContext player, LootContainer container) => container.Class.Acquisition == LootAcquisitionMethod.AutoFill
+    private static bool HasRoom(IPlayerChannelsContext player, LootContainer container) => container.Class.Acquisition != LootAcquisitionMethod.LootUi
         ? player.Member.Inventory.OpenLoot is null
         : player.Member.Inventory.CanOpen(player.Raid.LootStates.Items(container.Index));
 
@@ -505,6 +517,40 @@ internal sealed class PlayerLoot : ILootingFamily
         raid.Searched(player.Member, container.Class, container.Interaction, !states.WasOpened(container.Index));
         states.Open(container.Index, raid.WorldSeconds(now));
         states.Store(container.Index, left);
+        states.Release(container.Index, player.Member.Id);
+        _search = null;
+        Opens++;
+        Push(sender, raid, container);
+        player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
+        player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+    }
+
+    // Drops what the container holds next to it at the end of its hold.
+    private void Dispense(IPlayerChannelsContext player, ReliableSender sender, LootContainer container, double now)
+    {
+        RaidWorld raid = player.Raid;
+        LootStates states = raid.LootStates;
+        IReadOnlyList<ContainerItem?> held = states.Items(container.Index);
+        if (held.All(item => item is null))
+        {
+            CancelSearch(player, sender, container);
+            return;
+        }
+
+        int playerId = (int)raid.State.Actor(player.Player.PlayerState).Properties[PropertyNames.PlayerId]!;
+        double worldSeconds = raid.WorldSeconds(now);
+        PickupRelease release = new(container.Prompt, 0, container.Rotation.Yaw);
+        foreach (ContainerItem? item in held)
+        {
+            if (item is { } stack)
+            {
+                raid.Pickups.Drop(player.Member.Id, playerId, stack, release, worldSeconds);
+            }
+        }
+
+        raid.Searched(player.Member, container.Class, container.Interaction, !states.WasOpened(container.Index));
+        states.Open(container.Index, worldSeconds);
+        states.Store(container.Index, [.. held.Select(_ => (ContainerItem?)null)]);
         states.Release(container.Index, player.Member.Id);
         _search = null;
         Opens++;
