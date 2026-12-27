@@ -32,7 +32,7 @@ public sealed class PuzzleDoorTests
         GiveCell(raid.First, station.Box);
         Assert.True(world.PowerStations!.Hold(0, raid.First.Member.Id, raid.World));
         raid.Run(station.Box.Interaction.EndsAt(0) + 0.5);
-        Assert.Equal(1, world.PowerStations.Powered);
+        Assert.True(world.PowerStations.Get(0).Full(station.Slots));
         AssertOpened(raid, doors, before);
         Assert.Equal(ExploitPreventionAreaState.Disabled, world.ExploitAreas.Get(area.Index));
     }
