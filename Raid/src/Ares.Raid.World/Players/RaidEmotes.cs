@@ -6,9 +6,9 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The emotes a raid plays: the character's emote list, which the server sends each client at join and the index a
-/// client picks an emote by points into (the game's default wheel; without one, the character's fallback list without
-/// sprays, as clients that are sent no list have it); the animation sequences of those emotes; and the spec handle of
-/// the emote ability among the abilities a character is granted.
+/// client picks an emote by points into (the game's default wheel first—or the character's fallback list without sprays
+/// when there is no wheel—followed by every remaining non-spray emote in technical-name order); the animation sequences
+/// of those emotes; and the spec handle of the emote ability among the abilities a character is granted.
 /// </summary>
 public sealed class RaidEmotes
 {
@@ -18,7 +18,9 @@ public sealed class RaidEmotes
     {
         ArgumentNullException.ThrowIfNull(emotes);
         EmoteDefinition[] wheel = [.. emotes.DefaultWheel.OfType<EmoteDefinition>()];
-        List = wheel.Length != 0 ? [.. wheel] : [.. emotes.DefaultEmotes.Where(emote => emote.EmoteType != EmoteProtocol.SprayType)];
+        IEnumerable<EmoteDefinition> starter = wheel.Length != 0 ? wheel : emotes.DefaultEmotes.Where(emote => emote.EmoteType != EmoteProtocol.SprayType);
+        HashSet<long> seen = [];
+        List = [.. starter.Concat(emotes.All.Where(emote => emote.EmoteType != EmoteProtocol.SprayType)).Where(emote => seen.Add(emote.AssetId))];
         Animations = [.. List.SelectMany(Sequences).Distinct(StringComparer.Ordinal)];
     }
 
