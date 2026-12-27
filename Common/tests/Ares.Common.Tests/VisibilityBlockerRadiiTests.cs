@@ -9,9 +9,9 @@ public sealed class VisibilityBlockerRadiiTests
     [Fact]
     public void KeyOf_strips_root_prefix_case_insensitively_or_keeps_tag()
     {
-        string prefixed = GameNames.SocketTags.AiVisibilityBlocker + ".Sphere.Small";
-        Assert.Equal("Sphere.Small", VisibilityBlockerRadii.KeyOf(prefixed));
-        Assert.Equal("SPHERE.SMALL", VisibilityBlockerRadii.KeyOf(prefixed.ToUpperInvariant()));
+        const string Prefixed = GameNames.SocketTags.AiVisibilityBlocker + ".Sphere.Small";
+        Assert.Equal("Sphere.Small", VisibilityBlockerRadii.KeyOf(Prefixed));
+        Assert.Equal("SPHERE.SMALL", VisibilityBlockerRadii.KeyOf(Prefixed.ToUpperInvariant()));
         Assert.Equal("Other.Tag", VisibilityBlockerRadii.KeyOf("Other.Tag"));
         Assert.Throws<ArgumentNullException>(() => VisibilityBlockerRadii.KeyOf(null!));
     }

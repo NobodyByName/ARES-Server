@@ -45,8 +45,8 @@ public sealed class WeaponModifierSumTests
         WeaponModifierSum sum = new([first, second]);
 
         // ((10 + 5 + 3) * (1 + 0.1 + 0.2) * (1.5 * 2.0)) in single precision.
-        float expected = (10f + 5f + 3f) * (1f + (1.1f - 1f) + (1.2f - 1f)) * (1.5f * 2.0f);
-        Assert.Equal(expected, sum.Apply(WeaponStat.PhysicalDamage, 10), 5);
+        const float Expected = (10f + 5f + 3f) * (1f + (1.1f - 1f) + (1.2f - 1f)) * (1.5f * 2.0f);
+        Assert.Equal(Expected, sum.Apply(WeaponStat.PhysicalDamage, 10), 5);
         Assert.Equal(30, sum.Apply(WeaponStat.ClipSize, 30));
         Assert.Equal(FiringMode.Burst, sum.FiringMode);
         Assert.False(sum.BlocksSprint);
