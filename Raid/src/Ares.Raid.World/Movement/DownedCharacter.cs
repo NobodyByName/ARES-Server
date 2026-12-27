@@ -23,7 +23,7 @@ public enum VitalStatus : byte
 /// <param name="Status">The vital status.</param>
 /// <param name="LatestDamage">The latest hit the character took, or null when none is known.</param>
 /// <param name="KilledByFall">Whether a fall downed or killed the character.</param>
-/// <param name="Immobilized">Whether a knockout, revive or defibrillator holds the downed character in place.</param>
+/// <param name="Immobilized">Whether a knockout or a defibrillator holds the downed character in place.</param>
 public readonly record struct VitalInput(VitalStatus Status, DamageTaken? LatestDamage = null, bool KilledByFall = false, bool Immobilized = false)
 {
     /// <summary>An alive character.</summary>

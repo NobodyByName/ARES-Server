@@ -35,7 +35,7 @@ public static class GameDataStartup
             ["maps"] = string.Join(", ", data.Maps.Select(map => map.WorldName)),
             ["load_ms"] = (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds,
         };
-        if (MissingQuests(data) is { } missing)
+        if (MissingTables(opened.Manifest) is { } missing)
         {
             loaded["warning"] = missing;
         }
@@ -43,13 +43,17 @@ public static class GameDataStartup
         return data;
     }
 
-    /// <summary>Says that the game data does not know what the goals of quests are about, as in data from an earlier version of ARES.</summary>
-    /// <param name="data">The game data.</param>
+    /// <summary>
+    /// Says which tables for all maps the game data lacks, as data from an earlier version of ARES does. A server that can do
+    /// without them starts all the same, and what needs them does not work.
+    /// </summary>
+    /// <param name="manifest">The game data's manifest.</param>
     /// <returns>The warning; null when nothing is missing.</returns>
-    public static string? MissingQuests(GameDataSet data)
+    public static string? MissingTables(GameDataManifest manifest)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        return data.QuestTargets.ById.Count > 0 ? null
-            : "raids do not count most goals of quests: the game data does not hold what they are about; extract the game data again";
+        ArgumentNullException.ThrowIfNull(manifest);
+        string[] missing = [.. GameTables.All.Except(manifest.Files.Select(file => file.Name)).Order(StringComparer.Ordinal)];
+        return missing.Length == 0 ? null
+            : $"an earlier version of ARES wrote the game data, and what needs {string.Join(", ", missing)} does not work; extract the game data again";
     }
 }

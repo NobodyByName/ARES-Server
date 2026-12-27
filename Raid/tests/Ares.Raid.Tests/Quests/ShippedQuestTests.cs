@@ -2,7 +2,6 @@ using Ares.Common.Game.Quests;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World.Quests;
-using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -15,7 +14,7 @@ public sealed class ShippedQuestTests
 {
     private const long Player = 42;
 
-    // The goals, photos aside, that ask for something no raid has yet.
+    // The goals that ask for something no raid has yet.
     private static readonly int[] s_missing =
     [
         142010260, // Sparks Fly: destroy an ARC with a grenade
@@ -44,7 +43,7 @@ public sealed class ShippedQuestTests
     private static IEnumerable<QuestGoal> Goals => Quests.SelectMany(quest => quest.Goals.Values).Where(goal => goal.Kind == QuestGoalKind.Atomic);
 
     [Fact]
-    public void A_raid_counts_every_goal_but_photos()
+    public void A_raid_counts_every_goal()
     {
         PlayerQuests player = PlayerQuests.Of(Quests.ToDictionary(quest => quest.Id), [.. Quests.Select(quest => new AcceptedQuest(quest.Id, []))], static _ => 0, map: null);
         RaidQuests raid = new(new QuestPlaces([]));
@@ -52,9 +51,8 @@ public sealed class ShippedQuestTests
 
         Assert.Equal(Goals.Select(goal => goal.Id).Order(), player.Goals.Select(goal => goal.Goal.Id).Order());
         Assert.All(player.Trees, tree => Assert.Contains(tree.Goals, goal => goal.Open || goal.Goal.NotCounted));
-        Assert.All(player.Goals.Where(goal => goal.Open && goal.Goal.Kind != RaidGoalKind.None), goal => Assert.True(raid.Listens(goal.Goal.Kind)));
-        Assert.Equal(Goals.Where(goal => goal.Action!.Type == QuestActionTypes.Photo).Select(goal => goal.Id).Order(),
-            player.Goals.Where(goal => goal.Goal.Kind == RaidGoalKind.None).Select(goal => goal.Goal.Id).Order());
+        Assert.All(player.Goals, goal => Assert.NotEqual(RaidGoalKind.None, goal.Goal.Kind));
+        Assert.All(player.Goals.Where(goal => goal.Open), goal => Assert.True(raid.Listens(goal.Goal.Kind)));
     }
 
     [RealDataFact]
@@ -64,7 +62,7 @@ public sealed class ShippedQuestTests
         Assert.SkipWhen(data.QuestTargets.ById.Count == 0 || data.LeftOutMaps.Length > 0, "The game data has no quest targets, or not every map.");
         Reach[] maps = [.. data.Maps.Select(map => new Reach(data, map))];
 
-        Assert.Equal(s_missing, Goals.Where(goal => goal.Action!.Type != QuestActionTypes.Photo && !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id).Order());
+        Assert.Equal(s_missing, Goals.Where(goal => !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id).Order());
     }
 
     /// <summary>
@@ -74,7 +72,7 @@ public sealed class ShippedQuestTests
     [Fact]
     public void Every_quest_can_be_finished_and_only_the_goals_that_need_it_are_marked()
     {
-        HashSet<int> uncounted = [.. s_missing, .. Goals.Where(goal => RaidGoal.Of(goal).Kind == RaidGoalKind.None).Select(goal => goal.Id)];
+        HashSet<int> uncounted = [.. s_missing];
         Assert.All(Quests, quest =>
         {
             int[] marked = [.. quest.Goals.Values.Where(goal => goal.NotCounted).Select(goal => goal.Id)];
@@ -109,6 +107,9 @@ public sealed class ShippedQuestTests
             GameNames.Interactions.BreachDoor, GameNames.Interactions.RetrieveBunkerData, GameNames.Interactions.PowerHarvesterCore, GameNames.Interactions.LootRaider,
         ];
 
+        private readonly QuestPlaces _places = QuestPlaces.Of(data.QuestTargets, map);
+        private readonly PhotoTargets _photos = PhotoTargets.Of(data.QuestTargets, map);
+
         public bool Reaches(QuestGoal asked)
         {
             RaidGoal goal = RaidGoal.Of(asked, _map);
@@ -120,6 +121,7 @@ public sealed class ShippedQuestTests
                 RaidGoalKind.BreakPart => Enemies(goal).Any(arc => data.ArcDamage.ByClass.TryGetValue(arc.Class.Class, out ArcDamageModel? model)
                     && model.Parts.Any(part => QuestTargets.IsPart(goal.Part, part.Tags))),
                 RaidGoalKind.Ping => Enemies(goal).Any() || Areas(goal.Target).Any(),
+                RaidGoalKind.Photo => _photos.Find(goal.Target).Any(target => goal.Place == 0 || _places.Contains(goal.Place, target.Location)),
                 RaidGoalKind.Own or RaidGoalKind.Heal => Has(goal.Item),
                 _ => false,
             };

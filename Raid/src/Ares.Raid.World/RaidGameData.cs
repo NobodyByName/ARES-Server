@@ -55,6 +55,7 @@ public sealed class RaidGameData
         QuestMap = data.RaidMaps.FirstOrDefault(known => known.World == map.WorldName)?.LocationAssetId;
         QuestTargets = questTargets ?? data.QuestTargets;
         QuestPlaces = QuestPlaces.Of(QuestTargets, map);
+        PhotoTargets = PhotoTargets.Of(QuestTargets, map);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
         Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
@@ -135,6 +136,9 @@ public sealed class RaidGameData
 
     /// <summary>The areas of the map that goals of quests name.</summary>
     public QuestPlaces QuestPlaces { get; }
+
+    /// <summary>What photos for quests have to show on the map.</summary>
+    public PhotoTargets PhotoTargets { get; }
 
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }

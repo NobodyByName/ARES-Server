@@ -55,6 +55,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(ShieldDefinition))]
 [JsonSerializable(typeof(HealingItemDefinition))]
 [JsonSerializable(typeof(GadgetItemDefinition))]
+[JsonSerializable(typeof(CameraItemDefinition))]
 [JsonSerializable(typeof(JumpMineDefinition))]
 [JsonSerializable(typeof(ThrowableDefinition))]
 [JsonSerializable(typeof(EmperorBeaconDefinition))]

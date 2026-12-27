@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Reflection;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
@@ -14,6 +16,10 @@ namespace Ares.Common.GameData;
 /// </summary>
 public static class GameTables
 {
+    /// <summary>Every table named here; ARES-GameDataExtract writes them all.</summary>
+    public static ImmutableArray<string> All { get; } =
+        [.. typeof(GameTables).GetFields(BindingFlags.Public | BindingFlags.Static).Where(field => field.IsLiteral).Select(field => (string)field.GetRawConstantValue()!)];
+
     /// <summary>
     /// The usable-item catalogue (<see cref="ItemDefinition"/>), by usable index: every item data asset of the asset
     /// registry, so the row count is the catalogue's size.
@@ -65,6 +71,9 @@ public static class GameTables
 
     /// <summary>Every gadget item (<see cref="GadgetItemDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string GadgetItems = "gadget-items.json";
+
+    /// <summary>Every camera raiders take photos with (<see cref="CameraItemDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string Cameras = "cameras.json";
 
     /// <summary>Every mine that jumps at who comes near (<see cref="JumpMineDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string JumpMines = "jump-mines.json";

@@ -72,13 +72,12 @@ To translate the quests, add another language next to `en`, with the same ids: `
 ## Not like the official game
 
 - Raids can't count some goals yet. Where a quest needs one, it's marked `notCounted` and counts as done:
-  - Photos: "Reduced to Rubble", "Battening Down", "The League", "Groundbreaking", "Life of a Pharmacist", "Taking Stock"
-    and "When Everything Falls".
   - Kills with something thrown: "Safe Passage", "What Goes Around" and "Sparks Fly".
   - The Frigate's guards, power cores and cargo: "Boarding the Frigate" and "Disrupting the Frigate".
   - Scans of crashed ARCs, Supply Drops, armored patrol cars and Deforesters: "To The Skies", "A Better Use", "Armored
     Transports" and "A Prime Specimen".
-- "Sizing Things Up" doesn't count its photo either, but its other two goals are enough.
+- Photos count, but not yet shown in a live run. How much of its target a photo has to show may differ a little from the
+  official game. Raid logs each photo as a `raid_photo` event, with how well it shows the targets of open goals.
 - The optional goals of "The Trifecta" (a Firefly's fuel tank) and "Sparks Fly" (a sticky grenade) can't be done yet, so
   nobody gets the reward for them.
 - Objects of quests don't change when a player uses them: recordings, for example, stay silent.

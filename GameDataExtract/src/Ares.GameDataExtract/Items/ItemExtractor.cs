@@ -28,6 +28,7 @@ internal sealed record ItemTables(
     ImmutableArray<ShieldDefinition> Shields,
     ImmutableArray<HealingItemDefinition> HealingItems,
     ImmutableArray<GadgetItemDefinition> GadgetItems,
+    ImmutableArray<CameraItemDefinition> Cameras,
     ImmutableArray<JumpMineDefinition> JumpMines,
     ImmutableArray<ThrowableDefinition> Throwables,
     ImmutableArray<EmperorBeaconDefinition> EmperorBeacons,
@@ -42,7 +43,7 @@ internal sealed record ItemTables(
 /// <summary>
 /// Extracts the global item tables from the installed game: the usable-item catalogue, the item value cache, the items'
 /// display tags and display names, the world item class list, augments, loadout frames, firearm classes, the spread items share and the ammunition order, weapon mod and shield
-/// classes, healing items, mines, the Emperor Beacons, the bodies items fall with and the menu item definitions.
+/// classes, healing items, cameras, mines, the Emperor Beacons, the bodies items fall with and the menu item definitions.
 /// </summary>
 internal static class ItemExtractor
 {
@@ -73,6 +74,7 @@ internal static class ItemExtractor
             ItemDefinitionReaders.Shields(sources, classes, items),
             HealingItemReader.Read(sources, classes, items),
             GlobalExtraction.Table(GameTables.GadgetItems, () => GadgetItemReader.Read(sources, classes, items)),
+            GlobalExtraction.Table(GameTables.Cameras, () => CameraItemReader.Read(sources, classes, items)),
             GlobalExtraction.Table(GameTables.JumpMines, () => new JumpMineReader(sources, classes).Read(items)),
             GlobalExtraction.Table(GameTables.Throwables, () => new ThrowableReader(sources, classes).Read(items)),
             GlobalExtraction.Table(GameTables.EmperorBeacons, () => new EmperorBeaconReader(sources, classes, new MapRuleSources(packages, layouts)).Read(items)),

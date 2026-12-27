@@ -120,6 +120,7 @@ public sealed partial class RaidWeapons
                 .. grapplingHook is { } rope && node.Asset == _items.GrapplingHookIndex ? rope.ItemNodeValues(node.From) : [],
                 .. UseValues(node, frame),
                 .. DetectionValues(node, frame),
+                .. CameraValues(node, frame),
             ])));
         return result;
     }

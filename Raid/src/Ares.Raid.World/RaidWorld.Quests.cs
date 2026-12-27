@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Pings;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Quests;
@@ -35,6 +37,9 @@ public sealed partial class RaidWorld
 
     /// <summary>The players on more goals than their client can be told of, and how many it is not told of, for the log.</summary>
     public EventLog<(long Player, int Goals)> QuestGoalsLeftOut { get; } = [];
+
+    /// <summary>The photos players took, each with what it showed of the targets their quests ask for, for the log.</summary>
+    public EventLog<string> Photos { get; } = [];
 
     /// <summary>A player completed an interaction with an object, which may give experience and count for quests.</summary>
     /// <param name="by">The player.</param>
@@ -107,6 +112,39 @@ public sealed partial class RaidWorld
     /// <param name="ping">The ping.</param>
     internal void Pinged(RaidPlayer by, RaidPing ping) =>
         Quests.Pinged(by.Id, ping.Position, ping.Look.Arc is { } arc ? (arc.Guid, StandsFor(arc.Class)) : null);
+
+    /// <summary>A player took a photo, which counts for the goals whose target it shows.</summary>
+    /// <param name="by">The player.</param>
+    /// <param name="photo">The photo.</param>
+    /// <param name="view">Where the camera was and looked to; null when the client did not say.</param>
+    internal void Photographed(RaidPlayer by, TakenPhoto photo, CameraView? view)
+    {
+        if (view is not { } camera)
+        {
+            Photos.Add($"player {by.Id} took a photo without saying where the camera was");
+            return;
+        }
+
+        List<string> judged = [];
+        PhotoView taken = new(camera.From, camera.Aim, photo.FieldOfView);
+        Quests.Photographed(by.Id, photo.Selfie, id => [.. Shown(id).Select(target => target.Location)]);
+        Photos.Add(string.Create(CultureInfo.InvariantCulture,
+            $"player {by.Id} took a {(photo.Selfie ? "selfie" : "photo")} from ({taken.From.X:F0}, {taken.From.Y:F0}, {taken.From.Z:F0}), pitch {taken.Aim.Pitch:F1}, yaw {taken.Aim.Yaw:F1}, {taken.FieldOfView:F1} degrees wide: {(judged.Count == 0 ? "no open goal asks for one like it here" : string.Join(", ", judged))}"));
+        return;
+
+        IEnumerable<QuestPhotoTarget> Shown(long id)
+        {
+            foreach (QuestPhotoTarget target in GameData.PhotoTargets.Find(id))
+            {
+                PhotoVerdict verdict = PhotoTargets.Judge(target, taken, Collision);
+                judged.Add($"{GameData.QuestTargets.ById[id].Name} {verdict}");
+                if (verdict == PhotoVerdict.Shown)
+                {
+                    yield return target;
+                }
+            }
+        }
+    }
 
     // Where an object is, or at least its prompt.
     private static Vector3D? PlaceOf(QuestUse? use) => use?.Object.Location ?? use?.Interaction.Location;

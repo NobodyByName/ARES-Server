@@ -7,7 +7,7 @@ namespace Ares.Raid.World.Quests;
 /// <summary>What a goal of a quest asks a raider to do.</summary>
 public enum RaidGoalKind
 {
-    /// <summary>Something raids do not count: photos, for raiders can't use cameras yet, and damage to raiders alone, which no trader asks for.</summary>
+    /// <summary>Something raids do not count: damage to raiders alone, which no trader asks for.</summary>
     None,
 
     /// <summary>To set foot in a place.</summary>
@@ -33,6 +33,22 @@ public enum RaidGoalKind
 
     /// <summary>To heal other raiders.</summary>
     Heal,
+
+    /// <summary>To take a photo of something.</summary>
+    Photo,
+}
+
+/// <summary>Which way the camera of a photo has to look (<c>CameraMode</c>).</summary>
+public enum PhotoDirection
+{
+    /// <summary>Any way.</summary>
+    Any = 0,
+
+    /// <summary>Away from the raider.</summary>
+    Ahead = 1,
+
+    /// <summary>At the raider: a selfie.</summary>
+    Selfie = 2,
 }
 
 /// <summary>A goal of a quest with its parameters read. The ids are those the game gives its assets and tags.</summary>
@@ -52,11 +68,14 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
     private const string RepeatsParameter = "AllowRepeatInteractions";
     private const string ExtractionParameter = "ExtractionRequired";
     private const string DamagedParameter = "EnemyTargetType";
+    private const string PhotoPlaceParameter = "POIVolumeFilter";
+    private const string PhotoDirectionParameter = "CameraMode";
+    private const string SquadPhotosParameter = "SquadMatePhotosCount";
 
     // The bit of that parameter for ARCs; the next one is for raiders of other squads.
     private const long DamagedArcs = 1;
 
-    /// <summary>What it is about: the place to visit, what using the object counts as, the ARC, or what to ping; 0 for anything.</summary>
+    /// <summary>What it is about: the place to visit, what using the object counts as, the ARC, or what to ping or take a photo of; 0 for anything.</summary>
     public long Target { get; private init; }
 
     /// <summary>The place it has to happen in; 0 for anywhere.</summary>
@@ -82,6 +101,9 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
 
     /// <summary>Whether healing the player's own squad counts.</summary>
     public bool SquadHealed { get; private init; }
+
+    /// <summary>Which way the camera has to look for a photo to count.</summary>
+    public PhotoDirection PhotoDirection { get; private init; }
 
     /// <summary>Whether it counts as done once its turn comes, because raids can't count it yet. The player's account does the same; the raid never reports it.</summary>
     public bool NotCounted { get; private init; }
@@ -134,6 +156,13 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
                 Kind = RaidGoalKind.Heal,
                 SquadCounts = !action.Flag(NoSquadHealingParameter),
                 SquadHealed = action.Flag(SquadHealedParameter),
+            },
+            QuestActionTypes.Photo => read with
+            {
+                Kind = RaidGoalKind.Photo,
+                Place = action.Number(PhotoPlaceParameter),
+                SquadCounts = action.Flag(SquadPhotosParameter),
+                PhotoDirection = (PhotoDirection)action.Number(PhotoDirectionParameter),
             },
             _ => read,
         };

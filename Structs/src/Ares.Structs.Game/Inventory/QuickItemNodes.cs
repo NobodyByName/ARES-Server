@@ -30,7 +30,8 @@ public sealed record QuickItemNodeLayout(int Descriptor, int Pages, int NodeData
 
 /// <summary>
 /// The node layouts of quick-use items in hand: the Snap Hook's (<see cref="QuickItemProtocol"/>), the Grappling Hook's
-/// (<see cref="GrapplingHookNodeFields"/>) and the plain item node (<c>UPendulumItemNode</c>) every other quick-use item has.
+/// (<see cref="GrapplingHookNodeFields"/>), a metal detector's (<see cref="MetalDetectorNodeFields"/>), a camera's
+/// (<see cref="CameraNodeFields"/>) and the plain item node (<c>UPendulumItemNode</c>) every other quick-use item has.
 /// All use node data <see cref="QuickItemProtocol.ItemNodeDataId"/>.
 /// </summary>
 public static class QuickItemNodes
@@ -103,6 +104,13 @@ public static class QuickItemNodes
         UseBitsField = MetalDetectorNodeFields.UseBitsField,
         LastUseStateField = MetalDetectorNodeFields.LastUseStateField,
         LastEndUseReasonField = MetalDetectorNodeFields.LastEndUseReasonField,
+    };
+
+    /// <summary>A camera's item node; the camera's own fields, with those of its use, are in <see cref="CameraNodeFields"/>.</summary>
+    public static QuickItemNodeLayout CameraNode { get; } = new(CameraNodeFields.Descriptor, CameraNodeFields.Pages, CameraNodeFields.NodeDataField,
+        CameraNodeFields.AssetField, CameraNodeFields.DurabilityField, CameraNodeFields.ItemInstanceField)
+    {
+        ItemCountField = CameraNodeFields.ItemCountField,
     };
 
     /// <summary>The item node of any other quick-use item.</summary>
