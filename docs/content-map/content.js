@@ -1244,7 +1244,7 @@ globalThis.AresContent = {
               "name": "Flash freezes",
               "technical": "FlashFreeze",
               "status": "present",
-              "note": "Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Ice doesn't come back on doorways. Not yet shown in a live run.",
+              "note": "Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Not yet shown in a live run.",
               "id": "flash-freezes"
             },
             {
@@ -1255,8 +1255,8 @@ globalThis.AresContent = {
             {
               "name": "Ice blockers",
               "technical": "IceBlockerActor",
-              "status": "missing",
-              "note": "Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server.",
+              "status": "present",
+              "note": "Fourteen walls of ice close doorways until bullets, blows, fire or explosions break them. Half broken, they only block the upper part of the doorway. Seven minutes after the last damage they freeze again, or 20 seconds in a flash freeze. When the wait starts over and what ARCs do to them besides shooting and explosions are guesses. ARCs on the ground take no new ways through a broken wall. Not yet seen in a live run.",
               "id": "ice-blockers"
             },
             {

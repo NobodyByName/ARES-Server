@@ -82,7 +82,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
                 HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
                 PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum, LandedProbeClasses.StateEnum, StepOnMineClasses.StateEnum,
-                SignalCircuitClasses.SignalStateEnum],
+                IceBlockerClasses.StateEnum, IceBlockerClasses.CollisionEnum, IceBlockerClasses.HealthChangeEnum, SignalCircuitClasses.SignalStateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);
@@ -113,6 +113,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         SupplyDepots = SupplyDepotCatalog.Of(Replication, paths, gameData.Map);
         QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map, gameData.QuestTargets);
         BirdFlocks = BirdFlockCatalog.Of(Replication, paths, gameData.Map);
+        IceBlockers = IceBlockerCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -203,6 +204,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the map's bridges that move and their levers, or null on a map without any.</summary>
     internal BridgeCatalog? Bridges { get; }
+
+    /// <summary>How clients get the map's walls of ice, or null on a map without any.</summary>
+    internal IceBlockerCatalog? IceBlockers { get; }
 
     /// <summary>Where those bridges lie on the ground of each body size, or null without them or without the map's collision.</summary>
     internal IReadOnlyDictionary<string, GroundDecks>? BridgeDecks { get; }

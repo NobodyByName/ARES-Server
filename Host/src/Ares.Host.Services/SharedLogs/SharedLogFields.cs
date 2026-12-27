@@ -59,7 +59,7 @@ internal static class SharedLogFields
         extraction_point_changes extraction_point_states extraction_points_ready extraction_requests extractor_version file fill_seconds finds
         fingerprint_matches first_byte flash_freezes food forced free_standing from from_target game_build game_data game_sign_in gc gen0 gen1 gen2
         grab_removals grounded harvester_core harvester_lockers hatch_exits hatch_states hatch_unlocks hatches_ready header_bytes height
-        height_fields held_back hidden_fields hidden_line hidden_lines high hits hook_throws http_error husks identity_tokens ignored_door_requests input
+        height_fields held_back hidden_fields hidden_line hidden_lines high hits hook_throws http_error husks ice_walls identity_tokens ignored_door_requests input
         input_ahead_of_clock input_decode_error input_decode_failures input_equip_change input_equip_target input_frame input_position
         input_weapon_flags input_yaw_degrees interrupted interrupted_grab_removals interrupted_knockouts inventory_moves inventory_reservation issued
         items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors landed_probes largest_oversized_bits largest_oversized_channel
@@ -75,7 +75,7 @@ internal static class SharedLogFields
         quick_item_last_hold quick_item_requests raid_appearance raid_arc_alertness raid_arc_back_out raid_arc_call raid_arc_damage raid_arc_died
         raid_arc_ground_fire raid_arc_inside raid_arc_jump raid_arc_laser raid_arc_leap raid_arc_missile raid_arc_part_destroyed raid_arc_ram raid_arc_shield
         raid_arc_shockwave raid_arc_shot raid_arc_shotgun raid_arc_shrapnel raid_arc_staggered raid_arc_stomp raid_arc_throw_off raid_arc_wreck_press_rejected raid_bullet_hit raid_capacity raid_carry raid_clock_pause raid_event raid_landing raid_loot
-        raid_loot_open raid_pickup raid_player_damage raid_player_heal raid_player_life raid_players raid_results_unsettled raid_server raid_sky_lights
+        raid_loot_open raid_photo raid_pickup raid_player_damage raid_player_heal raid_player_life raid_players raid_results_unsettled raid_server raid_sky_lights
         raid_slot raid_weather receive refused_downed_interactions refused_interaction_requests refused_quest_change refused_skill_change refused_upgrade
         rejected_emote_calls rejected_inventory_log rejected_inventory_requests reload_log reloads_completed reported_speed requested round
         rtcp_received rtp_forwarded rtp_received rtp_rejected run runs scavenge scenario scrappy seed sequence service session_state shots shots_fired
