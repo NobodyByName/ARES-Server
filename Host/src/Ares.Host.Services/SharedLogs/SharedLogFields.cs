@@ -71,7 +71,7 @@ internal static class SharedLogFields
         network_version next node notified observed off offer offline oldest_pending_ms outcome oversized parent_area parts_destroyed payload_bytes
         payload_type phase pickup_channels pickup_requests pickups_ready pickups_taken pid placed placements planned player_data player_phase
         position_jump position_jumps position_reseed_detail position_reseed_kinds position_reseed_last position_reseed_worst position_reseeds
-        power_circuits power_generators previous_navigation probe_states probe_use probes_ready purpose quest_objects quick_item_frame_holds
+        power_circuits power_generators previous_navigation probe_states probe_use probes_ready purpose quest_goals quest_objects quick_item_frame_holds
         quick_item_last_hold quick_item_requests raid_appearance raid_arc_alertness raid_arc_back_out raid_arc_call raid_arc_damage raid_arc_died
         raid_arc_ground_fire raid_arc_inside raid_arc_jump raid_arc_laser raid_arc_leap raid_arc_missile raid_arc_part_destroyed raid_arc_ram raid_arc_shield
         raid_arc_shockwave raid_arc_shot raid_arc_shotgun raid_arc_shrapnel raid_arc_staggered raid_arc_stomp raid_arc_throw_off raid_arc_wreck_press_rejected raid_bullet_hit raid_capacity raid_carry raid_clock_pause raid_event raid_landing raid_loot

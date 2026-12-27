@@ -576,6 +576,14 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
+    /// The goals of the player's quests: how many the raid counts now, the uses of quest objects they completed, and by its id each
+    /// goal the raid changed; empty for a player on no quest.
+    /// </summary>
+    public string QuestGoals => _member.Quests is { Goals.IsEmpty: false } quests
+        ? string.Join(' ', (string[])[$"open={quests.Open.Count()}", $"used={_families.Of<PlayerQuestObjects>().Used}", .. quests.Changed.Select(goal => $"{goal.Goal.Id}={goal.Total}/{goal.Goal.Amount}")])
+        : "";
+
+    /// <summary>
     /// The Emperor Beacons raiders set down and their drops: those this client has, the drops this player breached, and the
     /// breaches and searches they broke off; empty in a raid where nobody set one down.
     /// </summary>
