@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Reflection;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Cosmetics;
@@ -14,6 +16,10 @@ namespace Ares.Common.GameData;
 /// </summary>
 public static class GameTables
 {
+    /// <summary>Every table named here; ARES-GameDataExtract writes them all.</summary>
+    public static ImmutableArray<string> All { get; } =
+        [.. typeof(GameTables).GetFields(BindingFlags.Public | BindingFlags.Static).Where(field => field.IsLiteral).Select(field => (string)field.GetRawConstantValue()!)];
+
     /// <summary>
     /// The usable-item catalogue (<see cref="ItemDefinition"/>), by usable index: every item data asset of the asset
     /// registry, so the row count is the catalogue's size.

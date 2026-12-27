@@ -26,6 +26,10 @@ public sealed class GameDataRealTests
     private static ResolvedGameNames Names => Data.Names;
 
     [RealDataFact]
+    public void The_extractor_writes_every_table() =>
+        Assert.Null(GameDataStartup.MissingTables(GameDataDirectory.Open(RealGameData.Directory!).Manifest));
+
+    [RealDataFact]
     public void Item_lookups_cover_every_quality_level_and_the_world_item_list()
     {
         ItemCatalog items = Data.Items;
