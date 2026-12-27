@@ -182,6 +182,21 @@ public sealed class LandedExtractorStatesTests
         Assert.False(extractors.TryTakeCall(out _));
     }
 
+    [Fact]
+    public void It_reports_landing_once_when_it_touches_down()
+    {
+        LandedExtractorStates extractors = Raid();
+        Assert.False(extractors.TryTakeLanding(out _));
+        RunTo(extractors, Lands - 0.5);
+        Assert.False(extractors.TryTakeLanding(out _));
+        RunTo(extractors, Lands);
+        Assert.True(extractors.TryTakeLanding(out int landed));
+        Assert.Equal(0, landed);
+        Assert.False(extractors.TryTakeLanding(out _));
+        RunTo(extractors, Lands + 5);
+        Assert.False(extractors.TryTakeLanding(out _));
+    }
+
     private static LandedExtractorStates Raid() => LandedExtractorStates.Of(s_landings, [Layer], Shutdown, 1, Fill)!;
 
     private static IReadOnlyList<ContainerItem?> Fill(ExtractorHatch hatch, Vector3D place, Random random) => new ContainerItem?[hatch.SlotCount];

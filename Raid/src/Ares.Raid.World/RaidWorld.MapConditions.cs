@@ -114,6 +114,11 @@ public sealed partial class RaidWorld
         }
 
         Extractors.Advance(world, Timer.Elapsed(now));
+        while (Extractors.TryTakeLanding(out int landed))
+        {
+            LandingImpact($"extractor {landed}", Extractors.Get(landed).Location);
+        }
+
         while (Extractors.TryTakeCall(out ExtractorCall call))
         {
             LandedExtractor extractor = Extractors.Get(call.Extractor);
@@ -135,6 +140,24 @@ public sealed partial class RaidWorld
             double away = GameData.LandedExtractors.WaveDistance;
             Vector3D place = new(extractor.Location.X + (cos * away), extractor.Location.Y + (sin * away), extractor.Location.Z + ArrivalClearance);
             SendArcs(sender, GameData.LandedExtractors.Waves, table, 1, 0, place, call.Player, now, seed);
+        }
+    }
+
+    // What comes down on a place from the sky hurts and pushes away whoever stands below it, using the game's beacon drop impact.
+    private void LandingImpact(string name, Vector3D place)
+    {
+        if (GameData.Data.Items.EmperorBeacons.FirstOrDefault()?.Drop.Landing is not { } impact)
+        {
+            return;
+        }
+
+        // A little off the ground, so that the ground does not shield from it.
+        const double Clearance = 5;
+        Vector3D origin = place with { Z = place.Z + Clearance };
+        Hurt(new RoundShooter(0, 0, 0, origin, true), name, origin, impact.Area, impact.Damage, hurtsOwner: true);
+        if (impact.Push is { } push)
+        {
+            Shove(origin, push, throughWalls: !impact.Area.Occluded);
         }
     }
 

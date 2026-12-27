@@ -616,36 +616,69 @@ internal sealed partial class ArcStride
         Blocked = speed > StillSpeed && _level.Length() < speed / 2;
     }
 
-    // It slides along the edge of the ground its size can walk on; one that came from elsewhere, such as from a jump, walks freely until it is back there.
+    // It slides along the edge of the ground its size can walk on and around standing arrivals (such as landed extractors);
+    // one that came from elsewhere, such as from a jump, walks freely until it is back there.
     private Double3 Keep(Double3 place)
     {
-        if (_paths is null)
+        Double3 kept = place;
+        if (_paths is not null)
         {
-            return place;
+            // Looked for at the height of that ground, which the map's collision lies a little off.
+            if (_paths.Spot((place with { Z = _spot?.Place.Z ?? _floor }).ToVector3D(), EdgeReach, _spot?.Piece) is not { } near)
+            {
+                _spot = null;
+            }
+            else
+            {
+                Double3 outward = (place - Double3.From(near.Place)) with { Z = 0 };
+                double off = outward.Length();
+                if (off <= EdgeRoom)
+                {
+                    _spot = near;
+                }
+                else if (_spot is not null)
+                {
+                    _spot = near;
+                    kept = place - (outward * (1 - (EdgeRoom / off)));
+                }
+            }
         }
 
-        // Looked for at the height of that ground, which the map's collision lies a little off.
-        if (_paths.Spot((place with { Z = _spot?.Place.Z ?? _floor }).ToVector3D(), EdgeReach, _spot?.Piece) is not { } near)
+        return KeepOutOfArrivals(kept);
+    }
+
+    // Stops and slides a walking ARC along any standing arrival (such as a landed extractor) in its way.
+    private Double3 KeepOutOfArrivals(Double3 target)
+    {
+        if (_collision is null)
         {
-            _spot = null;
-            return place;
+            return target;
         }
 
-        Double3 outward = (place - Double3.From(near.Place)) with { Z = 0 };
-        double off = outward.Length();
-        if (off <= EdgeRoom)
+        double centerZ = _floor + _height;
+        Double3 start = _at with { Z = centerZ };
+        Double3 end = target with { Z = centerZ };
+        Double3 move = end - start;
+        double length = move.Length();
+        if (length <= 0 || _collision.SweepArrivals(start.ToVector3D(), end.ToVector3D(), _profile.BodyRadius, GameCollisionChannels.Minion) is not { } hit)
         {
-            _spot = near;
-            return place;
+            return target;
         }
 
-        if (_spot is null)
+        Double3 normal = ArcHoverMath.SafeNormal2D(Double3.From(hit.Normal));
+        if (hit.StartPenetrating)
         {
-            return place;
+            // Already inside: allow moving away from the hit normal, block moving deeper.
+            double into = Double3.Dot(move, normal);
+            return into < 0 ? _at + ((move - (normal * into)) with { Z = 0 }) : target;
         }
 
-        _spot = near;
-        return place - (outward * (1 - (EdgeRoom / off)));
+        double frac = Math.Clamp(hit.Distance / length, 0, 1);
+        Double3 contact = _at + (move * frac) with { Z = 0 };
+        Double3 remaining = move * (1 - frac);
+        double against = Double3.Dot(remaining, normal);
+        Double3 slide = against < 0 ? remaining - (normal * against) : remaining;
+        return contact + (slide with { Z = 0 });
     }
 
     // Moves the stride and the feet on.
