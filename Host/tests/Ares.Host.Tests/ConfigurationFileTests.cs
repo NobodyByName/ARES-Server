@@ -439,7 +439,58 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Contains("1 to 65535", Assert.Throws<CommandLineException>(() => Parse()).Message, StringComparison.Ordinal);
     }
 
-    private HostConfiguration Parse(params string[] args) => HostConfiguration.Parse(args, ArchiveKeysTests.DummySha256, _directory);
+    [Fact]
+    public void A_plugin_with_code_runs_from_a_copy_with_the_operators_settings()
+    {
+        string folder = Path.Combine(_directory, "plugins", "coded");
+        string changes = Path.Combine(_directory, "my-changes", "plugins");
+        Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(changes);
+        File.WriteAllText(Path.Combine(folder, "Coded.dll"), "");
+        File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), """{"id": "coded", "name": "Coded", "version": "1", "hooks": 1, "host": "Coded.dll"}""");
+        File.WriteAllText(Path.Combine(folder, InstalledPlugin.SettingsFile), """{"speed": 1}""");
+        File.WriteAllText(Path.Combine(changes, "coded.json"), """{"speed": 2}""");
+        Write("");
+
+        HostConfiguration configuration = Parse();
+
+        string copy = Path.Combine(_directory, "ares-host.run", "plugins", "coded");
+        Assert.Equal(copy, Assert.Single(configuration.Plugins.On).Directory);
+        Assert.Equal("""{"speed":2}""", File.ReadAllText(Path.Combine(copy, InstalledPlugin.SettingsFile)));
+        Assert.Equal(Path.Combine(_directory, "content"), configuration.Content.Directory);
+
+        Write("plugins-off = coded");
+        Assert.Empty(Parse().Plugins.On);
+        Assert.False(Directory.Exists(copy));
+    }
+
+    [Fact]
+    public void A_second_Host_with_the_same_configuration_file_is_refused_when_they_would_share_a_run_folder()
+    {
+        Write("");
+        using (HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory).RunFolder)
+        {
+            Parse();
+            Assert.False(Directory.Exists(Path.Combine(_directory, "ares-host.run")));
+        }
+
+        Directory.CreateDirectory(Path.Combine(_directory, "my-changes"));
+        File.WriteAllText(Path.Combine(_directory, "my-changes", AresContent.PlayerDamageFile), """{"healthFloor": 5}""");
+        using (HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory).RunFolder)
+        {
+            Assert.Contains("another Host", Assert.Throws<AresContentException>(() => Parse()).Message, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(5, Parse().Content.PlayerDamage.HealthFloor);
+    }
+
+    // Lets go of the run folder, as a Host does when it stops.
+    private HostConfiguration Parse(params string[] args)
+    {
+        HostConfiguration configuration = HostConfiguration.Parse(args, ArchiveKeysTests.DummySha256, _directory);
+        configuration.RunFolder?.Dispose();
+        return configuration;
+    }
 
     private void Write(string text) => File.WriteAllText(Path.Combine(_directory, HostConfigurationFile.DefaultName), text + MongoConfiguration);
 }

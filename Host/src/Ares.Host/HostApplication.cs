@@ -11,6 +11,7 @@ using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Plugins;
 using Ares.Host.Services.Routing;
 using Ares.Host.Services.Social;
 using Ares.Host.Services.Voice;
@@ -33,6 +34,7 @@ public static class HostApplication
     /// <param name="configureBuilder">Optional builder customisation (tests use an in-memory server).</param>
     /// <param name="loggerProvider">Optional framework log destination.</param>
     /// <exception cref="AresContentException">The content does not fit the game data or the stash upgrade prices.</exception>
+    /// <exception cref="Ares.Common.Game.Plugins.PluginException">A plugin cannot be loaded, or threw while it started.</exception>
     public static WebApplication Build(HostConfiguration configuration, JsonEventLog log, GameDataSet gameData, TimeProvider? time = null,
         IRaidStarter? raidStarter = null, Action<WebApplicationBuilder>? configureBuilder = null, ILoggerProvider? loggerProvider = null)
     {
@@ -56,8 +58,13 @@ public static class HostApplication
             {
                 ["plugins"] = string.Join(", ", configuration.Plugins.On.Select(plugin => plugin.Manifest.Id)),
                 ["plugins_off"] = string.Join(", ", configuration.Plugins.Off),
+                ["plugins_with_code"] = string.Join(", ", configuration.Plugins.On.Where(plugin => plugin.Manifest.HasCode).Select(plugin => plugin.Manifest.Id)),
+                ["plugin_settings"] = string.Join(", ", configuration.Plugins.On.Where(plugin => plugin.ChangedSettings > 0)
+                    .Select(plugin => $"{plugin.Manifest.Id}: {plugin.ChangedSettings}")),
             });
         }
+
+        HostPlugins plugins = HostPlugins.Load(configuration.Plugins, log);
 
         foreach (IGrouping<string, ContentLayerFile> layer in (configuration.ContentLayers?.Files ?? []).GroupBy(file => file.Layer))
         {
@@ -110,7 +117,7 @@ public static class HostApplication
             settings.RaidStartAttempts);
         AccountDirectory accounts = new(database, time);
         InviteDirectory invites = new(database, time);
-        FreeLoadoutConfig freeLoadout = new(configuration.Content.FreeLoadout);
+        FreeLoadoutConfig freeLoadout = new(configuration.Content.FreeLoadout, plugins);
         PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, PartyMaxSize(settings, scenarios, log), settings.PartyConfirmSeconds, freeLoadout);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
         players.WentOffline += social.ReportOffline;
@@ -143,6 +150,7 @@ public static class HostApplication
         builder.Services.AddSingleton(configuration.Content);
         builder.Services.AddSingleton(catalog);
         builder.Services.AddSingleton(catalog.Items);
+        builder.Services.AddSingleton(plugins);
 
         builder.Services.AddSingleton(accounts);
         builder.Services.AddSingleton(invites);
@@ -197,6 +205,19 @@ public static class HostApplication
         }
 
         app.Run(dispatcher.HandleAsync);
+        try
+        {
+            plugins.Start(app.Services);
+        }
+        catch
+        {
+            voice?.Dispose();
+            raids?.Dispose();
+            players.Dispose();
+            ((IDisposable)app).Dispose();
+            throw;
+        }
+
         return app;
     }
 

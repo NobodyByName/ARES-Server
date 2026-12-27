@@ -58,8 +58,14 @@ public sealed record HostConfiguration
     /// <summary>How <see cref="Content"/> was merged, or null when it was loaded as it is.</summary>
     public ContentLayers? ContentLayers { get; init; }
 
-    /// <summary>The operator's plugins (<c>plugins-dir</c>, <c>plugins-off</c>). Their content is part of <see cref="Content"/>.</summary>
-    public InstalledPlugins Plugins { get; private init; } = new([], []);
+    /// <summary>
+    /// The operator's plugins (<c>plugins-dir</c>, <c>plugins-off</c>). Their content is part of <see cref="Content"/>. When one has code,
+    /// these are the copies in the <see cref="RunFolder"/>.
+    /// </summary>
+    public InstalledPlugins Plugins { get; init; } = new([], []);
+
+    /// <summary>The folder with the merged content and the copies of the plugins. Host keeps it for itself until it is disposed.</summary>
+    public RunFolder? RunFolder { get; private init; }
 
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
@@ -92,6 +98,20 @@ public sealed record HostConfiguration
         }
 
         HostConfigurationFile file = HostConfigurationFile.Load(arguments, workingDirectory ?? Environment.CurrentDirectory);
+        RunFolder runFolder = new(file.Path);
+        try
+        {
+            return Read(file, runFolder, archiveKeysSha256);
+        }
+        catch
+        {
+            runFolder.Dispose();
+            throw;
+        }
+    }
+
+    private static HostConfiguration Read(HostConfigurationFile file, RunFolder runFolder, string archiveKeysSha256)
+    {
         int port = file.GetInt32(HostOptions.Port);
         string bindText = file.GetString(HostOptions.Bind)!;
         bool allowNetwork = file.GetBoolean(HostOptions.AllowNetworkClients);
@@ -262,14 +282,7 @@ public sealed record HostConfiguration
             throw new CommandLineException("A non-loopback --public-origin requires --allow-network-clients");
         }
 
-        InstalledPlugins plugins = InstalledPlugins.Load(pluginsDirectory, pluginsOff);
-        List<ContentLayer> changes = [.. plugins.On.Select(plugin => plugin.Content)];
-        if (changesDirectory is not null)
-        {
-            changes.Add(new ContentLayer("my-changes", changesDirectory));
-        }
-
-        ContentLayers layers = new(contentDirectory, changes, Path.Combine(Path.ChangeExtension(file.Path, ".run"), "content"));
+        (InstalledPlugins plugins, ContentLayers layers) = ReadLayers(contentDirectory, pluginsDirectory, pluginsOff, changesDirectory, runFolder);
         AresContent content = layers.Load();
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
             overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
@@ -326,7 +339,25 @@ public sealed record HostConfiguration
             Content = content,
             ContentLayers = layers,
             Plugins = plugins,
+            RunFolder = runFolder,
         };
+    }
+
+    // Finds the plugins and copies those to run, and lists what is merged into the content. Takes the run folder if one of the two writes to it.
+    private static (InstalledPlugins Plugins, ContentLayers Layers) ReadLayers(string? contentDirectory, string? pluginsDirectory, string[] pluginsOff,
+        string? changesDirectory, RunFolder runFolder)
+    {
+        InstalledPlugins installed = InstalledPlugins.Load(pluginsDirectory, pluginsOff);
+        ContentLayer? own = changesDirectory is null ? null : new ContentLayer("my-changes", changesDirectory) { OtherFolder = PluginCopies.ChangesFolder };
+        List<ContentLayer> changes = [.. installed.On.Select(plugin => plugin.Content)];
+        if (own is not null)
+        {
+            changes.Add(own);
+        }
+
+        runFolder.Take(installed.On.Any(plugin => plugin.Manifest.HasCode)
+            || changes.Any(layer => Directory.Exists(layer.Directory) && Directory.EnumerateFiles(layer.Directory, "*.json", SearchOption.AllDirectories).Any()));
+        return (PluginCopies.Write(installed, own, runFolder.Plugins), new ContentLayers(contentDirectory, changes, runFolder.Content));
     }
 
     private static string? EmptyToNull(string? value) => value == "" ? null : value;

@@ -20,7 +20,7 @@ internal sealed partial class HostCommands
         reply($"{plugins.On.Count} plugin(s) loaded, {plugins.Off.Count} off:");
         foreach (PluginManifest manifest in plugins.On.Select(plugin => plugin.Manifest))
         {
-            reply($"  {manifest.Id}: {manifest.Name} {manifest.Version}");
+            reply($"  {manifest.Id}: {manifest.Name} {manifest.Version}{(manifest.HasCode ? " (runs code)" : "")}");
         }
 
         foreach (string id in plugins.Off)

@@ -11,6 +11,7 @@ using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Plugins;
 using Ares.Host.Services.Social;
 using Ares.Host.Services.Voice;
 using Ares.Structs.Backend.Bootstrap;
@@ -51,6 +52,7 @@ catch (CommandLineException error)
     return 2;
 }
 
+using RunFolder? runFolder = configuration.RunFolder;
 GameDataSet gameData;
 JsonObject gameDataLoaded;
 try
@@ -76,12 +78,7 @@ catch (CommandLineException error)
     Console.Error.WriteLine($"ARES-Host: error: {error.Message}");
     return 2;
 }
-catch (AresContentException error)
-{
-    Console.Error.WriteLine($"ARES-Host: cannot start: {error.Message}");
-    return 2;
-}
-catch (PersistenceException error)
+catch (Exception error) when (error is AresContentException or PluginException or PersistenceException)
 {
     Console.Error.WriteLine($"ARES-Host: cannot start: {error.Message}");
     return 2;
@@ -94,12 +91,22 @@ catch (Exception error) when (error is InvalidDataException or System.Text.Json.
 
 await using WebApplication app = application;
 IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>> arcSpawners = configuration.Content.ArcSpawners(gameData);
-console.Attach(new HostServices(app.Services.GetRequiredService<AccountDirectory>(), app.Services.GetRequiredService<PlayerRegistry>(),
+HostServices services = new(app.Services.GetRequiredService<AccountDirectory>(), app.Services.GetRequiredService<PlayerRegistry>(),
     app.Services.GetService<RaidFleet>(), configuration.Settings.ClientFeatureFlags.GetValueOrDefault(ClientFeatureFlagNames.PeriodicSyncOfInventory),
     app.Services.GetRequiredService<RaidScenarios>().All.ToDictionary(scenario => scenario.Name, scenario => arcSpawners.GetValueOrDefault(scenario.Map, [])),
     [.. gameData.ArcDamage.All.SelectMany(model => model.Parts.Select(part => part.Bone)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
     app.Services.GetRequiredService<SocialService>(), app.Services.GetService<VoiceServer>(), app.Services.GetRequiredService<InviteDirectory>(),
-    configuration.Plugins));
+    configuration.Plugins, app.Services.GetRequiredService<HostPlugins>().Commands);
+try
+{
+    console.Attach(services);
+}
+catch (PluginException error)
+{
+    Console.Error.WriteLine($"ARES-Host: cannot start: {error.Message}");
+    return 2;
+}
+
 await app.StartAsync().ConfigureAwait(false);
 await using WebApplication? adminApi = configuration is { AdminPort: > 0, Raids: { } launch }
     ? HostAdminApi.Build(new HostAdminApi(console, app.Lifetime.StopApplication, log), launch.OperatorToken, configuration.AdminPort)
