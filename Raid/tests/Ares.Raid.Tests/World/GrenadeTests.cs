@@ -378,7 +378,7 @@ public sealed class GrenadeTests
     {
         long? augmentAsset = TestGameData.AssetId("DA_Item_Augment_Combat_T2");
         Assert.SkipWhen(augmentAsset is null || TestGameData.Data.Items.Throwables.IsEmpty, "The game data has no Combat Mk. 2 augment or throwables.");
-        long frame = TestGameData.Data.Menu.Augments.FrameAssetIds[augmentAsset!.Value];
+        long frame = TestGameData.Data.Menu.Augments.FrameAssetIds[augmentAsset.Value];
         long auxBranch = TestGameData.Items.Definitions.ExtraBranches(frame)[0];
         ItemSlotArray auxLayout = TestGameData.Items.Definitions.Container(frame, auxBranch);
         SingleItemSlot auxSlot = (SingleItemSlot)TestGameData.Items.Definitions.ByAsset[auxLayout.SlotAssetId].SlotConfig!;
