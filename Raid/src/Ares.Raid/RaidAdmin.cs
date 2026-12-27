@@ -27,7 +27,7 @@ namespace Ares.Raid;
 /// <param name="FreeStanding">Free-standing container number of a teleport to loot.</param>
 /// <param name="Class">Container class to spawn.</param>
 /// <param name="Arc">ARC to spawn.</param>
-/// <param name="DistanceMetres">Optional distance in front of the player for <c>spawn-arc</c>, in metres.</param>
+/// <param name="DistanceMetres">How far in front of the player to spawn the ARC, in metres; null for as near as its size allows.</param>
 /// <param name="Spawner">Id of the spawner to spawn the ARC at.</param>
 /// <param name="ArcIndex">Number of the ARC to damage, hold at an alertness or make fire.</param>
 /// <param name="Part">The part to break: a bone name or a part id.</param>
@@ -425,9 +425,8 @@ public sealed class RaidAdmin : IAdminService
     private static AdminResult SpawnArc(PlayerChannels player, ArcClass type, double? distanceMetres)
     {
         AdminRefusal refusal = player.SpawnArc(type, out WorldArc? arc, distanceMetres);
-        string distanceText = distanceMetres is { } metres ? string.Create(CultureInfo.InvariantCulture, $" ({metres:0.#} m ahead)") : "";
         return refusal == AdminRefusal.None && arc is not null
-            ? AdminResult.Success([$"Spawned ARC {arc.Index} ({type.Name}) id 0x{arc.Guid:x} at {Text(arc.Location)} yaw {arc.Rotation.Yaw.ToString("0.#", CultureInfo.InvariantCulture)}{distanceText}."])
+            ? AdminResult.Success([$"Spawned ARC {arc.Index} ({type.Name}) id 0x{arc.Guid:x} at {Text(arc.Location)} yaw {arc.Rotation.Yaw.ToString("0.#", CultureInfo.InvariantCulture)}."])
             : Refused(refusal);
     }
 
