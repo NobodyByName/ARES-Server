@@ -414,6 +414,6 @@ public sealed class GadgetFoundationTests
             flags |= 1UL << WeaponProtocol.FireBlockedBit;
         }
 
-        return new WeaponInput(frame, flags, 0, 0);
+        return new WeaponInput(frame, flags, GadgetHandle, 1);
     }
 }
