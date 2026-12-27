@@ -40,7 +40,7 @@ public sealed partial class HostDatabase
             .SetOnInsert("player", playerId)
             .SetOnInsert("areaId", areaId)
             .SetOnInsert("firstVisitedAt", now)
-            .Set("mapId", mapId is null ? BsonNull.Value : mapId)
+            .Set("mapId", mapId is null ? (BsonValue)BsonNull.Value : mapId)
             .Set("lastVisitedAt", now)
             .Inc("visitCount", 1);
         UpdateResult result = Execute(() => QuestAreaVisits.UpdateOne(
