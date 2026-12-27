@@ -37,7 +37,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-1-2"></a>Blaze Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-3"></a>Firecracker | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-4"></a>Cloud of Renewal | Present | Part of the augment Tactical Mk. 3 (Healing), whose skill is missing. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14). |
-| <a id="content-root-4-1-5"></a>Heavy Fuze Grenade | Present | Thrown, bounces and goes off after its time. How it bounces is a guess, and it doesn't push anyone away yet. Not yet shown in a live run. |
+| <a id="content-root-4-1-5"></a>Heavy Fuze Grenade | Present | Thrown, bounces and goes off after its time. How it rolls after it lands is a guess, and it doesn't push anyone away yet. Not yet shown in a live run. |
 | <a id="content-root-4-1-6"></a>Seeker Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-7"></a>Wolfpack | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-8"></a>Smoke Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |

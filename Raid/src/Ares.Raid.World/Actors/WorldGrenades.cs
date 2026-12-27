@@ -1,4 +1,3 @@
-using Ares.Common.Game.Players;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
@@ -64,9 +63,8 @@ public sealed class RaidGrenade(
 /// fixed-step ballistic flight and bounces, fuse expiration, and detonation callback.
 /// </summary>
 /// <param name="collision">The raid's collision world; null in collision-free synthetic tests.</param>
-/// <param name="rules">Grenade tuning values from <c>content/grenades.json</c>.</param>
 /// <param name="onDetonate">Invoked once when a grenade's fuse expires.</param>
-public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules, Action<RaidGrenade> onDetonate)
+public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade> onDetonate)
 {
     // Of UThrowableItem: the upward speed added to every throw, in centimetres per second, how far ahead of the hand one starts and
     // how far below it when aiming straight down, in centimetres, and how many seconds of the raider's own way it starts ahead.
@@ -75,7 +73,14 @@ public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules,
     private const double Below = 40;
     private const double LeadSeconds = 0.125;
 
-    private readonly GrenadeRules _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+    // Of its body: the share of its speed the air takes in a second, and the share of its speed into a surface it bounces back with
+    // (its physical material's, the lowest that counts).
+    private const double Damping = 0.01;
+    private const double Bounciness = 0.1;
+
+    // What a bounce takes of the speed along the surface, see BouncingBall.Bounced. A guess: the game's grenades roll on.
+    private const double Friction = 0.45;
+
     private readonly Action<RaidGrenade> _onDetonate = onDetonate ?? throw new ArgumentNullException(nameof(onDetonate));
     private readonly List<RaidGrenade> _all = [];
 
@@ -122,10 +127,11 @@ public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules,
     /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsStandardTimed"/>).</param>
     /// <param name="origin">World start location in centimetres.</param>
     /// <param name="direction">Aim direction (normalized internally).</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
     /// <param name="now">Current raid world time in seconds.</param>
     /// <param name="chargeFactor">Share of the highest launch speed it is thrown with.</param>
     /// <returns>The spawned grenade.</returns>
-    public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double now, double chargeFactor = 1)
+    public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double radius, double now, double chargeFactor = 1)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (!IsStandardTimed(definition))
@@ -143,7 +149,7 @@ public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules,
 
         RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity)
         {
-            Ball = new BouncingBall(origin, velocity, _rules.Radius, collision),
+            Ball = new BouncingBall(origin, velocity, radius, collision, Damping),
         };
         _all.Add(grenade);
         return grenade;
@@ -165,7 +171,7 @@ public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules,
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
                 while (grenade.Stepped < target)
                 {
-                    ball.Step(normal => BouncingBall.Bounced(ball.Velocity, normal, _rules.Bounciness, _rules.Friction));
+                    ball.Step(normal => BouncingBall.Bounced(ball.Velocity, normal, Bounciness, Friction));
                     grenade.Stepped++;
                 }
 

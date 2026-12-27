@@ -265,6 +265,7 @@ public sealed class RaidQuestPlayTests
         player.Raid.ThrowGrenade(player.Member, new ThrownGrenade(kind with { FuseSeconds = 0.1, Blast = blast }, Guid.NewGuid(), Frame: 0), view: null, player.Now);
         raid.Run(1);
 
+        Assert.InRange(player.Raid.Radius(kind), 6.9, 7.1);
         Assert.True(player.Raid.Arcs.IsWreck(arc));
         Assert.Equal((1, 1), player.Member.Quests.Amount(GrenadeWasp));
         Assert.Equal(0, player.Member.Quests.Amount(OtherwiseWasp).Total);

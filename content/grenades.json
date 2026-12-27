@@ -1,7 +1,0 @@
-{
-  "cullDistance": 15000,
-  "radius": 10,
-  "bounciness": 0.35,
-  "friction": 0.45,
-  "movementInterval": 0.1
-}

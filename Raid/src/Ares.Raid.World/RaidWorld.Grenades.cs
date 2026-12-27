@@ -1,8 +1,11 @@
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.World;
 
@@ -43,8 +46,14 @@ public sealed partial class RaidWorld
         Vector3D hand = GrapplingHookUse.ThrownFrom(body, halfHeight, heading, character?.ShoulderSwapped == true);
         Vector3D ahead = WorldGrenades.ThrowOffset(unit, heading, player.Motion?.Motion.Velocity ?? default);
         Vector3D origin = new(hand.X + ahead.X, hand.Y + ahead.Y, hand.Z + ahead.Z);
-        Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, unit, WorldSeconds(now), thrown.ChargeFactor);
+        Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, unit, Radius(thrown.Definition), WorldSeconds(now), thrown.ChargeFactor);
     }
+
+    // How far a throwable's body, which it shares with the item on the ground, reaches from its centre.
+    internal double Radius(ThrowableDefinition throwable) =>
+        GameData.Data.Items.PickupBodies.TryGetValue(throwable.TechnicalName, out PickupBody? body) && !body.Points.IsEmpty
+            ? body.Points.Max(point => ArcRoutes.Distance(point, body.CenterOfMass))
+            : 0;
 
     // Applies blast damage when a standard timed grenade's fuse expires.
     private void Detonate(RaidGrenade grenade)

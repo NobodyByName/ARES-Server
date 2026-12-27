@@ -19,8 +19,8 @@ public sealed class GrenadeBunches
     public const string ActorClass = ClassPaths.GrenadeWorldItem;
     private const ulong FirstExportGuid = 0x3E1801;
 
-    // Dynamic ids: past those of the mines (0x3F000000) and gas clouds (0x3F800000).
-    private const ulong FirstGuid = 0x3FC00000;
+    // Dynamic ids: between those of the buried mines (0x3B000000) and the fires of ARCs (0x3C000000).
+    private const ulong FirstGuid = 0x3B800000;
     private const ulong GuidStride = 2;
 
     private readonly ReplicationContext _replication;

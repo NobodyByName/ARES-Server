@@ -12,6 +12,10 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 internal sealed class PlayerGrenades : IPlayerFamily
 {
+    // How far away players see one, in centimetres, and how many seconds pass between two updates of where it is (AWorldItem).
+    private const double CullDistance = 20000;
+    private const double MovementInterval = 0.1;
+
     private readonly ChannelRange _channels;
     private ActorChannelPool<GrenadeLink> _links;
     private Dictionary<ulong, ReliableKey> _exports = [];
@@ -90,7 +94,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
     }
 
     private static bool Relevant(IPlayerChannelsContext player, RaidGrenade grenade) =>
-        ArcRoutes.Distance(grenade.Location, player.RelevancePosition) <= player.Raid.GameData.Grenades.CullDistance;
+        ArcRoutes.Distance(grenade.Location, player.RelevancePosition) <= CullDistance;
 
     private readonly record struct GrenadeLink(ActorChannelStage Stage, int Channel, ReliableKey? Key, double SentAt) : IActorChannelLink;
 
@@ -127,8 +131,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
             RaidGrenade grenade = Grenade(index);
             if (!grenade.Detonated)
             {
-                double interval = player.Raid.GameData.Grenades.MovementInterval;
-                if (!waiting && now - link.SentAt >= interval)
+                if (!waiting && now - link.SentAt >= MovementInterval)
                 {
                     sender.QueueUnreliable(Bunch.MovementBunch(grenade, link.Channel), UnreliableContent.MissileFrame);
                     return link with { SentAt = now };

@@ -1,5 +1,4 @@
 using Ares.Common.Game.Inventory;
-using Ares.Common.Game.Players;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
@@ -82,11 +81,11 @@ public sealed class GrenadeTests
     public void A_throw_flies_along_the_aim_and_a_little_up_and_detonates_once_at_its_fuse()
     {
         List<RaidGrenade> detonated = [];
-        WorldGrenades grenades = new(collision: null, GrenadeRules.Default, detonated.Add);
+        WorldGrenades grenades = new(collision: null, detonated.Add);
         ThrowableDefinition he = HeGrenade(maxLaunchVelocity: 2000);
 
-        RaidGrenade thrown = grenades.Throw(s_owner, he, new Vector3D(0, 0, 200), new Vector3D(3, -4, 0), 10.0);
-        RaidGrenade weaker = grenades.Throw(s_owner, he, new Vector3D(0, 0, 200), new Vector3D(0, 0, -1), 100.0, chargeFactor: 0.5);
+        RaidGrenade thrown = grenades.Throw(s_owner, he, new Vector3D(0, 0, 200), new Vector3D(3, -4, 0), radius: 7, now: 10.0);
+        RaidGrenade weaker = grenades.Throw(s_owner, he, new Vector3D(0, 0, 200), new Vector3D(0, 0, -1), radius: 7, now: 100.0, chargeFactor: 0.5);
 
         Assert.Equal((1200.0, -1600.0, 450.0), (Math.Round(thrown.Velocity.X, 3), Math.Round(thrown.Velocity.Y, 3), Math.Round(thrown.Velocity.Z, 3)));
         Assert.Equal(-550, weaker.Velocity.Z, precision: 3);
@@ -95,8 +94,10 @@ public sealed class GrenadeTests
         grenades.Tick(11.0);
         Assert.False(thrown.Detonated);
         Assert.Empty(detonated);
-        Assert.True(thrown.Location.X > 1000);
-        Assert.True(thrown.Location.Y < 0);
+
+        // It falls, and the air takes a hundredth of its speed each second.
+        Assert.Equal((1188.06, -529.43), (Math.Round(thrown.Velocity.X, 2), Math.Round(thrown.Velocity.Z, 2)));
+        Assert.Equal((1193.82, -1591.76, 143.15), (Math.Round(thrown.Location.X, 2), Math.Round(thrown.Location.Y, 2), Math.Round(thrown.Location.Z, 2)));
 
         grenades.Tick(13.0);
         Assert.True(thrown.Detonated);
@@ -140,8 +141,8 @@ public sealed class GrenadeTests
         ReplicationContext replication = CreateReplication();
         ThrowableDefinition he = HeGrenade();
         GrenadeBunches bunches = new(replication, state: null, [he]);
-        WorldGrenades grenades = new(collision: null, GrenadeRules.Default, _ => { });
-        RaidGrenade thrown = grenades.Throw(s_owner, he, new Vector3D(10, 20, 30), new Vector3D(1, 0, 0), 0);
+        WorldGrenades grenades = new(collision: null, _ => { });
+        RaidGrenade thrown = grenades.Throw(s_owner, he, new Vector3D(10, 20, 30), new Vector3D(1, 0, 0), radius: 7, now: 0);
 
         ulong archetype = bunches.Archetype(thrown);
         ChannelBunch export = bunches.ExportBunch(archetype);
@@ -287,7 +288,7 @@ public sealed class GrenadeTests
 
         double targetHealth = 100;
         List<RaidGrenade> detonated = [];
-        WorldGrenades world = new(collision: null, GrenadeRules.Default, g =>
+        WorldGrenades world = new(collision: null, g =>
         {
             detonated.Add(g);
             if (g.Definition.Blast is { Damage: { } damage })
@@ -296,7 +297,7 @@ public sealed class GrenadeTests
             }
         });
 
-        RaidGrenade live = world.Throw(s_owner, released.Definition, new Vector3D(80, 18, 135), new Vector3D(1, 0, 0), now: 0, chargeFactor: released.ChargeFactor);
+        RaidGrenade live = world.Throw(s_owner, released.Definition, new Vector3D(80, 18, 135), new Vector3D(1, 0, 0), radius: 7, now: 0, chargeFactor: released.ChargeFactor);
         Assert.False(live.Detonated);
 
         world.Tick(released.Definition.FuseSeconds!.Value);

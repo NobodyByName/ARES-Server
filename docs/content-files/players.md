@@ -253,26 +253,6 @@ These are ARES's guesses:
 - No mine does anything to a player in the pod of an extraction capsule while `podProtection` in
   [`extraction-capsules.json`](extraction-capsules.md) is on.
 
-## Grenades
-
-Players can throw the Heavy Fuze Grenade. The game files and the client's own rules say where it starts, how fast it flies, when
-it goes off and what its burst does. `grenades.json` sets the rest:
-
-| Field | Meaning |
-| --- | --- |
-| `cullDistance` | How far away players see a grenade, in centimetres. |
-| `radius` | The size of the ball that hits walls and the ground, in centimetres. |
-| `bounciness` | Share of its speed into a surface that a grenade bounces back with, from 0 to 1. |
-| `friction` | How much a bounce slows a grenade along the surface, as a share of the speed that was stopped and thrown back. |
-| `movementInterval` | How often players are told where a flying grenade is, in seconds. |
-
-All other throwables can be carried, but not thrown yet.
-
-These are ARES's guesses:
-
-- All values above.
-- A grenade doesn't push anyone away.
-
 ## Bull Rush
 
 `bull-rush.json` sets how hard a raider with the Bull Rush skill pushes the first raider or ARC they run into. The rush does
