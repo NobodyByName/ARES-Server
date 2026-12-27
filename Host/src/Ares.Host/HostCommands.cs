@@ -39,6 +39,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
 {
     private const string ListRaids = "list";
     private const int MaxListedMatches = 20;
+    private const string ModsFlag = "--mods";
     private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete"];
     private static readonly string[] s_inventoryCommands = ["add", "cosmetics", "import"];
     private static readonly string[] s_cosmeticSets = ["starter", "all"];
@@ -66,8 +67,8 @@ internal sealed partial class HostCommands(JsonEventLog log)
         [
             "inventory <account>  Show stored items and the loadout reservation",
             "inventory <account> import <path>  Replace an idle inventory from a JSON file",
-            "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once; workshop stations: to the workshop; Scrappy's levels: become his)",
-            "inventory <account> add <in-game name> [quantity]  The same for the one item, cosmetic part or skin the game shows with that name (ignoring case)",
+            "inventory <account> add <technical-name> [quantity] [--mods <mod1,mod2,...>]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once; workshop stations: to the workshop; Scrappy's levels: become his; optional --mods installs mods on a weapon)",
+            "inventory <account> add <in-game name> [quantity] [--mods <mod1,mod2,...>]  The same for the one item, cosmetic part or skin the game shows with that name (ignoring case)",
             "inventory <account> cosmetics starter|all  Own every cosmetic a new account starts with, or every cosmetic part and skin (the look stays)",
         ], (words, line, reply) => RunGuarded("Inventory command", reply, services => Inventory(services, words, line, reply)), MinimumWords: 2,
             Complete: preceding => preceding switch
@@ -411,30 +412,70 @@ internal sealed partial class HostCommands(JsonEventLog log)
     }
 
     // Adds a stack of the item, cosmetic part or skin the arguments name (see NamedItem).
-    private static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
+    internal static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
         InventoryCatalog catalog = inventory.Catalog;
-        (string? name, string? count, string? refusal) = parts.Length == 0 ? (null, null, "Use inventory <account> add <technical-name|in-game name> [quantity]")
-            : NamedItem(parts, text => [.. catalog.ItemNamesFor(text), .. catalog.CosmeticNamesFor(text)]);
+        (string[] itemParts, string[]? rawMods, string? modsRefusal) = SplitAddItemMods(parts);
+        if (modsRefusal is not null)
+        {
+            reply(modsRefusal);
+            return;
+        }
+
+        (string? name, string? count, string? refusal) = itemParts.Length == 0 ? (null, null, "Use inventory <account> add <technical-name|in-game name> [quantity] [--mods <mod1,mod2,...>]")
+            : NamedItem(itemParts, text => [.. catalog.ItemNamesFor(text), .. catalog.CosmeticNamesFor(text)]);
         if (name is null)
         {
             reply(refusal!);
             return;
         }
 
+        List<string> mods = [];
+        foreach (string rawMod in rawMods ?? [])
+        {
+            (string? modName, string? modRefusal) = OneNamed(rawMod, catalog.ItemNamesFor(rawMod), "mod");
+            if (modName is null)
+            {
+                reply(modRefusal!);
+                return;
+            }
+
+            mods.Add(modName);
+        }
+
         try
         {
             long quantity = count is null ? 1 : long.Parse(count, NumberStyles.None, CultureInfo.InvariantCulture);
-            inventory.AddItem(name, DateTimeOffset.UtcNow, quantity);
+            inventory.AddItem(name, DateTimeOffset.UtcNow, quantity, mods);
+            string modSuffix = mods.Count > 0 ? $" with {mods.Count} mod{(mods.Count == 1 ? "" : "s")}" : "";
             reply(menuInventorySync
-                ? $"Added {quantity} x {name}. Clients at the main menu show it within 15 seconds."
-                : $"Added {quantity} x {name}. Start a fresh client to refresh inventory.");
+                ? $"Added {quantity} x {name}{modSuffix}. Clients at the main menu show it within 15 seconds."
+                : $"Added {quantity} x {name}{modSuffix}. Start a fresh client to refresh inventory.");
         }
         catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or OverflowException)
         {
             reply($"Inventory add rejected: {OperatorConsole.SafeText(error.Message)}");
         }
     }
+
+    // Separates the mods at the end (--mods <mod1,mod2,...> or --mods=<mod1,mod2,...>) from the item and its quantity. In-game
+    // names have spaces, so everything after the flag is the list.
+    internal static (string[] ItemParts, string[]? Mods, string? Refusal) SplitAddItemMods(string[] parts)
+    {
+        int flag = Array.FindIndex(parts, IsModsFlag);
+        if (flag < 0)
+        {
+            return (parts, null, null);
+        }
+
+        string[] list = [parts[flag][ModsFlag.Length..].TrimStart('='), .. parts[(flag + 1)..]];
+        string[] mods = string.Join(' ', list).Split(',', StringSplitOptions.TrimEntries);
+        return list.Skip(1).Any(IsModsFlag) ? ([], null, "Specify --mods only once.")
+            : mods.Contains("") ? ([], null, "Invalid --mods list. Use --mods <mod1,mod2,...> at the end")
+            : (parts[..flag], mods, null);
+    }
+
+    private static bool IsModsFlag(string word) => word.Equals(ModsFlag, StringComparison.OrdinalIgnoreCase) || word.StartsWith(ModsFlag + "=", StringComparison.OrdinalIgnoreCase);
 
     private static void GrantCosmetics(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
@@ -477,13 +518,20 @@ internal sealed partial class HostCommands(JsonEventLog log)
             named = namesFor(text);
         }
 
+        (string? name, string? refusal) = OneNamed(text, named, "item");
+        return (name, name is null ? null : quantity, refusal);
+    }
+
+    // The one name a text stands for: the only one shown as the text, or the text itself when it can be a technical name.
+    private static (string? Name, string? Refusal) OneNamed(string text, IReadOnlyList<string> named, string kind)
+    {
         string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
         return named switch
         {
-            [var one] => (one, quantity, null),
-            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, quantity, null),
-            [] => (null, null, $"No item is named {OperatorConsole.SafeText(text)}."),
-            _ => (null, null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
+            [var one] => (one, null),
+            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, null),
+            [] => (null, $"No {kind} is named {OperatorConsole.SafeText(text)}."),
+            _ => (null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
         };
     }
 
