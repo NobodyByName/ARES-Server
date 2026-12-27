@@ -81,9 +81,9 @@ public sealed class LootSettingsContentTests : IDisposable
     }
 
     [RealDataFact]
-    public void The_shipped_spawner_classes_are_classes_the_dam_spawners_draw_or_buried_ones_of_any_map()
+    public void The_shipped_spawner_classes_are_classes_a_map_spawner_draws_or_buried_ones_of_any_map()
     {
-        HashSet<string> drawn = [.. RealGameData.Dam.DynamicLootSpawners.SelectMany(spawner => spawner.Classes).Select(entry => entry.Class)];
+        HashSet<string> drawn = [.. Data.Maps.SelectMany(map => map.DynamicLootSpawners).SelectMany(spawner => spawner.Classes).Select(entry => entry.Class)];
         HashSet<string> buried = [.. Data.BuriedLoot?.Containers.Select(container => container.Class) ?? []];
         ILookup<bool, string> enabled = ShippedContent.Value.LootSpawn(Data).SpawnerClasses.ToLookup(BuriedLootClasses.IsContainer);
 
