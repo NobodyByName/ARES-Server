@@ -3560,7 +3560,7 @@ globalThis.AresContent = {
               "name": "Photoelectric Cloak",
               "technical": "DA_Item_ARCFriendifierGadgetV2",
               "status": "present",
-              "note": "Hides you from ARC sight while it is on and uses up gadget power. Not tried in a raid yet, and your own view of it is not synced.",
+              "note": "Hides you from ARC sight while it is on and uses up gadget power. Not tried in a raid yet.",
               "waitingOn": [
                 "gadgets"
               ]
