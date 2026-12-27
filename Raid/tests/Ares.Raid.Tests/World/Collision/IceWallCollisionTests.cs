@@ -1,5 +1,6 @@
 using System.Numerics;
 using Ares.Common.Maps;
+using Ares.Common.Testing;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
@@ -67,7 +68,7 @@ public sealed class IceWallCollisionTests
     }
 
     /// <summary>Every wall of the real map: whole it stops a raider in its doorway, damaged only what is as high as its upper part, and broken nothing.</summary>
-    [Fact]
+    [RealDataFact]
     public void Every_wall_of_the_map_opens_its_doorway()
     {
         MapCollision map = RealMaps.Collision(GameNames.Maps.PendolaPass);
