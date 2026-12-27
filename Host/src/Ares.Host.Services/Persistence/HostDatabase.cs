@@ -83,6 +83,7 @@ public sealed partial class HostDatabase : IDisposable
         ]));
         InitializeSocial();
         InitializeInvites();
+        InitializeQuests();
     }
 
     /// <summary>Stores a new account with empty game settings and inventory.</summary>
@@ -130,6 +131,7 @@ public sealed partial class HostDatabase : IDisposable
                 bool deleted = _accounts.DeleteOne(transaction, new BsonDocument("_id", id), cancellationToken: cancellationToken).DeletedCount == 1;
                 _reservations.DeleteMany(transaction, new BsonDocument("playerId", id), cancellationToken: cancellationToken);
                 DeleteSocial(transaction, id, cancellationToken);
+                DeleteQuests(transaction, id, cancellationToken);
                 return deleted;
             });
         });
