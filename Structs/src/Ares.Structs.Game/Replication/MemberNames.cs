@@ -283,6 +283,7 @@ public static class PropertyNames
     public const string DropServerWorldTime = "DropServerWorldTime";
     public const string DroppedMesh = "DroppedMesh";
     public const string DroppingPlayerId = "DroppingPlayerId";
+    public const string Drops = "Drops";
     public const string DurabilityReward = "DurabilityReward";
     public const string DurabilityVal = "DurabilityVal";
     public const string Duration = "Duration";
@@ -542,6 +543,7 @@ public static class PropertyNames
     public const string LastRecvAckTime = "LastRecvAckTime";
     public const string LastRelevantPlayerState = "LastRelevantPlayerState";
     public const string LastSendTime = "LastSendTime";
+    public const string LastStateChangeTime = "LastStateChangeTime";
     public const string LastTickTime = "LastTickTime";
     public const string LatejoinState = "LatejoinState";
     public const string LatestData = "LatestData";
@@ -807,6 +809,7 @@ public static class PropertyNames
     public const string Priority = "Priority";
     public const string ProductId = "ProductId";
     public const string Profiles = "Profiles";
+    public const string Progress = "Progress";
     public const string ProjectileClass = "ProjectileClass";
     public const string PromptPositioningMethod = "PromptPositioningMethod";
     public const string PropertyName = "PropertyName";
@@ -882,6 +885,7 @@ public static class PropertyNames
     public const string ReplicationId = "ReplicationID";
     public const string ReplicationKey = "ReplicationKey";
     public const string ReplyToPlayerId = "ReplyToPlayerId";
+    public const string Required = "Required";
     public const string RequiredAmount = "RequiredAmount";
     public const string RequiredItem = "RequiredItem";
     public const string RequiredItems = "RequiredItems";
@@ -1028,6 +1032,7 @@ public static class PropertyNames
     public const string Started = "Started";
     public const string StartingArmorHealth = "StartingArmorHealth";
     public const string State = "State";
+    public const string StateChangeTimeStamp = "StateChangeTimeStamp";
     public const string StateChangeTimestamp = "StateChangeTimestamp";
     public const string StateData = "StateData";
     public const string StaticMesh = "StaticMesh";
@@ -1302,6 +1307,7 @@ public static class PropertyNames
     public const string RequestedFinalizePlayer = "bRequestedFinalizePlayer";
     public const string RequireLocalVisibilityForAttach = "bRequireLocalVisibilityForAttach";
     public const string ResetCamera = "bResetCamera";
+    public const string Satisfied = "bSatisfied";
     public const string Seamless = "bSeamless";
     public const string Selected = "bSelected";
     public const string ServerHasBaseComponent = "bServerHasBaseComponent";
