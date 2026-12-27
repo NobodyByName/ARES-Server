@@ -12,7 +12,7 @@ namespace Ares.Structs.Game.World;
 /// <param name="Cell">Package of the level it is in.</param>
 /// <param name="Actor">Name of its actor.</param>
 /// <param name="Interactions">The interactions that count, by component name.</param>
-/// <param name="Location">World location of the actor, in centimetres; null in game data older than it.</param>
+/// <param name="Location">World location of the actor, in centimetres; null when it has no component with a place, and in game data older than it.</param>
 /// <param name="State">What a use may switch on in the object; null for one without it.</param>
 public sealed record QuestObject(
     string Cell,

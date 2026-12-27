@@ -25,7 +25,7 @@ internal sealed class QuestObjectReader(MapRuleSources sources, SceneResolver sc
     private readonly List<QuestObject> _objects = [];
 
     /// <summary>Reads the quest objects placed in <paramref name="package"/>, the level <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">An object's quest component does not decode, or limits or rewards an interaction the object does not have.</exception>
+    /// <exception cref="InvalidDataException">An object's quest component does not decode, limits an interaction the object does not have, or gives an item for one that counts for nothing.</exception>
     public void ReadLevel(string cell, CookedPackage package)
     {
         HashSet<int> levels = PlacedActors.Levels(package);
@@ -51,13 +51,14 @@ internal sealed class QuestObjectReader(MapRuleSources sources, SceneResolver sc
 
     // Every component is attached to the actor's root, some by way of others. A level leaves out those that are as in the class.
     private Vector3D? ActorLocation(CookedPackage package, int actor) =>
-        package.ChildrenOf(actor).FirstOrDefault(scenes.IsScene) is { } component ? QuestAssets.ActorLocation(scenes, package, component) : null;
+        package.ChildrenOf(actor).FirstOrDefault(SceneResolver.IsScene) is { } component ? QuestAssets.ActorLocation(scenes, package, component) : null;
 
     private QuestObjectState? State(CookedPackage package, int actor)
     {
-        if (package.ChildrenOf(actor).FirstOrDefault(child => sources.Packages.ScriptPath(child.Class) == Q.StateClassPath) is not { } component)
+        ZenExport[] components = [.. package.ChildrenOf(actor).Where(child => sources.Packages.ScriptPath(child.Class) == Q.StateClassPath)];
+        if (components is not [{ } component])
         {
-            return null;
+            return components.Length == 0 ? null : throw new InvalidDataException($"{package.Header.ExportPath(actor)} has {components.Length} states");
         }
 
         PropertyBag state = sources.Members(new ExportRef(package, component), Q.RunDuration, Q.StartsActive, Q.StartDelay);

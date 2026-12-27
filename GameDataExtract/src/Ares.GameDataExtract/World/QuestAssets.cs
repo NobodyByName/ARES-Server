@@ -30,14 +30,13 @@ internal static class QuestAssets
         ZenExport root = component;
         for (int depth = 0; depth < MaxDepth; depth++)
         {
-            // A positive reference is to an export of the level, which can be a component of another actor.
-            int parent = scenes.Scene(package, root).Parent ?? 0;
-            if (parent <= 0 || package.Exports[parent - 1].Outer != component.Outer)
+            // The parent can be a component of another actor.
+            if (scenes.AttachParent(package, root) is not { } parent || parent.Outer != component.Outer)
             {
                 return DecimalRounding.Round(scenes.WorldTransform(package, root).Translation, LocationDigits);
             }
 
-            root = package.Exports[parent - 1];
+            root = parent;
         }
 
         throw new InvalidDataException($"{package.Header.ExportPath(component.Index)} is attached too deep");

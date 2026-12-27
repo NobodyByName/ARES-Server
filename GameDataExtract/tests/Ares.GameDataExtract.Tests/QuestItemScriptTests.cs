@@ -21,11 +21,12 @@ public sealed class QuestItemScriptTests
     public void The_graph_gives_an_amount_of_an_item() => Assert.Equal(new QuestItemSpawn(Note, 2), Read(Give(FunctionBytes.Object(-1), Amount(2))));
 
     [Fact]
-    public void A_graph_that_gives_nothing_has_no_item() => Assert.Null(Read());
+    public void A_class_that_does_not_name_the_function_gives_nothing() => Assert.Null(Read("Other"));
 
     [Fact]
-    public void An_item_or_amount_that_is_no_constant_and_several_items_are_refused()
+    public void An_item_or_amount_that_is_no_constant_and_any_number_of_calls_but_one_are_refused()
     {
+        Assert.Throws<InvalidDataException>(() => Read());
         Assert.Throws<InvalidDataException>(() => Read(Give(FunctionBytes.Object(0), Amount(1))));
         Assert.Throws<InvalidDataException>(() => Read(Give(FunctionBytes.Object(-1), FunctionBytes.Local(Place))));
         Assert.Throws<InvalidDataException>(() => Read(Give(FunctionBytes.Object(-1), Amount(1)), Give(FunctionBytes.Object(-1), Amount(1))));
@@ -39,14 +40,16 @@ public sealed class QuestItemScriptTests
         FunctionBytes.Of(ScriptToken.RotationConstant, new FunctionBytes(new byte[3 * sizeof(double)], 3 * sizeof(double))), amount,
         FunctionBytes.Of(ScriptToken.EndFunctionParameters));
 
-    private static QuestItemSpawn? Read(params FunctionBytes[] statements)
+    private static QuestItemSpawn? Read(params FunctionBytes[] statements) => Read(InteractQuestMembers.SpawnPickup, statements);
+
+    private static QuestItemSpawn? Read(string function, params FunctionBytes[] statements)
     {
         CookedPackage package = CookedPackage.Parse(SyntheticArchives.Package(PackagePath,
             [
                 ("BP_Safe_C", PackageObjectIndex.Null, PackageObjectIndex.Null, 1, []),
                 ($"{LootContainerBlueprintMembers.EventGraphPrefix}BP_Safe", PackageObjectIndex.FromExport(0), PackageObjectIndex.Null, 0, FunctionBytes.Export([], [.. statements, .. FunctionBytes.End])),
             ],
-            importedPackages: [NotePath], importedHashes: [1], imports: [SyntheticLevels.Import(0)], extraNames: [InteractQuestMembers.SpawnPickup, "Place"]));
+            importedPackages: [NotePath], importedHashes: [1], imports: [SyntheticLevels.Import(0)], extraNames: [function, "Place"]));
         CookedPackage note = CookedPackage.Parse(SyntheticArchives.Package(NotePath, [(Note, PackageObjectIndex.Null, PackageObjectIndex.Null, 1, [])]));
         return QuestItemScript.Item(new PackageCache(path => path == NotePath ? note : null, _ => null), new ExportRef(package, package.Exports[0]));
     }

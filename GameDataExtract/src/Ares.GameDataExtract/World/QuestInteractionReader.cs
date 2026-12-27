@@ -20,14 +20,18 @@ internal sealed class QuestInteractionReader(MapRuleSources sources)
     public bool IsQuestComponent(ZenExport export) => sources.Packages.ScriptPath(export.Class) is Q.ClassPath or Q.ItemSpawnClassPath or Q.NonReplicatingClassPath;
 
     /// <summary>A Blueprint class and the Blueprint classes it derives from.</summary>
-    public IEnumerable<ExportRef> Chain(ExportRef type)
+    /// <exception cref="InvalidDataException">A super class cannot be resolved, or there are too many.</exception>
+    public IReadOnlyList<ExportRef> Chain(ExportRef type)
     {
-        ExportRef? current = type;
-        for (int depth = 0; depth < MaxDepth && current is { } level; depth++)
+        List<ExportRef> chain = [type];
+        while (chain[^1] is { Export.Super.Kind: PackageObjectKind.PackageImport } level)
         {
-            yield return level;
-            current = level.Export.Super.Kind == PackageObjectKind.PackageImport ? sources.Packages.Resolve(level.Package, level.Export.Super) : null;
+            chain.Add(chain.Count < MaxDepth && sources.Packages.Resolve(level.Package, level.Export.Super) is { } super
+                ? super
+                : throw new InvalidDataException($"{type.Path}: the classes it derives from cannot be followed"));
         }
+
+        return chain;
     }
 
     /// <summary>The interactions that count for a quest, by component name.</summary>

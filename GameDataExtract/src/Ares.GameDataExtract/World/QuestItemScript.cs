@@ -19,18 +19,19 @@ internal static class QuestItemScript
     /// <summary>The item the event graph of <paramref name="type"/>, a Blueprint class, gives.</summary>
     /// <param name="packages">The packages.</param>
     /// <param name="type">The class.</param>
-    /// <returns>The item; null when the graph gives none.</returns>
-    /// <exception cref="InvalidDataException">The graph gives several items, or one it does not name.</exception>
+    /// <returns>The item; null when the class names no function that gives one.</returns>
+    /// <exception cref="InvalidDataException">The class names the function, but its graph does not call it exactly once with a constant item and amount.</exception>
     public static QuestItemSpawn? Item(PackageCache packages, ExportRef type)
     {
         CookedPackage package = type.Package;
-        if (!package.Header.Names.Contains(InteractQuestMembers.SpawnPickup) || package.ChildrenOf(type.Export.Index)
-                .FirstOrDefault(export => export.Name.StartsWith(LootContainerBlueprintMembers.EventGraphPrefix, StringComparison.Ordinal)) is not { } graph)
+        if (!package.Header.Names.Contains(InteractQuestMembers.SpawnPickup))
         {
             return null;
         }
 
-        ImmutableArray<ScriptExpression>[] calls =
+        ZenExport? graph = package.ChildrenOf(type.Export.Index)
+            .FirstOrDefault(export => export.Name.StartsWith(LootContainerBlueprintMembers.EventGraphPrefix, StringComparison.Ordinal));
+        ImmutableArray<ScriptExpression>[] calls = graph is null ? [] :
         [
             .. BlueprintFunction.Read(new ExportRef(package, graph)).SelectMany(Flat)
                 .Where(expression => expression is { Token: ScriptToken.VirtualFunction or ScriptToken.LocalVirtualFunction, Value: InteractQuestMembers.SpawnPickup })
@@ -38,7 +39,6 @@ internal static class QuestItemScript
         ];
         return calls switch
         {
-            [] => null,
             [{ Length: > AmountArgument } arguments] when arguments[ItemArgument] is { Token: ScriptToken.ObjectConstant, Value: ScriptReference item }
                 && arguments[AmountArgument] is { Token: ScriptToken.Int64Constant, Value: long amount } && packages.Reference(package, item.Value) is { } found =>
                 new QuestItemSpawn(found.Export.Name, checked((int)amount)),

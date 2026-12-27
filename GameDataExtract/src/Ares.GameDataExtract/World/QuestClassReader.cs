@@ -8,7 +8,8 @@ namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads the Blueprint classes whose objects count for a quest when used (<see cref="QuestClass"/>), for the objects a raid spawns: a
-/// component of the class or of a Blueprint class it derives from says so.
+/// component of the class or of a Blueprint class it derives from says so. The search of a destroyed ARC counts for a quest too, but
+/// no component of its class says so, and it is not here.
 /// </summary>
 /// <param name="sources">The game's assets.</param>
 /// <param name="rules">The packages and script layouts.</param>
