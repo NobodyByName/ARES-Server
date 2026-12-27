@@ -1,3 +1,4 @@
+using Ares.Common.Game.Players;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Pings;
@@ -5,6 +6,7 @@ using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pings;
@@ -386,7 +388,13 @@ public sealed class PingTests
         ScriptedPlayer stranger = raid.Join(50);
         raid.StandAt(stranger, maker.Member.Spawn.Location with { X = maker.Member.Spawn.Location.X + 600 });
         raid.Run(Settled);
-        stranger.Member.Vitals.Status = Ares.Structs.Game.Characters.PlayerStateStatus.Dead;
+        Vector3D at = stranger.Member.Spawn.Location;
+        PlayerHitSource shown = new(maker.Player.Pawn, null, null, at, at, default, TestGameData.Data.Names.BulletDamageTag);
+        stranger.Raid.PlayerDamage.Apply(stranger.Member, new PlayerHit(ArcDamageType.Thermal, 1000, ArmorZone.Body), "test", shown, attacker: maker.Member.Id);
+        while (stranger.Member.Vitals.Status != PlayerStateStatus.Dead)
+        {
+            stranger.Raid.PlayerDamage.Apply(stranger.Member, new PlayerHit(ArcDamageType.Thermal, 50, ArmorZone.Body), "test", shown, attacker: maker.Member.Id);
+        }
         raid.Run(1);
 
         Ask(maker, On(new NetObjectReference(stranger.Player.Pawn), null));
