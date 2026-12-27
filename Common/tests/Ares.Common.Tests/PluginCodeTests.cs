@@ -103,6 +103,8 @@ public sealed class PluginCodeTests : IDisposable
     [Theory]
     [InlineData(""", "hooks": 1, "host": "../Tested.dll" """, "in the plugin's own folder")]
     [InlineData(""", "hooks": 1, "host": "bin\\Tested.dll" """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "raid": "../Tested.dll" """, "in the plugin's own folder")]
+    [InlineData(""", "raid": "Tested.dll" """, "needs \"hooks\"")]
     [InlineData(""", "hooks": 1, "host": "Tested.exe" """, "in the plugin's own folder")]
     [InlineData(""", "hooks": 1, "host": "Missing.dll" """, "has no Missing.dll")]
     [InlineData(""", "host": "Tested.dll" """, "needs \"hooks\"")]
@@ -271,9 +273,9 @@ public sealed class PluginCodeTests : IDisposable
         type.CreateType();
     }
 
-    private sealed record TestedSettings(int Speed, IReadOnlyList<string> Names, InnerSettings Inner);
+    internal sealed record TestedSettings(int Speed, IReadOnlyList<string> Names, InnerSettings Inner);
 
-    private sealed record InnerSettings(int Kept, int Changed);
+    internal sealed record InnerSettings(int Kept, int Changed);
 
     private abstract class Hooked : AresPlugin
     {

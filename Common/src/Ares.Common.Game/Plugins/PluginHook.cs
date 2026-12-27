@@ -26,6 +26,62 @@ public sealed class PluginHook<TPlugin>
         _failures = failures;
     }
 
+    /// <summary>
+    /// Asks every plugin: the last one with an answer wins. When it overrules another answer, the log says so once for the two plugins.
+    /// </summary>
+    /// <param name="arguments">What the hook takes.</param>
+    /// <param name="ask">Calls the hook, which answers null to leave the decision to others.</param>
+    /// <returns>The answer, or null when no plugin has one and ARES decides.</returns>
+    public TAnswer? Ask<TAnswer, TArguments>(TArguments arguments, Func<TPlugin, TArguments, TAnswer?> ask)
+        where TAnswer : struct
+    {
+        ArgumentNullException.ThrowIfNull(ask);
+        TAnswer? answer = null;
+        TPlugin? from = null;
+        foreach (TPlugin plugin in _plugins)
+        {
+            try
+            {
+                if (ask(plugin, arguments) is not { } given)
+                {
+                    continue;
+                }
+
+                if (from is not null && !EqualityComparer<TAnswer?>.Default.Equals(answer, given))
+                {
+                    _failures.AddOverruled(from, plugin, _name);
+                }
+
+                (answer, from) = (given, plugin);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                _failures.Add(plugin, _name, error);
+            }
+        }
+
+        return answer;
+    }
+
+    /// <summary>Tells every plugin that something happened.</summary>
+    /// <param name="arguments">What the hook takes.</param>
+    /// <param name="tell">Calls the hook.</param>
+    public void Tell<TArguments>(TArguments arguments, Action<TPlugin, TArguments> tell)
+    {
+        ArgumentNullException.ThrowIfNull(tell);
+        foreach (TPlugin plugin in _plugins)
+        {
+            try
+            {
+                tell(plugin, arguments);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                _failures.Add(plugin, _name, error);
+            }
+        }
+    }
+
     /// <summary>Has each plugin change a value: each gets what the one before it made of it.</summary>
     /// <param name="value">ARES's own value.</param>
     /// <param name="arguments">What else the hook takes.</param>

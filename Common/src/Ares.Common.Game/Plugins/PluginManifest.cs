@@ -26,6 +26,7 @@ public sealed class PluginException : Exception
 /// <param name="Version">Its version, in whatever form its author likes.</param>
 /// <param name="Hooks">The hook level its code needs (<see cref="HookLevel"/>); null when it has no code.</param>
 /// <param name="Host">The DLL in its folder that Host loads, or null for none.</param>
+/// <param name="Raid">The DLL in its folder that every Raid loads, or null for none.</param>
 /// <param name="Requires">Ids of the plugins it does not work without. They load before it.</param>
 /// <param name="After">Ids of plugins that load before it when they are installed.</param>
 /// <param name="Incompatible">Ids of plugins it does not work with.</param>
@@ -35,6 +36,7 @@ public sealed partial record PluginManifest(
     [property: JsonPropertyName("version")] string Version,
     [property: JsonPropertyName("hooks")] int? Hooks = null,
     [property: JsonPropertyName("host")] string? Host = null,
+    [property: JsonPropertyName("raid")] string? Raid = null,
     [property: JsonPropertyName("requires")] IReadOnlyList<string>? Requires = null,
     [property: JsonPropertyName("after")] IReadOnlyList<string>? After = null,
     [property: JsonPropertyName("incompatible")] IReadOnlyList<string>? Incompatible = null)
@@ -55,7 +57,7 @@ public sealed partial record PluginManifest(
 
     /// <summary>Whether the plugin has code, which can do everything the server can.</summary>
     [JsonIgnore]
-    public bool HasCode => Host is not null;
+    public bool HasCode => Host is not null || Raid is not null;
 
     /// <summary>Reads the manifest of the plugin in <paramref name="directory"/>.</summary>
     /// <exception cref="PluginException">There is none, or it is malformed.</exception>
@@ -112,6 +114,7 @@ public sealed partial record PluginManifest(
         }
 
         CheckDll("host", Host);
+        CheckDll("raid", Raid);
         return;
 
         void CheckDll(string member, string? dll)
