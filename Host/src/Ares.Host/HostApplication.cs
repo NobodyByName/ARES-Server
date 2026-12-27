@@ -205,20 +205,28 @@ public static class HostApplication
         }
 
         app.Run(dispatcher.HandleAsync);
+        StartPlugins(plugins, app, voice, raids, players);
+        return app;
+    }
+
+    // Starts the plugins. When one throws, Host does not start, and nothing else would dispose the application and what it only
+    // disposes once it stopped.
+    private static void StartPlugins(HostPlugins plugins, WebApplication app, params IDisposable?[] parts)
+    {
         try
         {
             plugins.Start(app.Services);
         }
         catch
         {
-            voice?.Dispose();
-            raids?.Dispose();
-            players.Dispose();
+            foreach (IDisposable? part in parts)
+            {
+                part?.Dispose();
+            }
+
             ((IDisposable)app).Dispose();
             throw;
         }
-
-        return app;
     }
 
     // Builds the item catalogue, and checks the files every Raid reads too, so a bad one stops Host before the first raid.

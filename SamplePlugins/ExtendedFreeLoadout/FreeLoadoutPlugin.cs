@@ -16,7 +16,7 @@ public sealed class FreeLoadoutPlugin : HostPlugin
     /// <summary>A console command, so the operator can look at a loadout without starting a raid.</summary>
     public override IReadOnlyList<ConsoleCommand> Commands =>
     [
-        new ConsoleCommand("free-loadout", ["free-loadout  Show an example of the free loadouts players get"], (_, _, reply) =>
+        new("free-loadout", ["free-loadout  Show an example of the free loadouts players get"], (_, _, reply) =>
         {
             PlayerItemContainer empty = new([]);
             PlayerLoadoutState example = ChangeFreeLoadout(new PlayerLoadoutState(null, null, null, null, empty, empty, empty), DateTimeOffset.UtcNow);

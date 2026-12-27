@@ -21,12 +21,14 @@ public static class PluginLoader
         List<TPlugin> loaded = [];
         foreach (InstalledPlugin plugin in plugins.On)
         {
-            if (dll(plugin.Manifest) is { } file)
+            if (dll(plugin.Manifest) is not { } file)
             {
-                TPlugin code = Create<TPlugin>(plugin, file);
-                code.Plugin = new PluginContext(plugin, log);
-                loaded.Add(code);
+                continue;
             }
+
+            TPlugin code = Create<TPlugin>(plugin, file);
+            code.Plugin = new PluginContext(plugin, log);
+            loaded.Add(code);
         }
 
         return loaded;
