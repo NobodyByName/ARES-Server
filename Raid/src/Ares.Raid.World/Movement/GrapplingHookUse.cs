@@ -277,7 +277,7 @@ public readonly record struct GrapplingHookUse(
 
         if (Hook.Retracting)
         {
-            GrappleHookState back = GrapplingHookMovement.RetractStep(Hook, (int)tick.Frame, tick.ThrownFrom);
+            GrappleHookState back = GrapplingHookMovement.RetractStep(Hook, (int)tick.Frame, tick.ThrowOrigin);
             return back.Thrown ? this with { Hook = back } : Stow();
         }
 
@@ -330,7 +330,7 @@ public readonly record struct GrapplingHookUse(
 
     private GrapplingHookUse Throw(GrapplingHookControls controls, GrapplingHookTick tick) => this with
     {
-        Hook = GrapplingHookMovement.Throw((int)tick.Frame, tick.ThrownFrom, controls.Aim, default),
+        Hook = GrapplingHookMovement.Throw((int)tick.Frame, tick.ThrowOrigin, controls.Aim, default),
         Used = false,
         CalledBack = false,
         LetGo = false,
@@ -421,7 +421,7 @@ public readonly record struct GrapplingHookUse(
         }
 
         /// <summary>Where a hook leaves the raider and comes back to.</summary>
-        public Vector3D ThrownFrom => GrapplingHookUse.ThrownFrom(Character.Body?.Position ?? Character.Position, HalfHeight, Character.Yaw, Character.ShoulderSwapped);
+        public Vector3D ThrowOrigin => GrapplingHookUse.ThrownFrom(Character.Body?.Position ?? Character.Position, HalfHeight, Character.Yaw, Character.ShoulderSwapped);
 
         /// <summary>The first thing on a part of the hook's way: of what can be climbed and what stops a bullet, whichever is nearer.</summary>
         public GrappleHit? Trace(Vector3D from, Vector3D to)

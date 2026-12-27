@@ -1,3 +1,4 @@
+using Ares.Common.Game.Players;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
@@ -98,9 +99,9 @@ public sealed partial class RaidWeapons
 
     /// <summary>
     /// Seconds of holding fire to reach full throw charge when no charge curve is extracted.
-    /// Defaults to <see cref="Ares.Common.Game.Players.GrenadeRules.ChargeSeconds"/>.
+    /// Defaults to <see cref="GrenadeRules.ChargeSeconds"/>.
     /// </summary>
-    public double GrenadeChargeSeconds { get; set; } = Ares.Common.Game.Players.GrenadeRules.Default.ChargeSeconds;
+    public double GrenadeChargeSeconds { get; set; } = GrenadeRules.Default.ChargeSeconds;
 
     /// <summary>
     /// Supplies the vitals of the downed player a revive item targets (<see cref="HealingEffectKind.Revive"/>). When null,
