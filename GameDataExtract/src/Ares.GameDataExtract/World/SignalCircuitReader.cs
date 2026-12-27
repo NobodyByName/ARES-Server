@@ -24,15 +24,18 @@ internal sealed class SignalCircuitReader(MapRuleSources sources, SceneResolver 
     /// <summary>Reads the signal drop zones and relays placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
-        string? layer = MapCells.DataLayer(cell);
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
             if (PoweredActors.Is(package, actor.Class, SignalCircuitClasses.Dropzones))
             {
+                string? layer = MapCells.DataLayer(cell);
                 string blueprint = PowerStationReader.BlueprintPath(package, actor.Class);
                 ExportRef signal = PoweredActors.Component(package, actor, SignalCircuitClasses.SignalComponent);
                 PropertyBag bag = sources.Members(signal, SignalCircuitClasses.InitialRequiredProperty, SignalCircuitClasses.PropagatorProperty);
-                int required = bag.Get(SignalCircuitClasses.InitialRequiredProperty, 1);
+                ExportRef boxComponent = PoweredActors.Component(package, actor, SignalCircuitClasses.BoxComponent);
+                PropertyBag boxBag = sources.Members(boxComponent, SignalCircuitClasses.MeshSlotsProperty);
+                int slotCount = boxBag.Get<object[]>(SignalCircuitClasses.MeshSlotsProperty, []).Length;
+                int required = slotCount > 0 ? slotCount : bag.Get(SignalCircuitClasses.InitialRequiredProperty, 1);
                 if (required < 1)
                 {
                     required = 1;
@@ -44,12 +47,14 @@ internal sealed class SignalCircuitReader(MapRuleSources sources, SceneResolver 
             }
             else if (PoweredActors.Is(package, actor.Class, SignalCircuitClasses.Relays))
             {
+                string? layer = MapCells.DataLayer(cell);
                 string blueprint = PowerStationReader.BlueprintPath(package, actor.Class);
                 ExportRef signal = PoweredActors.Component(package, actor, SignalCircuitClasses.SignalComponent);
                 PropertyBag bag = sources.Members(signal, SignalCircuitClasses.ListenerProperty, SignalCircuitClasses.PropagatorProperty);
-                (ExportRef[] listenerSources, int sourcesRequired) = ReadListener(package, bag);
+                (ExportRef[] listenerSources, bool requireAll, int sourcesRequired) = ReadListener(package, bag);
                 ExportRef[] targets = ReadTargets(package, bag);
-                _relays.Add((new SignalRelayPlacement(cell.PackageName, actor.Name, blueprint, sourcesRequired), layer, listenerSources, targets));
+                int required = requireAll ? listenerSources.Length : sourcesRequired;
+                _relays.Add((new SignalRelayPlacement(cell.PackageName, actor.Name, blueprint, required), layer, listenerSources, targets));
             }
         }
     }
@@ -71,7 +76,8 @@ internal sealed class SignalCircuitReader(MapRuleSources sources, SceneResolver 
                     .OrderBy(d => d.Cell, StringComparer.Ordinal)
                     .ThenBy(d => d.Actor, StringComparer.Ordinal),
             ];
-            if (matched.Length == 0 || targets.Length == 0)
+            PoweredDoor[] doors = [.. targets.Select(_power.TryDoor).OfType<PoweredDoor>()];
+            if (matched.Length == 0 || doors.Length == 0)
             {
                 continue;
             }
@@ -82,17 +88,23 @@ internal sealed class SignalCircuitReader(MapRuleSources sources, SceneResolver 
             }
 
             int required = relay.SourcesRequired > 0 ? relay.SourcesRequired : matched.Length;
-            circuits.Add(new SignalCircuit(layer, relay with { SourcesRequired = required }, [.. matched], [.. targets.Select(_power.Door)]));
+            circuits.Add(new SignalCircuit(layer, relay with { SourcesRequired = required }, [.. matched], [.. doors]));
         }
 
         foreach ((SignalDropzonePlacement dropzone, string? layer, ExportRef[] targets) in _dropzones)
         {
-            if (claimed.Contains((dropzone.Cell, dropzone.Actor)) || targets.Length == 0)
+            if (claimed.Contains((dropzone.Cell, dropzone.Actor)))
             {
                 continue;
             }
 
-            circuits.Add(new SignalCircuit(layer, null, [dropzone], [.. targets.Select(_power.Door)]));
+            PoweredDoor[] doors = [.. targets.Select(_power.TryDoor).OfType<PoweredDoor>()];
+            if (doors.Length == 0)
+            {
+                continue;
+            }
+
+            circuits.Add(new SignalCircuit(layer, null, [dropzone], [.. doors]));
         }
 
         return
@@ -115,17 +127,18 @@ internal sealed class SignalCircuitReader(MapRuleSources sources, SceneResolver 
         return [.. bag.Get<object[]>(SignalCircuitClasses.TargetsProperty, []).Cast<SoftObjectPath>().Select(_power.Placed)];
     }
 
-    private (ExportRef[] Sources, int Required) ReadListener(CookedPackage package, PropertyBag signalBag)
+    private (ExportRef[] Sources, bool RequireAll, int Required) ReadListener(CookedPackage package, PropertyBag signalBag)
     {
         ObjectReference lisRef = signalBag.Get(SignalCircuitClasses.ListenerProperty, default(ObjectReference));
         if (lisRef.IsNull || sources.Packages.Reference(package, lisRef.Value) is not { } listener)
         {
-            return ([], 0);
+            return ([], true, 0);
         }
 
-        PropertyBag bag = sources.Members(listener, SignalCircuitClasses.SourcesProperty, SignalCircuitClasses.SourcesRequiredProperty);
+        PropertyBag bag = sources.Members(listener, SignalCircuitClasses.SourcesProperty, SignalCircuitClasses.RequireAllSourcesProperty, SignalCircuitClasses.SourcesRequiredProperty);
         ExportRef[] listenerSources = [.. bag.Get<object[]>(SignalCircuitClasses.SourcesProperty, []).Cast<SoftObjectPath>().Select(_power.Placed)];
+        bool requireAll = bag.Get(SignalCircuitClasses.RequireAllSourcesProperty, true);
         int required = bag.Get(SignalCircuitClasses.SourcesRequiredProperty, 0);
-        return (listenerSources, required);
+        return (listenerSources, requireAll, required);
     }
 }

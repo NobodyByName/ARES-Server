@@ -1,6 +1,5 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Replication;
-using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -55,9 +54,6 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
     /// <summary>Level that places a device.</summary>
     public string Cell(int device) => _devices.Placed(device).Cell;
 
-    /// <summary>Id of a drop zone's interaction.</summary>
-    public ulong Interaction(int device) => _interactions[device];
-
     /// <summary>The drop zone an interaction id belongs to, or null.</summary>
     public int? Find(ulong interaction) => _byInteraction.TryGetValue(interaction, out int device) ? device : null;
 
@@ -89,6 +85,9 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
 
     private IEnumerable<StaticSubobjectContent> Components(int device, SignalDevice? previous, SignalDevice state)
     {
+        SignalState shown = previous is not null && !previous.Value.Satisfied && state.Satisfied
+            ? SignalState.Transitioning
+            : state.State;
         yield return new StaticSubobjectContent(_signals[device], _replication.Encode(SignalCircuitClasses.SignalComponentClass, new Dictionary<string, object?>
         {
             [PropertyNames.Progress] = new Dictionary<string, object?>
@@ -97,7 +96,7 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
                 [PropertyNames.Required] = state.Required,
                 [PropertyNames.Satisfied] = state.Satisfied,
             },
-            [PropertyNames.State] = (ulong)state.State,
+            [PropertyNames.State] = (ulong)shown,
             [PropertyNames.LastStateChangeTime] = state.ChangedAt,
         }));
 
@@ -106,12 +105,10 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
             yield break;
         }
 
-        if (state.Progress > 0 && previous is not { Progress: > 0 })
+        if (state.Progress > 0 && previous?.Progress != state.Progress)
         {
-            ulong mesh = _meshes[device];
             yield return new StaticSubobjectContent(_boxes[device], _replication.Encode(DropBoxClasses.ComponentClass,
-                new Dictionary<string, object?> { [PropertyNames.DroppedMesh] = mesh },
-                new Dictionary<ulong, string> { [mesh] = CollisionObjectClasses.StaticMesh }));
+                new Dictionary<string, object?> { [PropertyNames.CurrentSlotIndex] = state.Progress - 1 }));
         }
 
         BunkerInteraction shared = _devices.Dropzone(device).Box.Interaction;

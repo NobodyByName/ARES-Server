@@ -39,6 +39,19 @@ internal sealed class PoweredActors(MapRuleSources sources)
         return new PoweredDoor(door.Package.Name, door.Export.Name, opens);
     }
 
+    /// <summary>A powered door, or null when the powered actor is not a door (for example a lamp or puzzle relay).</summary>
+    public PoweredDoor? TryDoor(ExportRef actor)
+    {
+        try
+        {
+            return Door(actor);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
     private ExportRef Referred(CookedPackage package, ObjectReference reference) =>
         sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException($"{package.Name}: a power component powers nothing by one of its references");
 

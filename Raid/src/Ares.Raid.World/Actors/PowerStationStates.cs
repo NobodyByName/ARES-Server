@@ -123,12 +123,14 @@ public sealed class PowerStationStates
 
             int drops = state.Drops + 1;
             _states[station] = new PowerStationState(drops, world);
-            if (drops >= _stations[station].Slots)
+            if (drops < _stations[station].Slots)
             {
-                foreach ((int door, bool opens) in _powered[station])
-                {
-                    _doors.PowerFromRelay(door, opens);
-                }
+                continue;
+            }
+
+            foreach ((int door, bool opens) in _powered[station])
+            {
+                _doors.PowerFromRelay(door, opens);
             }
         }
     }

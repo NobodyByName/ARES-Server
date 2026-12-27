@@ -90,8 +90,14 @@ public static class SignalCircuitClasses
     /// <summary>Property listing source actors on a <c>USignalListener_Threshold</c>.</summary>
     public const string SourcesProperty = "Sources";
 
+    /// <summary>Property naming whether every source on a <c>USignalListener_Threshold</c> is required.</summary>
+    public const string RequireAllSourcesProperty = "bRequireAllSources";
+
     /// <summary>Property naming how many sources a <c>USignalListener_Threshold</c> requires.</summary>
     public const string SourcesRequiredProperty = "SourcesRequired";
+
+    /// <summary>Property listing the visual slots on a <c>DropzoneComponent</c>.</summary>
+    public const string MeshSlotsProperty = "MeshSlots";
 
     /// <summary>Property listing target actors on a <c>USignalPropagator</c>.</summary>
     public const string TargetsProperty = "Targets";

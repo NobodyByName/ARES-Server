@@ -27,14 +27,15 @@ internal sealed class PowerStationReader(MapRuleSources sources, SceneResolver s
         foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => PoweredActors.Is(package, actor.Class, PowerStationClasses.Stations)))
         {
             string blueprint = BlueprintPath(package, actor.Class);
-            ExportRef[] doors = _power.Powers(PoweredActors.Component(package, actor, PowerStationClasses.Power));
+            ExportRef[] powered = _power.Powers(PoweredActors.Component(package, actor, PowerStationClasses.Power));
+            PoweredDoor[] doors = [.. powered.Select(_power.TryDoor).OfType<PoweredDoor>()];
             if (doors.Length == 0)
             {
-                throw new InvalidDataException($"{package.Header.ExportPath(actor.Index)} powers nothing");
+                continue;
             }
 
             (int slots, DropBox box) = ReadBox(package, actor, blueprint);
-            _stations.Add(new PowerStation(MapCells.DataLayer(cell), cell.PackageName, actor.Name, blueprint, slots, box, [.. doors.Select(_power.Door)]));
+            _stations.Add(new PowerStation(MapCells.DataLayer(cell), cell.PackageName, actor.Name, blueprint, slots, box, [.. doors]));
         }
     }
 
@@ -55,12 +56,9 @@ internal sealed class PowerStationReader(MapRuleSources sources, SceneResolver s
             slots++;
         }
 
-        if (slots == 0)
-        {
-            throw new InvalidDataException($"{package.Header.ExportPath(actor.Index)} has no {PowerStationClasses.MultiBoxPrefix}1");
-        }
-
-        return (slots, _boxes.Read(package, actor, $"{PowerStationClasses.MultiBoxPrefix}1", PowerStationClasses.BoxInteraction));
+        return slots == 0
+            ? throw new InvalidDataException($"{package.Header.ExportPath(actor.Index)} has no {PowerStationClasses.MultiBoxPrefix}1")
+            : (slots, _boxes.Read(package, actor, $"{PowerStationClasses.MultiBoxPrefix}1", PowerStationClasses.BoxInteraction));
     }
 
     internal static string BlueprintPath(CookedPackage package, PackageObjectIndex index)

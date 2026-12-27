@@ -419,36 +419,6 @@ public sealed partial class PlayerChannels
     }
 
     /// <summary>
-    /// The map's power stations: those this client has, those that are fully powered, objects this player inserted, and uses
-    /// refused for want of an accepted object; empty in a raid without any.
-    /// </summary>
-    public string PowerStations
-    {
-        get
-        {
-            PlayerPowerStations own = _families.Of<PlayerPowerStations>();
-            return _raid.PowerStations is { } stations
-                ? $"ready={own.Ready} powered={stations.Powered} filled={own.Filled} emptyHands={own.EmptyHands}"
-                : "";
-        }
-    }
-
-    /// <summary>
-    /// The map's signal drop zone circuits: devices this client has, drop zones satisfied, objects this player inserted, and
-    /// uses refused for want of an accepted object; empty in a raid without any.
-    /// </summary>
-    public string SignalCircuits
-    {
-        get
-        {
-            PlayerSignalCircuits own = _families.Of<PlayerSignalCircuits>();
-            return _raid.SignalCircuits is { } circuits
-                ? $"ready={own.Ready} satisfied={circuits.Satisfied} filled={own.Filled} emptyHands={own.EmptyHands}"
-                : "";
-        }
-    }
-
-    /// <summary>
     /// The lockers in the Harvester: those this client has, those that are breached, the ones this player breached, and their
     /// breaches and searches that were broken off; empty in a raid without any.
     /// </summary>

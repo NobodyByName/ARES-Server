@@ -25,16 +25,16 @@ public sealed class SignalCircuitStatesTests
             null,
             new SignalRelayPlacement(Cell, "TripleRelay", ClassPaths.BpSignalRelayTripleC, 3),
             [
-                new(Cell, "Box1", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
-                new(Cell, "Box2", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
-                new(Cell, "Box3", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
+                new SignalDropzonePlacement(Cell, "Box1", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
+                new SignalDropzonePlacement(Cell, "Box2", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
+                new SignalDropzonePlacement(Cell, "Box3", ClassPaths.BpSignalDropzoneC, new DropBox(default, s_press, ["Carryable.FuelCell"], "/Game/FuelCell.FuelCell"), 1),
             ],
             [new PoweredDoor(Cell, "RootCellar", true)]),
         new(
             null,
             null,
             [
-                new(Cell, "MultiBox", ClassPaths.BpSignalMultiDropzoneC, new DropBox(default, s_press, ["Carryable.MultiPowerStation"], "/Game/Crate.Crate"), 1),
+                new SignalDropzonePlacement(Cell, "MultiBox", ClassPaths.BpSignalMultiDropzoneC, new DropBox(default, s_press, ["Carryable.MultiPowerStation"], "/Game/Crate.Crate"), 1),
             ],
             [new PoweredDoor(Cell, "StandaloneDoor", true)]),
     ];
