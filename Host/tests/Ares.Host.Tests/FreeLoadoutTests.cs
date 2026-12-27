@@ -233,6 +233,63 @@ public sealed class FreeLoadoutTests
         Assert.Null(store.ReservedTicketId);
     }
 
+    [Fact]
+    public void Shipped_extended_free_loadout_meets_item_requirements()
+    {
+        AresContent content = AresContent.Load(FindContentDirectory());
+        FreeLoadoutExtendedRules extended = Assert.IsType<FreeLoadoutExtendedRules>(content.FreeLoadout.Extended);
+
+        Assert.Equal(37, extended.Weapons.Count);
+        Assert.DoesNotContain(extended.Weapons, w => w.AmmoItem == "DA_Item_LauncherAmmo");
+        Assert.DoesNotContain(extended.Weapons, w => w.Item.StartsWith("DA_Redirector_", StringComparison.Ordinal));
+        Assert.Contains(extended.Weapons, w => w.Item == "DA_Item_BattleRifle_LeverAction_01");
+        Assert.Contains(extended.Weapons, w => w.Item == "DA_Item_BattleRifle_LeverAction_01_Ascended");
+
+        FreeLoadoutQuickUsePool bandages = Assert.Single(extended.QuickUsePools, p => p.Name == "bandages");
+        Assert.Equal(3, bandages.MaxQuantity);
+
+        FreeLoadoutConfig config = new(content.FreeLoadout);
+        PlayerLoadoutState state = config.BuildLoadoutState(s_now, _ => 0, extended: true);
+        Assert.Equal(content.FreeLoadout.Augment, state.Augment?.Type);
+        Assert.Equal(content.FreeLoadout.Shield, state.Shield?.Type);
+        Assert.Equal(extended.Weapons[0].Item, state.MainWeapon?.Type);
+        Assert.NotEmpty(state.Backpack.Items);
+        Assert.NotEmpty(state.QuickUse.Items);
+    }
+
+    [Fact]
+    public void CheckItems_refuses_unknown_extended_weapon_item()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"ares-free-loadout-ext-{Guid.NewGuid():N}");
+        try
+        {
+            _ = SyntheticHost.Content(tempDir);
+            File.WriteAllText(Path.Combine(tempDir, AresContent.FreeLoadoutFile), $$"""
+                {
+                  "augment": "{{ItemTechnicalNames.RubberDuck}}",
+                  "shield": "{{ItemTechnicalNames.Wires}}",
+                  "kits": [{ "weapon": "{{ItemTechnicalNames.MetalParts}}", "backpack": [], "quickUse": [] }],
+                  "extended": {
+                    "quickUsePools": [],
+                    "weapons": [{ "item": "DA_Item_DoesNotExist", "tier": 1, "ammoItem": "{{ItemTechnicalNames.Wires}}", "ammoQuantity": 1 }]
+                  }
+                }
+                """);
+            AresContent content = AresContent.Load(tempDir);
+            LoadoutDefinitions items = content.ItemDefinitions(SyntheticHost.Data);
+
+            AresContentException error = Assert.Throws<AresContentException>(() => content.CheckItems(SyntheticHost.Data, items));
+            Assert.Contains("extended.weapons.item names DA_Item_DoesNotExist", error.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
     private static void AssertSameLoadout(PlayerLoadoutState expected, PlayerLoadoutState actual)
     {
         Assert.Equal(expected.Augment, actual.Augment);
