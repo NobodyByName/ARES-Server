@@ -4,6 +4,7 @@ using System.Runtime.Loader;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 
@@ -220,6 +221,31 @@ public sealed class PluginCodeTests : IDisposable
         });
 
         Assert.Contains("is not here: Ares.Common.Game.Plugins.Gone, Ares.Gone.dll.", Assert.Throws<PluginException>(() => LoadCode()).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Plugins_whose_dll_has_the_name_for_it_can_use_what_is_internal_but_not_what_is_private()
+    {
+        Install("one", dll: folder => Calls(folder, "AresHostPlugin", "ValidId"), members: Named("AresHostPlugin"));
+        Install("two", dll: folder => Calls(folder, "AresHostPlugin", "ValidId"), members: Named("AresHostPlugin"));
+        Assert.Equal(["one", "two"], LoadCode().Select(plugin => plugin.Plugin.Id));
+
+        Install("other-name", dll: folder => Calls(folder, "Tested", "ValidId"));
+        Assert.Contains("InventorySnapshots.ValidId (not public)", Assert.Throws<PluginException>(() => LoadCode(Load("one", "two"))).Message, StringComparison.Ordinal);
+
+        Install("private", dll: folder => Calls(folder, "AresHostPlugin", "ValidText"), members: Named("AresHostPlugin"));
+        Assert.Contains("InventorySnapshots.ValidText (not public)", Assert.Throws<PluginException>(() => LoadCode(Load("one", "two", "other-name"))).Message, StringComparison.Ordinal);
+        return;
+
+        static string Named(string dll) => $""", "hooks": 1, "host": "{dll}.dll" """;
+
+        // The constructor calls a method of ARES that takes a text.
+        static void Calls(string folder, string name, string method) => Emit(folder, name, module => Plugin(module, "Works", il =>
+        {
+            il.Emit(OpCodes.Ldnull);
+            il.Emit(OpCodes.Call, typeof(InventorySnapshots).GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic)!);
+            il.Emit(OpCodes.Pop);
+        }));
     }
 
     [Fact]

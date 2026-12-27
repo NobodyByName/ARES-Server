@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
+using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 
 namespace Ares.Common.Game.Plugins;
@@ -52,8 +53,9 @@ internal sealed class PluginReferences
         HashSet<AssemblyReferenceHandle> own = CheckAssemblies(reader, main);
         Module module = assembly.ManifestModule;
         bool anyAccess = reader.TypeDefinitions.Any(type => reader.GetString(reader.GetTypeDefinition(type).Name) == IgnoresAccessChecks);
+        string? user = assembly.GetName().Name;
         HashSet<TypeReferenceHandle> missing = [.. reader.TypeReferences.Where(type => IsOwn(reader, type, own)
-            && !Resolve(NameOf(reader, type), () => module.ResolveType(MetadataTokens.GetToken(type)), anyAccess))];
+            && !Resolve(NameOf(reader, type), () => module.ResolveType(MetadataTokens.GetToken(type)), anyAccess, user))];
 
         foreach (MemberReferenceHandle handle in reader.MemberReferences)
         {
@@ -65,7 +67,7 @@ internal sealed class PluginReferences
 
             string name = reader.GetString(member.Name);
             string called = NameOf(reader, owner, name);
-            Resolve(called, () => module.ResolveMember(MetadataTokens.GetToken(handle)), anyAccess,
+            Resolve(called, () => module.ResolveMember(MetadataTokens.GetToken(handle)), anyAccess, user,
                 () => module.ResolveType(MetadataTokens.GetToken(owner)).GetMember(name, AllMembers).Length > 0 ? $"{called} (changed)" : called);
         }
 
@@ -109,11 +111,11 @@ internal sealed class PluginReferences
     }
 
     // Whether the plugin can use a type or member, as far as that can be known.
-    private bool Resolve(string name, Func<MemberInfo?> resolve, bool anyAccess, Func<string>? whenMissing = null)
+    private bool Resolve(string name, Func<MemberInfo?> resolve, bool anyAccess, string? user, Func<string>? whenMissing = null)
     {
         try
         {
-            if (resolve() is not { } member || anyAccess || IsOpen(member))
+            if (resolve() is not { } member || anyAccess || IsOpen(member, user))
             {
                 return true;
             }
@@ -167,13 +169,20 @@ internal sealed class PluginReferences
         }
     }
 
-    private static bool IsOpen(MemberInfo member) => member switch
+    private static bool IsOpen(MemberInfo member, string? user) => member switch
     {
-        Type type => type.IsVisible || type is { IsNestedFamily: true, DeclaringType.IsVisible: true } or { IsNestedFamORAssem: true, DeclaringType.IsVisible: true },
-        MethodBase method => method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly,
-        FieldInfo field => field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly,
+        Type type => type.IsVisible || type is { IsNestedFamily: true, DeclaringType.IsVisible: true } or { IsNestedFamORAssem: true, DeclaringType.IsVisible: true }
+            || (!IsPrivate(type) && IsFriend(type.Assembly, user)),
+        MethodBase method => method.IsPublic || method.IsFamily || method.IsFamilyOrAssembly || (!method.IsPrivate && IsFriend(method.Module.Assembly, user)),
+        FieldInfo field => field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly || (!field.IsPrivate && IsFriend(field.Module.Assembly, user)),
         _ => true,
     };
+
+    private static bool IsPrivate(Type? type) => type is not null && (type.IsNestedPrivate || IsPrivate(type.DeclaringType));
+
+    // ARES opens its internal members to the names a plugin's DLL has when its author wants them.
+    private static bool IsFriend(Assembly ares, string? user) =>
+        ares.GetCustomAttributes<InternalsVisibleToAttribute>().Any(friend => friend.AssemblyName == user);
 
     private static bool IsOwn(MetadataReader reader, TypeReferenceHandle type, HashSet<AssemblyReferenceHandle> own)
     {
