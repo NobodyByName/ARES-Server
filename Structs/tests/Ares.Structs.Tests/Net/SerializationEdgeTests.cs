@@ -32,6 +32,7 @@ public sealed class SerializationEdgeTests
         Assert.Throws<InvalidPacketException>(() => UniqueNetId.Read(new BitReader([0x02])));
 
         // Encoded with size 0 is rejected.
+        // ReSharper disable once UseUtf8StringLiteral
         Assert.Throws<InvalidPacketException>(() => UniqueNetId.Read(new BitReader([0x09, 0x00])));
 
         // Padded encoded whose leading nibble is non-zero is rejected.
@@ -57,8 +58,8 @@ public sealed class SerializationEdgeTests
         Assert.Equal(0, reader.Remaining);
 
         // Min(|component|) >= 2^52 with |component * scale| < 2^62 uses unscaled integer path.
-        double big = 1L << 53;
-        Vector3D unscaled = new(big, -big, big + 2);
+        const double Big = 1L << 53;
+        Vector3D unscaled = new(Big, -Big, Big + 2);
         writer = new BitWriter();
         QuantizedVector.Write(writer, unscaled, QuantizedVector.Hundredths);
         reader = new BitReader(writer.ToArray(), writer.Length);
@@ -92,7 +93,7 @@ public sealed class SerializationEdgeTests
     [Fact]
     public void Prediction_key_round_trips_and_rejects_non_positive_valid_numbers()
     {
-        foreach (PredictionKey key in (PredictionKey[])[PredictionKey.None, new(0, true), new(1, false), new(short.MaxValue, true)])
+        foreach (PredictionKey key in (PredictionKey[])[PredictionKey.None, new PredictionKey(0, true), new PredictionKey(1), new PredictionKey(short.MaxValue, true)])
         {
             BitWriter writer = new();
             key.Write(writer);
