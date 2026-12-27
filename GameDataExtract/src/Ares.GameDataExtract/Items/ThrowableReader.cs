@@ -33,11 +33,11 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
     private const string NoTrigger = "None";
 
     // UItemBase / UThrowableItem class defaults when the blueprint omits a property.
-    internal const double DefaultChargeTimerDuration = 5;
-    internal const double DefaultThrowingDuration = 1;
-    internal const double DefaultMaxLaunchVelocity = 800;
-    internal const double DefaultLowestLaunchVelocityFactor = 0.05;
-    internal const bool DefaultSpawnOnThrow = true;
+    private const double DefaultChargeTimerDuration = 5;
+    private const double DefaultThrowingDuration = 1;
+    private const double DefaultMaxLaunchVelocity = 800;
+    private const double DefaultLowestLaunchVelocityFactor = 0.05;
+    private const bool DefaultSpawnOnThrow = true;
 
     private readonly ArcBlueprints _blueprints = new(sources);
     private readonly ArcExplosionReader _explosions = new(sources);
