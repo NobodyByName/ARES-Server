@@ -477,7 +477,7 @@ globalThis.AresContent = {
               "name": "Experience and levels",
               "id": "xp-levels",
               "status": "working",
-              "note": "Levels give skill points but no other rewards. Quests, selling, crafting and searching destroyed ARCs give no experience."
+              "note": "Levels give skill points but no other rewards. Selling, crafting and searching destroyed ARCs give no experience."
             },
             {
               "name": "Skill tree",
@@ -488,8 +488,8 @@ globalThis.AresContent = {
             {
               "name": "Quests",
               "id": "quests",
-              "status": "missing",
-              "note": "The objects the maps place for quests can't be used, and their prompts are switched off for everyone; not yet shown in a live run."
+              "status": "present",
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards; not yet shown in a live run. What players do in raids does not count for them yet. The objects the maps place for them can't be used, and their prompts are switched off for everyone. Daily, weekly, mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",

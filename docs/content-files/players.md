@@ -42,7 +42,7 @@ The `downed` section only matters when `lethal` is `true`:
 `experience.json` sets what earns experience in a raid. Host adds it to the player's total when their raid ends,
 extracted or not.
 
-Each level gives skill points, set in the [skill tree](#skill-tree). Quests, selling, crafting and buying give no experience.
+Each level gives skill points, set in the [skill tree](#skill-tree). [Quests](quests.md) give experience of their own. Selling, crafting and buying give none.
 
 | Field | Meaning |
 | --- | --- |
