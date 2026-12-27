@@ -37,6 +37,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private bool _reloadDown;
     private uint _frame;
     private uint _firedFrame;
+    private WeaponAim? _lastAim;
     private (int, int, int, int, int, int, int) _signature;
 
     public uint Version { get; private set; }
@@ -309,16 +310,28 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>The pellets of the latest shot of the gun in hand hit what its client says, even when the gun is on its way out of it.</summary>
     private void LandPellets(WeaponAim? aim, PelletHits? pellets, uint frame)
     {
-        if (pellets is null || _active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || gun.Firing.Land(pellets, frame) is not { } range)
+        if (aim is not null)
+        {
+            _lastAim = aim;
+        }
+
+        if (pellets is null || _active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun))
+        {
+            return;
+        }
+
+        if ((aim ?? _lastAim) is not { } from || _shots.Latest(active) is not { } shot)
+        {
+            return;
+        }
+
+        if (gun.Firing.Land(pellets, frame) is not { } range)
         {
             return;
         }
 
         Version++;
-        if (aim is { } from && _shots.Latest(active) is { } shot)
-        {
-            Struck?.Invoke(new PelletStrike(shot, from, pellets, range));
-        }
+        Struck?.Invoke(new PelletStrike(shot, from, pellets, range));
     }
 
     /// <summary>Whether a Snap Hook is in hand and not being put away.</summary>
