@@ -54,19 +54,7 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         RaidScenario offered = scenarios.Find(queue.Scenario) ?? throw new AllocationUnavailableException($"Host does not offer the scenario {queue.Scenario}");
         int gamePort = launch.GamePort + slot;
         int controlPort = launch.ControlPort + slot;
-        ProcessStartInfo info = new(launch.Executable)
-        {
-            UseShellExecute = false,
-            // Kept open for the Raid's lifetime: it stops once the Host is gone.
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (string argument in Arguments(launch, offered, queue.MapCondition, gamePort, controlPort))
-        {
-            info.ArgumentList.Add(argument);
-        }
-
+        ProcessStartInfo info = StartInfo(launch, Arguments(launch, offered, queue.MapCondition, gamePort, controlPort));
         Process process = new() { StartInfo = info, EnableRaisingEvents = true };
         string? lastError = null;
         process.OutputDataReceived += (_, line) => Forward(slot, line.Data);
@@ -97,6 +85,18 @@ internal sealed class RaidProcesses(RaidLaunch launch, RaidScenarios scenarios, 
         return new RaidProcess(process, new SessionAllocatorClient(new Uri($"http://127.0.0.1:{Text(controlPort)}"), launch.OperatorToken),
             () => Volatile.Read(ref lastError));
     }
+
+    /// <summary>What starts an ARES-Raid, with its input and output in Host's hands.</summary>
+    /// <param name="launch">How Host starts them.</param>
+    /// <param name="arguments">Its command line.</param>
+    internal static ProcessStartInfo StartInfo(RaidLaunch launch, IEnumerable<string> arguments) => new(launch.Executable, arguments)
+    {
+        UseShellExecute = false,
+        // Kept open for the Raid's lifetime: it stops once the Host is gone.
+        RedirectStandardInput = true,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+    };
 
     /// <summary>The command line of an ARES-Raid.</summary>
     /// <param name="launch">How Host starts them.</param>

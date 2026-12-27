@@ -57,6 +57,8 @@ public sealed record RaidConfiguration
                                       content-dir)
           --plugins-dir <dir>         Folder with the plugins whose code the raid runs (default none; ARES-Host passes
                                       its copy of the operator's plugins when one has code for raids)
+          --check-plugins             Load and start the plugins, then exit without hosting a raid: 0 when they work, 2 when
+                                      one doesn't (ARES-Host does this once when it starts)
           --log-file <path>           Also append JSON events to a file
           --console <mode>            Log output: plain (readable lines, default) or json. Raid takes no commands:
                                       operators control raids through ARES-Host's raid commands
@@ -112,6 +114,9 @@ public sealed record RaidConfiguration
     /// <summary>Folder with the plugins, or null for none.</summary>
     public string? PluginsDirectory { get; private init; }
 
+    /// <summary>Only load and start the plugins, then exit.</summary>
+    public bool CheckPlugins { get; private init; }
+
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
 
@@ -124,7 +129,7 @@ public sealed record RaidConfiguration
     /// <exception cref="CommandLineException">Invalid usage.</exception>
     public static RaidConfiguration Parse(IReadOnlyList<string> args)
     {
-        CommandLineArguments arguments = CommandLineArguments.Parse(args, new HashSet<string> { "help", "version", "stop-on-input-close" });
+        CommandLineArguments arguments = CommandLineArguments.Parse(args, new HashSet<string> { "help", "version", "stop-on-input-close", "check-plugins" });
         if (arguments.HelpRequested)
         {
             throw new HelpRequestedException();
@@ -159,6 +164,7 @@ public sealed record RaidConfiguration
         double gearWearRate = arguments.GetDouble("gear-wear-rate", RaidSettings.DefaultGearWearRate);
         int startElapsedSeconds = arguments.GetInt32("start-elapsed-seconds", 0);
         bool stopOnInputClose = arguments.Has("stop-on-input-close");
+        bool checkPlugins = arguments.Has("check-plugins");
         string consoleMode = arguments.GetString("console", "plain")!;
         string? logFile = arguments.GetString("log-file");
         arguments.RejectUnknown();
@@ -232,6 +238,11 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--advertise-host and --control-token-file are required");
         }
 
+        if (checkPlugins && pluginsDirectory is null)
+        {
+            throw new CommandLineException("--check-plugins needs --plugins-dir");
+        }
+
         if (string.IsNullOrWhiteSpace(map) || string.IsNullOrWhiteSpace(scenario))
         {
             throw new CommandLineException("--map and --scenario are required");
@@ -262,6 +273,7 @@ public sealed record RaidConfiguration
                 GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
                 ContentDirectory = contentDirectory is null ? null : Path.GetFullPath(contentDirectory),
                 PluginsDirectory = pluginsDirectory is null ? null : Path.GetFullPath(pluginsDirectory),
+                CheckPlugins = checkPlugins,
                 MaxPlayers = maxPlayers,
                 FillSeconds = fillSeconds,
                 StopOnInputClose = stopOnInputClose,

@@ -99,6 +99,12 @@ if (configuration.PluginsDirectory is { } pluginsDirectory)
     }
 }
 
+if (configuration.CheckPlugins)
+{
+    // Returning would wait for the threads the plugins started.
+    Environment.Exit(0);
+}
+
 using Socket socket = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
 socket.Bind(new IPEndPoint(configuration.Bind, configuration.Port));
 int port = ((IPEndPoint)socket.LocalEndPoint!).Port;

@@ -112,7 +112,12 @@ public static class HostApplication
             });
         }
 
-        raidStarter ??= configuration.Raids is { } launch ? new RaidProcesses(launch, scenarios, log) : null;
+        if (raidStarter is null && configuration.Raids is { } launch)
+        {
+            RaidPluginCheck.Run(launch, scenarios, log);
+            raidStarter = new RaidProcesses(launch, scenarios, log);
+        }
+
         RaidFleet? raids = raidStarter is null ? null : new RaidFleet(raidStarter, settings.RaidCapacity, configuration.Raids?.Players ?? 1, time,
             settings.RaidStartAttempts);
         AccountDirectory accounts = new(database, time);
