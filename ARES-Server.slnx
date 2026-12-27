@@ -30,6 +30,7 @@
   </Folder>
   <Folder Name="/SamplePlugins/">
     <Project Path="SamplePlugins/ExtendedFreeLoadout/ExtendedFreeLoadout.csproj" />
+    <Project Path="SamplePlugins/PveOnly/PveOnly.csproj" />
   </Folder>
   <Folder Name="/GameDataExtract/">
     <Project Path="GameDataExtract/src/Ares.GameDataExtract/Ares.GameDataExtract.csproj" />

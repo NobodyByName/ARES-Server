@@ -7,4 +7,9 @@
     <ProjectReference Include="../../../Common/tests/Ares.Common.Testing/Ares.Common.Testing.csproj" />
   </ItemGroup>
 
+  <!-- The sample plugin for raids. -->
+  <ItemGroup>
+    <ProjectReference Include="../../../SamplePlugins/PveOnly/PveOnly.csproj" />
+  </ItemGroup>
+
 </Project>
