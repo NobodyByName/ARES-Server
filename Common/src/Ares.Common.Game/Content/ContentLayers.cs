@@ -6,7 +6,11 @@ namespace Ares.Common.Game.Content;
 /// <summary>A folder of changes to the content. Its files have the names and places of content files and hold only what differs.</summary>
 /// <param name="Name">What log lines and errors call it.</param>
 /// <param name="Directory">The folder; it may be missing.</param>
-public sealed record ContentLayer(string Name, string Directory);
+public sealed record ContentLayer(string Name, string Directory)
+{
+    /// <summary>A folder in it that holds something else than content files, or null for none.</summary>
+    public string? OtherFolder { get; init; }
+}
 
 /// <summary>A file of a layer that was merged into the content.</summary>
 /// <param name="Layer">The name of the layer.</param>
@@ -128,6 +132,11 @@ public sealed class ContentLayers(string? contentDirectory, IReadOnlyList<Conten
         }
 
         List<string> files = JsonFiles(layer.Directory);
+        if (layer.OtherFolder is { } other)
+        {
+            files.RemoveAll(file => file.StartsWith($"{other}/", StringComparison.Ordinal));
+        }
+
         return files.Find(file => !AresContent.FileNames.Contains(file, StringComparer.Ordinal)) is { } unknown
             ? throw new AresContentException($"{layer.Name}: {Path.Combine(layer.Directory, unknown)}: this ARES has no content file {unknown}. "
                 + "A file of changes has the name and the folder of the content file it changes.")
@@ -182,7 +191,10 @@ public sealed class ContentLayers(string? contentDirectory, IReadOnlyList<Conten
         return content;
     }
 
-    private static JsonNode? Read(string path, Func<string, AresContentException> invalid)
+    /// <summary>Reads a JSON file, as strictly as the content files.</summary>
+    /// <param name="path">The file.</param>
+    /// <param name="invalid">Makes the error for a file that is not valid JSON.</param>
+    internal static JsonNode? Read(string path, Func<string, AresContentException> invalid)
     {
         try
         {

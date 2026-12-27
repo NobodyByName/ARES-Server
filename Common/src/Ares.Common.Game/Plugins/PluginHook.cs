@@ -1,0 +1,56 @@
+using System.Reflection;
+
+namespace Ares.Common.Game.Plugins;
+
+/// <summary>
+/// One hook: the plugins that override it, in load order. Calling a hook nobody overrides costs a look at an empty array. What a plugin throws is
+/// logged, and its answer to that call is left out. Callers pass what the hook needs as arguments, so that a call makes no garbage.
+/// </summary>
+/// <typeparam name="TPlugin">The class that declares the hook.</typeparam>
+public sealed class PluginHook<TPlugin>
+    where TPlugin : AresPlugin
+{
+    private readonly string _name;
+    private readonly TPlugin[] _plugins;
+    private readonly PluginFailures _failures;
+
+    /// <summary>Finds the plugins that override a hook.</summary>
+    /// <param name="name">The name of the method, of which <typeparamref name="TPlugin"/> declares one.</param>
+    /// <param name="plugins">The loaded plugins, in load order.</param>
+    /// <param name="failures">Where what they throw is logged.</param>
+    public PluginHook(string name, IEnumerable<TPlugin> plugins, PluginFailures failures)
+    {
+        MethodInfo hook = typeof(TPlugin).GetMethod(name) ?? throw new ArgumentException($"{typeof(TPlugin).Name} has no hook {name}", nameof(name));
+        _name = name;
+        _plugins = [.. plugins.Where(plugin => Overrides(plugin.GetType(), hook))];
+        _failures = failures;
+    }
+
+    /// <summary>Has each plugin change a value: each gets what the one before it made of it.</summary>
+    /// <param name="value">ARES's own value.</param>
+    /// <param name="arguments">What else the hook takes.</param>
+    /// <param name="change">Calls the hook.</param>
+    /// <returns>The value to use.</returns>
+    public T Change<T, TArguments>(T value, TArguments arguments, Func<TPlugin, T, TArguments, T> change)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        foreach (TPlugin plugin in _plugins)
+        {
+            try
+            {
+                // Plugins may be compiled without null checks.
+                value = change(plugin, value, arguments) ?? throw new InvalidOperationException($"{_name} returned null");
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                _failures.Add(plugin, _name, error);
+            }
+        }
+
+        return value;
+    }
+
+    private static bool Overrides(Type plugin, MethodInfo hook) =>
+        plugin.GetMethods().Any(method => method.DeclaringType != typeof(TPlugin) && method.GetBaseDefinition() == hook);
+}

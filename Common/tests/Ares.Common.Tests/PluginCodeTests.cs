@@ -1,0 +1,311 @@
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Runtime.Loader;
+using System.Text.Json.Nodes;
+using Ares.Common.Game.Content;
+using Ares.Common.Game.Plugins;
+using Ares.Common.Logging;
+
+namespace Ares.Common.Tests;
+
+/// <summary>How the code of plugins is copied, loaded and called, and what happens when it is broken.</summary>
+public sealed class PluginCodeTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "ares-plugin-code-" + Guid.NewGuid().ToString("N"));
+    private readonly StringWriter _log = new();
+
+    private string Copies => Path.Combine(_directory, "copies");
+
+    private ContentLayer Changes => new("my-changes", Path.Combine(_directory, "my-changes"));
+
+    private JsonNode[] Logged => [.. _log.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonNode.Parse(line)!)];
+
+    public void Dispose()
+    {
+        _log.Dispose();
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Plugins_without_code_stay_where_they_are()
+    {
+        Install("values", dll: null);
+        Directory.CreateDirectory(Path.Combine(Copies, "of-the-last-start"));
+
+        InstalledPlugins installed = Load();
+
+        Assert.Equal(installed.On, PluginCopies.Write(installed, Changes, Copies).On);
+        Assert.False(Directory.Exists(Copies));
+    }
+
+    [Fact]
+    public void A_copy_has_the_settings_of_the_plugin_with_the_operators_on_top()
+    {
+        Install("tested", settings: """{"speed": 1, "names": ["a", "b"], "inner": {"kept": 1, "changed": 1}}""");
+        Change("tested", """{"names": ["c"], "inner": {"changed": 2}}""");
+        InstalledPlugins installed = Load();
+
+        InstalledPlugin copy = Assert.Single(PluginCopies.Write(installed, Changes, Copies).On);
+        TestedSettings settings = new PluginContext(copy, new JsonEventLog(_log)).Settings<TestedSettings>();
+
+        Assert.Equal(Path.Combine(Copies, "tested"), copy.Directory);
+        Assert.True(File.Exists(Path.Combine(copy.Directory, "Tested.dll")));
+        Assert.Equal((1, 1, 2, 2), (settings.Speed, settings.Inner.Kept, settings.Inner.Changed, copy.ChangedSettings));
+        Assert.Equal(["c"], settings.Names);
+        Assert.Contains("\"a\"", File.ReadAllText(Path.Combine(installed.On[0].Directory, InstalledPlugin.SettingsFile)), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("tested", """{"sped": 2}""", "sped: the plugin tested 1.0 has no such setting")]
+    [InlineData("tested", "[]", "must be an object")]
+    [InlineData("tested", "{", "tested.json")]
+    [InlineData("no-settings", """{"speed": 2}""", "the plugin no-settings has no settings")]
+    [InlineData("missing", """{"speed": 2}""", "no plugin missing is installed")]
+    [InlineData("inner/tested", """{"speed": 2}""", "no plugin inner/tested is installed")]
+    public void Settings_that_fit_no_plugin_are_refused(string id, string text, string expected)
+    {
+        Install("tested", settings: """{"speed": 1}""");
+        Install("no-settings");
+        Change(id, text);
+
+        string message = Assert.Throws<AresContentException>(() => PluginCopies.Write(Load(), Changes, Copies)).Message;
+
+        Assert.StartsWith("my-changes: ", message, StringComparison.Ordinal);
+        Assert.Contains(expected, message.Replace('\\', '/'), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_settings_of_a_plugin_that_is_off_may_stay()
+    {
+        Install("tested", settings: """{"speed": 1}""");
+        Change("tested", """{"sped": 2}""");
+
+        Assert.Empty(PluginCopies.Write(Load("tested"), Changes, Copies).On);
+        Assert.Empty(new ContentLayers(ShippedContentDirectory(), [Changes with { OtherFolder = PluginCopies.ChangesFolder }], Path.Combine(_directory, "merged")).Load().Directory
+            .Replace(ShippedContentDirectory(), "", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("""{"speed": "fast"}""")]
+    [InlineData("""{"speed": 1, "unknown": 1}""")]
+    [InlineData("null")]
+    public void Settings_that_do_not_fit_the_plugins_type_are_refused(string settings)
+    {
+        Install("tested", settings: settings);
+        PluginContext context = new(Load().On[0], new JsonEventLog(_log));
+
+        Assert.Contains(InstalledPlugin.SettingsFile, Assert.Throws<PluginException>(context.Settings<TestedSettings>).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(""", "hooks": 1, "host": "../Tested.dll" """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "host": "bin\\Tested.dll" """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "host": "Tested.exe" """, "in the plugin's own folder")]
+    [InlineData(""", "hooks": 1, "host": "Missing.dll" """, "has no Missing.dll")]
+    [InlineData(""", "host": "Tested.dll" """, "needs \"hooks\"")]
+    [InlineData(""", "hooks": 0, "host": "Tested.dll" """, "needs \"hooks\"")]
+    [InlineData(""", "hooks": 99, "host": "Tested.dll" """, "needs hook level 99")]
+    public void A_manifest_names_a_dll_in_its_folder_and_a_hook_level_this_ares_has(string members, string expected)
+    {
+        Install("tested", members: members);
+        string message = Assert.Throws<PluginException>(() => Load()).Message;
+        Assert.StartsWith("plugin tested", message, StringComparison.Ordinal);
+        Assert.Contains(expected, message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_plugin_is_loaded_with_its_id_log_and_settings()
+    {
+        Install("tested", dll: folder => Emit(folder, "Tested", module => Plugin(module, "Works")));
+
+        AresPlugin plugin = Assert.Single(LoadCode());
+        plugin.Plugin.Log("hello");
+
+        Assert.Equal("tested", plugin.Plugin.Id);
+        Assert.Equal("""{"plugin":"tested","plugin_message":"hello"}""", Without(Logged[0], "time").ToJsonString());
+    }
+
+    [Fact]
+    public void A_broken_dll_stops_the_server_with_the_name_of_its_plugin()
+    {
+        Refused("exactly one class that extends AresPlugin, and has 0", folder => Emit(folder, "Tested", _ => { }));
+        Refused("exactly one class that extends AresPlugin, and has 2", folder => Emit(folder, "Tested", module =>
+        {
+            Plugin(module, "One");
+            Plugin(module, "Two");
+        }));
+        Refused("its constructor threw InvalidOperationException: on purpose", folder => Emit(folder, "Tested", module => Plugin(module, "Throws", il =>
+        {
+            il.Emit(OpCodes.Ldstr, "on purpose");
+            il.Emit(OpCodes.Newobj, typeof(InvalidOperationException).GetConstructor([typeof(string)])!);
+            il.Emit(OpCodes.Throw);
+        })));
+        Refused("cannot load Tested.dll", folder => File.WriteAllText(Path.Combine(folder, "Tested.dll"), "no DLL"));
+        return;
+
+        void Refused(string expected, Action<string> dll)
+        {
+            // In a folder of its own each time: a process loads what is at a path only once.
+            string plugins = Path.Combine(_directory, "broken", Guid.NewGuid().ToString("N"));
+            Install("tested", dll: dll);
+            Directory.CreateDirectory(plugins);
+            Directory.Move(Path.Combine(_directory, "plugins", "tested"), Path.Combine(plugins, "tested"));
+            InstalledPlugins installed = InstalledPlugins.Load(plugins, []);
+            string message = Assert.Throws<PluginException>(() => PluginLoader.Load<AresPlugin>(installed, manifest => manifest.Host, new JsonEventLog(_log))).Message;
+            Assert.StartsWith("plugin tested: ", message, StringComparison.Ordinal);
+            Assert.Contains(expected, message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void The_servers_own_assemblies_win_over_copies_in_the_plugins_folder()
+    {
+        Install("tested", dll: folder =>
+        {
+            Emit(folder, "Tested", module => Plugin(module, "Works"));
+            Emit(folder, "OnlyThePluginHasIt", module => module.DefineType("Library", TypeAttributes.Public).CreateType());
+            foreach (Assembly own in new[] { typeof(AresPlugin).Assembly, typeof(JsonEventLog).Assembly })
+            {
+                File.Copy(own.Location, Path.Combine(folder, Path.GetFileName(own.Location)));
+            }
+        });
+        string folder = Load().On[0].Directory;
+        PluginLoadContext context = new("tested", Path.Combine(folder, "Tested.dll"));
+
+        Assembly library = context.LoadFromAssemblyName(new AssemblyName("OnlyThePluginHasIt"));
+
+        // Loading works only if the plugin's base is the server's AresPlugin, and not the one of the copy next to it.
+        Assert.Single(LoadCode());
+        Assert.Same(typeof(AresPlugin).Assembly, context.LoadFromAssemblyName(new AssemblyName("Ares.Common.Game, Version=99.0.0.0")));
+        Assert.Same(typeof(object).Assembly, context.LoadFromAssemblyName(typeof(object).Assembly.GetName()));
+        Assert.Same(context, AssemblyLoadContext.GetLoadContext(library));
+        Assert.Equal(folder, Path.GetDirectoryName(library.Location));
+    }
+
+    [Fact]
+    public void Each_plugin_changes_what_the_one_before_it_made()
+    {
+        PluginHook<Hooked> hook = Hook(new Appends("a"), new Unhooked(), new Appends("b"));
+        Assert.Equal("ares-1-a-b", hook.Change("ares-1", 0, static (plugin, value, _) => plugin.Name(value)));
+        Assert.Empty(Logged);
+    }
+
+    [Fact]
+    public void What_a_plugin_throws_is_logged_once_and_its_answer_left_out()
+    {
+        PluginHook<Hooked> hook = Hook(new Appends("a"), new Throws(), new ReturnsNull(), new Appends("b"));
+        for (int call = 0; call < 3; call++)
+        {
+            Assert.Equal("ares-a-b", hook.Change("ares", 0, static (plugin, value, _) => plugin.Name(value)));
+        }
+
+        Assert.Equal(["Throws", "ReturnsNull"], Logged.Select(line => (string)line["plugin"]!));
+        Assert.All(Logged, line => Assert.Equal(("ERROR", "Name", 1), ((string)line["level"]!, (string)line["hook"]!, (int)line["times"]!)));
+        Assert.Contains("on purpose", (string)Logged[0]["plugin_exception"]!, StringComparison.Ordinal);
+    }
+
+    private PluginHook<Hooked> Hook(params Hooked[] plugins)
+    {
+        foreach (Hooked plugin in plugins)
+        {
+            plugin.Plugin = new NamedContext(plugin.GetType().Name);
+        }
+
+        return new PluginHook<Hooked>(nameof(Hooked.Name), plugins, new PluginFailures(new JsonEventLog(_log)));
+    }
+
+    private static string ShippedContentDirectory() => Testing.ShippedContent.Directory;
+
+    private static JsonObject Without(JsonNode line, string field)
+    {
+        JsonObject copy = line.DeepClone().AsObject();
+        copy.Remove(field);
+        return copy;
+    }
+
+    private InstalledPlugins Load(params string[] off) => InstalledPlugins.Load(Path.Combine(_directory, "plugins"), off);
+
+    private IReadOnlyList<AresPlugin> LoadCode() => PluginLoader.Load<AresPlugin>(Load(), manifest => manifest.Host, new JsonEventLog(_log));
+
+    private void Change(string id, string text)
+    {
+        string file = Path.Combine(Changes.Directory, PluginCopies.ChangesFolder, id + ".json");
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, text);
+    }
+
+    private void Install(string id, string members = """, "hooks": 1, "host": "Tested.dll" """, string? settings = null) =>
+        Install(id, folder => File.WriteAllText(Path.Combine(folder, "Tested.dll"), ""), members, settings);
+
+    private void Install(string id, Action<string>? dll, string members = """, "hooks": 1, "host": "Tested.dll" """, string? settings = null)
+    {
+        string folder = Path.Combine(_directory, "plugins", id);
+        Directory.CreateDirectory(folder);
+        dll?.Invoke(folder);
+        File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), $$"""{"id": "{{id}}", "name": "Plugin {{id}}", "version": "1.0"{{(dll is null ? "" : members)}}}""");
+        if (settings is not null)
+        {
+            File.WriteAllText(Path.Combine(folder, InstalledPlugin.SettingsFile), settings);
+        }
+    }
+
+    // Writes a DLL, as a plugin's author would compile one.
+    private static void Emit(string folder, string name, Action<ModuleBuilder> types)
+    {
+        PersistedAssemblyBuilder assembly = new(new AssemblyName(name), typeof(object).Assembly);
+        types(assembly.DefineDynamicModule(name));
+        assembly.Save(Path.Combine(folder, name + ".dll"));
+    }
+
+    private static void Plugin(ModuleBuilder module, string name, Action<ILGenerator>? constructor = null)
+    {
+        TypeBuilder type = module.DefineType(name, TypeAttributes.Public, typeof(AresPlugin));
+        ILGenerator il = type.DefineConstructor(MethodAttributes.Public, CallingConventions.Standard, []).GetILGenerator();
+        il.Emit(OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Call, typeof(AresPlugin).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [])!);
+        constructor?.Invoke(il);
+        il.Emit(OpCodes.Ret);
+        type.CreateType();
+    }
+
+    private sealed record TestedSettings(int Speed, IReadOnlyList<string> Names, InnerSettings Inner);
+
+    private sealed record InnerSettings(int Kept, int Changed);
+
+    private abstract class Hooked : AresPlugin
+    {
+        public virtual string Name(string value) => throw new InvalidOperationException("a plugin that does not override a hook is not called");
+    }
+
+    private sealed class Unhooked : Hooked;
+
+    private sealed class Appends(string text) : Hooked
+    {
+        public override string Name(string value) => $"{value}-{text}";
+    }
+
+    private sealed class Throws : Hooked
+    {
+        public override string Name(string value) => throw new InvalidOperationException("on purpose");
+    }
+
+    private sealed class ReturnsNull : Hooked
+    {
+        public override string Name(string value) => null!;
+    }
+
+    private sealed class NamedContext(string id) : IPluginContext
+    {
+        public string Id => id;
+
+        public void Log(string message)
+        {
+        }
+
+        public T Settings<T>()
+            where T : class => throw new NotSupportedException();
+    }
+}

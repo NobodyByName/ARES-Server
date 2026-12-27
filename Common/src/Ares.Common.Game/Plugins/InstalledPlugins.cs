@@ -7,10 +7,16 @@ namespace Ares.Common.Game.Plugins;
 /// <param name="Directory">Its folder.</param>
 public sealed record InstalledPlugin(PluginManifest Manifest, string Directory)
 {
+    /// <summary>The name of the file with its settings.</summary>
+    public const string SettingsFile = "settings.json";
+
     private const string ContentFolder = "content";
 
     /// <summary>Its changes to the content.</summary>
     public ContentLayer Content => new($"plugin {Manifest.Id}", Path.Combine(Directory, ContentFolder));
+
+    /// <summary>How many of its settings the operator changed.</summary>
+    public int ChangedSettings { get; init; }
 }
 
 /// <summary>The plugins of a server. Every folder in the plugins folder is one, and is on unless the operator turned it off.</summary>

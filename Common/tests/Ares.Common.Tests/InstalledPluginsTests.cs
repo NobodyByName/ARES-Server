@@ -60,7 +60,7 @@ public sealed class InstalledPluginsTests : IDisposable
     [InlineData(""", "incompatible": ["other"]""", "plugin tested does not work with the plugin other")]
     [InlineData(""", "after": ["other"]""", "other, tested cannot be put in order")]
     [InlineData(""", "requires": [null]""", "only ids in its lists")]
-    [InlineData(""", "raid": "Tested.dll" """, "plugin tested")]
+    [InlineData(""", "raids": "Tested.dll" """, "plugin tested")]
     public void Plugins_that_do_not_fit_together_are_refused(string members, string expected)
     {
         Install("other", """, "after": ["tested"]""");

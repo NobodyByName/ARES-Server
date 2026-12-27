@@ -24,6 +24,8 @@ public sealed class PluginException : Exception
 /// <param name="Id">Its id, which is the name of its folder too.</param>
 /// <param name="Name">What operators read.</param>
 /// <param name="Version">Its version, in whatever form its author likes.</param>
+/// <param name="Hooks">The hook level its code needs (<see cref="HookLevel"/>); null when it has no code.</param>
+/// <param name="Host">The DLL in its folder that Host loads, or null for none.</param>
 /// <param name="Requires">Ids of the plugins it does not work without. They load before it.</param>
 /// <param name="After">Ids of plugins that load before it when they are installed.</param>
 /// <param name="Incompatible">Ids of plugins it does not work with.</param>
@@ -31,12 +33,17 @@ public sealed partial record PluginManifest(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("version")] string Version,
+    [property: JsonPropertyName("hooks")] int? Hooks = null,
+    [property: JsonPropertyName("host")] string? Host = null,
     [property: JsonPropertyName("requires")] IReadOnlyList<string>? Requires = null,
     [property: JsonPropertyName("after")] IReadOnlyList<string>? After = null,
     [property: JsonPropertyName("incompatible")] IReadOnlyList<string>? Incompatible = null)
 {
     /// <summary>The name of the file in a plugin's folder.</summary>
     public const string FileName = "plugin.json";
+
+    /// <summary>The level of this ARES's hooks. It goes up when hooks are added; released hooks do not change.</summary>
+    public const int HookLevel = 1;
 
     private static readonly JsonSerializerOptions s_options = new()
     {
@@ -45,6 +52,10 @@ public sealed partial record PluginManifest(
         RespectRequiredConstructorParameters = true,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
+
+    /// <summary>Whether the plugin has code, which can do everything the server can.</summary>
+    [JsonIgnore]
+    public bool HasCode => Host is not null;
 
     /// <summary>Reads the manifest of the plugin in <paramref name="directory"/>.</summary>
     /// <exception cref="PluginException">There is none, or it is malformed.</exception>
@@ -79,9 +90,48 @@ public sealed partial record PluginManifest(
         }
 
         IEnumerable<string?> others = [.. manifest.Requires ?? [], .. manifest.After ?? [], .. manifest.Incompatible ?? []];
-        return string.IsNullOrWhiteSpace(manifest.Name) || string.IsNullOrWhiteSpace(manifest.Version) || others.Contains(null)
-            ? throw new PluginException($"plugin {folder}: {path} needs a name and a version, and only ids in its lists.")
-            : manifest;
+        if (string.IsNullOrWhiteSpace(manifest.Name) || string.IsNullOrWhiteSpace(manifest.Version) || others.Contains(null))
+        {
+            throw new PluginException($"plugin {folder}: {path} needs a name and a version, and only ids in its lists.");
+        }
+
+        manifest.CheckCode(directory);
+        return manifest;
+    }
+
+    private void CheckCode(string directory)
+    {
+        if (Hooks > HookLevel)
+        {
+            throw new PluginException($"plugin {Id} needs hook level {Hooks}, and this ARES has {HookLevel}. Update ARES, or use an older version of the plugin.");
+        }
+
+        if (HasCode && Hooks is null or < 1)
+        {
+            throw new PluginException($"plugin {Id}: a plugin with a DLL needs \"hooks\" in {FileName}, the hook level it was made for (this ARES has {HookLevel}).");
+        }
+
+        CheckDll("host", Host);
+        return;
+
+        void CheckDll(string member, string? dll)
+        {
+            if (dll is null)
+            {
+                return;
+            }
+
+            // Only a file right in the folder: both kinds of separators are refused on every system.
+            if (dll.IndexOfAny(['/', '\\', ':']) >= 0 || !dll.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new PluginException($"plugin {Id}: \"{member}\" in {FileName} is \"{dll}\". It must be the name of a DLL in the plugin's own folder.");
+            }
+
+            if (!File.Exists(Path.Combine(directory, dll)))
+            {
+                throw new PluginException($"plugin {Id}: {directory} has no {dll}, which {FileName} names as \"{member}\".");
+            }
+        }
     }
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
