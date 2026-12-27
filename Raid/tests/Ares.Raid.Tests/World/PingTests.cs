@@ -379,6 +379,61 @@ public sealed class PingTests
         Assert.All(Arcs.All, arc => Assert.True(TestGameData.Data.PingInfos.TryGetValue(arc.Class.Class, out PingInfo? info) && info.Title is not null, arc.Name));
     }
 
+    [Fact]
+    public void A_ping_on_a_dead_raider_uses_dead_raider_identity()
+    {
+        ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
+        ScriptedPlayer stranger = raid.Join(50);
+        raid.StandAt(stranger, maker.Member.Spawn.Location with { X = maker.Member.Spawn.Location.X + 600 });
+        raid.Run(Settled);
+        stranger.Member.Vitals.Status = Ares.Structs.Game.Characters.PlayerStateStatus.Dead;
+        raid.Run(1);
+
+        Ask(maker, On(new NetObjectReference(stranger.Player.Pawn), null));
+        raid.Run(1);
+
+        Ping ping = Spawned(mate);
+        Assert.Equal((PingCategory.None, true, false), (ping.Information.Category, ping.OnStranger, ping.RequiresSight));
+        Assert.Equal([Tag(GameNames.PingTags.EnemyRaider), Tag(GameNames.PingTags.Dead)], ping.Tags);
+        if (TestGameData.Data.PingInfos.TryGetValue(GameNames.DeadRaiderClass, out PingInfo? deadInfo))
+        {
+            Assert.Equal(deadInfo.Icon, ping.Information.Icon);
+            Assert.Equal(new StringTableText(deadInfo.Title!.Table, deadInfo.Title.Key), ping.Information.Description);
+        }
+    }
+
+    [Fact]
+    public void Non_squad_raiders_hear_global_ping_lines_once_and_never_squad_lines()
+    {
+        ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
+        ScriptedPlayer stranger = raid.Join(50);
+        raid.StandAt(stranger, maker.Member.Spawn.Location with { X = maker.Member.Spawn.Location.X + 600 });
+        raid.Run(Settled);
+
+        Vector3D place = maker.Member.Spawn.Location with { X = maker.Member.Spawn.Location.X + 900 };
+        Ask(maker, At(place) with { Broadcast = PingBroadcast.Squad });
+        raid.Run(1);
+        Assert.Empty(Calls(stranger));
+
+        Ask(maker, At(place) with { Broadcast = PingBroadcast.Global, Intent = PingIntent.Warning });
+        raid.Run(2);
+        PingCall heard = Assert.Single(Calls(stranger));
+        Assert.Equal(FunctionNames.ClientMakeDialogueOnlyPing, heard.Function);
+        Assert.NotNull(heard.Dialogue);
+        Assert.Equal((2, maker.Player.Pawn, maker.Player.Squad, place), (heard.Dialogue.PingId, heard.Dialogue.Pinger, heard.Dialogue.PingerSquad, heard.Dialogue.Position));
+        Assert.Equal(Tag("DialogueIntent.Ping.Danger"), heard.Dialogue.Intent);
+        Assert.Empty(stranger.Channels.PingsShown);
+
+        // Global reply is also heard once by nearby non-squad raiders.
+        Ask(mate, Reply(maker, mate, 2, PingIntent.Accept) with { Broadcast = PingBroadcast.Global });
+        raid.Run(2);
+        List<PingCall> strangerCalls = Calls(stranger);
+        Assert.Equal(2, strangerCalls.Count);
+        Assert.Equal(FunctionNames.ClientMakeDialogueOnlyPing, strangerCalls[1].Function);
+        Assert.Equal(mate.Player.Pawn, strangerCalls[1].Dialogue!.Pinger);
+        Assert.Equal(Tag("DialogueIntent.Ping.Accept"), strangerCalls[1].Dialogue!.Intent);
+    }
+
     private static ScriptedRaiders Party(out ScriptedPlayer first, out ScriptedPlayer second)
     {
         first = new ScriptedPlayer(party: [42, 43]);

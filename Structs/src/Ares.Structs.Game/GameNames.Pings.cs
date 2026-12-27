@@ -39,4 +39,7 @@ public static partial class GameNames
 
     /// <summary>Class of a door, whose ping information is that of every door.</summary>
     public const string DoorClass = "/Game/Pioneer/Interactables/Doors/BP_InteractiveSecurityDoor.BP_InteractiveSecurityDoor_C";
+
+    /// <summary>Class whose ping information carries the dead-raider icon and title.</summary>
+    public const string DeadRaiderClass = "/Game/Pioneer/Maps/Onboarding/Gameplay/BP_DownedRaider_Onboarding.BP_DownedRaider_Onboarding_C";
 }

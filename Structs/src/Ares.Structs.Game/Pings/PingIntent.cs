@@ -161,4 +161,33 @@ public static class PingIntents
         PingIntent.Dibs or PingIntent.Decline => intent == PingIntent.Item,
         _ => false,
     };
+
+    /// <summary>The dialogue intent tag for a ping's spoken line.</summary>
+    /// <param name="intent">The ping's kind.</param>
+    /// <returns>The <c>DialogueIntent.Ping.*</c> tag name, or null when none applies.</returns>
+    public static string? DialogueIntentTag(PingIntent intent) => intent switch
+    {
+        PingIntent.Default => "DialogueIntent.Ping",
+        PingIntent.Accept => "DialogueIntent.Ping.Accept",
+        PingIntent.Reject => "DialogueIntent.Ping.Reject",
+        PingIntent.Removed => "DialogueIntent.Ping.Remove",
+        PingIntent.Attack => "DialogueIntent.Ping.Attack",
+        PingIntent.NeedAmmo => "DialogueIntent.Ping.Request.Ammo",
+        PingIntent.Item => "DialogueIntent.Ping.Item",
+        PingIntent.Location => "DialogueIntent.Ping.Location",
+        PingIntent.Direction => "DialogueIntent.Ping.Direction",
+        PingIntent.Warning => "DialogueIntent.Ping.Danger",
+        PingIntent.AudioHeard => "DialogueIntent.Ping.HeardSomething",
+        PingIntent.SomeonesBeenHere => "DialogueIntent.Ping.SomeonesBeenHere",
+        PingIntent.Regroup => "DialogueIntent.Ping.Regroup",
+        PingIntent.Watching => "DialogueIntent.Ping.Watching",
+        PingIntent.Looting => "DialogueIntent.Ping.Looting",
+        PingIntent.Avoid => "DialogueIntent.Ping.Avoid",
+        PingIntent.NeedHeal => "DialogueIntent.Ping.Request.Heal",
+        PingIntent.WillHeal => "DialogueIntent.Ping.Action.Heal",
+        PingIntent.Quest => "DialogueIntent.Ping.Quest",
+        PingIntent.Dibs => "DialogueIntent.Ping.Dibs",
+        PingIntent.Decline => "DialogueIntent.Ping.Decline",
+        _ => null,
+    };
 }

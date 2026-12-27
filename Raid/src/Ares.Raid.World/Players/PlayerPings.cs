@@ -35,6 +35,7 @@ internal sealed class PlayerPings : IPlayerFamily
 
     private List<PingRequest> _requests = [];
     private List<ShownPing> _shown = [];
+    private HashSet<int> _heard = [];
     private Dictionary<long, (int Opening, double Since)> _known = [];
 
     // The components the client was named, by the opening of the character they are of.
@@ -51,6 +52,7 @@ internal sealed class PlayerPings : IPlayerFamily
         PlayerPings copy = (PlayerPings)MemberwiseClone();
         copy._requests = [.. _requests];
         copy._shown = [.. _shown];
+        copy._heard = [.. _heard];
         copy._known = new Dictionary<long, (int Opening, double Since)>(_known);
         copy._named = new Dictionary<(ulong Component, int Opening), ReliableKey>(_named);
         return copy;
@@ -133,12 +135,15 @@ internal sealed class PlayerPings : IPlayerFamily
         }
 
         RaidPing[] squad = [.. pings.Active.Where(ping => player.Raid.AreFriends(ping.Owner, player.Member.Id))];
-        if ((_shown.Count == 0 && squad.Length == 0) || !Named(sender, player.Raid.State.PingManagerOf(player.Player), 0, () => player.Raid.State.PingManagerExports(player.Player)))
+        RaidPing[] global = [.. pings.Active.Where(ping => !player.Raid.AreFriends(ping.Owner, player.Member.Id)
+            && (ping.Broadcast == PingBroadcast.Global || ping.Answers.Any(answer => answer.Broadcast == PingBroadcast.Global)))];
+        if ((_shown.Count == 0 && squad.Length == 0 && global.Length == 0) || !Named(sender, player.Raid.State.PingManagerOf(player.Player), 0, () => player.Raid.State.PingManagerExports(player.Player)))
         {
             return;
         }
 
         PingCallSink calls = new(player, sender);
+        SendDialogue(player, calls, pings, global);
         foreach (ShownPing gone in _shown.Where(shown => shown.Ping.Ended))
         {
             if (gone.Ping.Removal is { } removal)
@@ -321,6 +326,63 @@ internal sealed class PlayerPings : IPlayerFamily
         Ping content = Made(player, answer.Id, from, answer.Intent, ping.Position, answer.Broadcast) with { IsReply = PingIntents.IsReply(answer.Intent) };
         calls.Send(PingCalls.Interact(ping.Id, content, calls.TagCount));
     }
+
+    // Sends global ping lines once to nearby players outside the squad who have the speaker mapped.
+    private void SendDialogue(IPlayerChannelsContext player, PingCallSink calls, WorldPings pings, RaidPing[] global)
+    {
+        if (_heard.Count > 0)
+        {
+            _heard.RemoveWhere(id => !pings.Active.Any(ping => ping.Id == id || ping.Answers.Any(answer => answer.Id == id)));
+        }
+
+        foreach (RaidPing ping in global)
+        {
+            if (ping.Broadcast == PingBroadcast.Global && !_heard.Contains(ping.Id)
+                && PingIntents.DialogueIntentTag(ping.Look.Intent) is { } intentTag
+                && player.Raid.State.FindPlayer(ping.Owner) is { } maker && player.Mapped(maker.Pawn))
+            {
+                DialoguePing dialogue = new(
+                    ping.Id,
+                    player.Raid.GameData.Data.GameplayTags.Find(intentTag),
+                    ping.Look.Information.ObjectTag ?? ping.Look.Information.DialogueTag,
+                    ping.Position,
+                    maker.Pawn,
+                    HeardTarget(player, ping),
+                    maker.Squad,
+                    [.. ping.Look.Tags.Select(player.Raid.GameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()]);
+                calls.Send(PingCalls.Dialogue(dialogue, calls.TagCount));
+                _heard.Add(ping.Id);
+            }
+
+            foreach (PingAnswer answer in ping.Answers.Where(answer => answer.Broadcast == PingBroadcast.Global && !_heard.Contains(answer.Id)).OrderBy(answer => answer.Id))
+            {
+                if (PingIntents.DialogueIntentTag(answer.Intent) is { } replyTag
+                    && player.Raid.State.FindPlayer(answer.Player) is { } from && player.Mapped(from.Pawn))
+                {
+                    DialoguePing dialogue = new(
+                        answer.Id,
+                        player.Raid.GameData.Data.GameplayTags.Find(replyTag),
+                        null,
+                        ping.Position,
+                        from.Pawn,
+                        0,
+                        from.Squad,
+                        []);
+                    calls.Send(PingCalls.Dialogue(dialogue, calls.TagCount));
+                    _heard.Add(answer.Id);
+                }
+            }
+        }
+    }
+
+    // Names a pinged actor to a listener outside the squad only if that listener already has it.
+    private static ulong HeardTarget(IPlayerChannelsContext player, RaidPing ping) => ping.Detached ? 0 : ping.Look.Follows switch
+    {
+        { Arc: { } arc } when player.HasArc(arc.Index) => arc.Guid,
+        { Player: { } id } when player.Raid.State.FindPlayer(id) is { } target && (id == player.Member.Id || player.Mapped(target.Pawn)) => target.Pawn,
+        { Pickup: { } pickup } when player.HasPickup(pickup) => player.Raid.Pickups.All[pickup].Guid,
+        _ => 0,
+    };
 
     private static Ping Made(IPlayerChannelsContext player, int id, WorldPlayer maker, PingIntent intent, Vector3D position, PingBroadcast broadcast)
     {
