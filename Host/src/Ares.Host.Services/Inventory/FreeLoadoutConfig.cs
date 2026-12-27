@@ -7,16 +7,9 @@ public sealed class FreeLoadoutConfig(FreeLoadoutRules rules)
 {
     /// <summary>
     /// Builds a fresh, isolated <see cref="PlayerLoadoutState"/> of one kit, picked using <paramref name="nextInt"/>, with newly generated
-    /// instance IDs. Rolls from the extended pools instead when <c>extended.enabled</c> is set in <c>free-loadout.json</c>.
+    /// instance IDs.
     /// </summary>
     public PlayerLoadoutState BuildLoadoutState(DateTimeOffset now, Func<int, int>? nextInt = null)
-    {
-        return rules.Extended is { Enabled: true } extended
-            ? BuildExtendedLoadoutState(now, extended, nextInt ?? Random.Shared.Next)
-            : BuildStandardLoadoutState(now, nextInt);
-    }
-
-    private PlayerLoadoutState BuildStandardLoadoutState(DateTimeOffset now, Func<int, int>? nextInt)
     {
         long updatedAt = now.ToUnixTimeMilliseconds();
         const string ETag = "ares-free-loadout";
@@ -46,62 +39,5 @@ public sealed class FreeLoadoutConfig(FreeLoadoutRules rules)
         {
             Slot = slot,
         };
-    }
-
-    private PlayerLoadoutState BuildExtendedLoadoutState(DateTimeOffset now, FreeLoadoutExtendedRules extended, Func<int, int> rng)
-    {
-        long updatedAt = now.ToUnixTimeMilliseconds();
-        const string ETag = "ares-free-loadout-extended";
-
-        FreeLoadoutExtendedWeapon weapon = PickWeighted(extended.Weapons, w => w.Weight, rng);
-        int stacks = weapon.MinAmmoStacks + rng(weapon.MaxAmmoStacks - weapon.MinAmmoStacks + 1);
-        OwnedItem[] backpack = [.. Enumerable.Range(0, stacks).Select(slot => CreateItem(weapon.AmmoItem, weapon.AmmoQuantity, slot))];
-
-        OwnedItem[] quickUse = [.. extended.QuickUsePools
-            .Where(pool => pool.Chance >= pool.OutOf || rng(pool.OutOf) < pool.Chance)
-            .Select((pool, slot) =>
-            {
-                FreeLoadoutItemOption chosen = PickWeighted(pool.Items, i => i.Weight, rng);
-                int quantity = pool.MinQuantity + rng(pool.MaxQuantity - pool.MinQuantity + 1);
-                return CreateItem(chosen.Item, quantity, slot);
-            })];
-
-        return new PlayerLoadoutState(
-            Augment: CreateItem(rules.Augment, 1),
-            Shield: CreateItem(rules.Shield, 1),
-            MainWeapon: CreateItem(weapon.Item, 1),
-            SecondaryWeapon: null,
-            Backpack: new PlayerItemContainer(backpack),
-            QuickUse: new PlayerItemContainer(quickUse),
-            SafePockets: new PlayerItemContainer([]));
-
-        OwnedItem CreateItem(string type, long quantity, int? slot = null) => new(
-            Guid.NewGuid().ToString("D"),
-            type,
-            quantity,
-            OwnedItem.FullDurability,
-            OwnedItem.FullDurability,
-            ETag,
-            updatedAt)
-        {
-            Slot = slot,
-        };
-    }
-
-    private static T PickWeighted<T>(IReadOnlyList<T> items, Func<T, int> weight, Func<int, int> rng)
-    {
-        int totalWeight = items.Sum(weight);
-        int roll = rng(totalWeight);
-        int cursor = 0;
-        foreach (T item in items)
-        {
-            cursor += weight(item);
-            if (roll < cursor)
-            {
-                return item;
-            }
-        }
-
-        return items[^1];
     }
 }
