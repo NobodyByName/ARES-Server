@@ -3,15 +3,16 @@
     "bodyRadius": 120,
     "mass": 1200,
     "gunHeight": 200,
-    "turnRates": { "idle": 10, "alert": 45, "combat": 85 },
+    "turnRates": { "idle": 10, "alert": 45, "combat": 75 },
     "guard": { "angle": 5, "seconds": 0.5 }
   },
   "awareness": {
-    "sightRange": 20000,
+    "sightRange": 6500,
+    "combatSightRange": 12000,
     "sightHalfAngles": {
-      "idle": 35,
-      "alert": 45,
-      "combat": 60
+      "idle": 180,
+      "alert": 180,
+      "combat": 180
     },
     "sight": {
       "interval": 0.1,
@@ -19,8 +20,8 @@
         { "within": 3000, "perSecond": 60 },
         { "within": 6000, "perSecond": 30 }
       ],
-      "frontHalfAngle": 10,
-      "peripheralFactor": 0.35,
+      "frontHalfAngle": 180,
+      "peripheralFactor": 1,
       "visibility": {
         "still": 0.85,
         "moving": 3.0,
@@ -36,7 +37,7 @@
         "crouched": 90
       },
       "instantIdentifyRadius": 500,
-      "trackRange": 7500
+      "trackRange": 10000
     },
     "hearing": {
       "ranges": {
@@ -73,7 +74,7 @@
       "interval": 1,
       "range": 8000,
       "fillPerSecond": 80,
-      "maxAge": 5
+      "maxAge": 10
     },
     "distress": {
       "range": 5000,
@@ -87,11 +88,12 @@
   },
   "shooting": {
     "start": {
-      "firstDelaySeconds": { "min": 1.4, "max": 1.4 },
+      "firstDelaySeconds": { "min": 1.9, "max": 2.0 },
       "reengageSeconds": 1.7,
       "sightRequired": true,
-      "maxDistance": 7500,
-      "maxTiltDegrees": 45
+      "maxDistance": 10000,
+      "maxTiltDegrees": 45,
+      "maxFacingDegrees": 15
     },
     "timing": {
       "windUpExtraSeconds": 0,
@@ -104,7 +106,7 @@
     },
     "aim": {
       "height": 100,
-      "spreadDegrees": 2.0,
+      "spreadDegrees": 10,
       "trackInBurst": true,
       "stampPerSecond": 32
     },

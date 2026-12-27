@@ -3,6 +3,17 @@ using Ares.Structs.Game.World;
 namespace Ares.Structs.Game.Enemies;
 
 /// <summary>What the Hydra is: a stationary tower with three stacked gatling turrets that fires long bursts.</summary>
+/// <remarks>
+/// Verified Paks values (<c>DA_Balancing_C_Kebab_Gatling</c>, <c>C_Kebab_Gatling</c>, <c>CSM_Kebab_Gatling_Turret</c>, <c>C_Kebab_SharedBase</c>, <c>DA_Kebab_Perception</c>, <c>BT_Kebab_Shared_Alert</c>, <c>GA_Kebab_GatlingGun</c>):
+/// <list type="bullet">
+/// <item>Turn rates (deg/s): Top 70, Middle 80, Bottom 90, Frame 75, Head 75, Gatling 30.</item>
+/// <item>Targeting &amp; state timing: <c>MaxTargetDistance = 10000</c>, entry-to-ready aim gate <c>AngleDegrees = 15</c> (<c>bFireWhenWithinAngle = true</c>), <c>activeToEndingActiveGracePeriodSeconds = 3</c>, utility ramp <c>1.9s → 0, 2.0s → 1</c>, dispersion active half-angle <c>10°</c>, emerge death delay <c>2.5s</c>.</item>
+/// <item>Part HP: Frame 900, Core 800, Joint 480, <c>Weapon.GatlingGun</c> 242, Armor 50, DummyRoot/Indestructible 9999; segment damage 1.7 (<c>Part.Decorator.ID.Segment</c>).</item>
+/// <item>Perception (<c>DA_Kebab_Perception</c>): Sight default (<c>Sight_1</c>) <c>SightRadius = 6500</c>, <c>LoseSightRadius = 8000</c>, <c>PeripheralVisionAngleDegrees = 180</c>, <c>MacularVisionAngleDegrees = 180</c>, <c>VerticalPeripheralFactor = 1</c>, <c>MaxAge = 2</c>; Sight alertness=2 (<c>Sight_0</c>) <c>SightRadius = 12000</c>, <c>LoseSightRadius = 15000</c>, <c>PeripheralVisionAngleDegrees = 180</c>, <c>MaxAge = 2</c>; Hearing (<c>Hearing_0</c>) <c>InterestRange = 2</c>, <c>NoiseMasking = 3</c>, <c>bUseLoSHearing = false</c>, <c>MaxAge = 15</c>; Damage <c>StrengthMultiplier = 8</c>, <c>MaxAge = 20</c>; Network <c>StrengthScalar = 0.08</c>, <c>MaxAge = 10</c>; Touch <c>MaxAge = 15</c>.</item>
+/// <item>Alert behavior &amp; weapon (<c>BT_Kebab_Shared_Alert</c>, <c>GA_Kebab_GatlingGun</c>): <c>WaitTime = 30</c> s; <c>MuzzleSpeed = 40000</c>, <c>MaxMuzzleDeviationAngleDeg = 10</c>, <c>bPredictTargetMovement = true</c>, <c>ProjectileClass = BP_Projectile_DroneBullets_C</c>, <c>GE_RifleProjectileAbilityDamage_C</c>.</item>
+/// <item>Unverified / partial (Paks): <c>DA_AITemplate_Kebab_Gatling</c> (<c>InitialGameplayEffects</c> decode error), <c>SK_Kebab_01_Base_PhysicsAsset</c> (1/4 exports full, 3/4 prefix-only).</item>
+/// </list>
+/// </remarks>
 public static class HydraArc
 {
     /// <summary>The frame part, which stands where it spawned and carries the three turrets.</summary>
