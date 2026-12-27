@@ -269,7 +269,7 @@ public sealed class GadgetFoundationTests
         Assert.False(weapons.Cloaked);
         Assert.Equal(SnapHookParameters.PowerMaximum, weapons.GadgetPower, precision: 6);
 
-        // Holding through the delay activates and charges ActivationCost.
+        // Holding through the delay charges ActivationCost and starts the drain on the same tick.
         frame++;
         weapons.Apply(Primary(frame, fireDown: true, firePressed: true), objects);
         Assert.True(weapons.GadgetActivating);
@@ -281,7 +281,7 @@ public sealed class GadgetFoundationTests
 
         Assert.False(weapons.GadgetActivating);
         Assert.True(weapons.Cloaked);
-        Assert.Equal(SnapHookParameters.PowerMaximum - CloakActivationCost, weapons.GadgetPower, precision: 6);
+        Assert.Equal(SnapHookParameters.PowerMaximum - CloakActivationCost - (CloakContinuousCost * PawnBlackboard.TickSeconds), weapons.GadgetPower, precision: 6);
     }
 
     [RealDataFact]
@@ -315,7 +315,7 @@ public sealed class GadgetFoundationTests
     {
         GadgetItemDefinition toggleLike = DefaultCloakItem() with
         {
-            ActivationCost = 95,
+            ActivationCost = 80,
             ContinuousCost = 200,
             ActivationDelay = 0,
             CancelAbilityOnStopUse = false,
@@ -387,7 +387,8 @@ public sealed class GadgetFoundationTests
     {
         weapons.Apply(new WeaponInput(startFrame, Allowed, GadgetHandle, 1), objects);
         uint frame = startFrame;
-        for (int step = 0; step < 30; step++)
+        // Putting the hands away and drawing the cloak takes 0.55 s.
+        for (int step = 0; step < 60; step++)
         {
             frame++;
             weapons.Apply(new WeaponInput(frame, Allowed, GadgetHandle, 1), objects);
