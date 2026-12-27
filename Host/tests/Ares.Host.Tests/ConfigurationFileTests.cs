@@ -151,7 +151,7 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Equal(new EnvoyRotation(new DateTimeOffset(2026, 12, 1, 13, 0, 0, TimeSpan.Zero), TimeSpan.FromDays(14)), configuration.Settings.EnvoyRotation);
         Assert.Equal(0, configuration.Settings.SkillResetCoins);
         Assert.Equal("json", configuration.ConsoleMode);
-        Assert.Equal(Path.Combine(_directory, "logs/host.log"), configuration.LogFile);
+        Assert.Equal(Path.Combine(_directory, "logs", "host.log"), configuration.LogFile);
     }
 
     [Fact]
