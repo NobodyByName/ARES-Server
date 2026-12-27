@@ -12,25 +12,25 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-0-0"></a>A First Foothold | Not implemented |  |
-| <a id="content-root-10-0-1"></a>A Warm Place To Rest | Not implemented |  |
-| <a id="content-root-10-0-2"></a>Bait, Fetch, Blast | Not implemented |  |
-| <a id="content-root-10-0-3"></a>Battening Down | Not implemented |  |
-| <a id="content-root-10-0-4"></a>Building a Library | Not implemented |  |
-| <a id="content-root-10-0-5"></a>Espresso | Not implemented |  |
-| <a id="content-root-10-0-6"></a>Groundbreaking | Not implemented |  |
-| <a id="content-root-10-0-7"></a>Movie Night | Not implemented |  |
-| <a id="content-root-10-0-8"></a>Nothing Gained | Not implemented |  |
-| <a id="content-root-10-0-9"></a>Nothing Ventured | Not implemented |  |
-| <a id="content-root-10-0-10"></a>Paving the Way | Not implemented |  |
-| <a id="content-root-10-0-11"></a>Safe Passage | Not implemented |  |
-| <a id="content-root-10-0-12"></a>Shoring Up Defenses | Not implemented |  |
-| <a id="content-root-10-0-13"></a>Sparks Fly | Not implemented |  |
-| <a id="content-root-10-0-14"></a>Test Case | Not implemented |  |
-| <a id="content-root-10-0-15"></a>The Clean Dream | Not implemented |  |
-| <a id="content-root-10-0-16"></a>The League | Not implemented |  |
-| <a id="content-root-10-0-17"></a>To The Skies | Not implemented |  |
-| <a id="content-root-10-0-18"></a>What Goes Around | Not implemented |  |
+| <a id="content-root-10-0-0"></a>A First Foothold | Present |  |
+| <a id="content-root-10-0-1"></a>A Warm Place To Rest | Present |  |
+| <a id="content-root-10-0-2"></a>Bait, Fetch, Blast | Present |  |
+| <a id="content-root-10-0-3"></a>Battening Down | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-4"></a>Building a Library | Present |  |
+| <a id="content-root-10-0-5"></a>Espresso | Present |  |
+| <a id="content-root-10-0-6"></a>Groundbreaking | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-7"></a>Movie Night | Present |  |
+| <a id="content-root-10-0-8"></a>Nothing Gained | Present |  |
+| <a id="content-root-10-0-9"></a>Nothing Ventured | Present |  |
+| <a id="content-root-10-0-10"></a>Paving the Way | Present |  |
+| <a id="content-root-10-0-11"></a>Safe Passage | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-12"></a>Shoring Up Defenses | Present |  |
+| <a id="content-root-10-0-13"></a>Sparks Fly | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-14"></a>Test Case | Present |  |
+| <a id="content-root-10-0-15"></a>The Clean Dream | Present |  |
+| <a id="content-root-10-0-16"></a>The League | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-17"></a>To The Skies | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-18"></a>What Goes Around | Present | Raids can't count all of its goals yet; those count as done. |
 
 <a id="content-root-10-1"></a>
 
@@ -38,38 +38,38 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-1-0"></a>A Bad Feeling | Not implemented |  |
-| <a id="content-root-10-1-1"></a>A Balanced Harvest | Not implemented |  |
-| <a id="content-root-10-1-2"></a>A Rising Tide | Not implemented |  |
-| <a id="content-root-10-1-3"></a>A Symbol of Unification | Not implemented |  |
-| <a id="content-root-10-1-4"></a>A Wrench in the Works | Not implemented |  |
-| <a id="content-root-10-1-5"></a>After Rain Comes | Not implemented |  |
-| <a id="content-root-10-1-6"></a>Bees! | Not implemented |  |
-| <a id="content-root-10-1-7"></a>Celeste's Teenage Rebellion | Not implemented |  |
-| <a id="content-root-10-1-8"></a>Celeste’s Journals | Not implemented |  |
-| <a id="content-root-10-1-9"></a>Digging Up Dirt | Not implemented |  |
-| <a id="content-root-10-1-10"></a>Disrupting the Frigate | Not implemented |  |
-| <a id="content-root-10-1-11"></a>Echoes of Victory Ridge | Not implemented |  |
-| <a id="content-root-10-1-12"></a>Exploring Pendola Pass | Not implemented |  |
-| <a id="content-root-10-1-13"></a>Flickering Threat | Not implemented |  |
-| <a id="content-root-10-1-14"></a>Greasing Her Palms | Not implemented |  |
-| <a id="content-root-10-1-15"></a>Keeping an Eye Out | Not implemented |  |
-| <a id="content-root-10-1-16"></a>Keeping the Memory | Not implemented |  |
-| <a id="content-root-10-1-17"></a>Line in the Sand | Not implemented |  |
-| <a id="content-root-10-1-18"></a>Power Out | Not implemented |  |
-| <a id="content-root-10-1-19"></a>Ruins and Reverberations | Not implemented |  |
-| <a id="content-root-10-1-20"></a>Sizing Things Up | Not implemented |  |
-| <a id="content-root-10-1-21"></a>Someone Else's Shoes | Not implemented |  |
-| <a id="content-root-10-1-22"></a>Source of the Contamination | Not implemented |  |
-| <a id="content-root-10-1-23"></a>Straight Record | Not implemented |  |
-| <a id="content-root-10-1-24"></a>Switching the Supply | Not implemented |  |
-| <a id="content-root-10-1-25"></a>The Root of the Matter | Not implemented |  |
-| <a id="content-root-10-1-26"></a>Tribute to Toledo | Not implemented |  |
-| <a id="content-root-10-1-27"></a>Turnabout | Not implemented |  |
-| <a id="content-root-10-1-28"></a>Untended Garden | Not implemented |  |
-| <a id="content-root-10-1-29"></a>Water Troubles | Not implemented |  |
-| <a id="content-root-10-1-30"></a>Wires Crossed | Not implemented |  |
-| <a id="content-root-10-1-31"></a>Worth Your Salt | Not implemented |  |
+| <a id="content-root-10-1-0"></a>A Bad Feeling | Present |  |
+| <a id="content-root-10-1-1"></a>A Balanced Harvest | Present |  |
+| <a id="content-root-10-1-2"></a>A Rising Tide | Present |  |
+| <a id="content-root-10-1-3"></a>A Symbol of Unification | Present |  |
+| <a id="content-root-10-1-4"></a>A Wrench in the Works | Present |  |
+| <a id="content-root-10-1-5"></a>After Rain Comes | Present |  |
+| <a id="content-root-10-1-6"></a>Bees! | Present |  |
+| <a id="content-root-10-1-7"></a>Celeste's Teenage Rebellion | Present |  |
+| <a id="content-root-10-1-8"></a>Celeste’s Journals | Present |  |
+| <a id="content-root-10-1-9"></a>Digging Up Dirt | Present |  |
+| <a id="content-root-10-1-10"></a>Disrupting the Frigate | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-1-11"></a>Echoes of Victory Ridge | Present |  |
+| <a id="content-root-10-1-12"></a>Exploring Pendola Pass | Present |  |
+| <a id="content-root-10-1-13"></a>Flickering Threat | Present |  |
+| <a id="content-root-10-1-14"></a>Greasing Her Palms | Present |  |
+| <a id="content-root-10-1-15"></a>Keeping an Eye Out | Present |  |
+| <a id="content-root-10-1-16"></a>Keeping the Memory | Present |  |
+| <a id="content-root-10-1-17"></a>Line in the Sand | Present |  |
+| <a id="content-root-10-1-18"></a>Power Out | Present |  |
+| <a id="content-root-10-1-19"></a>Ruins and Reverberations | Present |  |
+| <a id="content-root-10-1-20"></a>Sizing Things Up | Present |  |
+| <a id="content-root-10-1-21"></a>Someone Else's Shoes | Present |  |
+| <a id="content-root-10-1-22"></a>Source of the Contamination | Present |  |
+| <a id="content-root-10-1-23"></a>Straight Record | Present |  |
+| <a id="content-root-10-1-24"></a>Switching the Supply | Present |  |
+| <a id="content-root-10-1-25"></a>The Root of the Matter | Present |  |
+| <a id="content-root-10-1-26"></a>Tribute to Toledo | Present |  |
+| <a id="content-root-10-1-27"></a>Turnabout | Present |  |
+| <a id="content-root-10-1-28"></a>Untended Garden | Present |  |
+| <a id="content-root-10-1-29"></a>Water Troubles | Present |  |
+| <a id="content-root-10-1-30"></a>Wires Crossed | Present |  |
+| <a id="content-root-10-1-31"></a>Worth Your Salt | Present |  |
 
 <a id="content-root-10-2"></a>
 
@@ -77,17 +77,17 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-2-0"></a>A New Type of Plant | Not implemented |  |
-| <a id="content-root-10-2-1"></a>A Reveal in Ruins | Not implemented |  |
-| <a id="content-root-10-2-2"></a>Celeste’s Childhood Drawings | Not implemented |  |
-| <a id="content-root-10-2-3"></a>Doctor's Orders | Not implemented |  |
-| <a id="content-root-10-2-4"></a>Empathetic Prototypes | Not implemented |  |
-| <a id="content-root-10-2-5"></a>In My Image | Not implemented |  |
-| <a id="content-root-10-2-6"></a>Life of a Pharmacist | Not implemented |  |
-| <a id="content-root-10-2-7"></a>Medical Merchandise | Not implemented |  |
-| <a id="content-root-10-2-8"></a>On Deaf Ears | Not implemented |  |
-| <a id="content-root-10-2-9"></a>On The Map | Not implemented |  |
-| <a id="content-root-10-2-10"></a>Prescriptions of the Past | Not implemented |  |
+| <a id="content-root-10-2-0"></a>A New Type of Plant | Present |  |
+| <a id="content-root-10-2-1"></a>A Reveal in Ruins | Present |  |
+| <a id="content-root-10-2-2"></a>Celeste’s Childhood Drawings | Present |  |
+| <a id="content-root-10-2-3"></a>Doctor's Orders | Present |  |
+| <a id="content-root-10-2-4"></a>Empathetic Prototypes | Present |  |
+| <a id="content-root-10-2-5"></a>In My Image | Present |  |
+| <a id="content-root-10-2-6"></a>Life of a Pharmacist | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-2-7"></a>Medical Merchandise | Present |  |
+| <a id="content-root-10-2-8"></a>On Deaf Ears | Present |  |
+| <a id="content-root-10-2-9"></a>On The Map | Present |  |
+| <a id="content-root-10-2-10"></a>Prescriptions of the Past | Present |  |
 
 <a id="content-root-10-3"></a>
 
@@ -95,45 +95,45 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-3-0"></a>A Dead End | Not implemented |  |
-| <a id="content-root-10-3-1"></a>A Lay of the Land | Not implemented |  |
-| <a id="content-root-10-3-2"></a>A Prime Specimen | Not implemented |  |
-| <a id="content-root-10-3-3"></a>A Toxic Trail | Not implemented |  |
-| <a id="content-root-10-3-4"></a>Belly of the Beast | Not implemented |  |
-| <a id="content-root-10-3-5"></a>Boarding the Frigate | Not implemented |  |
-| <a id="content-root-10-3-6"></a>Bombing Run | Not implemented |  |
-| <a id="content-root-10-3-7"></a>Clamoring for Attention | Not implemented |  |
-| <a id="content-root-10-3-8"></a>Clearer Skies | Not implemented |  |
-| <a id="content-root-10-3-9"></a>Cold Storage | Not implemented |  |
-| <a id="content-root-10-3-10"></a>Combat Recon | Not implemented |  |
-| <a id="content-root-10-3-11"></a>Communication Hideout | Not implemented |  |
-| <a id="content-root-10-3-12"></a>Deciphering The Data | Not implemented |  |
-| <a id="content-root-10-3-13"></a>Dormant Barons | Not implemented |  |
-| <a id="content-root-10-3-14"></a>Down to Earth | Not implemented |  |
-| <a id="content-root-10-3-15"></a>Dust on the Wires | Not implemented |  |
-| <a id="content-root-10-3-16"></a>Eyes in the Sky | Not implemented |  |
-| <a id="content-root-10-3-17"></a>Fragmented Logs | Not implemented |  |
-| <a id="content-root-10-3-18"></a>Furtive Meetings | Not implemented |  |
-| <a id="content-root-10-3-19"></a>Hatch Repairs | Not implemented |  |
-| <a id="content-root-10-3-20"></a>Home to Roost | Not implemented |  |
-| <a id="content-root-10-3-21"></a>Into the Fray | Not implemented |  |
-| <a id="content-root-10-3-22"></a>Last Entry | Not implemented |  |
-| <a id="content-root-10-3-23"></a>Lost in Transmission | Not implemented |  |
-| <a id="content-root-10-3-24"></a>Mixed Signals | Not implemented |  |
-| <a id="content-root-10-3-25"></a>Off The Radar | Not implemented |  |
-| <a id="content-root-10-3-26"></a>Our Presence up There | Not implemented |  |
-| <a id="content-root-10-3-27"></a>Out of the Shadows | Not implemented |  |
-| <a id="content-root-10-3-28"></a>Picking Up The Pieces | Not implemented |  |
-| <a id="content-root-10-3-29"></a>Reduced to Rubble | Not implemented |  |
-| <a id="content-root-10-3-30"></a>The First Nomads | Not implemented |  |
-| <a id="content-root-10-3-31"></a>The Stench of Corruption | Not implemented |  |
-| <a id="content-root-10-3-32"></a>The Trifecta | Not implemented |  |
-| <a id="content-root-10-3-33"></a>Tracks of the Beast | Not implemented |  |
-| <a id="content-root-10-3-34"></a>Trash Into Treasure | Not implemented |  |
-| <a id="content-root-10-3-35"></a>Waking the Grid | Not implemented |  |
-| <a id="content-root-10-3-36"></a>When Everything Falls | Not implemented |  |
-| <a id="content-root-10-3-37"></a>With A Trace | Not implemented |  |
-| <a id="content-root-10-3-38"></a>With a View | Not implemented |  |
+| <a id="content-root-10-3-0"></a>A Dead End | Present |  |
+| <a id="content-root-10-3-1"></a>A Lay of the Land | Present |  |
+| <a id="content-root-10-3-2"></a>A Prime Specimen | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-3-3"></a>A Toxic Trail | Present |  |
+| <a id="content-root-10-3-4"></a>Belly of the Beast | Present |  |
+| <a id="content-root-10-3-5"></a>Boarding the Frigate | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-3-6"></a>Bombing Run | Present |  |
+| <a id="content-root-10-3-7"></a>Clamoring for Attention | Present |  |
+| <a id="content-root-10-3-8"></a>Clearer Skies | Present |  |
+| <a id="content-root-10-3-9"></a>Cold Storage | Present |  |
+| <a id="content-root-10-3-10"></a>Combat Recon | Present |  |
+| <a id="content-root-10-3-11"></a>Communication Hideout | Present |  |
+| <a id="content-root-10-3-12"></a>Deciphering The Data | Present |  |
+| <a id="content-root-10-3-13"></a>Dormant Barons | Present |  |
+| <a id="content-root-10-3-14"></a>Down to Earth | Present |  |
+| <a id="content-root-10-3-15"></a>Dust on the Wires | Present |  |
+| <a id="content-root-10-3-16"></a>Eyes in the Sky | Present |  |
+| <a id="content-root-10-3-17"></a>Fragmented Logs | Present |  |
+| <a id="content-root-10-3-18"></a>Furtive Meetings | Present |  |
+| <a id="content-root-10-3-19"></a>Hatch Repairs | Present |  |
+| <a id="content-root-10-3-20"></a>Home to Roost | Present |  |
+| <a id="content-root-10-3-21"></a>Into the Fray | Present |  |
+| <a id="content-root-10-3-22"></a>Last Entry | Present |  |
+| <a id="content-root-10-3-23"></a>Lost in Transmission | Present |  |
+| <a id="content-root-10-3-24"></a>Mixed Signals | Present |  |
+| <a id="content-root-10-3-25"></a>Off The Radar | Present |  |
+| <a id="content-root-10-3-26"></a>Our Presence up There | Present |  |
+| <a id="content-root-10-3-27"></a>Out of the Shadows | Present |  |
+| <a id="content-root-10-3-28"></a>Picking Up The Pieces | Present |  |
+| <a id="content-root-10-3-29"></a>Reduced to Rubble | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-3-30"></a>The First Nomads | Present |  |
+| <a id="content-root-10-3-31"></a>The Stench of Corruption | Present |  |
+| <a id="content-root-10-3-32"></a>The Trifecta | Present |  |
+| <a id="content-root-10-3-33"></a>Tracks of the Beast | Present |  |
+| <a id="content-root-10-3-34"></a>Trash Into Treasure | Present |  |
+| <a id="content-root-10-3-35"></a>Waking the Grid | Present |  |
+| <a id="content-root-10-3-36"></a>When Everything Falls | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-3-37"></a>With A Trace | Present |  |
+| <a id="content-root-10-3-38"></a>With a View | Present |  |
 
 <a id="content-root-10-4"></a>
 
@@ -141,24 +141,24 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-4-0"></a>A Better Use | Not implemented |  |
-| <a id="content-root-10-4-1"></a>Armored Transports | Not implemented |  |
-| <a id="content-root-10-4-2"></a>Back on Top | Not implemented |  |
-| <a id="content-root-10-4-3"></a>Broken Monument | Not implemented |  |
-| <a id="content-root-10-4-4"></a>Collision Course | Not implemented |  |
-| <a id="content-root-10-4-5"></a>Eyes on the Prize | Not implemented |  |
-| <a id="content-root-10-4-6"></a>Industrial Espionage | Not implemented |  |
-| <a id="content-root-10-4-7"></a>Marked for Death | Not implemented |  |
-| <a id="content-root-10-4-8"></a>Market Correction | Not implemented |  |
-| <a id="content-root-10-4-9"></a>Outstanding Balance | Not implemented |  |
-| <a id="content-root-10-4-10"></a>Safe Harbor | Not implemented |  |
-| <a id="content-root-10-4-11"></a>Settled in Full | Not implemented |  |
-| <a id="content-root-10-4-12"></a>Snap and Salvage | Not implemented |  |
-| <a id="content-root-10-4-13"></a>Stable Housing | Not implemented |  |
-| <a id="content-root-10-4-14"></a>The Major’s Footlocker | Not implemented |  |
-| <a id="content-root-10-4-15"></a>The Right Tool | Not implemented |  |
-| <a id="content-root-10-4-16"></a>Unexpected Initiative | Not implemented |  |
-| <a id="content-root-10-4-17"></a>What We Left Behind | Not implemented |  |
+| <a id="content-root-10-4-0"></a>A Better Use | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-4-1"></a>Armored Transports | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-4-2"></a>Back on Top | Present |  |
+| <a id="content-root-10-4-3"></a>Broken Monument | Present |  |
+| <a id="content-root-10-4-4"></a>Collision Course | Present |  |
+| <a id="content-root-10-4-5"></a>Eyes on the Prize | Present |  |
+| <a id="content-root-10-4-6"></a>Industrial Espionage | Present |  |
+| <a id="content-root-10-4-7"></a>Marked for Death | Present |  |
+| <a id="content-root-10-4-8"></a>Market Correction | Present |  |
+| <a id="content-root-10-4-9"></a>Outstanding Balance | Present |  |
+| <a id="content-root-10-4-10"></a>Safe Harbor | Present |  |
+| <a id="content-root-10-4-11"></a>Settled in Full | Present |  |
+| <a id="content-root-10-4-12"></a>Snap and Salvage | Present |  |
+| <a id="content-root-10-4-13"></a>Stable Housing | Present |  |
+| <a id="content-root-10-4-14"></a>The Major’s Footlocker | Present |  |
+| <a id="content-root-10-4-15"></a>The Right Tool | Present |  |
+| <a id="content-root-10-4-16"></a>Unexpected Initiative | Present |  |
+| <a id="content-root-10-4-17"></a>What We Left Behind | Present |  |
 
 <a id="content-root-10-5"></a>
 
@@ -166,10 +166,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-5-0"></a>A Path Not Yours | Not implemented |  |
-| <a id="content-root-10-5-1"></a>Clean Hands | Not implemented |  |
-| <a id="content-root-10-5-2"></a>Divided | Not implemented |  |
-| <a id="content-root-10-5-3"></a>Taking Stock | Not implemented |  |
+| <a id="content-root-10-5-0"></a>A Path Not Yours | Present |  |
+| <a id="content-root-10-5-1"></a>Clean Hands | Present |  |
+| <a id="content-root-10-5-2"></a>Divided | Present |  |
+| <a id="content-root-10-5-3"></a>Taking Stock | Present | Raids can't count all of its goals yet; those count as done. |
 
 <a id="content-root-10-6"></a>
 
