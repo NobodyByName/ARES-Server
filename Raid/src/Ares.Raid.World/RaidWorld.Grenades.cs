@@ -1,7 +1,10 @@
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
 
@@ -14,7 +17,7 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the grenades.</summary>
     public GrenadeBunches GrenadeBunches { get; }
 
-    // Throws a standard timed grenade from the shoulder throw position next to the player with charge and ground velocity.
+    // Throws a standard timed grenade from GrapplingHookUse.ThrownFrom (shoulder swap + crouch), ~80 cm further along aim.
     internal void ThrowGrenade(RaidPlayer player, ThrownGrenade thrown, CameraView? view, double now)
     {
         Vector3D body = player.Motion?.Motion.Position ?? view?.From ?? default;
@@ -29,13 +32,34 @@ public sealed partial class RaidWorld
             direction = new Vector3D(Math.Cos(yaw), Math.Sin(yaw), 0);
         }
 
-        Vector3D origin = WorldGrenades.ShoulderSpawn(body, direction, GameData.Grenades);
+        double length = Math.Sqrt((direction.X * direction.X) + (direction.Y * direction.Y) + (direction.Z * direction.Z));
+        Vector3D unit = length > 1e-6
+            ? new Vector3D(direction.X / length, direction.Y / length, direction.Z / length)
+            : new Vector3D(1, 0, 0);
+
+        Vector3D thrownFrom;
+        if (player.Motion?.Motion.Character is { } character)
+        {
+            double halfHeight = character.OnCrouchedCapsule ? GroundContactParameters.CrouchedHalfHeight : PlayerStartCapsule.Group.HalfHeight;
+            thrownFrom = GrapplingHookUse.ThrownFrom(body, halfHeight, character.Yaw, character.ShoulderSwapped);
+        }
+        else
+        {
+            double yawRadians = (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
+            thrownFrom = GrapplingHookUse.ThrownFrom(body, PlayerStartCapsule.Group.HalfHeight, yawRadians, shoulderSwapped: false);
+        }
+
+        double forward = GameData.Grenades.ShoulderForward;
+        Vector3D origin = new(
+            thrownFrom.X + (unit.X * forward),
+            thrownFrom.Y + (unit.Y * forward),
+            thrownFrom.Z + (unit.Z * forward));
         Vector3D groundVelocity = player.Motion?.Motion.Velocity ?? default;
         Grenades.Throw(
             PlacedBy(player.Id, origin),
             thrown.Definition,
             origin,
-            direction,
+            unit,
             WorldSeconds(now),
             thrown.ChargeFactor,
             groundVelocity);

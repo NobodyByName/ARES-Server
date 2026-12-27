@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
+using Ares.GameDataExtract.Animations;
 using Ares.GameDataExtract.Enemies;
 using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Physics;
@@ -18,8 +20,10 @@ namespace Ares.GameDataExtract.Items;
 /// <param name="classes">The item classes.</param>
 internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
 {
+    private const string BaseItemScript = "UItemBase";
     private const string ItemScript = "UThrowableItem";
     private const string ThrowActorMember = "GASThrowActorClass";
+    private const string LaunchCurveMember = "LaunchVelocityChargeCurve";
     private const string TargetType = "Server_TargetType";
     private const string OwnDamage = "Server_AttributeInitEffect";
     private const string Effect = "Server_ModifierEffect";
@@ -28,7 +32,8 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
     private const string TriggersMember = "ServerTriggers";
     private const string NoTrigger = "None";
 
-    // UThrowableItem class defaults when the blueprint omits a property.
+    // UItemBase / UThrowableItem class defaults when the blueprint omits a property.
+    internal const double DefaultChargeTimerDuration = 5;
     internal const double DefaultThrowingDuration = 1;
     internal const double DefaultMaxLaunchVelocity = 800;
     internal const double DefaultLowestLaunchVelocityFactor = 0.05;
@@ -57,6 +62,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
         PropertyBag values = classes.Defaults(item.Class);
         bool remoteTrigger = sources.Flag(values, ItemScript, "bRemoteTrigger", false);
         (string? triggerType, double? fuseSeconds) = remoteTrigger ? (null, null) : Trigger(actor);
+        IReadOnlyList<FloatCurveKey> launchCurve = Curve(item.Class, LaunchCurveMember);
         return new ThrowableDefinition(
             item.Row.TechnicalName,
             item.Class.Path,
@@ -70,7 +76,21 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
             triggerType,
             fuseSeconds,
             Blast(actor),
-            Push(actor));
+            Push(actor),
+            sources.Number(values, BaseItemScript, "ChargeTimerDuration", DefaultChargeTimerDuration),
+            launchCurve.Count > 0 ? launchCurve : null);
+    }
+
+    private IReadOnlyList<FloatCurveKey> Curve(ItemClass type, string member)
+    {
+        if (sources.Holder(type.DefaultObject, member) is not ({ } own, { } package) || own.Get<ObjectReference>(member).Value == 0)
+        {
+            return [];
+        }
+
+        ExportRef curve = sources.Packages.Reference(package, own.Get<ObjectReference>(member).Value)
+            ?? throw new InvalidDataException($"{type.Path}: the {member} curve cannot be resolved");
+        return CurveKeyReader.ReadUnweighted(curve.Package, curve.Export);
     }
 
     private (string? TriggerType, double? FuseSeconds) Trigger(ExportRef actor)

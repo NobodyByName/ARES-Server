@@ -34,5 +34,5 @@ public sealed record GrenadeRules(
         ChargeSeconds: 0.75,
         ShoulderRight: 25,
         ShoulderUp: 150,
-        ShoulderForward: 35);
+        ShoulderForward: 80);
 }

@@ -306,12 +306,50 @@ public sealed partial class RaidWeapons
         use.TakenAt = item.Consumes ? use.NodeEnd : null;
     }
 
-    // Releases a held throwable: throws when charged to at least LowestLaunchVelocityFactor, otherwise cancels without consuming.
+    /// <summary>
+    /// Evaluates the throw velocity factor for <paramref name="throwable"/> after holding fire for <paramref name="heldSeconds"/>.
+    /// Returns null when the throw is cancelled (below <see cref="ThrowableDefinition.LowestLaunchVelocityFactor"/>, or when the
+    /// <see cref="ThrowableDefinition.LaunchVelocityChargeCurve"/> drops back down past half of its peak after peaking).
+    /// </summary>
+    internal static double? EvaluateThrowCharge(ThrowableDefinition throwable, double heldSeconds, double fallbackChargeSeconds)
+    {
+        if (throwable.LaunchVelocityChargeCurve is { Count: > 0 } curve)
+        {
+            double value = Ares.Structs.Core.Assets.FloatCurve.Evaluate(curve, heldSeconds, 0);
+            double peak = curve[0].Value;
+            float peakTime = curve[0].Time;
+            foreach (Ares.Structs.Core.Assets.FloatCurveKey key in curve)
+            {
+                if (key.Time > heldSeconds)
+                {
+                    break;
+                }
+
+                if (key.Value > peak)
+                {
+                    peak = key.Value;
+                    peakTime = key.Time;
+                }
+            }
+
+            if (heldSeconds > peakTime && value < peak * 0.5)
+            {
+                return null;
+            }
+
+            return value < throwable.LowestLaunchVelocityFactor ? null : Math.Clamp(value, 0, 1);
+        }
+
+        double duration = throwable.ChargeTimerDuration > 0 ? throwable.ChargeTimerDuration : fallbackChargeSeconds;
+        double factor = duration > 0 ? Math.Clamp(heldSeconds / duration, 0, 1) : 1;
+        return factor < throwable.LowestLaunchVelocityFactor ? null : factor;
+    }
+
+    // Releases a held throwable: throws when charged to at least LowestLaunchVelocityFactor and not past halfway down the curve.
     private void ReleaseThrowable(ItemNode node, NodeUse use, uint frame, ThrowableDefinition throwable)
     {
         double chargeSeconds = (frame - use.Start) * PawnBlackboard.TickSeconds;
-        double chargeFactor = GrenadeChargeSeconds > 0 ? Math.Clamp(chargeSeconds / GrenadeChargeSeconds, 0, 1) : 1;
-        if (chargeFactor < throwable.LowestLaunchVelocityFactor
+        if (EvaluateThrowCharge(throwable, chargeSeconds, GrenadeChargeSeconds) is not { } chargeFactor
             || !MayUse(use.Item, node.Item, frame)
             || (use.Item.Consumes && !inventory.TakeFrom(node.Item, 1)))
         {

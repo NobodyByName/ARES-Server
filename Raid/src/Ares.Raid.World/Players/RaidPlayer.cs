@@ -65,11 +65,17 @@ public sealed class RaidPlayer
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
         double equipMultiplier = Skills.Has(GameNames.SkillTags.Quickdraw) ? RaidWeapons.DefaultQuickdrawEquipMultiplier : 1;
-        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash, EquipTimeMultiplier = equipMultiplier };
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals)
+        {
+            CanBash = canBash,
+            EquipTimeMultiplier = equipMultiplier,
+            GrenadeChargeSeconds = gameData.Grenades.ChargeSeconds,
+        };
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
             EquipTimeMultiplier = equipMultiplier,
+            GrenadeChargeSeconds = gameData.Grenades.ChargeSeconds,
             DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
             Struck = last.Struck,
