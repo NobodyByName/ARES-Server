@@ -58,7 +58,7 @@ public sealed class RegistrationTests : IDisposable
         SignInService signIn = new(_accounts, new LauncherTokens(RandomNumberGenerator.GetBytes(32), "http://host.test/", _accounts, _clock),
             new JsonEventLog(TextWriter.Null), _clock);
 
-        ServiceReply reply = service.Register(ValidRequest("Alice", "correct horse"), "198.51.100.2");
+        ServiceReply reply = service.Register(ValidRequest("Alice"), "198.51.100.2");
 
         Assert.Equal(200, reply.StatusCode);
         Assert.Equal("Alice", Assert.IsType<RegisterResponse>(reply.Body).Name);

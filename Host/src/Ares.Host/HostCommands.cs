@@ -137,24 +137,26 @@ internal sealed partial class HostCommands(JsonEventLog log)
     internal static string RedactReply(string line, string reply)
     {
         string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 2 && words[0].Equals("invite", StringComparison.OrdinalIgnoreCase)
-            && words[1].Equals("create", StringComparison.OrdinalIgnoreCase))
+        switch (words)
         {
-            int start = reply.IndexOf("created: ", StringComparison.Ordinal);
-            int end = start >= 0 ? reply.IndexOf(" (one-time use)", start, StringComparison.Ordinal) : -1;
-            if (start >= 0 && end > start)
+            case [var group, var action]
+                when group.Equals("invite", StringComparison.OrdinalIgnoreCase)
+                     && action.Equals("create", StringComparison.OrdinalIgnoreCase):
             {
-                return reply[..(start + "created: ".Length)] + "********" + reply[end..];
+                int start = reply.IndexOf("created: ", StringComparison.Ordinal);
+                int end = start >= 0 ? reply.IndexOf(" (one-time use)", start, StringComparison.Ordinal) : -1;
+                return start >= 0 && end > start
+                    ? reply[..(start + "created: ".Length)] + "********" + reply[end..]
+                    : reply;
             }
+            case [var group, var action, var target, ..]
+                when group.Equals("invite", StringComparison.OrdinalIgnoreCase)
+                     && action.Equals("revoke", StringComparison.OrdinalIgnoreCase)
+                     && !IsInviteId(target):
+                return reply.Replace(target, "********", StringComparison.Ordinal);
+            default:
+                return reply;
         }
-
-        if (words.Length >= 3 && words[0].Equals("invite", StringComparison.OrdinalIgnoreCase)
-            && words[1].Equals("revoke", StringComparison.OrdinalIgnoreCase) && !IsInviteId(words[2]))
-        {
-            return reply.Replace(words[2], "********", StringComparison.Ordinal);
-        }
-
-        return reply;
     }
 
     private static bool IsInviteId(string value) => value.Length == 8 && value.All(Uri.IsHexDigit);

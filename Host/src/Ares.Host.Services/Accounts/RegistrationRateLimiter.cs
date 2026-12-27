@@ -11,16 +11,16 @@ namespace Ares.Host.Services.Accounts;
 /// </summary>
 public sealed class RegistrationRateLimiter(
     TimeProvider time,
-    int maxTrackedAddresses = RegistrationRateLimiter.DefaultMaximumTrackedAddresses)
+    int maxTrackedAddresses = DefaultMaximumTrackedAddresses)
 {
     /// <summary>Default maximum number of addresses tracked in memory.</summary>
-    public const int DefaultMaximumTrackedAddresses = 4096;
+    private const int DefaultMaximumTrackedAddresses = 4096;
 
     /// <summary>Initial wait after the first counted attempt.</summary>
-    public static readonly TimeSpan InitialWait = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan InitialWait = TimeSpan.FromSeconds(1);
 
     /// <summary>Maximum wait duration and quiet period required to reset the counter.</summary>
-    public static readonly TimeSpan MaximumWait = TimeSpan.FromHours(24);
+    private static readonly TimeSpan MaximumWait = TimeSpan.FromHours(24);
 
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     private readonly Lock _lock = new();
@@ -128,15 +128,15 @@ public sealed class RegistrationRateLimiter(
             return ip.MapToIPv4().ToString();
         }
 
-        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+        if (ip.AddressFamily != AddressFamily.InterNetworkV6)
         {
-            Span<byte> bytes = stackalloc byte[16];
-            ip.TryWriteBytes(bytes, out _);
-            bytes[8..].Clear();
-            return $"{new IPAddress(bytes)}/64";
+            return ip.ToString();
         }
 
-        return ip.ToString();
+        Span<byte> bytes = stackalloc byte[16];
+        ip.TryWriteBytes(bytes, out _);
+        bytes[8..].Clear();
+        return $"{new IPAddress(bytes)}/64";
     }
 
     private void EvictOne(DateTimeOffset now)

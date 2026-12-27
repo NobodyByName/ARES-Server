@@ -40,12 +40,6 @@ public sealed partial class HostDatabase
         });
     }
 
-    /// <summary>Finds an unused invite by its code hash, without consuming it.</summary>
-    internal InviteRecord? FindInviteByHash(string hash)
-    {
-        BsonDocument? record = Execute(() => Invites.Find(new BsonDocument("hash", hash)).FirstOrDefault());
-        return record is null ? null : DecodeInvite(record);
-    }
 
     /// <summary>Atomically removes and returns the unused invite with <paramref name="hash"/>, or null if absent.</summary>
     internal InviteRecord? ConsumeInviteByHash(string hash)
