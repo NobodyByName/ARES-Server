@@ -20,7 +20,7 @@ public sealed class GrenadeBunches
     private const ulong FirstExportGuid = 0x3E1801;
 
     // Dynamic ids: past those of the mines (0x3F000000) and gas clouds (0x3F800000).
-    private const ulong FirstGuid = 0x3FC00000;
+    private const ulong FirstGuid = 0x40000000;
     private const ulong GuidStride = 2;
 
     private readonly ReplicationContext _replication;
