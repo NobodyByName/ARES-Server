@@ -78,12 +78,14 @@ public sealed class BirdFlockStates
 
             BirdFlock placed = _flocks[flock];
             double reach = Math.Max(placed.TriggerRadius, radius);
-            if ((Double3.From(location) - Double3.From(placed.Location)).Length() <= reach)
+            if ((Double3.From(location) - Double3.From(placed.Location)).Length() > reach)
             {
-                _scared[flock] = true;
-                _known[flock] = true;
-                _disturbed[flock] = true;
+                continue;
             }
+
+            _scared[flock] = true;
+            _known[flock] = true;
+            _disturbed[flock] = true;
         }
     }
 
