@@ -11,7 +11,7 @@ public sealed class BackendRequestTests
     [Fact]
     public void Parses_valid_json_object_and_preserves_metadata()
     {
-        byte[] body = """{"name":"alpha","count":3}"""u8.ToArray();
+        byte[] body = [.. """{"name":"alpha","count":3}"""u8];
         BackendRequest request = new("POST", "/test", "Bearer tok", body, null);
 
         Assert.Equal("POST", request.Method);
@@ -41,7 +41,7 @@ public sealed class BackendRequestTests
     [Fact]
     public void Read_returns_empty_object_when_json_field_has_wrong_type()
     {
-        byte[] body = """{"name":"alpha","count":"not-a-number"}"""u8.ToArray();
+        byte[] body = [.. """{"name":"alpha","count":"not-a-number"}"""u8];
         BackendRequest request = new("POST", "/test", null, body, null);
 
         Assert.NotNull(request.Json);
