@@ -295,11 +295,6 @@ public sealed partial class InventoryStore
             throw new InvalidDataException("Invalid item quantity");
         }
 
-        if (hasMods && quantity != 1)
-        {
-            throw new InvalidDataException("Mods can only be attached when adding 1 item");
-        }
-
         lock (_lock)
         {
             Refresh();

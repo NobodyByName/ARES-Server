@@ -39,6 +39,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
 {
     private const string ListRaids = "list";
     private const int MaxListedMatches = 20;
+    private const string ModsFlag = "--mods";
     private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete"];
     private static readonly string[] s_inventoryCommands = ["add", "cosmetics", "import"];
     private static readonly string[] s_cosmeticSets = ["starter", "all"];
@@ -411,7 +412,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
     }
 
     // Adds a stack of the item, cosmetic part or skin the arguments name (see NamedItem).
-    private static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
+    internal static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
         InventoryCatalog catalog = inventory.Catalog;
         (string[] itemParts, string[]? rawMods, string? modsRefusal) = SplitAddItemMods(parts);
@@ -435,7 +436,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             List<string> resolved = new(rawMods.Length);
             foreach (string rawMod in rawMods)
             {
-                (string? modName, string? modRefusal) = ResolveModName(rawMod, catalog.ItemNamesFor);
+                (string? modName, string? modRefusal) = OneNamed(rawMod, catalog.ItemNamesFor(rawMod), "mod");
                 if (modName is null)
                 {
                     reply(modRefusal!);
@@ -463,64 +464,24 @@ internal sealed partial class HostCommands(JsonEventLog log)
         }
     }
 
-    // Separates an optional --mods <mod1,mod2,...> (or --mods=<mod1,mod2,...>) flag from the item/quantity words.
+    // Separates the mods at the end (--mods <mod1,mod2,...> or --mods=<mod1,mod2,...>) from the item and its quantity. In-game
+    // names have spaces, so everything after the flag is the list.
     internal static (string[] ItemParts, string[]? Mods, string? Refusal) SplitAddItemMods(string[] parts)
     {
-        List<string> itemParts = new(parts.Length);
-        string[]? mods = null;
-        for (int index = 0; index < parts.Length; index++)
+        int flag = Array.FindIndex(parts, IsModsFlag);
+        if (flag < 0)
         {
-            string part = parts[index];
-            string? value = null;
-            if (part.Equals("--mods", StringComparison.OrdinalIgnoreCase))
-            {
-                if (index + 1 >= parts.Length)
-                {
-                    return ([], null, "Missing value after --mods. Use --mods <mod1,mod2,...>");
-                }
-
-                value = parts[++index];
-            }
-            else if (part.StartsWith("--mods=", StringComparison.OrdinalIgnoreCase))
-            {
-                value = part["--mods=".Length..];
-            }
-
-            if (value is null)
-            {
-                itemParts.Add(part);
-                continue;
-            }
-
-            if (mods is not null)
-            {
-                return ([], null, "Specify --mods only once.");
-            }
-
-            string[] entries = [.. value.Split(',').Select(entry => entry.Trim())];
-            if (entries.Length == 0 || entries.Any(entry => entry.Length == 0))
-            {
-                return ([], null, "Invalid --mods list. Use --mods <mod1,mod2,...>");
-            }
-
-            mods = entries;
+            return (parts, null, null);
         }
 
-        return ([.. itemParts], mods, null);
+        string[] list = [parts[flag][ModsFlag.Length..].TrimStart('='), .. parts[(flag + 1)..]];
+        string[] mods = string.Join(' ', list).Split(',', StringSplitOptions.TrimEntries);
+        return list.Skip(1).Any(IsModsFlag) ? ([], null, "Specify --mods only once.")
+            : mods.Contains("") ? ([], null, "Invalid --mods list. Use --mods <mod1,mod2,...> at the end")
+            : (parts[..flag], mods, null);
     }
 
-    private static (string? Name, string? Refusal) ResolveModName(string text, Func<string, IReadOnlyList<string>> namesFor)
-    {
-        IReadOnlyList<string> named = namesFor(text);
-        string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
-        return named switch
-        {
-            [var one] => (one, null),
-            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, null),
-            [] => (null, $"No mod is named {OperatorConsole.SafeText(text)}."),
-            _ => (null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
-        };
-    }
+    private static bool IsModsFlag(string word) => word.Equals(ModsFlag, StringComparison.OrdinalIgnoreCase) || word.StartsWith(ModsFlag + "=", StringComparison.OrdinalIgnoreCase);
 
     private static void GrantCosmetics(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
@@ -563,13 +524,20 @@ internal sealed partial class HostCommands(JsonEventLog log)
             named = namesFor(text);
         }
 
+        (string? name, string? refusal) = OneNamed(text, named, "item");
+        return (name, name is null ? null : quantity, refusal);
+    }
+
+    // The one name a text stands for: the only one shown as the text, or the text itself when it can be a technical name.
+    private static (string? Name, string? Refusal) OneNamed(string text, IReadOnlyList<string> named, string kind)
+    {
         string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
         return named switch
         {
-            [var one] => (one, quantity, null),
-            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, quantity, null),
-            [] => (null, null, $"No item is named {OperatorConsole.SafeText(text)}."),
-            _ => (null, null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
+            [var one] => (one, null),
+            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, null),
+            [] => (null, $"No {kind} is named {OperatorConsole.SafeText(text)}."),
+            _ => (null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
         };
     }
 
