@@ -33,7 +33,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-4-1-0"></a>Snap Blast Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-1"></a>Crash Mat | Present | Thrown and pushes back on impact. Not yet shown in a live run. |
+| <a id="content-root-4-1-1"></a>Crash Mat | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-2"></a>Blaze Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-3"></a>Firecracker | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-4"></a>Cloud of Renewal | Present | Part of the augment Tactical Mk. 3 (Healing), whose skill is missing. Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14). |
@@ -41,7 +41,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-1-6"></a>Seeker Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-7"></a>Wolfpack | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-8"></a>Smoke Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-9"></a>Showstopper | Present | Thrown, bounces, goes off after its time, and stuns nearby raiders and ARCs. It rolls on after it lands. Not yet shown in a live run. |
+| <a id="content-root-4-1-9"></a>Showstopper | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-10"></a>Blue Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-11"></a>Green Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-12"></a>Red Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |

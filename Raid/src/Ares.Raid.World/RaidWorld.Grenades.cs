@@ -1,9 +1,13 @@
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -57,20 +61,56 @@ public sealed partial class RaidWorld
             ? body.Points.Max(point => ArcRoutes.Distance(point, body.CenterOfMass))
             : 0;
 
-    // Applies blast damage, stun effects, and radial pushback when a throwable detonates.
-    private void Detonate(RaidGrenade grenade)
+    // Returns the earliest point along [from, to] where an impact throwable touches a raider (other than its thrower) or an ARC.
+    private Vector3D? HitBody(Vector3D from, Vector3D to, double radius, RoundShooter owner)
     {
-        if (grenade.Definition.Blast is { } blast)
+        Double3 start = Double3.From(from);
+        Double3 way = Double3.From(to) - start;
+        double squared = way.LengthSquared();
+        double earliest = double.PositiveInfinity;
+        Double3 hitAt = default;
+
+        foreach (ArcSensedPlayer player in SensedPlayers())
         {
-            if (blast.Damage is { } damage)
+            if (player.Target == owner.Target || player.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
             {
-                Hurt(grenade.Owner, grenade.Definition.TechnicalName, grenade.Location, blast.Area, damage, blast.HurtsOwner);
+                continue;
             }
 
-            if (blast.Effects.Count > 0)
+            double halfHeight = ArcBlast.HalfHeight(PlayerStartCapsule.Group, player);
+            Double3 middle = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
+            double along = squared > 0 ? Math.Clamp(Double3.Dot(middle - start, way) / squared, 0, 1) : 0;
+            Double3 ball = start + (way * along);
+            double halfAxis = Math.Max(halfHeight - PlayerStartCapsule.Group.Radius, 0);
+            Double3 axis = middle with { Z = Math.Clamp(ball.Z, middle.Z - halfAxis, middle.Z + halfAxis) };
+            if ((axis - ball).Length() <= PlayerStartCapsule.Group.Radius + radius && along < earliest)
             {
-                Stun(grenade.Owner, grenade.Location, blast);
+                earliest = along;
+                hitAt = ball;
             }
+        }
+
+        foreach (ArcBlastBody arc in Arcs.Bodies)
+        {
+            Double3 centre = Double3.From(arc.Centre);
+            double along = squared > 0 ? Math.Clamp(Double3.Dot(centre - start, way) / squared, 0, 1) : 0;
+            Double3 ball = start + (way * along);
+            if ((centre - ball).Length() <= arc.Radius + radius && along < earliest)
+            {
+                earliest = along;
+                hitAt = ball;
+            }
+        }
+
+        return double.IsFinite(earliest) ? hitAt.ToVector3D() : null;
+    }
+
+    // Applies blast damage and radial pushback when a throwable detonates.
+    private void Detonate(RaidGrenade grenade)
+    {
+        if (grenade.Definition.Blast is { Damage: { } damage } blast)
+        {
+            Hurt(grenade.Owner, grenade.Definition.TechnicalName, grenade.Location, blast.Area, damage, blast.HurtsOwner);
         }
 
         if (grenade.Definition.Push is { } push)

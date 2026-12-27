@@ -131,7 +131,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
             RaidGrenade grenade = Grenade(index);
             if (grenade.Detonated)
             {
-                sender.Queue(Bunch.ExplodeBunch(link.Channel));
+                sender.Queue(Bunch.ExplodeBunch(link.Channel, grenade.DetonateOnImpact));
                 return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
             }
 

@@ -12,20 +12,11 @@ public static partial class GameNames
         /// <summary>The stun of a Jolt Mine.</summary>
         public const string JoltMineStun = "/Game/Pioneer/Items/Deployables/JumpMine_Stun/GE_JoltMine_Stun_Players.GE_JoltMine_Stun_Players_C";
 
-        /// <summary>The stun of a Showstopper grenade.</summary>
-        public const string ShowstopperStun = "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/GE_StunGrenade_Stun_Players.GE_StunGrenade_Stun_Players_C";
-
-        /// <summary>The stun of a thrown Hornet Driver part.</summary>
-        public const string HornetPartStun = "/Game/Pioneer/Items/Salvage/Mat_Hornet_Part/GE_Stun_Initial_Salvage_Mat_Hornet_Part.GE_Stun_Initial_Salvage_Mat_Hornet_Part_C";
-
         /// <summary>The stun of a Queen's shockwave.</summary>
         public const string GiantStun = "/Game/Pioneer/Enemies/MintType/Shared/Capabilities/GE_MintType_Stun.GE_MintType_Stun_C";
 
-        /// <summary>The strong stun of an ARC, which a Jolt Mine and Showstopper apply too.</summary>
+        /// <summary>The strong stun of an ARC, which a Jolt Mine applies too.</summary>
         public const string StrongArcStun = "/Game/Pioneer/Enemies/Shared/Effects/StunHitGameplayEffects/GE_ArcStunHit_High.GE_ArcStunHit_High_C";
-
-        /// <summary>The substantial stun of an ARC, which a thrown Hornet Driver part applies.</summary>
-        public const string SubstantialArcStun = "/Game/Pioneer/Enemies/Shared/Effects/StunHitGameplayEffects/GE_ArcStunHit_Substantial.GE_ArcStunHit_Substantial_C";
 
         /// <summary>The slow the stun applies with itself.</summary>
         public const string Slow = "/Game/Pioneer/Core/Gameplay/StatusEffects/GE_ElectrifiedSlow_Base.GE_ElectrifiedSlow_Base_C";

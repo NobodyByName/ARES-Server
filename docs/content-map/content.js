@@ -332,7 +332,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "present",
-              "note": "Heavy Fuze Grenade, Showstopper, Hornet Driver part, Light Impact Grenade, Explosive Mixture, Crash Mat, Snowball, and Volcanic Rock can be thrown, detonate on their fuse or on impact, apply blast damage, stun effects, and radial knockback, and count for quests. Timed grenades roll on after they land; sticky, remote, smoke, fire, gas, tagging, tether, decoy, firecracker, and missile throwables can be carried, but not thrown yet. Not yet shown in a live run."
+              "note": "Heavy Fuze Grenade, Light Impact Grenade, Explosive Mixture, Snowball, and Volcanic Rock can be thrown, detonate on their fuse or on impact, apply blast damage and radial knockback, and count for quests. Timed grenades roll on after they land; stun, crash mat, sticky, remote, smoke, fire, gas, tagging, tether, decoy, firecracker, and missile throwables can be carried, but not thrown yet. Not yet shown in a live run."
             },
             {
               "name": "Deployables and traps",
@@ -3197,7 +3197,10 @@ globalThis.AresContent = {
               "name": "Crash Mat",
               "technical": "DA_Item_CrashPad",
               "status": "present",
-              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Blaze Grenade",
@@ -3263,7 +3266,10 @@ globalThis.AresContent = {
               "name": "Showstopper",
               "technical": "DA_Item_StunGrenade",
               "status": "present",
-              "note": "Thrown, bounces, goes off after its time, and stuns nearby raiders and ARCs. It rolls on after it lands. Not yet shown in a live run."
+              "note": "Can be carried, but not thrown yet.",
+              "waitingOn": [
+                "throwables"
+              ]
             },
             {
               "name": "Blue Light Stick",

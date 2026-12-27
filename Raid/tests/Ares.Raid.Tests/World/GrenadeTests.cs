@@ -98,7 +98,7 @@ public sealed class GrenadeTests
     }
 
     [Fact]
-    public void Supported_throwable_filters_accept_timed_stun_and_impact_and_reject_unsupported()
+    public void Supported_throwable_filters_accept_impact_and_reject_crash_mat_and_timed_stun()
     {
         ThrowableDefinition stun = new(
             "DA_Item_StunGrenade",
@@ -115,7 +115,7 @@ public sealed class GrenadeTests
             Blast: new JumpMineBlast(
                 new BlastArea("GETT_StunGrenade_C", 600, [], true),
                 true,
-                [GameNames.ElectrifiedEffects.StrongArcStun, GameNames.ElectrifiedEffects.ShowstopperStun]));
+                [GameNames.ElectrifiedEffects.StrongArcStun, "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/GE_StunGrenade_Stun_Players.GE_StunGrenade_Stun_Players_C"]));
         ThrowableDefinition impact = HeGrenade() with
         {
             TechnicalName = "DA_Item_Throwable_ImpactGrenade_Small",
@@ -123,7 +123,7 @@ public sealed class GrenadeTests
             FuseSeconds = null,
             Push = new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.Small, true),
         };
-        ThrowableDefinition pushOnly = new(
+        ThrowableDefinition crashMat = new(
             "DA_Item_CrashPad",
             "/Game/Pioneer/Items/CrashPad/BP_Item_CrashPad.BP_Item_CrashPad_C",
             1002,
@@ -135,10 +135,24 @@ public sealed class GrenadeTests
             SpawnOnThrow: true,
             TriggerType: "Impact",
             Push: new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.VerySmall, true));
+        ThrowableDefinition pushOnly = new(
+            "DA_Item_Snowball",
+            "/Game/Pioneer/Items/Snowball/BP_Item_Snowball.BP_Item_Snowball_C",
+            1003,
+            "/Game/Pioneer/Items/Snowball/BP_WItem_Snowball.BP_WItem_Snowball_C",
+            RemoteTrigger: false,
+            ThrowingDuration: 1,
+            MaxLaunchVelocity: 2160,
+            LowestLaunchVelocityFactor: 0.05,
+            SpawnOnThrow: true,
+            TriggerType: "Impact",
+            Push: new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.VerySmall, true));
 
-        Assert.True(WorldGrenades.IsTimedStun(stun));
         Assert.False(WorldGrenades.IsStandardTimed(stun));
-        Assert.True(WorldGrenades.IsSupported(stun));
+        Assert.False(WorldGrenades.IsSupported(stun));
+
+        Assert.False(WorldGrenades.IsImpact(crashMat));
+        Assert.False(WorldGrenades.IsSupported(crashMat));
 
         Assert.True(WorldGrenades.IsImpact(impact));
         Assert.True(WorldGrenades.IsImpact(pushOnly));
@@ -176,37 +190,32 @@ public sealed class GrenadeTests
     }
 
     [Fact]
-    public void Timed_stun_throwable_detonates_at_fuse_with_stun_effects_and_no_damage()
+    public void Impact_throwable_detonates_on_body_hit_at_contact_point()
     {
-        ThrowableDefinition stun = new(
-            "DA_Item_StunGrenade",
-            "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/BP_Item_StunGrenade.BP_Item_StunGrenade_C",
-            1001,
-            "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/BP_WItem_StunGrenade.BP_WItem_StunGrenade_C",
-            RemoteTrigger: false,
-            ThrowingDuration: 1,
-            MaxLaunchVelocity: 2160,
-            LowestLaunchVelocityFactor: 0.05,
-            SpawnOnThrow: true,
-            TriggerType: "Start",
-            FuseSeconds: 3.5,
-            Blast: new JumpMineBlast(
-                new BlastArea("GETT_StunGrenade_C", 600, [], true),
-                true,
-                [GameNames.ElectrifiedEffects.StrongArcStun, GameNames.ElectrifiedEffects.ShowstopperStun]));
+        ThrowableDefinition impact = HeGrenade() with
+        {
+            TechnicalName = "DA_Item_Throwable_ImpactGrenade_Small",
+            TriggerType = "Impact",
+            FuseSeconds = null,
+            Push = new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.Small, true),
+        };
+        Vector3D contact = new(50, 0, 100);
         List<RaidGrenade> detonated = [];
-        WorldGrenades grenades = new(collision: null, detonated.Add);
-        RaidGrenade thrown = grenades.Throw(s_owner, stun, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 7, now: 0);
+        WorldGrenades grenades = new(
+            collision: null,
+            detonated.Add,
+            bodyHit: (from, to, radius, owner) => to.X >= 50 ? contact : null);
+        RaidGrenade thrown = grenades.Throw(s_owner, impact, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 7, now: 0);
 
-        grenades.Tick(3.4);
-        Assert.Empty(detonated);
-        Assert.False(thrown.Detonated);
-
-        grenades.Tick(3.5);
+        grenades.Tick(0.1);
         RaidGrenade fired = Assert.Single(detonated);
-        Assert.Null(fired.Definition.Blast?.Damage);
-        Assert.Contains(GameNames.ElectrifiedEffects.ShowstopperStun, fired.Definition.Blast!.Effects);
-        Assert.Contains(GameNames.ElectrifiedEffects.StrongArcStun, fired.Definition.Blast!.Effects);
+        Assert.Same(thrown, fired);
+        Assert.True(thrown.Detonated);
+        Assert.True(thrown.DetonateOnImpact);
+        Assert.Equal(contact, thrown.Location);
+
+        grenades.Tick(1.0);
+        Assert.Single(detonated);
     }
 
     [Fact]
@@ -356,6 +365,14 @@ public sealed class GrenadeTests
             RpcDirection.Multicast);
         Assert.Equal(ArcGrenades.Destroy, function);
         Assert.Equal(ArcGrenades.Exploded, parameters[PropertyNames.DestructionTriggerType]);
+
+        ChannelBunch impact = bunches.ExplodeBunch(100, impact: true);
+        (string impactFunction, Dictionary<string, object?> impactParameters) = replication.Calls().ReadCall(
+            ClassPaths.GrenadeWorldItem,
+            ActorContentBlock.Read(new BitReader(impact.Payload, impact.PayloadBits)),
+            RpcDirection.Multicast);
+        Assert.Equal(ArcGrenades.Destroy, impactFunction);
+        Assert.Equal(ArcGrenades.Impact, impactParameters[PropertyNames.DestructionTriggerType]);
     }
 
     [Fact]

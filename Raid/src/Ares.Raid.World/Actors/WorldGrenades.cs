@@ -67,13 +67,19 @@ public sealed class RaidGrenade(
 }
 
 /// <summary>
-/// Server-side simulation of standard timed grenades thrown by raiders: reuses <see cref="BouncingBall"/> for
+/// Server-side simulation of standard timed and impact grenades thrown by raiders: reuses <see cref="BouncingBall"/> for
 /// fixed-step ballistic flight and bounces, fuse expiration, and detonation callback.
 /// </summary>
 /// <param name="collision">The raid's collision world; null in collision-free synthetic tests.</param>
-/// <param name="onDetonate">Invoked once when a grenade's fuse expires.</param>
-public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade> onDetonate)
+/// <param name="onDetonate">Invoked once when a grenade detonates.</param>
+/// <param name="bodyHit">Optional callback returning the earliest contact point with a raider or ARC along an impact throwable's step.</param>
+public sealed class WorldGrenades(
+    CollisionWorld? collision,
+    Action<RaidGrenade> onDetonate,
+    Func<Vector3D, Vector3D, double, RoundShooter, Vector3D?>? bodyHit = null)
 {
+    // A Crash Mat turns into a landable mat rather than detonating as a grenade.
+    private const string CrashMat = "DA_Item_CrashPad";
     // Of UThrowableItem: the upward speed added to every throw, in centimetres per second, how far ahead of the hand one starts and
     // how far below it when aiming straight down, in centimetres, and how many seconds of the raider's own way it starts ahead.
     private const double UpwardVelocity = 450;
@@ -114,24 +120,14 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
             && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null };
     }
 
-    /// <summary>Whether a throwable definition is a supported timed stun grenade.</summary>
-    /// <param name="definition">Extracted definition.</param>
-    /// <returns>True when it has a timed <c>Start</c> trigger, positive fuse, positive launch speed, and blast effects.</returns>
-    public static bool IsTimedStun(ThrowableDefinition definition)
-    {
-        ArgumentNullException.ThrowIfNull(definition);
-        return !definition.RemoteTrigger
-            && string.Equals(definition.TriggerType, "Start", StringComparison.Ordinal)
-            && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Effects.Count: > 0 };
-    }
-
     /// <summary>Whether a throwable definition is a supported impact-triggered throwable.</summary>
     /// <param name="definition">Extracted definition.</param>
-    /// <returns>True when it triggers on <c>Impact</c>, has positive launch speed, and applies blast damage or radial push.</returns>
+    /// <returns>True when it triggers on <c>Impact</c>, is not a Crash Mat, has positive launch speed, and applies blast damage or radial push.</returns>
     public static bool IsImpact(ThrowableDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
         return !definition.RemoteTrigger
+            && !string.Equals(definition.TechnicalName, CrashMat, StringComparison.Ordinal)
             && string.Equals(definition.TriggerType, "Impact", StringComparison.Ordinal)
             && definition.MaxLaunchVelocity > 0
             && (definition.Blast?.Damage is not null || definition.Push is not null);
@@ -139,9 +135,9 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
 
     /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
     /// <param name="definition">Extracted definition.</param>
-    /// <returns>True for standard timed blast, timed stun, and impact throwables.</returns>
+    /// <returns>True for standard timed blast and impact throwables.</returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
-        IsStandardTimed(definition) || IsTimedStun(definition) || IsImpact(definition);
+        IsStandardTimed(definition) || IsImpact(definition);
 
     /// <summary>
     /// How far from the raider's hand a throwable starts (<c>UThrowableItem.GetThrowableOffset_Shared</c>): ahead along the
@@ -256,11 +252,13 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
         foreach (RaidGrenade grenade in _all.Where(grenade => !grenade.Detonated))
         {
             bool impacted = false;
+            Vector3D? bodyHitAt = null;
             if (grenade.Ball is { } ball)
             {
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
                 while (grenade.Stepped < target)
                 {
+                    Vector3D from = ball.Location;
                     grenade.Spin = Slowed(grenade.Spin);
                     impacted = ball.Step(normal =>
                     {
@@ -273,13 +271,20 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
                         return velocity;
                     });
                     grenade.Stepped++;
+                    if (grenade.DetonateOnImpact && bodyHit?.Invoke(from, ball.Location, grenade.Radius, grenade.Owner) is { } hitAt)
+                    {
+                        bodyHitAt = hitAt;
+                        impacted = true;
+                        break;
+                    }
+
                     if (impacted)
                     {
                         break;
                     }
                 }
 
-                grenade.Location = ball.Location;
+                grenade.Location = bodyHitAt ?? ball.Location;
                 grenade.Velocity = ball.Velocity;
             }
 
