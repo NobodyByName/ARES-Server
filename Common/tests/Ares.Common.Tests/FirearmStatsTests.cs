@@ -77,6 +77,8 @@ public sealed class FirearmStatsTests
 
         Assert.Equal(0.2, stats.ZoomSeconds, Precision);
         Assert.Equal(2, stats.LoadedRounds);
+        Assert.Equal(0, FirearmStats.Of(shotgun, 0, [Mod((WeaponStat.ZoomSpeed, new WeaponStatModifier(0, 0, 1)))]).ZoomSeconds);
+        Assert.Equal(0, FirearmStats.Of(shotgun, 0, [Mod((WeaponStat.ZoomSpeed, new WeaponStatModifier(0, -1, 1)))]).ZoomSeconds);
     }
 
     [Fact]
