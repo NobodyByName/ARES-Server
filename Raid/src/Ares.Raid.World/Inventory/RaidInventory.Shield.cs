@@ -47,7 +47,13 @@ public sealed partial class RaidInventory
     public bool WearShield(double fraction)
     {
         double lost = DurabilityLost(fraction);
-        return lost > 0 && Shield is { Durability: > 0 } shield && ReplaceShield(shield, shield.ArmorValue, Math.Max(0, shield.Durability - lost));
+        if (lost <= 0 || Shield is not { Durability: > 0 } shield)
+        {
+            return false;
+        }
+
+        double next = Math.Max(0, shield.Durability - lost);
+        return !next.Equals(shield.Durability) && ReplaceShield(shield, shield.ArmorValue, next);
     }
 
     // Shield health of a shield item: its own value, else full.
