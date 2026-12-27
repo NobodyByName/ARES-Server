@@ -620,27 +620,29 @@ internal sealed partial class ArcStride
     // one that came from elsewhere, such as from a jump, walks freely until it is back there.
     private Double3 Keep(Double3 place)
     {
-        Double3 kept = place;
-        if (_paths is not null)
+        if (_paths is null)
         {
-            // Looked for at the height of that ground, which the map's collision lies a little off.
-            if (_paths.Spot((place with { Z = _spot?.Place.Z ?? _floor }).ToVector3D(), EdgeReach, _spot?.Piece) is not { } near)
+            return KeepOutOfArrivals(place);
+        }
+
+        Double3 kept = place;
+        // Looked for at the height of that ground, which the map's collision lies a little off.
+        if (_paths.Spot((place with { Z = _spot?.Place.Z ?? _floor }).ToVector3D(), EdgeReach, _spot?.Piece) is not { } near)
+        {
+            _spot = null;
+        }
+        else
+        {
+            Double3 outward = (place - Double3.From(near.Place)) with { Z = 0 };
+            double off = outward.Length();
+            if (off <= EdgeRoom)
             {
-                _spot = null;
+                _spot = near;
             }
-            else
+            else if (_spot is not null)
             {
-                Double3 outward = (place - Double3.From(near.Place)) with { Z = 0 };
-                double off = outward.Length();
-                if (off <= EdgeRoom)
-                {
-                    _spot = near;
-                }
-                else if (_spot is not null)
-                {
-                    _spot = near;
-                    kept = place - (outward * (1 - (EdgeRoom / off)));
-                }
+                _spot = near;
+                kept = place - (outward * (1 - (EdgeRoom / off)));
             }
         }
 
