@@ -140,6 +140,8 @@ public sealed class GrenadeTests
         // Straight down, the way the raider faces counts.
         AssertAt(0, 80, -40, WorldGrenades.ThrowOffset(new Vector3D(0, 0, -1), heading: Math.PI / 2, velocity: default));
 
+        return;
+
         static void AssertAt(double x, double y, double z, Vector3D actual)
         {
             Assert.Equal(x, actual.X, precision: 3);
@@ -261,6 +263,8 @@ public sealed class GrenadeTests
         AssertCharge(0.1, throws: false, givesUp: true, heldSeconds: 3.8);
         AssertCharge(0, throws: false, givesUp: true, heldSeconds: 60);
 
+        return;
+
         void AssertCharge(double factor, bool throws, bool givesUp, double heldSeconds)
         {
             (double actual, bool thrown, bool gaveUp) = RaidWeapons.ChargeOf(curved, heldSeconds);
@@ -290,16 +294,16 @@ public sealed class GrenadeTests
     {
         Vector3D feet = new(100, 200, 50);
         double standingHalf = PlayerStartCapsule.Group.HalfHeight;
-        double crouchedHalf = GroundContactParameters.CrouchedHalfHeight;
+        const double CrouchedHalf = GroundContactParameters.CrouchedHalfHeight;
 
         Vector3D normal = GrapplingHookUse.ThrownFrom(feet, standingHalf, yawRadians: 0, shoulderSwapped: false);
         Vector3D swapped = GrapplingHookUse.ThrownFrom(feet, standingHalf, yawRadians: 0, shoulderSwapped: true);
-        Vector3D crouched = GrapplingHookUse.ThrownFrom(feet, crouchedHalf, yawRadians: 0, shoulderSwapped: false);
+        Vector3D crouched = GrapplingHookUse.ThrownFrom(feet, CrouchedHalf, yawRadians: 0, shoulderSwapped: false);
 
         Assert.Equal(feet.Y + GrapplingHookParameters.ThrowSide, normal.Y, precision: 3);
         Assert.Equal(feet.Y - GrapplingHookParameters.ThrowSide, swapped.Y, precision: 3);
-        Assert.Equal(standingHalf - crouchedHalf, normal.Z - crouched.Z, precision: 3);
-        Assert.Equal(feet.Z + crouchedHalf + GrapplingHookParameters.ThrowHeight, crouched.Z, precision: 3);
+        Assert.Equal(standingHalf - CrouchedHalf, normal.Z - crouched.Z, precision: 3);
+        Assert.Equal(feet.Z + CrouchedHalf + GrapplingHookParameters.ThrowHeight, crouched.Z, precision: 3);
     }
 
     [Fact]

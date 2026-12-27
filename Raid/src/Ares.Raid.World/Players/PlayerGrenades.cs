@@ -135,13 +135,13 @@ internal sealed class PlayerGrenades : IPlayerFamily
                 return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
             }
 
-            if (!waiting && now - link.SentAt >= MovementInterval)
+            if (waiting || now - link.SentAt < MovementInterval)
             {
-                sender.QueueUnreliable(Bunch.MovementBunch(grenade, link.Channel), UnreliableContent.MissileFrame);
-                return link with { SentAt = now };
+                return link;
             }
 
-            return link;
+            sender.QueueUnreliable(Bunch.MovementBunch(grenade, link.Channel), UnreliableContent.MissileFrame);
+            return link with { SentAt = now };
         }
 
         public void Closed(int index, GrenadeLink link)

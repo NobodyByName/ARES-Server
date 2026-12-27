@@ -421,7 +421,7 @@ public readonly record struct GrapplingHookUse(
         }
 
         /// <summary>Where a hook leaves the raider and comes back to.</summary>
-        public Vector3D ThrowOrigin => GrapplingHookUse.ThrownFrom(Character.Body?.Position ?? Character.Position, HalfHeight, Character.Yaw, Character.ShoulderSwapped);
+        public Vector3D ThrowOrigin => ThrownFrom(Character.Body?.Position ?? Character.Position, HalfHeight, Character.Yaw, Character.ShoulderSwapped);
 
         /// <summary>The first thing on a part of the hook's way: of what can be climbed and what stops a bullet, whichever is nearer.</summary>
         public GrappleHit? Trace(Vector3D from, Vector3D to)

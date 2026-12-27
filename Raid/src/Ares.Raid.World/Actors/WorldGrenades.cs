@@ -44,7 +44,7 @@ public sealed class RaidGrenade(
     public Vector3D Location { get; internal set; } = location;
 
     /// <summary>Current orientation.</summary>
-    public Rotator Rotation { get; internal set; } = rotation;
+    public Rotator Rotation { get; } = rotation;
 
     /// <summary>Current velocity, in centimetres per second.</summary>
     public Vector3D Velocity { get; internal set; } = velocity;
@@ -108,9 +108,7 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     {
         ArgumentNullException.ThrowIfNull(definition);
         return string.Equals(definition.TriggerType, "Start", StringComparison.Ordinal)
-            && definition.FuseSeconds is > 0
-            && definition.MaxLaunchVelocity > 0
-            && definition.Blast is { Damage: not null };
+            && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null };
     }
 
     /// <summary>
@@ -220,13 +218,8 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     /// <param name="now">Current raid world time in seconds.</param>
     public void Tick(double now)
     {
-        foreach (RaidGrenade grenade in _all)
+        foreach (RaidGrenade grenade in _all.Where(grenade => !grenade.Detonated))
         {
-            if (grenade.Detonated)
-            {
-                continue;
-            }
-
             if (grenade.Ball is { } ball)
             {
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
@@ -245,14 +238,16 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
                 grenade.Velocity = ball.Velocity;
             }
 
-            if (now - grenade.ThrownAt >= grenade.FuseSeconds)
+            if (now - grenade.ThrownAt < grenade.FuseSeconds)
             {
-                grenade.Detonated = true;
-                grenade.DetonatedAt = now;
-                grenade.Velocity = default;
-                grenade.Ball = null;
-                _onDetonate(grenade);
+                continue;
             }
+
+            grenade.Detonated = true;
+            grenade.DetonatedAt = now;
+            grenade.Velocity = default;
+            grenade.Ball = null;
+            _onDetonate(grenade);
         }
     }
 }
