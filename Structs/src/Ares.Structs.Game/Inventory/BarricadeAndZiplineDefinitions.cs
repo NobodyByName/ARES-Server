@@ -6,17 +6,19 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="TechnicalName">Name of the item data asset (<see cref="ItemDefinition.TechnicalName"/>).</param>
 /// <param name="ItemClass">Class path of the item, as <see cref="ItemDefinition.ItemClass"/> names it.</param>
 /// <param name="ActorClass">Class path of the barricade that is put down (<c>DeployableActorClass</c>).</param>
-/// <param name="HoldDuration">Seconds the use button is held before the barricade is down; 0 when instant.</param>
+/// <param name="HoldDuration">Seconds the barricade takes to deploy (<c>DeploymentTime</c> when <c>bUseDeploymentTime</c> is true); 0 when instant.</param>
 /// <param name="Cooldown">Seconds between two barricades (<c>CooldownAfterDeploy</c>).</param>
 /// <param name="ConsumedOnUse">Whether a barricade put down is taken from the stack (<c>bConsumedOnUse</c>).</param>
-/// <param name="WalkOnPrimaryUse">Whether the raider can only walk during the hold.</param>
+/// <param name="WalkOnPrimaryUse">Whether the raider can only walk during the hold (<c>bWalkOnPrimaryUse</c>).</param>
 /// <param name="BlockSprintDuringPrimaryUse">Whether the raider cannot sprint during the hold.</param>
 /// <param name="Placement">Where it can be put down.</param>
-/// <param name="Health">Damage that breaks it.</param>
+/// <param name="Health">Damage that breaks it (<c>HealthWorldItemComponent.MaxHealth</c>).</param>
 /// <param name="Width">Width along its local Y axis, in centimetres.</param>
 /// <param name="Thickness">Thickness along its local X axis, in centimetres.</param>
 /// <param name="Height">Height along its local Z axis, in centimetres.</param>
-/// <param name="FriendlyFire">Whether the squad of its owner can break it.</param>
+/// <param name="FriendlyFire">Whether the squad of its owner can break it (<c>HealthWorldItemComponent.bFriendlyFire</c>).</param>
+/// <param name="MinimumLedgeDistance">Minimum allowed distance from a ledge, in centimetres (<c>MinimumAllowedDistanceFromLedge</c>).</param>
+/// <param name="FoldHoldDuration">Seconds to hold the interaction to fold/pick up a placed barricade (<c>FoldInteraction.HoldDuration</c>).</param>
 public sealed record BarricadeDefinition(
     string TechnicalName,
     string ItemClass,
@@ -31,7 +33,9 @@ public sealed record BarricadeDefinition(
     double Width,
     double Thickness,
     double Height,
-    bool FriendlyFire = false);
+    bool FriendlyFire = true,
+    double MinimumLedgeDistance = 0,
+    double FoldHoldDuration = 0);
 
 /// <summary>Known identifiers and defaults for the barricade deployable.</summary>
 public static class BarricadeDefaults
@@ -48,11 +52,29 @@ public static class BarricadeDefaults
     /// <summary>Seconds between two barricades.</summary>
     public const double Cooldown = 1.0;
 
-    /// <summary>Default placement reach, in centimetres.</summary>
-    public const double DeployRange = 400;
+    /// <summary>Placement reach, in centimetres (<c>BP_Item_DeployableBarricade.DeployRange</c>).</summary>
+    public const double DeployRange = 500;
 
-    /// <summary>Default health before breaking.</summary>
+    /// <summary>Deployment duration, in seconds (<c>BP_Item_DeployableBarricade.DeploymentTime</c>, <c>bUseDeploymentTime: true</c>).</summary>
+    public const double DeploymentTime = 1;
+
+    /// <summary>Whether the raider can only walk while deploying (<c>BP_Item_DeployableBarricade.bWalkOnPrimaryUse</c>).</summary>
+    public const bool WalkOnPrimaryUse = true;
+
+    /// <summary>Downward ground trace distance, in centimetres (<c>BP_DeployablePlacement_DeployableBarricade.GroundTraceDistance</c>).</summary>
+    public const double GroundTraceDistance = 350;
+
+    /// <summary>Minimum allowed distance from a ledge, in centimetres (<c>BP_DeployablePlacement_DeployableBarricade.MinimumAllowedDistanceFromLedge</c>).</summary>
+    public const double MinimumLedgeDistance = 100;
+
+    /// <summary>Health before breaking (<c>BP_WItem_DeployableBarricade.HealthWorldItemComponent_GEN_VARIABLE.MaxHealth</c>).</summary>
     public const double Health = 500;
+
+    /// <summary>Whether the owner's squad can damage the barricade (<c>BP_WItem_DeployableBarricade.HealthWorldItemComponent_GEN_VARIABLE.bFriendlyFire</c>).</summary>
+    public const bool FriendlyFire = true;
+
+    /// <summary>Seconds to hold the fold interaction (<c>BP_WItem_DeployableBarricade.FoldInteraction.HoldDuration</c>).</summary>
+    public const double FoldHoldDuration = 5;
 
     /// <summary>Default width, in centimetres.</summary>
     public const double Width = 240;
@@ -63,21 +85,24 @@ public static class BarricadeDefaults
     /// <summary>Default height, in centimetres.</summary>
     public const double Height = 120;
 
-    /// <summary>Default definition matching the Barricade Kit.</summary>
+    /// <summary>Default definition matching the Barricade Kit game assets.</summary>
     public static BarricadeDefinition Create() => new(
         TechnicalName,
         ItemClass,
         ActorClass,
-        HoldDuration: 0,
+        DeploymentTime,
         Cooldown,
         ConsumedOnUse: true,
-        WalkOnPrimaryUse: false,
+        WalkOnPrimaryUse,
         BlockSprintDuringPrimaryUse: true,
-        new DeployPlacementRules(DeployRange, AlignToSurface: false, AlignWithAim: true, LevelOnly: true, MostSlope: 35, GroundTrace: 200),
+        new DeployPlacementRules(DeployRange, AlignToSurface: false, AlignWithAim: true, LevelOnly: true, MostSlope: 35, GroundTrace: GroundTraceDistance),
         Health,
         Width,
         Thickness,
-        Height);
+        Height,
+        FriendlyFire,
+        MinimumLedgeDistance,
+        FoldHoldDuration);
 }
 
 /// <summary>
@@ -91,9 +116,10 @@ public static class BarricadeDefaults
 /// <param name="ConsumedOnUse">Whether a zipline placed is taken from the stack.</param>
 /// <param name="WalkOnPrimaryUse">Whether the raider can only walk during the hold.</param>
 /// <param name="BlockSprintDuringPrimaryUse">Whether the raider cannot sprint during the hold.</param>
-/// <param name="Placement">Where its anchors can be put down.</param>
-/// <param name="MinLength">Shortest allowed cable span, in centimetres.</param>
-/// <param name="MaxLength">Longest allowed cable span, in centimetres.</param>
+/// <param name="Placement">Where its anchors can be put down (<c>MaxDistanceFromPlayerToPlace</c>).</param>
+/// <param name="MinLength">Shortest allowed cable span, in centimetres (<c>ZiplinesDistanceLimit.Min</c>).</param>
+/// <param name="MaxLength">Longest allowed cable span, in centimetres (<c>ZiplinesDistanceLimit.Max</c>).</param>
+/// <param name="ChargeTimerDuration">Charge timer duration, in seconds (<c>BP_Item_Zipline.ChargeTimerDuration</c>).</param>
 public sealed record DeployableZiplineDefinition(
     string TechnicalName,
     string ItemClass,
@@ -105,7 +131,8 @@ public sealed record DeployableZiplineDefinition(
     bool BlockSprintDuringPrimaryUse,
     DeployPlacementRules Placement,
     double MinLength,
-    double MaxLength);
+    double MaxLength,
+    double ChargeTimerDuration = 0);
 
 /// <summary>Known identifiers and defaults for the placed zipline deployable.</summary>
 public static class DeployableZiplineDefaults
@@ -113,19 +140,22 @@ public static class DeployableZiplineDefaults
     /// <summary>Item class path of the Zipline item.</summary>
     public const string ItemClass = "/Game/Pioneer/Items/Deployables/Zipline/BP_Item_Zipline.BP_Item_Zipline_C";
 
-    /// <summary>Default minimum span length, in centimetres.</summary>
-    public const double MinLength = 200;
+    /// <summary>Minimum span length, in centimetres (<c>BP_Item_Zipline.ZiplinesDistanceLimit.Min</c>).</summary>
+    public const double MinLength = 500;
 
-    /// <summary>Default maximum span length, in centimetres.</summary>
-    public const double MaxLength = 10000;
+    /// <summary>Maximum span length, in centimetres (<c>BP_Item_Zipline.ZiplinesDistanceLimit.Max</c>).</summary>
+    public const double MaxLength = 6000;
 
-    /// <summary>Default placement reach, in centimetres.</summary>
-    public const double DeployRange = 10000;
+    /// <summary>Placement reach, in centimetres (<c>BP_Item_Zipline.MaxDistanceFromPlayerToPlace</c>).</summary>
+    public const double DeployRange = 6000;
+
+    /// <summary>Charge timer duration, in seconds (<c>BP_Item_Zipline.ChargeTimerDuration</c>).</summary>
+    public const double ChargeTimerDuration = 3;
 
     /// <summary>Default cooldown after placement, in seconds.</summary>
     public const double Cooldown = 1.0;
 
-    /// <summary>Default definition matching the Zipline item.</summary>
+    /// <summary>Default definition matching the Zipline game assets.</summary>
     public static DeployableZiplineDefinition Create() => new(
         GameNames.Items.Zipline,
         ItemClass,
@@ -137,5 +167,6 @@ public static class DeployableZiplineDefaults
         BlockSprintDuringPrimaryUse: true,
         new DeployPlacementRules(DeployRange, AlignToSurface: false, AlignWithAim: true, LevelOnly: false, MostSlope: 90),
         MinLength,
-        MaxLength);
+        MaxLength,
+        ChargeTimerDuration);
 }

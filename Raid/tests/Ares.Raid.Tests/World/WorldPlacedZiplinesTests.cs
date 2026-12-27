@@ -21,8 +21,14 @@ public sealed class WorldPlacedZiplinesTests
         DeployableZiplineDefinition def = DeployableZiplineDefaults.Create();
 
         Assert.Null(lines.TryPlace(s_owner, def, default, new Vector3D(50, 0, 0), 0)); // too short
+        Assert.Null(lines.TryPlace(s_owner, def, default, new Vector3D(400, 0, 0), 0)); // below 500 min
         Assert.Null(lines.TryPlace(s_owner, def, default, new Vector3D(def.MaxLength + 100, 0, 0), 0)); // too long
         Assert.Empty(lines.All);
+
+        Assert.Equal(500, def.MinLength);
+        Assert.Equal(6000, def.MaxLength);
+        Assert.Equal(6000, def.Placement.Range);
+        Assert.Equal(3, def.ChargeTimerDuration);
 
         RaidPlacedZipline? placed = lines.TryPlace(s_owner, def, default, new Vector3D(1000, 0, 0), 1);
         Assert.NotNull(placed);

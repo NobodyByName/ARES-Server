@@ -35,6 +35,20 @@ public sealed class WorldBarricadesTests
     }
 
     [Fact]
+    public void Barricade_defaults_match_extracted_game_assets()
+    {
+        BarricadeDefinition def = BarricadeDefaults.Create();
+        Assert.Equal(500, def.Placement.Range);
+        Assert.Equal(1, def.HoldDuration);
+        Assert.True(def.WalkOnPrimaryUse);
+        Assert.Equal(350, def.Placement.GroundTrace);
+        Assert.Equal(100, def.MinimumLedgeDistance);
+        Assert.Equal(500, def.Health);
+        Assert.True(def.FriendlyFire);
+        Assert.Equal(5, def.FoldHoldDuration);
+    }
+
+    [Fact]
     public void Friendly_fire_is_blocked_unless_enabled_and_zero_health_breaks_the_barricade()
     {
         WorldBarricades barricades = Create();
