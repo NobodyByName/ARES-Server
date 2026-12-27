@@ -46,7 +46,7 @@ public sealed partial class RaidWeapons
             else if (DelayPassed(frame, active.StartedAtFrame, active.Definition))
             {
                 ChargeDelayedCost(active, frame);
-                if (_activeGadget is { } draining && draining.Definition.DrainPerSecond > 0 && elapsedSeconds > 0)
+                if (_activeGadget is { Definition.DrainPerSecond: > 0 } draining && elapsedSeconds > 0)
                 {
                     if (_hookPower.Consume(draining.Definition.DrainPerSecond * elapsedSeconds, frame))
                     {
