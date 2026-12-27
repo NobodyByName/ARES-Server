@@ -197,6 +197,7 @@ There are bigger examples in [`SamplePlugins`](../SamplePlugins/), to read and t
 | [Extended free loadout](../SamplePlugins/ExtendedFreeLoadout/) (Host) | Changing a value, bigger settings, checking item names, a console command |
 | [PvE only](../SamplePlugins/PveOnly/) (Raid) | Players can't hurt each other: answering a question of ARES |
 | [Permadeath](../SamplePlugins/Permadeath/) (both) | Who dies starts over: telling Host about a raid, changing what a player owns, storing data for each player |
+| [Softer falls](../SamplePlugins/SofterFalls/) (Raid) | Changing a method of ARES [when no hook fits](#when-no-hook-fits) |
 
 ### A plugin for the raids
 
@@ -289,6 +290,55 @@ Score? score = Store.ReadPlayer<Score>(userId);
 - Every call goes to the database. One or two in a hook are fine, but not one for every player in a loop.
 
 A raid can't use the database. Send what matters to Host with `ResultFor`.
+
+### When no hook fits
+
+Use a hook or something `public` whenever one does the job. The two ways below reach into ARES itself. They are the last resort: any
+update of ARES can break them, and you'll have to look at its source to use them. If you miss a hook, ask for it, others may need it too.
+
+**What is `internal` in ARES:** name your DLL `AresHostPlugin` for Host or `AresRaidPlugin` for the raids, with one line in the project file:
+
+```xml
+<AssemblyName>AresRaidPlugin</AssemblyName>
+```
+
+Your code can then use everything `internal` in ARES-Host, ARES-Raid and Common as if it were `public`. Name the same DLL in `plugin.json`.
+Every plugin can use these names, they don't get in each other's way. What is `private` stays closed. After an update Host checks what you
+use, as for everything else.
+
+**Changing a method of ARES, in raids only:** ARES-Raid brings [Harmony](https://harmony.pardeike.net/) 2.4.3, which can run your code
+before or after a method, or change what is in it. Reference it in the project file, and ARES applies every class with `[HarmonyPatch]`
+before the raid starts:
+
+```xml
+<Reference Include="$(AresRaid)/0Harmony.dll" Private="false" />
+```
+
+```csharp
+[HarmonyPatch(typeof(FallDamage), nameof(FallDamage.Damage))]
+internal static class HalfFallDamage
+{
+    // Gets what ARES's method returned, and returns what its caller gets.
+    [HarmonyPostfix]
+    private static double Half(double damage) => damage / 2;
+}
+```
+
+[Softer falls](../SamplePlugins/SofterFalls/) is a whole plugin with it. What to know:
+
+- **Host has no Harmony** and refuses a DLL for it that uses one. .NET makes busy methods faster while a program runs, and patches got lost
+  when it did. Host starts raids with a plugin like yours in a way that avoids this, but can't start itself that way.
+- **It costs every raid something:** its process starts about two to three seconds later and needs about 30 MB more. Raids without such a
+  plugin don't load Harmony.
+- **A method that is gone** stops Host with your plugin's name, and so does one that has other parameters than your patch asks for by name.
+  Whether the method still does the same, only you can check.
+- **A patch isn't a hook.** What it throws goes right into ARES and can break the raid, and `stuck_seconds` doesn't see it when it hangs. Catch
+  your own errors.
+- **Several plugins** can patch the same method, also together. The `plugins` command shows which plugin changes what, and the log of each raid
+  too (`patched_methods`).
+- **Generic methods** don't work reliably. Patch the method that calls them instead.
+- **Private methods** need their name as text: `[HarmonyPatch(typeof(FallDamage), "Map")]`.
+- We tried it on Linux with x64 only.
 
 ### Good to know
 
