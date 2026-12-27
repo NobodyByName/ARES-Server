@@ -478,6 +478,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             () => _families.Of<PlayerExtractionPoints>().LetGo(this),
             () => _families.Of<PlayerHatches>().Depart(this),
             () => _frames.EndShownInteraction(_member),
+            ClearDefibTarget,
             () => _raid.ReleaseHolds(_member.Id),
             serverError ? LeaveAfterError : LeaveOnceOver,
         ];

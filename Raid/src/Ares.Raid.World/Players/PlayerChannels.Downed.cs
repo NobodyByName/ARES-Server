@@ -41,6 +41,7 @@ public sealed partial class PlayerChannels
     private bool _reviveHoldShown;
     private bool _interactionsOff;
     private bool _crouchShown;
+    private int[]? _defibImmobilizedShown;
 
     // The exports naming the knockout, revive and loot interactions, and whether the client has them.
     private ReliableKey? _downedNaming;
@@ -124,7 +125,7 @@ public sealed partial class PlayerChannels
         PlayerVitals vitals = _member.Vitals;
         PlayerStateStatus status = vitals.Status;
         if (status == PlayerStateStatus.Alive && LifeShown == PlayerStateStatus.Alive && !_interactionsOff && !_crouchShown && _downedEffects.All.Length == 0
-            && _downedInteractionsShown == DownedInteractionStates.Disabled)
+            && _downedInteractionsShown == DownedInteractionStates.Disabled && _defibImmobilizedShown is null)
         {
             return;
         }
@@ -136,6 +137,7 @@ public sealed partial class PlayerChannels
             ShowLifeState(sender, status, world);
         }
 
+        ShowDefibImmobilized(sender, status == PlayerStateStatus.Dbno && (vitals.Knockout is not null || vitals.Reviving is not null || vitals.DefibInProgress), world);
         ShowMovementBleed(sender, status == PlayerStateStatus.Dbno && vitals.Crawling, world);
         ShowDownedInteractions(sender);
         ShowInteractor(sender, status);
@@ -147,6 +149,24 @@ public sealed partial class PlayerChannels
 
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.CrouchedContent(crouched)));
         _crouchShown = crouched;
+    }
+
+    // Shows the downed client the immobilized effect while a knockout, revive or defib holds it in place, and takes it off after.
+    private void ShowDefibImmobilized(ReliableSender sender, bool held, double world)
+    {
+        if (held == (_defibImmobilizedShown is not null))
+        {
+            return;
+        }
+
+        if (_defibImmobilizedShown is { } ended)
+        {
+            _effects.Remove(sender, ended);
+            _defibImmobilizedShown = null;
+            return;
+        }
+
+        (_defibImmobilizedShown, _) = _effects.Add(sender, [Effect(ExtractingEffects.Immobilized)], world);
     }
 
     // Going down, and dying, end the interaction the character runs, first thing: what it was using ends (each family says
