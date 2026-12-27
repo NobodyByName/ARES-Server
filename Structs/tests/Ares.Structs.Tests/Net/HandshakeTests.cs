@@ -50,7 +50,7 @@ public sealed class HandshakeTests
     [Fact]
     public void HandshakePacket_round_trips_valid_packet()
     {
-        byte[] cookie = Enumerable.Range(0, HandshakePacket.CookieLength).Select(i => (byte)(i + 1)).ToArray();
+        byte[] cookie = [.. Enumerable.Range(0, HandshakePacket.CookieLength).Select(i => (byte)(i + 1))];
         byte[] padding = [0xAA, 0xBB, 0xCC, 0xDD, 0x11, 0x22, 0x33, 0x44];
         HandshakePacket original = new(ValidPrefix(), NetworkFeatures: 0x00A5, SecretId: 1, Timestamp: 12345.5, Cookie: cookie, Padding: padding);
 
