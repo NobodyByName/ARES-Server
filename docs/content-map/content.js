@@ -10709,52 +10709,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Admin Staff Room",
-                  "technical": "DA_QuestArea_POI_TheDam_Admin_StaffRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Administration Reception",
-                  "technical": "DA_QuestArea_POI_TheDam_AdministrationReception",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI The Dam Control Tower Top",
                   "technical": "DA_QuestArea_POI_TheDam_ControlTowerTop",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "POI The Dam Deployment Tunnel Antenna",
-                  "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelAntenna",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Deployment Tunnel Bunker",
-                  "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelBunker",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Deployment Tunnel Dam",
-                  "technical": "DA_QuestArea_POI_TheDam_DeploymentTunnelDam",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Drainage Tunnel",
-                  "technical": "DA_QuestArea_POI_TheDam_DrainageTunnel",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Electrical Substation",
-                  "technical": "DA_QuestArea_POI_TheDam_ElectricalSubstation",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Flood Access Tunnel",
@@ -10775,58 +10733,16 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Hatch Bens Sunroof",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchBensSunroof",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Pumphouse",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchPumphouse",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Pumphouse Barons",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchPumphouseBarons",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hatch Spillway",
-                  "technical": "DA_QuestArea_POI_TheDam_HatchSpillway",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Hydroponic Dome",
-                  "technical": "DA_QuestArea_POI_TheDam_HydroponicDome",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI The Dam Hydroponic Dome Complex",
                   "technical": "DA_QuestArea_POI_TheDam_HydroponicDomeComplex",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Loading Bay",
-                  "technical": "DA_QuestArea_POI_TheDam_LoadingBay",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Maintenance",
-                  "technical": "DA_QuestArea_POI_TheDam_Maintenance",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI The Dam Old Battleground",
                   "technical": "DA_QuestArea_POI_TheDam_OldBattleground",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI The Dam Pattern House",
@@ -10835,28 +10751,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Primary Facilities",
-                  "technical": "DA_QuestArea_POI_TheDam_PrimaryFacilities",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Raider Outpost East",
-                  "technical": "DA_QuestArea_POI_TheDam_RaiderOutpostEast",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Red Lake Electrical Tower",
-                  "technical": "DA_QuestArea_POI_TheDam_RedLake_ElectricalTower",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI The Dam Red Lakes",
                   "technical": "DA_QuestArea_POI_TheDam_RedLakes",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI The Dam Research Lab",
@@ -10865,28 +10763,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Research Station",
-                  "technical": "DA_QuestArea_POI_TheDam_ResearchStation",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI The Dam South Swamp Outpost",
                   "technical": "DA_QuestArea_POI_TheDam_SouthSwampOutpost",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "POI The Dam Spillway Gates",
-                  "technical": "DA_QuestArea_POI_TheDam_SpillwayGates",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Spilway Gates",
-                  "technical": "DA_QuestArea_POI_TheDam_SpilwayGates",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Swamp Flood Spill Intake",
@@ -10895,70 +10775,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Swampside Elevator Courtyard",
-                  "technical": "DA_QuestArea_POI_TheDam_SwampsideElevatorCourtyard",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Flooded Cellar",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_FloodedCellar",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Information",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_Information",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Locked Room A",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_LockedRoomA",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Locked Room B",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_LockedRoomB",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Testing Annex Monitoringroom1",
-                  "technical": "DA_QuestArea_POI_TheDam_TestingAnnex_Monitoringroom1",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam The Breach",
-                  "technical": "DA_QuestArea_POI_TheDam_TheBreach",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI The Dam Wasabi Wreckage",
-                  "technical": "DA_QuestArea_POI_TheDam_WasabiWreckage",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI The Dam Water Control Building",
                   "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "POI The Dam Water Control Building Control Room",
-                  "technical": "DA_QuestArea_POI_TheDam_WaterControlBuilding_ControlRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI The Dam Water Control Building Locked Room",
@@ -10973,28 +10793,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI The Dam Water Towers",
-                  "technical": "DA_QuestArea_POI_TheDam_WaterTowers",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "The Dam Admin Medical Bay",
                   "technical": "DA_QuestArea_TheDam_Admin_MedicalBay",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "The Dam Control Tower Room",
-                  "technical": "DA_QuestArea_TheDam_ControlTowerRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "The Dam Creek Water Source",
-                  "technical": "DA_QuestArea_TheDam_CreekWaterSource",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "The Dam Generator Room",
@@ -11006,7 +10808,7 @@ globalThis.AresContent = {
                   "name": "The Dam Swamp",
                   "technical": "DA_QuestArea_TheDam_Swamp",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "The Dam Ventilation Shaft",
@@ -11021,22 +10823,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "The Dam Water Control Room",
-                  "technical": "DA_QuestArea_TheDam_WaterControlRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Dam Power Control",
                   "technical": "DA_QuestArea_Dam_PowerControl",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Frigate Volume Dam",
-                  "technical": "DA_QuestArea_FrigateVolume_Dam",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Gondola Prototype Dam",
@@ -11054,12 +10844,6 @@ globalThis.AresContent = {
                   "technical": "DA_QuestArea_BuriedCity",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Buried City Apartment Building B2",
-                  "technical": "DA_QuestArea_BuriedCity_ApartmentBuildingB2",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Buried City Breachable Parking Garage",
@@ -11104,34 +10888,16 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Buried City Grandioso Apartments Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_GrandiosoApartments_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Buried City Hospital",
                   "technical": "DA_QuestArea_BuriedCity_Hospital",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Buried City Hospital Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_Hospital_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Buried City Library",
                   "technical": "DA_QuestArea_BuriedCity_Library",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Buried City Main Street Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_MainStreet_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Buried City Marked For Death",
@@ -11143,19 +10909,13 @@ globalThis.AresContent = {
                   "name": "Buried City Market Correction",
                   "technical": "DA_QuestArea_BuriedCity_MarketCorrection",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Mutiny Block Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_MutinyBlock_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Buried City Old Town",
                   "technical": "DA_QuestArea_BuriedCity_OldTown",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Buried City Piazza Arbusto Pharmacy",
@@ -11170,18 +10930,6 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Buried City Plaza Rosa",
-                  "technical": "DA_QuestArea_BuriedCity_PlazaRosa",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Plaza Rosa Farmacia",
-                  "technical": "DA_QuestArea_BuriedCity_PlazaRosa_Farmacia",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Buried City Red Tower",
                   "technical": "DA_QuestArea_BuriedCity_RedTower",
                   "status": "present",
@@ -11192,48 +10940,6 @@ globalThis.AresContent = {
                   "technical": "DA_QuestArea_BuriedCity_SoakingUpTheSun",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Buried City Solar Tampering",
-                  "technical": "DA_QuestArea_BuriedCity_SolarTampering",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Space Travel Locked Room",
-                  "technical": "DA_QuestArea_BuriedCity_SpaceTravel_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City Town Hall",
-                  "technical": "DA_QuestArea_BuriedCity_TownHall",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City West Village",
-                  "technical": "DA_QuestArea_BuriedCity_WestVillage",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City WV Apt Building A1",
-                  "technical": "DA_QuestArea_BuriedCity_WV_AptBuildingA1",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City WV Apt Building A2",
-                  "technical": "DA_QuestArea_BuriedCity_WV_AptBuildingA2",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Buried City WV Trattoria Piccolo",
-                  "technical": "DA_QuestArea_BuriedCity_WV_TrattoriaPiccolo",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI Buried City Abandoned Highway Camp",
@@ -11248,22 +10954,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI Buried City Research Lab",
-                  "technical": "DA_QuestArea_POI_BuriedCity_ResearchLab",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Buried City Barricaded Room",
                   "technical": "DA_QuestArea_BuriedCity_BarricadedRoom",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Buried City Main Street Depot",
-                  "technical": "DA_QuestArea_BuriedCity_MainStreetDepot",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "BC POI Derailed Train",
@@ -11276,18 +10970,6 @@ globalThis.AresContent = {
                   "technical": "DA_QuestArea_BC_POI_MarketRuins",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "BC POI Resistance HQ",
-                  "technical": "DA_QuestArea_BC_POI_ResistanceHQ",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Buried City",
-                  "technical": "DA_QuestArea_FrigateVolume_BuriedCity",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 }
               ]
             },
@@ -11298,7 +10980,7 @@ globalThis.AresContent = {
                   "name": "POI Spaceport",
                   "technical": "DA_QuestArea_POI_Spaceport",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI Spaceport Admin Building",
@@ -11319,28 +11001,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI Spaceport Admin Building Security",
-                  "technical": "DA_QuestArea_POI_Spaceport_AdminBuilding_Security",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI Spaceport Arrival Building",
                   "technical": "DA_QuestArea_POI_Spaceport_ArrivalBuilding",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "POI Spaceport Arrival Building Data Storage",
-                  "technical": "DA_QuestArea_POI_Spaceport_ArrivalBuilding_DataStorage",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Broken Pipeline",
-                  "technical": "DA_QuestArea_POI_Spaceport_BrokenPipeline",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Colony Field Depot",
@@ -11355,24 +11019,6 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI Spaceport Container Storage Locked Room",
-                  "technical": "DA_QuestArea_POI_Spaceport_ContainerStorageLockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Container Storage Room",
-                  "technical": "DA_QuestArea_POI_Spaceport_ContainerStorageRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Container Yard",
-                  "technical": "DA_QuestArea_POI_Spaceport_ContainerYard",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI Spaceport Control Tower",
                   "technical": "DA_QuestArea_POI_Spaceport_ControlTower",
                   "status": "present",
@@ -11385,142 +11031,22 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI Spaceport Control Tower Top",
-                  "technical": "DA_QuestArea_POI_Spaceport_ControlTowerTop",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport East Plains",
-                  "technical": "DA_QuestArea_POI_Spaceport_EastPlains",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI Spaceport Electrical Substation",
                   "technical": "DA_QuestArea_POI_Spaceport_ElectricalSubstation",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI Spaceport Encampment Wasabi",
-                  "technical": "DA_QuestArea_POI_Spaceport_EncampmentWasabi",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Encampment Wasabi Baron Husk",
-                  "technical": "DA_QuestArea_POI_Spaceport_EncampmentWasabi_BaronHusk",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support Container Storage",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_ContainerStorage",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support Vehicle Maintenance",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_VehicleMaintenance",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Facility Support Vehicle Maintenance Control Room",
-                  "technical": "DA_QuestArea_POI_Spaceport_FacilitySupport_VehicleMaintenance_ControlRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Food Court",
-                  "technical": "DA_QuestArea_POI_Spaceport_FoodCourt",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Fuel Pipeline Baron Husk",
-                  "technical": "DA_QuestArea_POI_Spaceport_FuelPipeline_BaronHusk",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Gas Station",
-                  "technical": "DA_QuestArea_POI_Spaceport_GasStation",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch",
-                  "technical": "DA_QuestArea_POI_Spaceport_Hatch",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Control",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchControl",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Trench East",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchTrenchEast",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Trench West",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchTrenchWest",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Hatch Tunnels",
-                  "technical": "DA_QuestArea_POI_Spaceport_HatchTunnels",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI Spaceport Inside Walls",
                   "technical": "DA_QuestArea_POI_Spaceport_InsideWalls",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport La Chiesa",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaChiesa",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Launch Tower Launch Pad",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaunchTower_LaunchPad",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI Spaceport Launch Towers",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTowers",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Launch Towers East",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaunchTowersEast",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Launch Towers West",
-                  "technical": "DA_QuestArea_POI_Spaceport_LaunchTowersWest",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI Spaceport Medical Bay",
@@ -11529,58 +11055,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI Spaceport Outside Walls",
-                  "technical": "DA_QuestArea_POI_Spaceport_OutsideWalls",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Security Checkpoints",
-                  "technical": "DA_QuestArea_POI_Spaceport_SecurityCheckpoints",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport The Spaceport",
-                  "technical": "DA_QuestArea_POI_Spaceport_TheSpaceport",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Transit Bunker",
-                  "technical": "DA_QuestArea_POI_Spaceport_TransitBunker",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Transit Bunker West",
-                  "technical": "DA_QuestArea_POI_Spaceport_TransitBunker_West",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Transit Bunker South",
-                  "technical": "DA_QuestArea_POI_Spaceport_TransitBunkerSouth",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI Spaceport Trench",
-                  "technical": "DA_QuestArea_POI_Spaceport_Trench",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI Spaceport Tunnels",
                   "technical": "DA_QuestArea_POI_Spaceport_Tunnels",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "POI Spaceport Wasabi Wreckage",
-                  "technical": "DA_QuestArea_POI_Spaceport_WasabiWreckage",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI Spaceport Water Towers",
@@ -11589,22 +11067,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Spaceport Bunker Interior",
-                  "technical": "DA_QuestArea_Spaceport_BunkerInterior",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Spaceport Departure Building Lobby",
                   "technical": "DA_QuestArea_Spaceport_DepartureBuilding_Lobby",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Spaceport Flight Control Building Upper Floor",
-                  "technical": "DA_QuestArea_Spaceport_FlightControlBuilding_UpperFloor",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Jiangsu Warehouse",
@@ -11613,28 +11079,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Spaceport Jiangsu Warehouse Locked Room",
-                  "technical": "DA_QuestArea_Spaceport_JiangsuWarehouse_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Spaceport Outskirts Bunker",
                   "technical": "DA_QuestArea_Spaceport_OutskirtsBunker",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Spaceport Top Of Launch Towers",
-                  "technical": "DA_QuestArea_Spaceport_TopOfLaunchTowers",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Trench Tower D1 Locked Room",
-                  "technical": "DA_QuestArea_Spaceport_TrenchTowerD1_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Trench Tower D2",
@@ -11643,82 +11091,16 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Spaceport Trench Tower D2 Locked Room",
-                  "technical": "DA_QuestArea_Spaceport_TrenchTowerD2_LockedRoom",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Spaceport Rocket Assembly",
                   "technical": "DA_QuestArea_Spaceport_RocketAssembly",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frigate Volume Spaceport",
-                  "technical": "DA_QuestArea_FrigateVolume_Spaceport",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Gondola Prototype Spaceport",
                   "technical": "DA_QuestArea_GondolaPrototype_Spaceport",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Arrival",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_Arrival",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Broken Wall",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_BrokenWall",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Bus",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_Bus",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Launch Towers Control",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersControl",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Launch Towers Platform",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersPlatform",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Launch Towers Port A",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_LaunchTowersPortA",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Photo Security Booth",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_Photo_SecurityBooth",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Rust Belt Mutiny5 Water Tower",
-                  "technical": "DA_QuestArea_RustBeltMutiny5_WaterTower",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Spaceport Hidden Bunker Entrance",
-                  "technical": "DA_QuestArea_Spaceport_HiddenBunker_Entrance",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Spaceport Hidden Bunker Flooded Cellar",
@@ -11748,7 +11130,7 @@ globalThis.AresContent = {
                   "name": "Spaceport Hidden Bunker Sphere",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_Sphere",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Spaceport Trench Towers",
@@ -11771,7 +11153,7 @@ globalThis.AresContent = {
                   "name": "Blue Gate",
                   "technical": "DA_QuestArea_BlueGate",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Blue Gate The Clean Dream",
@@ -11810,46 +11192,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI BG Communication Tower",
-                  "technical": "DA_QuestArea_POI_BG_CommunicationTower",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Farmlands",
-                  "technical": "DA_QuestArea_POI_BG_Farmlands",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Gate Proper",
-                  "technical": "DA_QuestArea_POI_BG_GateProper",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Highway Collapse",
-                  "technical": "DA_QuestArea_POI_BG_HighwayCollapse",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Loading Dock",
-                  "technical": "DA_QuestArea_POI_BG_LoadingDock",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Logistics Office",
-                  "technical": "DA_QuestArea_POI_BG_LogisticsOffice",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI BG Mantikor Site Entrance",
                   "technical": "DA_QuestArea_POI_BG_MantikorSiteEntrance",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "POI BG Modified Wreck",
@@ -11858,52 +11204,16 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI BG Raiders Refuge",
-                  "technical": "DA_QuestArea_POI_BG_RaidersRefuge",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI BG Research Center",
                   "technical": "DA_QuestArea_POI_BG_ResearchCenter",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "POI BG Ridgeline",
-                  "technical": "DA_QuestArea_POI_BG_Ridgeline",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG Station Office",
-                  "technical": "DA_QuestArea_POI_BG_StationOffice",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG The Forest",
-                  "technical": "DA_QuestArea_POI_BG_TheForest",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "POI BG The Mountains",
-                  "technical": "DA_QuestArea_POI_BG_TheMountains",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI BG Traffic Tunnel",
                   "technical": "DA_QuestArea_POI_BG_TrafficTunnel",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "POI BG Warehouse Complex",
-                  "technical": "DA_QuestArea_POI_BG_WarehouseComplex",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "BG Security Wing",
@@ -11954,12 +11264,6 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frigate Volume Blue Gate",
-                  "technical": "DA_QuestArea_FrigateVolume_BlueGate",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Gondola Prototype Blue Gate",
                   "technical": "DA_QuestArea_GondolaPrototype_BlueGate",
                   "status": "present",
@@ -11974,13 +11278,13 @@ globalThis.AresContent = {
                   "name": "Riven Tides Beaches",
                   "technical": "DA_QuestArea_RivenTides_Beaches",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Riven Tides Hotel",
                   "technical": "DA_QuestArea_RivenTides_Hotel",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Riven Tides POI",
@@ -11995,22 +11299,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "RT POI Seabed",
-                  "technical": "DA_QuestArea_RT_POI_Seabed",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "RT POI Wave Breaker Compound",
                   "technical": "DA_QuestArea_RT_POI_Wave_Breaker_Compound",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frigate Volume Riven Tides",
-                  "technical": "DA_QuestArea_FrigateVolume_RivenTides",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Gondola Prototype Riven Tides",
@@ -12023,12 +11315,6 @@ globalThis.AresContent = {
                   "technical": "DA_QuestArea_RivenTides_YoungCelestes_Antenna",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Riven Tides Young Celestes Hideout",
-                  "technical": "DA_QuestArea_RivenTides_YoungCelestes_Hideout",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Riven Tides Young Celestes Practice Area",
@@ -12072,28 +11358,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frozen Trails Collector Area 03",
-                  "technical": "DA_QuestArea_FrozenTrails_Collector_Area_03",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Frozen Trails Collector Area 03 Top",
                   "technical": "DA_QuestArea_FrozenTrails_Collector_Area_03_Top",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Frozen Trails Collector Area 04",
-                  "technical": "DA_QuestArea_FrozenTrails_Collector_Area_04",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Collector Area 05",
-                  "technical": "DA_QuestArea_FrozenTrails_Collector_Area_05",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Collector Area 06",
@@ -12102,34 +11370,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frozen Trails Fallen ARCLeg 01",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_01",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Fallen ARCLeg 02",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_02",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Fallen ARCLeg 03",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenARCLeg_03",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Frozen Trails Fallen ARCWreckage",
                   "technical": "DA_QuestArea_FrozenTrails_FallenARCWreckage",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Frozen Trails Fallen Collector Balcony",
-                  "technical": "DA_QuestArea_FrozenTrails_FallenCollector_Balcony",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Frozen Trails Train Tracks South01",
@@ -12138,46 +11382,22 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frigate Volume Frozen Trail",
-                  "technical": "DA_QuestArea_FrigateVolume_FrozenTrail",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Emergency Shelter",
-                  "technical": "DA_QuestArea_FrozenTrails_EmergencyShelter",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Frozen Trails Fallen Collector",
                   "technical": "DA_QuestArea_FrozenTrails_FallenCollector",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frozen Trails Industrial East Bank",
-                  "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Frozen Trails Industrial East Bank Gas Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_GasStation",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank Sub Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_SubStation",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Loading Platform",
-                  "technical": "DA_QuestArea_FrozenTrails_LoadingPlatform",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Main POI",
@@ -12195,31 +11415,25 @@ globalThis.AresContent = {
                   "name": "Frozen Trails Northen Tracks Researcher Lodgings",
                   "technical": "DA_QuestArea_FrozenTrails_NorthenTracks_ResearcherLodgings",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Observatory",
                   "technical": "DA_QuestArea_FrozenTrails_Observatory",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Observatory Hill",
-                  "technical": "DA_QuestArea_FrozenTrails_ObservatoryHill",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Radio Tower",
                   "technical": "DA_QuestArea_FrozenTrails_RadioTower",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Railyard",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Railyard Sewers",
@@ -12228,58 +11442,28 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Frozen Trails Southern Pass",
-                  "technical": "DA_QuestArea_FrozenTrails_SouthernPass",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Village",
-                  "technical": "DA_QuestArea_FrozenTrails_Village",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Frozen Trails Village Central Station",
                   "technical": "DA_QuestArea_FrozenTrails_Village_CentralStation",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Frozen Trails Village Church",
-                  "technical": "DA_QuestArea_FrozenTrails_Village_Church",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Village Old Town",
                   "technical": "DA_QuestArea_FrozenTrails_Village_OldTown",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Frozen Trails Village Supermarket",
                   "technical": "DA_QuestArea_FrozenTrails_Village_Supermarket",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 }
               ]
             },
             {
               "name": "Stella Montis",
               "children": [
-                {
-                  "name": "SM Cafeteria",
-                  "technical": "DA_QuestArea_SM_Cafeteria",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "SM Loading Bay",
-                  "technical": "DA_QuestArea_SM_LoadingBay",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
                 {
                   "name": "Stella Montis",
                   "technical": "DA_QuestArea_StellaMontis",
@@ -12290,19 +11474,13 @@ globalThis.AresContent = {
                   "name": "Stella Montis Medical Research",
                   "technical": "DA_QuestArea_StellaMontis_MedicalResearch",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "SM Assembly Control Rooms",
                   "technical": "DA_QuestArea_SM_Assembly_ControlRooms",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "SM Medical Area",
-                  "technical": "DA_QuestArea_SM_MedicalArea",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "Stella Montis Security Checkpoint",
@@ -12327,12 +11505,6 @@ globalThis.AresContent = {
             {
               "name": "Any map or not resolved",
               "children": [
-                {
-                  "name": "Any Map",
-                  "technical": "DA_QuestArea_AnyMap",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
                 {
                   "name": "AWarm Place To Rest Grave",
                   "technical": "DA_QuestArea_AWarmPlaceToRest_Grave",
@@ -12361,7 +11533,7 @@ globalThis.AresContent = {
                   "name": "Harvester",
                   "technical": "DA_QuestArea_Harvester",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Highlighted Loot Area",
@@ -12376,12 +11548,6 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "Offer Refuse Fort",
-                  "technical": "DA_QuestArea_OfferRefuse_Fort",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "POI Alcantara",
                   "technical": "DA_QuestArea_POI_Alcantara",
                   "status": "present",
@@ -12391,13 +11557,7 @@ globalThis.AresContent = {
                   "name": "POI Practice Range",
                   "technical": "DA_QuestArea_POI_PracticeRange",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Raider Camp",
-                  "technical": "DA_QuestArea_RaiderCamp",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Raider Memorial Husk",
@@ -12406,22 +11566,10 @@ globalThis.AresContent = {
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
-                  "name": "The Storm Find Shelter",
-                  "technical": "DA_QuestArea_TheStorm_FindShelter",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
-                  "name": "Water Siphoning",
-                  "technical": "DA_QuestArea_WaterSiphoning",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
-                },
-                {
                   "name": "Locked Gate Tunnel Interior",
                   "technical": "DA_QuestArea_LockedGate_TunnelInterior",
                   "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
+                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
                 },
                 {
                   "name": "Enelica Buildings",
@@ -12434,12 +11582,6 @@ globalThis.AresContent = {
                   "technical": "DA_QuestArea_ResearchersFloor",
                   "status": "present",
                   "note": "Raids count the goals of quests here; not yet shown in a live run."
-                },
-                {
-                  "name": "Project Echo2 1",
-                  "technical": "DA_QuestArea_ProjectEcho2_1",
-                  "status": "missing",
-                  "note": "None of the traders' quests is about this area, so nothing happens there."
                 },
                 {
                   "name": "POI Field Depot Dust On The Wire",
