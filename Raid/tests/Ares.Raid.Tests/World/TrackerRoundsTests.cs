@@ -5,6 +5,7 @@ using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.GameplayTags;
@@ -44,7 +45,7 @@ public sealed class TrackerRoundsTests
     [Fact]
     public void Firearm_stats_adds_tagging_time_from_upgrade()
     {
-        FirearmDefinition baseGun = TestGameData.Data.Firearms[TestGameData.Items.FerroI.UsableIndex];
+        FirearmDefinition baseGun = TestGameData.Items.Firearms[checked((ushort)TestGameData.Items.FerroI.UsableIndex)];
         WeaponModifiers trackerUpgrade = new(
             new Dictionary<WeaponStat, WeaponStatModifier>
             {
@@ -78,7 +79,7 @@ public sealed class TrackerRoundsTests
             BoneName = new NetworkName("spine_03", 0),
         };
 
-        BulletHit plainHit = new(shooter.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 10, victim.Member.Id)
+        BulletHit plainHit = new BulletHit(shooter.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 10, victim.Member.Id)
             .FromHand(victim.Raid);
         Assert.NotNull(plainHit.Shot);
         Assert.NotNull(shooter.Raid.ApplyPlayerBullet(plainHit));
