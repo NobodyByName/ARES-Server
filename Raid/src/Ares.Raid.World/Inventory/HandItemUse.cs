@@ -23,6 +23,9 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     /// <summary>The mine it puts down; null for an item that puts down none.</summary>
     public JumpMineDefinition? Mine { get; private init; }
 
+    /// <summary>The standard timed grenade it throws; null for items that throw none.</summary>
+    public ThrowableDefinition? Throwable { get; private init; }
+
     /// <summary>The Emperor Beacon it sets down; null for an item that sets down none.</summary>
     public EmperorBeaconDefinition? Beacon { get; private init; }
 
@@ -56,6 +59,10 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         { Mine: { Burst: var burst } mine } when burst is { Blast: not null } or { Push: not null } || GasClouds.Of(burst.Leaves) is not null => new HandItemUse(mine.HoldDuration, mine.ConsumedOnUse, mine.WalkOnPrimaryUse, mine.BlockSprintDuringPrimaryUse)
         {
             Mine = mine,
+        },
+        { Throwable: { } throwable } when WorldGrenades.IsStandardTimed(throwable) => new HandItemUse(throwable.ThrowingDuration, true, false, false)
+        {
+            Throwable = throwable,
         },
         { Beacon: { } beacon } => new HandItemUse(beacon.HoldDuration, beacon.ConsumedOnUse, beacon.WalkOnPrimaryUse, beacon.BlockSprintDuringPrimaryUse)
         {

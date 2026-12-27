@@ -14,6 +14,12 @@ namespace Ares.Raid.World.Inventory;
 /// <param name="Frame">Input frame the use completed on.</param>
 public sealed record CompletedUse(HealingItemDefinition Item, Guid ItemId, uint Frame);
 
+/// <summary>A standard timed grenade thrown by a raider, waiting to spawn in the raid world.</summary>
+/// <param name="Definition">Extracted game data for the grenade.</param>
+/// <param name="ItemId">Inventory identity of the consumed grenade item.</param>
+/// <param name="Frame">Input frame the throw completed on.</param>
+public sealed record ThrownGrenade(ThrowableDefinition Definition, Guid ItemId, uint Frame);
+
 /// <summary>The use state of an item as its item object shares it (<c>BeingUsedData</c>).</summary>
 /// <param name="Item">Inventory identity of the item.</param>
 /// <param name="BeingUsed">Whether the item's primary use runs.</param>
@@ -43,6 +49,7 @@ public sealed partial class RaidWeapons
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
     private readonly List<PlacedBeacon> _placedBeacons = [];
+    private readonly List<ThrownGrenade> _thrownGrenades = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
     private readonly Dictionary<int, HandItemUse?> _itemUses = [];
     private ItemNode? _using;
@@ -155,6 +162,15 @@ public sealed partial class RaidWeapons
         return placed;
     }
 
+    /// <summary>The standard timed grenades thrown since the last call, oldest first.</summary>
+    /// <returns>The thrown grenades.</returns>
+    public IReadOnlyList<ThrownGrenade> TakeThrownGrenades()
+    {
+        ThrownGrenade[] thrown = [.. _thrownGrenades];
+        _thrownGrenades.Clear();
+        return thrown;
+    }
+
     /// <summary>Ends, completes or starts the use of the item in hand for one input frame.</summary>
     private void UseItem(WeaponInput input, uint frame, HandState hand, MinePlacing? placing)
     {
@@ -264,6 +280,11 @@ public sealed partial class RaidWeapons
         if (item.Beacon is { } beacon && use.Placing is { Place: var site })
         {
             _placedBeacons.Add(new PlacedBeacon(beacon, site, frame));
+        }
+
+        if (item.Throwable is { } throwable)
+        {
+            _thrownGrenades.Add(new ThrownGrenade(throwable, node.Item, frame));
         }
 
         CompletedItemUses++;
