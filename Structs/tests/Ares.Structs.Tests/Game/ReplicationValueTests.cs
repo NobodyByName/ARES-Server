@@ -490,4 +490,25 @@ public sealed class ReplicationValueTests
         Assert.Throws<InvalidPacketException>(() => codec.Call("/Script/Engine.PlayerController", "ClientRestart", restart, RpcDirection.Server));
         Assert.Throws<InvalidPacketException>(() => codec.Call("/Script/Engine.PlayerController", "ClientRestart", new Dictionary<string, object?>(), RpcDirection.Client));
     }
+
+    [Fact]
+    public void Unique_net_id_arrays_round_trip()
+    {
+        ValueCodec codec = Values();
+        PropertyDefinition property = Catalog.Property("/Script/Angelscript.EndOfRoundJourneyDataWrapper.FullPlayerList");
+        UniqueNetId[] expected =
+        [
+            new UniqueNetId(5, "42", "", false, false),
+            new UniqueNetId(31, "0a1b", "Steam", true, false),
+            UniqueNetId.Empty,
+        ];
+
+        BitWriter writer = new();
+        codec.Write(writer, property, expected.Cast<object?>().ToArray());
+        BitReader reader = new(writer.ToArray(), writer.Length);
+        IReadOnlyList<object?> decoded = Assert.IsType<IReadOnlyList<object?>>(codec.Read(reader, property), exactMatch: false);
+
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal(expected, decoded.Cast<UniqueNetId>());
+    }
 }
