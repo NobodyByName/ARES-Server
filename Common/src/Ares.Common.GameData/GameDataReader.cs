@@ -52,6 +52,7 @@ internal static class GameDataReader
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
         GadgetItems = directory.Contains(GameTables.GadgetItems) ? directory.ReadTable(GameTables.GadgetItems, s_json.GadgetItemDefinition) : [],
         JumpMines = directory.Contains(GameTables.JumpMines) ? directory.ReadTable(GameTables.JumpMines, s_json.JumpMineDefinition) : [],
+        Throwables = directory.Contains(GameTables.Throwables) ? directory.ReadTable(GameTables.Throwables, s_json.ThrowableDefinition) : [],
 
         // Data with map conditions has to have them, since one of the conditions is about nothing else.
         EmperorBeacons = directory.Contains(GameTables.EmperorBeacons) || directory.Contains(GameTables.MapConditions)
