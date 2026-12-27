@@ -71,6 +71,12 @@ internal sealed class BunchSplitter(int maxPacketBytes, long maxBits)
         BitWriter header = new();
         (bunch with { Payload = [], PayloadBits = 0, Piece = new BunchPiece(true, true) }).Write(header, maxPacketBytes);
         int size = (int)Math.Min(PieceBytes, (maxBits - header.Length) / 8);
+        if (size <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(bunch), FormattableString.Invariant(
+                $"Bunch header of {header.Length} bits leaves no whole byte within the {maxBits}-bit packet limit"));
+        }
+
         List<ChannelBunch> pieces = [];
         for (int start = 0; start * 8L < bunch.PayloadBits; start += size)
         {
