@@ -9,7 +9,7 @@ public sealed class ArcHitLimiterTests
     public void Unlisted_force_class_is_always_allowed()
     {
         ArcHitLimiter limiter = new();
-        Dictionary<ForceMagnitude, int> limits = [];
+        Dictionary<ForceMagnitude, int> limits = new() { [ForceMagnitude.Medium] = 1 };
 
         Assert.True(limiter.Take(ForceMagnitude.Small, limits, 0));
         Assert.True(limiter.Take(ForceMagnitude.Small, limits, 0));
