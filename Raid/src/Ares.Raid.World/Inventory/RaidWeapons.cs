@@ -168,7 +168,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         uint first = Math.Max(previous + 1, frame - Math.Min(frame, MostSkippedFrames));
         for (uint skipped = first; previous != 0 && skipped < frame; skipped++)
         {
-            _hookPower.Recharge(skipped);
+            _hookPower.Recharge(skipped, pauseRecharge: GadgetPowerPaused);
             AdvanceMood(skipped, mood);
         }
 
@@ -191,11 +191,12 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         _zoomed = false;
         FireBuffer buffer = _buffer;
         BufferFire(input, frame);
-        if (_hookPower.Update(input, frame, hand.Current.Node?.Asset == _items.SnapHookIndex, HookInHand(hand)))
+        if (_hookPower.Update(input, frame, hand.Current.Node?.Asset == _items.SnapHookIndex, HookInHand(hand), pauseRecharge: GadgetPowerPaused))
         {
             Version++;
         }
 
+        UpdateGadget(input, frame, hand, previous == 0 ? 0 : (frame - first + 1) * PawnBlackboard.TickSeconds);
         UseItem(input, frame, hand, placing);
         UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
@@ -346,7 +347,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private string Name(ContainerItem gun) => _items.Carried[gun.AssetIndex].TechnicalName;
 
     /// <summary>Whether the item is a quick-use item in the belt.</summary>
-    private bool IsQuick(Guid item) => Belt(item) is { } carried && _items.Traits.Of(carried.AssetIndex).QuickUse is not null;
+    private bool IsQuick(Guid item) => Belt(item) is { } carried && QuickUseOf(carried.AssetIndex) is not null;
 
     private Guid DefaultItem() => Active(Equipped(), null)?.Id ?? DefaultUnarmed();
 

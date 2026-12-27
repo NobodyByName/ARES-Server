@@ -202,7 +202,7 @@ public sealed partial class RaidWeapons
         List<Leg> legs = [];
         switch (now.Current.Node)
         {
-            case { } from when now.Offhand is not null && Belt(wanted) is { } quick && _items.Traits.Of(quick.AssetIndex).QuickUse is { } times:
+            case { } from when now.Offhand is not null && Belt(wanted) is { } quick && QuickUseOf(quick.AssetIndex) is { } times:
             {
                 if (quick.AssetIndex == from.Asset)
                 {
@@ -284,7 +284,7 @@ public sealed partial class RaidWeapons
     /// <summary>One leg from a firearm or hand item to the wanted item; a quick-use item gets a new node.</summary>
     private Leg Draw(Guid from, Guid wanted, uint start)
     {
-        if (Belt(wanted) is not { } quick || _items.Traits.Of(quick.AssetIndex).QuickUse is not { } times)
+        if (Belt(wanted) is not { } quick || QuickUseOf(quick.AssetIndex) is not { } times)
         {
             return new Leg(start, new Held(from), new Held(wanted), new Held(wanted), Units(Times(from).Unequip), Units(Times(wanted).Equip), null, null, from);
         }
@@ -430,5 +430,13 @@ public sealed partial class RaidWeapons
         _ => Stats(Gun(item)).EquipSeconds(GunItem(item).ReEquipFromItemSeconds),
     };
 
-    private QuickUseTimes QuickUse(int asset) => _items.Traits.Of(asset).QuickUse ?? throw new InvalidOperationException("Not a quick-use item");
+    private QuickUseTimes QuickUse(int asset) => QuickUseOf(asset) ?? throw new InvalidOperationException("Not a quick-use item");
+
+    private QuickUseTimes? QuickUseOf(int asset) =>
+        _items.Traits.Of(asset).QuickUse
+        ?? (asset is >= 0 and <= ushort.MaxValue
+            && _items.Gadgets.ContainsKey((ushort)asset)
+            && _items.Carried.TryGetValue((ushort)asset, out ItemDefinition? item)
+                ? new QuickUseTimes(item.UnequipSeconds, item.EquipSeconds)
+                : null);
 }
