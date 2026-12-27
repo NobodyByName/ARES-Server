@@ -333,15 +333,22 @@ internal sealed class PlayerObserved : IPlayerFamily
             sender.Queue(Bunches.Actor(channel, new StableSubobjectContent(other.Health, HealthComponentCalls.Block(batch)).Write));
         }
 
-        if (taken.LastOrDefault(hit => hit.Outcome.ShieldBroke) is { } broke)
+        ShowShieldBreak(player, sender, other, taken, channel);
+        return observed with { HitCursor = hits.End };
+    }
+
+    // The break of the observed player's shield, when one of the hits broke it.
+    private static void ShowShieldBreak(IPlayerChannelsContext player, ReliableSender sender, WorldPlayer other, IReadOnlyList<PlayerHitReport> taken, int channel)
+    {
+        if (taken.LastOrDefault(hit => hit.Outcome.ShieldBroke) is not { } broke)
         {
-            NetObjectReference instigator = broke.Source.Instigator != 0 && player.Mapped(broke.Source.Instigator)
-                ? new NetObjectReference(broke.Source.Instigator)
-                : player.HitNames(sender, broke.Source).Instigator;
-            sender.Queue(Bunches.Actor(channel, new StableSubobjectContent(other.Health, HealthComponentCalls.Block([new ArmorBreakCall(instigator).ToPayload()])).Write));
+            return;
         }
 
-        return observed with { HitCursor = hits.End };
+        NetObjectReference instigator = broke.Source.Instigator != 0 && player.Mapped(broke.Source.Instigator)
+            ? new NetObjectReference(broke.Source.Instigator)
+            : player.HitNames(sender, broke.Source).Instigator;
+        sender.Queue(Bunches.Actor(channel, new StableSubobjectContent(other.Health, HealthComponentCalls.Block([new ArmorBreakCall(instigator).ToPayload()])).Write));
     }
 
     // The observed player's emote once it changed: a new activation sends the emote component's update (animation and
