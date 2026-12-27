@@ -108,9 +108,15 @@ public sealed record HeightFieldTile(
             return PhysicalSurfaceType.Default;
         }
 
-        int x = Math.Clamp((int)Math.Floor((worldX - Origin.X) / SpacingX), 0, CountX - 2);
-        int y = Math.Clamp((int)Math.Floor((worldY - Origin.Y) / SpacingY), 0, CountY - 2);
+        int x = ClampCell(worldX, Origin.X, SpacingX, CountX - 2);
+        int y = ClampCell(worldY, Origin.Y, SpacingY, CountY - 2);
         return CellSurfaces[(y * (CountX - 1)) + x];
+    }
+
+    private static int ClampCell(double world, double origin, float spacing, int max)
+    {
+        double index = Math.Floor((world - origin) / spacing);
+        return double.IsNaN(index) ? 0 : (int)Math.Clamp(index, 0, max);
     }
 
     /// <summary>
