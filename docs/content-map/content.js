@@ -255,7 +255,7 @@ globalThis.AresContent = {
             {
               "name": "Husk Graveyard",
               "status": "present",
-              "note": "One hour a day on Dam Battlegrounds and off rotation on Buried City, Spaceport, The Blue Gate and Cold Trail: searching an unopened placed ARC husk shocks the raider with the Hornet stun. Covered by server-side tests only; not yet shown in a live run.",
+              "note": "One hour a day on Dam Battlegrounds and off rotation on Buried City, Spaceport, The Blue Gate and Cold Trail: searching an unopened Wasp, Rocketeer or Courier husk shocks the raider with the Hornet stun and provisional shock damage. Baron heads, husk piles and Probes do not shock. Electrification chance and increased husk density are not yet verified. Covered by server-side tests only; not yet shown in a live run.",
               "waitingOn": [
                 "map-conditions"
               ]

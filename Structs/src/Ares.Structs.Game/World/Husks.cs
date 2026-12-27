@@ -45,9 +45,15 @@ public static class HuskClasses
 {
     private const string Folder = "/Game/Pioneer/Interactables/LootActivity/";
 
+    /// <summary>Package of the Blueprint of a Rocketeer husk.</summary>
+    public const string Rocketeer = $"{Folder}BP_ARCHusk_Medium_WA";
+
+    /// <summary>Package of the Blueprint of a Wasp husk.</summary>
+    public const string Wasp = $"{Folder}BP_ARCHusk_Small_WA";
+
     /// <summary>Packages of the wrecks' Blueprints: a Rocketeer, a Wasp, a pile of both and a Baron's head.</summary>
     public static IReadOnlyList<string> Blueprints { get; } =
-        [$"{Folder}BP_ARCHusk_Medium_WA", $"{Folder}BP_ARCHusk_Small_WA", $"{Folder}BP_HuskPile", "/Game/Pioneer/Items/LootSpawners/SpacerTech/BP_Husk_BaronHead_WA"];
+        [Rocketeer, Wasp, $"{Folder}BP_HuskPile", "/Game/Pioneer/Items/LootSpawners/SpacerTech/BP_Husk_BaronHead_WA"];
 
     /// <summary>Tags of what is inside: that of a Rocketeer, of a Wasp and of any other wreck.</summary>
     public static IReadOnlyList<string> LootTypes { get; } = ["Loot.Activity.Husk.Rocketeer", "Loot.Activity.Husk.Wasp", "Loot.Activity.Husk"];

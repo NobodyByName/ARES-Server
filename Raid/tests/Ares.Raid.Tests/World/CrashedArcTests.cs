@@ -155,10 +155,10 @@ public sealed class CrashedArcTests
     }
 
     // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player()
+    private static ScriptedPlayer Player(RoundConfiguration? condition = null)
     {
         Assert.SkipWhen(RealGameData.Require().CrashedArcs.Count == 0, "the game data is older than the crashed ARCs");
-        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value) { Member = { Vanished = true } };
+        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition) { Member = { Vanished = true } };
     }
 
     private static HuskStates Wrecks(ScriptedPlayer player) => player.Raid.CrashedArcs!.States;

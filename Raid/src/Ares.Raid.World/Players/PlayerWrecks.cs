@@ -1,6 +1,9 @@
+using Ares.Common.Game.Players;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -17,6 +20,9 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
 {
     // Tells the containers of one wreck from the next one's; no wreck has as many.
     private const int ContainersPerHusk = 16;
+
+    // Damage dealt by a Husk Graveyard shock alongside the stun; provisional until an official value is verified.
+    private const double HuskShockDamage = 20;
 
     private ContainerSearch<(int Husk, int Container)> _search = new();
 
@@ -217,7 +223,7 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
             GiveItems(player, list, player.Raid.Clock());
         }
 
-        OnOpened(player, target.Husk, world);
+        OnOpened(player, target.Husk, target.Container, world);
     }
 
     /// <inheritdoc />
@@ -265,9 +271,35 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
     /// <summary>Called the first time a container of this wreck is opened.</summary>
     /// <param name="player">The player who opened it.</param>
     /// <param name="husk">Wreck index.</param>
+    /// <param name="container">Container index.</param>
     /// <param name="world">World time.</param>
-    protected virtual void OnOpened(IPlayerChannelsContext player, int husk, double world)
+    protected virtual void OnOpened(IPlayerChannelsContext player, int husk, int container, double world)
     {
+    }
+
+    /// <summary>Whether a wreck's class path belongs to the given Blueprint package.</summary>
+    /// <param name="modelClass">Class path of the wreck model.</param>
+    /// <param name="package">Package path of the Blueprint.</param>
+    /// <returns>True when the class path is in that package.</returns>
+    protected static bool IsBlueprint(string modelClass, string package) =>
+        modelClass.StartsWith($"{package}.", StringComparison.Ordinal);
+
+    /// <summary>Shocks the player during Husk Graveyard with both the Hornet stun and shock damage.</summary>
+    /// <param name="player">The player who opened the wreck.</param>
+    /// <param name="origin">Where the shock came from, in world centimetres.</param>
+    /// <param name="world">World time.</param>
+    protected static void ShockForHuskGraveyard(IPlayerChannelsContext player, Vector3D origin, double world)
+    {
+        if (!player.Raid.HuskGraveyard || !player.Member.Electrification.Electrify(world))
+        {
+            return;
+        }
+
+        _ = player.Raid.PlayerDamage.Apply(
+            player.Member,
+            new PlayerHit([new PlayerDamagePart(ArcDamageType.Shock, HuskShockDamage)], null),
+            "husk shock",
+            new PlayerHitSource(0, null, null, origin, origin, new Vector3D(0, 0, 1), player.Raid.GameData.Data.Names.ElectricDamageTag));
     }
 
     private static bool Breaching(HuskStates husks, long player, int husk) => husks.Get(husk).Hold is { } hold && hold.Player == player;
