@@ -44,11 +44,13 @@ internal sealed class QuestPlaceReader(MapRuleSources sources, ComponentReader c
         {
             ZenExport actor = package.Exports[owner.Key];
             ImmutableArray<string> quests = Names(owner.SelectMany(component => QuestAssets.Of(sources, new ExportRef(package, component))));
-            if (!quests.IsEmpty)
+            if (quests.IsEmpty)
             {
-                bool named = sources.Packages.ScriptPath(actor.Class) == P.PointOfInterestClassPath;
-                _areas.Add(new QuestArea(cell, actor.Name, quests, named ? null : Hulls(package, actor)));
+                continue;
             }
+
+            bool named = sources.Packages.ScriptPath(actor.Class) == P.PointOfInterestClassPath;
+            _areas.Add(new QuestArea(cell, actor.Name, quests, named ? null : Hulls(package, actor)));
         }
 
         foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => IsPhotoTarget(package, actor)))
@@ -69,7 +71,7 @@ internal sealed class QuestPlaceReader(MapRuleSources sources, ComponentReader c
         package.Child(actor.Index, P.PhotoMesh) is not null && sources.NativeClassOf(package, actor.Class, actor.Name) == P.PhotoClassPath;
 
     /// <summary>The parts of a volume: those of its brush, or the box of a trigger box.</summary>
-    private IReadOnlyList<LootVolumeHull> Hulls(CookedPackage package, ZenExport actor)
+    private ImmutableArray<LootVolumeHull> Hulls(CookedPackage package, ZenExport actor)
     {
         if (package.ChildrenOf(actor.Index).FirstOrDefault(child => child.Class == s_box) is not { } box)
         {

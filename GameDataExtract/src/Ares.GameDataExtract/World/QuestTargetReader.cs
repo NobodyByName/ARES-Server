@@ -56,7 +56,7 @@ internal static class QuestTargetReader
            select new QuestItemGroups(item.Row.TechnicalName, groups),
     ];
 
-    private static IEnumerable<QuestTarget> Kind(AssetRegistry registry, string classPath, QuestTargetKind kind)
+    private static QuestTarget[] Kind(AssetRegistry registry, string classPath, QuestTargetKind kind)
     {
         QuestTarget[] targets =
         [
