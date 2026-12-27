@@ -33,8 +33,8 @@ public sealed class SharedLogTextTests
         people.Hosts.Add("internal.example.com");
         SharedLogText sanitizer = new(pseudonyms, people);
 
-        string input = "ARES-Host 2026010203 user AliceSmith email a@b.com id 550e8400-e29b-41d4-a716-446655440000 acct 1234567890123456 ip 198.51.100.7 host internal.example.com path C:\\Users\\Alice\\file.txt";
-        string output = sanitizer.Text(input);
+        const string Input = @"ARES-Host 2026010203 user AliceSmith email a@b.com id 550e8400-e29b-41d4-a716-446655440000 acct 1234567890123456 ip 198.51.100.7 host internal.example.com path C:\Users\Alice\file.txt";
+        string output = sanitizer.Text(Input);
 
         Assert.Contains("ARES-Host 2026010203", output);
         Assert.DoesNotContain("AliceSmith", output);
@@ -87,13 +87,13 @@ public sealed class SharedLogTextTests
     [Fact]
     public void Trace_keeps_only_ares_and_framework_types_and_frames()
     {
-        string trace = """
+        const string Trace = """
             Ares.Host.HostException: secret message for Alice
                at Ares.Host.Program.Main() in C:\Users\Alice\Program.cs:line 10
                at MyApp.Secret.Run() in C:\Users\Alice\Secret.cs:line 5
             """;
 
-        string output = SharedLogText.Trace(trace);
+        string output = SharedLogText.Trace(Trace);
         Assert.Equal("Ares.Host.HostException\nat Ares.Host.Program.Main()", output);
     }
 }
