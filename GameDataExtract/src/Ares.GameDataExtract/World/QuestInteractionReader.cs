@@ -11,18 +11,34 @@ namespace Ares.GameDataExtract.World;
 /// <param name="sources">The packages and script layouts.</param>
 internal sealed class QuestInteractionReader(MapRuleSources sources)
 {
+    private const int MaxDepth = 32;
+
     private readonly Dictionary<string, bool> _limits = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, QuestItemSpawn?> _scripts = new(StringComparer.Ordinal);
 
     /// <summary>Whether <paramref name="export"/> is a component that ties interactions to quests.</summary>
     public bool IsQuestComponent(ZenExport export) => sources.Packages.ScriptPath(export.Class) is Q.ClassPath or Q.ItemSpawnClassPath or Q.NonReplicatingClassPath;
 
+    /// <summary>A Blueprint class and the Blueprint classes it derives from.</summary>
+    public IEnumerable<ExportRef> Chain(ExportRef type)
+    {
+        ExportRef? current = type;
+        for (int depth = 0; depth < MaxDepth && current is { } level; depth++)
+        {
+            yield return level;
+            current = level.Export.Super.Kind == PackageObjectKind.PackageImport ? sources.Packages.Resolve(level.Package, level.Export.Super) : null;
+        }
+    }
+
     /// <summary>The interactions that count for a quest, by component name.</summary>
     /// <param name="owner">The object or class, for errors.</param>
+    /// <param name="type">Its Blueprint class; null for a script class.</param>
     /// <param name="components">Its quest components. Several may be about the same interaction; one that limits it is enough.</param>
     /// <param name="interaction">Finds an interaction of the object by name.</param>
     /// <param name="location">Where an interaction is, if anywhere.</param>
     /// <exception cref="InvalidDataException">A component does not decode, or limits an interaction the object does not have, or gives an item for one that counts for nothing.</exception>
-    public QuestInteraction[] Read(string owner, IEnumerable<ExportRef> components, Func<string, ExportRef?> interaction, Func<ExportRef, Vector3D?> location)
+    public QuestInteraction[] Read(string owner, ExportRef? type, IEnumerable<ExportRef> components, Func<string, ExportRef?> interaction,
+        Func<ExportRef, Vector3D?> location)
     {
         SortedDictionary<string, List<ExportRef>> uses = new(StringComparer.Ordinal);
         Dictionary<string, QuestItemSpawn> items = new(StringComparer.Ordinal);
@@ -51,6 +67,12 @@ internal sealed class QuestInteractionReader(MapRuleSources sources)
             }
         }
 
+        // The graph does not say which interaction it answers, which only matters when there are several.
+        if (uses.Count > 0 && type is { } script && ScriptItem(script) is { } given)
+        {
+            items[items.Count == 0 && uses.Count == 1 ? uses.Keys.First() : throw new InvalidDataException($"{owner} gives an item for one of several interactions")] = given;
+        }
+
         return items.Keys.FirstOrDefault(target => !uses.ContainsKey(target)) is { } uncounted
             ? throw new InvalidDataException($"{owner} gives an item for {uncounted}, which counts for no quest")
             : [.. uses.Select(use => Interaction(owner, use.Key, use.Value, items.GetValueOrDefault(use.Key), interaction, location))];
@@ -67,6 +89,16 @@ internal sealed class QuestInteractionReader(MapRuleSources sources)
 
         ExportRef component = interaction(name) ?? throw new InvalidDataException($"{owner} has no {name}, which its quest component limits");
         return new QuestInteraction(name, quests, Limited: true, location(component), BunkerInteractionReader.Read(sources, component), item);
+    }
+
+    private QuestItemSpawn? ScriptItem(ExportRef type)
+    {
+        if (!_scripts.TryGetValue(type.Path, out QuestItemSpawn? item))
+        {
+            _scripts[type.Path] = item = Chain(type).Select(level => QuestItemScript.Item(sources.Packages, level)).FirstOrDefault(found => found is not null);
+        }
+
+        return item;
     }
 
     private QuestItemSpawn? Item(ExportRef component)

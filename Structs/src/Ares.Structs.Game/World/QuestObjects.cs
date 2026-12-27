@@ -84,6 +84,12 @@ public static class InteractQuestMembers
     /// <summary>The class default of <see cref="SpawnedAmount"/>.</summary>
     public const int DefaultSpawnedAmount = 1;
 
+    /// <summary>
+    /// The function the event graphs of some quest objects call to give an item instead; its first argument is the item's data
+    /// asset and its fourth the amount.
+    /// </summary>
+    public const string SpawnPickup = "SpawnPickup";
+
     /// <summary>Script path of the component that is on or off for every player (<c>USimpleReplicatedStateComponent</c>).</summary>
     public const string StateClassPath = "/Script/Angelscript.SimpleReplicatedStateComponent";
 

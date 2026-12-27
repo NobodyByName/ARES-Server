@@ -34,6 +34,7 @@ internal sealed class QuestObjectReader(MapRuleSources sources, SceneResolver sc
         {
             QuestInteraction[] interactions = _interactions.Read(
                 package.Header.ExportPath(actor.Key),
+                package.Exports[actor.Key].Class is { Kind: PackageObjectKind.PackageImport } type ? sources.Packages.Resolve(package, type) : null,
                 actor.Select(export => new ExportRef(package, export)),
                 name => package.Child(actor.Key, name) is { } found ? new ExportRef(package, found) : null,
                 component => DecimalRounding.Round(scenes.WorldTransform(package, component.Export).Translation, LocationDigits));
