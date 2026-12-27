@@ -21,8 +21,9 @@ public sealed partial class InventoryStore
             [
                 .. Transactions(_state with
                 {
-                    OfferTransactions = [.. _state.OfferTransactions.Where(transaction => Catalog.Offer(transaction.OfferId)!.Limited.RefreshInterval > 0
-                        || Catalog.OfferOnSale(transaction.OfferId, seconds) is { } offer && OfferStock.Lasts(transaction, offer, seconds))],
+                    OfferTransactions = [.. _state.OfferTransactions.Where(transaction => Catalog.Offer(transaction.OfferId) is { } known
+                        && (known.Limited.RefreshInterval > 0
+                            || Catalog.OfferOnSale(transaction.OfferId, seconds) is { } offer && OfferStock.Lasts(transaction, offer, seconds)))],
                 }),
             ]);
         }
@@ -70,9 +71,10 @@ public sealed partial class InventoryStore
         }
     }
 
-    // Every transaction of a saved inventory.
+    // Every transaction of a saved inventory whose offer still exists in the catalog.
     private IEnumerable<OfferTransaction> Transactions(PlayerInventory inventory) =>
-        inventory.OfferTransactions.Select(Transaction).Concat(inventory.Scrappy is { } scrappy ? Transactions(scrappy) : []);
+        inventory.OfferTransactions.Where(transaction => Catalog.Offer(transaction.OfferId) is not null).Select(Transaction)
+            .Concat(inventory.Scrappy is { } scrappy ? Transactions(scrappy) : []);
 
     // The transactions a batch created and updated, from the inventory before and after it. A batch never removes one.
     private OfferChanges ChangedTransactions(PlayerInventory before, PlayerInventory after)

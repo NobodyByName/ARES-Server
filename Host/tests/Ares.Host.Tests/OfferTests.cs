@@ -489,6 +489,21 @@ public sealed class OfferTests : IDisposable
 
     private static long Reward(OfferDescription offer) => offer.RewardPackage.RewardedItems.Single().GameAssetId;
 
+    [Fact]
+    public void Timed_offer_transactions_skip_offers_removed_from_the_catalog()
+    {
+        InventoryStore store = Create();
+        PlayerInventory saved = store.Inventory with
+        {
+            Revision = store.Inventory.Revision + 1,
+            OfferTransactions = [new PlayerOfferTransaction(999_999_999, 1, DateTimeOffset.UnixEpoch.ToUnixTimeSeconds())],
+        };
+        _database.Store.SaveInventory(TestCatalog.Real, TestDatabase.UserId, saved, store.Inventory.Revision, null, null, null);
+
+        TimedOfferTransactionsResponse response = store.TimedOfferTransactions(DateTimeOffset.UnixEpoch);
+        Assert.Empty(response.TimedOfferTransactions);
+    }
+
     private static string Type(long assetId) => TestCatalog.Definitions.AssetIds.Single(pair => pair.Value == assetId).Key;
 
     private static OfferDescription Offer(string reward) =>
