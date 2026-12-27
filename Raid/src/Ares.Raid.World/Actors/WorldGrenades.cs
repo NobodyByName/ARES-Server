@@ -68,6 +68,13 @@ public sealed class RaidGrenade(
 /// <param name="onDetonate">Invoked once when a grenade's fuse expires.</param>
 public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules, Action<RaidGrenade> onDetonate)
 {
+    // Of UThrowableItem: the upward speed added to every throw, in centimetres per second, how far ahead of the hand one starts and
+    // how far below it when aiming straight down, in centimetres, and how many seconds of the raider's own way it starts ahead.
+    private const double UpwardVelocity = 450;
+    private const double Ahead = 80;
+    private const double Below = 40;
+    private const double LeadSeconds = 0.125;
+
     private readonly GrenadeRules _rules = rules ?? throw new ArgumentNullException(nameof(rules));
     private readonly Action<RaidGrenade> _onDetonate = onDetonate ?? throw new ArgumentNullException(nameof(onDetonate));
     private readonly List<RaidGrenade> _all = [];
@@ -87,43 +94,38 @@ public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules,
             && definition.Blast is { Damage: not null };
     }
 
-    /// <summary>Computes the throw spawn position next to the player's shoulder rather than behind the camera.</summary>
-    /// <param name="bodyPosition">The player's world position in centimetres.</param>
-    /// <param name="aimDirection">Forward aim direction vector.</param>
-    /// <param name="rules">Shoulder offset tuning values.</param>
-    /// <returns>The shoulder throw position in world centimetres.</returns>
-    public static Vector3D ShoulderSpawn(Vector3D bodyPosition, Vector3D aimDirection, GrenadeRules rules)
+    /// <summary>
+    /// How far from the raider's hand a throwable starts (<c>UThrowableItem.GetThrowableOffset_Shared</c>): ahead along the
+    /// aim, or level and a little down when aiming down, and farther ahead the faster the raider moves.
+    /// </summary>
+    /// <param name="aim">Aim direction (unit).</param>
+    /// <param name="heading">The raider's heading in radians, which counts when the aim is straight up or down.</param>
+    /// <param name="velocity">The raider's velocity, in centimetres per second.</param>
+    /// <returns>The offset, in world centimetres.</returns>
+    public static Vector3D ThrowOffset(Vector3D aim, double heading, Vector3D velocity)
     {
-        ArgumentNullException.ThrowIfNull(rules);
-        double horizontal = Math.Sqrt((aimDirection.X * aimDirection.X) + (aimDirection.Y * aimDirection.Y));
-        double fx = horizontal > 1e-6 ? aimDirection.X / horizontal : 1;
-        double fy = horizontal > 1e-6 ? aimDirection.Y / horizontal : 0;
-        // Unreal Z-up right-handed basis: right is perpendicular to forward in XY (+90° yaw).
-        double rx = -fy;
-        double ry = fx;
-        return new Vector3D(
-            bodyPosition.X + (rx * rules.ShoulderRight) + (fx * rules.ShoulderForward),
-            bodyPosition.Y + (ry * rules.ShoulderRight) + (fy * rules.ShoulderForward),
-            bodyPosition.Z + rules.ShoulderUp);
+        double level = Math.Sqrt((aim.X * aim.X) + (aim.Y * aim.Y));
+        (double sin, double cos) = Math.SinCos(heading);
+        (double x, double y) = level > 1e-4 ? (aim.X / level, aim.Y / level) : (cos, sin);
+        double lead = Math.Sqrt((velocity.X * velocity.X) + (velocity.Y * velocity.Y)) * LeadSeconds;
+        return aim.Z > 0
+            ? new Vector3D((x * lead) + (aim.X * Ahead), (y * lead) + (aim.Y * Ahead), aim.Z * Ahead)
+            : new Vector3D(x * (lead + Ahead), y * (lead + Ahead), aim.Z * Below);
     }
 
-    /// <summary>Throws a standard timed grenade from <paramref name="origin"/> along <paramref name="direction"/>.</summary>
+    /// <summary>
+    /// Throws a standard timed grenade from <paramref name="origin"/> along <paramref name="direction"/>, at the speed of
+    /// <c>UThrowableItem.CalculateLaunchVelocity</c>. The raider's own speed adds nothing to it. The game also adds that of a
+    /// moving ground under them, which the raid does not know.
+    /// </summary>
     /// <param name="owner">Who threw it.</param>
     /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsStandardTimed"/>).</param>
-    /// <param name="origin">World start location in centimetres (shoulder throw position).</param>
+    /// <param name="origin">World start location in centimetres.</param>
     /// <param name="direction">Aim direction (normalized internally).</param>
     /// <param name="now">Current raid world time in seconds.</param>
-    /// <param name="chargeFactor">Normalized throw charge in <c>[0, 1]</c>.</param>
-    /// <param name="groundVelocity">Player's ground velocity (XY used; Z ignored).</param>
+    /// <param name="chargeFactor">Share of the highest launch speed it is thrown with.</param>
     /// <returns>The spawned grenade.</returns>
-    public RaidGrenade Throw(
-        RoundShooter owner,
-        ThrowableDefinition definition,
-        Vector3D origin,
-        Vector3D direction,
-        double now,
-        double chargeFactor = 1,
-        Vector3D groundVelocity = default)
+    public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double now, double chargeFactor = 1)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (!IsStandardTimed(definition))
@@ -135,11 +137,8 @@ public sealed class WorldGrenades(CollisionWorld? collision, GrenadeRules rules,
         Vector3D unit = length > 1e-6
             ? new Vector3D(direction.X / length, direction.Y / length, direction.Z / length)
             : new Vector3D(1, 0, 0);
-        double speed = definition.MaxLaunchVelocity * Math.Clamp(chargeFactor, 0, 1);
-        Vector3D velocity = new(
-            (unit.X * speed) + groundVelocity.X,
-            (unit.Y * speed) + groundVelocity.Y,
-            (unit.Z * speed) + _rules.UpwardBoost);
+        double speed = definition.MaxLaunchVelocity * chargeFactor;
+        Vector3D velocity = new(unit.X * speed, unit.Y * speed, (unit.Z * speed) + UpwardVelocity);
         Rotator rotation = new(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0);
 
         RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity)

@@ -23,9 +23,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-0-8"></a>Nothing Gained | Present |  |
 | <a id="content-root-10-0-9"></a>Nothing Ventured | Present |  |
 | <a id="content-root-10-0-10"></a>Paving the Way | Present |  |
-| <a id="content-root-10-0-11"></a>Safe Passage | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-11"></a>Safe Passage | Present |  |
 | <a id="content-root-10-0-12"></a>Shoring Up Defenses | Present |  |
-| <a id="content-root-10-0-13"></a>Sparks Fly | Present | Raids can't count all of its goals yet; those count as done. |
+| <a id="content-root-10-0-13"></a>Sparks Fly | Present | Its optional goal, a kill with a sticky grenade, can't be done yet. |
 | <a id="content-root-10-0-14"></a>Test Case | Present |  |
 | <a id="content-root-10-0-15"></a>The Clean Dream | Present |  |
 | <a id="content-root-10-0-16"></a>The League | Present | Raids can't count all of its goals yet; those count as done. |

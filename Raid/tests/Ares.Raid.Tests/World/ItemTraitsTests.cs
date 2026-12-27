@@ -47,6 +47,11 @@ public sealed class ItemTraitsTests
             expected[checked((ushort)TestGameData.Data.Items.ByTechnicalName[beacon.TechnicalName].UsableIndex)] = beacon.ItemClass;
         }
 
+        foreach (ThrowableDefinition throwable in TestGameData.Data.Items.Throwables)
+        {
+            expected[checked((ushort)TestGameData.Data.Items.ByTechnicalName[throwable.TechnicalName].UsableIndex)] = throwable.ItemClass;
+        }
+
         foreach (ushort index in TestGameData.Items.Gadgets.Keys)
         {
             expected[index] = TestGameData.Items.Carried[index].ItemClass;
@@ -191,7 +196,7 @@ public sealed class ItemTraitsTests
 
         Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Select(item => item.UsableIndex)
             .Where(index => index == TestGameData.Items.SnapHookIndex || index == TestGameData.Items.GrapplingHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index))
-                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)) || TestGameData.Items.Gadgets.ContainsKey(checked((ushort)index)) || TestGameData.Items.Traits.Of(index) is { Beacon: not null } or { Detector: not null })], quick);
+                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)) || TestGameData.Items.Gadgets.ContainsKey(checked((ushort)index)) || TestGameData.Items.Traits.Of(index) is { Beacon: not null } or { Detector: not null } or { Throwable: not null })], quick);
     }
 
     // Moves the loot item into the first loadout, backpack or belt slot that takes it.

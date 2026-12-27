@@ -3,10 +3,5 @@
   "radius": 10,
   "bounciness": 0.35,
   "friction": 0.45,
-  "movementInterval": 0.1,
-  "upwardBoost": 450,
-  "chargeSeconds": 0.75,
-  "shoulderRight": 25,
-  "shoulderUp": 150,
-  "shoulderForward": 80
+  "movementInterval": 0.1
 }

@@ -8,6 +8,7 @@ using Ares.Raid.Tests.World;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Quests;
 using Ares.Raid.World.Replication;
@@ -55,6 +56,9 @@ public sealed class RaidQuestPlayTests
     private const int OwnDucks = 31;
     private const int Marathon = 4;
     private const int FirstLap = 1001;
+    private const int Demolition = 5;
+    private const int GrenadeWasp = 51;
+    private const int OtherwiseWasp = 52;
 
     // More goals than a client's four lists hold, and more objects for one goal than it takes as usable.
     private const int Laps = (4 * PropertyCodec.MaxArrayElements) + 8;
@@ -75,6 +79,8 @@ public sealed class RaidQuestPlayTests
     private static Vector3D SwitchPlace => Start with { X = Start.X + 2000 };
 
     private static Vector3D YardPlace => Start with { Y = Start.Y + 3000 };
+
+    private static ItemDefinition Grenade => TestGameData.Data.Items.ByTechnicalName["DA_Item_HEGrenade"];
 
     // A class of containers whose search counts as using the radio too.
     private static LootContainerClass Container => RealGameData.Data.Loot.ContainerClasses[0];
@@ -249,6 +255,23 @@ public sealed class RaidQuestPlayTests
     }
 
     [Fact]
+    public void An_arc_a_grenade_destroys_counts_for_the_one_who_threw_it()
+    {
+        ScriptedRaiders raid = Party([Demolition], out ScriptedPlayer player, out ScriptedPlayer mate);
+        Assert.SkipUnless(player.Raid.GameData.Data.Items.ThrowablesByTechnicalName.TryGetValue(Grenade.TechnicalName, out ThrowableDefinition? kind), "The game data has no throwables.");
+        WorldArc arc = Wasp(raid, player);
+        JumpMineBlast blast = kind.Blast! with { Area = kind.Blast.Area with { Radius = 5000 }, Damage = kind.Blast.Damage! with { Amount = 100_000 }, HurtsOwner = false };
+
+        player.Raid.ThrowGrenade(player.Member, new ThrownGrenade(kind with { FuseSeconds = 0.1, Blast = blast }, Guid.NewGuid(), Frame: 0), view: null, player.Now);
+        raid.Run(1);
+
+        Assert.True(player.Raid.Arcs.IsWreck(arc));
+        Assert.Equal((1, 1), player.Member.Quests.Amount(GrenadeWasp));
+        Assert.Equal(0, player.Member.Quests.Amount(OtherwiseWasp).Total);
+        Assert.Empty(mate.Member.Quests.Goals);
+    }
+
+    [Fact]
     public void A_ping_on_an_arc_counts()
     {
         ScriptedRaiders raid = Party([Hunt], out ScriptedPlayer player, out ScriptedPlayer mate);
@@ -407,6 +430,10 @@ public sealed class RaidQuestPlayTests
                 TestQuests.Goal(PingWasp, QuestActionTypes.Ping, 1, (QuestGoals.Target, wasp))),
             TestQuests.Quest(Collection, [],
                 TestQuests.Goal(OwnDucks, QuestActionTypes.Obtain, 20, (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
+            TestQuests.Quest(Demolition, [],
+                TestQuests.Group(50, QuestObjectiveNodeKinds.AllOf, GrenadeWasp, OtherwiseWasp),
+                TestQuests.Goal(GrenadeWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, Grenade.AssetId.ToString(CultureInfo.InvariantCulture))),
+                TestQuests.Goal(OtherwiseWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
             TestQuests.Quest(Marathon, [],
             [
                 TestQuests.Group(40, QuestObjectiveNodeKinds.AllOf, [.. Enumerable.Range(FirstLap, Laps)]),

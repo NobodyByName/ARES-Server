@@ -1,5 +1,6 @@
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -18,7 +19,7 @@ public sealed record CompletedUse(HealingItemDefinition Item, Guid ItemId, uint 
 /// <param name="Definition">Extracted game data for the grenade.</param>
 /// <param name="ItemId">Inventory identity of the consumed grenade item.</param>
 /// <param name="Frame">Input frame the throw was released on.</param>
-/// <param name="ChargeFactor">Normalized throw charge in <c>[0, 1]</c> when fire was released.</param>
+/// <param name="ChargeFactor">Share of its highest launch speed it is thrown with.</param>
 public sealed record ThrownGrenade(ThrowableDefinition Definition, Guid ItemId, uint Frame, double ChargeFactor = 1);
 
 /// <summary>The use state of an item as its item object shares it (<c>BeingUsedData</c>).</summary>
@@ -95,12 +96,6 @@ public sealed partial class RaidWeapons
 
     /// <summary>Item uses that ran to their end.</summary>
     public int CompletedItemUses { get; private set; }
-
-    /// <summary>
-    /// Seconds of holding fire to reach full throw charge when no charge curve is extracted.
-    /// Defaults to <see cref="Ares.Common.Game.Players.GrenadeRules.ChargeSeconds"/>.
-    /// </summary>
-    public double GrenadeChargeSeconds { get; set; } = Ares.Common.Game.Players.GrenadeRules.Default.ChargeSeconds;
 
     /// <summary>
     /// Supplies the vitals of the downed player a revive item targets (<see cref="HealingEffectKind.Revive"/>). When null,
@@ -186,7 +181,8 @@ public sealed partial class RaidWeapons
         if (_using is { } node && node.Uses[^1] is { End: null } running)
         {
             if (cancelled == node.Item || hand.Current.Node != node || hand.Phase == WeaponProtocol.EquipPhaseUnequipping || Belt(node.Item) is null
-                || input.FireBlocked || (running.Item.Detector is { } detector && !KeepDetecting(detector, node.Item, frame)))
+                || input.FireBlocked || (running.Item.Detector is { } detector && !KeepDetecting(detector, node.Item, frame))
+                || (running.Item.Throwable is { } charging && ChargeOf(charging, HeldSeconds(running, frame)).GivesUp))
             {
                 End(node, running, frame, ItemEndUseReason.Cancelled, timed: false);
             }
@@ -296,61 +292,35 @@ public sealed partial class RaidWeapons
             _placedBeacons.Add(new PlacedBeacon(beacon, site, frame));
         }
 
-        if (item.Throwable is { } throwable)
-        {
-            _thrownGrenades.Add(new ThrownGrenade(throwable, node.Item, frame));
-        }
-
         CompletedItemUses++;
         End(node, use, frame, ItemEndUseReason.Finished, timed: true);
         use.TakenAt = item.Consumes ? use.NodeEnd : null;
     }
 
     /// <summary>
-    /// Evaluates the throw velocity factor for <paramref name="throwable"/> after holding fire for <paramref name="heldSeconds"/>.
-    /// Returns null when the throw is cancelled (below <see cref="ThrowableDefinition.LowestLaunchVelocityFactor"/>, or when the
-    /// <see cref="ThrowableDefinition.LaunchVelocityChargeCurve"/> drops back down past half of its peak after peaking).
+    /// What holding a throwable gives a throw (<c>UThrowableItem</c>): its curve, read at the share of the charge time held, says
+    /// which share of the highest launch speed. Without a curve every throw is at full speed.
     /// </summary>
-    internal static double? EvaluateThrowCharge(ThrowableDefinition throwable, double heldSeconds, double fallbackChargeSeconds)
+    /// <param name="throwable">The throwable.</param>
+    /// <param name="heldSeconds">How long it has been held.</param>
+    /// <returns>
+    /// The share of the speed, whether letting go throws it, and whether it is put down by itself: past half of the charge time,
+    /// once the curve is below the lowest share.
+    /// </returns>
+    internal static (double Factor, bool Throws, bool GivesUp) ChargeOf(ThrowableDefinition throwable, double heldSeconds)
     {
-        if (throwable.LaunchVelocityChargeCurve is { Count: > 0 } curve)
-        {
-            double value = Ares.Structs.Core.Assets.FloatCurve.Evaluate(curve, heldSeconds, 0);
-            double peak = curve[0].Value;
-            float peakTime = curve[0].Time;
-            foreach (Ares.Structs.Core.Assets.FloatCurveKey key in curve)
-            {
-                if (key.Time > heldSeconds)
-                {
-                    break;
-                }
-
-                if (key.Value > peak)
-                {
-                    peak = key.Value;
-                    peakTime = key.Time;
-                }
-            }
-
-            if (heldSeconds > peakTime && value < peak * 0.5)
-            {
-                return null;
-            }
-
-            return value < throwable.LowestLaunchVelocityFactor ? null : Math.Clamp(value, 0, 1);
-        }
-
-        double duration = throwable.ChargeTimerDuration > 0 ? throwable.ChargeTimerDuration : fallbackChargeSeconds;
-        double factor = duration > 0 ? Math.Clamp(heldSeconds / duration, 0, 1) : 1;
-        return factor < throwable.LowestLaunchVelocityFactor ? null : factor;
+        double progress = throwable.ChargeTimerDuration > 0 ? Math.Clamp(heldSeconds / throwable.ChargeTimerDuration, 0, 1) : 1;
+        double factor = throwable.LaunchVelocityChargeCurve is { Count: > 0 } curve ? FloatCurve.Evaluate(curve, progress, 1) : 1;
+        return (factor, factor > throwable.LowestLaunchVelocityFactor, progress > 0.5 && factor < throwable.LowestLaunchVelocityFactor);
     }
 
-    // Releases a held throwable: throws when charged to at least LowestLaunchVelocityFactor and not past halfway down the curve.
+    private static double HeldSeconds(NodeUse use, uint frame) => (frame - use.Start) * PawnBlackboard.TickSeconds;
+
+    // Lets go of a held throwable, which throws it when its charge allows.
     private void ReleaseThrowable(ItemNode node, NodeUse use, uint frame, ThrowableDefinition throwable)
     {
-        double chargeSeconds = (frame - use.Start) * PawnBlackboard.TickSeconds;
-        if (EvaluateThrowCharge(throwable, chargeSeconds, GrenadeChargeSeconds) is not { } chargeFactor
-            || !MayUse(use.Item, node.Item, frame)
+        (double chargeFactor, bool throws, _) = ChargeOf(throwable, HeldSeconds(use, frame));
+        if (!throws || !MayUse(use.Item, node.Item, frame)
             || (use.Item.Consumes && !inventory.TakeFrom(node.Item, 1)))
         {
             End(node, use, frame, ItemEndUseReason.Cancelled, timed: false);

@@ -17,7 +17,7 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the grenades.</summary>
     public GrenadeBunches GrenadeBunches { get; }
 
-    // Throws a standard timed grenade from GrapplingHookUse.ThrownFrom (shoulder swap + crouch), ~80 cm further along aim.
+    // Throws a standard timed grenade along the aim, from a little ahead of where a Grappling Hook leaves the raider too.
     internal void ThrowGrenade(RaidPlayer player, ThrownGrenade thrown, CameraView? view, double now)
     {
         Vector3D body = player.Motion?.Motion.Position ?? view?.From ?? default;
@@ -37,32 +37,13 @@ public sealed partial class RaidWorld
             ? new Vector3D(direction.X / length, direction.Y / length, direction.Z / length)
             : new Vector3D(1, 0, 0);
 
-        Vector3D thrownFrom;
-        if (player.Motion?.Motion.Character is { } character)
-        {
-            double halfHeight = character.OnCrouchedCapsule ? GroundContactParameters.CrouchedHalfHeight : PlayerStartCapsule.Group.HalfHeight;
-            thrownFrom = GrapplingHookUse.ThrownFrom(body, halfHeight, character.Yaw, character.ShoulderSwapped);
-        }
-        else
-        {
-            double yawRadians = (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
-            thrownFrom = GrapplingHookUse.ThrownFrom(body, PlayerStartCapsule.Group.HalfHeight, yawRadians, shoulderSwapped: false);
-        }
-
-        double forward = GameData.Grenades.ShoulderForward;
-        Vector3D origin = new(
-            thrownFrom.X + (unit.X * forward),
-            thrownFrom.Y + (unit.Y * forward),
-            thrownFrom.Z + (unit.Z * forward));
-        Vector3D groundVelocity = player.Motion?.Motion.Velocity ?? default;
-        Grenades.Throw(
-            PlacedBy(player.Id, origin),
-            thrown.Definition,
-            origin,
-            unit,
-            WorldSeconds(now),
-            thrown.ChargeFactor,
-            groundVelocity);
+        CharacterState? character = player.Motion?.Motion.Character;
+        double heading = character?.Yaw ?? (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
+        double halfHeight = character?.OnCrouchedCapsule == true ? GroundContactParameters.CrouchedHalfHeight : PlayerStartCapsule.Group.HalfHeight;
+        Vector3D hand = GrapplingHookUse.ThrownFrom(body, halfHeight, heading, character?.ShoulderSwapped == true);
+        Vector3D ahead = WorldGrenades.ThrowOffset(unit, heading, player.Motion?.Motion.Velocity ?? default);
+        Vector3D origin = new(hand.X + ahead.X, hand.Y + ahead.Y, hand.Z + ahead.Z);
+        Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, unit, WorldSeconds(now), thrown.ChargeFactor);
     }
 
     // Applies blast damage when a standard timed grenade's fuse expires.

@@ -9,12 +9,7 @@ internal sealed record GrenadeDocument(
     [property: JsonPropertyName("radius")] double Radius,
     [property: JsonPropertyName("bounciness")] double Bounciness,
     [property: JsonPropertyName("friction")] double Friction,
-    [property: JsonPropertyName("movementInterval")] double MovementInterval,
-    [property: JsonPropertyName("upwardBoost")] double UpwardBoost,
-    [property: JsonPropertyName("chargeSeconds")] double ChargeSeconds,
-    [property: JsonPropertyName("shoulderRight")] double ShoulderRight,
-    [property: JsonPropertyName("shoulderUp")] double ShoulderUp,
-    [property: JsonPropertyName("shoulderForward")] double ShoulderForward);
+    [property: JsonPropertyName("movementInterval")] double MovementInterval);
 
 /// <summary>Turns <c>grenades.json</c> into <see cref="GrenadeRules"/>, refusing values out of range.</summary>
 internal static class GrenadeContent
@@ -50,31 +45,6 @@ internal static class GrenadeContent
             throw invalid("movementInterval must be a finite positive number");
         }
 
-        if (!double.IsFinite(document.UpwardBoost))
-        {
-            throw invalid("upwardBoost must be a finite number");
-        }
-
-        if (!(document.ChargeSeconds > 0) || !double.IsFinite(document.ChargeSeconds))
-        {
-            throw invalid("chargeSeconds must be a finite positive number");
-        }
-
-        if (!double.IsFinite(document.ShoulderRight) || !double.IsFinite(document.ShoulderUp) || !double.IsFinite(document.ShoulderForward))
-        {
-            throw invalid("shoulder offsets must be finite numbers");
-        }
-
-        return new GrenadeRules(
-            document.CullDistance,
-            document.Radius,
-            document.Bounciness,
-            document.Friction,
-            document.MovementInterval,
-            document.UpwardBoost,
-            document.ChargeSeconds,
-            document.ShoulderRight,
-            document.ShoulderUp,
-            document.ShoulderForward);
+        return new GrenadeRules(document.CullDistance, document.Radius, document.Bounciness, document.Friction, document.MovementInterval);
     }
 }
