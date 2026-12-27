@@ -14,7 +14,7 @@ internal static class MapCells
     /// for the map package itself (the persistent level).
     /// </summary>
     /// <exception cref="InvalidDataException">The cell is neither the map package nor one of its generated cell packages.</exception>
-    public static string Name(MapCell cell, string mapPackage)
+    private static string Name(MapCell cell, string mapPackage)
     {
         string prefix = Prefix(mapPackage);
         return cell.PackageName == mapPackage ? string.Empty
