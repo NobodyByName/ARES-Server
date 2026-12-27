@@ -118,8 +118,8 @@ flowchart LR
 Change prices, loot and everything else in `content/` through [a folder of your own](docs/content-files/my-changes.md), next
 to your `ares-host.conf`.
 
-**To update:** stop Host, get the new version, delete `out/host/content` and publish both again. Your `ares-host.conf` and
-`my-changes/` stay as they are. If you ever edited files in `content/`, [move your values to `my-changes/`](docs/content-files/my-changes.md#good-to-know) first.
+**To update:** stop Host, get the new version, delete `out/host/content` and publish both again. Your `ares-host.conf`,
+`my-changes/` and `plugins/` stay as they are. If you ever edited files in `content/`, [move your values to `my-changes/`](docs/content-files/my-changes.md#good-to-know) first.
 
 To show somebody a log, [make a copy without personal data](Host/README.md#sharing-a-log) first.
 
@@ -133,6 +133,7 @@ To show somebody a log, [make a copy without personal data](Host/README.md#shari
 | --- | --- |
 | [Game data and archive keys](docs/game-data.md) | Key files, every extractor option, exit codes, servers without the game, checking it loaded. |
 | [ARES content files](docs/content-files/README.md) | What you can change and how: stash, traders, loot, players, experience, ARC behaviour. [Your changes](docs/content-files/my-changes.md) survive updates. |
+| [Plugins](docs/plugins.md) | Installing changes others made, and making your own plugin. |
 | [Content map](docs/content-map/README.md) | Status of every piece of game content, and how to update the map. |
 | [`ares-host.conf.dist`](Host/ares-host.conf.dist) | Every Host option, with defaults. |
 
