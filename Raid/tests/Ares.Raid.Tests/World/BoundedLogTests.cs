@@ -17,10 +17,7 @@ public sealed class BoundedLogTests
     [Fact]
     public void Add_WithinCapacity_KeepsEntriesOldestFirst()
     {
-        BoundedLog log = new(3);
-
-        log.Add("first");
-        log.Add("second");
+        BoundedLog log = Log(3, "first", "second");
 
         Assert.Equal(2, log.Count);
         Assert.False(log.IsFull);
@@ -32,11 +29,7 @@ public sealed class BoundedLogTests
     [Fact]
     public void Add_AtCapacity_MarksFullAndEvictsOldestOnOverflow()
     {
-        BoundedLog log = new(3);
-
-        log.Add("a");
-        log.Add("b");
-        log.Add("c");
+        BoundedLog log = Log(3, "a", "b", "c");
         Assert.True(log.IsFull);
         Assert.Equal(3, log.Count);
 
@@ -53,9 +46,7 @@ public sealed class BoundedLogTests
     [Fact]
     public void CapacityOne_ReplacesSingleEntry()
     {
-        BoundedLog log = new(1);
-
-        log.Add("first");
+        BoundedLog log = Log(1, "first");
         Assert.True(log.IsFull);
         Assert.Equal(["first"], log);
 
@@ -67,9 +58,7 @@ public sealed class BoundedLogTests
     [Fact]
     public void Copy_PreservesEntriesAndCapacityIndependently()
     {
-        BoundedLog original = new(2);
-        original.Add("first");
-        original.Add("second");
+        BoundedLog original = Log(2, "first", "second");
 
         BoundedLog copy = original.Copy();
         copy.Add("third");
@@ -82,16 +71,24 @@ public sealed class BoundedLogTests
     [Fact]
     public void NonGenericEnumerator_YieldsEntriesOldestFirst()
     {
-        BoundedLog log = new(2);
-        log.Add("x");
-        log.Add("y");
+        IEnumerator entries = ((IEnumerable)Log(2, "x", "y")).GetEnumerator();
+        using IDisposable? closing = entries as IDisposable;
 
-        List<string> items = [];
-        foreach (object? item in (IEnumerable)log)
+        Assert.True(entries.MoveNext());
+        Assert.Equal("x", entries.Current);
+        Assert.True(entries.MoveNext());
+        Assert.Equal("y", entries.Current);
+        Assert.False(entries.MoveNext());
+    }
+
+    private static BoundedLog Log(int capacity, params string[] entries)
+    {
+        BoundedLog log = new(capacity);
+        foreach (string entry in entries)
         {
-            items.Add((string)item!);
+            log.Add(entry);
         }
 
-        Assert.Equal(["x", "y"], items);
+        return log;
     }
 }
