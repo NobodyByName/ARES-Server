@@ -592,12 +592,14 @@ globalThis.AresContent = {
             {
               "name": "Codex",
               "id": "codex",
-              "status": "missing"
+              "status": "present",
+              "note": "MongoDB persistence and CodexService exist for per-player unlocks. The client entry shape of GET /v1/pioneer/codex/entries/list is not decoded yet, so the route still returns an empty list."
             },
             {
               "name": "Mail",
               "id": "mail",
-              "status": "missing"
+              "status": "present",
+              "note": "MongoDB persistence and MailService exist for per-player messages (send, read, claim, soft-delete). The client reply format of POST /v1/shared/inbox/get-messages is not decoded yet, so the route still returns an empty object."
             }
           ]
         },

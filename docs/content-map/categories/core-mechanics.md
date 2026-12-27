@@ -161,8 +161,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-8-1"></a>Customization | Working | No character creator. |
 | <a id="content-root-0-8-2"></a>Store | Not implemented |  |
 | <a id="content-root-0-8-3"></a>Reward Pass | Not implemented |  |
-| <a id="content-root-0-8-4"></a>Codex | Not implemented |  |
-| <a id="content-root-0-8-5"></a>Mail | Not implemented |  |
+| <a id="content-root-0-8-4"></a>Codex | Present | MongoDB persistence and CodexService exist for per-player unlocks. The client entry shape of GET /v1/pioneer/codex/entries/list is not decoded yet, so the route still returns an empty list. |
+| <a id="content-root-0-8-5"></a>Mail | Present | MongoDB persistence and MailService exist for per-player messages (send, read, claim, soft-delete). The client reply format of POST /v1/shared/inbox/get-messages is not decoded yet, so the route still returns an empty object. |
 
 <a id="content-root-0-9"></a>
 
