@@ -77,7 +77,7 @@ internal sealed class PingTargets(RaidWorld raid)
             return raid.Doors.PlaceOf(found.Buttons[0]) is { } place ? new PingTarget(GameNames.DoorClass, place, default) : null;
         }
 
-        if (raid.Hatches.Hatches.FirstOrDefault(hatch => NamesHatch(anchor.Object, hatch)) is { } hatch)
+        if (raid.Hatches.Hatches.FirstOrDefault(candidate => NamesHatch(anchor.Object, candidate)) is { } hatch)
         {
             return new PingTarget(null, hatch.Placement.Location, hatch.Placement.Rotation);
         }
