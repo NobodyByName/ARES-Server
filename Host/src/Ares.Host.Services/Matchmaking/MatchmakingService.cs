@@ -200,6 +200,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
         }
 
+        inventory.Release(ticket.TicketId);
         _ticket = null;
     }
 
@@ -404,6 +405,8 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         {
             await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
         }
+
+        inventory.Release(ticket.TicketId);
         _ticket = null;
         _match = null;
         _assignment = null;
