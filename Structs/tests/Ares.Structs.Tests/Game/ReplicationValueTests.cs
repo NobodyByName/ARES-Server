@@ -498,8 +498,8 @@ public sealed class ReplicationValueTests
         PropertyDefinition property = Catalog.Property("/Script/Angelscript.EndOfRoundJourneyDataWrapper.FullPlayerList");
         UniqueNetId[] expected =
         [
-            new UniqueNetId(5, "42", "", false, false),
-            new UniqueNetId(31, "0a1b", "Steam", true, false),
+            new(5, "42", "", false, false),
+            new(31, "0a1b", "Steam", true, false),
             UniqueNetId.Empty,
         ];
 
