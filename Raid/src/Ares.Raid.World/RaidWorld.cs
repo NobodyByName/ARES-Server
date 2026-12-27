@@ -795,7 +795,7 @@ public sealed partial class RaidWorld
     private void AdvancePlayers(double now)
     {
         double world = WorldSeconds(now);
-        MultiProbeStates.Advance(world);
+        AdvanceMultiProbes(world);
         Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
         foreach ((int door, int station) in _barriers)
         {
@@ -887,7 +887,7 @@ public sealed partial class RaidWorld
         double world = WorldSeconds(now);
         ExtractionStates.Advance(world, PlayersInside);
         HatchStates.Advance(world);
-        MultiProbeStates.Advance(world);
+        AdvanceMultiProbes(world);
         return !player.Vitals.IsDead && Leaving(player.Id);
     }
 
@@ -896,6 +896,32 @@ public sealed partial class RaidWorld
     private bool Leaving(long player) => HatchStates.Departure(player) is not null || MultiProbeStates.Leaving(player)
         || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true
             || (ExtractionStates.Get(point.Index).State == ExtractionState.Closing && PlayersInside(point.Index).Contains(player)));
+
+    // Moves the MultiProbe consoles and capsules on. A capsule that lands knocks back whoever stands in its hull radius and
+    // clears placed mines there.
+    private void AdvanceMultiProbes(double world)
+    {
+        MultiProbeStates.Advance(world);
+        if (GameData.Map.MultiProbeModel is not { } model)
+        {
+            return;
+        }
+
+        while (MultiProbeStates.TryTakeLanding(out MultiProbeCapsule? landed))
+        {
+            Double3 spot = Double3.From(landed.Spot.Location);
+            foreach (RaidPlayer player in Players)
+            {
+                if (player is { Left: false, Departed: false, Vitals.IsDead: false, Sheltered: false, Motion.Motion.Position: var feet }
+                    && Touches(player, spot, model.OutsideRadius))
+                {
+                    player.Shove(new Push(BeaconPanelClasses.LidPush, AwayFrom(landed.Spot.Location, feet)));
+                }
+            }
+
+            Mines.ClearAround(landed.Spot.Location, model.OutsideRadius, world);
+        }
+    }
 
     // The players still in the raid whose capsule touches the sphere around a leaving MultiProbe capsule: whoever rides on
     // its outside. The sphere is where the capsule's flight has taken it by the time it extracts them.

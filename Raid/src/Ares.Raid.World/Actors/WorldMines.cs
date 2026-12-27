@@ -186,6 +186,30 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         return true;
     }
 
+    /// <summary>Removes every live mine within <paramref name="radius"/> centimetres of <paramref name="centre"/> (horizontal distance).</summary>
+    /// <param name="centre">Centre of the area, in world centimetres.</param>
+    /// <param name="radius">Horizontal radius, in centimetres.</param>
+    /// <param name="world">Raid world time.</param>
+    /// <returns>Number of mines removed.</returns>
+    public int ClearAround(Vector3D centre, double radius, double world)
+    {
+        int removed = 0;
+        double radiusSquared = radius * radius;
+        foreach (int index in _live.ToArray())
+        {
+            RaidMine mine = _mines[index];
+            double dx = mine.Location.X - centre.X;
+            double dy = mine.Location.Y - centre.Y;
+            if ((dx * dx) + (dy * dy) <= radiusSquared)
+            {
+                End(mine, MinePhase.Removed, world);
+                removed++;
+            }
+        }
+
+        return removed;
+    }
+
     // Whether it matters to a mine who is near it: it watches, or flies, maybe from this tick on.
     private static bool Looks(RaidMine mine, double world) => Armed(mine, world) || mine.Phase is MinePhase.Triggered or MinePhase.Flying;
 

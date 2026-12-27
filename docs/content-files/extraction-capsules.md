@@ -50,5 +50,6 @@ its number.
 
 `extraction-capsules.json` changes 3, 4, 10 and 12. The others are fixed.
 
-Missing: a landing capsule neither knocks players back nor clears what they placed there, and a player who hooked themselves
-to it with a Snap Hook only leaves with it when they are close enough to its hull.
+When a capsule lands, it knocks back unsheltered raiders and clears placed mines within its hull radius (`outsideRadius` in
+`multi-probe-model.json`), using the same heavy knockback push as closing Emperor Beacon panel lids. A player hooked to a
+departing capsule with a Snap Hook leaves with it when inside the hull sphere (`outsideCenter` / `outsideRadius`).

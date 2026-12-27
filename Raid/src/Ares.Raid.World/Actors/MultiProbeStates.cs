@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
@@ -27,6 +28,7 @@ public sealed class MultiProbeStates
     private readonly Random _random;
     private readonly PointCycle[] _points;
     private readonly Dictionary<long, MultiProbeDeparture> _departures = [];
+    private readonly Queue<MultiProbeCapsule> _landed = [];
     private int _capsules;
 
     /// <summary>Sets every console to its start state.</summary>
@@ -294,6 +296,11 @@ public sealed class MultiProbeStates
         }
     }
 
+    /// <summary>Takes the oldest capsule that landed and that nobody took yet.</summary>
+    /// <param name="capsule">The capsule.</param>
+    /// <returns>False when there is none.</returns>
+    public bool TryTakeLanding([NotNullWhen(true)] out MultiProbeCapsule? capsule) => _landed.TryDequeue(out capsule);
+
     // The console that called a capsule, while that one can still take players.
     private PointCycle? Current(int number) => _points.FirstOrDefault(point => point.Current?.Number == number);
 
@@ -385,6 +392,7 @@ public sealed class MultiProbeStates
                 double departsAt = Math.Max(at, Math.Min(at + model.OpenSeconds, point.LatestDeparture));
                 point.State = point.State with { State = ExtractionState.Ready, ChangedAt = at, DepartsAt = departsAt };
                 point.Current = point.Current! with { Usable = true };
+                _landed.Enqueue(point.Current);
                 break;
             case Step.Warn:
                 point.Current = point.Current! with { State = MultiProbeCapsuleState.Warning, Timestamp = at };

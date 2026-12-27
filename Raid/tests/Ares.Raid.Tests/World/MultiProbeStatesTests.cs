@@ -49,6 +49,9 @@ public sealed class MultiProbeStatesTests
         Assert.Equal(new ExtractionTimer(Ready, s_model.OpenSeconds), states.Get(0).Timer);
         Assert.Equal((true, CurrentInteractionState.Idle), (Current(states).Usable, Current(states).Enter(2)));
         Assert.Equal((CurrentInteractionState.Disabled, CurrentInteractionState.Disabled), (Current(states).Abort(0), Current(states).Reenter(0)));
+        Assert.True(states.TryTakeLanding(out MultiProbeCapsule? landed));
+        Assert.Equal(capsule.Number, landed.Number);
+        Assert.False(states.TryTakeLanding(out _));
     }
 
     [Fact]
