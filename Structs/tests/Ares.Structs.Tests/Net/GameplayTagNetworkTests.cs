@@ -39,6 +39,9 @@ public sealed class GameplayTagNetworkTests
         IReadOnlyList<string> order = GameplayTagNetwork.Order(["A", "B", "C", "D"], ["c", "Missing", "A"]);
 
         Assert.Equal(["C", "A", "B", "D"], order);
+
+        // Duplicate entries (including case variants) must not swap an already-placed tag back out.
+        Assert.Equal(["C", "A", "B", "D"], GameplayTagNetwork.Order(["A", "B", "C", "D"], ["C", "c", "A"]));
     }
 
     [Fact]

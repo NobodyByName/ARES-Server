@@ -51,6 +51,11 @@ public static class GameplayTagNetwork
             }
 
             int found = Array.FindIndex(order, candidate => string.Equals(candidate, tag, StringComparison.OrdinalIgnoreCase));
+            if (found < common)
+            {
+                continue;
+            }
+
             (order[found], order[common]) = (order[common], order[found]);
             common++;
         }
