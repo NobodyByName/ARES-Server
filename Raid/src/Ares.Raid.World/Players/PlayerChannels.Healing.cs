@@ -28,6 +28,11 @@ public sealed partial class PlayerChannels
             return;
         }
 
+        if (_member.RevivalCloud?.TakeEffectDuration() is { } cloudDuration)
+        {
+            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.HealingCloudEffectCall(cloudDuration).Write));
+        }
+
         IReadOnlyList<HealOverTimeRun> heals = _member.Healing.HealsOverTime;
         IReadOnlyList<StaminaOverTimeRun> stamina = _member.Healing.StaminaOverTime;
         foreach ((int ended, int replicationId) in _healingEffects

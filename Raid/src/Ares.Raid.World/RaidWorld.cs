@@ -847,6 +847,7 @@ public sealed partial class RaidWorld
                     player.Regeneration?.Advance(world);
                     player.AugmentRegeneration?.Advance(world);
                     player.DownedRegeneration?.Advance(world);
+                    player.RevivalCloud?.Advance(world);
                     player.Grabs.Advance(world);
                     Hazards.Advance(player, WorldSeconds(player.SpawnedAt ?? now), world);
                     break;

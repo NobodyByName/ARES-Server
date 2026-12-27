@@ -8,7 +8,11 @@ internal sealed record AugmentSkillDocument(
     [property: JsonPropertyName("antiTickDetachDelaySeconds")] double? AntiTickDetachDelaySeconds,
     [property: JsonPropertyName("emergencyAdrenalineStamina")] double? EmergencyAdrenalineStamina,
     [property: JsonPropertyName("emergencyAdrenalineSeconds")] double? EmergencyAdrenalineSeconds,
-    [property: JsonPropertyName("emergencyAdrenalineCooldownSeconds")] double? EmergencyAdrenalineCooldownSeconds);
+    [property: JsonPropertyName("emergencyAdrenalineCooldownSeconds")] double? EmergencyAdrenalineCooldownSeconds,
+    [property: JsonPropertyName("emergencySmokeCooldownSeconds")] double? EmergencySmokeCooldownSeconds,
+    [property: JsonPropertyName("revivalTopUpDurationSeconds")] double? RevivalTopUpDurationSeconds,
+    [property: JsonPropertyName("revivalTopUpHealthPerSecond")] double? RevivalTopUpHealthPerSecond,
+    [property: JsonPropertyName("revivalTopUpPeriodSeconds")] double? RevivalTopUpPeriodSeconds);
 
 /// <summary>Turns <c>augment-skills.json</c> into <see cref="AugmentSkillRules"/>.</summary>
 internal static class AugmentSkillContent
@@ -17,7 +21,11 @@ internal static class AugmentSkillContent
         Positive("antiTickDetachDelaySeconds", document.AntiTickDetachDelaySeconds, invalid),
         Positive("emergencyAdrenalineStamina", document.EmergencyAdrenalineStamina, invalid),
         Positive("emergencyAdrenalineSeconds", document.EmergencyAdrenalineSeconds, invalid),
-        Positive("emergencyAdrenalineCooldownSeconds", document.EmergencyAdrenalineCooldownSeconds, invalid));
+        Positive("emergencyAdrenalineCooldownSeconds", document.EmergencyAdrenalineCooldownSeconds, invalid),
+        Positive("emergencySmokeCooldownSeconds", document.EmergencySmokeCooldownSeconds, invalid),
+        Positive("revivalTopUpDurationSeconds", document.RevivalTopUpDurationSeconds, invalid),
+        Positive("revivalTopUpHealthPerSecond", document.RevivalTopUpHealthPerSecond, invalid),
+        Positive("revivalTopUpPeriodSeconds", document.RevivalTopUpPeriodSeconds, invalid));
 
     private static double Positive(string name, double? value, Func<string, AresContentException> invalid) =>
         value is { } number && double.IsFinite(number) && number > 0
