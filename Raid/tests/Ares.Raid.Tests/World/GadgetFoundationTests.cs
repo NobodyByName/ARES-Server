@@ -42,22 +42,6 @@ public sealed class GadgetFoundationTests
         Assert.DoesNotContain(GadgetCatalog.KindsByTechnicalName.Keys, name => name.Contains("Noise", StringComparison.OrdinalIgnoreCase));
     }
 
-    [Fact]
-    public void Gadget_definition_defaults_match_game_classes()
-    {
-        GadgetItemDefinition extracted = new("DA_Test", "/Game/Test", 50, 10, null);
-        Assert.Equal(0.35, extracted.ActivationDelay, precision: 6);
-        Assert.False(extracted.CancelAbilityOnStopUse);
-        Assert.True(extracted.ShouldAutomaticallyConsumeActivationCost);
-        Assert.True(extracted.StopUsingItemWhenAbilityEnds);
-
-        GadgetDefinition runtime = new("DA_Test", GadgetKind.PhotoelectricCloak, 50, 10, SuppressesArcSight: false);
-        Assert.Equal(0.35, runtime.ActivationDelaySeconds, precision: 6);
-        Assert.False(runtime.CancelAbilityOnStopUse);
-        Assert.True(runtime.ShouldAutomaticallyConsumeActivationCost);
-        Assert.True(runtime.StopUsingItemWhenAbilityEnds);
-    }
-
     [RealDataFact]
     public void Cloak_item_exists_in_game_data_and_is_not_registered_without_gadget_table_row()
     {

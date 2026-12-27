@@ -77,6 +77,10 @@ public sealed partial class RaidWorld
         Circuits = PowerCircuitStates.Of(map.PowerCircuits, map.Doors, DoorStates, ActiveDataLayers, PayForSwitch);
         GeneratorCatalog = worlds.PowerGenerators;
         Generators = PowerGeneratorStates.Of(map.PowerGenerators, map.Doors, DoorStates, ActiveDataLayers, TakeForGenerator);
+        PowerStationCatalog = worlds.PowerStations;
+        PowerStations = PowerStationStates.Of(map.PowerStations, map.Doors, DoorStates, ActiveDataLayers, TakeForPowerStation);
+        SignalCircuitCatalog = worlds.SignalCircuits;
+        SignalCircuits = SignalCircuitStates.Of(map.SignalCircuits, map.Doors, DoorStates, ActiveDataLayers, TakeForSignalDropzone);
         FlashFreezeCatalog = worlds.FlashFreezes;
         FlashFreezes = BringsFlashFreezes(GameData, round) ? new FlashFreezeStates(map.FlashFreezes!, GameData.FlashFreezes.WarningSeconds, map.Doors, DoorStates, seed) : null;
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
@@ -95,6 +99,8 @@ public sealed partial class RaidWorld
         Launchers = ZiplineLauncherStates.Of(map.ZiplineLaunchers, ActiveDataLayers);
         BridgeCatalog = worlds.Bridges;
         Bridges = BridgeStates.Of(map.Bridges, ActiveDataLayers, GameData.Bridges);
+        IceBlockerCatalog = worlds.IceBlockers;
+        IceBlockers = IceBlockerCatalog is null ? null : new IceBlockerStates(map.IceBlockers, place => FlashFreezes?.Over(place) == true);
         Extraction = worlds.Extraction;
         ExtractionStates = new ExtractionStates(Extraction.Points, GameData.Settings);
         _barriers = [.. from door in Doors.Doors
@@ -171,7 +177,7 @@ public sealed partial class RaidWorld
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
-                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges),
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers),
             }
             : null;
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
@@ -201,6 +207,8 @@ public sealed partial class RaidWorld
             HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Hearing : 1,
             GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
             BulletLanded = hit => ApplyArcBullet(hit),
+            WorldStruck = HurtWall,
+            Blasted = BlastWalls,
             FlameLanded = ApplyArcFlame,
             GroundFireLanded = ApplyGroundFire,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
@@ -244,7 +252,7 @@ public sealed partial class RaidWorld
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
-            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0);
+            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -311,6 +319,8 @@ public sealed partial class RaidWorld
         Downloads?.Release(player);
         Circuits?.Release(player);
         Generators?.Release(player);
+        PowerStations?.Release(player);
+        SignalCircuits?.Release(player);
         Launchers?.Release(player);
         Bridges?.Release(player);
         Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
@@ -802,9 +812,12 @@ public sealed partial class RaidWorld
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);
             Generators?.Advance(world);
+            PowerStations?.Advance(world);
+            SignalCircuits?.Advance(world);
             Launchers?.Advance(world);
             Bridges?.Advance(world);
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
+            IceBlockers?.Advance(world);
             Lockers?.Advance(world);
             Husks?.Advance(world);
             AdvanceFallenArcs(now, world);

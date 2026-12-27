@@ -137,6 +137,12 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.PowerGenerators"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
     public ImmutableArray<PowerGenerator> PowerGenerators { get; init; } = [];
 
+    /// <summary><see cref="MapTables.PowerStations"/>, empty when the table is missing.</summary>
+    public ImmutableArray<PowerStation> PowerStations { get; init; } = [];
+
+    /// <summary><see cref="MapTables.SignalCircuits"/>, empty when the table is missing.</summary>
+    public ImmutableArray<SignalCircuit> SignalCircuits { get; init; } = [];
+
     /// <summary><see cref="MapTables.Harvesters"/>, empty when the table is missing. Data with map conditions has to have it.</summary>
     public ImmutableArray<Harvester> Harvesters { get; init; } = [];
 
@@ -160,6 +166,9 @@ public sealed record MapContent
 
     /// <summary>The one row of <see cref="MapTables.FlashFreezes"/>, or null when the table is missing.</summary>
     public FlashFreezes? FlashFreezes { get; init; }
+
+    /// <summary><see cref="MapTables.IceBlockers"/>, empty when the table is missing.</summary>
+    public ImmutableArray<IceBlocker> IceBlockers { get; init; } = [];
 
     /// <summary><see cref="MapTables.QuestObjects"/>, empty when the table is missing.</summary>
     public ImmutableArray<QuestObject> QuestObjects { get; init; } = [];
