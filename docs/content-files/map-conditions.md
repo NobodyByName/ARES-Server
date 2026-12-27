@@ -82,6 +82,7 @@ Some conditions are in no list, because what sets them apart is not in ARES yet 
 
 | Name | What is missing |
 | --- | --- |
+| `CacheThemAll` | The raider caches that destroy themselves. |
 | `HuskusPocus` | The husks that shock whoever searches them. |
 
 What works of the others is in the [content map](../content-map/README.md).

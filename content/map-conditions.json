@@ -17,7 +17,7 @@
         "Ceasefire", null, "NightRaid", null, null, null,
         null, "Frigate", null, "Ceasefire", null, "Frostbite",
         null, null, "NightRaid", null, "ElectromagneticStorm", null,
-        null, null, "Ceasefire", null, "Extractor", "CacheThemAll"
+        null, null, "Ceasefire", null, "Extractor", null
       ],
       "offRotation": ["WindStorm"]
     },
@@ -29,10 +29,10 @@
         "BirdCity", null, "BirdCity", null, "BirdCity", null
       ],
       "optional": [
-        null, null, "CacheThemAll", "Frostbite", null, "Ceasefire",
+        null, null, null, "Frostbite", null, "Ceasefire",
         "NightRaid", null, null, "Frigate", null, "Ceasefire",
         null, null, "Ceasefire", "Frigate", null, null,
-        "NightRaid", null, "CacheThemAll", "Frostbite", null, "Ceasefire"
+        "NightRaid", null, null, "Frostbite", null, "Ceasefire"
       ],
       "offRotation": ["WindStorm", "Extractor", "ProbeHeist"]
     },
@@ -46,7 +46,7 @@
       "optional": [
         "Frostbite", "WindStorm", null, "Frigate", null, null,
         "Ceasefire", null, null, null, "Ceasefire", null,
-        "HiddenBunker", "Frigate", "Extractor", "Frostbite", "CacheThemAll", "Frostbite",
+        "HiddenBunker", "Frigate", "Extractor", "Frostbite", null, "Frostbite",
         "Ceasefire", "Frigate", "WindStorm", null, null, null
       ],
       "offRotation": ["NightRaid", "ElectromagneticStorm"]
@@ -61,7 +61,7 @@
       "optional": [
         null, null, "Ceasefire", null, "ElectromagneticStorm", "Frigate",
         "Extractor", null, null, null, "LockedGate", "Frigate",
-        null, "Ceasefire", "CacheThemAll", "Ceasefire", null, null,
+        null, "Ceasefire", null, "Ceasefire", null, null,
         "LockedGate", "Frostbite", null, null, "Ceasefire", null
       ],
       "offRotation": ["NightRaid", "WindStorm"]
@@ -83,7 +83,7 @@
         null, null, null, null, null, null
       ],
       "optional": [
-        null, "Ceasefire", null, "CacheThemAll", null, null,
+        null, "Ceasefire", null, null, null, null,
         null, "Frostbite", "Ceasefire", null, "NightRaid", null,
         "Ceasefire", null, null, null, "Ceasefire", null,
         null, "BuriedTreasure", null, "Ceasefire", "NightRaid", "Frostbite"
@@ -98,7 +98,7 @@
         null, "Blizzard", null, null, null, "Blizzard",
         null, "Ceasefire", null, "Blizzard", null, "Blizzard"
       ],
-      "offRotation": ["NightRaid", "CacheThemAll"]
+      "offRotation": ["NightRaid"]
     }
   }
 }
