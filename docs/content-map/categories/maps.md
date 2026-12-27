@@ -206,9 +206,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-5-0"></a>Pendola Pass | Working | Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. The server knows the unseen walls that keep raiders out of nine places, not yet shown in a live run. |
-| <a id="content-root-1-5-1"></a>Flash freezes | Present | Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Ice doesn't come back on doorways. Not yet shown in a live run. |
+| <a id="content-root-1-5-1"></a>Flash freezes | Present | Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Not yet shown in a live run. |
 | <a id="content-root-1-5-2"></a>Inside the fallen Emperor | Not implemented | Its gate opens with an Emperor Gateway Conduit, but only the corridor behind it can be walked: the lift at its end, the rooms after it, their traps and their loot are missing. |
-| <a id="content-root-1-5-3"></a>Ice blockers | Not implemented | Fourteen walls of ice close doorways until players break or melt them. The server doesn't run them: they can't be broken, and they don't stop ARCs or bullets on the server. |
+| <a id="content-root-1-5-3"></a>Ice blockers | Present | Fourteen walls of ice close doorways until bullets, blows, fire or explosions break them. Half broken, they only block the upper part of the doorway. Seven minutes after the last damage they freeze again, or 20 seconds in a flash freeze. When the wait starts over and what ARCs do to them besides shooting and explosions are guesses. ARCs on the ground take no new ways through a broken wall. Not yet seen in a live run. |
 
 <a id="content-root-1-5-4"></a>
 
