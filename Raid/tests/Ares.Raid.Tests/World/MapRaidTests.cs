@@ -91,16 +91,23 @@ public sealed class MapRaidTests
 
     [Theory]
     [MemberData(nameof(Maps))]
-    public void Every_lighting_scenario_of_a_map_can_be_selected_explicitly(string name)
+    public void Every_weather_no_map_condition_brings_can_be_set(string name)
     {
         RaidGameData data = Load(name);
-        Assert.NotEmpty(data.Map.LightingScenarios);
+        Assert.Empty(data.Map.RaidLightings.Except(data.Map.SelectableLightings));
 
-        foreach (LightingScenario scenario in data.Map.LightingScenarios)
+        foreach (LightingScenario scenario in data.Map.SelectableLightings)
         {
             RaidWorlds worlds = new(data, () => 0, lighting: scenario.Tag, random: () => 0);
             worlds.Prepare(Guid.NewGuid().ToString(), [1]);
             Assert.Equal(scenario.Tag, worlds.Current!.Lighting);
+        }
+
+        // The night belongs to Night Raid.
+        foreach (LightingScenario night in data.Map.LightingScenarios.Where(row => row.Tag is "Lighting.Night" or "Lighting.Night.FrozenTrail"))
+        {
+            Assert.DoesNotContain(night, data.Map.SelectableLightings);
+            Assert.Throws<ArgumentException>(() => new RaidWorlds(data, () => 0, lighting: night.Tag));
         }
     }
 

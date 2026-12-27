@@ -97,6 +97,7 @@ public sealed class MapData
         // Gameplay tags ignore case, and maps do spell a group differently from the round configuration that names it.
         RoundLightingGroups = GameDataIndex.Unique(content.RoundLightingGroups.Select(group => (group.Tag, group.Choices)), $"round lighting group of {WorldName}",
             StringComparer.OrdinalIgnoreCase);
+        SelectableLightings = [.. LightingScenarios.Where(row => row.Weight > 0 || !RoundLightingGroups.Values.Any(group => group.Any(choice => choice.Tag == row.Tag)))];
         ExtractionModels = GameDataIndex.Unique(content.ExtractionModels.Select(model => (model.Kind, model)), $"kind of extraction point of {WorldName}");
         ExtractionPoints = content.ExtractionPoints;
         if (ExtractionPoints.Where(point => !ExtractionModels.ContainsKey(point.Kind)).Select(point => point.Actor).FirstOrDefault() is { } unknown)
@@ -251,6 +252,12 @@ public sealed class MapData
 
     /// <summary>The scenes a regular raid draws its lighting from by weight, in lookup order: those with a weight.</summary>
     public ImmutableArray<LightingScenario> RaidLightings { get; }
+
+    /// <summary>
+    /// The scenes an operator can set for a regular raid, in lookup order: <see cref="RaidLightings"/> and those nothing draws.
+    /// A scene that only comes with a map condition, such as Night Raid's, is none of them.
+    /// </summary>
+    public ImmutableArray<LightingScenario> SelectableLightings { get; }
 
     /// <summary>The lighting choices of each round lighting group, in asset order.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<WeightedLighting>> RoundLightingGroups { get; }

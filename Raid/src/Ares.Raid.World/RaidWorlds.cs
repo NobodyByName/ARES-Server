@@ -57,7 +57,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         GameData = gameData ?? throw new ArgumentNullException(nameof(gameData));
         Clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _random = random ?? (() => RandomNumberGenerator.GetInt32(int.MaxValue));
-        if (lighting is not null && !gameData.Map.LightingScenarios.Any(row => row.Tag == lighting))
+        if (lighting is not null && !gameData.Map.SelectableLightings.Any(row => row.Tag == lighting))
         {
             throw new ArgumentException("Not a lighting of this map.", nameof(lighting));
         }
