@@ -13,14 +13,14 @@ public sealed class RegistrationRateLimiter(
     TimeProvider time,
     int maxTrackedAddresses = RegistrationRateLimiter.DefaultMaximumTrackedAddresses)
 {
-    /// <summary>Default maximum number of addresses tracked in memory.</summary>
-    public const int DefaultMaximumTrackedAddresses = 4096;
+    // How many addresses are kept in memory.
+    private const int DefaultMaximumTrackedAddresses = 4096;
 
-    /// <summary>Initial wait after the first counted attempt.</summary>
-    public static readonly TimeSpan InitialWait = TimeSpan.FromSeconds(1);
+    // The wait after the first counted attempt.
+    private static readonly TimeSpan s_initialWait = TimeSpan.FromSeconds(1);
 
-    /// <summary>Maximum wait duration and quiet period required to reset the counter.</summary>
-    public static readonly TimeSpan MaximumWait = TimeSpan.FromHours(24);
+    // The longest wait, and the quiet time after a wait that resets the counter.
+    private static readonly TimeSpan s_maximumWait = TimeSpan.FromHours(24);
 
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
     private readonly Lock _lock = new();
@@ -45,7 +45,7 @@ public sealed class RegistrationRateLimiter(
                     return false;
                 }
 
-                if (now >= existing.WaitUntil + MaximumWait)
+                if (now >= existing.WaitUntil + s_maximumWait)
                 {
                     existing = default;
                     _entries.Remove(key);
@@ -98,12 +98,12 @@ public sealed class RegistrationRateLimiter(
     {
         if (attemptCount <= 1)
         {
-            return InitialWait;
+            return s_initialWait;
         }
 
         int shift = Math.Min(attemptCount - 1, 30);
-        double seconds = InitialWait.TotalSeconds * (1L << shift);
-        return seconds >= MaximumWait.TotalSeconds ? MaximumWait : TimeSpan.FromSeconds(seconds);
+        double seconds = s_initialWait.TotalSeconds * (1L << shift);
+        return seconds >= s_maximumWait.TotalSeconds ? s_maximumWait : TimeSpan.FromSeconds(seconds);
     }
 
     /// <summary>
@@ -128,15 +128,15 @@ public sealed class RegistrationRateLimiter(
             return ip.MapToIPv4().ToString();
         }
 
-        if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+        if (ip.AddressFamily != AddressFamily.InterNetworkV6)
         {
-            Span<byte> bytes = stackalloc byte[16];
-            ip.TryWriteBytes(bytes, out _);
-            bytes[8..].Clear();
-            return $"{new IPAddress(bytes)}/64";
+            return ip.ToString();
         }
 
-        return ip.ToString();
+        Span<byte> bytes = stackalloc byte[16];
+        ip.TryWriteBytes(bytes, out _);
+        bytes[8..].Clear();
+        return $"{new IPAddress(bytes)}/64";
     }
 
     private void EvictOne(DateTimeOffset now)
@@ -147,7 +147,7 @@ public sealed class RegistrationRateLimiter(
 
         foreach ((string key, Entry entry) in _entries)
         {
-            if (now >= entry.WaitUntil + MaximumWait)
+            if (now >= entry.WaitUntil + s_maximumWait)
             {
                 expired.Add(key);
             }

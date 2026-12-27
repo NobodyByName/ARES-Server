@@ -5,6 +5,7 @@ using Ares.Common.Game;
 using Ares.Common.Game.Content;
 using Ares.Common.Testing;
 using Ares.Host.Services;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Bootstrap;
@@ -251,10 +252,10 @@ public sealed class ConfigurationFileTests : IDisposable
     }
 
     [Theory]
-    [InlineData("off", Ares.Host.Services.Accounts.RegistrationMode.Off)]
-    [InlineData("invite", Ares.Host.Services.Accounts.RegistrationMode.Invite)]
-    [InlineData("open", Ares.Host.Services.Accounts.RegistrationMode.Open)]
-    public void Registration_mode_accepts_off_invite_and_open(string value, Ares.Host.Services.Accounts.RegistrationMode expected)
+    [InlineData("off", RegistrationMode.Off)]
+    [InlineData("invite", RegistrationMode.Invite)]
+    [InlineData("open", RegistrationMode.Open)]
+    public void Registration_mode_accepts_off_invite_and_open(string value, RegistrationMode expected)
     {
         Write($"registration = {value}");
         Assert.Equal(expected, Parse().Settings.Registration);

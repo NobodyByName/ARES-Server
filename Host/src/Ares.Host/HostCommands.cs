@@ -137,24 +137,22 @@ internal sealed partial class HostCommands(JsonEventLog log)
     internal static string RedactReply(string line, string reply)
     {
         string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 2 && words[0].Equals("invite", StringComparison.OrdinalIgnoreCase)
-            && words[1].Equals("create", StringComparison.OrdinalIgnoreCase))
+        if (words.Length < 2 || !words[0].Equals("invite", StringComparison.OrdinalIgnoreCase))
         {
-            int start = reply.IndexOf("created: ", StringComparison.Ordinal);
-            int end = start >= 0 ? reply.IndexOf(" (one-time use)", start, StringComparison.Ordinal) : -1;
-            if (start >= 0 && end > start)
-            {
-                return reply[..(start + "created: ".Length)] + "********" + reply[end..];
-            }
+            return reply;
         }
 
-        if (words.Length >= 3 && words[0].Equals("invite", StringComparison.OrdinalIgnoreCase)
-            && words[1].Equals("revoke", StringComparison.OrdinalIgnoreCase) && !IsInviteId(words[2]))
+        switch (words[1..])
         {
-            return reply.Replace(words[2], "********", StringComparison.Ordinal);
+            case [var create] when create.Equals("create", StringComparison.OrdinalIgnoreCase):
+                int start = reply.IndexOf("created: ", StringComparison.Ordinal);
+                int end = start >= 0 ? reply.IndexOf(" (one-time use)", start, StringComparison.Ordinal) : -1;
+                return end > start ? reply[..(start + "created: ".Length)] + "********" + reply[end..] : reply;
+            case [var revoke, var code, ..] when revoke.Equals("revoke", StringComparison.OrdinalIgnoreCase) && !IsInviteId(code):
+                return reply.Replace(code, "********", StringComparison.Ordinal);
+            default:
+                return reply;
         }
-
-        return reply;
     }
 
     private static bool IsInviteId(string value) => value.Length == 8 && value.All(Uri.IsHexDigit);

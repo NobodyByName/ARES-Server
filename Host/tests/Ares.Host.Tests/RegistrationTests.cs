@@ -30,10 +30,10 @@ public sealed class RegistrationTests : IDisposable
 
     public void Dispose() => _database.Dispose();
 
-    private static RegisterRequest ValidRequest(string name, string password = "correct horse", string? invite = null, int iterations = Srp.DefaultIterations)
+    private static RegisterRequest ValidRequest(string name, string? invite = null, int iterations = Srp.DefaultIterations)
     {
         byte[] salt = RandomNumberGenerator.GetBytes(Srp.SaltBytes);
-        byte[] verifier = Srp.Verifier(password, salt, iterations);
+        byte[] verifier = Srp.Verifier("correct horse", salt, iterations);
         return new RegisterRequest(name, Convert.ToBase64String(salt), Convert.ToBase64String(verifier), iterations, invite);
     }
 
@@ -58,7 +58,7 @@ public sealed class RegistrationTests : IDisposable
         SignInService signIn = new(_accounts, new LauncherTokens(RandomNumberGenerator.GetBytes(32), "http://host.test/", _accounts, _clock),
             new JsonEventLog(TextWriter.Null), _clock);
 
-        ServiceReply reply = service.Register(ValidRequest("Alice", "correct horse"), "198.51.100.2");
+        ServiceReply reply = service.Register(ValidRequest("Alice"), "198.51.100.2");
 
         Assert.Equal(200, reply.StatusCode);
         Assert.Equal("Alice", Assert.IsType<RegisterResponse>(reply.Body).Name);

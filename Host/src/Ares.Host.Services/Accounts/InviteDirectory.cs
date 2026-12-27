@@ -11,7 +11,7 @@ public sealed class InviteDirectory(HostDatabase database, TimeProvider time)
     public (string Id, string Code) Create()
     {
         string raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
-        string code = $"{raw[0..4]}-{raw[4..8]}-{raw[8..12]}-{raw[12..16]}";
+        string code = $"{raw[..4]}-{raw[4..8]}-{raw[8..12]}-{raw[12..]}";
         string hash = HashCode(code);
         long now = time.GetUtcNow().ToUnixTimeSeconds();
         for (int attempt = 0; attempt < 5; attempt++)
