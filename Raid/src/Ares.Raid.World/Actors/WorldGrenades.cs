@@ -88,8 +88,9 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     private const double Bounciness = 0.1;
 
     // It is a ball whose material grips every surface (its friction is 500), so it rolls instead of sliding. How far follows from its
-    // body: the share of its spin it loses in a second, how fast a body of the engine may spin at most, in radians per second, and
-    // how a solid ball's mass is spread. No throw was compared with the official game's.
+    // body: the share of its spin it loses in a second, how fast it may spin at most, in radians per second, and how a solid ball's
+    // mass is spread. The most it may spin is Unreal's default and not known for the game: without it, it would roll farther. No throw
+    // was compared with the official game's.
     private const double SpinDamping = 8;
     private const double MaxSpin = 20 * Math.PI;
     private const double SolidBall = 2.0 / 5;
