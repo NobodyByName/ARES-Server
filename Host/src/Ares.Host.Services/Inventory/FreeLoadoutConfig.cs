@@ -5,34 +5,14 @@ namespace Ares.Host.Services.Inventory;
 /// <summary>Builds free-loadout states from validated <see cref="FreeLoadoutRules"/>.</summary>
 public sealed class FreeLoadoutConfig(FreeLoadoutRules rules)
 {
-    /// <summary>Environment variable toggling extended free loadout mode (defaults to off / standard free loadout).</summary>
-    public const string ExtendedEnvVar = "ARES_EXTENDED_FREE_LOADOUT";
-
-    /// <summary>Returns true when <see cref="ExtendedEnvVar"/> enables extended free loadout mode.</summary>
-    public static bool IsExtendedEnabled() => ParseToggle(Environment.GetEnvironmentVariable(ExtendedEnvVar));
-
-    /// <summary>Parses a boolean toggle value matching the <c>ARES_WEAPON_WEAR=0</c> / <c>1</c> pattern.</summary>
-    public static bool ParseToggle(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return false;
-        }
-
-        string trimmed = value.Trim();
-        return trimmed is "1"
-            || trimmed.Equals("true", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("yes", StringComparison.OrdinalIgnoreCase)
-            || trimmed.Equals("on", StringComparison.OrdinalIgnoreCase);
-    }
-
     /// <summary>
     /// Builds a fresh, isolated <see cref="PlayerLoadoutState"/> of one kit, picked using <paramref name="nextInt"/>, with newly generated
-    /// instance IDs.
+    /// instance IDs. Uses the extended pools when <paramref name="extended"/> is true or when <c>extended.enabled</c> is set in
+    /// <c>free-loadout.json</c>.
     /// </summary>
     public PlayerLoadoutState BuildLoadoutState(DateTimeOffset now, Func<int, int>? nextInt = null, bool? extended = null)
     {
-        bool useExtended = extended ?? IsExtendedEnabled();
+        bool useExtended = extended ?? rules.Extended?.Enabled ?? false;
         return useExtended && rules.Extended is not null
             ? BuildExtendedLoadoutState(now, rules.Extended, nextInt ?? Random.Shared.Next)
             : BuildStandardLoadoutState(now, nextInt);

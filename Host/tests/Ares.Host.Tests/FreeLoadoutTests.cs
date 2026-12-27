@@ -234,27 +234,50 @@ public sealed class FreeLoadoutTests
     }
 
     [Fact]
-    public void Shipped_extended_free_loadout_meets_item_requirements()
+    public void Shipped_free_loadout_keeps_extended_disabled_by_default()
     {
         AresContent content = AresContent.Load(FindContentDirectory());
         FreeLoadoutExtendedRules extended = Assert.IsType<FreeLoadoutExtendedRules>(content.FreeLoadout.Extended);
 
-        Assert.Equal(37, extended.Weapons.Count);
-        Assert.DoesNotContain(extended.Weapons, w => w.AmmoItem == "DA_Item_LauncherAmmo");
-        Assert.DoesNotContain(extended.Weapons, w => w.Item.StartsWith("DA_Redirector_", StringComparison.Ordinal));
-        Assert.Contains(extended.Weapons, w => w.Item == "DA_Item_BattleRifle_LeverAction_01");
-        Assert.Contains(extended.Weapons, w => w.Item == "DA_Item_BattleRifle_LeverAction_01_Ascended");
+        Assert.False(extended.Enabled);
+        Assert.NotEmpty(extended.Weapons);
+        Assert.NotEmpty(extended.QuickUsePools);
+    }
 
-        FreeLoadoutQuickUsePool bandages = Assert.Single(extended.QuickUsePools, p => p.Name == "bandages");
-        Assert.Equal(3, bandages.MaxQuantity);
+    [Fact]
+    public void Extended_free_loadout_respects_enabled_flag_and_rolls_from_pools()
+    {
+        FreeLoadoutKit standard = new("StandardWeapon", [new("StandardAmmo", 20)], [new("StandardMed", 1)], 1);
+        FreeLoadoutExtendedRules extended = new(
+            QuickUsePools:
+            [
+                new("always", 1, 3, [new("BandageA", 1), new("BandageB", 3)]),
+                new("maybe", 1, 1, [new("Gadget", 1)], Chance: 1, OutOf: 2),
+            ],
+            Weapons:
+            [
+                new("WeaponA", "AmmoA", 10, MinAmmoStacks: 1, MaxAmmoStacks: 3, Weight: 1),
+                new("WeaponB", "AmmoB", 5, MinAmmoStacks: 2, MaxAmmoStacks: 2, Weight: 3),
+            ],
+            Enabled: false);
+        FreeLoadoutRules rules = new("Augment", "Shield", [standard], extended);
+        FreeLoadoutConfig config = new(rules);
 
-        FreeLoadoutConfig config = new(content.FreeLoadout);
-        PlayerLoadoutState state = config.BuildLoadoutState(s_now, _ => 0, extended: true);
-        Assert.Equal(content.FreeLoadout.Augment, state.Augment?.Type);
-        Assert.Equal(content.FreeLoadout.Shield, state.Shield?.Type);
-        Assert.Equal(extended.Weapons[0].Item, state.MainWeapon?.Type);
-        Assert.NotEmpty(state.Backpack.Items);
-        Assert.NotEmpty(state.QuickUse.Items);
+        PlayerLoadoutState offState = config.BuildLoadoutState(s_now, _ => 0);
+        Assert.Equal("StandardWeapon", offState.MainWeapon?.Type);
+
+        // When enabled: pick WeaponB (roll 1 of 4), 2 ammo stacks, BandageB (roll 1 of 4) qty 3, and skip 'maybe' pool (roll 1 >= chance 1).
+        int[] rolls = [1, 0, 1, 2, 1];
+        int index = 0;
+        FreeLoadoutConfig enabledConfig = new(rules with { Extended = extended with { Enabled = true } });
+        PlayerLoadoutState onState = enabledConfig.BuildLoadoutState(s_now, _ => rolls[index++]);
+        Assert.Equal("Augment", onState.Augment?.Type);
+        Assert.Equal("Shield", onState.Shield?.Type);
+        Assert.Equal("WeaponB", onState.MainWeapon?.Type);
+        Assert.Equal(2, onState.Backpack.Items.Count);
+        Assert.All(onState.Backpack.Items, item => Assert.Equal(("AmmoB", 5L), (item.Type, item.Quantity)));
+        OwnedItem quick = Assert.Single(onState.QuickUse.Items);
+        Assert.Equal(("BandageB", 3L), (quick.Type, quick.Quantity));
     }
 
     [Fact]
@@ -270,8 +293,9 @@ public sealed class FreeLoadoutTests
                   "shield": "{{ItemTechnicalNames.Wires}}",
                   "kits": [{ "weapon": "{{ItemTechnicalNames.MetalParts}}", "backpack": [], "quickUse": [] }],
                   "extended": {
+                    "enabled": false,
                     "quickUsePools": [],
-                    "weapons": [{ "item": "DA_Item_DoesNotExist", "tier": 1, "ammoItem": "{{ItemTechnicalNames.Wires}}", "ammoQuantity": 1 }]
+                    "weapons": [{ "item": "DA_Item_DoesNotExist", "ammoItem": "{{ItemTechnicalNames.Wires}}", "ammoQuantity": 1 }]
                   }
                 }
                 """);

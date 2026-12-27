@@ -28,10 +28,9 @@ public sealed record FreeLoadoutQuickUsePool(
     int Chance = 1,
     int OutOf = 1);
 
-/// <summary>A weapon choice for extended free loadout with explicit tier and ammo stack range.</summary>
+/// <summary>A weapon choice for extended free loadout with ammo stack range.</summary>
 public sealed record FreeLoadoutExtendedWeapon(
     string Item,
-    int Tier,
     string AmmoItem,
     long AmmoQuantity,
     int MinAmmoStacks = 1,
@@ -41,7 +40,8 @@ public sealed record FreeLoadoutExtendedWeapon(
 /// <summary>Extended free loadout pools from the optional <c>extended</c> section of <c>free-loadout.json</c>.</summary>
 public sealed record FreeLoadoutExtendedRules(
     IReadOnlyList<FreeLoadoutQuickUsePool> QuickUsePools,
-    IReadOnlyList<FreeLoadoutExtendedWeapon> Weapons);
+    IReadOnlyList<FreeLoadoutExtendedWeapon> Weapons,
+    bool Enabled = false);
 
 /// <summary>What a free loadout holds, from <c>free-loadout.json</c>: the augment and the shield of every kit, and the kits.</summary>
 public sealed record FreeLoadoutRules(
@@ -76,7 +76,8 @@ internal sealed record FreeLoadoutDocument(
 
 internal sealed record FreeLoadoutExtendedDocument(
     [property: JsonPropertyName("quickUsePools")] IReadOnlyList<FreeLoadoutQuickUsePoolDocument> QuickUsePools,
-    [property: JsonPropertyName("weapons")] IReadOnlyList<FreeLoadoutExtendedWeaponDocument> Weapons);
+    [property: JsonPropertyName("weapons")] IReadOnlyList<FreeLoadoutExtendedWeaponDocument> Weapons,
+    [property: JsonPropertyName("enabled")] bool Enabled = false);
 
 internal sealed record FreeLoadoutQuickUsePoolDocument(
     [property: JsonPropertyName("name")] string Name,
@@ -92,7 +93,6 @@ internal sealed record FreeLoadoutItemOptionDocument(
 
 internal sealed record FreeLoadoutExtendedWeaponDocument(
     [property: JsonPropertyName("item")] string Item,
-    [property: JsonPropertyName("tier")] int Tier,
     [property: JsonPropertyName("ammoItem")] string AmmoItem,
     [property: JsonPropertyName("ammoQuantity")] long AmmoQuantity,
     [property: JsonPropertyName("minAmmoStacks")] int MinAmmoStacks = 1,
@@ -124,10 +124,10 @@ internal static class FreeLoadoutContent
         {
             if (ext.Weapons.Count == 0 || ext.Weapons.Any(w =>
                     string.IsNullOrWhiteSpace(w.Item) || string.IsNullOrWhiteSpace(w.AmmoItem)
-                    || w.Tier is < 1 or > 5 || w.Weight <= 0 || w.AmmoQuantity <= 0
+                    || w.Weight <= 0 || w.AmmoQuantity <= 0
                     || w.MinAmmoStacks <= 0 || w.MaxAmmoStacks < w.MinAmmoStacks))
             {
-                throw invalid("extended.weapons must contain valid tier 1-5 entries with positive weights, quantities, and stack ranges");
+                throw invalid("extended.weapons must contain valid entries with positive weights, quantities, and stack ranges");
             }
 
             if (ext.QuickUsePools.FirstOrDefault(pool =>
@@ -144,7 +144,8 @@ internal static class FreeLoadoutContent
                     [.. p.Items.Select(i => new FreeLoadoutItemOption(i.Item, i.Weight))],
                     p.Chance, p.OutOf))],
                 [.. ext.Weapons.Select(w => new FreeLoadoutExtendedWeapon(
-                    w.Item, w.Tier, w.AmmoItem, w.AmmoQuantity, w.MinAmmoStacks, w.MaxAmmoStacks, w.Weight))]);
+                    w.Item, w.AmmoItem, w.AmmoQuantity, w.MinAmmoStacks, w.MaxAmmoStacks, w.Weight))],
+                ext.Enabled);
         }
 
         return new FreeLoadoutRules(document.Augment, document.Shield,
