@@ -364,11 +364,13 @@ public sealed partial class InventoryStore
                 }
 
                 fitsAnySlot = true;
-                if (!usedSlots.Contains(index))
+                if (usedSlots.Contains(index))
                 {
-                    freeSlot = index;
-                    break;
+                    continue;
                 }
+
+                freeSlot = index;
+                break;
             }
 
             if (freeSlot < 0)

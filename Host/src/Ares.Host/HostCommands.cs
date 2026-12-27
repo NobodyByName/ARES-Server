@@ -430,30 +430,24 @@ internal sealed partial class HostCommands(JsonEventLog log)
             return;
         }
 
-        IReadOnlyList<string>? mods = null;
-        if (rawMods is not null)
+        List<string> mods = [];
+        foreach (string rawMod in rawMods ?? [])
         {
-            List<string> resolved = new(rawMods.Length);
-            foreach (string rawMod in rawMods)
+            (string? modName, string? modRefusal) = OneNamed(rawMod, catalog.ItemNamesFor(rawMod), "mod");
+            if (modName is null)
             {
-                (string? modName, string? modRefusal) = OneNamed(rawMod, catalog.ItemNamesFor(rawMod), "mod");
-                if (modName is null)
-                {
-                    reply(modRefusal!);
-                    return;
-                }
-
-                resolved.Add(modName);
+                reply(modRefusal!);
+                return;
             }
 
-            mods = resolved;
+            mods.Add(modName);
         }
 
         try
         {
             long quantity = count is null ? 1 : long.Parse(count, NumberStyles.None, CultureInfo.InvariantCulture);
             inventory.AddItem(name, DateTimeOffset.UtcNow, quantity, mods);
-            string modSuffix = mods is { Count: > 0 } ? $" with {mods.Count} mod{(mods.Count == 1 ? "" : "s")}" : "";
+            string modSuffix = mods.Count > 0 ? $" with {mods.Count} mod{(mods.Count == 1 ? "" : "s")}" : "";
             reply(menuInventorySync
                 ? $"Added {quantity} x {name}{modSuffix}. Clients at the main menu show it within 15 seconds."
                 : $"Added {quantity} x {name}{modSuffix}. Start a fresh client to refresh inventory.");
