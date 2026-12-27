@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using Ares.Common.Maps;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
@@ -232,26 +233,48 @@ public sealed class IceBlockerStates
     /// <summary>Number of ice blocker walls on Pendola Pass documented in the content map.</summary>
     public const int PendolaWallCount = 14;
 
+    // Maximum distance (cm) between an extracted actor/box origin and a collision placement in the same cell to link them.
+    private const double PlacementMatchToleranceCm = 5.0;
+
     private readonly IceBlockerPlacement[] _placements;
+    private readonly IceBlockerRules[] _rules;
     private readonly IceBlockerState[] _states;
     private readonly double[] _health;
     private readonly double[] _refreezeRemaining;
     private readonly FrozenDictionary<string, int> _byId;
     private readonly FrozenDictionary<(string Cell, string Actor), int> _byActor;
+    private readonly Dictionary<ulong, int> _byNetworkActor = [];
     private readonly List<int> _gonePlacements = [];
 
-    /// <summary>Creates ice blocker state for the given placements.</summary>
+    /// <summary>Creates ice blocker state for the given placements sharing one rule set.</summary>
     /// <param name="placements">The ice blockers to track.</param>
     /// <param name="rules">Health, damage, melt, and refreeze tuning; defaults to <see cref="IceBlockerRules.Default"/>.</param>
     public IceBlockerStates(IReadOnlyList<IceBlockerPlacement> placements, IceBlockerRules? rules = null)
+        : this(placements, UniformRules(placements, rules ?? IceBlockerRules.Default))
+    {
+    }
+
+    /// <summary>Creates ice blocker state where each wall carries its own rules.</summary>
+    /// <param name="placements">The ice blockers to track.</param>
+    /// <param name="rules">Per-wall rules; must match <paramref name="placements"/> in length.</param>
+    public IceBlockerStates(IReadOnlyList<IceBlockerPlacement> placements, IReadOnlyList<IceBlockerRules> rules)
     {
         ArgumentNullException.ThrowIfNull(placements);
-        Rules = rules ?? IceBlockerRules.Default;
+        ArgumentNullException.ThrowIfNull(rules);
+        if (rules.Count != placements.Count)
+        {
+            throw new ArgumentException($"Expected {placements.Count} rule entries, got {rules.Count}.", nameof(rules));
+        }
+
         _placements = [.. placements];
+        _rules = [.. rules];
         _states = new IceBlockerState[_placements.Length];
         _health = new double[_placements.Length];
         _refreezeRemaining = new double[_placements.Length];
-        Array.Fill(_health, Rules.MaxHealth);
+        for (int index = 0; index < _placements.Length; index++)
+        {
+            _health[index] = _rules[index].MaxHealth;
+        }
 
         Dictionary<string, int> byId = new(StringComparer.Ordinal);
         Dictionary<(string Cell, string Actor), int> byActor = [];
@@ -271,19 +294,22 @@ public sealed class IceBlockerStates
 
     /// <summary>Builds <see cref="IceBlockerStates"/> from extracted <see cref="IceBlocker"/> actors.</summary>
     /// <param name="extracted">Extracted <c>AIceBlockerActor</c> rows from map data.</param>
-    /// <param name="rules">Override rules; when null, derives rules from the first actor with <see cref="IceBlockerRules.Default"/> as fallback.</param>
-    public static IceBlockerStates FromExtracted(IReadOnlyList<IceBlocker> extracted, IceBlockerRules? rules = null)
+    /// <param name="rules">Override rules applied to every wall; when null, each wall derives its own rules from its extracted data.</param>
+    /// <param name="map">Optional map collision used to link each wall's <see cref="IceBlockerPlacement.Placement"/> index.</param>
+    public static IceBlockerStates FromExtracted(IReadOnlyList<IceBlocker> extracted, IceBlockerRules? rules = null, MapCollision? map = null)
     {
         ArgumentNullException.ThrowIfNull(extracted);
         IceBlockerPlacement[] placements = new IceBlockerPlacement[extracted.Count];
+        IceBlockerRules[] perWallRules = new IceBlockerRules[extracted.Count];
         for (int index = 0; index < extracted.Count; index++)
         {
             IceBlocker blocker = extracted[index];
-            placements[index] = new IceBlockerPlacement($"{blocker.Cell}:{blocker.Actor}", blocker.Cell, blocker.Actor, Location: blocker.Location);
+            int placement = map is null ? -1 : FindPlacement(map, blocker);
+            placements[index] = new IceBlockerPlacement($"{blocker.Cell}:{blocker.Actor}", blocker.Cell, blocker.Actor, placement, blocker.Location);
+            perWallRules[index] = rules ?? IceBlockerRules.FromExtracted(blocker);
         }
 
-        IceBlockerRules effectiveRules = rules ?? (extracted.Count > 0 ? IceBlockerRules.FromExtracted(extracted[0]) : IceBlockerRules.Default);
-        IceBlockerStates states = new(placements, effectiveRules);
+        IceBlockerStates states = new(placements, perWallRules);
         for (int index = 0; index < extracted.Count; index++)
         {
             if (extracted[index].CurrentIceBlockerState is { } initial)
@@ -300,8 +326,80 @@ public sealed class IceBlockerStates
         return states;
     }
 
-    /// <summary>Health, damage, melt, and refreeze tuning.</summary>
-    private IceBlockerRules Rules { get; }
+    /// <summary>Returns the rules governing one wall.</summary>
+    /// <param name="index">Zero-based blocker index.</param>
+    public IceBlockerRules RulesOf(int index) => _rules[index];
+
+    /// <summary>Associates a replicated network actor id with a tracked wall so client-reported bullet hits resolve directly.</summary>
+    /// <param name="index">Zero-based blocker index.</param>
+    /// <param name="actor">Network actor id; <c>0</c> is ignored.</param>
+    public void RegisterNetworkActor(int index, ulong actor)
+    {
+        if (index < 0 || index >= _placements.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index), index, "Blocker index out of range.");
+        }
+
+        if (actor != 0)
+        {
+            _byNetworkActor[actor] = index;
+        }
+    }
+
+    /// <summary>Looks up a blocker index by its replicated network actor id.</summary>
+    /// <param name="actor">Client-reported network actor id.</param>
+    /// <returns>The zero-based index, or <c>-1</c> if <paramref name="actor"/> is <c>0</c> or unregistered.</returns>
+    public int FindByNetworkActor(ulong actor) => actor == 0 ? -1 : _byNetworkActor.GetValueOrDefault(actor, -1);
+
+    private static IceBlockerRules[] UniformRules(IReadOnlyList<IceBlockerPlacement> placements, IceBlockerRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(placements);
+        IceBlockerRules[] perWall = new IceBlockerRules[placements.Count];
+        Array.Fill(perWall, rules);
+        return perWall;
+    }
+
+    private static int FindPlacement(MapCollision map, IceBlocker blocker)
+    {
+        int best = FindClosestInCell(map, blocker.Cell, blocker.Location);
+        if (best >= 0 || blocker.CollisionBoxWhole is not { } box)
+        {
+            return best;
+        }
+
+        return FindClosestInCell(map, blocker.Cell, box.Center);
+    }
+
+    private static int FindClosestInCell(MapCollision map, string cell, Vector3D target)
+    {
+        if (string.IsNullOrEmpty(cell))
+        {
+            return -1;
+        }
+
+        double bestDistanceSq = PlacementMatchToleranceCm * PlacementMatchToleranceCm;
+        int best = -1;
+        for (int index = 0; index < map.Placements.Length; index++)
+        {
+            BodyPlacement placement = map.Placements[index];
+            if (!string.Equals(map.Cells[placement.CellIndex].PackageName, cell, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            double dx = target.X - placement.Translation.X;
+            double dy = target.Y - placement.Translation.Y;
+            double dz = target.Z - placement.Translation.Z;
+            double distanceSq = (dx * dx) + (dy * dy) + (dz * dz);
+            if (distanceSq <= bestDistanceSq)
+            {
+                bestDistanceSq = distanceSq;
+                best = index;
+            }
+        }
+
+        return best;
+    }
 
     /// <summary>Total number of tracked ice blockers.</summary>
     public int Count => _placements.Length;
@@ -393,11 +491,12 @@ public sealed class IceBlockerStates
             return new IceBlockerHitOutcome(false, current, current, _health[index], false);
         }
 
+        IceBlockerRules rules = _rules[index];
         double scaled = amount * (kind switch
         {
-            IceBlockerDamageKind.Blunt => Rules.BluntDamageMultiplier,
-            IceBlockerDamageKind.Melee => Rules.MeleeDamageMultiplier,
-            IceBlockerDamageKind.Fire => Rules.FireDamageMultiplier,
+            IceBlockerDamageKind.Blunt => rules.BluntDamageMultiplier,
+            IceBlockerDamageKind.Melee => rules.MeleeDamageMultiplier,
+            IceBlockerDamageKind.Fire => rules.FireDamageMultiplier,
             _ => 1.0,
         });
         IceBlockerState cleared = kind == IceBlockerDamageKind.Fire ? IceBlockerState.Melted : IceBlockerState.Broken;
@@ -410,13 +509,14 @@ public sealed class IceBlockerStates
     /// <returns>Outcome describing whether melting applied and whether the wall melted through.</returns>
     public IceBlockerHitOutcome Melt(int index, double seconds)
     {
-        if (!double.IsFinite(seconds) || seconds <= 0 || Rules.MeltPerSecond <= 0)
+        IceBlockerRules rules = _rules[index];
+        if (!double.IsFinite(seconds) || seconds <= 0 || rules.MeltPerSecond <= 0)
         {
             IceBlockerState current = _states[index];
             return new IceBlockerHitOutcome(false, current, current, _health[index], false);
         }
 
-        double rawMelt = seconds * Rules.MeltPerSecond;
+        double rawMelt = seconds * rules.MeltPerSecond;
         return ApplyHealthLoss(index, rawMelt, IceBlockerState.Melted);
     }
 
@@ -425,7 +525,7 @@ public sealed class IceBlockerStates
     /// <returns>Indices of walls that refroze back to <see cref="IceBlockerState.Intact"/> on this call.</returns>
     public IReadOnlyList<int> Advance(double seconds)
     {
-        if (!double.IsFinite(seconds) || seconds <= 0 || Rules.RefreezeDelaySeconds <= 0)
+        if (!double.IsFinite(seconds) || seconds <= 0)
         {
             return [];
         }
@@ -433,7 +533,7 @@ public sealed class IceBlockerStates
         List<int>? refrozen = null;
         for (int index = 0; index < _states.Length; index++)
         {
-            if (IsBlockingState(_states[index]) || _refreezeRemaining[index] <= 0)
+            if (IsBlockingState(_states[index]) || _rules[index].RefreezeDelaySeconds <= 0 || _refreezeRemaining[index] <= 0)
             {
                 continue;
             }
@@ -472,7 +572,7 @@ public sealed class IceBlockerStates
     public void Reset(int index)
     {
         _states[index] = IceBlockerState.Intact;
-        _health[index] = Rules.MaxHealth;
+        _health[index] = _rules[index].MaxHealth;
         _refreezeRemaining[index] = 0.0;
         int placement = _placements[index].Placement;
         if (placement >= 0)
@@ -485,7 +585,11 @@ public sealed class IceBlockerStates
     public void ResetAll()
     {
         Array.Fill(_states, IceBlockerState.Intact);
-        Array.Fill(_health, Rules.MaxHealth);
+        for (int index = 0; index < _health.Length; index++)
+        {
+            _health[index] = _rules[index].MaxHealth;
+        }
+
         Array.Fill(_refreezeRemaining, 0.0);
         _gonePlacements.Clear();
     }
@@ -497,9 +601,10 @@ public sealed class IceBlockerStates
         for (int index = 0; index < _placements.Length; index++)
         {
             IceBlockerPlacement placement = _placements[index];
+            IceBlockerRules rules = _rules[index];
             IceBlockerState state = _states[index];
             double health = _health[index];
-            double fraction = Math.Clamp(1.0 - (health / Rules.MaxHealth), 0.0, 1.0);
+            double fraction = Math.Clamp(1.0 - (health / rules.MaxHealth), 0.0, 1.0);
             snapshots[index] = new IceBlockerSnapshot(
                 index,
                 placement.Id,
@@ -507,7 +612,7 @@ public sealed class IceBlockerStates
                 placement.Actor,
                 state,
                 health,
-                Rules.MaxHealth,
+                rules.MaxHealth,
                 IsBlockingState(state),
                 fraction,
                 BlockFractionFor(state),
@@ -525,19 +630,20 @@ public sealed class IceBlockerStates
             return new IceBlockerHitOutcome(false, previous, previous, _health[index], false);
         }
 
+        IceBlockerRules rules = _rules[index];
         double remaining = Math.Max(0.0, _health[index] - loss);
         _health[index] = remaining;
 
         if (remaining > 0)
         {
-            double damagedThreshold = Rules.MaxHealth * Rules.DamagedThresholdFraction;
+            double damagedThreshold = rules.MaxHealth * rules.DamagedThresholdFraction;
             IceBlockerState next = remaining <= damagedThreshold ? IceBlockerState.Damaged : IceBlockerState.Intact;
             _states[index] = next;
             return new IceBlockerHitOutcome(true, previous, next, remaining, false);
         }
 
         _states[index] = clearedState;
-        _refreezeRemaining[index] = Rules.RefreezeDelaySeconds;
+        _refreezeRemaining[index] = rules.RefreezeDelaySeconds;
         int placement = _placements[index].Placement;
         if (placement >= 0)
         {

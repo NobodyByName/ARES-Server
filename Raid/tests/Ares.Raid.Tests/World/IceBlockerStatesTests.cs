@@ -394,6 +394,78 @@ public sealed class IceBlockerStatesTests
         Assert.Equal(1, states.FindNearestBlocking(new Vector3D(20, 0, 0), 250.0));
     }
 
+    [Fact]
+    public void FromExtracted_links_placements_from_matching_cell_and_location()
+    {
+        MapCollisionBuilder builder = Builder();
+        int cell = builder.AddCell(Cell, []);
+        int otherCell = builder.AddCell("Other_Cell", []);
+        int body = builder.AddBody(Body("ice-wall", boxes: [Box(new Vector3(50, 50, 50))]));
+        builder.AddPlacement(body, cell, At(100, 200, 300), PlacementFlags.BlocksPawn);
+        builder.AddPlacement(body, cell, At(500, 200, 300), PlacementFlags.BlocksPawn);
+        builder.AddPlacement(body, otherCell, At(900, 200, 300), PlacementFlags.BlocksPawn);
+        MapCollision map = builder.Build();
+
+        IceBlocker[] rows =
+        [
+            new(Cell, "Ice_Direct", new Vector3D(102, 200, 300), null, null, null, null, null, null, null, null, null, null),
+            new(Cell, "Ice_BoxCenter", new Vector3D(0, 0, 0), null, null, null, null, null, null, null,
+                new IceBlockerBox(new Vector3D(500, 201, 300), default, new Vector3D(50, 50, 50)), null, null),
+            new(Cell, "Ice_WrongCell", new Vector3D(900, 200, 300), null, null, null, null, null, null, null, null, null, null),
+        ];
+
+        IceBlockerStates states = IceBlockerStates.FromExtracted(rows, map: map);
+        Assert.Equal(0, states.Placements[0].Placement);
+        Assert.Equal(1, states.Placements[1].Placement);
+        Assert.Equal(-1, states.Placements[2].Placement);
+
+        IceBlockerCollision collision = new(map, states);
+        Assert.True(collision.Stands(0));
+        states.ApplyDamage(0, 100.0);
+        Assert.False(collision.Stands(0));
+        Assert.True(collision.Stands(1));
+    }
+
+    [Fact]
+    public void FromExtracted_applies_each_wall_its_own_rules()
+    {
+        IceBlocker[] rows =
+        [
+            new(Cell, "Ice_0", new Vector3D(0, 0, 0), BluntResistAmount: 0.8, MeleeResistAmount: 0.2, FireResistAmount: -0.5, RefreezeDelay: 120.0, null, null, null, null, null, null),
+            new(Cell, "Ice_1", new Vector3D(100, 0, 0), BluntResistAmount: 0.1, MeleeResistAmount: 0.6, FireResistAmount: -1.0, RefreezeDelay: 300.0, null, null, null, null, null, null),
+        ];
+
+        IceBlockerStates states = IceBlockerStates.FromExtracted(rows);
+
+        Assert.Equal(0.2, states.RulesOf(0).BluntDamageMultiplier, 6);
+        Assert.Equal(0.9, states.RulesOf(1).BluntDamageMultiplier, 6);
+        Assert.Equal(1.5, states.RulesOf(0).FireDamageMultiplier, 6);
+        Assert.Equal(2.0, states.RulesOf(1).FireDamageMultiplier, 6);
+
+        Assert.Equal(96.0, states.ApplyDamage(0, 20.0, IceBlockerDamageKind.Blunt).HealthRemaining, 6);
+        Assert.Equal(82.0, states.ApplyDamage(1, 20.0, IceBlockerDamageKind.Blunt).HealthRemaining, 6);
+
+        states.ApplyDamage(0, 200.0, IceBlockerDamageKind.Fire);
+        states.ApplyDamage(1, 200.0, IceBlockerDamageKind.Fire);
+        IReadOnlyList<int> refrozen = states.Advance(150.0);
+        Assert.Equal([0], refrozen);
+        Assert.Equal(IceBlockerState.Intact, states.StateOf(0));
+        Assert.Equal(IceBlockerState.Melted, states.StateOf(1));
+        Assert.Equal(150.0, states.RefreezeRemainingOf(1), 6);
+    }
+
+    [Fact]
+    public void Network_actor_lookup_matches_only_registered_actor()
+    {
+        IceBlockerStates states = new(PendolaWalls());
+        states.RegisterNetworkActor(3, 42UL);
+
+        Assert.Equal(3, states.FindByNetworkActor(42UL));
+        Assert.Equal(-1, states.FindByNetworkActor(0UL));
+        Assert.Equal(-1, states.FindByNetworkActor(99UL));
+        Assert.Throws<ArgumentOutOfRangeException>(() => states.RegisterNetworkActor(99, 1UL));
+    }
+
     private static IceBlockerPlacement[] PendolaWalls() =>
         [.. Enumerable.Range(0, IceBlockerStates.PendolaWallCount).Select(index => new IceBlockerPlacement($"ice-{index}", Cell, $"IceBlockerActor_{index}", index))];
 

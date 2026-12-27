@@ -59,16 +59,15 @@ public sealed partial class RaidWorld
         HitIceBlocker(hit);
     }
 
-    // Lands a player's bullet on the nearest blocking ice wall at the impact point, if any.
+    // Lands a player's bullet on the ice wall matching the client-reported hit actor, if any.
     private void HitIceBlocker(BulletHit hit)
     {
-        if (IceBlockers is not { } blockers || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
+        if (IceBlockers is not { } blockers || hit.Actor == 0 || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage } shot)
         {
             return;
         }
 
-        const double IceBlockerHitRadiusCm = 250.0;
-        int index = blockers.FindNearestBlocking(hit.ImpactPoint, IceBlockerHitRadiusCm);
+        int index = blockers.FindByNetworkActor(hit.Actor);
         if (index < 0)
         {
             return;

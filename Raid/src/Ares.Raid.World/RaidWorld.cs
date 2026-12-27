@@ -69,7 +69,7 @@ public sealed partial class RaidWorld
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
-        IceBlockers = map.IceBlockers.IsDefaultOrEmpty ? null : IceBlockerStates.FromExtracted(map.IceBlockers);
+        IceBlockers = map.IceBlockers.IsDefaultOrEmpty ? null : IceBlockerStates.FromExtracted(map.IceBlockers, map: worlds.Collision?.Map);
         Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
         BunkerCatalog = worlds.HiddenBunker;
         Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
