@@ -150,6 +150,37 @@ public sealed class QuestChangeTests : IDisposable
         Assert.Contains(store.Inventory.Stash.Items, item => item.Quantity == 7);
     }
 
+    [Fact]
+    public void Goals_raids_cannot_count_yet_show_as_done_at_their_turn_and_hold_no_quest_up()
+    {
+        string directory = Path.Combine(_database.Directory, "content");
+        _ = SyntheticHost.Content(directory);
+        TestQuests.Write(directory,
+            TestQuests.Quest(First, [],
+                TestQuests.Group(10, QuestObjectiveNodeKinds.Sequence, PingGoal, 14),
+                TestQuests.Goal(PingGoal, QuestActionTypes.Ping),
+                TestQuests.Goal(14, QuestActionTypes.Photo, 2) with { NotCounted = true }),
+            TestQuests.Quest(Second, [], TestQuests.Goal(21, QuestActionTypes.Photo) with { NotCounted = true }));
+        InventoryStore store = Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
+        string first = Instance(store, First);
+        string second = Instance(store, Second);
+        Assert.All(store.QuestsResponse().Quests, quest => Assert.Empty(quest.Objectives));
+
+        Assert.Empty(Changes(store.AcceptQuest(first, s_now)).Quests.CreatedObjectives);
+        Assert.Equal(new ChangedQuestObjective(second, 1, 21), Assert.Single(Changes(store.AcceptQuest(second, s_now)).Quests.CreatedObjectives));
+        Refused("quest_goals_not_met", 400, store.CompleteQuest(first, s_now));
+        _ = Changes(store.CompleteQuest(second, s_now));
+
+        PlayerQuestState accepted = store.Inventory.Quests.Single(quest => quest.QuestId == First);
+        store.Import(store.Inventory with { Quests = [accepted with { Goals = [new QuestGoalAmount(PingGoal, 1)] }] }, store.Inventory.Revision);
+        QuestObjectiveState[] shown = [new(1, PingGoal), new(2, 14)];
+        Assert.Equal(shown, store.QuestsResponse().Quests[0].Objectives);
+        Assert.Equal([new QuestGoalAmount(PingGoal, 1)], Assert.Single(store.Inventory.Quests).Goals);
+
+        _ = Changes(store.CompleteQuest(first, s_now));
+        Assert.Equal(shown, store.QuestsResponse().Quests[0].Objectives);
+    }
+
     [RealDataFact]
     public void Handing_in_an_augment_whose_places_are_in_use_changes_nothing()
     {

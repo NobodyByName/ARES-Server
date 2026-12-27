@@ -50,6 +50,20 @@ public sealed class PlayerQuestsTests
     }
 
     [Fact]
+    public void A_goal_raids_cannot_count_yet_is_done_at_its_turn_and_never_reported()
+    {
+        PlayerQuests quests = Accepted(Group(Root, QuestGoalKind.Sequence, Use(1), Use(2, 3) with { NotCounted = true }, Use(3)));
+        Assert.Equal([1], quests.OpenGoals());
+        Assert.Equal((0, 0), quests.Amount(2));
+
+        Do(quests, 1);
+        Assert.Equal([3], quests.OpenGoals());
+        Assert.Equal((3, 3), quests.Amount(2));
+        Assert.Equal([1, 2], quests.Changed.Select(goal => goal.Goal.Id));
+        Assert.Equal([new QuestProgress(1, 1, 1)], quests.Finish(extracted: true));
+    }
+
+    [Fact]
     public void A_choice_closes_once_one_way_is_done()
     {
         PlayerQuests quests = Accepted(Group(Root, QuestGoalKind.AnyOf, Use(1), Use(2)));

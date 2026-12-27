@@ -1,7 +1,9 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Quests;
 using Ares.Common.Testing;
+using Ares.Structs.Backend;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Tests;
@@ -67,6 +69,24 @@ public sealed class QuestContentTests : IDisposable
     }
 
     [Fact]
+    public void A_goal_raids_cannot_count_yet_passes_once_its_turn_comes()
+    {
+        QuestDefinition quest = Assert.Single(Load(TestQuests.Quest(1, [],
+            TestQuests.Group(10, QuestObjectiveNodeKinds.Sequence, 11, 12, 13, 14, 15),
+            TestQuests.Goal(11, QuestActionTypes.Ping, 2),
+            TestQuests.Goal(12, QuestActionTypes.Photo) with { NotCounted = true },
+            TestQuests.Goal(13, QuestActionTypes.Photo) with { NotCounted = true },
+            TestQuests.Goal(14, QuestActionTypes.Ping),
+            TestQuests.Goal(15, QuestActionTypes.Photo) with { NotCounted = true })));
+
+        Assert.Empty(quest.Root.Passed(goal => goal == 11 ? 1 : 0));
+        Assert.Equal([12, 13], quest.Root.Passed(goal => goal == 11 ? 2 : 0).Order());
+        Assert.Equal([12, 13, 15], quest.Root.Passed(goal => goal is 11 or 14 ? 2 : 0).Order());
+        // The game does not know the mark.
+        Assert.DoesNotContain("notCounted", JsonSerializer.Serialize(quest.Description, BackendJson.Options), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Quests_that_contradict_themselves_are_refused()
     {
         QuestObjectiveNode goal = TestQuests.Goal(10, QuestActionTypes.Ping);
@@ -89,6 +109,8 @@ public sealed class QuestContentTests : IDisposable
         Refused("no whole number", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 1, ("Location", "north"))));
         Refused("parameter Location twice", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 1, ("Location", "1"), ("Location", "2"))));
         Refused("must name an item", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain)));
+        Refused("goal 9 is notCounted", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10) with { NotCounted = true }, goal));
+        Refused("goal 10 is notCounted", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain, 1, (QuestParameters.Item, "77")) with { NotCounted = true }));
         Refused("Deliver goal for item 77", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10, 11),
             TestQuests.Goal(10, QuestActionTypes.Deliver, 1, (QuestParameters.Item, "77")), TestQuests.Goal(11, QuestActionTypes.Deliver, 2, (QuestParameters.Item, "77"))));
         Refused("random rewards", quest with { CompleteRewardPackage = new QuestRewardPackage([]) { RandomRewards = new QuestRandomRewards(1, [new UnknownRewardPool()]) } });

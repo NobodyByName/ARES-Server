@@ -51,7 +51,7 @@ public sealed class ShippedQuestTests
         raid.Join(new QuestMember(Player, [Player], player));
 
         Assert.Equal(Goals.Select(goal => goal.Id).Order(), player.Goals.Select(goal => goal.Goal.Id).Order());
-        Assert.All(player.Trees, tree => Assert.Contains(tree.Goals, goal => goal.Open));
+        Assert.All(player.Trees, tree => Assert.Contains(tree.Goals, goal => goal.Open || goal.Goal.NotCounted));
         Assert.All(player.Goals.Where(goal => goal.Open && goal.Goal.Kind != RaidGoalKind.None), goal => Assert.True(raid.Listens(goal.Goal.Kind)));
         Assert.Equal(Goals.Where(goal => goal.Action!.Type == QuestActionTypes.Photo).Select(goal => goal.Id).Order(),
             player.Goals.Where(goal => goal.Goal.Kind == RaidGoalKind.None).Select(goal => goal.Goal.Id).Order());
@@ -65,6 +65,29 @@ public sealed class ShippedQuestTests
         Reach[] maps = [.. data.Maps.Select(map => new Reach(data, map))];
 
         Assert.Equal(s_missing, Goals.Where(goal => goal.Action!.Type != QuestActionTypes.Photo && !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id).Order());
+    }
+
+    /// <summary>
+    /// When this fails for a goal, <c>content/quests.json</c> marks one as <c>notCounted</c> that raids count or a quest can do
+    /// without, or lacks the mark on one that is needed.
+    /// </summary>
+    [Fact]
+    public void Every_quest_can_be_finished_and_only_the_goals_that_need_it_are_marked()
+    {
+        HashSet<int> uncounted = [.. s_missing, .. Goals.Where(goal => RaidGoal.Of(goal).Kind == RaidGoalKind.None).Select(goal => goal.Id)];
+        Assert.All(Quests, quest =>
+        {
+            int[] marked = [.. quest.Goals.Values.Where(goal => goal.NotCounted).Select(goal => goal.Id)];
+            Assert.True(Finished(marked), quest.Description.Title);
+            Assert.All(marked, goal =>
+            {
+                Assert.Contains(goal, uncounted);
+                Assert.False(Finished([.. marked.Except([goal])]), $"{quest.Description.Title}: {goal}");
+            });
+            return;
+
+            bool Finished(int[] done) => quest.Root.IsDone(goal => uncounted.Contains(goal) && !done.Contains(goal) ? 0 : int.MaxValue);
+        });
     }
 
     // What a map has for goals.

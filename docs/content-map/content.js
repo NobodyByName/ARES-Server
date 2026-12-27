@@ -489,7 +489,7 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "present",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing and owning items, and give raiders on a quest the prompts of its objects. Used objects don't change yet: recordings stay silent. None of it is shown in a live run yet. Daily, weekly, mastery, project and Outpost quests are missing."
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing and owning items, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as photos, count as done. Used objects don't change yet: recordings stay silent. None of it is shown in a live run yet. Daily, weekly, mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",

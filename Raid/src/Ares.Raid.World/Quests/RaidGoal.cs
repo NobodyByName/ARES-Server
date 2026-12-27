@@ -83,6 +83,9 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
     /// <summary>Whether healing the player's own squad counts.</summary>
     public bool SquadHealed { get; private init; }
 
+    /// <summary>Whether it counts as done once its turn comes, because raids can't count it yet. The player's account does the same; the raid never reports it.</summary>
+    public bool NotCounted { get; private init; }
+
     /// <summary>Reads a goal's parameters.</summary>
     /// <param name="goal">The goal, no group.</param>
     /// <param name="map">Asset id of the raid's map (<see cref="RaidMap.LocationAssetId"/>); null when the game has none for it.</param>
@@ -104,6 +107,7 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
             Place = action.Number(PlaceParameter),
             Item = action.Number(QuestParameters.Item),
             SquadCounts = action.Flag(SquadParameter),
+            NotCounted = goal.NotCounted,
         };
         return action.Type switch
         {

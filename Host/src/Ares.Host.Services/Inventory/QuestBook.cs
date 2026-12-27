@@ -73,6 +73,26 @@ internal sealed class QuestBook(IReadOnlyList<QuestDefinition> quests)
         _ => goal.Children.Where(child => child.IsDone(amountOf)).Take(Math.Max(goal.RequiredCount, 1)).SelectMany(child => DoneBy(child, amountOf)),
     };
 
+    /// <summary>
+    /// An accepted quest with the goals done that raids can't count yet and whose turn has come (<see cref="QuestGoal.Passed"/>).
+    /// They are never saved before the quest is completed, so that they count once raids can.
+    /// </summary>
+    /// <param name="state">The player's quest.</param>
+    /// <param name="amountOf">How much of a goal the player has done.</param>
+    internal PlayerQuestState WithPassed(PlayerQuestState state, Func<QuestGoal, int> amountOf)
+    {
+        if (state.State != QuestStatuses.Accepted || _byId.GetValueOrDefault(state.QuestId) is not { } quest)
+        {
+            return state;
+        }
+
+        IReadOnlySet<int> passed = quest.Root.Passed(goal => amountOf(quest.Goals[goal]));
+        return passed.Count == 0 ? state : state with
+        {
+            Goals = [.. state.Goals.Where(goal => !passed.Contains(goal.GoalId)), .. passed.Select(goal => new QuestGoalAmount(goal, quest.Goals[goal].Action!.Amount))],
+        };
+    }
+
     /// <summary>The accepted quests, as a player takes them into a raid.</summary>
     internal IReadOnlyList<AcceptedQuest> Accepted(IReadOnlyList<PlayerQuestState> saved) =>
         [.. saved.Where(state => state.State == QuestStatuses.Accepted && _byId.ContainsKey(state.QuestId))

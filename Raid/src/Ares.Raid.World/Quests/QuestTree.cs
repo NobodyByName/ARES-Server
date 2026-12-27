@@ -51,7 +51,17 @@ public sealed class QuestTree
 
     /// <summary>Opens and closes the goals after an amount changed.</summary>
     /// <returns>Whether that opened or closed any.</returns>
-    internal bool Update() => Open(_root, open: true);
+    internal bool Update()
+    {
+        IReadOnlySet<int> passed = _root.Node.Passed(id => Goals.First(goal => goal.Goal.Id == id).Total);
+        foreach (GoalProgress goal in Goals.Where(goal => goal.Goal.NotCounted))
+        {
+            int amount = passed.Contains(goal.Goal.Id) ? goal.Goal.Amount : 0;
+            _ = goal.Set(amount, amount);
+        }
+
+        return Open(_root, open: true);
+    }
 
     /// <summary>What the player keeps of the goals the raid counts.</summary>
     /// <param name="extracted">Whether the player got out of the raid; else only what is secured counts.</param>
@@ -59,7 +69,7 @@ public sealed class QuestTree
     public IEnumerable<(RaidGoal Goal, int Amount)> Kept(bool extracted)
     {
         HashSet<GoalProgress> lost = [.. Unfinished(_root, extracted)];
-        return Goals.Where(goal => goal.Goal.Kind != RaidGoalKind.Own && !lost.Contains(goal)).Select(goal => (goal.Goal, extracted ? goal.Total : goal.Secured));
+        return Goals.Where(goal => goal.Goal is { Kind: not RaidGoalKind.Own, NotCounted: false } && !lost.Contains(goal)).Select(goal => (goal.Goal, extracted ? goal.Total : goal.Secured));
     }
 
     // The goals of the groups that have to be done in one raid and are not.

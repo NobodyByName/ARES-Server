@@ -104,7 +104,9 @@ internal static class QuestContent
             throw invalid($"has more than one {QuestActionTypes.Deliver} goal for item {repeated.Key}");
         }
 
-        return goals.Count == nodes.Count ? new QuestDefinition(quest, root, goals.AsReadOnly())
+        // The game gets the definition without the marks, which it does not know.
+        QuestDescription sent = quest with { QuestObjectiveNodes = [.. quest.QuestObjectiveNodes.Select(node => node with { NotCounted = false })] };
+        return goals.Count == nodes.Count ? new QuestDefinition(sent, root, goals.AsReadOnly())
             : throw invalid($"has goal {nodes.Keys.First(id => !goals.ContainsKey(id))}, which no group holds");
 
         QuestGoal Goal(int id)
@@ -136,8 +138,16 @@ internal static class QuestContent
             }
 
             QuestAction? action = node.Action is { } described ? Action(id, described, invalid) : null;
+            if (node.NotCounted && action is not { CountsOwnedItems: false })
+            {
+                throw invalid($"goal {id} is notCounted, which only a goal that counts in raids can be");
+            }
+
             QuestGoal goal = new(id, kind, action, [.. node.ChildGameAssetIds.Select(Goal)], node.RequiredCount,
-                node.RoundConstraint == QuestRoundConstraints.InOneRound, node.Hidden, node.Optional);
+                node.RoundConstraint == QuestRoundConstraints.InOneRound, node.Hidden, node.Optional)
+            {
+                NotCounted = node.NotCounted,
+            };
             goals.Add(id, goal);
             return goal;
         }

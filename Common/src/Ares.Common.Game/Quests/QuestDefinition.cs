@@ -70,6 +70,9 @@ public sealed record QuestGoal(
     bool Hidden,
     bool Optional)
 {
+    /// <summary>Raids can't count the goal yet, so it counts as done once its turn comes (<see cref="Passed"/>).</summary>
+    public bool NotCounted { get; init; }
+
     /// <summary>Whether the goal, or the group, is done. Optional nodes do not count for groups that need all their nodes.</summary>
     /// <param name="amountOf">How much of a goal is done, by its id.</param>
     public bool IsDone(Func<int, int> amountOf)
@@ -82,6 +85,39 @@ public sealed record QuestGoal(
             QuestGoalKind.NOf => Children.Count(child => child.IsDone(amountOf)) >= RequiredCount,
             _ => Children.Any(child => child.IsDone(amountOf)),
         };
+    }
+
+    /// <summary>The goals raids can't count yet (<see cref="NotCounted"/>) whose turn has come: they count as done.</summary>
+    /// <param name="amountOf">How much of any other goal is done, by its id.</param>
+    /// <returns>Their ids.</returns>
+    public IReadOnlySet<int> Passed(Func<int, int> amountOf)
+    {
+        HashSet<int> passed = [];
+        Pass(this);
+        return passed;
+
+        void Pass(QuestGoal goal)
+        {
+            if (goal.NotCounted)
+            {
+                _ = passed.Add(goal.Id);
+            }
+
+            // In a sequence, a goal's turn comes with the last one before it that is not optional.
+            bool reached = true;
+            foreach (QuestGoal child in goal.Children)
+            {
+                if (reached)
+                {
+                    Pass(child);
+                }
+
+                if (goal.Kind == QuestGoalKind.Sequence && !child.Optional)
+                {
+                    reached = child.IsDone(id => passed.Contains(id) ? int.MaxValue : amountOf(id));
+                }
+            }
+        }
     }
 }
 

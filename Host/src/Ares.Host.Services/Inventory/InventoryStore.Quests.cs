@@ -19,7 +19,7 @@ public sealed partial class InventoryStore
         lock (_lock)
         {
             Refresh();
-            return new QuestsResponse(Catalog.QuestBook.Project(_userId, _state.Quests));
+            return new QuestsResponse(Catalog.QuestBook.Project(_userId, ShownQuests()));
         }
     }
 
@@ -43,7 +43,7 @@ public sealed partial class InventoryStore
     public ServiceReply AcceptQuest(string? instanceId, DateTimeOffset now) => ChangeQuest(instanceId, quest => QuestBook.State(_state.Quests, quest) switch
     {
         QuestStatuses.Awaiting => Accept(quest, now),
-        QuestStatuses.Accepted => QuestReply(Changeset.Empty, quest, _state.Quests),
+        QuestStatuses.Accepted => QuestReply(Changeset.Empty, quest, ShownQuests()),
         QuestStatuses.Completed => ServiceReply.Error(400, "quest_already_completed"),
         _ => ServiceReply.Error(400, "quest_not_open"),
     });
@@ -56,7 +56,7 @@ public sealed partial class InventoryStore
     public ServiceReply CompleteQuest(string? instanceId, DateTimeOffset now) => ChangeQuest(instanceId, quest => QuestBook.State(_state.Quests, quest) switch
     {
         QuestStatuses.Accepted => quest.Root.IsDone(Amounts(quest)) ? Complete(quest, handIn: true, now) : ServiceReply.Error(400, "quest_goals_not_met"),
-        QuestStatuses.Completed => QuestReply(Changeset.Empty, quest, _state.Quests),
+        QuestStatuses.Completed => QuestReply(Changeset.Empty, quest, ShownQuests()),
         _ => ServiceReply.Error(400, "quest_not_accepted"),
     });
 
@@ -135,17 +135,17 @@ public sealed partial class InventoryStore
         }
 
         // The client reads the amounts of a completed quest from the quest, not from what the player owns.
-        IEnumerable<QuestGoalAmount> counted = (Record(quest)?.Goals ?? []).ExceptBy(owned.Select(goal => goal.Id), amount => amount.GoalId);
+        IEnumerable<QuestGoalAmount> counted = Counted(quest).ExceptBy(owned.Select(goal => goal.Id), amount => amount.GoalId);
         return SaveQuest(rewarded, quest, new PlayerQuestState(quest.Id, QuestStatuses.Completed,
             [.. counted, .. owned.Select(goal => new QuestGoalAmount(goal.Id, goal.Action!.Amount))], etag, updatedAt));
     }
 
     private ServiceReply SaveQuest(PlayerInventory candidate, QuestDefinition quest, PlayerQuestState next)
     {
-        IReadOnlyList<PlayerQuestState> before = _state.Quests;
+        IReadOnlyList<PlayerQuestState> before = ShownQuests();
         try
         {
-            Changeset items = SaveItems(candidate with { Quests = [.. before.Where(state => state.QuestId != quest.Id), next] });
+            Changeset items = SaveItems(candidate with { Quests = [.. _state.Quests.Where(state => state.QuestId != quest.Id), next] });
             return QuestReply(items, quest, before);
         }
         catch (InvalidDataException)
@@ -156,13 +156,19 @@ public sealed partial class InventoryStore
     }
 
     private ServiceReply QuestReply(Changeset changes, QuestDefinition quest, IReadOnlyList<PlayerQuestState> before) =>
-        ServiceReply.Ok(new ReconcileResponse(changes with { Quests = Catalog.QuestBook.Changes(_userId, quest, before, _state.Quests) }));
+        ServiceReply.Ok(new ReconcileResponse(changes with { Quests = Catalog.QuestBook.Changes(_userId, quest, before, ShownQuests()) }));
 
     private PlayerQuestState? Record(QuestDefinition quest) => _state.Quests.FirstOrDefault(state => state.QuestId == quest.Id);
 
+    // The player's quests as the menu shows them, see QuestBook.WithPassed.
+    private IReadOnlyList<PlayerQuestState> ShownQuests() =>
+        [.. _state.Quests.Select(state => Catalog.QuestBook.WithPassed(state, goal => _rules.QuestAmount(_state, goal, state.Goals)))];
+
+    private IReadOnlyList<QuestGoalAmount> Counted(QuestDefinition quest) => ShownQuests().FirstOrDefault(state => state.QuestId == quest.Id)?.Goals ?? [];
+
     private Func<int, int> Amounts(QuestDefinition quest)
     {
-        IReadOnlyList<QuestGoalAmount> counted = Record(quest)?.Goals ?? [];
+        IReadOnlyList<QuestGoalAmount> counted = Counted(quest);
         PlayerInventory inventory = _state;
         return goal => _rules.QuestAmount(inventory, quest.Goals[goal], counted);
     }

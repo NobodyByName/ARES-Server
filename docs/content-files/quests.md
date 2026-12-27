@@ -36,12 +36,14 @@ already isn't given again. Without room in the stash for the reward, the quest s
 | `childGameAssetIds` | The goals and groups in a group. |
 | `requiredCount` | How many of an `N_OF` group must be done. |
 | `optional` | The quest is done without it. |
+| `notCounted` | ARES can't count the goal yet: it counts as done as soon as the player gets to it. Only for goals that count in raids. |
 | `hidden` | The game shows it only once the player gets to it. |
 | `roundConstraint` | `IN_ONE_ROUND` when a group must be done within one raid. |
 | `action` | What to do: `type`, `amount`, the maps it counts on (`mapIds`, all when empty) and `parameters`. |
 
 `Deliver` goals take the items from what the player owns, stash first, when the quest is completed. `Obtain` goals only want
-the player to own them. The other goals count in raids.
+the player to own them. The other goals count in raids, except the ones marked `notCounted`, see
+[below](#not-like-the-official-game).
 
 ## Texts
 
@@ -69,11 +71,24 @@ To translate the quests, add another language next to `en`, with the same ids: `
 
 ## Not like the official game
 
+- Raids can't count some goals yet. Where a quest needs one, it's marked `notCounted` and counts as done:
+  - Photos: "Reduced to Rubble", "Battening Down", "The League", "Groundbreaking", "Life of a Pharmacist", "Taking Stock"
+    and "When Everything Falls".
+  - Kills with something thrown: "Safe Passage", "What Goes Around" and "Sparks Fly".
+  - The Frigate's guards, power cores and cargo: "Boarding the Frigate" and "Disrupting the Frigate".
+  - Scans of crashed ARCs, Supply Drops, armored patrol cars and Deforesters: "To The Skies", "A Better Use", "Armored
+    Transports" and "A Prime Specimen".
+- "Sizing Things Up" doesn't count its photo either, but its other two goals are enough.
+- The optional goals of "The Trifecta" (a Firefly's fuel tank) and "Sparks Fly" (a sticky grenade) can't be done yet, so
+  nobody gets the reward for them.
+- Objects of quests don't change when a player uses them: recordings, for example, stay silent.
 - Daily, weekly, mastery, project and Outpost quests are missing.
 - Some quests officially open only after a number of raids, or once the player has found a place. In ARES they only wait for
   the quests before them.
 - "Bombing Run" and "The Right Tool" don't give their emotes: in ARES every player has the same eight and can't own others
   yet.
+
+If a quest can't be finished for any other reason, `quest <account> complete <quest>` completes it by hand.
 
 ## Console commands
 

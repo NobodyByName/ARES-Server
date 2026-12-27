@@ -136,6 +136,10 @@ public sealed record QuestObjectiveNode(
     [JsonPropertyName("optional")]
     public bool Optional { get; init; }
 
+    /// <summary>Only in ARES's content, never sent: raids can't count the goal yet, so it counts as done once its turn comes.</summary>
+    [JsonPropertyName("notCounted"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NotCounted { get; init; }
+
     /// <summary>How many nodes of an <see cref="QuestObjectiveNodeKinds.NOf"/> group must be done; zero otherwise.</summary>
     [JsonPropertyName("requiredCount")]
     public int RequiredCount { get; init; }

@@ -112,8 +112,8 @@
       {"gameAssetId": 204275663, "kind": "SEQUENCE", "childGameAssetIds": [527060816, 737198432]},
       {"gameAssetId": 527060816, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "-803841800"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
       {"gameAssetId": 737198432, "kind": "ALL_OF", "childGameAssetIds": [514589778, 726475207, 462003205]},
-      {"gameAssetId": 514589778, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 100, "mapIds": [], "parameters": [{"name": "Target", "value": "1895600671"}, {"name": "EnemyTargetType", "value": "1"}, {"name": "POIVolume", "value": "-803841800"}, {"name": "ExcludeSquadDamage", "value": "false"}], "type": "Damage"}},
-      {"gameAssetId": 726475207, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 100, "mapIds": [], "parameters": [{"name": "Target", "value": "1639912088"}, {"name": "EnemyTargetType", "value": "1"}, {"name": "POIVolume", "value": "-803841800"}, {"name": "ExcludeSquadDamage", "value": "false"}], "type": "Damage"}},
+      {"gameAssetId": 514589778, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 100, "mapIds": [], "parameters": [{"name": "Target", "value": "1895600671"}, {"name": "EnemyTargetType", "value": "1"}, {"name": "POIVolume", "value": "-803841800"}, {"name": "ExcludeSquadDamage", "value": "false"}], "type": "Damage"}},
+      {"gameAssetId": 726475207, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 100, "mapIds": [], "parameters": [{"name": "Target", "value": "1639912088"}, {"name": "EnemyTargetType", "value": "1"}, {"name": "POIVolume", "value": "-803841800"}, {"name": "ExcludeSquadDamage", "value": "false"}], "type": "Damage"}},
       {"gameAssetId": 462003205, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 100, "mapIds": [], "parameters": [{"name": "Target", "value": "903845622"}, {"name": "EnemyTargetType", "value": "1"}, {"name": "POIVolume", "value": "-803841800"}, {"name": "ExcludeSquadDamage", "value": "false"}], "type": "Damage"}}
     ]
   },
@@ -144,7 +144,7 @@
     "rootObjectiveGameAssetId": 996345259,
     "questObjectiveNodes": [
       {"gameAssetId": 996345259, "kind": "SEQUENCE", "childGameAssetIds": [633254959, 721171236, 340843276, 394672312]},
-      {"gameAssetId": 633254959, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [1519485851], "parameters": [{"name": "Target", "value": "-873848592"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 633254959, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [1519485851], "parameters": [{"name": "Target", "value": "-873848592"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
       {"gameAssetId": 721171236, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "1395509389"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
       {"gameAssetId": 340843276, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "-580361977"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
       {"gameAssetId": 394672312, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-787308222"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
@@ -279,8 +279,8 @@
     "questObjectiveNodes": [
       {"gameAssetId": 879373845, "kind": "SEQUENCE", "childGameAssetIds": [489115498, 562853337, 679863162], "roundConstraint": "IN_ONE_ROUND"},
       {"gameAssetId": 489115498, "kind": "ATOMIC", "childGameAssetIds": [], "optional": true, "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Item", "value": "-1447314005"}], "type": "Obtain"}},
-      {"gameAssetId": 562853337, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-700558136"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
-      {"gameAssetId": 679863162, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-345440805"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
+      {"gameAssetId": 562853337, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-700558136"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 679863162, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-345440805"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
     ]
   },
   {
@@ -718,13 +718,13 @@
       {"gameAssetId": 426480138, "kind": "SEQUENCE", "childGameAssetIds": [213135053, 315791387]},
       {"gameAssetId": 213135053, "kind": "ATOMIC", "childGameAssetIds": [], "voiceOver": "MutinyVisitWaterTowers", "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "-417874112"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
       {"gameAssetId": 315791387, "kind": "SEQUENCE", "childGameAssetIds": [192349032, 274346698, 343279834, 734178439, 388747632, 801061272, 889845294], "hidden": true},
-      {"gameAssetId": 192349032, "kind": "ATOMIC", "childGameAssetIds": [], "voiceOver": "MutinyPhotoSecurityBooth", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-518777032"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 274346698, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "voiceOver": "MutinyPhotoBus", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-877714020"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 343279834, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "voiceOver": "MutinyPhotoBreach", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-39385092"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 734178439, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "voiceOver": "MutinyPhotoArrivalBuilding", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-1096365403"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 388747632, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "voiceOver": "MutinyPhotoPortA", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "1975239844"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 801061272, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "voiceOver": "MutinyPhotoControlRoom", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "1490768897"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 889845294, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "voiceOver": "MutinyPhotoLaunchTowers", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "796182739"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}}
+      {"gameAssetId": 192349032, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "voiceOver": "MutinyPhotoSecurityBooth", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-518777032"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 274346698, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "voiceOver": "MutinyPhotoBus", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-877714020"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 343279834, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "voiceOver": "MutinyPhotoBreach", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-39385092"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 734178439, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "voiceOver": "MutinyPhotoArrivalBuilding", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-1096365403"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 388747632, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "voiceOver": "MutinyPhotoPortA", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "1975239844"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 801061272, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "voiceOver": "MutinyPhotoControlRoom", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "1490768897"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 889845294, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "voiceOver": "MutinyPhotoLaunchTowers", "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "796182739"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}}
     ]
   },
   {
@@ -799,14 +799,14 @@
     "rootObjectiveGameAssetId": 966136935,
     "questObjectiveNodes": [
       {"gameAssetId": 966136935, "kind": "ALL_OF", "childGameAssetIds": [706797699, 755934592, 279526734]},
-      {"gameAssetId": 706797699, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 3, "mapIds": [], "parameters": [{"name": "Target", "value": "-344412526"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
-      {"gameAssetId": 864787274, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1741645970"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
-      {"gameAssetId": 429335775, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1107336078"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 706797699, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 3, "mapIds": [], "parameters": [{"name": "Target", "value": "-344412526"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 864787274, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1741645970"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 429335775, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1107336078"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
       {"gameAssetId": 755934592, "kind": "SEQUENCE", "childGameAssetIds": [864787274, 429335775], "hidden": true},
       {"gameAssetId": 279526734, "kind": "ALL_OF", "childGameAssetIds": [734565768, 721123772, 557838337]},
-      {"gameAssetId": 734565768, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 3, "mapIds": [], "parameters": [{"name": "Target", "value": "1895600671"}, {"name": "POIVolume", "value": "-803841800"}], "type": "KillEnemy"}},
+      {"gameAssetId": 734565768, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 3, "mapIds": [], "parameters": [{"name": "Target", "value": "1895600671"}, {"name": "POIVolume", "value": "-803841800"}], "type": "KillEnemy"}},
       {"gameAssetId": 721123772, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "903845622"}, {"name": "POIVolume", "value": "-803841800"}], "type": "KillEnemy"}},
-      {"gameAssetId": 557838337, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "1639912088"}, {"name": "POIVolume", "value": "-803841800"}], "type": "KillEnemy"}}
+      {"gameAssetId": 557838337, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "1639912088"}, {"name": "POIVolume", "value": "-803841800"}], "type": "KillEnemy"}}
     ]
   },
   {
@@ -1337,7 +1337,7 @@
     "rootObjectiveGameAssetId": 188919370,
     "questObjectiveNodes": [
       {"gameAssetId": 188919370, "kind": "ALL_OF", "childGameAssetIds": [462921581, 469977854, 107585490]},
-      {"gameAssetId": 462921581, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [-21263888], "parameters": [{"name": "Target", "value": "304462558"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 462921581, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [-21263888], "parameters": [{"name": "Target", "value": "304462558"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
       {"gameAssetId": 469977854, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1103241281"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
       {"gameAssetId": 107585490, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "114982968"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
     ]
@@ -1372,8 +1372,8 @@
     "questObjectiveNodes": [
       {"gameAssetId": 386172361, "kind": "SEQUENCE", "childGameAssetIds": [485522059, 385418326]},
       {"gameAssetId": 485522059, "kind": "ALL_OF", "childGameAssetIds": [302501732, 630628537]},
-      {"gameAssetId": 302501732, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1458132863"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
-      {"gameAssetId": 630628537, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1706680108"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 302501732, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1458132863"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 630628537, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1706680108"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
       {"gameAssetId": 385418326, "kind": "ANY_OF", "childGameAssetIds": [364664969, 968334249, 449687809, 748910829], "hidden": true},
       {"gameAssetId": 364664969, "kind": "SEQUENCE", "childGameAssetIds": [587749617, 935833307, 827966999]},
       {"gameAssetId": 935833307, "kind": "ALL_OF", "childGameAssetIds": [433497709, 879591109, 347766763, 120061977], "hidden": true},
@@ -1420,7 +1420,7 @@
     "completeRewardPackage": {"rewardedItems": [{"gameAssetId": -1268138127, "amount": 5, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 2121538320, "amount": 3, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1671732587, "amount": 3, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1672558715, "amount": 5000, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}]},
     "rootObjectiveGameAssetId": 324158970,
     "questObjectiveNodes": [
-      {"gameAssetId": 324158970, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}}
+      {"gameAssetId": 324158970, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 2, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}}
     ]
   },
   {
@@ -1453,7 +1453,7 @@
     "completeRewardPackage": {"rewardedItems": [{"gameAssetId": 697558734, "amount": 3, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 2028871781, "amount": 2, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1705800065, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1672558715, "amount": 2500, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}]},
     "rootObjectiveGameAssetId": 287050823,
     "questObjectiveNodes": [
-      {"gameAssetId": 287050823, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "Item", "value": "-1426003438"}], "type": "KillEnemy"}}
+      {"gameAssetId": 287050823, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "Item", "value": "-1426003438"}], "type": "KillEnemy"}}
     ]
   },
   {
@@ -1469,7 +1469,7 @@
     "rootObjectiveGameAssetId": 880755088,
     "questObjectiveNodes": [
       {"gameAssetId": 880755088, "kind": "ALL_OF", "childGameAssetIds": [142010260, 826225862]},
-      {"gameAssetId": 142010260, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "664422097"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}},
+      {"gameAssetId": 142010260, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "664422097"}, {"name": "Item", "value": "-1667984521"}], "type": "KillEnemy"}},
       {"gameAssetId": 826225862, "kind": "ATOMIC", "childGameAssetIds": [], "optional": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "664422097"}, {"name": "Item", "value": "245433212"}], "type": "KillEnemy"}}
     ]
   },
@@ -1512,8 +1512,8 @@
       {"gameAssetId": 867817917, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Item", "value": "313938846"}], "type": "Deliver"}},
       {"gameAssetId": 430857349, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "optional": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-536014581"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "false"}], "type": "Interact"}},
       {"gameAssetId": 758525685, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "optional": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1614703880"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "false"}], "type": "Interact"}},
-      {"gameAssetId": 875809315, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [-636184135], "parameters": [{"name": "Target", "value": "-670941503"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 253837455, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [-1973721684], "parameters": [{"name": "Target", "value": "-1461288426"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}}
+      {"gameAssetId": 875809315, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [-636184135], "parameters": [{"name": "Target", "value": "-670941503"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 253837455, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [-1973721684], "parameters": [{"name": "Target", "value": "-1461288426"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}}
     ]
   },
   {
@@ -1660,7 +1660,7 @@
       {"gameAssetId": 240574614, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "358693580"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
       {"gameAssetId": 605515647, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1474997458"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
       {"gameAssetId": 583499895, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "1983222546"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
-      {"gameAssetId": 478445196, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [1519485851], "parameters": [{"name": "Target", "value": "1196132961"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}}
+      {"gameAssetId": 478445196, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [1519485851], "parameters": [{"name": "Target", "value": "1196132961"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}}
     ]
   },
   {
@@ -1712,8 +1712,8 @@
     "rootObjectiveGameAssetId": 991668151,
     "questObjectiveNodes": [
       {"gameAssetId": 991668151, "kind": "ALL_OF", "childGameAssetIds": [991756828, 912001812]},
-      {"gameAssetId": 991756828, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1433008247"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
-      {"gameAssetId": 912001812, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1993289304"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
+      {"gameAssetId": 991756828, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1433008247"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
+      {"gameAssetId": 912001812, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1993289304"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
     ]
   },
   {
@@ -1986,7 +1986,7 @@
       {"gameAssetId": 461888142, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1332789504"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}},
       {"gameAssetId": 340202078, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "-1499474696"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
       {"gameAssetId": 884051266, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "optional": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "717047839"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "false"}], "type": "Interact"}},
-      {"gameAssetId": 929107940, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1096866704"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
+      {"gameAssetId": 929107940, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1096866704"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "Interact"}}
     ]
   },
   {
@@ -2127,10 +2127,10 @@
     "questObjectiveNodes": [
       {"gameAssetId": 513484629, "kind": "SEQUENCE", "childGameAssetIds": [297861065, 813835997]},
       {"gameAssetId": 297861065, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "POIVolume", "value": "-545814098"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "true"}], "type": "VisitPOI"}},
-      {"gameAssetId": 621044717, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1039844992"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 593609288, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1233538642"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 743272290, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "2112909279"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
-      {"gameAssetId": 468314282, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-263068266"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 621044717, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "1039844992"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 593609288, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-1233538642"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 743272290, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "2112909279"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
+      {"gameAssetId": 468314282, "kind": "ATOMIC", "childGameAssetIds": [], "hidden": true, "notCounted": true, "action": {"amount": 1, "mapIds": [], "parameters": [{"name": "Target", "value": "-263068266"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "true"}], "type": "Photo"}},
       {"gameAssetId": 813835997, "kind": "ALL_OF", "childGameAssetIds": [468314282, 743272290, 593609288, 621044717], "hidden": true}
     ]
   },
@@ -2238,12 +2238,12 @@
     "rootObjectiveGameAssetId": 599948421,
     "questObjectiveNodes": [
       {"gameAssetId": 599948421, "kind": "ALL_OF", "childGameAssetIds": [338264736, 764009776, 394985142, 211731595]},
-      {"gameAssetId": 338264736, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [-2024805679], "parameters": [{"name": "Target", "value": "265921410"}, {"name": "POIVolumeFilter", "value": "1409419675"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "false"}], "type": "Photo"}},
+      {"gameAssetId": 338264736, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [-2024805679], "parameters": [{"name": "Target", "value": "265921410"}, {"name": "POIVolumeFilter", "value": "1409419675"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "false"}], "type": "Photo"}},
       {"gameAssetId": 211731595, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 3, "mapIds": [], "parameters": [{"name": "Item", "value": "2096837185"}], "type": "Deliver"}},
       {"gameAssetId": 394985142, "kind": "ANY_OF", "childGameAssetIds": [568005133, 990227960]},
       {"gameAssetId": 568005133, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [-636184135], "parameters": [{"name": "Target", "value": "-1311527696"}, {"name": "POIVolume", "value": "71235951"}], "type": "Ping"}},
       {"gameAssetId": 990227960, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [-1973721684], "parameters": [{"name": "Target", "value": "-1616729167"}, {"name": "POIVolume", "value": "401868130"}], "type": "Ping"}},
-      {"gameAssetId": 764009776, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-623920490"}, {"name": "POIVolumeFilter", "value": "-77040171"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "false"}], "type": "Photo"}}
+      {"gameAssetId": 764009776, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 1, "mapIds": [594749606], "parameters": [{"name": "Target", "value": "-623920490"}, {"name": "POIVolumeFilter", "value": "-77040171"}, {"name": "CameraMode", "value": "0"}, {"name": "SquadMatePhotosCount", "value": "false"}], "type": "Photo"}}
     ]
   },
   {
