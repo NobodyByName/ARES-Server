@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Ares.Structs.Core.Assets;
 
 namespace Ares.Structs.Game.Inventory;
 
@@ -19,6 +20,8 @@ namespace Ares.Structs.Game.Inventory;
 /// <param name="FuseSeconds">Delay in seconds from that server trigger, if present and not remote-triggered.</param>
 /// <param name="Blast">The blast of the thrown actor (<c>UDamageWorldItemComponent</c>), if present and resolvable.</param>
 /// <param name="Push">The push of the thrown actor (<c>URadialForceWorldItemComponent</c>), if present.</param>
+/// <param name="ChargeTimerDuration">Duration in seconds to reach full charge (<c>UItemBase.ChargeTimerDuration</c>; defaults to 5).</param>
+/// <param name="LaunchVelocityChargeCurve">Curve mapping charge progress to launch velocity scale (<c>LaunchVelocityChargeCurve</c>), if present.</param>
 public sealed record ThrowableDefinition(
     string TechnicalName,
     string ItemClass,
@@ -32,4 +35,6 @@ public sealed record ThrowableDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TriggerType = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? FuseSeconds = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] JumpMineBlast? Blast = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] JumpMinePush? Push = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] JumpMinePush? Push = null,
+    double ChargeTimerDuration = 5,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<FloatCurveKey>? LaunchVelocityChargeCurve = null);

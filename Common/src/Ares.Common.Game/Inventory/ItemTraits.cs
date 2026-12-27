@@ -35,9 +35,6 @@ public sealed record ItemTraits(int UsableIndex)
     /// <summary>The mine a use of the item puts down; null for items that put down none.</summary>
     public JumpMineDefinition? Mine { get; init; }
 
-    /// <summary>The throwable a use of the item throws; null for items that throw none.</summary>
-    public ThrowableDefinition? Throwable { get; init; }
-
     /// <summary>The Emperor Beacon a use of the item sets down; null for items that set down none.</summary>
     public EmperorBeaconDefinition? Beacon { get; init; }
 
@@ -78,13 +75,9 @@ public sealed class ItemTraitsTable
         // Healing items, mines, beacons, metal detectors and the Grappling Hook are held and drawn from the belt like the Snap Hook, with their own class and times.
         Dictionary<int, HealingItemDefinition> healing = sources.HealingItems.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, JumpMineDefinition> mines = sources.JumpMines.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
-        Dictionary<int, ThrowableDefinition> throwables = sources.Throwables
-            .Where(item => sources.CatalogueByTechnicalName.ContainsKey(item.TechnicalName))
-            .ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, EmperorBeaconDefinition> beacons = sources.EmperorBeacons.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, MetalDetector> detectors = sources.MetalDetectors.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         foreach (string technicalName in sources.HealingItems.Select(item => item.TechnicalName).Concat(sources.JumpMines.Select(item => item.TechnicalName))
-            .Concat(throwables.Values.Select(item => item.TechnicalName))
             .Concat(sources.EmperorBeacons.Select(item => item.TechnicalName)).Append(sources.GrapplingHook.TechnicalName)
             .Concat(sources.MetalDetectors.Select(item => item.TechnicalName)))
         {
@@ -126,7 +119,6 @@ public sealed class ItemTraitsTable
                     QuickUse = quickUse.GetValueOrDefault(index),
                     Healing = healing.GetValueOrDefault(index),
                     Mine = mines.GetValueOrDefault(index),
-                    Throwable = throwables.GetValueOrDefault(index),
                     Beacon = beacons.GetValueOrDefault(index),
                     Detector = detectors.GetValueOrDefault(index),
                 }),
