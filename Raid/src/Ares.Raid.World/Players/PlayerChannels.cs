@@ -453,7 +453,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         // After the weapon inputs, which fire the shots the hits come from. Bullets already in the air when the player died
         // still land.
-        _bullets.Commit(_raid.BulletHits, _member.Weapons, InputFrame ?? 0, now);
+        uint latestFrame = InputFrame is { } received && received > 0 ? received - 1 : 0;
+        _bullets.Commit(_raid.BulletHits, _member.Weapons, latestFrame, now);
         CommitPings(now);
         _frames.PublishMotion(this, _input, now);
     }
