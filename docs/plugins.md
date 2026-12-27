@@ -8,7 +8,7 @@ on your own server you don't need one, [`my-changes/`](content-files/my-changes.
 A plugin can change values only, or bring code of its own.
 
 > [!WARNING]
-> A plugin with code (a `.dll`) can do everything your server can: read its files and keys, change every account, use the network. ARES
+> A plugin with code (`.dll` or `.cs` files) can do everything your server can: read its files and keys, change every account, use the network. ARES
 > can't hold it back. Install one only if you trust its author.
 
 ## Install a plugin
@@ -80,8 +80,8 @@ harder-arcs/
 | `id` | Lowercase letters, digits and hyphens. The folder has the same name |
 | `name`, `version` | What operators see |
 | `hooks` | Only with code: the level of ARES's hooks it was made for, `1` today. An ARES with a lower level refuses the plugin |
-| `host` | Only with code: the name of its DLL for Host |
-| `raid` | Only with code: the name of its DLL for the raids. A plugin can have one for each, but not one DLL for both |
+| `host` | Only with code: the name of its DLL for Host, or of [the source code](#leave-the-building-to-ares) for it |
+| `raid` | Only with code: the same for the raids. A plugin can have one for each, but not one DLL for both |
 | `requires` | Ids of plugins it doesn't work without. They load before it. Optional |
 | `after` | Ids of plugins that load before it if they are installed. Optional |
 | `incompatible` | Ids of plugins it doesn't work with. Optional |
@@ -189,6 +189,27 @@ dotnet build -c Release -o /path/to/out/host/plugins/extra-bandages
 
 `plugins` in Host's console now lists it with "runs code", and the log has your line. Start a raid with the free loadout to see the
 bandages. When you change the code, build and restart Host again.
+
+### Leave the building to ARES
+
+You can also install the source code itself. Host compiles it at every start, so nobody needs the SDK, and the plugin fits the ARES it runs
+in. Leave out the project file, put the other three into `plugins/extra-bandages`, and name the source file in `plugin.json`:
+
+```json
+"host": "ExtraBandagesPlugin.cs"
+```
+
+- With several files, put them into a folder and name that: `"host": "Host"`.
+- For the raids it's the same with `raid`. Other `.cs` files right in the plugin's folder belong to both halves. The folder of
+  [Permadeath](../SamplePlugins/Permadeath/) works like that, with `"host": "Host"` and `"raid": "Raid"`.
+- Host doesn't start when the code has an error, and says which plugin, file and line it is. It doesn't show warnings.
+- The code can use what is in ARES and .NET, and Harmony in raids. For other libraries, or code that a generator has to write
+  (`[GeneratedRegex]`), build a DLL.
+- What is [`internal` in ARES](#when-no-hook-fits) is open to it.
+- Host starts about a second later and needs about 130 MB more memory. Raids get the finished DLL.
+
+For bigger plugins a project is still nicer to work with, because your editor then knows ARES. You can keep the project file in the folder:
+Host ignores it.
 
 There are bigger examples in [`SamplePlugins`](../SamplePlugins/), to read and to copy. No server loads them unless you install them:
 
@@ -367,7 +388,7 @@ internal static class HalfFallDamage
 ## When Host refuses to start
 
 Host checks the plugins before it starts and names the one at fault: a missing or broken `plugin.json`, a required plugin that is missing
-or off, two plugins that don't work together, a value or a setting that is refused, or code that can't be loaded or throws. Update the plugin,
+or off, two plugins that don't work together, a value or a setting that is refused, or code that can't be compiled or loaded, or throws. Update the plugin,
 or add its id to `plugins-off`. A plugin that is off isn't read at all.
 
 Plugins for the raids are checked too. When you have one, Host runs ARES-Raid once at the start, only to load and start the plugins, which
@@ -381,7 +402,9 @@ file of its own, in a folder of its own or with another name.
 A plugin may use something in ARES that is gone. Host then refuses to start, with the plugin's name and what it misses. Get a newer version
 of the plugin, or build it again if it's yours.
 
-Host finds what can be seen in the DLL: a class, method or property that was removed, renamed or changed its parameters, and a hook that's
+A plugin with source code is compiled for the new ARES. Often that's all it needs, and if not, the errors say what to change.
+
+In a DLL, Host finds what can be seen in it: a class, method or property that was removed, renamed or changed its parameters, and a hook that's
 gone. It can't see these:
 
 - Something still exists, but does something else now.
