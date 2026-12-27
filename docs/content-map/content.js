@@ -500,7 +500,8 @@ globalThis.AresContent = {
             {
               "name": "Feats",
               "id": "feats",
-              "status": "missing"
+              "status": "present",
+              "note": "MongoDB persistence and FeatService exist for per-player progress, completion and claims. The client reply format is not decoded yet, so no backend route serves these records yet."
             },
             {
               "name": "Amplified research",
@@ -510,7 +511,8 @@ globalThis.AresContent = {
             {
               "name": "Expeditions",
               "id": "expeditions",
-              "status": "missing"
+              "status": "present",
+              "note": "MongoDB persistence and ExpeditionService exist for per-player start, stage progression, departure, completion and claims. The client reply formats of GET /v1/pioneer/expeditions and GET /v1/pioneer/expeditions/catch-up are not decoded yet, so those routes still return empty objects."
             },
             {
               "name": "Outpost",
@@ -525,7 +527,8 @@ globalThis.AresContent = {
             {
               "name": "Trials",
               "id": "trials",
-              "status": "missing"
+              "status": "present",
+              "note": "MongoDB persistence and TrialService exist for per-player best scores, ranks and claims by season. The client reply format is not decoded yet, so no backend route serves these records yet."
             }
           ]
         },

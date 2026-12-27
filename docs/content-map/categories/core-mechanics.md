@@ -132,12 +132,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-6-0"></a>Experience and levels | Working | Levels give skill points but no other rewards. Selling, crafting and searching destroyed ARCs give no experience. |
 | <a id="content-root-0-6-1"></a>Skill tree | Working | Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 46 of the tree's 48 skills have an effect; Sure-Footed Scrambler can be unlocked but does nothing yet, and the game itself no longer applies Ready To Roll. |
 | <a id="content-root-0-6-2"></a>Quests | Present | The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. None of it is shown in a live run yet. Daily, weekly, mastery, project and Outpost quests are missing. |
-| <a id="content-root-0-6-3"></a>Feats | Not implemented |  |
+| <a id="content-root-0-6-3"></a>Feats | Present | MongoDB persistence and FeatService exist for per-player progress, completion and claims. The client reply format is not decoded yet, so no backend route serves these records yet. |
 | <a id="content-root-0-6-4"></a>Amplified research | Not implemented |  |
-| <a id="content-root-0-6-5"></a>Expeditions | Not implemented |  |
+| <a id="content-root-0-6-5"></a>Expeditions | Present | MongoDB persistence and ExpeditionService exist for per-player start, stage progression, departure, completion and claims. The client reply formats of GET /v1/pioneer/expeditions and GET /v1/pioneer/expeditions/catch-up are not decoded yet, so those routes still return empty objects. |
 | <a id="content-root-0-6-6"></a>Outpost | Not implemented |  |
 | <a id="content-root-0-6-7"></a>Projects | Not implemented |  |
-| <a id="content-root-0-6-8"></a>Trials | Not implemented |  |
+| <a id="content-root-0-6-8"></a>Trials | Present | MongoDB persistence and TrialService exist for per-player best scores, ranks and claims by season. The client reply format is not decoded yet, so no backend route serves these records yet. |
 
 <a id="content-root-0-7"></a>
 
