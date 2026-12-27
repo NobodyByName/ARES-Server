@@ -20,6 +20,9 @@ public static class RoundConfigurationAssets
     /// </summary>
     public const string Default = Folder + "DA_RoundConfiguration_Default";
 
+    /// <summary>The default round configuration of the Practice Range (<c>PracticeRangeArray</c>).</summary>
+    public const string PracticeRangeDefault = Folder + "DA_RoundConfiguration_PracticeRange_Default";
+
     private const string Folder = "/Game/Pioneer/GameMode/RoundConfiguration/";
 
     /// <summary>The round configurations of regular raids, in table order: the same on every map.</summary>

@@ -28,8 +28,15 @@ internal static class MapWorldReader
         ZenExport level = Single(map, map.ChildrenOf(world.Index).Where(export => export.Class == s_level), "persistent level");
         ZenExport[] actors = [.. map.ChildrenOf(level.Index)];
         ZenExport script = Single(map, actors.Where(actor => actor.Class.Kind == PackageObjectKind.Export), "level script actor");
-        ZenExport dataLayers = Single(map, actors.Where(actor => actor.Class == s_worldDataLayers), "world data layers actor");
-        return new MapWorldObjects(world.Name, level.Name, script.Name, map.Header.ExportPath(script.Class.ExportIndex), dataLayers.Name);
+        ZenExport[] dataLayers = [.. actors.Where(actor => actor.Class == s_worldDataLayers).Take(2)];
+        if (dataLayers.Length > 1)
+        {
+            throw new InvalidDataException($"{map.Name} has more than one world data layers actor");
+        }
+
+        // Level-instance maps (such as PracticeRangeArray) do not have a world data layers actor.
+        string dataLayersName = dataLayers.Length == 1 ? dataLayers[0].Name : string.Empty;
+        return new MapWorldObjects(world.Name, level.Name, script.Name, map.Header.ExportPath(script.Class.ExportIndex), dataLayersName);
     }
 
     private static ZenExport Single(CookedPackage map, IEnumerable<ZenExport> candidates, string what)

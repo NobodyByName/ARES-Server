@@ -1,3 +1,4 @@
+using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
@@ -107,5 +108,24 @@ public sealed class WorldDataTests
             Assert.Equal(button.Role != ExtractionButtonRole.Repair, DownedInteractable.Allows(type.ActorClass, button.Component))));
         Assert.All(ExtractionClasses.All, type => Assert.False(DownedInteractable.Allows(type.ActorClass, DoorClasses.UnlockInteractionComponent)));
         Assert.False(DownedInteractable.Allows(LadderLogic.ActorClass, LadderParameters.TopEntryInteraction));
+    }
+
+    [Fact]
+    public void Practice_range_constants_and_round_defaults_are_separate_from_raid_maps()
+    {
+        Assert.DoesNotContain(GameNames.Maps.PracticeRange, GameNames.Maps.All);
+        Assert.Equal("PracticeRangeArray", GameNames.Maps.PracticeRange);
+        Assert.Equal("Online.Location.PracticeRange", GameNames.Maps.PracticeRangeLocationTag);
+        Assert.Equal(-73707639, GameNames.Maps.PracticeRangeAssetId);
+        Assert.Equal("APioneerGameModePracticeRangeArray", ScriptWiring.PracticeRangeGameMode);
+        Assert.Equal("APioneerGameStatePracticeRange", ScriptWiring.PracticeRangeGameState);
+        Assert.Equal([RoundConfigurationAssets.Default], RoundConfigurationAssets.Regular);
+        Assert.Equal("/Game/Pioneer/GameMode/RoundConfiguration/DA_RoundConfiguration_PracticeRange_Default", RoundConfigurationAssets.PracticeRangeDefault);
+        Assert.Equal(458186435, PracticeRangeRoundDefaults.AssetId);
+        Assert.Equal(5100, PracticeRangeRoundDefaults.MaxSessionLength);
+        Assert.Equal(95, PracticeRangeRoundDefaults.GracePeriod);
+        Assert.Equal(900, PracticeRangeRoundDefaults.FirstExtractionShutdown);
+        Assert.Equal(4500, PracticeRangeRoundDefaults.LateJoinSeconds);
+        Assert.Equal(1, PracticeRangeRoundDefaults.ArcBudgetFactor);
     }
 }

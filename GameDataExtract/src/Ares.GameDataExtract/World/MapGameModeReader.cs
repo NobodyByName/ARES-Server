@@ -62,20 +62,26 @@ internal static class MapGameModeReader
 
     /// <summary>
     /// The game state class <paramref name="gameModeClass"/> creates, with its class default object: the first script
-    /// class of the game mode's chain must be <see cref="ScriptWiring.SalvageGameMode"/>, which creates
-    /// <see cref="ScriptWiring.SalvageGameState"/>.
+    /// class of the game mode's chain must be a known game mode (<see cref="ScriptWiring.SalvageGameMode"/> or
+    /// <see cref="ScriptWiring.PracticeRangeGameMode"/>).
     /// </summary>
     private static ArchetypeClass GameState(MapRuleSources sources, string gameModeClass)
     {
         int split = gameModeClass.LastIndexOf('.');
         ExportRef type = sources.Export(gameModeClass[..split], gameModeClass[split..]);
         (_, string script) = sources.ScriptClassOf(type.Package, PackageObjectIndex.FromExport(type.Export.Index), gameModeClass);
-        if (script != ScriptWiring.SalvageGameMode || !sources.Layouts.Contains(ScriptWiring.SalvageGameState))
+        string? gameState = script switch
+        {
+            ScriptWiring.SalvageGameMode => ScriptWiring.SalvageGameState,
+            ScriptWiring.PracticeRangeGameMode => ScriptWiring.PracticeRangeGameState,
+            _ => null,
+        };
+        if (gameState is null || !sources.Layouts.Contains(gameState))
         {
             throw new InvalidDataException($"No game state class is known for the game mode {gameModeClass} (script class {script})");
         }
 
-        string name = ScriptWiring.SalvageGameState[1..];
+        string name = gameState[1..];
         return new ArchetypeClass(ScriptLayouts.ScriptPackage + name, ScriptLayouts.ScriptPackage + ClassDefaultPrefix + name);
     }
 

@@ -36,6 +36,15 @@ public static partial class GameNames
         /// <summary>Pendola Pass.</summary>
         public const string PendolaPass = "FrozenTrail_01_P";
 
+        /// <summary>Practice Range (level-instance map, not a raid map).</summary>
+        public const string PracticeRange = "PracticeRangeArray";
+
+        /// <summary>Online location tag of the Practice Range.</summary>
+        public const string PracticeRangeLocationTag = "Online.Location.PracticeRange";
+
+        /// <summary>Numeric asset id of <c>DA_Persistence_Level_PracticeRange</c>.</summary>
+        public const long PracticeRangeAssetId = -73707639;
+
         /// <summary>Every raid map.</summary>
         public static IReadOnlyList<string> All { get; } = [Dam, BuriedCity, Spaceport, BlueGate, StellaMontis, RivenTides, PendolaPass];
     }

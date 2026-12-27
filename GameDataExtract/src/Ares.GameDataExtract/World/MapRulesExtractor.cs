@@ -150,6 +150,8 @@ internal static class MapRulesExtractor
             indoor.ReadLevel(level.Cell, package);
             questObjects.ReadLevel(level.Cell.PackageName, package);
             questPlaces.ReadLevel(level.Cell.PackageName, package);
+            extraction.ReadLevel(level.Cell.PackageName, package);
+            hatches.ReadLevel(level.Cell.PackageName, package);
         }
 
         foreach (MapCell cell in MapCellReader.ReadCells(persistent, [mapPackage, .. cellPackages], dataLayers))

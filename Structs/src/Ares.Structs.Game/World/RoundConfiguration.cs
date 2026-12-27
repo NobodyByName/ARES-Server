@@ -88,6 +88,30 @@ public static class RoundSessionDefaults
     public const double LateJoinSeconds = 720;
 }
 
+/// <summary>
+/// Verified values of <c>DA_RoundConfiguration_PracticeRange_Default</c> for <c>PracticeRangeArray</c>.
+/// </summary>
+public static class PracticeRangeRoundDefaults
+{
+    /// <summary>Numeric asset id of <c>DA_RoundConfiguration_PracticeRange_Default</c>.</summary>
+    public const long AssetId = 458186435;
+
+    /// <summary><c>MaxSessionLength</c>, in seconds.</summary>
+    public const double MaxSessionLength = 5100;
+
+    /// <summary><c>GracePeriod</c>, in seconds.</summary>
+    public const double GracePeriod = 95;
+
+    /// <summary><c>FirstExtractionPointShutdownTime</c>, in seconds.</summary>
+    public const double FirstExtractionShutdown = 900;
+
+    /// <summary><c>MaxAISpawnBudgetMultiplier</c>.</summary>
+    public const double ArcBudgetFactor = 1;
+
+    /// <summary><c>DisallowLatejoinsAfter</c>, in seconds.</summary>
+    public const double LateJoinSeconds = 4500;
+}
+
 /// <summary>An actor a round configuration adds to the raid.</summary>
 /// <param name="Class">Its class path.</param>
 /// <param name="ScriptClass">Path of the script class its class derives from, which says what the actor does.</param>

@@ -12,6 +12,12 @@ public static class ScriptWiring
     /// <summary>Script class of the game state <see cref="SalvageGameMode"/> creates.</summary>
     public const string SalvageGameState = "APioneerGameStateSalvage";
 
+    /// <summary>Script class of the Practice Range game mode (<c>BP_PioneerGameModePracticeRangeArray</c>).</summary>
+    public const string PracticeRangeGameMode = "APioneerGameModePracticeRangeArray";
+
+    /// <summary>Script class of the game state <see cref="PracticeRangeGameMode"/> creates.</summary>
+    public const string PracticeRangeGameState = "APioneerGameStatePracticeRange";
+
     /// <summary>Extraction type tag of the elevators and the airshafts (<c>ASalvageExtractionPoint_Elevator</c>, <c>ASalvageExtractionPoint_Fan</c>).</summary>
     public const string ElevatorExtractionType = "GameMode.Salvage.ExtractionPoint.Elevator";
 
