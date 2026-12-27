@@ -57,6 +57,6 @@ public sealed class ExportBytesTests
         Assert.Equal(-1, ExportBytes.Find(data, needle, start: 2, end: 5));
         Assert.Equal(-1, ExportBytes.Find(data, needle, start: -1, end: 7));
         Assert.Equal(-1, ExportBytes.Find(data, needle, start: 8, end: 10));
-        Assert.Equal(-1, ExportBytes.Find(data, [9, 9]));
+        Assert.Equal(-1, ExportBytes.Find(data, [200, 201]));
     }
 }
