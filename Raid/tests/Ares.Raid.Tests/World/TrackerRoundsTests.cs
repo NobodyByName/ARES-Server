@@ -1,13 +1,12 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
-using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 
@@ -45,7 +44,7 @@ public sealed class TrackerRoundsTests
     [Fact]
     public void Firearm_stats_adds_tagging_time_from_upgrade()
     {
-        FirearmDefinition baseGun = InventoryTests.StandardFirearm();
+        FirearmDefinition baseGun = TestGameData.Data.Firearms[TestGameData.Items.FerroI.UsableIndex];
         WeaponModifiers trackerUpgrade = new(
             new Dictionary<WeaponStat, WeaponStatModifier>
             {
@@ -63,24 +62,29 @@ public sealed class TrackerRoundsTests
     [Fact]
     public void Player_bullet_with_tagging_time_marks_victim_and_without_does_not()
     {
-        ScriptedPlayer shooter = new(loadout: InventoryTests.StandardLoadout());
-        ScriptedPlayer victim = new(shooter, 43);
+        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons());
         shooter.Possess();
+        ScriptedPlayer victim = new(shooter, 43);
         victim.Possess();
-        shooter.Settle(30, 101);
-        victim.Settle(30, 102);
 
-        FirearmStats plainStats = FirearmRig.InHand(shooter.Member.Inventory)!;
-        FiredShot plainShot = new(1, plainStats.Firearm.TechnicalName, plainStats, plainStats.Damage, new CarriedItemIdentity(1, 1));
-        BulletHit plainHit = new(shooter.Member.Id, "Server_HandleClientHit", 1, BulletHitTarget.Player, victim.Player.Pawn, null,
-            new HitResult(default, default, default, default, default, new FNameEntry("spine_03")), 1000, null, 10, victim.Member.Id)
+        Vector3D at = victim.Member.Spawn.Location;
+        HitResult result = new()
         {
-            Shot = plainShot,
+            BlockingHit = true,
+            Location = at,
+            ImpactPoint = at,
+            TraceStart = at with { X = at.X - 1000 },
+            TraceEnd = at with { X = at.X + 1000 },
+            BoneName = new NetworkName("spine_03", 0),
         };
 
+        BulletHit plainHit = new(shooter.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.Player, victim.Player.Pawn, null, result, 19000, at, 10, victim.Member.Id)
+            .FromHand(victim.Raid);
+        Assert.NotNull(plainHit.Shot);
         Assert.NotNull(shooter.Raid.ApplyPlayerBullet(plainHit));
-        Assert.False(victim.Member.IsTagged(10));
+        Assert.False(victim.Member.IsTagged(shooter.Raid.WorldSeconds(10)));
 
+        FirearmStats plainStats = plainHit.Shot.Stats;
         WeaponModifiers trackerUpgrade = new(
             new Dictionary<WeaponStat, WeaponStatModifier>
             {
@@ -91,7 +95,7 @@ public sealed class TrackerRoundsTests
             AiNoise: 0);
         FirearmDefinition trackerDef = plainStats.Firearm with { Upgrades = [.. plainStats.Firearm.Upgrades, trackerUpgrade] };
         FirearmStats trackerStats = FirearmStats.Of(trackerDef, plainStats.Quality, []);
-        FiredShot trackerShot = new(2, trackerDef.TechnicalName, trackerStats, trackerStats.Damage, new CarriedItemIdentity(1, 1));
+        FiredShot trackerShot = new(2, plainHit.Shot.Firearm, trackerStats, trackerStats.Damage, plainHit.Shot.Gun);
         BulletHit trackerHit = plainHit with { BulletId = 2, At = 20, Shot = trackerShot };
 
         Assert.NotNull(shooter.Raid.ApplyPlayerBullet(trackerHit));
@@ -121,10 +125,10 @@ public sealed class TrackerRoundsTests
 
         player.Member.MarkTagged(TaggingSeconds, at);
         watcher.Service(at += 0.1);
-        Assert.Contains(watcher.Sent(), packet => Contains(packet, added));
+        Assert.Contains(watcher.Sent, bunch => !bunch.PackageExports && Contains(bunch.Payload, added));
 
         watcher.Service(at += TaggingSeconds);
-        Assert.Contains(watcher.Sent(), packet => Contains(packet, removed));
+        Assert.Contains(watcher.Sent, bunch => !bunch.PackageExports && Contains(bunch.Payload, removed));
     }
 
     private static byte[] Delta(NetGameplayTag[] removed, NetGameplayTag[] added)
