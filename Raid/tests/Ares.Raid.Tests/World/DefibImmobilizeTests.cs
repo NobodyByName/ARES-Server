@@ -20,19 +20,8 @@ public sealed class DefibImmobilizeTests
     public void Defib_holds_the_downed_player_with_immobilized_effect_and_frees_them_on_cancel()
     {
         (ScriptedPlayer victim, ScriptedPlayer medic, ulong itemObject, double at, uint frame) = ReadyForDefib();
-        ulong effect = PlayerBurningTests.EffectDefault(victim, ExtractingEffects.Immobilized);
-        // The spawn-in effect was added and removed before.
-        ActiveEffectKeys keys = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next;
+        (ActiveEffectKeys keys, int[] ids) = StartDefib(victim, medic, ref frame, ref at);
 
-        victim.Sent.Clear();
-        StartDefib(victim, medic, ref frame, ref at);
-        Assert.True(victim.Member.Vitals.DefibInProgress);
-
-        (StableSubobjectContent added, keys, int[] ids) = victim.Raid.State.SelfEffectsAdded(
-            victim.Player, [new SelfEffect(effect, ActiveGameplayEffects.InfiniteDuration, 0)], at, keys);
-        Assert.Contains(victim.Sent, bunch => Same(bunch, added));
-
-        victim.Sent.Clear();
         RpcCodec calls = medic.Raid.State.Replication.Calls(medic.Raid.State.Objects([]));
         medic.SubobjectCall(ChannelLayout.Controller, itemObject,
             calls.Call(ClassPaths.ItemBase, FunctionNames.ServerCancelUse, new Dictionary<string, object?>(), RpcDirection.Server));
@@ -55,18 +44,8 @@ public sealed class DefibImmobilizeTests
     public void Disconnecting_during_defib_releases_the_downed_player_and_removes_immobilized_effect()
     {
         (ScriptedPlayer victim, ScriptedPlayer medic, _, double at, uint frame) = ReadyForDefib();
-        ulong effect = PlayerBurningTests.EffectDefault(victim, ExtractingEffects.Immobilized);
-        ActiveEffectKeys keys = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next;
+        (ActiveEffectKeys keys, int[] ids) = StartDefib(victim, medic, ref frame, ref at);
 
-        victim.Sent.Clear();
-        StartDefib(victim, medic, ref frame, ref at);
-        Assert.True(victim.Member.Vitals.DefibInProgress);
-
-        (StableSubobjectContent added, keys, int[] ids) = victim.Raid.State.SelfEffectsAdded(
-            victim.Player, [new SelfEffect(effect, ActiveGameplayEffects.InfiniteDuration, 0)], at, keys);
-        Assert.Contains(victim.Sent, bunch => Same(bunch, added));
-
-        victim.Sent.Clear();
         medic.Channels.Closed();
         victim.Service(at += 0.05);
 
@@ -82,7 +61,7 @@ public sealed class DefibImmobilizeTests
         long assetId = TestGameData.Data.Items.ByTechnicalName[defib.TechnicalName].AssetId;
         ScriptedPlayer victim = new(loadout: InventoryTests.StandardLoadout());
         ScriptedPlayer medic = new(victim, 43,
-            loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, assetId, 2));
+            loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, assetId, 2) with { UserId = 43 });
         victim.Possess();
         medic.Possess();
         (_, double at) = victim.Settle(30, 101);
@@ -96,7 +75,7 @@ public sealed class DefibImmobilizeTests
         ulong itemObject = medic.Player.HeldItems[id];
         uint frame = medic.Channels.InputFrame!.Value;
 
-        medic.Equip(frame, itemObject, 1);
+        medic.Equip(frame + 1, itemObject, 1);
         for (int step = 0; step < 12; step++)
         {
             medic.AcknowledgeSent();
@@ -110,8 +89,12 @@ public sealed class DefibImmobilizeTests
         return (victim, medic, itemObject, at, frame);
     }
 
-    private static void StartDefib(ScriptedPlayer victim, ScriptedPlayer medic, ref uint frame, ref double at)
+    // Starts the use and checks that the downed client is shown the effect, once. Returns the keys after it and its ids.
+    private static (ActiveEffectKeys Keys, int[] Ids) StartDefib(ScriptedPlayer victim, ScriptedPlayer medic, ref uint frame, ref double at)
     {
+        ulong effect = PlayerBurningTests.EffectDefault(victim, ExtractingEffects.Immobilized);
+        victim.Sent.Clear();
+        double? heldAt = null;
         for (int step = 0; step < 3; step++)
         {
             medic.AcknowledgeSent();
@@ -119,7 +102,17 @@ public sealed class DefibImmobilizeTests
             frame++;
             medic.Service(at += 0.05);
             victim.Service(at += 0.05);
+            heldAt ??= victim.Member.Vitals.DefibInProgress ? at : null;
         }
+
+        Assert.True(victim.Member.Vitals.DefibInProgress);
+        // Before it, the spawn-in effect was added and removed, and going down added two effects.
+        ActiveEffectKeys before = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next.Next with { LastId = 3 };
+        (StableSubobjectContent added, ActiveEffectKeys keys, int[] ids) = victim.Raid.State.SelfEffectsAdded(
+            victim.Player, [new SelfEffect(effect, ActiveGameplayEffects.InfiniteDuration, 0)], victim.Raid.WorldSeconds(heldAt!.Value), before);
+        Assert.Single(victim.Sent, bunch => Same(bunch, added));
+        victim.Sent.Clear();
+        return (keys, ids);
     }
 
     private static double Run(ScriptedPlayer first, ScriptedPlayer second, double at)

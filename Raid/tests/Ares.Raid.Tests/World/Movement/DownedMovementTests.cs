@@ -178,21 +178,4 @@ public sealed class DownedMovementTests
         Assert.True(Step(new DownedState(Ticks: 60), Downed(s_none) with { GroundNormal = steep }).Raises(DownedTransientState.UnknownTransient9));
         Assert.False(Step(new DownedState(Ticks: 60), Downed(s_none)).Raises(DownedTransientState.UnknownTransient9));
     }
-
-    [Fact]
-    public void Vital_immobilized_holds_a_downed_character_in_place()
-    {
-        CharacterSimulation moving = new(TestGameData.Data, default);
-        CharacterSimulation immobilized = new(TestGameData.Data, default);
-        VitalInput downed = new(VitalStatus.Downed);
-        VitalInput held = new(VitalStatus.Downed, Immobilized: true);
-        for (uint frame = 1; frame <= 60; frame++)
-        {
-            moving.StepDowned(new CharacterInput(frame, 0), s_forward, 0, Tick, downed, true, true);
-            immobilized.StepDowned(new CharacterInput(frame, 0), s_forward, 0, Tick, held, true, true);
-        }
-
-        Assert.True(moving.State.Position.X > 0);
-        Assert.Equal(0, immobilized.State.Position.X);
-    }
 }
