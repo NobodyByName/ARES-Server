@@ -32,10 +32,10 @@ public sealed record ItemChanges(
     [property: JsonPropertyName("deleted")] IReadOnlyList<string> Deleted);
 
 public sealed record QuestChanges(
-    [property: JsonPropertyName("created")] IReadOnlyList<UnknownQuest> Created,
-    [property: JsonPropertyName("updated")] IReadOnlyList<UnknownQuest> Updated,
-    [property: JsonPropertyName("createdObjectives")] IReadOnlyList<UnknownQuestObjective> CreatedObjectives,
-    [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<UnknownQuestObjective> UpdatedObjectives);
+    [property: JsonPropertyName("created")] IReadOnlyList<QuestState> Created,
+    [property: JsonPropertyName("updated")] IReadOnlyList<QuestState> Updated,
+    [property: JsonPropertyName("createdObjectives")] IReadOnlyList<QuestObjectiveState> CreatedObjectives,
+    [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<QuestObjectiveState> UpdatedObjectives);
 
 public sealed record StatChanges(
     [property: JsonPropertyName("scopedPlayerStats")] IReadOnlyList<UnknownScopedPlayerStat> ScopedPlayerStats);
@@ -81,7 +81,7 @@ public sealed record LevelState(
     [property: JsonPropertyName("unclaimedRewards")] IReadOnlyList<UnknownReward> UnclaimedRewards);
 
 /// <summary>Response of <c>GET /v1/pioneer/quests</c>.</summary>
-public sealed record QuestsResponse([property: JsonPropertyName("quests")] IReadOnlyList<UnknownQuest> Quests);
+public sealed record QuestsResponse([property: JsonPropertyName("quests")] IReadOnlyList<QuestState> Quests);
 
 /// <summary>Whether the player has completed the first-start extraction.</summary>
 public sealed record FtueResponse([property: JsonPropertyName("extracted")] bool Extracted);

@@ -292,6 +292,7 @@ internal static class SyntheticHost
             firearms = new Dictionary<string, string>(),
         });
         Write(directory, AresContent.SkillTreeFile, new { pointsPerLevel = 1, firstRoundPoints = 0, tree = SyntheticSkills.Tree });
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.QuestsFile), Path.Combine(directory, AresContent.QuestsFile), overwrite: true);
         Write(directory, AresContent.CosmeticSeedFile, new
         {
             owned = s_seedOwned,
