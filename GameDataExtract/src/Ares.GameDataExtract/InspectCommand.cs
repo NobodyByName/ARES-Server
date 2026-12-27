@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Ares.Common.Archives;
 using Ares.Common.CommandLine;
 using Ares.Common.Ipfs;
 using Ares.GameDataExtract.Archives;
@@ -235,6 +234,7 @@ internal static class InspectCommand
 
     private static bool TryOpen(string game, string keysSrc, TextWriter error, out GameArchive? archive)
     {
+        _ = error;
         archive = null;
         IReadOnlyList<string> sources = [.. ArchiveKeysLoader.SplitSources(keysSrc).Select(s => ArchiveKeysLoader.IsRemote(s) ? s : Path.GetFullPath(s))];
         LoadedArchiveKeys loaded = ArchiveKeysLoader.Load(sources, GameBuild.ArchiveKeysSha256, requireTocKey: true, ArchiveKeysLoader.DefaultCacheFile(GameBuild.SteamBuildId));
