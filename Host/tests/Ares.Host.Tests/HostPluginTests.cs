@@ -37,7 +37,7 @@ public sealed class HostPluginTests : IDisposable
         InventoryCatalog catalog = TestCatalog.Real;
         using ServiceProvider services = new ServiceCollection().AddSingleton(catalog.Items).BuildServiceProvider();
         HostPlugins plugins = HostPlugins.Load(InstallSample(), new JsonEventLog(_output));
-        plugins.Start(services);
+        plugins.Start(services, _ => null!);
         FreeLoadoutRules rules = ShippedContent.Value.FreeLoadout;
         FreeLoadoutConfig config = new(rules, plugins);
         using TestDatabase database = new();
@@ -72,7 +72,7 @@ public sealed class HostPluginTests : IDisposable
 
         // The plugin asks for the item definitions by type: with a second copy of that type it would find none.
         using ServiceProvider services = new ServiceCollection().AddSingleton(SyntheticHost.Catalog(Path.Combine(_directory, "content")).Items).BuildServiceProvider();
-        Assert.Contains("is no item of this version of the game", Assert.Throws<PluginException>(() => plugins.Start(services)).Message, StringComparison.Ordinal);
+        Assert.Contains("is no item of this version of the game", Assert.Throws<PluginException>(() => plugins.Start(services, _ => null!)).Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -179,7 +179,7 @@ public sealed class HostPluginTests : IDisposable
         plugin.Plugin = new TestedContext();
         HostPlugins plugins = new([plugin], new JsonEventLog(_output));
         using ServiceProvider services = new ServiceCollection().BuildServiceProvider();
-        plugins.Start(services);
+        plugins.Start(services, _ => null!);
         return plugins;
     }
 

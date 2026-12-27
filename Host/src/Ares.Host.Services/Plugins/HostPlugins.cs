@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Common.Terminal;
@@ -16,6 +19,7 @@ public sealed class HostPlugins
     private readonly IReadOnlyList<HostPlugin> _plugins;
     private readonly PluginFailures _failures;
     private readonly PluginHook<HostPlugin> _changeFreeLoadout;
+    private readonly PluginHook<HostPlugin> _changeSettledInventory;
 
     /// <summary>Creates the hooks.</summary>
     /// <param name="plugins">The loaded plugins, in load order.</param>
@@ -25,6 +29,7 @@ public sealed class HostPlugins
         _plugins = plugins;
         _failures = new PluginFailures(log);
         _changeFreeLoadout = new PluginHook<HostPlugin>(nameof(HostPlugin.ChangeFreeLoadout), plugins, _failures);
+        _changeSettledInventory = new PluginHook<HostPlugin>(nameof(HostPlugin.ChangeSettledInventory), plugins, _failures);
     }
 
     /// <summary>The commands of the plugins, once they are started.</summary>
@@ -38,12 +43,15 @@ public sealed class HostPlugins
 
     /// <summary>Tells the plugins that Host is ready, and reads their commands.</summary>
     /// <param name="services">Host's services.</param>
+    /// <param name="store">Gives the plugin with an id its place in Host's database.</param>
     /// <exception cref="PluginException">A plugin threw.</exception>
-    public void Start(IServiceProvider services)
+    public void Start(IServiceProvider services, Func<string, IPluginStore> store)
     {
+        ArgumentNullException.ThrowIfNull(store);
         List<PluginCommand> commands = [];
         foreach (HostPlugin plugin in _plugins)
         {
+            plugin.Store = store(plugin.Plugin.Id);
             string at = nameof(HostPlugin.OnStarted);
             try
             {
@@ -63,6 +71,33 @@ public sealed class HostPlugins
     /// <summary>Has the plugins change a free loadout (<see cref="HostPlugin.ChangeFreeLoadout"/>).</summary>
     public PlayerLoadoutState ChangeFreeLoadout(PlayerLoadoutState loadout, DateTimeOffset now) =>
         _changeFreeLoadout.Change(loadout, now, static (plugin, loadout, now) => plugin.ChangeFreeLoadout(loadout, now));
+
+    /// <summary>Has the plugins change what a player owns after a raid (<see cref="HostPlugin.ChangeSettledInventory"/>).</summary>
+    /// <param name="inventory">The inventory with the raid's result in it.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="complete">
+    /// Makes an inventory that Host can save of the one a plugin returned. When it throws, the plugin's change is left out like one of a plugin
+    /// that threw.
+    /// </param>
+    /// <returns>The inventory to save.</returns>
+    public PlayerInventory ChangeSettledInventory(PlayerInventory inventory, RaidResult result, Func<PlayerInventory, PlayerInventory> complete)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (_changeSettledInventory.IsUnused)
+        {
+            return inventory;
+        }
+
+        // Each plugin gets only what its own half sent.
+        return _changeSettledInventory.Change(inventory, (Result: result with { Plugins = null }, FromRaid: result.Plugins, Complete: complete), static (plugin, inventory, with) =>
+        {
+            JsonNode? fromRaid = with.FromRaid is { } values && values.TryGetValue(plugin.Plugin.Id, out JsonElement value) ? value.Deserialize<JsonNode>() : null;
+            PlayerInventory changed = plugin.ChangeSettledInventory(inventory, with.Result, fromRaid);
+
+            // Null is refused by the hook itself.
+            return changed is null || ReferenceEquals(changed, inventory) ? changed! : with.Complete(changed);
+        });
+    }
 
     // The console runs a command, and completes one, under its lock: an exception there would end the console.
     private ConsoleCommand Guarded(HostPlugin plugin, ConsoleCommand command)

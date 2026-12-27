@@ -118,7 +118,8 @@ public static class HostApplication
         AccountDirectory accounts = new(database, time);
         InviteDirectory invites = new(database, time);
         FreeLoadoutConfig freeLoadout = new(configuration.Content.FreeLoadout, plugins);
-        PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, PartyMaxSize(settings, scenarios, log), settings.PartyConfirmSeconds, freeLoadout);
+        PlayerRegistry players = new(database, accounts, catalog, scenarios, raids, log, time, PartyMaxSize(settings, scenarios, log), settings.PartyConfirmSeconds, freeLoadout,
+            plugins: plugins);
         SocialService social = new(database, accounts, players, log, time, settings.MaxBlockedPlayers);
         players.WentOffline += social.ReportOffline;
         raids?.Placed += social.RecordRaid;
@@ -205,17 +206,17 @@ public static class HostApplication
         }
 
         app.Run(dispatcher.HandleAsync);
-        StartPlugins(plugins, app, voice, raids, players);
+        StartPlugins(plugins, app, database, voice, raids, players);
         return app;
     }
 
     // Starts the plugins. When one throws, Host does not start, and nothing else would dispose the application and what it only
     // disposes once it stopped.
-    private static void StartPlugins(HostPlugins plugins, WebApplication app, params IDisposable?[] parts)
+    private static void StartPlugins(HostPlugins plugins, WebApplication app, HostDatabase database, params IDisposable?[] parts)
     {
         try
         {
-            plugins.Start(app.Services);
+            plugins.Start(app.Services, id => new PluginStore(id, database));
         }
         catch
         {
