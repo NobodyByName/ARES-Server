@@ -92,7 +92,7 @@ public sealed class DefibImmobilizeTests
     // Starts the use and checks that the downed client is shown the effect, once. Returns the keys after it and its ids.
     private static (ActiveEffectKeys Keys, int[] Ids) StartDefib(ScriptedPlayer victim, ScriptedPlayer medic, ref uint frame, ref double at)
     {
-        ulong effect = PlayerBurningTests.EffectDefault(victim, ExtractingEffects.Immobilized);
+        ulong effect = PlayerBurningTests.EffectDefault(victim, ImmobilizedEffect.Definition);
         victim.Sent.Clear();
         double? heldAt = null;
         for (int step = 0; step < 3; step++)
