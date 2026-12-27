@@ -75,5 +75,7 @@ internal sealed class ChargedBurstFiring(ChargedBurstMechanism mechanism) : Wind
 
     private double FullChargeSeconds(int longest) => mechanism.FirstChargeSeconds + (Math.Max(longest - mechanism.MinBurst, 0) * mechanism.SecondsPerExtraShot);
 
-    private double Elapsed(in FiringTick tick) => (tick.Frame - (_chargeStart ?? tick.Frame)) * PawnBlackboard.TickSeconds;
+    private double Elapsed(in FiringTick tick) => _chargeStart is { } start && tick.Frame > start
+        ? (tick.Frame - start) * PawnBlackboard.TickSeconds
+        : 0;
 }
