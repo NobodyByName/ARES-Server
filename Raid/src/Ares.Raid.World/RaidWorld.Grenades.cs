@@ -44,9 +44,11 @@ public sealed partial class RaidWorld
         double heading = character?.Yaw ?? (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
         double halfHeight = character?.OnCrouchedCapsule == true ? GroundContactParameters.CrouchedHalfHeight : PlayerStartCapsule.Group.HalfHeight;
         Vector3D hand = GrapplingHookUse.ThrownFrom(body, halfHeight, heading, character?.ShoulderSwapped == true);
-        Vector3D ahead = WorldGrenades.ThrowOffset(unit, heading, player.Motion?.Motion.Velocity ?? default);
+        Vector3D velocity = player.Motion?.Motion.Velocity ?? default;
+        Vector3D ahead = WorldGrenades.ThrowOffset(unit, heading, velocity);
         Vector3D origin = new(hand.X + ahead.X, hand.Y + ahead.Y, hand.Z + ahead.Z);
-        Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, unit, Radius(thrown.Definition), WorldSeconds(now), thrown.ChargeFactor);
+        Vector3D taken = WorldGrenades.TakenAlong(unit, character?.Body is { Airborne: true, Touching: false }, velocity);
+        Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, unit, Radius(thrown.Definition), WorldSeconds(now), thrown.ChargeFactor, taken);
     }
 
     // How far a throwable's body, which it shares with the item on the ground, reaches from its centre.

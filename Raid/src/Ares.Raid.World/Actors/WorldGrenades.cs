@@ -73,6 +73,9 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     private const double Below = 40;
     private const double LeadSeconds = 0.125;
 
+    // Below this height of the aim (unit) a falling raider throws under themselves.
+    private const double StraightDown = -0.97;
+
     // Of its body: the share of its speed the air takes in a second, and the share of its speed into a surface it bounces back with
     // (its physical material's, the lowest that counts).
     private const double Damping = 0.01;
@@ -119,9 +122,19 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     }
 
     /// <summary>
+    /// What a throw takes along of the raider's own velocity (<c>UThrowableItem.CalculateLaunchVelocity</c>): all of it for one
+    /// who falls and throws straight down, so that it lands under them, otherwise nothing. The game also adds a ground velocity,
+    /// which seems to be that of a moving ground and which the raid does not know.
+    /// </summary>
+    /// <param name="aim">Aim direction (unit).</param>
+    /// <param name="inAir">Whether the raider is in the air.</param>
+    /// <param name="velocity">The raider's velocity, in centimetres per second.</param>
+    /// <returns>The velocity added to the throw.</returns>
+    public static Vector3D TakenAlong(Vector3D aim, bool inAir, Vector3D velocity) => inAir && velocity.Z < 0 && aim.Z < StraightDown ? velocity : default;
+
+    /// <summary>
     /// Throws a standard timed grenade from <paramref name="origin"/> along <paramref name="direction"/>, at the speed of
-    /// <c>UThrowableItem.CalculateLaunchVelocity</c>. The raider's own speed adds nothing to it. The game also adds that of a
-    /// moving ground under them, which the raid does not know.
+    /// <c>UThrowableItem.CalculateLaunchVelocity</c>.
     /// </summary>
     /// <param name="owner">Who threw it.</param>
     /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsStandardTimed"/>).</param>
@@ -130,8 +143,9 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     /// <param name="radius">Its radius, in centimetres.</param>
     /// <param name="now">Current raid world time in seconds.</param>
     /// <param name="chargeFactor">Share of the highest launch speed it is thrown with.</param>
+    /// <param name="takenAlong">What it takes along of the raider's own velocity (<see cref="TakenAlong"/>).</param>
     /// <returns>The spawned grenade.</returns>
-    public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double radius, double now, double chargeFactor = 1)
+    public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double radius, double now, double chargeFactor = 1, Vector3D takenAlong = default)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (!IsStandardTimed(definition))
@@ -144,7 +158,7 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
             ? new Vector3D(direction.X / length, direction.Y / length, direction.Z / length)
             : new Vector3D(1, 0, 0);
         double speed = definition.MaxLaunchVelocity * chargeFactor;
-        Vector3D velocity = new(unit.X * speed, unit.Y * speed, (unit.Z * speed) + UpwardVelocity);
+        Vector3D velocity = new((unit.X * speed) + takenAlong.X, (unit.Y * speed) + takenAlong.Y, (unit.Z * speed) + UpwardVelocity + takenAlong.Z);
         Rotator rotation = new(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0);
 
         RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity)

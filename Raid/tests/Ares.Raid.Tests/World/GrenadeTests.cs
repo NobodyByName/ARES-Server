@@ -133,6 +133,21 @@ public sealed class GrenadeTests
     }
 
     [Fact]
+    public void Only_a_throw_straight_down_in_a_fall_takes_the_raiders_velocity_along()
+    {
+        Vector3D falling = new(300, -100, -800);
+        Vector3D down = new(0, 0, -1);
+        Assert.Equal(falling, WorldGrenades.TakenAlong(down, inAir: true, falling));
+        Assert.Equal(default, WorldGrenades.TakenAlong(down, inAir: false, falling));
+        Assert.Equal(default, WorldGrenades.TakenAlong(down, inAir: true, falling with { Z = 200 }));
+        Assert.Equal(default, WorldGrenades.TakenAlong(new Vector3D(0.28, 0, -0.96), inAir: true, falling));
+
+        WorldGrenades grenades = new(collision: null, _ => { });
+        RaidGrenade thrown = grenades.Throw(s_owner, HeGrenade(maxLaunchVelocity: 2000), default, down, radius: 7, now: 0, takenAlong: falling);
+        Assert.Equal(new Vector3D(300, -100, -2350), thrown.Velocity);
+    }
+
+    [Fact]
     public void Grenade_bunches_encode_open_movement_and_explode_for_grenade_world_item()
     {
         Assert.Equal(ClassPaths.GrenadeWorldItem, GrenadeBunches.ActorClass);
