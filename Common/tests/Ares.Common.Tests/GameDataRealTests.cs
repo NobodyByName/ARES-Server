@@ -588,6 +588,27 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void What_a_map_holds_for_quests_has_a_number_a_goal_can_name()
+    {
+        Assert.SkipWhen(Data.QuestTargets.ById.Count == 0, "The game data was extracted before it held what the goals of quests stand for.");
+        Dictionary<string, QuestTargetKind> kinds = Data.QuestTargets.ById.Values.ToDictionary(target => target.Name, target => target.Kind, StringComparer.Ordinal);
+
+        Assert.All(Data.Maps, map =>
+        {
+            Assert.All(map.QuestUses.SelectMany(item => item.Interactions), interaction =>
+            {
+                Assert.All(interaction.Quests, quest => Assert.Equal(QuestTargetKind.Interaction, kinds[quest]));
+                Assert.True(!interaction.Limited || interaction is { Location: not null, Interaction: not null });
+                Assert.True(interaction.Item is not { } item || Data.Items.ByTechnicalName.ContainsKey(item.Item), interaction.Item?.Item);
+            });
+            Assert.All(map.QuestAreas.All, area => Assert.All(area.Quests, quest => Assert.Equal(QuestTargetKind.Area, kinds[quest])));
+            Assert.All(map.QuestPhotoTargets, target => Assert.All(target.Quests, quest => Assert.Equal(QuestTargetKind.Photo, kinds[quest])));
+        });
+        Assert.All(Data.QuestTargets.Classes.Values.SelectMany(interactions => interactions).SelectMany(interaction => interaction.Quests),
+            quest => Assert.Equal(QuestTargetKind.Interaction, kinds[quest]));
+    }
+
+    [RealDataFact]
     public void The_wrecks_a_map_places_are_searched_with_a_hold_and_a_Baron_after_its_breach()
     {
         MapData[] maps = [.. Data.Maps.Where(map => map.Husks is not null)];

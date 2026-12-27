@@ -235,6 +235,16 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.QuestObjects(Name), rules.QuestObjects, json.QuestObject);
         }
 
+        if (!rules.QuestAreas.IsEmpty)
+        {
+            writer.WriteTable(MapTables.QuestAreas(Name), rules.QuestAreas, json.QuestArea);
+        }
+
+        if (!rules.QuestPhotoTargets.IsEmpty)
+        {
+            writer.WriteTable(MapTables.QuestPhotoTargets(Name), rules.QuestPhotoTargets, json.QuestPhotoTarget);
+        }
+
         if (!rules.BirdFlocks.IsEmpty)
         {
             writer.WriteTable(MapTables.BirdFlocks(Name), rules.BirdFlocks, json.BirdFlock);

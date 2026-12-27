@@ -69,6 +69,9 @@ public static class GameTables
     /// <summary>Every mine that jumps at who comes near (<see cref="JumpMineDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string JumpMines = "jump-mines.json";
 
+    /// <summary>Every throwable item (<see cref="ThrowableDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string Throwables = "throwables.json";
+
     /// <summary>
     /// Every item that calls a drop out of the sky (<see cref="Ares.Structs.Game.World.EmperorBeaconDefinition"/>), ordered by
     /// technical name (ordinal).
@@ -116,6 +119,21 @@ public static class GameTables
 
     /// <summary>What a ping on each item shows (<see cref="Ares.Structs.Game.World.ItemPingInfo"/>), ordered by asset id.</summary>
     public const string ItemPingInfos = "item-ping-infos.json";
+
+    /// <summary>
+    /// The objects, areas and photo targets the goals of quests can name (<see cref="Ares.Structs.Game.World.QuestTarget"/>), ordered
+    /// by name (ordinal).
+    /// </summary>
+    public const string QuestTargets = "quest-targets.json";
+
+    /// <summary>What the goals of quests can name each ARC by (<see cref="Ares.Structs.Game.World.QuestEnemy"/>), ordered by class path (ordinal).</summary>
+    public const string QuestEnemies = "quest-enemies.json";
+
+    /// <summary>The groups of every item that is in one for quests (<see cref="Ares.Structs.Game.World.QuestItemGroups"/>), by usable index.</summary>
+    public const string QuestItemGroups = "quest-item-groups.json";
+
+    /// <summary>The classes whose objects count for quests when used (<see cref="Ares.Structs.Game.World.QuestClass"/>), ordered by class path (ordinal).</summary>
+    public const string QuestClasses = "quest-classes.json";
 
     /// <summary>
     /// Menu definitions (<see cref="MenuItem"/>) of every augment and the inventory structures of their loadout

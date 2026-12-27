@@ -43,6 +43,17 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
             log.Write("raid_clock_pause", entry);
         }
 
+        foreach ((long player, int goals) in raid.QuestGoalsLeftOut.Take())
+        {
+            log.Write(new JsonObject
+            {
+                ["level"] = "WARNING",
+                ["warning"] = "the player is on more quests than their client can be told of: it shows no progress for some of their goals, which count all the same",
+                ["player"] = player,
+                ["count"] = goals,
+            });
+        }
+
         foreach (string entry in raid.Pickups.Events.Skip(_raid.Pickups))
         {
             log.Write("raid_pickup", entry);

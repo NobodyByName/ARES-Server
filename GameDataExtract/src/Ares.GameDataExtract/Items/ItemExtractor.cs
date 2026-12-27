@@ -29,11 +29,13 @@ internal sealed record ItemTables(
     ImmutableArray<HealingItemDefinition> HealingItems,
     ImmutableArray<GadgetItemDefinition> GadgetItems,
     ImmutableArray<JumpMineDefinition> JumpMines,
+    ImmutableArray<ThrowableDefinition> Throwables,
     ImmutableArray<EmperorBeaconDefinition> EmperorBeacons,
     BuriedLoot BuriedLoot,
     ImmutableArray<MeleeAttackDefinition> MeleeAttacks,
     ImmutableArray<PickupBody> PickupBodies,
     ImmutableArray<ItemPingInfo> PingInfos,
+    ImmutableArray<QuestItemGroups> QuestGroups,
     MenuItemTables Menu,
     ImmutableArray<string> ItemsDestroyedWithOwner);
 
@@ -72,11 +74,13 @@ internal static class ItemExtractor
             HealingItemReader.Read(sources, classes, items),
             GlobalExtraction.Table(GameTables.GadgetItems, () => GadgetItemReader.Read(sources, classes, items)),
             GlobalExtraction.Table(GameTables.JumpMines, () => new JumpMineReader(sources, classes).Read(items)),
+            GlobalExtraction.Table(GameTables.Throwables, () => new ThrowableReader(sources, classes).Read(items)),
             GlobalExtraction.Table(GameTables.EmperorBeacons, () => new EmperorBeaconReader(sources, classes, new MapRuleSources(packages, layouts)).Read(items)),
             GlobalExtraction.Table(GameTables.BuriedLoot, () => new BuriedLootReader(sources, classes, new MapRuleSources(packages, layouts)).Read(items)),
             MeleeAttackReader.Read(sources, items),
             PickupBodyReader.Read(packages, items),
             GlobalExtraction.Table(GameTables.ItemPingInfos, () => ItemPingInfoReader.Read(sources, items)),
+            QuestTargetReader.ItemGroups(items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),
             PlayerDownedReader.ItemsDestroyedWithOwner(sources, items));
     }

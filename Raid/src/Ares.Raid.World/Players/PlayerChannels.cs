@@ -85,6 +85,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private IReadOnlyDictionary<string, ulong> _healingEffectDefaults = new Dictionary<string, ulong>();
     private Dictionary<int, int> _healingEffects = [];
     private Guid? _cancelledUse;
+    private long? _defibTargetId;
     private double _worldTimeDueAt;
 
     private List<InteractionRequest> _requests = [];
@@ -423,7 +424,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             {
                 if (use.Item.Kind == HealingEffectKind.Revive && DefibTarget(use.Item) is { } target)
                 {
-                    _member.Healing.CompleteDefib(use, target.Id, target.Vitals);
+                    if (_member.Healing.CompleteDefib(use, target.Id, target.Vitals))
+                    {
+                        _raid.Healed(_member, target.Id, use.Item.TechnicalName);
+                    }
                 }
                 else
                 {
@@ -442,10 +446,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             }
 
             _member.Healing.Advance(latest - 1);
+            UpdateDefibTarget();
             FollowReportedMoves(now);
         }
         else
         {
+            ClearDefibTarget();
             _weaponRequests.Clear();
             // A push ends for a character whose client does not play it yet, rather than waiting for it to.
             _member.TakePush();
@@ -475,6 +481,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             () => _families.Of<PlayerExtractionPoints>().LetGo(this),
             () => _families.Of<PlayerHatches>().Depart(this),
             () => _frames.EndShownInteraction(_member),
+            ClearDefibTarget,
             () => _raid.ReleaseHolds(_member.Id),
             serverError ? LeaveAfterError : LeaveOnceOver,
         ];
@@ -815,6 +822,40 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         return nearest;
+    }
+
+    // The downed player a running defibrillator use is on is held in place. Set on every call: another player's use on the
+    // same character may have ended and let go of it.
+    private void UpdateDefibTarget()
+    {
+        if (_member.Weapons.UseState is { BeingUsed: true } use
+            && _member.Inventory.Carried.SelectMany(container => container.Items).OfType<ContainerItem>().FirstOrDefault(item => item.Id == use.Item) is { } held
+            && _member.Inventory.Items.HealingItems.TryGetValue(held.AssetIndex, out HealingItemDefinition? healing)
+            && healing.Kind == HealingEffectKind.Revive
+            && DefibTarget(healing) is { } target)
+        {
+            if (_defibTargetId != target.Id)
+            {
+                ClearDefibTarget();
+                _defibTargetId = target.Id;
+            }
+
+            target.Vitals.SetDefibInProgress(true);
+            return;
+        }
+
+        ClearDefibTarget();
+    }
+
+    private void ClearDefibTarget()
+    {
+        if (_defibTargetId is not { } previous)
+        {
+            return;
+        }
+
+        _defibTargetId = null;
+        _raid.Player(previous)?.Vitals.SetDefibInProgress(false);
     }
 
     // The class defaults of the Raider's abilities, of the spawn-in effect, of the healing items' effects that last

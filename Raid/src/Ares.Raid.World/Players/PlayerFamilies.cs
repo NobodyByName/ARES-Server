@@ -67,6 +67,7 @@ internal sealed class PlayerFamilies
             new PlayerLightning(),
             new PlayerFrigate(),
             new PlayerQuestObjects(raid.Channels.QuestObjects),
+            new PlayerQuestLog(),
         ])
     {
     }

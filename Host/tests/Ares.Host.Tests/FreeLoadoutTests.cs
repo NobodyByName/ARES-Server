@@ -233,6 +233,87 @@ public sealed class FreeLoadoutTests
         Assert.Null(store.ReservedTicketId);
     }
 
+    [Fact]
+    public void Shipped_free_loadout_keeps_extended_disabled_by_default()
+    {
+        AresContent content = AresContent.Load(FindContentDirectory());
+        FreeLoadoutExtendedRules extended = Assert.IsType<FreeLoadoutExtendedRules>(content.FreeLoadout.Extended);
+
+        Assert.False(extended.Enabled);
+        Assert.NotEmpty(extended.Weapons);
+        Assert.NotEmpty(extended.QuickUsePools);
+    }
+
+    [Fact]
+    public void Extended_free_loadout_respects_enabled_flag_and_rolls_from_pools()
+    {
+        FreeLoadoutKit standard = new("StandardWeapon", [new FreeLoadoutItem("StandardAmmo", 20)], [new FreeLoadoutItem("StandardMed", 1)], 1);
+        FreeLoadoutExtendedRules extended = new(
+            QuickUsePools:
+            [
+                new FreeLoadoutQuickUsePool("always", 1, 3, [new FreeLoadoutItemOption("BandageA"), new FreeLoadoutItemOption("BandageB", 3)]),
+                new FreeLoadoutQuickUsePool("maybe", 1, 1, [new FreeLoadoutItemOption("Gadget")], Chance: 1, OutOf: 2),
+            ],
+            Weapons:
+            [
+                new FreeLoadoutExtendedWeapon("WeaponA", "AmmoA", 10, MinAmmoStacks: 1, MaxAmmoStacks: 3, Weight: 1),
+                new FreeLoadoutExtendedWeapon("WeaponB", "AmmoB", 5, MinAmmoStacks: 2, MaxAmmoStacks: 2, Weight: 3),
+            ],
+            Enabled: false);
+        FreeLoadoutRules rules = new("Augment", "Shield", [standard], extended);
+        FreeLoadoutConfig config = new(rules);
+
+        PlayerLoadoutState offState = config.BuildLoadoutState(s_now, _ => 0);
+        Assert.Equal("StandardWeapon", offState.MainWeapon?.Type);
+
+        // When enabled: pick WeaponB (roll 1 of 4), 2 ammo stacks, BandageB (roll 1 of 4) qty 3, and skip 'maybe' pool (roll 1 >= chance 1).
+        int[] rolls = [1, 0, 1, 2, 1];
+        int index = 0;
+        FreeLoadoutConfig enabledConfig = new(rules with { Extended = extended with { Enabled = true } });
+        PlayerLoadoutState onState = enabledConfig.BuildLoadoutState(s_now, _ => rolls[index++]);
+        Assert.Equal("Augment", onState.Augment?.Type);
+        Assert.Equal("Shield", onState.Shield?.Type);
+        Assert.Equal("WeaponB", onState.MainWeapon?.Type);
+        Assert.Equal(2, onState.Backpack.Items.Count);
+        Assert.All(onState.Backpack.Items, item => Assert.Equal(("AmmoB", 5L), (item.Type, item.Quantity)));
+        OwnedItem quick = Assert.Single(onState.QuickUse.Items);
+        Assert.Equal(("BandageB", 3L), (quick.Type, quick.Quantity));
+    }
+
+    [Fact]
+    public void CheckItems_refuses_unknown_extended_weapon_item()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), $"ares-free-loadout-ext-{Guid.NewGuid():N}");
+        try
+        {
+            _ = SyntheticHost.Content(tempDir);
+            File.WriteAllText(Path.Combine(tempDir, AresContent.FreeLoadoutFile), $$"""
+                {
+                  "augment": "{{ItemTechnicalNames.RubberDuck}}",
+                  "shield": "{{ItemTechnicalNames.Wires}}",
+                  "kits": [{ "weapon": "{{ItemTechnicalNames.MetalParts}}", "backpack": [], "quickUse": [] }],
+                  "extended": {
+                    "enabled": false,
+                    "quickUsePools": [],
+                    "weapons": [{ "item": "DA_Item_DoesNotExist", "ammoItem": "{{ItemTechnicalNames.Wires}}", "ammoQuantity": 1 }]
+                  }
+                }
+                """);
+            AresContent content = AresContent.Load(tempDir);
+            LoadoutDefinitions items = content.ItemDefinitions(SyntheticHost.Data);
+
+            AresContentException error = Assert.Throws<AresContentException>(() => content.CheckItems(SyntheticHost.Data, items));
+            Assert.Contains("extended.weapons.item names DA_Item_DoesNotExist", error.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
     private static void AssertSameLoadout(PlayerLoadoutState expected, PlayerLoadoutState actual)
     {
         Assert.Equal(expected.Augment, actual.Augment);

@@ -10,6 +10,7 @@ using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Quests;
 using Ares.Raid.World.Replication;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
@@ -187,6 +188,7 @@ public sealed partial class RaidWorld
         // ARCs fly against the world without foliage: built now, while the raid is prepared, instead of at the first ARC's
         // spawn on the game loop.
         _ = Collision?.WithoutFoliage;
+        Quests = new RaidQuests(GameData.QuestPlaces);
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
         PlayerDamage = new PlayerDamageLog(Experience, Ceasefire);
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
@@ -210,7 +212,7 @@ public sealed partial class RaidWorld
             ThrowLanded = hit => PlayerOf(hit.Target)?.Shove(hit.Push),
             Grabs = new ArcGrabs(this),
             WreckLoot = new ArcWreckLoot(GameData.ArcLoot, seed),
-            Damaged = damage => Experience.ArcDamaged(damage, OwnerOf(damage.Instigator)),
+            Damaged = ArcDamaged,
         };
         SightLines sight = new(Collision, SightBlockers);
         Population = new ArcPopulation(GameData.ArcPopulation.WithBudget(round.ArcBudgetFactor), round.ContentQuery, seed, Arcs, Collision,
@@ -703,6 +705,7 @@ public sealed partial class RaidWorld
         HatchStates.Advance(world);
         ExtractionStates.Advance(world, PlayersInside);
         Pings.Advance(now);
+        AdvanceQuests(now);
     }
 
     // Lets what rested on a part of a door or on something that landed fall once that is gone.

@@ -1,10 +1,12 @@
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
@@ -76,6 +78,7 @@ public sealed class RaidPlayer
             Launched = last.Launched,
         };
         Experience = new PlayerExperience(gameData.Experience);
+        Quests = PlayerQuests.Of(gameData.Quests, loadout.Quests, item => Owned(item).Total, gameData.QuestMap);
         Vitals.Died += death => Die(gameData, death);
     }
 
@@ -207,6 +210,9 @@ public sealed class RaidPlayer
 
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }
+
+    /// <summary>The quests the player is on, which the raid counts until the player's raid ends (<see cref="End"/>).</summary>
+    public PlayerQuests Quests { get; }
 
     /// <summary>How the player's character searches containers, from its skills.</summary>
     public LootRevealModifiers LootReveal { get; set; }
@@ -407,13 +413,31 @@ public sealed class RaidPlayer
 
         double seconds = SpawnedAt is { } spawned ? _clock() - spawned : 0;
         ExperienceReport experience = Experience.Finish(seconds, outcome == RaidOutcomes.Extracted);
+        foreach (long item in Quests.Items)
+        {
+            (long total, long secured) = Owned(item, keepsItems);
+            Quests.Own(item, total, secured);
+        }
+
+        IReadOnlyList<QuestProgress> quests = Quests.Finish(outcome == RaidOutcomes.Extracted);
         try
         {
-            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total, Seconds = seconds }, null);
+            PlayerRaidEnd end = new(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total, Seconds = seconds, Quests = quests };
+            Interlocked.CompareExchange(ref _end, end, null);
         }
         catch (InvalidOperationException)
         {
         }
+    }
+
+    /// <summary>How many of an item the player owns, those in their stash included.</summary>
+    /// <param name="item">The item's id, one a quest of theirs asks for: of others the stash is not known.</param>
+    /// <param name="keepsSafePocket">Whether the player keeps the Safe Pocket's items when they lose the raid.</param>
+    /// <returns>All of them, and those the player keeps whatever happens.</returns>
+    internal (long Total, long Secured) Owned(long item, bool keepsSafePocket = true)
+    {
+        long stash = Loadout.QuestItemsInStash.Where(stashed => stashed.GameAssetId == item).Sum(stashed => stashed.Amount);
+        return (stash + Inventory.Carrying(item), stash + (keepsSafePocket ? Inventory.InSafePouch(item) : 0));
     }
 
     internal void Publish(PlayerMotion motion) => Volatile.Write(ref _motion, motion);
@@ -492,4 +516,7 @@ public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> It
 
     /// <summary>Seconds between the player's spawn and the end of their raid; zero when they never spawned.</summary>
     public double Seconds { get; init; }
+
+    /// <summary>The goals of the player's quests that got further, as far as they keep it.</summary>
+    public IReadOnlyList<QuestProgress> Quests { get; init; } = [];
 }

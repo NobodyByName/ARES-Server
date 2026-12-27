@@ -61,7 +61,14 @@ public readonly record struct ArcDamageCounts(int Hits, int Collisions, int Part
 /// <param name="FrameDamage">The health its frame lost, struck itself or through damage passed on from another part.</param>
 /// <param name="Destroyed">Whether it killed the ARC.</param>
 /// <param name="At">Raid clock.</param>
-public sealed record ArcDamageTaken(WorldArc Arc, ArcDeathCause Cause, uint Instigator, double FrameDamage, bool Destroyed, double At);
+public sealed record ArcDamageTaken(WorldArc Arc, ArcDeathCause Cause, uint Instigator, double FrameDamage, bool Destroyed, double At)
+{
+    /// <summary>Technical name of the item that dealt it; null for none, or one that is not known.</summary>
+    public string? Item { get; init; }
+
+    /// <summary>The parts it broke off itself, without those that went along with them.</summary>
+    public IReadOnlyList<ArcDamagePart> Broken { get; init; } = [];
+}
 
 /// <summary>The damage the raid's ARCs take: bullets, melee attacks, collisions, self-destruct and operator commands, and their deaths.</summary>
 public sealed partial class WorldArcs
@@ -126,7 +133,7 @@ public sealed partial class WorldArcs
         DamageCounts = DamageCounts with { Hits = DamageCounts.Hits + 1 };
         Apply(arc, motion, health, outcome, impactPoint, instigator, _now ?? 0,
             string.Create(CultureInfo.InvariantCulture, $"shot by 0x{instigator:x} ({shot.Firearm}) bone {bone} part {part.PartId} at {distance / 100:0.0} m: raw {outcome.RawDamage:0.0} taken {outcome.TakenDamage:0.0} {outcome.Severity}"),
-            ArcDeathCause.Shot);
+            ArcDeathCause.Shot, item: shot.Firearm);
     }
 
     /// <summary>
@@ -230,7 +237,7 @@ public sealed partial class WorldArcs
     // Applies one damage event to an ARC and logs it: its table entries, a broken thruster stops pushing, and a broken frame
     // kills it (with the given cause).
     private void Apply(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDamageOutcome outcome, Vector3D impact, uint instigator, double now, string what,
-        ArcDeathCause cause, ArcDamageType type = ArcDamageType.Blunt)
+        ArcDeathCause cause, ArcDamageType type = ArcDamageType.Blunt, string? item = null)
     {
         if (outcome.Changes.Count == 0)
         {
@@ -305,7 +312,11 @@ public sealed partial class WorldArcs
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);
         motion.ThrowingOff?.Hurt(instigator, frameDamage);
-        Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, killed, now));
+        Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, killed, now)
+        {
+            Item = item,
+            Broken = [.. outcome.Changes.Where(change => change.Reason == ArcDamageReason.Destroyed && change.PartId != model.FramePartId).Select(change => model.Parts[change.PartId])],
+        });
     }
 
     // Counts and logs a broken part; a broken thruster stops pushing.
