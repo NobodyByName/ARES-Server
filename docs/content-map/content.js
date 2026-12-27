@@ -332,7 +332,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "present",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, goes off after its time, hurts players and ARCs, and counts for quests. It rolls on after it lands, and it doesn't push anyone away yet. Every other throwable can be carried, but not thrown. Not yet shown in a live run."
+              "note": "Heavy Fuze Grenade, Showstopper, Hornet Driver part, Light Impact Grenade, Explosive Mixture, Crash Mat, Snowball, and Volcanic Rock can be thrown, detonate on their fuse or on impact, apply blast damage, stun effects, and radial knockback, and count for quests. Timed grenades roll on after they land; sticky, remote, smoke, fire, gas, tagging, tether, decoy, firecracker, and missile throwables can be carried, but not thrown yet. Not yet shown in a live run."
             },
             {
               "name": "Deployables and traps",
@@ -3197,10 +3197,7 @@ globalThis.AresContent = {
               "name": "Crash Mat",
               "technical": "DA_Item_CrashPad",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
             },
             {
               "name": "Blaze Grenade",
@@ -3233,7 +3230,7 @@ globalThis.AresContent = {
               "name": "Heavy Fuze Grenade",
               "technical": "DA_Item_HEGrenade",
               "status": "present",
-              "note": "Thrown, bounces and goes off after its time. It rolls on after it lands, and it doesn't push anyone away yet. Not yet shown in a live run."
+              "note": "Thrown, bounces, goes off after its time, hurts players and ARCs, and pushes them away. It rolls on after it lands. Not yet shown in a live run."
             },
             {
               "name": "Seeker Grenade",
@@ -3266,10 +3263,7 @@ globalThis.AresContent = {
               "name": "Showstopper",
               "technical": "DA_Item_StunGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown, bounces, goes off after its time, and stuns nearby raiders and ARCs. It rolls on after it lands. Not yet shown in a live run."
             },
             {
               "name": "Blue Light Stick",
@@ -3311,10 +3305,7 @@ globalThis.AresContent = {
               "name": "Light Impact Grenade",
               "technical": "DA_Item_Throwable_ImpactGrenade_Small",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown, goes off on impact, hurts players and ARCs, and pushes them away. Not yet shown in a live run."
             },
             {
               "name": "Shrapnel Grenade",
@@ -3389,10 +3380,7 @@ globalThis.AresContent = {
               "name": "Volcanic Rock",
               "technical": "DA_Item_Throwable_VolcanicRock",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
             }
           ]
         },
@@ -6703,10 +6691,7 @@ globalThis.AresContent = {
               "name": "Snowball",
               "technical": "DA_Item_Snowball",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
             }
           ]
         },

@@ -97,7 +97,7 @@ public sealed partial class RaidWorld
 
         if (mine.Mine.Burst.Blast is { Effects.Count: > 0 } shock)
         {
-            Stun(mine, shock);
+            Stun(mine.Owner, mine.Location, shock);
         }
 
         if (mine.Mine.Burst.Push is { } push)
@@ -111,16 +111,16 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Stuns the raiders and ARCs around a mine that applies such effects. An ARC does not learn from it whose mine it was.
-    private void Stun(RaidMine mine, JumpMineBlast blast)
+    // Stuns the raiders and ARCs around a mine or throwable that applies such effects. An ARC does not learn from it whose it was.
+    private void Stun(RoundShooter owner, Vector3D place, JumpMineBlast blast)
     {
-        bool raiders = blast.Effects.Contains(ElectrifiedEffects.JoltMineStun.EffectClass, StringComparer.Ordinal);
-        bool arcs = blast.Effects.Contains(GameNames.ElectrifiedEffects.StrongArcStun, StringComparer.Ordinal);
-        BlastReach? reach = raiders || arcs ? Arcs.Around(mine.Location, blast.Area.Radius, !blast.Area.Occluded) : null;
+        bool raiders = blast.Effects.Any(effect => effect is GameNames.ElectrifiedEffects.JoltMineStun or GameNames.ElectrifiedEffects.ShowstopperStun or GameNames.ElectrifiedEffects.HornetPartStun);
+        bool arcs = blast.Effects.Any(effect => effect is GameNames.ElectrifiedEffects.StrongArcStun or GameNames.ElectrifiedEffects.SubstantialArcStun);
+        BlastReach? reach = raiders || arcs ? Arcs.Around(place, blast.Area.Radius, !blast.Area.Occluded) : null;
         double now = Clock();
         foreach (ReachedPlayer reached in raiders ? reach?.Players ?? [] : [])
         {
-            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != mine.Owner.Id))
+            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != owner.Id))
             {
                 player.Electrification.Electrify(WorldSeconds(now), ElectrifiedEffects.JoltMineStun);
             }

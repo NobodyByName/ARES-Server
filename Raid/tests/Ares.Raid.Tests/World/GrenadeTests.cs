@@ -13,10 +13,12 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
@@ -90,7 +92,121 @@ public sealed class GrenadeTests
         Assert.Equal(1.5, use.Cooldown);
         Assert.Equal(he, use.Throwable);
 
-        Assert.Null(HandItemUse.Of(new ItemTraits(146) { Throwable = he with { TriggerType = "Impact" } }));
+        Assert.NotNull(HandItemUse.Of(new ItemTraits(146) { Throwable = he with { TriggerType = "Impact", FuseSeconds = null } }));
+        Assert.Null(HandItemUse.Of(new ItemTraits(147) { Throwable = he with { TriggerType = "Manual" } }));
+        Assert.Null(HandItemUse.Of(new ItemTraits(148) { Throwable = he with { RemoteTrigger = true } }));
+    }
+
+    [Fact]
+    public void Supported_throwable_filters_accept_timed_stun_and_impact_and_reject_unsupported()
+    {
+        ThrowableDefinition stun = new(
+            "DA_Item_StunGrenade",
+            "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/BP_Item_StunGrenade.BP_Item_StunGrenade_C",
+            1001,
+            "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/BP_WItem_StunGrenade.BP_WItem_StunGrenade_C",
+            RemoteTrigger: false,
+            ThrowingDuration: 1,
+            MaxLaunchVelocity: 2160,
+            LowestLaunchVelocityFactor: 0.05,
+            SpawnOnThrow: true,
+            TriggerType: "Start",
+            FuseSeconds: 3.5,
+            Blast: new JumpMineBlast(
+                new BlastArea("GETT_StunGrenade_C", 600, [], true),
+                true,
+                [GameNames.ElectrifiedEffects.StrongArcStun, GameNames.ElectrifiedEffects.ShowstopperStun]));
+        ThrowableDefinition impact = HeGrenade() with
+        {
+            TechnicalName = "DA_Item_Throwable_ImpactGrenade_Small",
+            TriggerType = "Impact",
+            FuseSeconds = null,
+            Push = new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.Small, true),
+        };
+        ThrowableDefinition pushOnly = new(
+            "DA_Item_CrashPad",
+            "/Game/Pioneer/Items/CrashPad/BP_Item_CrashPad.BP_Item_CrashPad_C",
+            1002,
+            "/Game/Pioneer/Items/CrashPad/BP_WItem_CrashPad.BP_WItem_CrashPad_C",
+            RemoteTrigger: false,
+            ThrowingDuration: 1,
+            MaxLaunchVelocity: 2160,
+            LowestLaunchVelocityFactor: 0.05,
+            SpawnOnThrow: true,
+            TriggerType: "Impact",
+            Push: new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.VerySmall, true));
+
+        Assert.True(WorldGrenades.IsTimedStun(stun));
+        Assert.False(WorldGrenades.IsStandardTimed(stun));
+        Assert.True(WorldGrenades.IsSupported(stun));
+
+        Assert.True(WorldGrenades.IsImpact(impact));
+        Assert.True(WorldGrenades.IsImpact(pushOnly));
+        Assert.True(WorldGrenades.IsSupported(impact));
+        Assert.True(WorldGrenades.IsSupported(pushOnly));
+
+        Assert.False(WorldGrenades.IsSupported(pushOnly with { TriggerType = "Manual" }));
+        Assert.False(WorldGrenades.IsSupported(pushOnly with { TriggerType = "GameplayTag" }));
+        Assert.False(WorldGrenades.IsSupported(pushOnly with { RemoteTrigger = true }));
+        Assert.False(WorldGrenades.IsSupported(pushOnly with { Push = null }));
+    }
+
+    [Fact]
+    public void Impact_throwable_detonates_once_on_surface_contact_instead_of_bouncing()
+    {
+        ThrowableDefinition impact = HeGrenade() with
+        {
+            TechnicalName = "DA_Item_Throwable_ImpactGrenade_Small",
+            TriggerType = "Impact",
+            FuseSeconds = null,
+            Push = new JumpMinePush(ForceMagnitude.Small, ForceMagnitude.Small, true),
+        };
+        List<RaidGrenade> detonated = [];
+        WorldGrenades grenades = new(Floor(), detonated.Add);
+        RaidGrenade thrown = grenades.Throw(s_owner, impact, new Vector3D(0, 0, 100), new Vector3D(0, 0, -1), radius: 7, now: 0);
+
+        grenades.Tick(2.0);
+        RaidGrenade fired = Assert.Single(detonated);
+        Assert.Same(thrown, fired);
+        Assert.True(thrown.Detonated);
+        Assert.True(thrown.Location.Z >= 0 && thrown.Location.Z <= 20, $"expected impact near floor, got z={thrown.Location.Z}");
+
+        grenades.Tick(5.0);
+        Assert.Single(detonated);
+    }
+
+    [Fact]
+    public void Timed_stun_throwable_detonates_at_fuse_with_stun_effects_and_no_damage()
+    {
+        ThrowableDefinition stun = new(
+            "DA_Item_StunGrenade",
+            "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/BP_Item_StunGrenade.BP_Item_StunGrenade_C",
+            1001,
+            "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StunGrenade/BP_WItem_StunGrenade.BP_WItem_StunGrenade_C",
+            RemoteTrigger: false,
+            ThrowingDuration: 1,
+            MaxLaunchVelocity: 2160,
+            LowestLaunchVelocityFactor: 0.05,
+            SpawnOnThrow: true,
+            TriggerType: "Start",
+            FuseSeconds: 3.5,
+            Blast: new JumpMineBlast(
+                new BlastArea("GETT_StunGrenade_C", 600, [], true),
+                true,
+                [GameNames.ElectrifiedEffects.StrongArcStun, GameNames.ElectrifiedEffects.ShowstopperStun]));
+        List<RaidGrenade> detonated = [];
+        WorldGrenades grenades = new(collision: null, detonated.Add);
+        RaidGrenade thrown = grenades.Throw(s_owner, stun, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 7, now: 0);
+
+        grenades.Tick(3.4);
+        Assert.Empty(detonated);
+        Assert.False(thrown.Detonated);
+
+        grenades.Tick(3.5);
+        RaidGrenade fired = Assert.Single(detonated);
+        Assert.Null(fired.Definition.Blast?.Damage);
+        Assert.Contains(GameNames.ElectrifiedEffects.ShowstopperStun, fired.Definition.Blast!.Effects);
+        Assert.Contains(GameNames.ElectrifiedEffects.StrongArcStun, fired.Definition.Blast!.Effects);
     }
 
     [Fact]

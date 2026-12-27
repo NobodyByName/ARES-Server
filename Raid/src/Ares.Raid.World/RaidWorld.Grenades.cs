@@ -57,12 +57,25 @@ public sealed partial class RaidWorld
             ? body.Points.Max(point => ArcRoutes.Distance(point, body.CenterOfMass))
             : 0;
 
-    // Applies blast damage when a standard timed grenade's fuse expires.
+    // Applies blast damage, stun effects, and radial pushback when a throwable detonates.
     private void Detonate(RaidGrenade grenade)
     {
-        if (grenade.Definition.Blast is { Damage: { } damage } blast)
+        if (grenade.Definition.Blast is { } blast)
         {
-            Hurt(grenade.Owner, grenade.Definition.TechnicalName, grenade.Location, blast.Area, damage, blast.HurtsOwner);
+            if (blast.Damage is { } damage)
+            {
+                Hurt(grenade.Owner, grenade.Definition.TechnicalName, grenade.Location, blast.Area, damage, blast.HurtsOwner);
+            }
+
+            if (blast.Effects.Count > 0)
+            {
+                Stun(grenade.Owner, grenade.Location, blast);
+            }
+        }
+
+        if (grenade.Definition.Push is { } push)
+        {
+            Shove(grenade.Location, push, GameData.Mines.PushesThroughWalls);
         }
     }
 }
