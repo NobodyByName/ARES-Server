@@ -28,6 +28,9 @@
     <Project Path="Raid/src/Ares.Raid/Ares.Raid.csproj" />
     <Project Path="Raid/tests/Ares.Raid.Tests/Ares.Raid.Tests.csproj" />
   </Folder>
+  <Folder Name="/SamplePlugins/">
+    <Project Path="SamplePlugins/ExtendedFreeLoadout/ExtendedFreeLoadout.csproj" />
+  </Folder>
   <Folder Name="/GameDataExtract/">
     <Project Path="GameDataExtract/src/Ares.GameDataExtract/Ares.GameDataExtract.csproj" />
     <Project Path="GameDataExtract/tests/Ares.GameDataExtract.Tests/Ares.GameDataExtract.Tests.csproj" />
