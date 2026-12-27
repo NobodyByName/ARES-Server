@@ -186,10 +186,8 @@ public sealed partial class ContentLayersTests : IDisposable
     [Fact]
     public void The_examples_of_the_documentation_work()
     {
-        // The tests run from Common/tests/Ares.Common.Tests/bin/<configuration>/<framework>.
-        string page = Path.GetFullPath("../../../../../../docs/content-files/my-changes.md", AppContext.BaseDirectory);
-        Assert.SkipUnless(File.Exists(page), "The documentation is not there.");
-        (string File, string Json)[] examples = [.. Example().Matches(File.ReadAllText(page)).Select(match => (match.Groups["file"].Value, match.Groups["json"].Value))];
+        string page = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "docs", "my-changes.md"));
+        (string File, string Json)[] examples = [.. Example().Matches(page).Select(match => (match.Groups["file"].Value, match.Groups["json"].Value))];
 
         Assert.Equal(4, examples.Length);
         foreach ((string file, string json) in examples)
