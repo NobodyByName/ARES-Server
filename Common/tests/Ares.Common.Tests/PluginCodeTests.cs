@@ -157,10 +157,87 @@ public sealed class PluginCodeTests : IDisposable
             Directory.CreateDirectory(plugins);
             Directory.Move(Path.Combine(_directory, "plugins", "tested"), Path.Combine(plugins, "tested"));
             InstalledPlugins installed = InstalledPlugins.Load(plugins, []);
-            string message = Assert.Throws<PluginException>(() => PluginLoader.Load<AresPlugin>(installed, manifest => manifest.Host, new JsonEventLog(_log))).Message;
+            string message = Assert.Throws<PluginException>(() => LoadCode(installed)).Message;
             Assert.StartsWith("plugin tested: ", message, StringComparison.Ordinal);
             Assert.Contains(expected, message, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public void A_plugin_made_for_another_version_is_refused_with_what_it_misses()
+    {
+        const string Plugins = "Ares.Common.Game.Plugins.";
+        Assembly old = OldAres(module =>
+        {
+            TypeBuilder plugin = module.DefineType(Plugins + "AresPlugin", TypeAttributes.Public | TypeAttributes.Abstract);
+            plugin.DefineDefaultConstructor(MethodAttributes.Family);
+            Method(plugin, "OnOldHook", MethodAttributes.Virtual | MethodAttributes.NewSlot);
+            Method(plugin, "get_Old");
+            plugin.CreateType();
+            foreach (string name in new[] { "Gone", "PluginLoadContext", "Zone" })
+            {
+                Static(module, Plugins + name, "Use");
+            }
+
+            Static(module, Plugins + "PluginResults", "Add");
+        });
+        Install("tested", dll: folder => Emit(folder, "Tested", module =>
+        {
+            Type plugin = old.GetType(Plugins + "AresPlugin")!;
+            TypeBuilder type = module.DefineType("Tested", TypeAttributes.Public, plugin);
+            Method(type, "OnOldHook", MethodAttributes.Virtual);
+            Method(type, "NeverCalled", code: il =>
+            {
+                il.Emit(OpCodes.Ldarg_0);
+                il.Emit(OpCodes.Call, plugin.GetMethod("get_Old")!);
+                foreach ((string name, string method) in new[] { ("Gone", "Use"), ("PluginLoadContext", "Use"), ("Zone", "Use"), ("PluginResults", "Add") })
+                {
+                    il.Emit(OpCodes.Call, old.GetType(Plugins + name)!.GetMethod(method)!);
+                }
+            });
+            type.CreateType();
+        }));
+
+        string message = Assert.Throws<PluginException>(() => LoadCode()).Message;
+
+        string missing = $"{Plugins}AresPlugin.Old, {Plugins}AresPlugin.OnOldHook, {Plugins}Gone, {Plugins}PluginLoadContext (not public), {Plugins}PluginResults.Add (changed) and 1 more.";
+        Assert.StartsWith("plugin tested: Tested.dll was made for another version of ARES", message, StringComparison.Ordinal);
+        Assert.Contains(missing, message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_library_of_a_plugin_is_checked_too_and_a_dll_of_ares_that_is_gone_is_named()
+    {
+        Assembly old = OldAres(module => Static(module, "Ares.Common.Game.Plugins.Gone", "Use"));
+        Assembly gone = OldAres(module => Static(module, "Ares.Gone.Thing", "Use"), "Ares.Gone");
+        Install("tested", dll: folder =>
+        {
+            Emit(folder, "Library", module => Static(module, "Library", "Help", il => il.Emit(OpCodes.Call, old.GetType("Ares.Common.Game.Plugins.Gone")!.GetMethod("Use")!)));
+            Type library = new AssemblyLoadContext("library").LoadFromAssemblyPath(Path.Combine(folder, "Library.dll")).GetType("Library")!;
+            Emit(folder, "Tested", module => Plugin(module, "Works", il =>
+            {
+                il.Emit(OpCodes.Call, library.GetMethod("Help")!);
+                il.Emit(OpCodes.Call, gone.GetType("Ares.Gone.Thing")!.GetMethod("Use")!);
+            }));
+        });
+
+        Assert.Contains("is not here: Ares.Common.Game.Plugins.Gone, Ares.Gone.dll.", Assert.Throws<PluginException>(() => LoadCode()).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_call_that_does_not_come_back_is_logged_once()
+    {
+        using SignalingWriter output = new();
+        PluginWatch watch = new(new JsonEventLog(output), TimeSpan.FromMilliseconds(50));
+        watch.Exit(watch.Enter("quick", "OnTick"));
+
+        int call = watch.Enter("stuck", "OnTick");
+        Assert.True(output.Written.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        Thread.Sleep(100);
+        watch.Exit(call);
+
+        JsonNode line = JsonNode.Parse(output.ToString())!;
+        Assert.Equal(("WARNING", "stuck", "OnTick"), ((string)line["level"]!, (string)line["plugin"]!, (string)line["hook"]!));
     }
 
     [Fact]
@@ -243,7 +320,8 @@ public sealed class PluginCodeTests : IDisposable
             plugin.Plugin = new NamedContext(plugin.GetType().Name);
         }
 
-        return new PluginHook<Hooked>(nameof(Hooked.Name), plugins, new PluginFailures(new JsonEventLog(_log)));
+        JsonEventLog log = new(_log);
+        return new PluginHook<Hooked>(nameof(Hooked.Name), plugins, new PluginFailures(log), new PluginWatch(log));
     }
 
     private static string ShippedContentDirectory() => Testing.ShippedContent.Directory;
@@ -257,7 +335,11 @@ public sealed class PluginCodeTests : IDisposable
 
     private InstalledPlugins Load(params string[] off) => InstalledPlugins.Load(Path.Combine(_directory, "plugins"), off);
 
-    private IReadOnlyList<AresPlugin> LoadCode() => PluginLoader.Load<AresPlugin>(Load(), manifest => manifest.Host, new JsonEventLog(_log));
+    private IReadOnlyList<AresPlugin> LoadCode(InstalledPlugins? plugins = null)
+    {
+        JsonEventLog log = new(_log);
+        return PluginLoader.Load<AresPlugin>(plugins ?? Load(), manifest => manifest.Host, log, new PluginWatch(log));
+    }
 
     private void Change(string id, string text)
     {
@@ -298,6 +380,42 @@ public sealed class PluginCodeTests : IDisposable
         constructor?.Invoke(il);
         il.Emit(OpCodes.Ret);
         type.CreateType();
+    }
+
+    // A DLL of an ARES that has what this one does not, to compile a plugin with.
+    private Assembly OldAres(Action<ModuleBuilder> types, string name = "Ares.Common.Game")
+    {
+        string folder = Path.Combine(_directory, "old");
+        Directory.CreateDirectory(folder);
+        Emit(folder, name, types);
+        return new AssemblyLoadContext("old").LoadFromAssemblyPath(Path.Combine(folder, name + ".dll"));
+    }
+
+    private static void Static(ModuleBuilder module, string type, string method, Action<ILGenerator>? code = null)
+    {
+        TypeBuilder builder = module.DefineType(type, TypeAttributes.Public);
+        Method(builder, method, MethodAttributes.Static, code);
+        builder.CreateType();
+    }
+
+    private static void Method(TypeBuilder type, string name, MethodAttributes attributes = 0, Action<ILGenerator>? code = null)
+    {
+        ILGenerator il = type.DefineMethod(name, MethodAttributes.Public | attributes, typeof(void), []).GetILGenerator();
+        code?.Invoke(il);
+        il.Emit(OpCodes.Ret);
+    }
+
+    private sealed class SignalingWriter : StringWriter
+    {
+        public ManualResetEventSlim Written { get; } = new();
+
+        public override void Flush() => Written.Set();
+
+        protected override void Dispose(bool disposing)
+        {
+            Written.Dispose();
+            base.Dispose(disposing);
+        }
     }
 
     internal sealed record TestedSettings(int Speed, IReadOnlyList<string> Names, InnerSettings Inner);

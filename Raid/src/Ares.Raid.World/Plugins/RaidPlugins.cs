@@ -10,6 +10,7 @@ namespace Ares.Raid.World.Plugins;
 public sealed class RaidPlugins
 {
     private readonly IReadOnlyList<RaidPlugin> _plugins;
+    private readonly PluginWatch _watch;
     private readonly PluginHook<RaidPlugin> _raidStarted;
     private readonly PluginHook<RaidPlugin> _tick;
     private readonly PluginHook<RaidPlugin> _canHurt;
@@ -20,9 +21,11 @@ public sealed class RaidPlugins
     /// <summary>Creates the hooks.</summary>
     /// <param name="plugins">The loaded plugins, in load order.</param>
     /// <param name="log">The server's log.</param>
-    public RaidPlugins(IReadOnlyList<RaidPlugin> plugins, JsonEventLog log)
+    /// <param name="watch">Watches the calls into the plugins; null for one of its own.</param>
+    public RaidPlugins(IReadOnlyList<RaidPlugin> plugins, JsonEventLog log, PluginWatch? watch = null)
     {
         _plugins = plugins;
+        _watch = watch ?? new PluginWatch(log);
         PluginFailures failures = new(log);
         _raidStarted = Hook(nameof(RaidPlugin.OnRaidStarted));
         _tick = Hook(nameof(RaidPlugin.OnTick));
@@ -32,7 +35,7 @@ public sealed class RaidPlugins
         _resultFor = Hook(nameof(RaidPlugin.ResultFor));
         return;
 
-        PluginHook<RaidPlugin> Hook(string name) => new(name, plugins, failures);
+        PluginHook<RaidPlugin> Hook(string name) => new(name, plugins, failures, _watch);
     }
 
     /// <summary>The ids of the plugins with code for raids, in load order.</summary>
@@ -42,7 +45,11 @@ public sealed class RaidPlugins
     /// <param name="plugins">The plugins to run.</param>
     /// <param name="log">The server's log.</param>
     /// <exception cref="PluginException">A plugin cannot be loaded.</exception>
-    public static RaidPlugins Load(InstalledPlugins plugins, JsonEventLog log) => new(PluginLoader.Load<RaidPlugin>(plugins, manifest => manifest.Raid, log), log);
+    public static RaidPlugins Load(InstalledPlugins plugins, JsonEventLog log)
+    {
+        PluginWatch watch = new(log);
+        return new RaidPlugins(PluginLoader.Load<RaidPlugin>(plugins, manifest => manifest.Raid, log, watch), log, watch);
+    }
 
     /// <summary>Tells the plugins that the server is ready for its raid (<see cref="RaidPlugin.OnStarted"/>).</summary>
     /// <param name="gameData">What the raid reads.</param>
@@ -51,6 +58,7 @@ public sealed class RaidPlugins
     {
         foreach (RaidPlugin plugin in _plugins)
         {
+            int call = _watch.Enter(plugin.Plugin.Id, nameof(RaidPlugin.OnStarted));
             try
             {
                 plugin.OnStarted(gameData);
@@ -58,6 +66,10 @@ public sealed class RaidPlugins
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 throw PluginLoader.Threw(plugin.Plugin.Id, nameof(RaidPlugin.OnStarted), error);
+            }
+            finally
+            {
+                _watch.Exit(call);
             }
         }
     }

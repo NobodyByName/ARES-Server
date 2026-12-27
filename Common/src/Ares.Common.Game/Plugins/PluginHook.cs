@@ -13,17 +13,20 @@ public sealed class PluginHook<TPlugin>
     private readonly string _name;
     private readonly TPlugin[] _plugins;
     private readonly PluginFailures _failures;
+    private readonly PluginWatch _watch;
 
     /// <summary>Finds the plugins that override a hook.</summary>
     /// <param name="name">The name of the method, of which <typeparamref name="TPlugin"/> declares one.</param>
     /// <param name="plugins">The loaded plugins, in load order.</param>
     /// <param name="failures">Where what they throw is logged.</param>
-    public PluginHook(string name, IEnumerable<TPlugin> plugins, PluginFailures failures)
+    /// <param name="watch">Logs calls that do not come back.</param>
+    public PluginHook(string name, IEnumerable<TPlugin> plugins, PluginFailures failures, PluginWatch watch)
     {
         MethodInfo hook = typeof(TPlugin).GetMethod(name) ?? throw new ArgumentException($"{typeof(TPlugin).Name} has no hook {name}", nameof(name));
         _name = name;
         _plugins = [.. plugins.Where(plugin => Overrides(plugin.GetType(), hook))];
         _failures = failures;
+        _watch = watch;
     }
 
     /// <summary>Whether no plugin overrides the hook, for callers that have something to prepare for it.</summary>
@@ -43,6 +46,7 @@ public sealed class PluginHook<TPlugin>
         TPlugin? from = null;
         foreach (TPlugin plugin in _plugins)
         {
+            int call = _watch.Enter(plugin.Plugin.Id, _name);
             try
             {
                 if (ask(plugin, arguments) is not { } given)
@@ -61,6 +65,10 @@ public sealed class PluginHook<TPlugin>
             {
                 _failures.Add(plugin, _name, error);
             }
+            finally
+            {
+                _watch.Exit(call);
+            }
         }
 
         return answer;
@@ -74,6 +82,7 @@ public sealed class PluginHook<TPlugin>
         ArgumentNullException.ThrowIfNull(tell);
         foreach (TPlugin plugin in _plugins)
         {
+            int call = _watch.Enter(plugin.Plugin.Id, _name);
             try
             {
                 tell(plugin, arguments);
@@ -81,6 +90,10 @@ public sealed class PluginHook<TPlugin>
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 _failures.Add(plugin, _name, error);
+            }
+            finally
+            {
+                _watch.Exit(call);
             }
         }
     }
@@ -96,6 +109,7 @@ public sealed class PluginHook<TPlugin>
         ArgumentNullException.ThrowIfNull(change);
         foreach (TPlugin plugin in _plugins)
         {
+            int call = _watch.Enter(plugin.Plugin.Id, _name);
             try
             {
                 // Plugins may be compiled without null checks.
@@ -104,6 +118,10 @@ public sealed class PluginHook<TPlugin>
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 _failures.Add(plugin, _name, error);
+            }
+            finally
+            {
+                _watch.Exit(call);
             }
         }
 

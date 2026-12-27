@@ -6,18 +6,23 @@ namespace Ares.Common.Game.Plugins;
 /// <summary>Loads the code of the plugins.</summary>
 public static class PluginLoader
 {
+    // Of the things a plugin misses, how many an error names.
+    private const int MostNamed = 5;
+
     /// <summary>Loads the DLLs of the plugins for one server and creates the plugin in each.</summary>
     /// <typeparam name="TPlugin">What a plugin's class extends on this server.</typeparam>
     /// <param name="plugins">The plugins to run.</param>
     /// <param name="dll">The DLL a plugin has for this server, or null for none.</param>
     /// <param name="log">The server's log.</param>
+    /// <param name="watch">Watches the calls into the plugins.</param>
     /// <returns>The plugins that have one, in load order.</returns>
     /// <exception cref="PluginException">A plugin cannot be loaded.</exception>
-    public static IReadOnlyList<TPlugin> Load<TPlugin>(InstalledPlugins plugins, Func<PluginManifest, string?> dll, JsonEventLog log)
+    public static IReadOnlyList<TPlugin> Load<TPlugin>(InstalledPlugins plugins, Func<PluginManifest, string?> dll, JsonEventLog log, PluginWatch watch)
         where TPlugin : AresPlugin
     {
         ArgumentNullException.ThrowIfNull(plugins);
         ArgumentNullException.ThrowIfNull(dll);
+        ArgumentNullException.ThrowIfNull(watch);
         List<TPlugin> loaded = [];
         foreach (InstalledPlugin plugin in plugins.On)
         {
@@ -26,7 +31,7 @@ public static class PluginLoader
                 continue;
             }
 
-            TPlugin code = Create<TPlugin>(plugin, file);
+            TPlugin code = Create<TPlugin>(plugin, file, watch);
             code.Plugin = new PluginContext(plugin, log);
             loaded.Add(code);
         }
@@ -34,14 +39,24 @@ public static class PluginLoader
         return loaded;
     }
 
-    private static TPlugin Create<TPlugin>(InstalledPlugin plugin, string dll)
+    private static TPlugin Create<TPlugin>(InstalledPlugin plugin, string dll, PluginWatch watch)
         where TPlugin : AresPlugin
     {
         string id = plugin.Manifest.Id;
+        int call = watch.Enter(id, "constructor");
         try
         {
             string path = Path.GetFullPath(Path.Combine(plugin.Directory, dll));
-            Type[] classes = [.. new PluginLoadContext(id, path).LoadFromAssemblyPath(path).GetTypes().Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(TPlugin)))];
+            PluginLoadContext context = new(id, path);
+            Assembly assembly = context.LoadFromAssemblyPath(path);
+            if (PluginReferences.Missing(context, assembly) is { Count: > 0 } missing)
+            {
+                throw new PluginException($"plugin {id}: {dll} was made for another version of ARES, or for the other server. It uses what is not here: "
+                    + string.Join(", ", missing.Take(MostNamed)) + (missing.Count > MostNamed ? $" and {missing.Count - MostNamed} more" : "")
+                    + ". Get a version of the plugin for this ARES, or turn it off with plugins-off.");
+            }
+
+            Type[] classes = [.. assembly.GetTypes().Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(TPlugin)))];
             return classes is [var only]
                 ? (TPlugin)Activator.CreateInstance(only)!
                 : throw new PluginException($"plugin {id}: {dll} needs exactly one class that extends {typeof(TPlugin).Name}, and has {classes.Length}.");
@@ -55,6 +70,10 @@ public static class PluginLoader
         {
             string reason = error is ReflectionTypeLoadException { LoaderExceptions: [{ } first, ..] } ? first.Message : error.Message;
             throw new PluginException($"plugin {id}: cannot load {dll}, which may be made for another version of ARES: {reason}", error);
+        }
+        finally
+        {
+            watch.Exit(call);
         }
     }
 

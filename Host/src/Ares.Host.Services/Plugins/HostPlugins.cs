@@ -18,18 +18,21 @@ public sealed class HostPlugins
 {
     private readonly IReadOnlyList<HostPlugin> _plugins;
     private readonly PluginFailures _failures;
+    private readonly PluginWatch _watch;
     private readonly PluginHook<HostPlugin> _changeFreeLoadout;
     private readonly PluginHook<HostPlugin> _changeSettledInventory;
 
     /// <summary>Creates the hooks.</summary>
     /// <param name="plugins">The loaded plugins, in load order.</param>
     /// <param name="log">Host's log.</param>
-    public HostPlugins(IReadOnlyList<HostPlugin> plugins, JsonEventLog log)
+    /// <param name="watch">Watches the calls into the plugins; null for one of its own.</param>
+    public HostPlugins(IReadOnlyList<HostPlugin> plugins, JsonEventLog log, PluginWatch? watch = null)
     {
         _plugins = plugins;
         _failures = new PluginFailures(log);
-        _changeFreeLoadout = new PluginHook<HostPlugin>(nameof(HostPlugin.ChangeFreeLoadout), plugins, _failures);
-        _changeSettledInventory = new PluginHook<HostPlugin>(nameof(HostPlugin.ChangeSettledInventory), plugins, _failures);
+        _watch = watch ?? new PluginWatch(log);
+        _changeFreeLoadout = new PluginHook<HostPlugin>(nameof(HostPlugin.ChangeFreeLoadout), plugins, _failures, _watch);
+        _changeSettledInventory = new PluginHook<HostPlugin>(nameof(HostPlugin.ChangeSettledInventory), plugins, _failures, _watch);
     }
 
     /// <summary>The commands of the plugins, once they are started.</summary>
@@ -39,7 +42,11 @@ public sealed class HostPlugins
     /// <param name="plugins">The plugins to run.</param>
     /// <param name="log">Host's log.</param>
     /// <exception cref="PluginException">A plugin cannot be loaded.</exception>
-    public static HostPlugins Load(InstalledPlugins plugins, JsonEventLog log) => new(PluginLoader.Load<HostPlugin>(plugins, manifest => manifest.Host, log), log);
+    public static HostPlugins Load(InstalledPlugins plugins, JsonEventLog log)
+    {
+        PluginWatch watch = new(log);
+        return new HostPlugins(PluginLoader.Load<HostPlugin>(plugins, manifest => manifest.Host, log, watch), log, watch);
+    }
 
     /// <summary>Tells the plugins that Host is ready, and reads their commands.</summary>
     /// <param name="services">Host's services.</param>
@@ -53,6 +60,7 @@ public sealed class HostPlugins
         {
             plugin.Store = store(plugin.Plugin.Id);
             string at = nameof(HostPlugin.OnStarted);
+            int call = _watch.Enter(plugin.Plugin.Id, at);
             try
             {
                 plugin.OnStarted(services);
@@ -62,6 +70,10 @@ public sealed class HostPlugins
             catch (Exception error) when (error is not OutOfMemoryException)
             {
                 throw PluginLoader.Threw(plugin.Plugin.Id, at, error);
+            }
+            finally
+            {
+                _watch.Exit(call);
             }
         }
 
@@ -119,6 +131,7 @@ public sealed class HostPlugins
 
         T Try<T>(Func<T> run, Func<T> failed)
         {
+            int call = _watch.Enter(plugin.Plugin.Id, command.Name);
             try
             {
                 return run();
@@ -127,6 +140,10 @@ public sealed class HostPlugins
             {
                 _failures.Add(plugin, command.Name, error);
                 return failed();
+            }
+            finally
+            {
+                _watch.Exit(call);
             }
         }
     }
