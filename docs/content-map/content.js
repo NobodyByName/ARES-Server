@@ -296,7 +296,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, tramples, shields herself and calls other ARCs, not yet seen in a live run; her gas, flashbangs and smoke are missing. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer and Pop. Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Bully and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, tramples, shields herself and calls other ARCs, not yet seen in a live run; her gas, flashbangs and smoke are missing. After downing its target an ARC immediately drops it and switches to another perceivable player it knows of instead of waiting for awareness or the target interval to expire."
             },
             {
               "name": "ARC spawning",

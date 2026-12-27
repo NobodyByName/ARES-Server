@@ -241,6 +241,37 @@ public sealed partial class ArcAwarenessTests
         Assert.Equal((ArcAiState.Idle, 0UL), (alone.Alertness, alone.Target));
     }
 
+    [Theory]
+    [InlineData(PlayerStateStatus.Dbno, false)]
+    [InlineData(PlayerStateStatus.Dead, false)]
+    [InlineData(PlayerStateStatus.Alive, true)]
+    public void An_unperceivable_target_is_dropped_immediately_and_switches_to_another_player_without_waiting_for_target_interval(PlayerStateStatus status, bool covered)
+    {
+        ArcAwareness wasp = new(Profile);
+        Vector3D feet = new(1000, 0, 0);
+        Vector3D other = new(1500, 300, 0);
+        wasp.Provoke(Player, feet, s_wasp, 0);
+        wasp.Look(s_wasp, [Still(feet), Still(other) with { Target = Other }], null, Look);
+        Assert.Equal((ArcAiState.Combat, Player), (wasp.Alertness, wasp.Target));
+        Assert.True(wasp.AwarenessOf(Other) > 0);
+
+        // Make the current target unperceivable immediately after a look (inside TargetInterval): it drops at once and retargets.
+        wasp.Look(s_wasp, [Still(feet) with { Status = status, Covered = covered }, Still(other) with { Target = Other }], null, Look + (Look / 2));
+        Assert.Equal((0.0, Other), (wasp.AwarenessOf(Player), wasp.Target));
+    }
+
+    [Fact]
+    public void A_downed_target_alone_is_dropped_immediately_without_waiting_for_awareness_decay()
+    {
+        ArcAwareness alone = new(Profile);
+        Vector3D feet = new(1000, 0, 0);
+        alone.Provoke(Player, feet, s_wasp, 0);
+        Assert.Equal((ArcAiState.Combat, Player), (alone.Alertness, alone.Target));
+
+        alone.Look(s_wasp, [Still(feet) with { Status = PlayerStateStatus.Dbno }], null, Look);
+        Assert.Equal((ArcAiState.Idle, 0UL, 0.0), (alone.Alertness, alone.Target, alone.AwarenessOf(Player)));
+    }
+
     [Fact]
     public void A_hit_brings_it_into_combat_at_once_and_once_out_of_sight_it_calms_down_on_the_official_schedule()
     {

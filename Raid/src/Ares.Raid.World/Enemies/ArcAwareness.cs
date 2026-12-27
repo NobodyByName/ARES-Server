@@ -657,12 +657,12 @@ public sealed class ArcAwareness
 
     private void Pick(double now)
     {
-        if (!_repick && Target != 0 && now - _pickedAt < Profile.Alertness.TargetInterval - DueTolerance)
+        Knowledge? current = Known(Target);
+        if (!_repick && current is not null && Candidate(current) && now - _pickedAt < Profile.Alertness.TargetInterval - DueTolerance)
         {
             return;
         }
 
-        Knowledge? current = Known(Target);
         Knowledge? best = current is not null && Candidate(current) ? current : null;
         Dictionary<ulong, Knowledge>.ValueCollection.Enumerator known = _known.Values.GetEnumerator();
         while (known.MoveNext())
