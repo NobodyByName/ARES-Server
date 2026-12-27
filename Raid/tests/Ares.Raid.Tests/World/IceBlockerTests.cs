@@ -6,6 +6,7 @@ using Ares.Common.Maps;
 using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
@@ -128,7 +129,7 @@ public sealed class IceBlockerTests
         IceBlockerStates walls = player.Raid.IceBlockers!;
         FiredShot shot = FirearmRig.InHand(player.Member.Inventory)!;
         Vector3D face = Before(player, 0, 150);
-        double damage = shot.Damage!.Damage.Physical * ArcDamageCalculator.Falloff(player.Raid.GameData.ArcDamage, shot.Damage, 200) * (1 - walls.Design(Wall).BluntResistance);
+        double damage = shot.Damage.Damage.Physical * ArcDamageCalculator.Falloff(player.Raid.GameData.ArcDamage, shot.Damage, 200) * (1 - walls.Design(Wall).BluntResistance);
         Hit(player, shot, face);
         Assert.Equal(100 - damage, walls.View(Wall).Health, 1e-3);
 
@@ -262,7 +263,10 @@ public sealed class IceBlockerTests
     {
         ScriptedPlayer player = Doorway();
         IceBlockerStates walls = player.Raid.IceBlockers!;
+        WorldArcs arcs = player.Raid.Arcs;
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, Before(player, 50000, 5000), default)!;
         ArcWeapon weapon = TestGameData.Arc(Arcs.Wasp).Weapon!;
+        ArcShootingProfile profile = TestGameData.Arc(Arcs.Wasp).Profile.Shooting!;
         Strike(Before(player, 5, 150));
         Assert.Equal(100, walls.View(Wall).Health);
         Strike(Before(player, 0, 150));
@@ -270,7 +274,33 @@ public sealed class IceBlockerTests
         Assert.Equal(100 - (weapon.Damage.Amount * (1 - resistance)), walls.View(Wall).Health, 1e-6);
         return;
 
-        void Strike(Vector3D place) => player.Raid.Arcs.WorldStruck!(weapon, new ArcBulletImpact(place, Vector3.UnitX, -Vector3.UnitX, 0));
+        // A bullet that takes a tenth of a second to a place from 1000 cm in front of it.
+        void Strike(Vector3D place)
+        {
+            double now = player.Raid.Clock();
+            Vector3D muzzle = place with { X = place.X + 1000 };
+            ArcBulletImpact impact = new(place, Vector3.UnitX, -Vector3.UnitX, 0.1);
+            ((IArcSurroundings)arcs).Launch(arc, weapon, muzzle, now, new ArcBulletFlight(muzzle, new Vector3(-10000, 0, 0), 5000, 0, impact, profile));
+            arcs.Advance(now + 0.2);
+        }
+    }
+
+    /// <summary>The foot of a giant on its way is asked for whom it would hit, tick after tick.</summary>
+    [Fact]
+    public void An_explosion_of_an_arc_breaks_a_wall_only_when_it_goes_off()
+    {
+        ScriptedPlayer player = Doorway();
+        IceBlockerStates walls = player.Raid.IceBlockers!;
+        IArcSurroundings arcs = player.Raid.Arcs;
+        WorldArc arc = player.Raid.Arcs.Spawn(Arcs.Wasp, Before(player, 50000, 5000), default)!;
+        _ = arcs.WouldReach(arc, Explosion(400), Before(player, 100, 10));
+        Assert.Equal(100, walls.View(Wall).Health);
+        _ = arcs.Reach(arc, Explosion(400), Before(player, 100, 10));
+        Assert.Equal(100 - (40 * 0.75), walls.View(Wall).Health, 0.1);
+
+        // A missile that hits the wall deals all of its damage, wherever it hits.
+        _ = arcs.Reach(arc, Explosion(400), Before(player, 5, 150));
+        Assert.Equal(100 - (40 * 0.75) - 40, walls.View(Wall).Health, 0.1);
     }
 
     private static RaidGameData Data()

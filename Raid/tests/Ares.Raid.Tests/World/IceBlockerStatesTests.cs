@@ -82,19 +82,19 @@ public sealed class IceBlockerStatesTests
         // A step after each interval, also when several pass at once. The upper part is there from the first one on.
         walls.Advance(10 + Delay + Interval);
         Assert.Equal(new IceBlockerView(Step, IceBlockerState.Resetting, IceBlockerCollision.Half, Step / 100, Step / 100, IceBlockerHealthChange.Heal), walls.View(0));
-        double half = 10 + Delay + (50 / Step * Interval);
-        walls.Advance(half);
+        const double Half = 10 + Delay + (50 / Step * Interval);
+        walls.Advance(Half);
         Assert.Equal((IceBlockerState.Resetting, 50.0, IceBlockerCollision.Half), Shown(walls));
         _ = walls.TakeGone();
-        walls.Advance(half + Interval);
+        walls.Advance(Half + Interval);
         Assert.Equal((IceBlockerState.Resetting, 50 + Step, IceBlockerCollision.Full), Shown(walls));
 
         // What rested on the upper part rests on the whole wall now, but it is another body.
         Assert.Equal([(0, DoorPartKind.HalfIceWall)], walls.TakeGone());
 
-        walls.Advance(half + (50 / Step * Interval));
+        walls.Advance(Half + (50 / Step * Interval));
         Assert.Equal(s_whole, walls.View(0));
-        walls.Advance(half + 1000);
+        walls.Advance(Half + 1000);
         Assert.Equal(s_whole, walls.View(0));
     }
 
@@ -130,27 +130,27 @@ public sealed class IceBlockerStatesTests
     [Fact]
     public void In_a_flash_freeze_a_wall_freezes_again_sooner()
     {
-        bool cold = false;
-        IceBlockerStates walls = new([Wall(), Wall("Outside") with { Location = new Vector3D(5000, 0, 0) }], place => cold && place.X < 1000);
+        bool[] cold = [false];
+        IceBlockerStates walls = new([Wall(), Wall("Outside") with { Location = new Vector3D(5000, 0, 0) }], place => cold[0] && place.X < 1000);
         Assert.True(walls.Hurt(0, ArcDamageType.Explosive, 100, 0));
         Assert.True(walls.Hurt(1, ArcDamageType.Explosive, 100, 0));
         walls.Advance(100);
 
         // One that comes over a wall that waits already leaves it the shorter wait, and no more once it is over.
-        cold = true;
+        cold[0] = true;
         walls.Advance(101);
         walls.Advance(110);
-        cold = false;
+        cold[0] = false;
         walls.Advance(101 + FlashFreezeDelay - 1);
         Assert.Equal(IceBlockerState.Destroyed, walls.View(0).State);
         walls.Advance(101 + FlashFreezeDelay);
         Assert.Equal((IceBlockerState.Resetting, IceBlockerState.Destroyed), (walls.View(0).State, walls.View(1).State));
 
         // One that comes just before the wait is over anyway does not lengthen it.
-        IceBlockerStates late = new([Wall()], _ => cold);
+        IceBlockerStates late = new([Wall()], _ => cold[0]);
         Assert.True(late.Hurt(0, ArcDamageType.Explosive, 60, 0));
         late.Advance(Delay - 5);
-        cold = true;
+        cold[0] = true;
         late.Advance(Delay - 4);
         late.Advance(Delay);
         Assert.Equal(IceBlockerState.Resetting, late.View(0).State);

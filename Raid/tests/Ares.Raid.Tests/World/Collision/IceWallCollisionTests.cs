@@ -108,12 +108,10 @@ public sealed class IceWallCollisionTests
     /// <returns>The middle of the raider on one side of the wall and on the other.</returns>
     internal static (Vector3D From, Vector3D To) Through(MapCollision map, int whole, Vector3D foot)
     {
-        BodyPlacement placement = map.Placements[whole];
-        CollisionBox box = map.Bodies[placement.BodyIndex].Boxes[0];
-        Vector3 size = box.HalfExtents * Vector3.Abs(placement.Scale);
-        Vector3 across = Vector3.Transform(size.X < size.Y ? Vector3.UnitX : Vector3.UnitY, placement.Rotation);
+        (int body, _, Vector3D centre, Quaternion rotation, Vector3 scale, _, _) = map.Placements[whole];
+        Vector3 size = map.Bodies[body].Boxes[0].HalfExtents * Vector3.Abs(scale);
+        Vector3 across = Vector3.Transform(size.X < size.Y ? Vector3.UnitX : Vector3.UnitY, rotation);
         float reach = Math.Min(size.X, size.Y) + 60;
-        Vector3D centre = placement.Translation;
         double height = foot.Z + s_raider.HalfHeight + 15;
         return (new Vector3D(centre.X - (across.X * reach), centre.Y - (across.Y * reach), height), new Vector3D(centre.X + (across.X * reach), centre.Y + (across.Y * reach), height));
     }

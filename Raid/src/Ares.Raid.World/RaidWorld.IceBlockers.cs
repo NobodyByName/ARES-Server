@@ -11,14 +11,17 @@ using Ares.Structs.Game.World;
 namespace Ares.Raid.World;
 
 /// <content>
-/// The walls of ice of Pendola Pass, and what breaks them: the bullets, burns and blows of raiders, the bullets of ARCs, and
-/// explosions. What an ARC does in other ways, such as ramming, its flames, its laser or its shrapnel, leaves them alone: whether
-/// it reaches them is not known.
+/// The walls of ice of Pendola Pass, and what breaks them: the bullets, burns and blows of raiders, the bullets and flying
+/// fragments of ARCs, and explosions. What an ARC does in other ways, such as ramming, its flames, its laser or the wave its
+/// fragments come with, leaves them alone: whether it reaches them is not known.
 /// </content>
 public sealed partial class RaidWorld
 {
     // How far (cm) from the surface of a wall a bullet that hit something may have ended to have hit the wall.
     private const double SurfaceTolerance = 1;
+
+    // How far (cm) from the surface of a wall an explosion goes off that hit it: missiles explode 5 cm in front of what they hit.
+    private const double DirectHitReach = 6;
 
     /// <summary>The raid's walls of ice, or null on a map without any. Advanced on the game loop only.</summary>
     public IceBlockerStates? IceBlockers { get; }
@@ -30,14 +33,14 @@ public sealed partial class RaidWorld
     /// <returns>Each of them, with the placed bodies it is in the way with (see <see cref="DoorCollision.Wall"/>).</returns>
     internal IEnumerable<(int Wall, IReadOnlyList<int> Bodies)> StandingWalls()
     {
-        if (IceBlockers is not { } walls || Collision?.Doors is not { } parts)
+        if (IceBlockers is null || Collision?.Doors is not { } parts)
         {
             yield break;
         }
 
-        for (int wall = 0; wall < walls.Count; wall++)
+        for (int wall = 0; wall < IceBlockers.Count; wall++)
         {
-            if (parts.Wall(wall, walls.View(wall).Collision) is { Count: > 0 } bodies)
+            if (parts.Wall(wall, IceBlockers.View(wall).Collision) is { Count: > 0 } bodies)
             {
                 yield return (wall, bodies);
             }
@@ -70,11 +73,13 @@ public sealed partial class RaidWorld
     {
         foreach ((int wall, IReadOnlyList<int> bodies) in StandingWalls())
         {
-            if (Collision!.Touches(bodies, impact.Point, impact.Point, SurfaceTolerance))
+            if (!Collision!.Touches(bodies, impact.Point, impact.Point, SurfaceTolerance))
             {
-                _ = IceBlockers!.Hurt(wall, weapon.Damage.Type, weapon.Damage.Amount, WorldSeconds(Clock()));
-                return;
+                continue;
             }
+
+            _ = IceBlockers!.Hurt(wall, weapon.Damage.Type, weapon.Damage.Amount, WorldSeconds(Clock()));
+            return;
         }
     }
 
@@ -98,7 +103,7 @@ public sealed partial class RaidWorld
 
     // The share of an explosion's damage a wall of ice takes. The game looks from the explosion to the foot of the wall: with
     // anything but the wall in between, it takes none, and one it sees counts as near as its middle or as the place it sees,
-    // whichever is nearer. Of a wall with only its upper part left it mostly sees the floor and the frame of the door instead.
+    // whichever is nearer. What hits the wall itself deals it all of its damage. Of a wall with only its upper part left it mostly sees the floor and the frame of the door instead.
     private double BlastShare(ArcExplosion explosion, Vector3D origin, Vector3D foot, IReadOnlyList<int> bodies)
     {
         if (!Collision!.Touches(bodies, origin, origin, explosion.Area.Radius))
@@ -106,7 +111,8 @@ public sealed partial class RaidWorld
             return 0;
         }
 
-        double middle = ArcExplosionRules.Share(explosion.Area, 0, ArcRoutes.Distance(origin, Collision.Middle(bodies)));
+        double middle = Collision.Touches(bodies, origin, origin, DirectHitReach) ? 1
+            : ArcExplosionRules.Share(explosion.Area, 0, ArcRoutes.Distance(origin, Collision.Middle(bodies)));
         if (!explosion.Area.Occluded)
         {
             return middle;

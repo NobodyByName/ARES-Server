@@ -30,8 +30,9 @@ public readonly record struct IceBlockerView(
 /// <remarks>
 /// The numbers are the game's. When it uses some of them is not known, so the walls go by what their names say: that each
 /// damage starts the wait for the refreezing anew, that a wall that is only damaged refreezes too, that a flash freeze over a
-/// wall shortens the wait, and that a wall blocks fully again as soon as it has more than half its health. One that freezes
-/// again does not look who stands in the doorway: getting out of the ice is up to the movement of their client.
+/// wall shortens the wait, and that a wall blocks fully again as soon as it has more than half its health. That fire leaves the
+/// cracks as they are, that the first step of the refreezing follows one interval after the wait, and that cracks and melting
+/// go back with the health are guesses as well. One that freezes again does not look who stands in the doorway: getting out of the ice is up to the movement of their client.
 /// </remarks>
 public sealed class IceBlockerStates
 {
