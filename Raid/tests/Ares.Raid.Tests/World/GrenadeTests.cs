@@ -1,13 +1,19 @@
+using System.Numerics;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -44,6 +50,16 @@ public sealed class GrenadeTests
             true,
             [],
             new ArcAttackDamage(ArcDamageType.Explosive, 80)));
+
+    // A flat floor whose top is at height 0.
+    private static CollisionWorld Floor()
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("floor", boxes: [SyntheticMaps.Box(new Vector3(100000, 100000, 10))])), cell,
+            SyntheticMaps.At(0, 0, -10), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+        return new CollisionWorld(builder.Build());
+    }
 
     private static ReplicationContext CreateReplication() => new(
         GameReplication.Catalog,
@@ -145,6 +161,37 @@ public sealed class GrenadeTests
         WorldGrenades grenades = new(collision: null, _ => { });
         RaidGrenade thrown = grenades.Throw(s_owner, HeGrenade(maxLaunchVelocity: 2000), default, down, radius: 7, now: 0, takenAlong: falling);
         Assert.Equal(new Vector3D(300, -100, -2350), thrown.Velocity);
+    }
+
+    [Fact]
+    public void A_ball_that_slides_onto_a_surface_rolls_on_with_five_sevenths_of_its_speed()
+    {
+        (Vector3D velocity, Vector3D spin) = WorldGrenades.Rolled(new Vector3D(700, 0, 30), default, Vector3.UnitZ, radius: 7);
+        Assert.Equal((500.0, 0.0, 30.0), (Math.Round(velocity.X, 6), Math.Round(velocity.Y, 6), Math.Round(velocity.Z, 6)));
+        Assert.InRange(ArcRoutes.Distance(spin, new Vector3D(0, 500.0 / 7, 0)), 0, 1e-9);
+
+        (Vector3D rolling, Vector3D same) = WorldGrenades.Rolled(velocity, spin, Vector3.UnitZ, radius: 7);
+        Assert.InRange(ArcRoutes.Distance(rolling, velocity), 0, 1e-9);
+        Assert.InRange(ArcRoutes.Distance(same, spin), 0, 1e-9);
+    }
+
+    [Fact]
+    public void A_grenade_rolls_out_after_it_lands()
+    {
+        WorldGrenades grenades = new(Floor(), _ => { });
+        RaidGrenade thrown = grenades.Throw(s_owner, HeGrenade(), new Vector3D(0, 0, 150), new Vector3D(1, 0, 0), radius: 7.05, now: 0);
+        double now = 0;
+        while (now < 2.9 && (thrown.Location.Z > 8 || now < 0.5))
+        {
+            grenades.Tick(now += BouncingBall.StepSeconds);
+        }
+
+        double landed = thrown.Location.X;
+        grenades.Tick(2.95);
+        double rolled = thrown.Location.X - landed;
+        Assert.InRange(landed, 2600, 2800);
+        Assert.InRange(rolled, 350, 430);
+        Assert.InRange(thrown.Velocity.X, 0, 30);
     }
 
     [Fact]

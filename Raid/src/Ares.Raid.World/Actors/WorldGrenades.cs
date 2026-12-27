@@ -1,4 +1,6 @@
+using System.Numerics;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 
@@ -55,6 +57,10 @@ public sealed class RaidGrenade(
 
     internal BouncingBall? Ball { get; set; }
 
+    internal double Radius { get; init; }
+
+    internal Vector3D Spin { get; set; }
+
     internal int Stepped { get; set; }
 }
 
@@ -77,10 +83,16 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
     private const double StraightDown = -0.97;
 
     // Of its body: the share of its speed the air takes in a second, and the share of its speed into a surface it bounces back with
-    // (its physical material's, the lowest that counts). The material also makes it roll instead of slide. How far is not known, so
-    // nothing takes its speed along a surface yet.
+    // (its physical material's, the lowest that counts).
     private const double Damping = 0.01;
     private const double Bounciness = 0.1;
+
+    // It is a ball whose material grips every surface (its friction is 500), so it rolls instead of sliding. How far follows from its
+    // body: the share of its spin it loses in a second, how fast a body of the engine may spin at most, in radians per second, and
+    // how a solid ball's mass is spread. No throw was compared with the official game's.
+    private const double SpinDamping = 8;
+    private const double MaxSpin = 20 * Math.PI;
+    private const double SolidBall = 2.0 / 5;
 
     private readonly Action<RaidGrenade> _onDetonate = onDetonate ?? throw new ArgumentNullException(nameof(onDetonate));
     private readonly List<RaidGrenade> _all = [];
@@ -162,9 +174,45 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
         RaidGrenade grenade = new(_all.Count, owner, definition, now, definition.FuseSeconds!.Value, origin, rotation, velocity)
         {
             Ball = new BouncingBall(origin, velocity, radius, collision, Damping),
+            Radius = radius,
         };
         _all.Add(grenade);
         return grenade;
+    }
+
+    /// <summary>What a surface that a ball grips does to it: the point that touches stops sliding, which turns speed into spin or back.</summary>
+    /// <param name="velocity">The ball's velocity, in centimetres per second.</param>
+    /// <param name="spin">Its spin, in radians per second about each axis.</param>
+    /// <param name="normal">The surface's normal (unit), towards the ball.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <returns>Its velocity and spin afterwards.</returns>
+    internal static (Vector3D Velocity, Vector3D Spin) Rolled(Vector3D velocity, Vector3D spin, Vector3 normal, double radius)
+    {
+        Vector3D up = new(normal.X, normal.Y, normal.Z);
+        Vector3D turning = Cross(spin, up);
+        double into = (velocity.X * up.X) + (velocity.Y * up.Y) + (velocity.Z * up.Z);
+        Vector3D sliding = new(velocity.X - (up.X * into) - (turning.X * radius), velocity.Y - (up.Y * into) - (turning.Y * radius), velocity.Z - (up.Z * into) - (turning.Z * radius));
+
+        const double Lost = SolidBall / (1 + SolidBall);
+        Vector3D gained = Cross(up, sliding);
+        double turned = (1 - Lost) / radius;
+        return (new Vector3D(velocity.X - (sliding.X * Lost), velocity.Y - (sliding.Y * Lost), velocity.Z - (sliding.Z * Lost)),
+            new Vector3D(spin.X + (gained.X * turned), spin.Y + (gained.Y * turned), spin.Z + (gained.Z * turned)));
+    }
+
+    private static Vector3D Cross(Vector3D a, Vector3D b) => new((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
+
+    // A step's loss of spin, and the most there can be.
+    private static Vector3D Slowed(Vector3D spin)
+    {
+        double speed = ArcRoutes.Distance(spin, default);
+        double kept = 1 - (SpinDamping * BouncingBall.StepSeconds);
+        if (speed * kept > MaxSpin)
+        {
+            kept = MaxSpin / speed;
+        }
+
+        return new Vector3D(spin.X * kept, spin.Y * kept, spin.Z * kept);
     }
 
     /// <summary>Advances live grenades to <paramref name="now"/> using fixed-step <see cref="BouncingBall"/> motion and detonates expired fuses.</summary>
@@ -183,7 +231,12 @@ public sealed class WorldGrenades(CollisionWorld? collision, Action<RaidGrenade>
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
                 while (grenade.Stepped < target)
                 {
-                    ball.Step(normal => BouncingBall.Bounced(ball.Velocity, normal, Bounciness));
+                    grenade.Spin = Slowed(grenade.Spin);
+                    ball.Step(normal =>
+                    {
+                        (Vector3D velocity, grenade.Spin) = Rolled(BouncingBall.Bounced(ball.Velocity, normal, Bounciness), grenade.Spin, normal, grenade.Radius);
+                        return velocity;
+                    });
                     grenade.Stepped++;
                 }
 
