@@ -222,7 +222,7 @@ public sealed class BackendRoutes
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
-        Player(Post, ProgressionPaths.ReconcileQuests, (_, player) => player.Inventory.ReconcileQuests(time.GetUtcNow()), TimeSpan.FromSeconds(20));
+        Player(Post, ProgressionPaths.ReconcileQuests, (_, player) => player.Inventory.ReconcileQuests(), TimeSpan.FromSeconds(20));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));

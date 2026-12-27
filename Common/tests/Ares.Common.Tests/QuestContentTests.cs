@@ -1,0 +1,119 @@
+using Ares.Common.Game.Content;
+using Ares.Common.Game.Quests;
+using Ares.Common.Testing;
+using Ares.Structs.Backend.Progression;
+
+namespace Ares.Common.Tests;
+
+/// <summary><c>quests.json</c> in a content folder.</summary>
+public sealed class QuestContentTests : IDisposable
+{
+    private readonly string _directory = Path.Combine(Path.GetTempPath(), "ares-quests-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_directory))
+        {
+            Directory.Delete(_directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void A_quest_is_read_with_its_goal_tree()
+    {
+        QuestDefinition quest = Assert.Single(Load(TestQuests.Quest(1, [],
+            TestQuests.Group(10, QuestObjectiveNodeKinds.Sequence, 11, 12),
+            TestQuests.Goal(11, QuestActionTypes.VisitPoi, 1, ("Location", "-5"), ("SquadMatesCount", ""), ("OnlyOnce", "true")),
+            TestQuests.Goal(12, QuestActionTypes.Deliver, 3, (QuestParameters.Item, "77")) with { Optional = true })));
+
+        Assert.Equal((1, QuestGoalKind.Sequence), (quest.Id, quest.Root.Kind));
+        Assert.Equal([11, 12], quest.Root.Children.Select(goal => goal.Id));
+        Assert.Equal([10, 11, 12], quest.Goals.Keys.Order());
+        QuestAction visit = quest.Goals[11].Action!;
+        Assert.Equal((-5L, 0L, false), (visit.Number("Location"), visit.Number("SquadMatesCount"), visit.CountsOwnedItems));
+        Assert.True(visit.Flag("OnlyOnce"));
+        Assert.True(visit.Flag("SquadMatesCount", missing: true));
+        Assert.False(visit.Flag("Unknown"));
+        Assert.True(quest.Goals[12].Action!.CountsOwnedItems);
+        Assert.True(quest.Goals[12].Optional);
+    }
+
+    [Theory]
+    [InlineData(QuestObjectiveNodeKinds.AllOf, 0, 0, false)]
+    [InlineData(QuestObjectiveNodeKinds.AllOf, 2, 0, false)]
+    [InlineData(QuestObjectiveNodeKinds.AllOf, 2, 1, true)]
+    [InlineData(QuestObjectiveNodeKinds.Sequence, 1, 1, false)]
+    [InlineData(QuestObjectiveNodeKinds.Sequence, 2, 1, true)]
+    [InlineData(QuestObjectiveNodeKinds.AnyOf, 0, 1, true)]
+    [InlineData(QuestObjectiveNodeKinds.AnyOfExclusive, 1, 0, false)]
+    [InlineData(QuestObjectiveNodeKinds.AnyOfExclusive, 2, 0, true)]
+    [InlineData(QuestObjectiveNodeKinds.NOf, 2, 0, false)]
+    [InlineData(QuestObjectiveNodeKinds.NOf, 2, 1, true)]
+    public void A_group_is_done_by_its_kind_and_optional_goals_do_not_hold_it_up(string kind, int first, int second, bool done)
+    {
+        QuestDefinition quest = Assert.Single(Load(TestQuests.Quest(1, [],
+            TestQuests.Group(10, kind, 11, 12, 13) with { RequiredCount = kind == QuestObjectiveNodeKinds.NOf ? 2 : 0 },
+            TestQuests.Goal(11, QuestActionTypes.Ping, 2),
+            TestQuests.Goal(12, QuestActionTypes.Photo),
+            TestQuests.Goal(13, QuestActionTypes.Interact) with { Optional = true })));
+
+        Assert.Equal(done, quest.Root.IsDone(id => id switch
+        {
+            11 => first,
+            12 => second,
+            _ => 0,
+        }));
+    }
+
+    [Fact]
+    public void Quests_that_contradict_themselves_are_refused()
+    {
+        QuestObjectiveNode goal = TestQuests.Goal(10, QuestActionTypes.Ping);
+        QuestDescription quest = TestQuests.Quest(1, [], goal);
+
+        Refused("defines quest 1 twice", quest, TestQuests.Quest(1, [], TestQuests.Goal(11, QuestActionTypes.Ping)));
+        Refused("defines goal 10 twice", quest, TestQuests.Quest(2, [], goal));
+        Refused("must have a title", quest with { Title = " " });
+        Refused("positive amounts", quest with { CompleteRewardPackage = TestQuests.Reward((5, 0)) });
+        Refused("autoAccept", quest with { AutoAccept = true });
+        Refused("names goal 9", quest with { RootObjectiveGameAssetId = 9 });
+        Refused("which no group holds", TestQuests.Quest(1, [], goal, TestQuests.Goal(11, QuestActionTypes.Ping)));
+        Refused("another group holds too", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10, 10), goal));
+        Refused("unknown kind", TestQuests.Quest(1, [], TestQuests.Group(9, "SOME_OF", 10), goal));
+        Refused("requiredCount", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.NOf, 10), goal));
+        Refused("must have an action", TestQuests.Quest(1, [], goal with { Action = null }));
+        Refused("unknown roundConstraint", TestQuests.Quest(1, [], goal with { RoundConstraint = "IN_TWO_ROUNDS" }));
+        Refused("unknown action Dance", TestQuests.Quest(1, [], TestQuests.Goal(10, "Dance")));
+        Refused("positive amount", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 0)));
+        Refused("no whole number", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 1, ("Location", "north"))));
+        Refused("parameter Location twice", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping, 1, ("Location", "1"), ("Location", "2"))));
+        Refused("must name an item", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain)));
+    }
+
+    [Fact]
+    public void Quests_that_never_open_are_refused()
+    {
+        QuestDescription first = TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping));
+        QuestDescription second = TestQuests.Quest(2, [3], TestQuests.Goal(20, QuestActionTypes.Ping));
+        QuestDescription third = TestQuests.Quest(3, [1, 2], TestQuests.Goal(30, QuestActionTypes.Ping));
+
+        Assert.Equal([1], Load(first).Select(quest => quest.Id));
+        Refused("waits for quest 3", first, second);
+        Refused("quest 2 never opens", first, second, third);
+        Refused("in state ACCEPTED", first, second with { QuestEdges = [new QuestEdge(1, QuestStatuses.Accepted)] });
+    }
+
+    private IReadOnlyList<QuestDefinition> Load(params IReadOnlyList<QuestDescription> quests)
+    {
+        ShippedContent.CopyTo(_directory);
+        TestQuests.Write(_directory, quests);
+        return AresContent.Load(_directory).Quests;
+    }
+
+    private void Refused(string problem, params IReadOnlyList<QuestDescription> quests)
+    {
+        AresContentException error = Assert.Throws<AresContentException>(() => Load(quests));
+        Assert.Contains(AresContent.QuestsFile, error.Message, StringComparison.Ordinal);
+        Assert.Contains(problem, error.Message, StringComparison.Ordinal);
+    }
+}

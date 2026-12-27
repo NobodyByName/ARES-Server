@@ -41,7 +41,6 @@ public sealed class InventoryCatalog
     private readonly double _fieldRepairMultiplier;
     private readonly IReadOnlyList<EnvoyWeek> _envoyWeeks;
     private readonly IReadOnlyList<ItemDescription> _servedItems;
-    private readonly Dictionary<int, QuestDefinition> _questsById;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
     private readonly Lock _servedLock = new();
@@ -170,16 +169,8 @@ public sealed class InventoryCatalog
         RecipeUnlocks = [.. content.RecipeUnlocks.Select(item => item.GameAssetId)];
         Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId, Skills.LevelReward);
         Quests = content.Quests;
-        _questsById = Quests.ToDictionary(quest => quest.GameAssetId);
-        foreach (QuestDefinition quest in Quests)
-        {
-            if (quest.Reward.Items.FirstOrDefault(reward => !_technicalNames.ContainsValue(reward.Item)) is { } unknownReward)
-            {
-                throw new AresContentException($"Quest {quest.GameAssetId} of {AresContent.QuestsFile} rewards unknown item {unknownReward.Item}.");
-            }
-        }
-
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems, Levels, Skills.Tree.Table, [.. Quests.Select(quest => quest.ToDescription())]).ItemDescriptions.ItemDescriptions;
+        QuestBook = new QuestBook(Quests);
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
@@ -267,11 +258,11 @@ public sealed class InventoryCatalog
     /// <summary>The skill tree and what it takes to show a player theirs.</summary>
     public SkillCatalog Skills { get; }
 
-    /// <summary>The configured quests, in serving order.</summary>
+    /// <summary>The quests, in serving order.</summary>
     public IReadOnlyList<QuestDefinition> Quests { get; }
 
-    /// <summary>The quest with <paramref name="questId"/>, or null.</summary>
-    public QuestDefinition? Quest(int questId) => _questsById.GetValueOrDefault(questId);
+    /// <summary>Which of the quests a player has, and how far they are.</summary>
+    internal QuestBook QuestBook { get; }
 
     /// <summary>The skill points a player with <paramref name="experience"/> in total has earned, spent or not.</summary>
     internal int SkillPointsEarned(long experience) => Skills.Tree.PointsEarned(Levels.PlayerLevel(experience).Level, experience);
@@ -556,8 +547,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table,
-                Quests.Count == 0 ? null : [.. Quests.Select(quest => quest.ToDescription())]);
+            GameDataResponse data = BackendContent.GameData([.. Quests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

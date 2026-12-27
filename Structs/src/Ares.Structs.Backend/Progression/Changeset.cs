@@ -31,11 +31,12 @@ public sealed record ItemChanges(
     [property: JsonPropertyName("updated")] IReadOnlyList<InventoryItem> Updated,
     [property: JsonPropertyName("deleted")] IReadOnlyList<string> Deleted);
 
+/// <summary>Quests a change created or updated, each with all its goals; the element of the lists of single goals is not decoded yet.</summary>
 public sealed record QuestChanges(
     [property: JsonPropertyName("created")] IReadOnlyList<QuestState> Created,
     [property: JsonPropertyName("updated")] IReadOnlyList<QuestState> Updated,
-    [property: JsonPropertyName("createdObjectives")] IReadOnlyList<QuestObjectiveState> CreatedObjectives,
-    [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<QuestObjectiveState> UpdatedObjectives);
+    [property: JsonPropertyName("createdObjectives")] IReadOnlyList<UnknownQuestObjective> CreatedObjectives,
+    [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<UnknownQuestObjective> UpdatedObjectives);
 
 public sealed record StatChanges(
     [property: JsonPropertyName("scopedPlayerStats")] IReadOnlyList<UnknownScopedPlayerStat> ScopedPlayerStats);
@@ -105,8 +106,6 @@ public sealed record CodexEntriesResponse([property: JsonPropertyName("entries")
 
 /// <summary>Response of <c>POST /v1/pioneer/projects/list</c>.</summary>
 public sealed record ProjectsResponse([property: JsonPropertyName("projects")] IReadOnlyList<UnknownProject> Projects);
-
-public sealed record UnknownQuest;
 
 public sealed record UnknownQuestObjective;
 

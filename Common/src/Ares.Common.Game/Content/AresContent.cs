@@ -166,7 +166,7 @@ public sealed class AresContent
     /// <summary>The skill tree, and the skill points a player level gives.</summary>
     public const string SkillTreeFile = "skill-tree.json";
 
-    /// <summary>The configured quests, their objectives and their rewards.</summary>
+    /// <summary>The quests: who gives them, their goals and rewards, and which quests come before them.</summary>
     public const string QuestsFile = "quests.json";
 
     private readonly LootSpawnDocument _lootSpawn;
@@ -201,7 +201,7 @@ public sealed class AresContent
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
         _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
-        Quests = QuestContent.Resolve(Read<QuestsDocument>(QuestsFile), problem => Invalid(QuestsFile, problem));
+        Quests = QuestContent.Resolve(Read<IReadOnlyList<QuestDescription>>(QuestsFile), problem => Invalid(QuestsFile, problem));
         BreachItems = BreachItemsContent.Settings(Read<BreachItemsDocument>(BreachItemsFile), problem => Invalid(BreachItemsFile, problem));
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
@@ -521,7 +521,7 @@ public sealed class AresContent
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public ExperienceRules Experience { get; }
 
-    /// <summary>The configured quests, in serving order.</summary>
+    /// <summary>The quests, in serving order.</summary>
     public IReadOnlyList<QuestDefinition> Quests { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>

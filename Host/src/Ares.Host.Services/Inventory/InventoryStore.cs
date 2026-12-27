@@ -133,7 +133,6 @@ public sealed partial class InventoryStore
                 Workshop = candidate.Workshop ?? new PlayerWorkshop([.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
                 Scrappy = candidate.Scrappy ?? new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
                 Skills = Catalog.Skills.Tree.Fit(candidate.Skills),
-                Quests = WithAutoAcceptedQuests(candidate.Quests, now.ToUnixTimeMilliseconds()),
             };
 
             // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, which
@@ -436,12 +435,12 @@ public sealed partial class InventoryStore
             if (freeLoadout is not null)
             {
                 PlayerInventory synthetic = new(_state.Revision, new PlayerStash(0, []), freeLoadout);
-                PlayerLoadout free = InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks);
+                PlayerLoadout free = WithQuests(InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks));
                 Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, free, IsFreeLoadout: true) { FreeLoadoutState = freeLoadout });
                 return free;
             }
 
-            PlayerLoadout loadout = InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks);
+            PlayerLoadout loadout = WithQuests(InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks));
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
         }

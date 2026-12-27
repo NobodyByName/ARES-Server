@@ -1,146 +1,170 @@
-using System.Text.Json.Serialization;
+using System.Globalization;
 using Ares.Common.Game.Content;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Game.Quests;
 
-/// <summary>Supported quest objective kinds in the ARES quests skeleton.</summary>
-public static class QuestObjectiveKinds
-{
-    public const string ExtractRaid = "extract_raid";
-    public const string CompleteRaid = "complete_raid";
-    public const string CollectItem = "collect_item";
-    public const string DealDamage = "deal_damage";
-    public const string KillEnemy = "kill_enemy";
-
-    public static IReadOnlySet<string> All { get; } = new HashSet<string>(StringComparer.Ordinal)
-    {
-        ExtractRaid,
-        CompleteRaid,
-        CollectItem,
-        DealDamage,
-        KillEnemy,
-    };
-}
-
-/// <summary>An item reward granted when a quest is claimed.</summary>
-public sealed record QuestRewardItem(
-    [property: JsonPropertyName("item")] string Item,
-    [property: JsonPropertyName("amount")] long Amount);
-
-/// <summary>Rewards granted when a quest is claimed.</summary>
-public sealed record QuestRewardDefinition(
-    [property: JsonPropertyName("experience")] long Experience,
-    [property: JsonPropertyName("items")] IReadOnlyList<QuestRewardItem> Items);
-
-/// <summary>One objective inside a quest definition.</summary>
-public sealed record QuestObjectiveDefinition(
-    [property: JsonPropertyName("id")] string Id,
-    [property: JsonPropertyName("kind")] string Kind,
-    [property: JsonPropertyName("target")] long Target,
-    [property: JsonPropertyName("targetItem")] string? TargetItem = null,
-    [property: JsonPropertyName("targetTag")] string? TargetTag = null,
-    [property: JsonPropertyName("description")] string? Description = null);
-
-/// <summary>A configured quest loaded from <c>content/quests.json</c>.</summary>
-public sealed record QuestDefinition(
-    [property: JsonPropertyName("gameAssetId")] int GameAssetId,
-    [property: JsonPropertyName("title")] string Title,
-    [property: JsonPropertyName("description")] string Description,
-    [property: JsonPropertyName("trader")] string Trader,
-    [property: JsonPropertyName("tags")] IReadOnlyList<string> Tags,
-    [property: JsonPropertyName("prerequisiteQuestIds")] IReadOnlyList<int> PrerequisiteQuestIds,
-    [property: JsonPropertyName("objectives")] IReadOnlyList<QuestObjectiveDefinition> Objectives,
-    [property: JsonPropertyName("reward")] QuestRewardDefinition Reward,
-    [property: JsonPropertyName("autoAccept")] bool AutoAccept = false)
-{
-    /// <summary>Projects this definition to the game-data wire description.</summary>
-    public QuestDescription ToDescription() => new(GameAssetId, Title, Description, [], [], [], Tags);
-}
-
-/// <summary>Root JSON document for <c>content/quests.json</c>.</summary>
-internal sealed record QuestsDocument(
-    [property: JsonPropertyName("quests")] IReadOnlyList<QuestDefinition> Quests);
-
-/// <summary>Validates configured quest definitions.</summary>
+/// <summary>Checks the quests of <c>content/quests.json</c> and builds their goal trees.</summary>
 internal static class QuestContent
 {
-    internal static IReadOnlyList<QuestDefinition> Resolve(QuestsDocument document, Func<string, AresContentException> invalid)
+    private static readonly Dictionary<string, QuestGoalKind> s_kinds = new(StringComparer.Ordinal)
     {
-        if (document.Quests.Count == 0)
+        [QuestObjectiveNodeKinds.Atomic] = QuestGoalKind.Atomic,
+        [QuestObjectiveNodeKinds.AllOf] = QuestGoalKind.AllOf,
+        [QuestObjectiveNodeKinds.AnyOf] = QuestGoalKind.AnyOf,
+        [QuestObjectiveNodeKinds.AnyOfExclusive] = QuestGoalKind.AnyOfExclusive,
+        [QuestObjectiveNodeKinds.Sequence] = QuestGoalKind.Sequence,
+        [QuestObjectiveNodeKinds.NOf] = QuestGoalKind.NOf,
+    };
+
+    private static readonly HashSet<string> s_actions = new(StringComparer.Ordinal)
+    {
+        QuestActionTypes.Damage,
+        QuestActionTypes.Deliver,
+        QuestActionTypes.DestroyConstructablePart,
+        QuestActionTypes.HealInstance,
+        QuestActionTypes.Interact,
+        QuestActionTypes.KillEnemy,
+        QuestActionTypes.Obtain,
+        QuestActionTypes.Photo,
+        QuestActionTypes.Ping,
+        QuestActionTypes.VisitPoi,
+    };
+
+    /// <summary>The checked quests, in the order of the file.</summary>
+    /// <exception cref="AresContentException">A quest contradicts itself or another one.</exception>
+    internal static IReadOnlyList<QuestDefinition> Resolve(IReadOnlyList<QuestDescription> descriptions, Func<string, AresContentException> invalid)
+    {
+        if (descriptions.GroupBy(quest => quest.GameAssetId).FirstOrDefault(group => group.Key == 0 || group.Count() > 1) is { } repeated)
         {
-            return [];
+            throw invalid($"defines quest {repeated.Key} twice, or it is 0");
         }
 
-        Dictionary<int, QuestDefinition> byId = [];
-        foreach (QuestDefinition quest in document.Quests)
+        if (descriptions.SelectMany(quest => quest.QuestObjectiveNodes).GroupBy(node => node.GameAssetId).FirstOrDefault(group => group.Key == 0 || group.Count() > 1) is { } shared)
         {
-            if (quest.GameAssetId <= 0)
+            throw invalid($"defines goal {shared.Key} twice, or it is 0");
+        }
+
+        QuestDefinition[] quests = [.. descriptions.Select(quest => Quest(quest, problem => invalid($"quest {quest.GameAssetId} {problem}")))];
+        CheckOrder(descriptions, invalid);
+        return Array.AsReadOnly(quests);
+    }
+
+    private static QuestDefinition Quest(QuestDescription quest, Func<string, AresContentException> invalid)
+    {
+        if (string.IsNullOrWhiteSpace(quest.Title))
+        {
+            throw invalid("must have a title");
+        }
+
+        if (new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }
+            .Any(package => package?.RewardedItems?.Any(item => item.GameAssetId == 0 || item.Amount <= 0) == true))
+        {
+            throw invalid("must give positive amounts of items");
+        }
+
+        if (quest.AutoAccept || quest.AutoComplete)
+        {
+            throw invalid("sets autoAccept or autoComplete, which is not supported yet: players accept and complete every quest themselves");
+        }
+
+        Dictionary<int, QuestObjectiveNode> nodes = quest.QuestObjectiveNodes.ToDictionary(node => node.GameAssetId);
+        Dictionary<int, QuestGoal> goals = [];
+        HashSet<int> seen = [];
+        QuestGoal root = Goal(quest.RootObjectiveGameAssetId);
+        return goals.Count == nodes.Count ? new QuestDefinition(quest, root, goals.AsReadOnly())
+            : throw invalid($"has goal {nodes.Keys.First(id => !goals.ContainsKey(id))}, which no group holds");
+
+        QuestGoal Goal(int id)
+        {
+            // A goal that comes up twice is in two groups, or in itself.
+            if (!seen.Add(id) || !nodes.TryGetValue(id, out QuestObjectiveNode? node))
             {
-                throw invalid($"quest id {quest.GameAssetId} must be positive");
+                throw invalid($"names goal {id}, which it does not have or which another group holds too");
             }
 
-            if (!byId.TryAdd(quest.GameAssetId, quest))
+            if (!s_kinds.TryGetValue(node.Kind, out QuestGoalKind kind))
             {
-                throw invalid($"defines quest {quest.GameAssetId} twice");
+                throw invalid($"goal {id} has the unknown kind {node.Kind} (known: {string.Join(", ", s_kinds.Keys)})");
             }
 
-            if (string.IsNullOrWhiteSpace(quest.Title) || string.IsNullOrWhiteSpace(quest.Description) || string.IsNullOrWhiteSpace(quest.Trader))
+            if (node.RoundConstraint is not (QuestRoundConstraints.Unspecified or QuestRoundConstraints.InOneRound))
             {
-                throw invalid($"quest {quest.GameAssetId} must have a non-empty title, description, and trader");
+                throw invalid($"goal {id} has the unknown roundConstraint {node.RoundConstraint}");
             }
 
-            if (quest.Objectives.Count == 0)
+            if (kind == QuestGoalKind.Atomic ? node.Action is null || node.ChildGameAssetIds.Count > 0 : node.Action is not null || node.ChildGameAssetIds.Count == 0)
             {
-                throw invalid($"quest {quest.GameAssetId} must have at least one objective");
+                throw invalid($"goal {id} must have an action and no children, or children and no action as a group");
             }
 
-            HashSet<string> objectiveIds = new(StringComparer.Ordinal);
-            foreach (QuestObjectiveDefinition objective in quest.Objectives)
+            if (kind == QuestGoalKind.NOf ? node.RequiredCount < 1 || node.RequiredCount > node.ChildGameAssetIds.Count : node.RequiredCount != 0)
             {
-                if (string.IsNullOrWhiteSpace(objective.Id) || !objectiveIds.Add(objective.Id))
-                {
-                    throw invalid($"quest {quest.GameAssetId} has a missing or duplicate objective id '{objective.Id}'");
-                }
-
-                if (!QuestObjectiveKinds.All.Contains(objective.Kind))
-                {
-                    throw invalid($"quest {quest.GameAssetId} objective '{objective.Id}' has unknown kind '{objective.Kind}'");
-                }
-
-                if (objective.Target <= 0)
-                {
-                    throw invalid($"quest {quest.GameAssetId} objective '{objective.Id}' must have a positive target");
-                }
-
-                if (objective.Kind == QuestObjectiveKinds.CollectItem && string.IsNullOrWhiteSpace(objective.TargetItem))
-                {
-                    throw invalid($"quest {quest.GameAssetId} objective '{objective.Id}' of kind '{QuestObjectiveKinds.CollectItem}' must name targetItem");
-                }
+                throw invalid($"goal {id} must have a requiredCount from 1 to its number of children as {QuestObjectiveNodeKinds.NOf}, and 0 as anything else");
             }
 
-            if (quest.Reward.Experience < 0 || quest.Reward.Items.Any(item => string.IsNullOrWhiteSpace(item.Item) || item.Amount <= 0))
+            QuestAction? action = node.Action is { } described ? Action(id, described, invalid) : null;
+            QuestGoal goal = new(id, kind, action, [.. node.ChildGameAssetIds.Select(Goal)], node.RequiredCount,
+                node.RoundConstraint == QuestRoundConstraints.InOneRound, node.Hidden, node.Optional);
+            goals.Add(id, goal);
+            return goal;
+        }
+    }
+
+    private static QuestAction Action(int goal, QuestObjectiveAction action, Func<string, AresContentException> invalid)
+    {
+        if (!s_actions.Contains(action.Type))
+        {
+            throw invalid($"goal {goal} has the unknown action {action.Type} (known: {string.Join(", ", s_actions)})");
+        }
+
+        if (action.Amount <= 0)
+        {
+            throw invalid($"goal {goal} must have a positive amount");
+        }
+
+        Dictionary<string, string> parameters = new(StringComparer.Ordinal);
+        foreach ((string name, string value) in action.Parameters)
+        {
+            if (value is not ("" or QuestParameters.True or QuestParameters.False) && !long.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _))
             {
-                throw invalid($"quest {quest.GameAssetId} must have non-negative experience and positive reward item amounts");
+                throw invalid($"goal {goal} has the parameter {name} with the value {value}, which is no whole number, true or false");
+            }
+
+            if (!parameters.TryAdd(name, value))
+            {
+                throw invalid($"goal {goal} has the parameter {name} twice");
             }
         }
 
-        foreach (QuestDefinition quest in document.Quests)
-        {
-            foreach (int prerequisite in quest.PrerequisiteQuestIds)
-            {
-                if (prerequisite == quest.GameAssetId)
-                {
-                    throw invalid($"quest {quest.GameAssetId} cannot depend on itself");
-                }
+        QuestAction result = new(action.Type, action.Amount, action.MapIds, parameters.AsReadOnly());
+        return result.CountsOwnedItems && result.Number(QuestParameters.Item) == 0 ? throw invalid($"goal {goal} must name an item in the parameter {QuestParameters.Item}") : result;
+    }
 
-                if (!byId.ContainsKey(prerequisite))
-                {
-                    throw invalid($"quest {quest.GameAssetId} depends on unknown prerequisite quest {prerequisite}");
-                }
+    // Every quest must open at some point: its prerequisites exist, and none waits for itself.
+    private static void CheckOrder(IReadOnlyList<QuestDescription> quests, Func<string, AresContentException> invalid)
+    {
+        HashSet<int> known = [.. quests.Select(quest => quest.GameAssetId)];
+        foreach (QuestDescription quest in quests)
+        {
+            if (quest.QuestEdges.FirstOrDefault(edge => !known.Contains(edge.QuestGameAssetId) || edge.RequiredState != QuestStatuses.Completed) is { } edge)
+            {
+                throw invalid($"quest {quest.GameAssetId} waits for quest {edge.QuestGameAssetId} in state {edge.RequiredState}: it must be a quest of this file, in state {QuestStatuses.Completed}");
             }
         }
 
-        return document.Quests;
+        List<QuestDescription> waiting = [.. quests];
+        HashSet<int> opened = [];
+        while (waiting.Count > 0)
+        {
+            QuestDescription[] next = [.. waiting.Where(quest => quest.QuestEdges.All(edge => opened.Contains(edge.QuestGameAssetId)))];
+            if (next.Length == 0)
+            {
+                throw invalid($"quest {waiting[0].GameAssetId} never opens: the quests before it wait for each other");
+            }
+
+            opened.UnionWith(next.Select(quest => quest.GameAssetId));
+            _ = waiting.RemoveAll(quest => opened.Contains(quest.GameAssetId));
+        }
     }
 }
