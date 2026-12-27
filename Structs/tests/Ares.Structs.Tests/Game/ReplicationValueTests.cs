@@ -265,6 +265,24 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void The_numbers_in_an_array_take_the_bits_of_their_type()
+    {
+        PropertyCodec codec = new(new ValueCodec(Catalog, []));
+        PropertyLayout layout = new(Catalog, ClassPaths.PioneerPlayerQuestComponent);
+        Dictionary<string, object?> amounts = new()
+        {
+            [PropertyNames.LargeObjectiveKeys] = new object?[] { 70_000L },
+            [PropertyNames.MediumObjectiveTotalProgresses] = new object?[] { (ushort)500, (ushort)1 },
+            [PropertyNames.LargeObjectiveTotalProgresses] = new object?[] { 66_000U },
+        };
+        ActorContentBlock block = codec.Encode(layout, amounts);
+
+        // One bit, then for each array: its handle, how many, each element's number and bits, and the end; at last the end of the block.
+        Assert.Equal(1 + (3 * (8 + 16 + 8)) + (3 * 8) + 8 + 64 + (2 * 16) + 32 + 8, block.PayloadBits);
+        Assert.Equivalent(amounts, codec.Decode(layout, block, swapActorRoles: false), strict: true);
+    }
+
+    [Fact]
     public void Struct_parameters_without_their_own_serializer_are_sent_as_their_members()
     {
         RpcCodec codec = new(Values(new Dictionary<ulong, string> { [13280] = PlayerClasses.Pawn.Class }));
