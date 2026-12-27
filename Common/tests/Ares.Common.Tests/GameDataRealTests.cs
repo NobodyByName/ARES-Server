@@ -157,6 +157,22 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Cameras_hold_what_their_controls_do()
+    {
+        ItemCatalog items = Data.Items;
+        Assert.SkipWhen(items.Cameras.IsEmpty, "The game data was extracted before it held the cameras.");
+        CameraItemDefinition basic = items.Cameras.Single(camera => camera.TechnicalName == "DA_Item_BasicCamera");
+        CameraItemDefinition advanced = items.Cameras.Single(camera => camera.TechnicalName == "DA_Item_Camera");
+
+        Assert.Equal(2, items.Cameras.Length);
+        Assert.All(items.Cameras, camera => Assert.Equal(items.ByTechnicalName[camera.TechnicalName].ItemClass, camera.ItemClass));
+        Assert.All(items.Cameras, camera => Assert.Equal((24.0, 200.0, 40.0, 36.0), (camera.FocalLength.Minimum, camera.FocalLength.Maximum, camera.DefaultFocalLength, camera.SensorWidth)));
+        Assert.All(items.Cameras, camera => Assert.Contains(camera.DefaultAperture, camera.Apertures));
+        Assert.Equal((false, false, 2), (basic.ManualFocus, basic.ApertureControl, basic.Filters));
+        Assert.Equal((true, true, 4), (advanced.ManualFocus, advanced.ApertureControl, advanced.Filters));
+    }
+
+    [RealDataFact]
     public void Every_gun_has_one_bash()
     {
         string[] guns = [.. Data.Items.All.Where(item => Data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.ItemClass).Distinct()];

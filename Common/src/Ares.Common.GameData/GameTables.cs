@@ -66,6 +66,9 @@ public static class GameTables
     /// <summary>Every gadget item (<see cref="GadgetItemDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string GadgetItems = "gadget-items.json";
 
+    /// <summary>Every camera raiders take photos with (<see cref="CameraItemDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string Cameras = "cameras.json";
+
     /// <summary>Every mine that jumps at who comes near (<see cref="JumpMineDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string JumpMines = "jump-mines.json";
 

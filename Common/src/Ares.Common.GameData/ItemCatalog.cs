@@ -41,6 +41,7 @@ public sealed class ItemCatalog
         HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
         GadgetItems = content.GadgetItems;
         GadgetItemsByTechnicalName = GameDataIndex.Unique(GadgetItems.Select(item => (item.TechnicalName, item)), "gadget item", StringComparer.Ordinal);
+        Cameras = content.Cameras;
         JumpMines = content.JumpMines;
         JumpMinesByTechnicalName = GameDataIndex.Unique(JumpMines.Select(mine => (mine.TechnicalName, mine)), "mine", StringComparer.Ordinal);
         Throwables = content.Throwables;
@@ -117,6 +118,9 @@ public sealed class ItemCatalog
 
     /// <summary>Gadget items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, GadgetItemDefinition> GadgetItemsByTechnicalName { get; }
+
+    /// <summary>The cameras raiders take photos with, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<CameraItemDefinition> Cameras { get; }
 
     /// <summary>The mines that jump at who comes near, ordered by technical name.</summary>
     public ImmutableArray<JumpMineDefinition> JumpMines { get; }
