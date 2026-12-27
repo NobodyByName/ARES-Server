@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -215,21 +216,19 @@ public sealed class EmoteTests
     }
 
     [Fact]
-    public void Raid_emotes_keep_the_default_wheel_first_and_include_every_non_spray_emote()
+    public void Raid_emotes_stay_on_the_default_wheel_instead_of_adding_every_emote()
     {
-        EmoteCatalog catalog = new Ares.Common.Testing.SyntheticGameData().With(content =>
+        EmoteCatalog catalog = new SyntheticGameData().With(content =>
         {
             EmoteTable table = content.Emotes;
             EmoteDefinition first = table.Emotes[0];
             EmoteDefinition extra = first with { AssetId = 8_000_003, TechnicalName = "DA_Emote_Synthetic_Extra", ObjectPath = "/Game/Synthetic/DA_Emote_Synthetic_Extra.DA_Emote_Synthetic_Extra" };
-            EmoteDefinition spray = first with { AssetId = 8_000_004, TechnicalName = "DA_Emote_Synthetic_Spray", ObjectPath = "/Game/Synthetic/DA_Emote_Synthetic_Spray.DA_Emote_Synthetic_Spray", EmoteType = EmoteProtocol.SprayType };
-            return content with { Emotes = table with { Emotes = [.. table.Emotes.Concat([extra, spray]).OrderBy(e => e.TechnicalName, StringComparer.Ordinal)], DefaultWheel = [table.Emotes[0].AssetId] } };
+            return content with { Emotes = table with { Emotes = [.. table.Emotes.Append(extra).OrderBy(e => e.TechnicalName, StringComparer.Ordinal)], DefaultWheel = [table.Emotes[0].AssetId] } };
         }).Build().Emotes;
 
         RaidEmotes raidEmotes = new(catalog);
 
-        Assert.Equal(["DA_Emote_Synthetic_Bow", "DA_Emote_Synthetic_Extra", "DA_Emote_Synthetic_Wave"], raidEmotes.List.Select(emote => emote.TechnicalName));
-        Assert.DoesNotContain(raidEmotes.List, emote => emote.EmoteType == EmoteProtocol.SprayType);
+        Assert.Equal(["DA_Emote_Synthetic_Bow"], raidEmotes.List.Select(emote => emote.TechnicalName));
     }
 
     [Fact]
