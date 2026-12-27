@@ -7,7 +7,7 @@ public sealed class WeightedCurveTests
     [Fact]
     public void Evaluates_single_key_as_constant()
     {
-        WeightedCurveKey[] keys = [new WeightedCurveKey(1f, 42f, 0f, 0f, 0f, 0f)];
+        WeightedCurveKey[] keys = [new(1f, 42f, 0f, 0f, 0f, 0f)];
 
         Assert.Equal(42, WeightedCurve.Evaluate(keys, 0), 6);
         Assert.Equal(42, WeightedCurve.Evaluate(keys, 1), 6);
@@ -19,8 +19,8 @@ public sealed class WeightedCurveTests
     {
         WeightedCurveKey[] keys =
         [
-            new WeightedCurveKey(0f, 10f, 0f, 0f, 0f, 0f),
-            new WeightedCurveKey(2f, 20f, 0f, 0f, 0f, 0f),
+            new(0f, 10f, 0f, 0f, 0f, 0f),
+            new(2f, 20f, 0f, 0f, 0f, 0f),
         ];
 
         Assert.Equal(10, WeightedCurve.Evaluate(keys, -5), 6);
@@ -34,8 +34,8 @@ public sealed class WeightedCurveTests
     {
         WeightedCurveKey[] keys =
         [
-            new WeightedCurveKey(0f, 0f, 0f, 0f, 1f, 0f),
-            new WeightedCurveKey(1f, 10f, 1f, 0f, 0f, 0f),
+            new(0f, 0f, 0f, 0f, 1f, 0f),
+            new(1f, 10f, 1f, 0f, 0f, 0f),
         ];
 
         Assert.Equal(5, WeightedCurve.Evaluate(keys, 0.5), 4);
@@ -46,9 +46,9 @@ public sealed class WeightedCurveTests
     {
         WeightedCurveKey[] keys =
         [
-            new WeightedCurveKey(0f, 0f, 0f, 0f, 0f, 0f),
-            new WeightedCurveKey(1f, 10f, 0f, 0f, 0f, 0f),
-            new WeightedCurveKey(3f, 30f, 0f, 0f, 0f, 0f),
+            new(0f, 0f, 0f, 0f, 0f, 0f),
+            new(1f, 10f, 0f, 0f, 0f, 0f),
+            new(3f, 30f, 0f, 0f, 0f, 0f),
         ];
 
         Assert.Equal(5, WeightedCurve.Evaluate(keys, 0.5), 4);
