@@ -17,7 +17,6 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 public sealed class RevivalHealingCloud
 {
-    private readonly double _duration;
     private readonly double _maxEffectDuration;
     private readonly double _period;
     private readonly double _healthPerPeriod;
@@ -38,13 +37,12 @@ public sealed class RevivalHealingCloud
     public RevivalHealingCloud(AugmentSkillRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
-        _duration = rules.RevivalTopUpDurationSeconds;
         _maxEffectDuration = rules.RevivalTopUpMaxEffectDurationSeconds;
         _period = rules.RevivalTopUpPeriodSeconds;
         _healthPerPeriod = rules.RevivalTopUpHealthPerSecond * _period;
         _radiusCm = rules.RevivalTopUpRadiusCm;
         _cooldown = rules.RevivalTopUpCooldownSeconds;
-        _maxTicks = Math.Max(1, (int)Math.Round(_duration / _period));
+        _maxTicks = Math.Max(1, (int)Math.Round(rules.RevivalTopUpDurationSeconds / _period));
     }
 
     /// <summary>Whether the healing cloud is currently active.</summary>
@@ -111,15 +109,19 @@ public sealed class RevivalHealingCloud
             }
 
             _ticksApplied++;
-            if (IsInCloud())
+            if (!IsInCloud())
             {
-                target.Heal(_healthPerPeriod);
-                if (target.IsFullHealth)
-                {
-                    Clear();
-                    return;
-                }
+                continue;
             }
+
+            target.Heal(_healthPerPeriod);
+            if (!target.IsFullHealth)
+            {
+                continue;
+            }
+
+            Clear();
+            return;
         }
 
         if (_ticksApplied >= _maxTicks || now >= _endsAt)

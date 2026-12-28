@@ -16,7 +16,6 @@ namespace Ares.Raid.World.Players;
 public sealed class ShieldBreakSmoke
 {
     // TODO: Emergency Smoke cooldown is strictly native/Angelscript-only ("Has a fixed cooldown.") and not serialized in Paks.
-    private readonly double _cooldownSeconds;
     private double _readyAt = double.NegativeInfinity;
     private bool _pending;
 
@@ -30,7 +29,6 @@ public sealed class ShieldBreakSmoke
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentOutOfRangeException.ThrowIfNegative(cooldownSeconds);
         EffectDurationSeconds = rules.EmergencySmokeDurationSeconds;
-        _cooldownSeconds = cooldownSeconds;
         vitals.Damaged += outcome =>
         {
             if (!outcome.ShieldBroke || vitals.Status != PlayerStateStatus.Alive || vitals.Time < _readyAt)
@@ -38,7 +36,7 @@ public sealed class ShieldBreakSmoke
                 return;
             }
 
-            _readyAt = vitals.Time + _cooldownSeconds;
+            _readyAt = vitals.Time + cooldownSeconds;
             TriggeredAt = vitals.Time;
             TriggerCount++;
             _pending = true;

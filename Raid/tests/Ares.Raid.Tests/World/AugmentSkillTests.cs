@@ -518,7 +518,7 @@ public sealed class AugmentSkillTests
     {
         double[] clock = [Start];
         Vector3D origin = new(1000, 2000, 50);
-        Vector3D position = origin;
+        Vector3D[] position = [origin];
         PlayerVitals target = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
         AugmentSkillRules rules = new(1, 25.5, 5, 15, 6, 3, 3.1, 15, 0.1, 150, 45);
@@ -526,7 +526,7 @@ public sealed class AugmentSkillTests
 
         Assert.True(target.Down());
         Assert.True(target.DefibRevive(30));
-        Assert.True(cloud.Trigger(target, Start, origin, () => position));
+        Assert.True(cloud.Trigger(target, Start, origin, () => position[0]));
         Assert.True(cloud.IsActive);
         Assert.Equal(origin, cloud.Center);
         Assert.Equal(rules.RevivalTopUpMaxEffectDurationSeconds, cloud.TakeEffectDuration());
@@ -548,20 +548,20 @@ public sealed class AugmentSkillTests
         // Second revive during the 45 s cooldown does not deploy a cloud.
         Assert.True(target.Down());
         Assert.True(target.DefibRevive(30));
-        Assert.False(cloud.Trigger(target, Start + 44.9, origin, () => position));
+        Assert.False(cloud.Trigger(target, Start + 44.9, origin, () => position[0]));
         Assert.False(cloud.IsActive);
         Assert.Null(cloud.TakeEffectDuration());
 
         // Revive at 45 s deploys a cloud fixed at its spawn location (does not follow player outside 150 cm).
-        Assert.True(cloud.Trigger(target, Start + 45.0, origin, () => position));
+        Assert.True(cloud.Trigger(target, Start + 45.0, origin, () => position[0]));
         Assert.True(cloud.IsActive);
-        position = new Vector3D(origin.X + 151, origin.Y, origin.Z);
+        position[0] = origin with { X = origin.X + 151 };
         cloud.Advance(Start + 46.0);
         Assert.Equal(30, target.Health, 6);
         Assert.True(cloud.IsActive);
 
         // Stepping back inside the 150 cm cloud resumes healing for the remaining ticks (20 ticks x 1.5 = 30 HP).
-        position = new Vector3D(origin.X + 149, origin.Y, origin.Z);
+        position[0] = origin with { X = origin.X + 149 };
         cloud.Advance(Start + 48.0);
         Assert.Equal(60, target.Health, 6);
         Assert.False(cloud.IsActive);
