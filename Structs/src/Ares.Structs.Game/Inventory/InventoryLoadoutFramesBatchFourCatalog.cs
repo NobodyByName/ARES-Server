@@ -247,7 +247,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Armor",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Armor",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -271,7 +271,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Auxiliary",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Auxiliary",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -295,7 +295,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Backpack",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Backpack",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -319,7 +319,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Belt",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Belt",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -343,7 +343,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Melee",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Melee",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -367,7 +367,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_SafePocket",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_SafePocket",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -391,7 +391,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Weapon1",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Weapon1",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
@@ -415,7 +415,7 @@ public static class InventoryLoadoutFramesBatchFourCatalog
         new(
             Name: "DA_Inventory_LF_Combat_T2_ContainerSlot_Weapon2",
             DataAssetPackage: $"{BasePath}DA_Inventory_LF_Combat_T2_ContainerSlot_Weapon2",
-            AllowedContainersQuery: new(
+            AllowedContainersQuery: new InventoryLoadoutFramesBatch4TagQueryDefinition(
                 TagDictionary:
                 [
                     "Inventory.Structure.LoadoutFrame.Type.Combat_T2",
