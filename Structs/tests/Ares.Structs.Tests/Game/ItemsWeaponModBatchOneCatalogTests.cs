@@ -11,26 +11,29 @@ public sealed class ItemsWeaponModBatchOneCatalogTests
         Assert.Equal(19, ItemsWeaponModBatchOneCatalog.VisualMags.Length);
         Assert.Equal(6, ItemsWeaponModBatchOneCatalog.WeaponAnimations.Length);
 
-        string[] allPaths = ItemsWeaponModBatchOneCatalog.VisualMags
-            .Select(v => v.PackagePath)
-            .Concat(ItemsWeaponModBatchOneCatalog.WeaponAnimations.Select(a => a.PackagePath))
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
+        string[] allPaths =
+        [
+            .. ItemsWeaponModBatchOneCatalog.VisualMags
+                .Select(v => v.PackagePath)
+                .Concat(ItemsWeaponModBatchOneCatalog.WeaponAnimations.Select(a => a.PackagePath))
+                .Distinct(StringComparer.Ordinal),
+        ];
         Assert.Equal(25, allPaths.Length);
 
-        Assert.All(ItemsWeaponModBatchOneCatalog.VisualMags, v =>
+        foreach (WeaponModBatchOneVisualRecord v in ItemsWeaponModBatchOneCatalog.VisualMags)
         {
             Assert.True(v.DataAssetReadComplete);
             Assert.True(v.VisualPart);
             Assert.Null(v.TrailingUnverifiedPayload);
-        });
-        Assert.All(ItemsWeaponModBatchOneCatalog.WeaponAnimations, a =>
+        }
+
+        foreach (WeaponModBatchOneAnimationRecord a in ItemsWeaponModBatchOneCatalog.WeaponAnimations)
         {
             Assert.True(a.DataAssetReadComplete);
             Assert.Equal(12, a.SerialSize);
             Assert.True(a.ReloadMagPoseImportIndex < 0);
             Assert.Null(a.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
@@ -71,9 +74,8 @@ public sealed class ItemsWeaponModBatchOneCatalogTests
             "DA_WeaponAnimations_Mod_Pistol_ExtendedMag_02_SMG",
             "DA_WeaponAnimations_Mod_Pistol_ExtendedMag_03_SMG",
         ];
-        string[] actualNames = ItemsWeaponModBatchOneCatalog.WeaponAnimations
-            .Select(a => a.ExportName)
-            .ToArray();
+        string[] actualNames = [.. ItemsWeaponModBatchOneCatalog.WeaponAnimations
+            .Select(a => a.ExportName)];
         Assert.Equal(expectedNames, actualNames);
     }
 }
