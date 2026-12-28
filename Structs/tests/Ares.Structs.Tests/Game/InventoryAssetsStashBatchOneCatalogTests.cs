@@ -12,29 +12,26 @@ public sealed class InventoryAssetsStashBatchOneCatalogTests
         Assert.Equal(11, InventoryAssetsStashBatchOneCatalog.SecretStashContainers.Length);
         Assert.Equal(3, InventoryAssetsStashBatchOneCatalog.StashContainers.Length);
 
-        HashSet<string> allPackages = InventoryAssetsStashBatchOneCatalog.BonusStashContainers
+        HashSet<string> allPackages = [.. InventoryAssetsStashBatchOneCatalog.BonusStashContainers
             .Concat(InventoryAssetsStashBatchOneCatalog.ExpeditionStashContainers)
             .Concat(InventoryAssetsStashBatchOneCatalog.SecretStashContainers)
             .Concat(InventoryAssetsStashBatchOneCatalog.StashContainers)
-            .Select(static x => x.DataAssetPackage)
-            .ToHashSet();
+            .Select(static x => x.DataAssetPackage)];
         Assert.Equal(25, allPackages.Count);
     }
 
     [Fact]
     public void AllEntriesPreserveUnresolvedNullsAndExactNumSlots()
     {
-        Assert.All(
-            InventoryAssetsStashBatchOneCatalog.BonusStashContainers
-                .Concat(InventoryAssetsStashBatchOneCatalog.ExpeditionStashContainers)
-                .Concat(InventoryAssetsStashBatchOneCatalog.SecretStashContainers)
-                .Concat(InventoryAssetsStashBatchOneCatalog.StashContainers),
-            static item =>
-            {
-                Assert.Equal(2, item.DevelopmentAvailability);
-                Assert.Null(item.ContentSlotAssetPath);
-                Assert.Null(item.PersistenceDataAssetPath);
-            });
+        foreach (InventoryAssetsStashBatch1Definition item in InventoryAssetsStashBatchOneCatalog.BonusStashContainers
+            .Concat(InventoryAssetsStashBatchOneCatalog.ExpeditionStashContainers)
+            .Concat(InventoryAssetsStashBatchOneCatalog.SecretStashContainers)
+            .Concat(InventoryAssetsStashBatchOneCatalog.StashContainers))
+        {
+            Assert.Equal(2, item.DevelopmentAvailability);
+            Assert.Null(item.ContentSlotAssetPath);
+            Assert.Null(item.PersistenceDataAssetPath);
+        }
 
         Assert.Null(InventoryAssetsStashBatchOneCatalog.BonusStashT0.NumSlots);
         Assert.Equal(60, InventoryAssetsStashBatchOneCatalog.BonusStashT5.NumSlots);
