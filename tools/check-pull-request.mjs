@@ -11,7 +11,6 @@ import { pathToFileURL } from "node:url";
 
 /** The rules leave pull requests opened before this alone, and results of runs started before it don't count. */
 export const RULES_START = "2026-12-29T00:00:00Z";
-export const MAX_OPEN = 5;
 export const MAX_ADDED_LINES = 1000;
 export const LIVE_TEST_LABEL = "needs live test";
 /** A maintainer sets this label when the check is wrong about a pull request. */
@@ -184,13 +183,7 @@ export function mentionedNumbers(text, repository) {
     return [...new Set([...short.matchAll(/(?<![\w/&])#(\d{1,9})\b/g)].map(match => Number(match[1])))].slice(0, MAX_ISSUES_LOOKED_UP);
 }
 
-export function problemsOf({ description, files, hasIssue, otherOpen }) {
-    const problems = [...descriptionProblems(description), ...changeProblems(files, hasIssue)];
-    if (otherOpen >= MAX_OPEN) {
-        problems.push(`You have more than ${MAX_OPEN} open pull requests. Please close some or turn them into drafts, then mark this one as ready for review again.`);
-    }
-    return problems;
-}
+export const problemsOf = ({ description, files, hasIssue }) => [...descriptionProblems(description), ...changeProblems(files, hasIssue)];
 
 export function openComment(problems, isDraft, repository) {
     return [
@@ -259,18 +252,6 @@ async function mentionsIssue(github, repository, text) {
         if (await isIssue(github, repository, number)) return true;
     }
     return false;
-}
-
-/** How many other pull requests of the same author are open and no drafts. More than the limit need not be exact. */
-async function otherOpenPulls(github, repository, pull, log) {
-    const query = encodeURIComponent(`repo:${repository} is:pr is:open draft:false author:${pull.user.login}`);
-    try {
-        const { items } = await github.get(`/search/issues?q=${query}&per_page=${MAX_OPEN + 1}`);
-        return items.filter(item => item.number !== pull.number).length;
-    } catch (error) {
-        log(`::warning::Could not count the author's open pull requests: ${error.message}`); // the search has a low rate limit
-        return 0;
-    }
 }
 
 /** Turns the pull request into a draft; false when GitHub refuses that to the workflow's token. */
@@ -346,7 +327,6 @@ async function ruleProblems(github, repository, pull, issue, log) {
         description,
         files,
         hasIssue: addedLines(files) > MAX_ADDED_LINES && await mentionsIssue(github, repository, description.text),
-        otherOpen: await otherOpenPulls(github, repository, pull, log),
     });
 }
 

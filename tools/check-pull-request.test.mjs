@@ -29,7 +29,7 @@ const code = count => Array.from({ length: count }, (_, i) => `if (door${i}.IsOp
 const data = count => Array.from({ length: count }, (_, i) => `    new("DA_Item_${i}", "/Game/Items/DA_Item_${i}", ${i}),`);
 const small = [file("Raid/src/Doors.cs", code(5))];
 
-const problems = (body, { files = small, hasIssue = false, otherOpen = 0 } = {}) => problemsOf({ description: parseDescription(body), files, hasIssue, otherOpen });
+const problems = (body, { files = small, hasIssue = false } = {}) => problemsOf({ description: parseDescription(body), files, hasIssue });
 
 test("a filled-in description has no problems", () => {
     assert.deepEqual(problems(describe()), []);
@@ -102,11 +102,6 @@ test("game data typed out is found, features that name some assets are not", () 
     assert.ok(!isGameData({ ...file("Raid/src/Doors.cs", data(40)), patch: patchOf(data(40)).replaceAll("\n+", "\n-") }));
 });
 
-test("the sixth open pull request is one too many", () => {
-    assert.deepEqual(problems(describe(), { otherOpen: 4 }), []);
-    assert.match(problems(describe(), { otherOpen: 5 }).join(), /more than 5 open/);
-});
-
 test("only numbers of this repository count as issues", () => {
     const text = `#12, (#13) other/repo#14 &#15; a#16 https://github.com/${repository}/issues/17 https://github.com/other/repo/issues/18 #12 Owner/ARES#19`;
     assert.deepEqual(mentionedNumbers(text, repository), [12, 13, 17, 19]);
@@ -131,7 +126,7 @@ test("huge hostile descriptions are read quickly", () => {
 });
 
 /** A GitHub that holds one pull request and remembers what was written to it. */
-function fakeGitHub({ pull, comments = [], files = small, open = [], issues = {}, refuseDraft = false, failing = () => false }) {
+function fakeGitHub({ pull, comments = [], files = small, issues = {}, refuseDraft = false, failing = () => false }) {
     const state = {
         pull: {
             number: 7, node_id: "PR_7", state: "open", draft: false, created_at: "2027-01-05T10:00:00Z", user: { login: "someone" }, title: "", labels: [],
@@ -161,7 +156,6 @@ function fakeGitHub({ pull, comments = [], files = small, open = [], issues = {}
             if (runsOf) return { workflow_runs: state.runs.filter(run => run.file === runsOf[1] && run.head_sha === runsOf[2]).reverse() };
             const jobsOf = /\/actions\/runs\/(\d+)\/jobs\?/.exec(path);
             if (jobsOf) return { jobs: state.runs.find(run => run.id === Number(jobsOf[1])).jobs };
-            if (path.startsWith("/search/issues?")) return { items: open.map(number => ({ number })) };
             const found = issues[path.split("/").at(-1)];
             if (!found) throw Object.assign(new Error("not found"), { status: 404 });
             return found;
@@ -397,14 +391,6 @@ test("a large change needs an issue, another pull request is none", async () => 
     assert.ok(await passes("Agreed in #12."));
     assert.ok(!await passes("Split from #13, see #99."));
     assert.ok(!await passes("Creaking doors. <!-- #12 -->"));
-});
-
-test("the pull request itself does not count towards the open ones, and a failing search is no problem", async () => {
-    const body = describe();
-    const passes = async options => (await run(fakeGitHub({ pull: { body }, ...options }))).passed;
-    assert.ok(await passes({ open: [1, 2, 3, 4, 7] }));
-    assert.ok(!await passes({ open: [1, 2, 3, 4, 5, 7] }));
-    assert.ok(await passes({ failing: path => path.startsWith("/search/") }));
 });
 
 test("a comment by somebody else with the marker is ignored", async () => {

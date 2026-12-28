@@ -52,7 +52,7 @@ matchmaking. Direct-start URLs, scripted travel, map previews and client listen 
 ## Pull requests
 
 - One topic per pull request. Two changes that work without each other are two pull requests.
-- At most 5 open at a time per person. Drafts don't count.
+- At most 5 open at a time per person, drafts included.
 - More than about 1,000 added lines, tests not counted, need an issue first where the approach is agreed. Link it
   in the description.
 - No game data typed out as code. ARES-GameDataExtract reads it from each operator's installation, see the
