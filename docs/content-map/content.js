@@ -11745,8 +11745,8 @@ globalThis.AresContent = {
             {
               "name": "Rounds extracted",
               "technical": "DA_Item_RoundsExtracted",
-              "status": "missing",
-              "note": "The server keeps no such statistics yet."
+              "status": "present",
+              "note": "The server counts the raids a player extracts from and tells the game; not yet checked in the game."
             }
           ]
         },

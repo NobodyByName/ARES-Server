@@ -90,7 +90,7 @@ internal sealed class InventoryProjection
                 OwnedItem.FullDurability, "", "ares-raids-played-" + raids.ToString(CultureInfo.InvariantCulture), 0));
         }
 
-        // The raids extracted from, which the client reads for the Codex player stats.
+        // The raids extracted from, an item of the official inventory too.
         if (inventory.KnownRaidsExtracted is > 0 and var extracted)
         {
             items.Add(new InventoryItem(StructuralId(userId, "raids-extracted"), SyncedLevelTrackingItems.RoundsExtracted, extracted, [], OwnedItem.FullDurability,
@@ -316,6 +316,11 @@ internal sealed class InventoryProjection
         if (inventory.RaidsPlayed is < 0 or > LevelTracks.MaximumAmount)
         {
             throw new InvalidDataException($"The raids played must be 0 to {LevelTracks.MaximumAmount}");
+        }
+
+        if (inventory.RaidsExtracted is < 0 or > LevelTracks.MaximumAmount)
+        {
+            throw new InvalidDataException($"The raids extracted from must be 0 to {LevelTracks.MaximumAmount}");
         }
 
         // Quests and goals the content no longer has are left out when they are shown, not refused here.

@@ -1,4 +1,5 @@
 using Ares.Common.Game.Inventory;
+using Ares.Host.Services.Content;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Progression;
 
@@ -35,5 +36,13 @@ public sealed class RoundsExtractedTests
         Assert.Equal("ares-raids-extracted-3", extracted.ETag);
         Assert.Equal(OwnedItem.FullDurability, extracted.Durability);
         Assert.Equal(OwnedItem.FullDurability, extracted.MaxDurability);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(LevelTracks.MaximumAmount + 1)]
+    public void A_save_with_an_impossible_number_of_raids_extracted_from_is_refused(long raids)
+    {
+        Assert.Throws<InvalidDataException>(() => InventoryProjection.Create(TestCatalog.Real, TestDatabase.UserId, PlayerInventory.Empty with { RaidsExtracted = raids }));
     }
 }
