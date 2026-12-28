@@ -25,6 +25,9 @@ public static partial class GameNames
 
         /// <summary>The object tag of a broken ARC that can be searched.</summary>
         public const string Scavenge = "Item.Scavenge";
+
+        /// <summary>A line that whoever is near hears too.</summary>
+        public const string Global = "DialogueParameter.BroadcastType.Global";
     }
 
     /// <summary>Texts pings show that belong to no object.</summary>

@@ -4,6 +4,7 @@ using Ares.Raid.World.Pings;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Pings;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Control;
@@ -337,44 +338,44 @@ internal sealed class PlayerPings : IPlayerFamily
 
         foreach (RaidPing ping in global)
         {
-            if (ping.Broadcast == PingBroadcast.Global && !_heard.Contains(ping.Id)
-                && PingIntents.DialogueIntentTag(ping.Look.Intent) is { } intentTag
-                && player.Raid.State.FindPlayer(ping.Owner) is { } maker && player.Mapped(maker.Pawn))
+            if (ping.Broadcast == PingBroadcast.Global)
             {
-                DialoguePing dialogue = new(
-                    ping.Id,
-                    player.Raid.GameData.Data.GameplayTags.Find(intentTag),
-                    ping.Look.Information.ObjectTag ?? ping.Look.Information.DialogueTag,
-                    ping.Position,
-                    maker.Pawn,
-                    HeardTarget(player, ping),
-                    maker.Squad,
-                    [.. ping.Look.Tags.Select(player.Raid.GameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()]);
-                calls.Send(PingCalls.Dialogue(dialogue, calls.TagCount));
-                _heard.Add(ping.Id);
+                Say(player, calls, ping, ping.Id, ping.Owner, ping.Look.Intent);
             }
 
-            foreach (PingAnswer answer in ping.Answers.Where(answer => answer.Broadcast == PingBroadcast.Global && !_heard.Contains(answer.Id)).OrderBy(answer => answer.Id))
+            foreach (PingAnswer answer in ping.Answers.Where(answer => answer.Broadcast == PingBroadcast.Global).OrderBy(answer => answer.Id))
             {
-                if (PingIntents.DialogueIntentTag(answer.Intent) is not { } replyTag
-                    || player.Raid.State.FindPlayer(answer.Player) is not { } from || !player.Mapped(from.Pawn))
-                {
-                    continue;
-                }
-
-                DialoguePing dialogue = new(
-                    answer.Id,
-                    player.Raid.GameData.Data.GameplayTags.Find(replyTag),
-                    null,
-                    ping.Position,
-                    from.Pawn,
-                    0,
-                    from.Squad,
-                    []);
-                calls.Send(PingCalls.Dialogue(dialogue, calls.TagCount));
-                _heard.Add(answer.Id);
+                Say(player, calls, ping, answer.Id, answer.Player, answer.Intent);
             }
         }
+    }
+
+    // Sends the line of a ping, or of an answer to it, unless the player heard it already or does not have who says it. An
+    // answer's line says what the ping is on too.
+    private void Say(IPlayerChannelsContext player, PingCallSink calls, RaidPing ping, int id, long speaker, PingIntent intent)
+    {
+        if (_heard.Contains(id) || player.Raid.State.FindPlayer(speaker) is not { } from || !player.Mapped(from.Pawn))
+        {
+            return;
+        }
+
+        IEnumerable<string> tags = ping.Look.Tags.Append(GameNames.PingTags.Global);
+        if (PingIntents.DialogueItemTag(intent) is { } asked)
+        {
+            tags = tags.Append(asked);
+        }
+
+        DialoguePing line = new(
+            id,
+            player.Raid.GameData.Data.GameplayTags.Find(PingIntents.DialogueIntentTag(intent)),
+            ping.Look.Information.ObjectTag ?? ping.Look.Information.DialogueTag,
+            ping.Position,
+            from.Pawn,
+            HeardTarget(player, ping),
+            from.Squad,
+            [.. tags.Select(player.Raid.GameData.Data.GameplayTags.Find).OfType<NetGameplayTag>()]);
+        calls.Send(PingCalls.Dialogue(line, calls.TagCount));
+        _heard.Add(id);
     }
 
     // Names a pinged actor to a listener outside the squad only if that listener already has it.

@@ -403,11 +403,7 @@ public sealed class PingTests
         Ping ping = Spawned(mate);
         Assert.Equal((PingCategory.None, true, false), (ping.Information.Category, ping.OnStranger, ping.RequiresSight));
         Assert.Equal([Tag(GameNames.PingTags.EnemyRaider), Tag(GameNames.PingTags.Dead)], ping.Tags);
-        if (!TestGameData.Data.PingInfos.TryGetValue(GameNames.DeadRaiderClass, out PingInfo? deadInfo))
-        {
-            return;
-        }
-
+        PingInfo deadInfo = TestGameData.Data.PingInfos[GameNames.DeadRaiderClass];
         Assert.Equal(deadInfo.Icon, ping.Information.Icon);
         Assert.Equal(new StringTableText(deadInfo.Title!.Table, deadInfo.Title.Key), ping.Information.Description);
     }
@@ -425,13 +421,14 @@ public sealed class PingTests
         raid.Run(1);
         Assert.Empty(Calls(stranger));
 
-        Ask(maker, At(place) with { Broadcast = PingBroadcast.Global, Intent = PingIntent.Warning });
+        Ask(maker, At(place) with { Broadcast = PingBroadcast.Global, Intent = PingIntent.Avoid });
         raid.Run(2);
         PingCall heard = Assert.Single(Calls(stranger));
         Assert.Equal(FunctionNames.ClientMakeDialogueOnlyPing, heard.Function);
         Assert.NotNull(heard.Dialogue);
         Assert.Equal((2, maker.Player.Pawn, maker.Player.Squad, place), (heard.Dialogue.PingId, heard.Dialogue.Pinger, heard.Dialogue.PingerSquad, heard.Dialogue.Position));
-        Assert.Equal(Tag("DialogueIntent.Ping.Danger"), heard.Dialogue.Intent);
+        Assert.Equal(Tag("DialogueIntent.Ping.Avoid"), heard.Dialogue.Intent);
+        Assert.Contains(Tag(GameNames.PingTags.Global), heard.Dialogue.ParameterTags);
         Assert.Empty(stranger.Channels.PingsShown);
 
         // Global reply is also heard once by nearby non-squad raiders.
@@ -442,6 +439,17 @@ public sealed class PingTests
         Assert.Equal(FunctionNames.ClientMakeDialogueOnlyPing, strangerCalls[1].Function);
         Assert.Equal(mate.Player.Pawn, strangerCalls[1].Dialogue!.Pinger);
         Assert.Equal(Tag("DialogueIntent.Ping.Accept"), strangerCalls[1].Dialogue!.Intent);
+        Assert.Equal((heard.Dialogue.Object, heard.Dialogue.PingedActor), (strangerCalls[1].Dialogue!.Object, strangerCalls[1].Dialogue!.PingedActor));
+        Assert.Equal(heard.Dialogue.ParameterTags, strangerCalls[1].Dialogue!.ParameterTags);
+    }
+
+    [Fact]
+    public void Every_kind_of_ping_has_a_line_the_game_knows()
+    {
+        PingIntent[] intents = Enum.GetValues<PingIntent>();
+        string[] names = [GameNames.PingTags.Global, .. intents.Select(PingIntents.DialogueIntentTag), .. intents.Select(PingIntents.DialogueItemTag).OfType<string>()];
+        Assert.All(names, name => Assert.True(TestGameData.Data.GameplayTags.Find(name) is not null, name));
+        Assert.Equal(PingIntents.DialogueIntentTag(PingIntent.NeedAmmo), PingIntents.DialogueIntentTag(PingIntent.NeedShieldRecharger));
     }
 
     private static ScriptedRaiders Party(out ScriptedPlayer first, out ScriptedPlayer second)

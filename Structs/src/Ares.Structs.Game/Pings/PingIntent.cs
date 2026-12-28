@@ -164,18 +164,17 @@ public static class PingIntents
 
     /// <summary>The dialogue intent tag for a ping's spoken line.</summary>
     /// <param name="intent">The ping's kind.</param>
-    /// <returns>The <c>DialogueIntent.Ping.*</c> tag name, or null when none applies.</returns>
-    public static string? DialogueIntentTag(PingIntent intent) => intent switch
+    /// <returns>The name of the tag.</returns>
+    public static string DialogueIntentTag(PingIntent intent) => intent switch
     {
-        PingIntent.Default => "DialogueIntent.Ping",
         PingIntent.Accept => "DialogueIntent.Ping.Accept",
         PingIntent.Reject => "DialogueIntent.Ping.Reject",
         PingIntent.Removed => "DialogueIntent.Ping.Remove",
         PingIntent.Attack => "DialogueIntent.Ping.Attack",
-        PingIntent.NeedAmmo => "DialogueIntent.Ping.Request.Ammo",
+        PingIntent.NeedAmmo or PingIntent.NeedWeapon or PingIntent.TrackedItem or PingIntent.NeedShield or PingIntent.NeedShieldRecharger => "DialogueIntent.Ping.Need",
         PingIntent.Item => "DialogueIntent.Ping.Item",
         PingIntent.Location => "DialogueIntent.Ping.Location",
-        PingIntent.Direction => "DialogueIntent.Ping.Direction",
+        PingIntent.Direction => "DialogueIntent.Ping.Location.Cardinal",
         PingIntent.Warning => "DialogueIntent.Ping.Danger",
         PingIntent.AudioHeard => "DialogueIntent.Ping.HeardSomething",
         PingIntent.SomeonesBeenHere => "DialogueIntent.Ping.SomeonesBeenHere",
@@ -185,9 +184,23 @@ public static class PingIntents
         PingIntent.Avoid => "DialogueIntent.Ping.Avoid",
         PingIntent.NeedHeal => "DialogueIntent.Ping.Request.Heal",
         PingIntent.WillHeal => "DialogueIntent.Ping.Action.Heal",
+        PingIntent.Pin => "DialogueIntent.Ping.Location.Moving",
         PingIntent.Quest => "DialogueIntent.Ping.Quest",
+        PingIntent.InventoryItem => "DialogueIntent.Ping.Have",
         PingIntent.Dibs => "DialogueIntent.Ping.Dibs",
         PingIntent.Decline => "DialogueIntent.Ping.Decline",
+        _ => "DialogueIntent.Ping",
+    };
+
+    /// <summary>The tag of what a ping's spoken line asks for, when its kind says that.</summary>
+    /// <param name="intent">The ping's kind.</param>
+    /// <returns>The name of the tag, or null for a kind that asks for nothing.</returns>
+    public static string? DialogueItemTag(PingIntent intent) => intent switch
+    {
+        PingIntent.NeedWeapon => "DialogueBucketParameter.Item.Weapon",
+        PingIntent.TrackedItem => "DialogueBucketParameter.Item",
+        PingIntent.NeedShield => "DialogueBucketParameter.Item.Armor",
+        PingIntent.NeedShieldRecharger => "DialogueBucketParameter.Item.ShieldOverTimePack",
         _ => null,
     };
 }
