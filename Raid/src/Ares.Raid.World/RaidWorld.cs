@@ -239,6 +239,7 @@ public sealed partial class RaidWorld
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
+        LaserTraps = new WorldLaserTraps(AreFriends, SpawnLaserTrapPayload);
         Grenades = new WorldGrenades(Collision, Detonate);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsStandardTimed));
         Gas = new WorldGasClouds(Dose);
@@ -705,6 +706,7 @@ public sealed partial class RaidWorld
         Arcs.Advance(now);
         Rounds.Advance(now);
         Mines.Advance(world);
+        LaserTraps.Advance(world);
         Grenades.Tick(world);
         Gas.Advance(world);
         AdvancePlayers(now);
