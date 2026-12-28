@@ -98,6 +98,9 @@ internal sealed class MapRuleSources
     /// <summary>Whether the class of <paramref name="target"/> has a member <paramref name="name"/>.</summary>
     public bool Has(ExportRef target, string name) => _classes.ForObject(target).Declares(name);
 
+    /// <summary>The property schema of <paramref name="target"/>.</summary>
+    public StructSchema SchemaFor(ExportRef target) => _classes.ForObject(target);
+
     /// <summary>
     /// The bool members <paramref name="names"/> that <paramref name="target"/> or one of its archetypes lists, the
     /// object nearest to <paramref name="target"/> first. A listed bool is true unless the header's zero mask marks it,

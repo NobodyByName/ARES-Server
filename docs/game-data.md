@@ -77,6 +77,11 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 | `--out <dir>` | Folder for the game data; created when missing; must not be inside the game folder. |
 | `--help`, `--version` | Show the usage, or the ARES version and supported game build. |
 
+For debugging, `list` and `inspect` read the same `--game`, `--keys` and optional `--toc-key` options without running a full extraction:
+
+- `list [--contains <terms>] [--out <file>]` — lists package paths matching comma-separated case-insensitive substrings.
+- `inspect --packages <paths> [--props] [--raw-names] [--out <file>]` — dumps export metadata, declared Blueprint members and (with `--props`) a best-effort property prefix (`ReadPrefix`) for each comma-separated package path. `--out` must not be inside the game folder.
+
 `--game`, `--keys` and `--out` are required. The seven raid maps take a minute or two, about 3.2 GB of memory
 and about 770 MB of disk; the Dam alone takes about 20 seconds and 150 MB of disk. It writes the global
 tables at the top of the output folder (items, firearms with what each tier, built-in upgrade and projectile does and how
