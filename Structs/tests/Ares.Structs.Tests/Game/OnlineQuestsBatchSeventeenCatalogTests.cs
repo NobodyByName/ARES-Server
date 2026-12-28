@@ -13,14 +13,14 @@ public sealed class OnlineQuestsBatchSeventeenCatalogTests
         Assert.Equal(25, OnlineQuestsBatchSeventeenCatalog.Quests.Select(q => q.IdentifierTag).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(25, OnlineQuestsBatchSeventeenCatalog.Quests.Select(q => q.AssetId).Distinct().Count());
 
-        Assert.All(OnlineQuestsBatchSeventeenCatalog.Quests, quest =>
+        foreach (OnlineQuestBatchSeventeenDefinition quest in OnlineQuestsBatchSeventeenCatalog.Quests)
         {
             Assert.True(quest.SerialSize > 0);
             Assert.True(quest.DataAssetReadComplete);
             Assert.True(quest.LimitInteractionToQuestHavers);
             Assert.False(string.IsNullOrEmpty(quest.Name));
             Assert.Null(quest.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
@@ -47,9 +47,11 @@ public sealed class OnlineQuestsBatchSeventeenCatalogTests
     [Fact]
     public void Straight_record_series_contains_four_artifacts_and_five_emp_entries()
     {
-        OnlineQuestBatchSeventeenDefinition[] straightRecord = OnlineQuestsBatchSeventeenCatalog.Quests
-            .Where(q => q.ExportName.StartsWith("DA_InteractQuest_TheDam_StraightRecord", StringComparison.Ordinal))
-            .ToArray();
+        OnlineQuestBatchSeventeenDefinition[] straightRecord =
+        [
+            .. OnlineQuestsBatchSeventeenCatalog.Quests
+                .Where(q => q.ExportName.StartsWith("DA_InteractQuest_TheDam_StraightRecord", StringComparison.Ordinal)),
+        ];
         Assert.Equal(9, straightRecord.Length);
         Assert.Equal(4, straightRecord.Count(q => q.Name.StartsWith("Collect Artifact ", StringComparison.Ordinal)));
         Assert.Equal(2, straightRecord.Count(q => q.Name.StartsWith("EMP Device ", StringComparison.Ordinal)));
