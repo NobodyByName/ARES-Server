@@ -26,6 +26,7 @@ collects each player's result when they leave. The process stops once its raid i
 | `Enemies` | The ARCs: the raid's ARCs, what they are and what they know (`WorldArcs`, `WorldArc`, `ArcPopulation`). `Movement` in it has what moves one, `Abilities` what one does with its weapons and abilities |
 | `Actors` | The map's objects: doors, hatches, elevators, items on the ground, flares |
 | `Collision`, `Navigation`, `Sight` | What is solid, where ARCs can go, what can be seen |
+| `Plugins` | `RaidPlugin`: what the code of a [plugin](../docs/plugins.md) can do in a raid, and `RaidPlugins`, which calls it |
 | `Replication` | Helpers every actor sent to a client uses: channel numbers, opening an actor |
 
 ## How a raid runs

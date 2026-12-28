@@ -317,6 +317,24 @@ public sealed class PingTests
     }
 
     [Fact]
+    public void A_ping_on_a_raider_hatch_is_placed_at_the_hatch_not_at_the_players_view()
+    {
+        ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
+        Hatch hatch = maker.Raid.Hatches.Hatches[0];
+        Ask(maker, new NewPingRequest(default, new Vector3D(0, 0, 1), PingSpace.Actor, new PingAnchor(new NetObjectReference(hatch.Guid)),
+            PingBroadcast.Squad, null, "", null, PingIntent.Pin));
+        raid.Run(1);
+        Ping pinned = Spawned(mate);
+        Assert.Equal((PingIntent.Pin, hatch.Placement.Location), (pinned.Intent, pinned.Position));
+
+        Ask(maker, new NewPingRequest(default, new Vector3D(0, 0, 1), PingSpace.Component, new PingAnchor(new NetObjectReference(hatch.Extraction)),
+            PingBroadcast.Squad, null, "", null, PingIntent.Default));
+        raid.Run(1);
+        Ping component = Calls(mate).Last(call => call.Ping is not null).Ping!;
+        Assert.Equal((PingIntent.Location, hatch.Placement.Location), (component.Intent, component.Position));
+    }
+
+    [Fact]
     public void An_unknown_target_is_never_passed_on()
     {
         ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
