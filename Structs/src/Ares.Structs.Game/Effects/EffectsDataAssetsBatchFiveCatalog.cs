@@ -70,24 +70,24 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 271,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_LightningTrail_Ignition.NS_Monolith_LightningTrail_Ignition",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Weapons/Thunderstrike/Thunderstrike_Lightning_Ignition.Thunderstrike_Lightning_Ignition",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchFiveDecalSettingsRecord(
                 AttachToComponent: false,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -103,24 +103,24 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 268,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_LightningTrail_Impact.NS_Monolith_LightningTrail_Impact",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Weapons/Thunderstrike/Thunderstrike_Lightning.Thunderstrike_Lightning",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchFiveDecalSettingsRecord(
                 AttachToComponent: false,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -136,14 +136,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 45,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -161,14 +161,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 39,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: true,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolit_Mine_Trail.NS_Monolit_Mine_Trail",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -186,14 +186,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 78,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -201,7 +201,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -217,14 +217,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 98,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/PSN_Jetengine_Monolith_Prepare.PSN_Jetengine_Monolith_Prepare",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -232,7 +232,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -248,14 +248,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 105,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/PSN_Jetengine_Monolith_TakeOffEmergency.PSN_Jetengine_Monolith_TakeOffEmergency",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -263,7 +263,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -279,14 +279,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 101,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/PSN_Jetengine_Monolith_Prepare.PSN_Jetengine_Monolith_Prepare",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -294,7 +294,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -310,14 +310,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 101,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_ThumpImpact.NS_Monolith_ThumpImpact",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -325,7 +325,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -341,14 +341,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 98,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_ThumpSuction.NS_Monolith_ThumpSuction",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -356,7 +356,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -372,14 +372,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 98,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_ThumpPrepare.NS_Monolith_ThumpPrepare",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -387,7 +387,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -403,14 +403,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 69,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Weapons/Muzzleflashes/Generic/NS_Muzzleflash_Drone_Mortar.NS_Muzzleflash_Drone_Mortar",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -428,14 +428,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -453,7 +453,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 30,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
@@ -472,14 +472,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 62,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/RollBot/NS_Pop_SelfDestruct.NS_Pop_SelfDestruct",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -498,7 +498,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -516,14 +516,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 35,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: true,
                 DefaultNiagaraSystemPath: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -541,14 +541,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/RollBot/NS_RollBot_Ram_Active.NS_RollBot_Ram_Active",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -566,14 +566,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/RollBot/NS_RollBot_Ram_Prepare.NS_RollBot_Ram_Prepare",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -592,7 +592,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -610,14 +610,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/RollBot/NS_Rollbot_RecoverySteam.NS_Rollbot_RecoverySteam",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -635,14 +635,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 167,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Weapons/PSN_DirtExplosion.PSN_DirtExplosion",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
@@ -650,7 +650,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFiveCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -667,7 +667,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -686,7 +686,7 @@ public static class EffectsDataAssetsBatchFiveCatalog
             SerialSize: 42,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -704,14 +704,14 @@ public static class EffectsDataAssetsBatchFiveCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFiveNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 ForceDestroyOnStop: null,
                 DefaultNiagaraSystemPath: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFiveAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
