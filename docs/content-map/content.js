@@ -53,7 +53,13 @@ globalThis.AresContent = {
               "name": "Bridges that move",
               "id": "bridges",
               "status": "working",
-              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess."
+            },
+            {
+              "name": "Lifts",
+              "id": "lifts",
+              "status": "present",
+              "note": "Raiders send the lifts of the maps up and down with the button on the platform or the one at its foot, and ride along; not yet shown in a live run. Items and ARCs only stay on one that stands still, which is a guess. The two damaged lifts of Riven Tides, which have to be repaired first, and the two lifts for cargo on the Spaceport are missing."
             },
             {
               "name": "Power stations",
@@ -1350,7 +1356,7 @@ globalThis.AresContent = {
               "name": "Stella Montis",
               "technical": "DA_Level_MountainCompound",
               "status": "working",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are missing.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are not yet shown in a live run.",
               "id": "stella-montis"
             },
             {
