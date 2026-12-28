@@ -13,17 +13,15 @@ public sealed class ItemsDeployablesBatchFiveCatalogTests
         Assert.Single(ItemsDeployablesBatchFiveCatalog.AllEffects);
         Assert.Equal(4, ItemsDeployablesBatchFiveCatalog.AllMetaData.Length);
 
-        HashSet<int> persistenceIds = ItemsDeployablesBatchFiveCatalog.AllPersistence
-            .Select(static x => x.AssetId)
-            .ToHashSet();
+        HashSet<int> persistenceIds = [.. ItemsDeployablesBatchFiveCatalog.AllPersistence
+            .Select(static x => x.AssetId)];
         Assert.Equal(5, persistenceIds.Count);
 
-        HashSet<string> allPackages = ItemsDeployablesBatchFiveCatalog.AllPersistence.Select(static x => x.DataAssetPackage)
+        HashSet<string> allPackages = [.. ItemsDeployablesBatchFiveCatalog.AllPersistence.Select(static x => x.DataAssetPackage)
             .Concat(ItemsDeployablesBatchFiveCatalog.AllAnimations.Select(static x => x.DataAssetPackage))
             .Concat(ItemsDeployablesBatchFiveCatalog.AllPingInfos.Select(static x => x.DataAssetPackage))
             .Concat(ItemsDeployablesBatchFiveCatalog.AllEffects.Select(static x => x.DataAssetPackage))
-            .Concat(ItemsDeployablesBatchFiveCatalog.AllMetaData.Select(static x => x.DataAssetPackage))
-            .ToHashSet();
+            .Concat(ItemsDeployablesBatchFiveCatalog.AllMetaData.Select(static x => x.DataAssetPackage))];
         Assert.Equal(17, allPackages.Count);
     }
 
@@ -64,13 +62,13 @@ public sealed class ItemsDeployablesBatchFiveCatalogTests
     [Fact]
     public void MetaDataEntriesPreserveExactKeysEffectsAndExplicitNulls()
     {
-        Assert.All(ItemsDeployablesBatchFiveCatalog.AllMetaData, static item =>
+        foreach (ItemsDeployablesBatch5MetaDataDefinition item in ItemsDeployablesBatchFiveCatalog.AllMetaData)
         {
             Assert.Null(item.ItemNameSource);
             Assert.Null(item.DescriptionSource);
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Null(item.OuterMetaDataProperties);
-        });
+        }
 
         ItemsDeployablesBatch5MetaDataDefinition meerkatUi = ItemsDeployablesBatchFiveCatalog.UiSalvageMeerkatPart;
         Assert.Equal(":ID_ITEMDESCRIPTIONS_SALVAGE_MEERKAT_DRIVER", meerkatUi.DescriptionKey);
