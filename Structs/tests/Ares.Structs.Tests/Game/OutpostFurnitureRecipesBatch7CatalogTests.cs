@@ -39,11 +39,11 @@ public sealed class OutpostFurnitureRecipesBatch7CatalogTests
     [Fact]
     public void Only_Res_Sofa_03_A_disables_dropping_and_preserves_epic_rarity()
     {
-        Assert.False(OutpostFurnitureRecipesBatch7Catalog.Res_Sofa_03_A.CanDrop);
-        Assert.Contains("Item.Drop.Rarity.04Epic", OutpostFurnitureRecipesBatch7Catalog.Res_Sofa_03_A.DropTags);
+        Assert.False(OutpostFurnitureRecipesBatch7Catalog.ResSofa03A.CanDrop);
+        Assert.Contains("Item.Drop.Rarity.04Epic", OutpostFurnitureRecipesBatch7Catalog.ResSofa03A.DropTags);
 
         IEnumerable<OutpostFurnitureRecipeBatch7Definition> others = OutpostFurnitureRecipesBatch7Catalog.All
-            .Where(item => !string.Equals(item.Name, nameof(OutpostFurnitureRecipesBatch7Catalog.Res_Sofa_03_A), StringComparison.Ordinal));
+            .Where(item => !string.Equals(item.Name, OutpostFurnitureRecipesBatch7Catalog.ResSofa03A.Name, StringComparison.Ordinal));
 
         Assert.All(others, item => Assert.Null(item.CanDrop));
     }
@@ -53,16 +53,16 @@ public sealed class OutpostFurnitureRecipesBatch7CatalogTests
     {
         Assert.Equal(
             "Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
-            OutpostFurnitureRecipesBatch7Catalog.Res_Sofa_01_Y300_A_Patterns_Green_Grometry.Name);
+            OutpostFurnitureRecipesBatch7Catalog.ResSofa01Y300APatternsGreenGrometry.Name);
         Assert.Contains(
             "Green_Grometry",
-            OutpostFurnitureRecipesBatch7Catalog.Res_Sofa_01_Y300_A_Patterns_Green_Grometry.DataAssetPackage);
+            OutpostFurnitureRecipesBatch7Catalog.ResSofa01Y300APatternsGreenGrometry.DataAssetPackage);
         Assert.Contains(
             "Item.Drop.Rarity.03Rare",
-            OutpostFurnitureRecipesBatch7Catalog.Res_Sofa_01_Y300_A_Patterns_Green_Grometry.DropTags);
+            OutpostFurnitureRecipesBatch7Catalog.ResSofa01Y300APatternsGreenGrometry.DropTags);
 
-        Assert.Contains("Item.Drop.Rarity.01Common", OutpostFurnitureRecipesBatch7Catalog.Res_Table_01_A.DropTags);
-        Assert.Contains("Item.Drop.Rarity.02Uncommon", OutpostFurnitureRecipesBatch7Catalog.Res_Table_02_A.DropTags);
-        Assert.Contains("Item.Drop.Rarity.03Rare", OutpostFurnitureRecipesBatch7Catalog.Res_Table_03_A.DropTags);
+        Assert.Contains("Item.Drop.Rarity.01Common", OutpostFurnitureRecipesBatch7Catalog.ResTable01A.DropTags);
+        Assert.Contains("Item.Drop.Rarity.02Uncommon", OutpostFurnitureRecipesBatch7Catalog.ResTable02A.DropTags);
+        Assert.Contains("Item.Drop.Rarity.03Rare", OutpostFurnitureRecipesBatch7Catalog.ResTable03A.DropTags);
     }
 }

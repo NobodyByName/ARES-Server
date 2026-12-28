@@ -71,7 +71,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
     private static readonly ImmutableArray<string> s_epicDropTags = [FurnitureDesignsDropTag, "Item.Drop.Rarity.04Epic"];
 
     /// <summary>Res_Sofa_01_Y150_A_ResearchCompany_BC — <c>SolidGreenChair</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_01_Y150_A_ResearchCompany_BC { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa01Y150AResearchCompanyBc { get; } = new(
         Name: "Res_Sofa_01_Y150_A_ResearchCompany_BC",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y150_A_ResearchCompany_BC/DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_ResearchCompany_BC",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y150_A_ResearchCompany_BC/BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_ResearchCompany_BC.BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_ResearchCompany_BC_C",
@@ -97,7 +97,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Sofa_01_Y300_A — <c>RedStudySofa</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_01_Y300_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa01Y300A { get; } = new(
         Name: "Res_Sofa_01_Y300_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A/DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A/BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A.BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_C",
@@ -123,7 +123,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Sofa_01_Y300_A_Patterns — <c>PrintedLabSofa</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_01_Y300_A_Patterns { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa01Y300APatterns { get; } = new(
         Name: "Res_Sofa_01_Y300_A_Patterns",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_Patterns/DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_Patterns/BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns.BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_C",
@@ -149,7 +149,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Sofa_01_Y300_A_Patterns_Geo — <c>MulticoloredGeometricSofa</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_01_Y300_A_Patterns_Geo { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa01Y300APatternsGeo { get; } = new(
         Name: "Res_Sofa_01_Y300_A_Patterns_Geo",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_Patterns_Geo/DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Geo",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_Patterns_Geo/BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Geo.BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Geo_C",
@@ -175,7 +175,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Sofa_01_Y300_A_Patterns_Green_Grometry — <c>GreenGeometricSofa</c> (verbatim asset spelling).</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_01_Y300_A_Patterns_Green_Grometry { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa01Y300APatternsGreenGrometry { get; } = new(
         Name: "Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_Patterns_Green_Grometry/DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_Patterns_Green_Grometry/BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Green_Grometry.BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Green_Grometry_C",
@@ -201,7 +201,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Sofa_01_Y300_A_ResearchCompany_BC — <c>GreenLabSofa</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_01_Y300_A_ResearchCompany_BC { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa01Y300AResearchCompanyBc { get; } = new(
         Name: "Res_Sofa_01_Y300_A_ResearchCompany_BC",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_ResearchCompany_BC/DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_ResearchCompany_BC",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_01_Y300_A_ResearchCompany_BC/BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_ResearchCompany_BC.BP_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_ResearchCompany_BC_C",
@@ -227,7 +227,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Sofa_03_A — <c>PolishedStudySofa</c> (<c>CanDrop = false</c>).</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Sofa_03_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResSofa03A { get; } = new(
         Name: "Res_Sofa_03_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_03_A/DA_Item_OutpostFurnitureRecipe_Res_Sofa_03_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Sofa_03_A/BP_Item_OutpostFurnitureRecipe_Res_Sofa_03_A.BP_Item_OutpostFurnitureRecipe_Res_Sofa_03_A_C",
@@ -253,7 +253,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Table_01_A — <c>BatteredFacultyTable</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Table_01_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResTable01A { get; } = new(
         Name: "Res_Table_01_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Table_01_A/DA_Item_OutpostFurnitureRecipe_Res_Table_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Table_01_A/BP_Item_OutpostFurnitureRecipe_Res_Table_01_A.BP_Item_OutpostFurnitureRecipe_Res_Table_01_A_C",
@@ -279,7 +279,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Table_02_A — <c>SturdyFacultyTable</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Table_02_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResTable02A { get; } = new(
         Name: "Res_Table_02_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Table_02_A/DA_Item_OutpostFurnitureRecipe_Res_Table_02_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Table_02_A/BP_Item_OutpostFurnitureRecipe_Res_Table_02_A.BP_Item_OutpostFurnitureRecipe_Res_Table_02_A_C",
@@ -305,7 +305,7 @@ public static class OutpostFurnitureRecipesBatch7Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Res_Table_03_A — <c>PolishedFacultyTable</c>.</summary>
-    public static OutpostFurnitureRecipeBatch7Definition Res_Table_03_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch7Definition ResTable03A { get; } = new(
         Name: "Res_Table_03_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Table_03_A/DA_Item_OutpostFurnitureRecipe_Res_Table_03_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Res_Table_03_A/BP_Item_OutpostFurnitureRecipe_Res_Table_03_A.BP_Item_OutpostFurnitureRecipe_Res_Table_03_A_C",
@@ -333,15 +333,15 @@ public static class OutpostFurnitureRecipesBatch7Catalog
     /// <summary>All ten extracted outpost furniture design definitions in batch 7.</summary>
     public static ImmutableArray<OutpostFurnitureRecipeBatch7Definition> All { get; } =
     [
-        Res_Sofa_01_Y150_A_ResearchCompany_BC,
-        Res_Sofa_01_Y300_A,
-        Res_Sofa_01_Y300_A_Patterns,
-        Res_Sofa_01_Y300_A_Patterns_Geo,
-        Res_Sofa_01_Y300_A_Patterns_Green_Grometry,
-        Res_Sofa_01_Y300_A_ResearchCompany_BC,
-        Res_Sofa_03_A,
-        Res_Table_01_A,
-        Res_Table_02_A,
-        Res_Table_03_A,
+        ResSofa01Y150AResearchCompanyBc,
+        ResSofa01Y300A,
+        ResSofa01Y300APatterns,
+        ResSofa01Y300APatternsGeo,
+        ResSofa01Y300APatternsGreenGrometry,
+        ResSofa01Y300AResearchCompanyBc,
+        ResSofa03A,
+        ResTable01A,
+        ResTable02A,
+        ResTable03A,
     ];
 }
