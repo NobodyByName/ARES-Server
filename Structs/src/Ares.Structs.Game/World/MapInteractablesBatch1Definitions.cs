@@ -102,21 +102,21 @@ public static class MapInteractablesBatch1Catalog
     public const int DecodedExports = 11;
 
     /// <summary>Verified <c>DA_ExtractionPoint_Generic</c> metadata.</summary>
-    public static ExtractionPointMetadataDefinition ExtractionPointGeneric { get; } = new ExtractionPointMetadataDefinition(
+    public static ExtractionPointMetadataDefinition ExtractionPointGeneric { get; } = new(
         Package: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_Generic",
         TitleStringTable: "/Game/Pioneer/UI/Localization/ST_Ping.ST_Ping",
         TitleKey: "ID_PING_EXTRACTION_POINT",
         DialogueTag: "DialogueBucketParameter.POI.Extraction");
 
     /// <summary>Verified <c>DA_ExtractionPoint_OnboardingLevel</c> metadata.</summary>
-    public static ExtractionPointMetadataDefinition ExtractionPointOnboardingLevel { get; } = new ExtractionPointMetadataDefinition(
+    public static ExtractionPointMetadataDefinition ExtractionPointOnboardingLevel { get; } = new(
         Package: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_OnboardingLevel",
         TitleStringTable: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
         TitleKey: "ID_EXTRACTIONPOINTS_ONBOARDINGLEVEL",
         DialogueTag: null);
 
     /// <summary>Verified <c>DA_OutpostFurniture_ConsoleChest_01_A</c> definition.</summary>
-    public static OutpostFurnitureDefinition ConsoleChest01A { get; } = new OutpostFurnitureDefinition(
+    public static OutpostFurnitureDefinition ConsoleChest01A { get; } = new(
         Package: "/Game/Pioneer/Items/Outpost/Furniture/ConsoleChest_01_A/DA_OutpostFurniture_ConsoleChest_01_A",
         ItemType: 1,
         ActorClass: "/Game/Pioneer/Items/Outpost/Furniture/ConsoleChest_01_A/BP_ConsoleChest_01_A_Outpost.BP_ConsoleChest_01_A_Outpost_C",
@@ -135,7 +135,7 @@ public static class MapInteractablesBatch1Catalog
         DevelopmentAvailability: 2);
 
     /// <summary>Verified <c>DA_OutpostFurniture_OfferingsConsole</c> definition.</summary>
-    public static OutpostFurnitureDefinition OfferingsConsole { get; } = new OutpostFurnitureDefinition(
+    public static OutpostFurnitureDefinition OfferingsConsole { get; } = new(
         Package: "/Game/Pioneer/Items/Outpost/Furniture/OfferingsConsole/DA_OutpostFurniture_OfferingsConsole",
         ItemType: null,
         ActorClass: null,
@@ -154,7 +154,7 @@ public static class MapInteractablesBatch1Catalog
         DevelopmentAvailability: 2);
 
     /// <summary>Verified <c>BP_TubeRequestTerminal</c> definition.</summary>
-    public static TubeRequestTerminalDefinition TubeRequestTerminal { get; } = new TubeRequestTerminalDefinition(
+    public static TubeRequestTerminalDefinition TubeRequestTerminal { get; } = new(
         Package: "/Game/Pioneer/Environment/Props/Interactables/TubeDelivery_01/BP_TubeRequestTerminal",
         DeliveryTimeSeconds: 10,
         MapMarkerTag: "UI.HUD.Map.Markers.TubeRequestTerminal",
@@ -165,7 +165,7 @@ public static class MapInteractablesBatch1Catalog
         SimpleConstructionScript: null);
 
     /// <summary>Verified <c>BP_PowerSwitch_Breaker_2</c> definition.</summary>
-    public static PowerSwitchBreakerDefinition PowerSwitchBreaker2 { get; } = new PowerSwitchBreakerDefinition(
+    public static PowerSwitchBreakerDefinition PowerSwitchBreaker2 { get; } = new(
         Package: "/Game/Pioneer/Interactables/PoweredDevices/BP_PowerSwitch_Breaker_2",
         EngagedColor: new LinearColorRgba(0.122139, 0.737911, 0.122139, 1),
         DisengagedColor: new LinearColorRgba(0.806952, 0.05448, 0.05448, 1),
