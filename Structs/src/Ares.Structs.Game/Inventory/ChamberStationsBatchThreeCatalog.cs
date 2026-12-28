@@ -37,7 +37,7 @@ public sealed record ChamberStationBatchThreeEntry(
 public static class ChamberStationsBatchThreeCatalog
 {
     /// <summary>Research Station 03 (<c>DA_Item_ChamberStation_ResearchStation_03</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResearchStation03 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResearchStation03 { get; } = new(
         AssetKey: "ResearchStation_03",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResearchStation_03/DA_Item_ChamberStation_ResearchStation_03",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResearchStation_03/BP_Item_ChamberStation_ResearchStation_03.BP_Item_ChamberStation_ResearchStation_03_C",
@@ -52,7 +52,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Research Station 04 (<c>DA_Item_ChamberStation_ResearchStation_04</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResearchStation04 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResearchStation04 { get; } = new(
         AssetKey: "ResearchStation_04",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResearchStation_04/DA_Item_ChamberStation_ResearchStation_04",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResearchStation_04/BP_Item_ChamberStation_ResearchStation_04.BP_Item_ChamberStation_ResearchStation_04_C",
@@ -67,7 +67,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Resource Generator 01 (<c>DA_Item_ResourceGenerator_01</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResourceGenerator01 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResourceGenerator01 { get; } = new(
         AssetKey: "ResourceGenerator_01",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_01/DA_Item_ResourceGenerator_01",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_01/BP_Item_ResourceGenerator_01.BP_Item_ResourceGenerator_01_C",
@@ -82,7 +82,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Resource Generator 02 (<c>DA_Item_ResourceGenerator_02</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResourceGenerator02 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResourceGenerator02 { get; } = new(
         AssetKey: "ResourceGenerator_02",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_02/DA_Item_ResourceGenerator_02",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_02/BP_Item_ResourceGenerator_02.BP_Item_ResourceGenerator_02_C",
@@ -97,7 +97,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Resource Generator 03 (<c>DA_Item_ResourceGenerator_03</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResourceGenerator03 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResourceGenerator03 { get; } = new(
         AssetKey: "ResourceGenerator_03",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_03/DA_Item_ResourceGenerator_03",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_03/BP_Item_ResourceGenerator_03.BP_Item_ResourceGenerator_03_C",
@@ -112,7 +112,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Resource Generator 04 (<c>DA_Item_ResourceGenerator_04</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResourceGenerator04 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResourceGenerator04 { get; } = new(
         AssetKey: "ResourceGenerator_04",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_04/DA_Item_ResourceGenerator_04",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_04/BP_Item_ResourceGenerator_04.BP_Item_ResourceGenerator_04_C",
@@ -127,7 +127,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Resource Generator 05 (<c>DA_Item_ResourceGenerator_05</c>).</summary>
-    public static ChamberStationBatchThreeEntry ResourceGenerator05 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry ResourceGenerator05 { get; } = new(
         AssetKey: "ResourceGenerator_05",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_05/DA_Item_ResourceGenerator_05",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/ResourceGenerator_05/BP_Item_ResourceGenerator_05.BP_Item_ResourceGenerator_05_C",
@@ -142,7 +142,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Smelter 01 (<c>DA_Item_Smelter_01</c>).</summary>
-    public static ChamberStationBatchThreeEntry Smelter01 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry Smelter01 { get; } = new(
         AssetKey: "Smelter_01",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/Smelter_01/DA_Item_Smelter_01",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/Smelter_01/BP_Item_Smelter_01.BP_Item_Smelter_01_C",
@@ -157,7 +157,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Weapon Bench 01 (<c>DA_Item_WeaponBench_01</c>).</summary>
-    public static ChamberStationBatchThreeEntry WeaponBench01 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry WeaponBench01 { get; } = new(
         AssetKey: "WeaponBench_01",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/WeaponBench_01/DA_Item_WeaponBench_01",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/WeaponBench_01/BP_Item_WeaponBench_01.BP_Item_WeaponBench_01_C",
@@ -172,7 +172,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Weapon Bench 02 (<c>DA_Item_WeaponBench_02</c>).</summary>
-    public static ChamberStationBatchThreeEntry WeaponBench02 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry WeaponBench02 { get; } = new(
         AssetKey: "WeaponBench_02",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/WeaponBench_02/DA_Item_WeaponBench_02",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/WeaponBench_02/BP_Item_WeaponBench_02.BP_Item_WeaponBench_02_C",
@@ -187,7 +187,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Weapon Bench 03 (<c>DA_Item_WeaponBench_03</c>).</summary>
-    public static ChamberStationBatchThreeEntry WeaponBench03 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry WeaponBench03 { get; } = new(
         AssetKey: "WeaponBench_03",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/WeaponBench_03/DA_Item_WeaponBench_03",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/WeaponBench_03/BP_Item_WeaponBench_03.BP_Item_WeaponBench_03_C",
@@ -202,7 +202,7 @@ public static class ChamberStationsBatchThreeCatalog
         InventoryItemTypeTags: null);
 
     /// <summary>Weapon Bench 04 (<c>DA_Item_ChamberStation_WeaponBench_04</c>).</summary>
-    public static ChamberStationBatchThreeEntry WeaponBench04 { get; } = new ChamberStationBatchThreeEntry(
+    public static ChamberStationBatchThreeEntry WeaponBench04 { get; } = new(
         AssetKey: "WeaponBench_04",
         DataAssetPath: "/Game/Pioneer/Items/ChamberStations/WeaponBench_04/DA_Item_ChamberStation_WeaponBench_04",
         ItemClass: "/Game/Pioneer/Items/ChamberStations/WeaponBench_04/BP_Item_ChamberStation_WeaponBench_04.BP_Item_ChamberStation_WeaponBench_04_C",
