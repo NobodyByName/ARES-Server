@@ -1,4 +1,5 @@
 using Ares.Common.Game.Players;
+using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Pings;
@@ -464,9 +465,10 @@ public sealed class PingTests
     [Fact]
     public void Every_kind_of_ping_has_a_line_the_game_knows()
     {
+        GameplayTagTable known = TestGameData.Data.GameplayTags;
         PingIntent[] intents = Enum.GetValues<PingIntent>();
         string[] names = [GameNames.PingTags.Global, .. intents.Select(PingIntents.DialogueIntentTag), .. intents.Select(PingIntents.DialogueItemTag).OfType<string>()];
-        Assert.All(names, name => Assert.True(TestGameData.Data.GameplayTags.Find(name) is not null, name));
+        Assert.All(names, name => Assert.True(known.Find(name) is not null, name));
         Assert.Equal(PingIntents.DialogueIntentTag(PingIntent.NeedAmmo), PingIntents.DialogueIntentTag(PingIntent.NeedShieldRecharger));
     }
 
