@@ -1,5 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Common.Testing;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Physics;
 
@@ -42,9 +43,20 @@ public sealed class WalkerBodyTests
         Assert.Equal((BastionArc.HeadPivotPartId, 0, 0, 180), (head.ParentPartId, head.Swing1, head.Swing2, head.Twist));
 
         // The head's armor, two pieces on each side of it.
-        Assert.Equal([4, 5, 6, 7], bastion.Carried.Select(part => part.PartId));
-        Assert.All(bastion.Carried, part => Assert.Equal(BastionArc.HeadPartId, part.BodyPartId));
-        Assert.All(bastion.Carried, part => Assert.Equal(part.PartId % 2 == 0, part.Location.Y < 0));
+        ArcWalkerPart[] armor = [.. bastion.Carried.Where(part => !part.Empty)];
+        Assert.Equal([4, 5, 6, 7], armor.Select(part => part.PartId));
+        Assert.All(armor, part => Assert.Equal(BastionArc.HeadPartId, part.BodyPartId));
+        Assert.All(armor, part => Assert.Equal(part.PartId % 2 == 0, part.Location.Y < 0));
+
+        // Its core and its gun's pivot are large.
+        if (bastion.Carried.Any(part => part.Empty))
+        {
+            Assert.Equal([3, 12], bastion.Carried.Where(part => part.Empty).Select(part => part.PartId));
+        }
+
+        // The plates on the left are those on the right turned over; the rear ones lean by 5 degrees.
+        Quaternion[] turns = [new(0, -1, 0, 0), Quaternion.Identity, new(0, -0.999048, 0, 0.043619), new(0, 0.043619, 0, 0.999048)];
+        Assert.All(armor.Where(part => part.Rotation is not null).Zip(turns), pair => Assert.Equal(1, Math.Abs(Dot(pair.First.Rotation!.Value, pair.Second)), 0.00001));
 
         ArcWeapon gun = Assert.Single(RealGameData.Data.ArcWeapons.ByClass[BastionArc.Class.Class.Class].Weapons);
         Assert.Equal((BastionGun.StateMachineClass, BastionGun.PartId), (gun.StateMachineClass, Assert.Single(gun.PartIds)));
@@ -92,6 +104,28 @@ public sealed class WalkerBodyTests
         ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[type.Class.Class];
         Assert.Equal(model.Parts.Where(part => part.Tags.Contains("Part.Decorator.Group.Scavenge")).Select(part => part.PartId),
             [type.SearchedPart!.Value.PartId, .. type.OtherSearchedParts]);
+    }
+
+    [RealDataTheory]
+    [InlineData("queen", 3, 18, 20)]
+    [InlineData("matriarch", 3, 24, 29)]
+    public void A_giant_s_large_parts_are_moved_by_the_server_though_nothing_is_in_them(string name, int first, int last, int launcher)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(type.Class.Class, out ArcWalker? giant) || !giant.Carried.Any(part => part.Empty))
+        {
+            Assert.Skip("The game data was extracted before it had the large parts of walkers");
+        }
+
+        // What sits on the head but the smaller parts inside it and the hatch, which stays on, and the cover and the weak point of each knee.
+        ArcDamageModel model = RealGameData.Data.ArcDamage.ByClass[type.Class.Class];
+        IEnumerable<int> onHead = Enumerable.Range(first, last - first + 1).Where(part => !model.Parts[part].Bone.Contains("HatchFrame", StringComparison.Ordinal));
+        IEnumerable<int> knees = model.Parts.Where(part => part.Bone.StartsWith("LowerLeg_01_Insides", StringComparison.Ordinal) || part.Bone.StartsWith("LowerLeg_01_Weakpoint", StringComparison.Ordinal))
+            .Select(part => part.PartId);
+        Assert.Equal([.. onHead, launcher, .. knees], giant.Carried.Where(part => part.Empty).Select(part => part.PartId));
+
+        // Were everything off, clients could still be told of all of it: the head, both parts of every leg and what sits on them.
+        Assert.InRange(1 + (2 * type.Feet!.LowerLegs.Count) + giant.Carried.Count, 1, ArcPartPoses.Capacity);
     }
 
     [RealDataFact]
@@ -143,4 +177,6 @@ public sealed class WalkerBodyTests
 
         IEnumerable<(int, string)> Searched(string tag, string kind) => model.Parts.Where(part => part.Tags.Contains(tag)).Select(part => (part.PartId, kind));
     }
+
+    private static double Dot(Quaternion a, Quaternion b) => (a.X * b.X) + (a.Y * b.Y) + (a.Z * b.Z) + (a.W * b.W);
 }

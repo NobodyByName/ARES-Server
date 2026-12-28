@@ -98,15 +98,16 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
 
     private readonly ArcHead? _head;
 
-    // The parts that sit on its body, its head or a leg.
+    // The parts that sit on its body, its head or a leg, and the part its body is.
     private readonly IReadOnlyList<ArcWalkerPart> _carried;
+    private readonly int _body;
 
     // Where it wanders without a route, or null, and whether its way leads to such a place.
     private readonly ArcWanderer? _wanderer;
     private bool _wanders;
 
-    // Where each part that sits on a leg is in the space of the part of the leg it sits on, by its number.
-    private readonly Dictionary<int, Double3> _legParts;
+    // Where each part that sits on a leg is in the space of the part of the leg it sits on and how it is turned there, by its number.
+    private readonly Dictionary<int, (Double3 Place, Quaternion Turn)> _legParts;
 
     // How it moves about near its target, or null where it only stops there.
     private readonly ArcManeuvers? _maneuvers;
@@ -149,16 +150,13 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             ground = _wanderer.Home;
         }
 
-        int body = walker.Bodies[0].PartId;
-        _legParts = _carried.Where(part => part.BodyPartId != body && part.BodyPartId != _head?.PartId).ToDictionary(part => part.PartId, OnLeg);
+        _body = walker.Bodies[0].PartId;
+        _legParts = _carried.Where(part => part.BodyPartId != _body && part.BodyPartId != _head?.PartId).ToDictionary(part => part.PartId, OnLeg);
         Stride.Place(ground, yaw * 180 / Math.PI);
     }
 
     /// <summary>The lower parts of its legs in the order its feet are sent in (<see cref="ArcFeetSlots"/>), or null for an ARC whose legs are sent part by part.</summary>
     public IReadOnlyList<int>? LowerLegs { get; init; }
-
-    /// <summary>How the parts that can break off its head are turned against it, by part number (<see cref="ArcClass.HeadPartTurns"/>).</summary>
-    public IReadOnlyDictionary<int, Quaternion> HeadPartTurns { get; init; } = new Dictionary<int, Quaternion>();
 
     /// <inheritdoc/>
     public ArcCharge? Charge { get; set; }
@@ -346,10 +344,13 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             }
         }
 
-        // What sits on a part that falls goes along with it, until it breaks itself.
+        // What sits on a part that falls goes along with it, until it breaks itself. When the whole ARC breaks, clients choose
+        // by chance which of the parts nothing is found in come off: all of them stay on the wreck here.
+        bool dead = broken(_body);
         foreach (ArcWalkerPart part in _carried)
         {
-            bool gone = _fallen.ContainsKey(part.BodyPartId) ? broken(part.PartId) : !attached(part.PartId);
+            bool gone = part.Empty ? !dead && broken(part.PartId)
+                : _fallen.ContainsKey(part.BodyPartId) ? broken(part.PartId) : !attached(part.PartId);
             if (gone && Seat(part) is { } seat)
             {
                 Drop(part.PartId, seat.Place, seat.Place + Length(part), seat.Turn);
@@ -396,13 +397,13 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
 
     /// <inheritdoc/>
     /// <remarks>
-    /// Clients leave a searchable part that broke where it was until they are told where it falls. A giant's come after its
-    /// head. Other walking ARCs send their legs anyway, and then what fell off their head.
+    /// Clients leave a searchable or large part that broke where it was until they are told where it falls. Those come after
+    /// the head, and after the legs of an ARC that sends its legs anyway.
     /// </remarks>
     public override ArcPartPoses PartPoses(IReadOnlyList<int> gone) =>
         new([.. (LowerLegs is null ? Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg) : [])
             .Concat(Head())
-            .Concat(_fallen.Where(part => LowerLegs is not null || HeadPartTurns.ContainsKey(part.Key)).Select(static part => Lying(part.Key, part.Value)))
+            .Concat(_fallen.Where(part => LowerLegs is not null || _carried.Any(carried => carried.PartId == part.Key)).Select(static part => Lying(part.Key, part.Value)))
             .Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
 
     /// <inheritdoc/>
@@ -412,23 +413,21 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
         : _carried.FirstOrDefault(part => part.PartId == partId) is { } carried ? Seat(carried)?.Place.ToVector3D()
         : null;
 
-    // Where a part is that sits on its head, its body or a leg, and how it is turned; null for one on anything else. The
-    // armour on a leg is turned like the leg, up to 15 degrees.
+    /// <inheritdoc/>
+    public override bool Lies(int partId) => _fallen.TryGetValue(partId, out ArcFallingLimb? fallen) && fallen.AtRest;
+
+    // Where a part is that sits on its head, its body or a leg, and how it is turned; null for one on anything else.
     private (Double3 Place, Quaternion Turn)? Seat(ArcWalkerPart part)
     {
-        if (_legParts.TryGetValue(part.PartId, out Double3 onLeg))
+        if (_legParts.TryGetValue(part.PartId, out (Double3 Place, Quaternion Turn) onLeg))
         {
-            return Carrier(part.BodyPartId) is { } carrier ? (carrier.Place + ArcHoverMath.Rotate(carrier.Turn, onLeg), carrier.Turn) : null;
+            return Carrier(part.BodyPartId) is { } carrier
+                ? (carrier.Place + ArcHoverMath.Rotate(carrier.Turn, onLeg.Place), ArcHoverMath.Multiply(carrier.Turn, onLeg.Turn))
+                : null;
         }
 
-        if (part.BodyPartId != _head?.PartId)
-        {
-            return (Stride.Location + ArcHoverMath.Rotate(Stride.Turn, Double3.From(part.Location)), Stride.Turn);
-        }
-
-        (Double3 place, Quaternion turned) = _head.Carried(Stride.Location, Stride.Turn);
-        return (place + ArcHoverMath.Rotate(turned, Double3.From(part.Location)),
-            HeadPartTurns.TryGetValue(part.PartId, out Quaternion own) ? ArcHoverMath.Multiply(turned, own) : turned);
+        (Double3 place, Quaternion turned) = part.BodyPartId == _head?.PartId ? _head.Carried(Stride.Location, Stride.Turn) : (Stride.Location, Stride.Turn);
+        return (place + ArcHoverMath.Rotate(turned, Double3.From(part.Location)), ArcHoverMath.Multiply(turned, part.Rotation ?? Quaternion.Identity));
     }
 
     // From where a part sits to its other end, to fall as: armour lies along its leg.
@@ -470,14 +469,16 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
         : partId == shape.LowerPartId ? (pose.Knee, pose.Lower)
         : null;
 
-    // Where a part sits on the part of a leg that carries it, in that part's space: they keep the place they have in the reference pose.
-    private Double3 OnLeg(ArcWalkerPart part)
+    // Where a part sits on the part of a leg that carries it and how it is turned, in that part's space: they keep the place
+    // they have in the reference pose. One whose turn is not known counts as turned like the leg.
+    private (Double3 Place, Quaternion Turn) OnLeg(ArcWalkerPart part)
     {
         foreach (ArcLeg shape in Stride.Legs)
         {
             if (Within(shape, shape.Reach(default, Quaternion.Identity, shape.Rest), part.BodyPartId) is { } carrier)
             {
-                return ArcHoverMath.RotateInverse(carrier.Turn, Double3.From(part.Location) - carrier.Place);
+                return (ArcHoverMath.RotateInverse(carrier.Turn, Double3.From(part.Location) - carrier.Place),
+                    part.Rotation is { } turn ? ArcHoverMath.Multiply(ArcHoverMath.Inverse(carrier.Turn), turn) : Quaternion.Identity);
             }
         }
 

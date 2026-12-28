@@ -83,8 +83,9 @@ internal sealed class ArcBodyHitReader
 
     /// <summary>The corners of the shapes of a physics body that stop other bodies, in the space of its bone. A round one counts as the box around it.</summary>
     /// <param name="body">The body.</param>
+    /// <param name="every">Whether to take the shapes that stop no body as well.</param>
     /// <returns>The corners of each shape.</returns>
-    public static IEnumerable<Vector3D[]> Shapes(PropertyBag body)
+    public static IEnumerable<Vector3D[]> Shapes(PropertyBag body, bool every = false)
     {
         PropertyBag? all = body.Get<PropertyBag?>("AggGeom", null);
         return
@@ -98,7 +99,7 @@ internal sealed class ArcBodyHitReader
         static double Number(PropertyBag shape, string member) => ArcDamageModelReader.Number(shape, member, 1);
 
         IEnumerable<PropertyBag> Of(string kind) => (all?.Get<object[]>(kind, []) ?? []).Cast<PropertyBag>()
-            .Where(static shape => shape.Get("CollisionEnabled", QueryAndPhysics) is PhysicsOnly or QueryAndPhysics);
+            .Where(shape => every || shape.Get("CollisionEnabled", QueryAndPhysics) is PhysicsOnly or QueryAndPhysics);
     }
 
     // The corners of a convex shape.

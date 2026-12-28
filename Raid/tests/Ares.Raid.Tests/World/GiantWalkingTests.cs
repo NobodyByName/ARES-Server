@@ -284,6 +284,93 @@ public sealed class GiantWalkingTests
         IReadOnlyList<ArcPartPose> Shown() => ArcPartPoses.FromValue(yard.Arcs.State(yard.Arc)[QueenArc.PartPosesSlot].Value).Parts;
     }
 
+    [Fact]
+    public void A_large_part_nothing_is_found_in_falls_from_where_it_sat_turned_as_it_was()
+    {
+        Quaternion turn = ArcHoverMath.FromRotator(new Rotator(40, 120, 10));
+        ArcWalking walker = Giant(WithCover(turn));
+        Vector3D before = walker.PartLocation(GiantShape.KneeCover)!.Value;
+        Assert.Equal([QueenArc.HeadPartId], Sent(walker).Select(part => part.PartId));
+
+        walker.Broke(part => part != GiantShape.KneeCover, part => part == GiantShape.KneeCover);
+        ArcPartPose off = Sent(walker)[^1];
+        Assert.Equal((GiantShape.KneeCover, ArcPartPose.OnBody), (off.PartId, off.State));
+        Assert.InRange(ArcRoutes.Distance(before, off.Location), 0, 1);
+
+        // It turned with the upper part of its leg since the reference pose.
+        ArcWalkerBody upper = GiantShape.Walker.Bodies.Single(body => body.PartId == GiantShape.UpperLeg);
+        Quaternion expected = ArcHoverMath.Multiply(walker.Stride.Poses[0].Upper, ArcHoverMath.Multiply(ArcHoverMath.Inverse(upper.Rotation), turn));
+        (double x, double y, double z, double w) = PendulumRotations.Components(off.Rotation, ArcPartPoses.RotationField);
+        Assert.Equal(1, Math.Abs((x * expected.X) + (y * expected.Y) + (z * expected.Z) + (w * expected.W)), 0.001);
+
+        for (int step = 1; step < 30 * 5; step++)
+        {
+            walker.Advance(step * Step, s_calm, false);
+        }
+
+        Assert.InRange(Sent(walker)[^1].Location.Z, 0, 100);
+        Assert.True(walker.Lies(GiantShape.KneeCover));
+        Assert.False(walker.Lies(GiantShape.UpperArmour));
+    }
+
+    [Fact]
+    public void A_large_part_nothing_is_found_in_stays_on_the_wreck()
+    {
+        ArcWalking walker = Giant(WithCover(Quaternion.Identity));
+        walker.Broke(_ => false, _ => true);
+        int[] sent = [.. Sent(walker).Select(part => part.PartId)];
+        Assert.Contains(GiantShape.UpperArmour, sent);
+        Assert.DoesNotContain(GiantShape.KneeCover, sent);
+    }
+
+    [Theory]
+    [InlineData("LowerLeg_01_Insides_01_L_03", 52)]
+    [InlineData("Head_01_Armor_03_R_01", 1)]
+    public void A_raids_matriarch_loses_her_covers_and_shots_at_one_on_the_ground_do_nothing(string bone, int below)
+    {
+        WalkerYard yard = new(Arcs.Matriarch, shutIn: false);
+        ArcHealth health = yard.Arcs.Health(yard.Arc)!;
+        int part = health.Model.Parts.Single(each => each.Bone == bone).PartId;
+        if (TestGameData.Data.ArcWalkers.ByClass[Arcs.Matriarch.Class.Class].Carried.All(carried => carried.PartId != part))
+        {
+            Assert.Skip("The game data was extracted before it had the large parts of walkers");
+        }
+
+        yard.Run(1);
+        Assert.Equal(part, yard.Arcs.Break(yard.Arc, bone));
+        Assert.Contains(Shown(), pose => pose.PartId == part);
+
+        // Shots on their way still count for what it sat on.
+        double before = health.Health[below];
+        Shoot(bone);
+        Assert.True(health.Health[below] < before);
+
+        yard.Run(5);
+        Assert.InRange(Shown().Single(pose => pose.PartId == part).Location.Z, WalkerYard.FloorHeight, WalkerYard.FloorHeight + 100);
+        double[] left = [.. health.Health];
+        Shoot(bone);
+        Assert.Equal(left, health.Health);
+
+        // What was under the cover of the knee takes damage.
+        const string WeakPoint = "LowerLeg_01_Weakpoint_01_L_03";
+        int weak = health.Model.Parts.Single(each => each.Bone == WeakPoint).PartId;
+        Shoot(WeakPoint);
+        Assert.True(health.Health[weak] < left[weak]);
+
+        return;
+
+        void Shoot(string at) => yard.Arcs.Shoot(yard.Arc, at, ArcDamageSamples.FerroI, 3000, yard.Pose.Location, 7);
+
+        IReadOnlyList<ArcPartPose> Shown() => ArcPartPoses.FromValue(yard.Arcs.State(yard.Arc)[Arcs.Matriarch.PartPosesSlot!.Value].Value).Parts;
+    }
+
+    // The giant with a large part on the upper part of its front left leg, turned this way in the reference pose.
+    private static ArcWalker WithCover(Quaternion turn)
+    {
+        ArcWalkerPart armour = GiantShape.Walker.Carried.Single(part => part.PartId == GiantShape.UpperArmour);
+        return GiantShape.Walker with { Carried = [.. GiantShape.Walker.Carried, armour with { PartId = GiantShape.KneeCover, Rotation = turn, Empty = true }] };
+    }
+
     // Level ground with a flat rock across the way along X.
     private static CollisionWorld Rock()
     {
@@ -315,5 +402,5 @@ public sealed class GiantWalkingTests
         ArcPartPoses.FromValue(PendulumCodec.Default.Value(ArcPartPoses.DescriptorId, walker.PartPoses([]).Values())).Parts;
 
     // On level ground, facing along X.
-    private static ArcWalking Giant() => new(Profile, GiantShape.Walker, new Vector3D(0, 0, Profile.Height), 0, null, null, null, 1) { LowerLegs = QueenArc.Class.Feet!.LowerLegs };
+    private static ArcWalking Giant(ArcWalker? walker = null) => new(Profile, walker ?? GiantShape.Walker, new Vector3D(0, 0, Profile.Height), 0, null, null, null, 1) { LowerLegs = QueenArc.Class.Feet!.LowerLegs };
 }

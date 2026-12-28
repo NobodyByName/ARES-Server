@@ -34,6 +34,11 @@ internal abstract class ArcGround
     /// <returns>The place, or null.</returns>
     public virtual Vector3D? PartLocation(int partId) => null;
 
+    /// <summary>Whether one of its parts fell off it and lies still.</summary>
+    /// <param name="partId">The part.</param>
+    /// <returns>Whether it does.</returns>
+    public virtual bool Lies(int partId) => false;
+
     /// <summary>Whether it lies still, for a wreck.</summary>
     public abstract bool AtRest { get; }
 

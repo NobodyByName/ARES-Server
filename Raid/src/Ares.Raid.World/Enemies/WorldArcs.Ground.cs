@@ -135,7 +135,6 @@ public sealed partial class WorldArcs
                 new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed)
                 {
                     LowerLegs = arc.Class.Feet?.LowerLegs,
-                    HeadPartTurns = arc.Class.HeadPartTurns,
                 },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
