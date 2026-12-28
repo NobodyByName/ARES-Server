@@ -401,6 +401,45 @@ public sealed class GiantWalkingTests
         return GiantShape.Walker with { Carried = [.. GiantShape.Walker.Carried, armour with { PartId = GiantShape.KneeCover, Rotation = turn, Empty = true }] };
     }
 
+    /// <summary>Clients show a core that came loose only where they are told it is.</summary>
+    [Theory]
+    [InlineData("queen")]
+    [InlineData("matriarch")]
+    public void The_core_of_a_dead_giant_stays_in_her_head_and_comes_down_with_her_and_her_head_plates(string name)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        WalkerYard yard = new(type, shutIn: false);
+        int[] plates = [.. TestGameData.Data.ArcWalkers.ByClass[type.Class.Class].Carried.Where(part => part is { Empty: true, BodyPartId: QueenArc.HeadPartId }).Select(part => part.PartId)];
+        yard.Run(1);
+        Assert.DoesNotContain(Shown(), part => part.PartId is QueenArc.FramePartId or QueenArc.CorePartId);
+        Vector3D inside = Inside();
+
+        Assert.True(yard.Arcs.Kill(yard.Arc));
+        yard.Run(10);
+        Assert.True(yard.Arcs.WreckAtRest(yard.Arc));
+        Assert.InRange(ArcRoutes.Distance(inside, Inside()), 0, 5);
+        Assert.InRange(ArcRoutes.Distance(yard.Arcs.WreckLocation(yard.Arc, 0), Place(QueenArc.CorePartId)), 0, 2);
+        Assert.InRange(ArcRoutes.Distance(yard.Pose.Location, Place(QueenArc.FramePartId)), 0, 2);
+        Assert.DoesNotContain(Shown(), part => plates.Contains(part.PartId));
+        return;
+
+        IReadOnlyList<ArcPartPose> Shown() => ArcPartPoses.FromValue(yard.Arcs.State(yard.Arc)[QueenArc.PartPosesSlot].Value).Parts;
+
+        Vector3D Place(int id)
+        {
+            ArcPartPose part = Assert.Single(Shown(), part => part.PartId == id);
+            Assert.Equal(ArcPartPose.OnBody, part.State);
+            return part.Location;
+        }
+
+        // Where the core is from the middle of her body.
+        Vector3D Inside()
+        {
+            (Vector3D core, Vector3D body) = (yard.Arcs.PartPlace(yard.Arc, QueenArc.CorePartId), yard.Pose.Location);
+            return new Vector3D(core.X - body.X, core.Y - body.Y, core.Z - body.Z);
+        }
+    }
+
     // Level ground with a flat rock across the way along X.
     private static CollisionWorld Rock()
     {

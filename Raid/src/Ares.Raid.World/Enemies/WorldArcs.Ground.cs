@@ -135,6 +135,7 @@ public sealed partial class WorldArcs
                 new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed)
                 {
                     LowerLegs = arc.Class.Feet?.LowerLegs,
+                    CorePartId = arc.Class.SearchedPart is { Kind: LeaperArc.CorePartKind } core ? core.PartId : null,
                 },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };

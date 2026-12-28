@@ -64,6 +64,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     private const double PieceLength = 20;
     private const double ArmourShare = 0.4;
 
+    // How thick a core is that falls out of a body, in centimetres: the radius of the Leaper's.
+    private const double CoreRadius = 41;
+
     // The way to a place is straight when it ends this near to it (centimetres) and is at most this many times longer than the straight line.
     private const double StraightTolerance = 150;
     private const double StraightShare = 1.02;
@@ -118,6 +121,9 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     // The parts that fell off it, by their number.
     private readonly Dictionary<int, ArcFallingLimb> _fallen = [];
 
+    // Whether its core came loose inside its head.
+    private bool _coreLoose;
+
     /// <summary>A walking ARC at a place.</summary>
     /// <param name="profile">How it walks.</param>
     /// <param name="walker">Its bodies and joints.</param>
@@ -157,6 +163,12 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
 
     /// <summary>The lower parts of its legs in the order its feet are sent in (<see cref="ArcFeetSlots"/>), or null for an ARC whose legs are sent part by part.</summary>
     public IReadOnlyList<int>? LowerLegs { get; init; }
+
+    /// <summary>
+    /// The core inside it that its wreck is searched at, or null for an ARC without one. One in a head comes loose in there
+    /// when that breaks and stays inside; one in the middle of the body falls out once the body breaks.
+    /// </summary>
+    public int? CorePartId { get; init; }
 
     /// <inheritdoc/>
     public ArcCharge? Charge { get; set; }
@@ -361,10 +373,19 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             }
         }
 
+        bool dead = broken(_body);
+        if (CorePartId is { } core && (dead || !attached(core)))
+        {
+            _coreLoose = _carried.Any(part => part.PartId == core);
+            if (!_coreLoose)
+            {
+                Drop(core, Stride.Location, Stride.Location + (ArcHoverMath.Up * PieceLength), Stride.Turn, CoreRadius);
+            }
+        }
+
         // What sits on a part that falls goes along with it, until it breaks itself. When the whole ARC breaks, clients choose
         // by chance which of the parts nothing is found in come off: all of them stay on the wreck here.
-        bool dead = broken(_body);
-        foreach (ArcWalkerPart part in _carried)
+        foreach (ArcWalkerPart part in _carried.Where(part => part.PartId != CorePartId))
         {
             bool gone = part.Empty ? !dead && broken(part.PartId)
                 : _fallen.ContainsKey(part.BodyPartId) ? broken(part.PartId) : !attached(part.PartId);
@@ -415,12 +436,14 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     /// <inheritdoc/>
     /// <remarks>
     /// Clients leave a searchable or large part that broke where it was until they are told where it falls. Those come after
-    /// the head, and after the legs of an ARC that sends its legs anyway.
+    /// the head, and after the legs of an ARC that sends its legs anyway. The body of a wreck is such a part too: it no longer
+    /// goes where the ARC's own transform is.
     /// </remarks>
     public override ArcPartPoses PartPoses(IReadOnlyList<int> gone) =>
         new([.. (LowerLegs is null ? Enumerable.Range(0, Stride.Legs.Count).SelectMany(Leg) : [])
             .Concat(Head())
-            .Concat(_fallen.Where(part => LowerLegs is not null || _carried.Any(carried => carried.PartId == part.Key)).Select(static part => Lying(part.Key, part.Value)))
+            .Concat(Wreck())
+            .Concat(_fallen.Where(part => LowerLegs is not null || part.Key == CorePartId || _carried.Any(carried => carried.PartId == part.Key)).Select(static part => Lying(part.Key, part.Value)))
             .Select(part => gone.Contains(part.PartId) ? part with { State = ArcPartPose.Gone } : part)]);
 
     /// <inheritdoc/>
@@ -525,7 +548,7 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             yield break;
         }
 
-        if (LowerLegs is not null)
+        if (LowerLegs is not null && !Dead)
         {
             (Double3 place, Quaternion turn) = _head.OnBody(Stride.Turn);
             yield return new ArcPartPose(_head.PartId, Wire(turn, ArcPartPoses.RotationField), place.ToVector3D(), ArcPartPose.InBody);
@@ -534,6 +557,20 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
 
         (Double3 head, Quaternion turned) = _head.Place(Stride.Location, Stride.Turn);
         yield return new ArcPartPose(_head.PartId, Wire(turned, ArcPartPoses.RotationField), head.ToVector3D());
+    }
+
+    // The body of a wreck, and the core that lies loose in its head.
+    private IEnumerable<ArcPartPose> Wreck()
+    {
+        if (Dead)
+        {
+            yield return new ArcPartPose(_body, Wire(Stride.Turn, ArcPartPoses.RotationField), Stride.Location.ToVector3D());
+        }
+
+        if (_coreLoose && Seat(_carried.First(part => part.PartId == CorePartId)) is { } core)
+        {
+            yield return new ArcPartPose(CorePartId!.Value, Wire(core.Turn, ArcPartPoses.RotationField), core.Place.ToVector3D());
+        }
     }
 
     // What clients work out a leg from: its foot flat on the ground and pointing away from the hip, and the side the knee is on.
@@ -565,8 +602,8 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
 
     private static ArcPartPose Lying(int part, ArcFallingLimb limb) => new(part, Wire(limb.Turn, ArcPartPoses.RotationField), limb.Location.ToVector3D());
 
-    private void Drop(int part, Double3 start, Double3 end, Quaternion turn) =>
-        _fallen.TryAdd(part, new ArcFallingLimb(start, end, turn, Stride.Velocity, _collision, Stride.Ground.Z));
+    private void Drop(int part, Double3 start, Double3 end, Quaternion turn, double thickness = ArcFallingLimb.LimbThickness) =>
+        _fallen.TryAdd(part, new ArcFallingLimb(start, end, turn, Stride.Velocity, _collision, Stride.Ground.Z, thickness));
 
     // Whether every part that fell off it lies still.
     private bool Lie() => _fallen.Count == 0 || _fallen.Values.All(static limb => limb.AtRest);

@@ -430,7 +430,8 @@ public sealed partial class ArcWreckLootTests
         IReadOnlyList<ArcPartPose> parts = ArcPartPoses.FromValue(scene.Arcs.State(scene.Arc)[BastionArc.PartPosesSlot].Value).Parts;
 
         // Clients get the joint a part starts at; it is searched around its middle, at most 1 m along a leg.
-        Assert.All(parts, part => Assert.InRange(ArcRoutes.Distance(part.Location, places[Index(part.PartId)]), 0, 100));
+        Assert.All(parts.Where(part => part.PartId != BastionArc.FramePartId), part => Assert.InRange(ArcRoutes.Distance(part.Location, places[Index(part.PartId)]), 0, 100));
+        Assert.InRange(ArcRoutes.Distance(Assert.Single(parts, part => part.PartId == BastionArc.FramePartId).Location, middle), 0, 2);
         return;
 
         int Index(int partId) => Enumerable.Range(0, places.Length).Single(index => scene.Arcs.SearchedPartId(scene.Arc, index) == partId);
