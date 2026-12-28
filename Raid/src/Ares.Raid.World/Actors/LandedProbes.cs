@@ -36,7 +36,6 @@ public sealed class LandedProbes
     private readonly ImmutableArray<LandedProbe> _kinds;
     private readonly Phase?[] _phases;
     private readonly bool[] _gone;
-    private readonly Queue<int> _landed = [];
 
     private LandedProbes(ImmutableArray<ProbeLanding> landings, ImmutableArray<LandedProbe> kinds, Husks wrecks, HuskStates states, int seed)
     {
@@ -168,13 +167,7 @@ public sealed class LandedProbes
 
             while (_phases[probe] is { } phase && Changes(probe, phase, world))
             {
-                Phase? next = Next(probe, phase, world);
-                if (phase.State == LandedProbeState.Landing && next?.State != LandedProbeState.Landing)
-                {
-                    _landed.Enqueue(probe);
-                }
-
-                _phases[probe] = next;
+                _phases[probe] = Next(probe, phase, world);
                 _gone[probe] = _phases[probe] is null;
                 States.SetLocked(probe, !Stands(probe));
             }
@@ -182,11 +175,6 @@ public sealed class LandedProbes
 
         Alarms.Advance(world);
     }
-
-    /// <summary>Takes the oldest probe that landed and has not been handled yet.</summary>
-    /// <param name="probe">Probe index.</param>
-    /// <returns>False when there is none.</returns>
-    public bool TryTakeLanding(out int probe) => _landed.TryDequeue(out probe);
 
     private static double Between(Random random, double min, double max) => min + ((max - min) * random.NextDouble());
 

@@ -27,7 +27,6 @@ internal sealed class ExtractorOperation
     private int _next;
 
     private LandedExtractorState _state = LandedExtractorState.Landing;
-    private bool _landed;
     private double? _workingSince;
     private double _interruptedAt;
     private double _shutDownAt;
@@ -67,7 +66,6 @@ internal sealed class ExtractorOperation
         {
             _workingSince = landsAt;
             _state = LandedExtractorState.Closed;
-            _landed = true;
             changed = true;
         }
 
@@ -86,15 +84,6 @@ internal sealed class ExtractorOperation
         {
             Shown = Snapshot();
         }
-    }
-
-    /// <summary>Takes the extractor's landing once it has come down.</summary>
-    /// <returns>True once when the extractor lands; false before and afterwards.</returns>
-    public bool TakeLanded()
-    {
-        bool landed = _landed;
-        _landed = false;
-        return landed;
     }
 
     /// <summary>What is behind a hatch.</summary>

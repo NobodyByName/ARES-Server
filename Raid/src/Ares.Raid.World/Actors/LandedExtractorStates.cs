@@ -23,7 +23,6 @@ public sealed class LandedExtractorStates
     private readonly List<ExtractorOperation> _extractors = [];
     private readonly List<int> _groupsCalled = [];
     private readonly Queue<ExtractorCall> _calls = [];
-    private readonly Queue<int> _landed = [];
     private double? _nextAt;
 
     private LandedExtractorStates(ExtractorLandings landings, double shutdownSeconds, int seed, Func<ExtractorHatch, Vector3D, Random, IReadOnlyList<ContainerItem?>> fill)
@@ -94,17 +93,8 @@ public sealed class LandedExtractorStates
         foreach (ExtractorOperation extractor in _extractors)
         {
             extractor.Advance(world);
-            if (extractor.TakeLanded())
-            {
-                _landed.Enqueue(extractor.Shown.Index);
-            }
         }
     }
-
-    /// <summary>Takes the oldest extractor that landed and has not been handled yet.</summary>
-    /// <param name="extractor">Its index.</param>
-    /// <returns>False when there is none.</returns>
-    public bool TryTakeLanding(out int extractor) => _landed.TryDequeue(out extractor);
 
     /// <summary>What is behind a hatch.</summary>
     /// <param name="target">The hatch.</param>

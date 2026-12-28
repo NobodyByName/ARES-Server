@@ -104,26 +104,6 @@ public sealed class LandedProbeScheduleTests
     }
 
     [Fact]
-    public void It_reports_landing_once_when_it_touches_down()
-    {
-        LandedProbes probes = Single(LandedProbeClasses.Common);
-        double landed = StartsAt + Kind(LandedProbeClasses.Common).LandingSeconds;
-        Assert.False(probes.TryTakeLanding(out _));
-        for (double elapsed = 0; elapsed < landed - 0.2; elapsed += Tick)
-        {
-            probes.Advance(elapsed, elapsed);
-            Assert.False(probes.TryTakeLanding(out _));
-        }
-
-        probes.Advance(landed + 0.1, landed + 0.1);
-        Assert.True(probes.TryTakeLanding(out int probe));
-        Assert.Equal(0, probe);
-        Assert.False(probes.TryTakeLanding(out _));
-        probes.Advance(landed + 1, landed + 1);
-        Assert.False(probes.TryTakeLanding(out _));
-    }
-
-    [Fact]
     public void Its_time_stands_still_while_someone_breaches_it_and_an_open_one_stays()
     {
         LandedProbes probes = Single(LandedProbeClasses.Common);
