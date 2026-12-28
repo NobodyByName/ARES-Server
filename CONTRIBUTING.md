@@ -43,11 +43,23 @@ each component's `ArchitectureTests` check the compiled assemblies' references.
 1. For larger changes, open an issue first to agree on the approach.
 2. Fork the repository and work on a branch with focused commits.
 3. Run the checks below; all of them must pass.
-4. Open a pull request that says what changed and how you tested it. For tests with the game, give
-   the game build, the platform and the flow you followed.
+4. Open a pull request and fill in its description, see [Pull requests](#pull-requests). For tests with the
+   game, give the game build, the platform and the flow you followed.
 
 Tests with the game start from a fresh launch at the normal main menu and use normal Dam
 matchmaking. Direct-start URLs, scripted travel, map previews and client listen hosts do not count.
+
+## Pull requests
+
+- One topic per pull request. Two changes that work without each other are two pull requests.
+- At most 10 open at a time per person. Drafts don't count.
+- More than about 1,000 added lines, tests not counted, need an issue first where the approach is agreed. Link it
+  in the description.
+- No game data typed out as code. ARES-GameDataExtract reads it from each operator's installation, see the
+  [client integrity rules](#client-integrity-rules).
+
+"Ready for review" means that you think it is finished: the description is filled in, the checks below pass, and you
+have read the whole change once yourself. Keep it a draft until then.
 
 ## Commit messages
 
