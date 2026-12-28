@@ -29,7 +29,7 @@ public sealed class RaidWorldDoorBlockersTests
     [Fact]
     public void RaidWorld_places_hits_and_removes_door_blockers()
     {
-        double now = 10.0;
+        const double now = 10.0;
         RaidWorlds worlds = new(TestGameData.Raid, () => now, null, () => 7);
         worlds.Prepare("door-blocker-test", [1]);
         RaidWorld world = worlds.Current!;

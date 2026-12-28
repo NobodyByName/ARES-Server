@@ -27,10 +27,6 @@ public sealed partial class RaidWorld
     public bool HitDoorBlocker(int index, double damage) =>
         DoorBlockers.Hit(index, damage, WorldSeconds(Clock()));
 
-    /// <summary>Removes a door blocker by index, unblocking its door.</summary>
-    public bool RemoveDoorBlocker(int index) =>
-        DoorBlockers.Remove(index, WorldSeconds(Clock()));
-
     /// <summary>Removes the active door blocker on the specified door, if any.</summary>
     public bool RemoveDoorBlockerAtDoor(int door) =>
         DoorBlockers.RemoveAtDoor(door, WorldSeconds(Clock()));
