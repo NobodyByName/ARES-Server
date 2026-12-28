@@ -69,7 +69,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
     /// <summary>All 22 decoded <c>ScriptImport:8161d736ce20790</c> exports in batch 2.</summary>
     public static ImmutableArray<EffectDataAssetBatchTwoDefinition> Effects { get; } =
     [
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_MetalCanister_Collision",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -78,7 +78,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -90,7 +90,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Weapon_Collision",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -99,7 +99,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
             SerialSize: 105,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20.0d,
@@ -111,7 +111,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 2,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_ConstructableDamage_Default",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -119,12 +119,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_HitIndicator_Enemy.PSN_HitIndicator_Enemy",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -136,7 +136,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_ConstructableDamage_Large",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -144,12 +144,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_HitIndicator_Enemy.PSN_HitIndicator_Enemy",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -161,7 +161,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_ConstructableDamage_Small",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -169,12 +169,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_HitIndicator_Enemy.PSN_HitIndicator_Enemy",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -186,7 +186,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_ConstructableDamage_XL",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -194,12 +194,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_HitIndicator_Enemy.PSN_HitIndicator_Enemy",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -211,7 +211,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_ConstructableDamage_XS",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -219,12 +219,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_HitIndicator_Enemy.PSN_HitIndicator_Enemy",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -236,7 +236,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_ConstructableDamage_XXS",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -244,12 +244,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_HitIndicator_Enemy_NoDust.PSN_HitIndicator_Enemy_NoDust",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -261,7 +261,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_CoreDamage",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -269,12 +269,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_Impact_Metal_CriticalDmg_Prototype.PSN_Impact_Metal_CriticalDmg_Prototype",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -286,7 +286,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_CoreDamage_Large",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -294,12 +294,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_Impact_Metal_CriticalDmg_Prototype.PSN_Impact_Metal_CriticalDmg_Prototype",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -311,7 +311,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_CoreDamage_Small",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -319,12 +319,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 115,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/Prototype/PSN_Impact_Metal_CriticalDmg_Prototype.PSN_Impact_Metal_CriticalDmg_Prototype",
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -336,7 +336,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedCore_Wasabi",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -344,12 +344,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 68,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_CoreDamage_Wasabi.PSN_CoreDamage_Wasabi",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -361,7 +361,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedFire_Huge",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -369,12 +369,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 78,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DamagedSmokeGeneric_Huge.NS_DamagedSmokeGeneric_Huge",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -386,7 +386,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedFire_L",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -394,12 +394,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 78,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DamagedSmokeGeneric_L.NS_DamagedSmokeGeneric_L",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -411,7 +411,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedFire_M",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -419,12 +419,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 77,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_Damaged_Fire_M.NS_Damaged_Fire_M",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -436,7 +436,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedFire_XS",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -444,12 +444,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 78,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_Damaged_Fire_XS.NS_Damaged_Fire_XS",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -461,7 +461,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedSmoke_M",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -469,12 +469,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DamagedSmokeGeneric_M.NS_DamagedSmokeGeneric_M",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -486,7 +486,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedSmoke_Small",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -494,12 +494,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 68,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_Damaged_Smoke_Small.NS_Damaged_Smoke_Small",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -511,7 +511,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedSmoke_XS",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -519,12 +519,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DamageedSmokeGeneric_XS.NS_DamageedSmokeGeneric_XS",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -536,7 +536,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_DamagedSmoke_XXS",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -544,12 +544,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DamageedSmokeGeneric_XXS.NS_DamageedSmokeGeneric_XXS",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -561,7 +561,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Damage/DA_Redirection_TransmitterSmoke",
             FolderCategory: "Damage",
             ExportIndex: 0,
@@ -569,12 +569,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 55,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/Redirection/NS_Redirection_TransmitterSmoke.NS_Redirection_TransmitterSmoke",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -586,7 +586,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_Downwash",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -594,12 +594,12 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTwoNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Downwash.PSN_Downwash",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTwoAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -616,7 +616,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
     /// <summary>All 3 decoded <c>DA_DownwashData_*</c> (<c>ScriptImport:1d385cea4c57da8</c>) exports in batch 2.</summary>
     public static ImmutableArray<DownwashDataBatchTwoDefinition> DownwashData { get; } =
     [
-        new(
+        new DownwashDataBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_DownwashData_Large",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -630,7 +630,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ResolvedSurfaceTypesPath: null,
             DownwashHeight: 1500.0d,
             TrailingUnverifiedPayload: null),
-        new(
+        new DownwashDataBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_DownwashData_Rocket",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -644,7 +644,7 @@ public static class EffectsDataAssetsBatchTwoCatalog
             ResolvedSurfaceTypesPath: null,
             DownwashHeight: 4000.0d,
             TrailingUnverifiedPayload: null),
-        new(
+        new DownwashDataBatchTwoDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_DownwashData_Smaller",
             FolderCategory: "Downwash",
             ExportIndex: 0,
