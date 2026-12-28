@@ -78,7 +78,7 @@ public static class EffectsDataAssetsBatchNineCatalog
     /// <summary>All 25 decoded <c>ScriptImport:8161d736ce20790</c> exports in batch 9.</summary>
     public static ImmutableArray<EffectDataAssetBatchNineDefinition> Effects { get; } =
     [
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_LightningStrike",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -86,15 +86,15 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 247,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Environment/NS_LightningStrike_Explosion.NS_LightningStrike_Explosion",
                 SurfaceTypeMappingCount: 1),
             AudioSettings: null,
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: null,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Big.MI_FX_DroneScorchMark_Big",
                     RadiusX: 256,
                     RadiusY: 1024,
@@ -102,7 +102,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -113,7 +113,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_MotionDetectorMine",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -121,23 +121,23 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 265,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_Mine_Explosion.NS_Monolith_Mine_Explosion",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: -100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_Small.Explosion_Small",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: null,
                 DefaultDecal: null,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -148,7 +148,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_MotionDetectorMine_TimeOut",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -156,23 +156,23 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 267,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_Mine_SelfDestruct.NS_Monolith_Mine_SelfDestruct",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: -100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Monolith/Monolith_Mine_SelfDestruct.Monolith_Mine_SelfDestruct",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: null,
                 DefaultDecal: null,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -183,7 +183,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_SpearmintMissile",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -191,21 +191,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 364,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_HE_Spearmint.NS_Explosion_HE_Spearmint",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_Medium.Explosion_Medium",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Decals/MI_FX_Scorched_Decal_01.MI_FX_Scorched_Decal_01",
                     RadiusX: 16,
                     RadiusY: 500,
@@ -213,20 +213,20 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
                 CameraShakeInnerRadius: 300,
                 CameraShakeOuterRadius: 3000,
                 CameraShakeFalloff: null),
-            ForceFeedbackSettings: new(
+            ForceFeedbackSettings: new EffectBatchNineForceFeedbackSettingsRecord(
                 ForceFeedbackEffectPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Long.FFE_Long",
                 AttenuationSettingsPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Attenuation_Short.FFE_Attenuation_Short"),
             HapticEffectImportIndex: -4,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_StepOnMine",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -234,21 +234,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 450,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_StepOnMine.NS_Explosion_StepOnMine",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_Small.Explosion_Small",
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 5),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_GrenadeScorchMark.MI_FX_GrenadeScorchMark",
                     RadiusX: 512,
                     RadiusY: 512,
@@ -256,7 +256,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -267,7 +267,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_TrailBlazer_Head",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -275,23 +275,23 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 268,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_TrailBlazer_Head.NS_Explosion_TrailBlazer_Head",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_XSmall.Explosion_XSmall",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
                 DefaultDecal: null,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -302,7 +302,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_TrailGrenade",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -311,7 +311,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             SerialSize: 63,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
@@ -319,7 +319,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -330,7 +330,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_WeakPoint_Large",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -338,12 +338,12 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 52,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_Internal_FuelExplosion.PSN_Internal_FuelExplosion",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -356,7 +356,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Explosion_XSmall",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -364,23 +364,23 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 265,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_HEGrenade_Small.NS_Explosion_HEGrenade_Small",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_XSmall.Explosion_XSmall",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: null,
                 DefaultDecal: null,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -391,7 +391,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_Gamemode_Explosion_EMP",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -399,21 +399,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 108,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_Gamemode_EMP.NS_Gamemode_EMP",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Stun/Explosion_Stun.Explosion_Stun",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: null,
                     RadiusX: 16,
                     RadiusY: 256,
@@ -421,7 +421,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -432,7 +432,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/DA_HarvesterPayloadFlyover_Explosion",
             FolderCategory: "Explosions",
             ExportIndex: 0,
@@ -440,12 +440,12 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 101,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Boom/NS_Boom_Explosion.NS_Boom_Explosion",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -453,7 +453,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -464,7 +464,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_FireGrenade",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -472,21 +472,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 93,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/Fire/NS_FireGrenade_New.NS_FireGrenade_New",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: null,
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: null,
                     RadiusX: 16,
                     RadiusY: 256,
@@ -494,7 +494,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -505,7 +505,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_FireflyPart_Explosion",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -513,21 +513,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 344,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_FireflyPart.NS_Explosion_FireflyPart",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_FireFlyBurner.Explosion_FireFlyBurner",
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_GrenadeScorchMark_Small.MI_FX_GrenadeScorchMark_Small",
                     RadiusX: 275,
                     RadiusY: 275,
@@ -535,20 +535,20 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
                 CameraShakeInnerRadius: 500,
                 CameraShakeOuterRadius: 5000,
                 CameraShakeFalloff: null),
-            ForceFeedbackSettings: new(
+            ForceFeedbackSettings: new EffectBatchNineForceFeedbackSettingsRecord(
                 ForceFeedbackEffectPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Long.FFE_Long",
                 AttenuationSettingsPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Attenuation_Short.FFE_Attenuation_Short"),
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_Frigate_MainGun_Explosion",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -556,21 +556,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 328,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Frigate/NS_Frigate_MainGun_Impact.NS_Frigate_MainGun_Impact",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_Large_Artillery.Explosion_Large_Artillery",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_GrenadeScorchMark.MI_FX_GrenadeScorchMark",
                     RadiusX: 512,
                     RadiusY: 512,
@@ -578,7 +578,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -589,7 +589,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_GrenadeExplosion_GravityGrenade",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -597,12 +597,12 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 58,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/Vortex/NS_VortexGrenade_White.NS_VortexGrenade_White",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -615,7 +615,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_GrenadeExplosion_ImpactGrenade_Small",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -623,21 +623,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 466,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_ImpactGrenade_Small.NS_Explosion_ImpactGrenade_Small",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_ImpactGrenade_Light.Explosion_ImpactGrenade_Light",
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 4),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_GrenadeScorchMark_Small.MI_FX_GrenadeScorchMark_Small",
                     RadiusX: 275,
                     RadiusY: 275,
@@ -645,20 +645,20 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
                 CameraShakeInnerRadius: 500,
                 CameraShakeOuterRadius: 5000,
                 CameraShakeFalloff: null),
-            ForceFeedbackSettings: new(
+            ForceFeedbackSettings: new EffectBatchNineForceFeedbackSettingsRecord(
                 ForceFeedbackEffectPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Long.FFE_Long",
                 AttenuationSettingsPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Attenuation_Short.FFE_Attenuation_Short"),
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_GrenadeExplosion_ShowStopper",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -666,21 +666,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 100,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/EMP/NS_Explosion_Medium_EMP.NS_Explosion_Medium_EMP",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Stun/Explosion_Stun.Explosion_Stun",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: null,
                     RadiusX: 16,
                     RadiusY: 256,
@@ -688,7 +688,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -699,7 +699,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_Grenade_Explosion_ShrapnelGrenade",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -707,12 +707,12 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_ShrapnelGrenade.NS_Explosion_ShrapnelGrenade",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 25,
@@ -725,7 +725,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_Spearmint_Flashbang_Detonate",
             FolderCategory: "Explosions/Grenades",
             ExportIndex: 0,
@@ -733,21 +733,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 118,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Lensflare/NS_Flashactive_Drone.NS_Flashactive_Drone",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 30,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_Flashbang.Explosion_Flashbang",
                 FadeOutTime: 3,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: null,
                     RadiusX: 16,
                     RadiusY: 256,
@@ -755,7 +755,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -766,7 +766,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Payloads/DA_Payload_AntiArcLauncher",
             FolderCategory: "Explosions/Payloads",
             ExportIndex: 0,
@@ -774,23 +774,23 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 268,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Explosion_AntiArcLauncher.NS_Explosion_AntiArcLauncher",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_XSmall.Explosion_XSmall",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: false,
                 DefaultDecal: null,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -801,7 +801,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Payloads/DA_Payload_Artillery_Detonation",
             FolderCategory: "Explosions/Payloads",
             ExportIndex: 0,
@@ -809,21 +809,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 321,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_Explosion_Medium_Artillery_Dirt.PSN_Explosion_Medium_Artillery_Dirt",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Explosion_Large.Explosion_Large",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: null,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Items/Projectiles/Shared/Blockout/projectile_materials/M_ProjectileImpactDecal_Generic.M_ProjectileImpactDecal_Generic",
                     RadiusX: 4,
                     RadiusY: 16,
@@ -831,7 +831,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -842,7 +842,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Payloads/DA_Payload_Artillery_Detonation_EMP",
             FolderCategory: "Explosions/Payloads",
             ExportIndex: 0,
@@ -850,21 +850,21 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 321,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/EMP/NS_Explosion_Medium_EMP.NS_Explosion_Medium_EMP",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Explosions/Stun/Explosion_Stun.Explosion_Stun",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchNineDecalSettingsRecord(
                 AttachToComponent: null,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchNineDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Items/Projectiles/Shared/Blockout/projectile_materials/M_ProjectileImpactDecal_Generic.M_ProjectileImpactDecal_Generic",
                     RadiusX: 4,
                     RadiusY: 16,
@@ -872,7 +872,7 @@ public static class EffectsDataAssetsBatchNineCatalog
                     LifeTime: null,
                     FadeOutTime: null),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchNineCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -883,7 +883,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Payloads/DA_Payload_HomingMissile_Trail",
             FolderCategory: "Explosions/Payloads",
             ExportIndex: 0,
@@ -891,7 +891,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AutoDeattachOnParentDestroyed: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Weapons/PSN_MissileTrail_WasabiHoming.PSN_MissileTrail_WasabiHoming",
@@ -903,7 +903,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Explosions/Payloads/DA_Payload_HomingMissile_Trail_Target",
             FolderCategory: "Explosions/Payloads",
             ExportIndex: 0,
@@ -911,7 +911,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchNineNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AutoDeattachOnParentDestroyed: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Weapons/PSN_MissileTrail_WasabiHoming_Target.PSN_MissileTrail_WasabiHoming_Target",
@@ -923,7 +923,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             HapticEffectImportIndex: null,
             ResolvedHapticEffectPath: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchNineDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gadgets/DA_GrapplingHookAttach",
             FolderCategory: "Gadgets",
             ExportIndex: 0,
@@ -932,7 +932,7 @@ public static class EffectsDataAssetsBatchNineCatalog
             SerialSize: 983,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchNineAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 15,
