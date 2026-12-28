@@ -25,11 +25,11 @@ public sealed class OnlineQuestsBatch1CatalogTests
 
         Assert.Equal(7, photos.Count);
         Assert.Equal(7, photos.Select(entry => entry.AssetId).Distinct().Count());
-        Assert.All(photos, entry =>
+        foreach (OnlineQuestTargetBatch1Entry entry in photos)
         {
             Assert.StartsWith("/Game/Pioneer/Online/Quests/BulletinBoard/Photo/", entry.AssetPath, StringComparison.Ordinal);
             Assert.StartsWith("Online.Quest.TakePhoto.", entry.IdentifierTag, StringComparison.Ordinal);
-        });
+        }
     }
 
     [Fact]
