@@ -62,7 +62,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Armor Bench tier 1 — <c>DA_Item_ArmorBench_01</c>.</summary>
     public static ExtractedChamberStationDefinition ArmorBench01 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ArmorBench_01",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_Item_ArmorBench_01",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/BP_Item_ArmorBench_01.BP_Item_ArmorBench_01_C",
@@ -81,7 +81,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Armor Bench tier 2 — <c>DA_Item_ChamberStation_ArmorBench_02</c>.</summary>
     public static ExtractedChamberStationDefinition ArmorBench02 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ArmorBench_02",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_Item_ChamberStation_ArmorBench_02",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/BP_Item_ChamberStation_ArmorBench_02.BP_Item_ChamberStation_ArmorBench_02_C",
@@ -100,7 +100,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Armor Bench tier 3 — <c>DA_Item_ChamberStation_ArmorBench_03</c>.</summary>
     public static ExtractedChamberStationDefinition ArmorBench03 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ArmorBench_03",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_Item_ChamberStation_ArmorBench_03",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/BP_Item_ChamberStation_ArmorBench_03.BP_Item_ChamberStation_ArmorBench_03_C",
@@ -119,7 +119,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Assembly Station tier 1 — <c>DA_Item_AssemblyStation_01</c>.</summary>
     public static ExtractedChamberStationDefinition AssemblyStation01 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "AssemblyStation_01",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_Item_AssemblyStation_01",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/BP_Item_AssemblyStation_01.BP_Item_AssemblyStation_01_C",
@@ -138,7 +138,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Assembly Station tier 2 — <c>DA_Item_ChamberStation_AssemblyStation_02</c>.</summary>
     public static ExtractedChamberStationDefinition AssemblyStation02 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "AssemblyStation_02",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_Item_ChamberStation_AssemblyStation_02",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/BP_Item_ChamberStation_AssemblyStation_02.BP_Item_ChamberStation_AssemblyStation_02_C",
@@ -157,7 +157,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Assembly Station tier 3 — <c>DA_Item_ChamberStation_AssemblyStation_03</c>.</summary>
     public static ExtractedChamberStationDefinition AssemblyStation03 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "AssemblyStation_03",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_Item_ChamberStation_AssemblyStation_03",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/BP_Item_ChamberStation_AssemblyStation_03.BP_Item_ChamberStation_AssemblyStation_03_C",
@@ -176,7 +176,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Explosive Bench tier 1 — <c>DA_Item_ExplosiveBench_01</c>.</summary>
     public static ExtractedChamberStationDefinition ExplosiveBench01 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ExplosiveBench_01",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_01/DA_Item_ExplosiveBench_01",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_01/BP_Item_ExplosiveBench_01.BP_Item_ExplosiveBench_01_C",
@@ -195,7 +195,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Explosive Bench tier 2 — <c>DA_Item_ChamberStation_ExplosiveBench_02</c>.</summary>
     public static ExtractedChamberStationDefinition ExplosiveBench02 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ExplosiveBench_02",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_02/DA_Item_ChamberStation_ExplosiveBench_02",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_02/BP_Item_ChamberStation_ExplosiveBench_02.BP_Item_ChamberStation_ExplosiveBench_02_C",
@@ -214,7 +214,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Explosive Bench tier 3 — <c>DA_Item_ChamberStation_ExplosiveBench_03</c>.</summary>
     public static ExtractedChamberStationDefinition ExplosiveBench03 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ExplosiveBench_03",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_03/DA_Item_ChamberStation_ExplosiveBench_03",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_03/BP_Item_ChamberStation_ExplosiveBench_03.BP_Item_ChamberStation_ExplosiveBench_03_C",
@@ -233,7 +233,7 @@ public static class ExtractedChamberStationsBatch1
 
     /// <summary>Utility Bench tier 1 — <c>DA_Item_ItemBench_01</c>.</summary>
     public static ExtractedChamberStationDefinition ItemBench01 { get; } =
-        new ExtractedChamberStationDefinition(
+        new(
             Name: "ItemBench_01",
             PackagePath: "/Game/Pioneer/Items/ChamberStations/ItemBench_01/DA_Item_ItemBench_01",
             ItemClass: "/Game/Pioneer/Items/ChamberStations/ItemBench_01/BP_Item_ItemBench_01.BP_Item_ItemBench_01_C",
