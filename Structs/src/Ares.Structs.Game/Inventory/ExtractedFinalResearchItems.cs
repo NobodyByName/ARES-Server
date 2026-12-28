@@ -44,7 +44,7 @@ public static class ExtractedFinalResearchItems
 
     /// <summary>Ascended SemiAuto research unlock — <c>Ascended_SemiAuto</c>.</summary>
     public static ExtractedFinalResearchItemDefinition AscendedSemiAuto { get; } =
-        new ExtractedFinalResearchItemDefinition(
+        new(
             Name: "Ascended_SemiAuto",
             BlueprintPackage: "/Game/Pioneer/Items/Research/Ascended_SemiAuto/BP_Item_Research_Ascended_SemiAuto",
             DataAssetPackage: "/Game/Pioneer/Items/Research/Ascended_SemiAuto/DA_Item_Research_Ascended_SemiAuto",
@@ -69,7 +69,7 @@ public static class ExtractedFinalResearchItems
 
     /// <summary>Ascended SlugRounds research unlock — <c>Ascended_SlugRounds</c>.</summary>
     public static ExtractedFinalResearchItemDefinition AscendedSlugRounds { get; } =
-        new ExtractedFinalResearchItemDefinition(
+        new(
             Name: "Ascended_SlugRounds",
             BlueprintPackage: "/Game/Pioneer/Items/Research/Ascended_SlugRounds/BP_Item_Research_Ascended_SlugRounds",
             DataAssetPackage: "/Game/Pioneer/Items/Research/Ascended_SlugRounds/DA_Item_Research_Ascended_SlugRounds",
@@ -94,7 +94,7 @@ public static class ExtractedFinalResearchItems
 
     /// <summary>Ascended SprintShooting research unlock — <c>Ascended_SprintShooting</c>.</summary>
     public static ExtractedFinalResearchItemDefinition AscendedSprintShooting { get; } =
-        new ExtractedFinalResearchItemDefinition(
+        new(
             Name: "Ascended_SprintShooting",
             BlueprintPackage: "/Game/Pioneer/Items/Research/Ascended_SprintShooting/BP_Item_Research_Ascended_SprintShooting",
             DataAssetPackage: "/Game/Pioneer/Items/Research/Ascended_SprintShooting/DA_Item_Research_Ascended_SprintShooting",
@@ -119,7 +119,7 @@ public static class ExtractedFinalResearchItems
 
     /// <summary>Ascended StraightBolt research unlock — <c>Ascended_StraightBolt</c>.</summary>
     public static ExtractedFinalResearchItemDefinition AscendedStraightBolt { get; } =
-        new ExtractedFinalResearchItemDefinition(
+        new(
             Name: "Ascended_StraightBolt",
             BlueprintPackage: "/Game/Pioneer/Items/Research/Ascended_StraightBolt/BP_Item_Research_Ascended_StraightBolt",
             DataAssetPackage: "/Game/Pioneer/Items/Research/Ascended_StraightBolt/DA_Item_Research_Ascended_StraightBolt",
@@ -144,7 +144,7 @@ public static class ExtractedFinalResearchItems
 
     /// <summary>Ascended XRounds research unlock — <c>Ascended_XRounds</c>.</summary>
     public static ExtractedFinalResearchItemDefinition AscendedXRounds { get; } =
-        new ExtractedFinalResearchItemDefinition(
+        new(
             Name: "Ascended_XRounds",
             BlueprintPackage: "/Game/Pioneer/Items/Research/Ascended_XRounds/BP_Item_Research_Ascended_XRounds",
             DataAssetPackage: "/Game/Pioneer/Items/Research/Ascended_XRounds/DA_Item_Research_Ascended_XRounds",
