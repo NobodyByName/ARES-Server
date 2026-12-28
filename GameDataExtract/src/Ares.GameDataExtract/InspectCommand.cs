@@ -25,7 +25,6 @@ internal static class InspectCommand
 
     public static int RunList(string[] args, TextWriter output, TextWriter error)
     {
-        CommandLineArguments parsed;
         string game;
         string keysSrc;
         string? tocKeyFile;
@@ -33,7 +32,7 @@ internal static class InspectCommand
         string? outFile;
         try
         {
-            parsed = CommandLineArguments.Parse(args, s_listFlags);
+            CommandLineArguments parsed = CommandLineArguments.Parse(args, s_listFlags);
             if (parsed.HelpRequested)
             {
                 output.WriteLine(ExtractCommand.Usage);
@@ -102,7 +101,6 @@ internal static class InspectCommand
 
     public static int RunInspect(string[] args, TextWriter output, TextWriter error)
     {
-        CommandLineArguments parsed;
         string game;
         string keysSrc;
         string? tocKeyFile;
@@ -112,7 +110,7 @@ internal static class InspectCommand
         bool rawNames;
         try
         {
-            parsed = CommandLineArguments.Parse(args, s_inspectFlags);
+            CommandLineArguments parsed = CommandLineArguments.Parse(args, s_inspectFlags);
             if (parsed.HelpRequested)
             {
                 output.WriteLine(ExtractCommand.Usage);
@@ -256,17 +254,19 @@ internal static class InspectCommand
             return false;
         }
 
-        if (outFile is not null)
+        if (outFile is null)
         {
-            string fullOut = Path.GetFullPath(outFile);
-            if (ExtractCommand.IsInside(fullOut, gameDir))
-            {
-                error.WriteLine($"ARES-GameDataExtract: error: the output path {fullOut} is inside the game folder");
-                return false;
-            }
+            return true;
         }
 
-        return true;
+        string fullOut = Path.GetFullPath(outFile);
+        if (!ExtractCommand.IsInside(fullOut, gameDir))
+        {
+            return true;
+        }
+
+        error.WriteLine($"ARES-GameDataExtract: error: the output path {fullOut} is inside the game folder");
+        return false;
     }
 
     /// <summary>What <c>inspect</c> prints for one property value.</summary>

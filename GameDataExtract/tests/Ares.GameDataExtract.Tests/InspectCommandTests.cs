@@ -6,6 +6,17 @@ namespace Ares.GameDataExtract.Tests;
 /// <summary>Focused unit tests for <see cref="InspectCommand"/> CLI option parsing and error handling.</summary>
 public sealed class InspectCommandTests
 {
+    private static readonly (string Text, object Value)[] s_printed =
+    [
+        ("[0.25,1]", new[] { 0.25f, 1f }),
+        ("[1.5,-2]", new[] { 1.5, -2 }),
+        ("[1,2,3,4]", new uint[] { 1, 2, 3, 4 }),
+        ("[\"Infinity\",0]", new[] { float.PositiveInfinity, 0f }),
+        ("\"NaN\"", double.NaN),
+        ("\"Close\"", new TextValue(TextHistory.Base, "Menu", "CloseButton", "Close")),
+        ("{\"table\":\"ST_Items\",\"key\":\"Name\"}", new TextValue(TextHistory.StringTableEntry, "ST_Items", "Name", "")),
+    ];
+
     [Fact]
     public void Help_flag_prints_usage_and_succeeds_for_list_and_inspect()
     {
@@ -89,13 +100,7 @@ public sealed class InspectCommandTests
     [Fact]
     public void Values_are_printed_with_what_they_hold()
     {
-        Assert.Equal("[0.25,1]", Printed(new[] { 0.25f, 1f }));
-        Assert.Equal("[1.5,-2]", Printed(new[] { 1.5, -2 }));
-        Assert.Equal("[1,2,3,4]", Printed(new uint[] { 1, 2, 3, 4 }));
-        Assert.Equal("[\"Infinity\",0]", Printed(new[] { float.PositiveInfinity, 0f }));
-        Assert.Equal("\"NaN\"", Printed(double.NaN));
-        Assert.Equal("\"Close\"", Printed(new TextValue(TextHistory.Base, "Menu", "CloseButton", "Close")));
-        Assert.Equal("{\"table\":\"ST_Items\",\"key\":\"Name\"}", Printed(new TextValue(TextHistory.StringTableEntry, "ST_Items", "Name", "")));
+        Assert.All(s_printed, item => Assert.Equal(item.Text, Printed(item.Value)));
         return;
 
         // None of these looks anything up.
