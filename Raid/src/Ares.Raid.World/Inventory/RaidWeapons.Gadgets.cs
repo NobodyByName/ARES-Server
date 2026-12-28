@@ -1,3 +1,4 @@
+using Ares.Raid.World.Movement;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Inventory;
