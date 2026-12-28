@@ -10,7 +10,7 @@ public sealed class GadgetsBatchTwoCatalogTests
         Assert.Equal(5, GadgetsBatchTwoCatalog.All.Count);
         Assert.Equal(5, GadgetsBatchTwoCatalog.All.Select(e => e.AssetKey).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(5, GadgetsBatchTwoCatalog.All.Select(e => e.DataAssetPath).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(GadgetsBatchTwoCatalog.All, e =>
+        foreach (GadgetBatchTwoEntry e in GadgetsBatchTwoCatalog.All)
         {
             Assert.StartsWith("/Game/Pioneer/Items/Gadgets/", e.DataAssetPath, StringComparison.Ordinal);
             Assert.EndsWith("_C", e.ItemClass, StringComparison.Ordinal);
@@ -25,7 +25,7 @@ public sealed class GadgetsBatchTwoCatalogTests
             Assert.NotNull(e.DisplayTags);
             Assert.NotNull(e.QuestTags);
             Assert.NotNull(e.UndecodedEffectPaths);
-        });
+        }
     }
 
     [Fact]
@@ -133,33 +133,32 @@ public sealed class GadgetsBatchTwoCatalogTests
     [Fact]
     public void TetherLauncher_and_TetherAnchor_match_extracted_values()
     {
-        GadgetBatchTwoEntry item = GadgetsBatchTwoCatalog.TetherLauncher;
-        Assert.Equal("TetherGun", item.AssetKey);
-        Assert.Equal("DialogueBucketParameter.Item.TetherLauncher", item.DialogueObjectTag);
-        Assert.Equal(5.0, item.Weight);
-        Assert.Equal(2, item.Purpose);
-        Assert.Equal(0.35, item.EquipTimeSeconds);
-        Assert.Equal(0.2, item.UnequipTimeSeconds);
-        Assert.Equal(0.2, item.UnequipTimeToItemsSeconds);
-        Assert.Equal(0.03, item.DurabilityConsumedOnUse);
-        Assert.True(item.EnablesZoom);
-        Assert.True(item.EnablesPrediction);
-        Assert.Equal("Online.Release.2.0", item.ReleaseTag);
-        Assert.Equal(["UI.Crosshair.TetherLauncher"], item.DisplayTags);
-        Assert.Null(item.OnUsePositionSource);
-        Assert.Null(item.OnUseEffectDataAsset);
-        Assert.Null(item.OnUseEndedEffectDataAsset);
-        Assert.Equal(55.0, item.ActivationCost);
-        Assert.Equal(0.3, item.FailedAttemptActivationCostFraction);
-        Assert.False(item.DestroyWhenConsumed);
-        Assert.Equal(1.0, item.ChargeTimerDurationSeconds);
-        Assert.Equal(0.2, item.BaseCameraZoomTimeSeconds);
-        Assert.True(item.WalkOnSecondaryUse);
-        Assert.Null(item.Effects);
-        Assert.Empty(item.UndecodedEffectPaths);
+        Assert.Equal("TetherGun", GadgetsBatchTwoCatalog.TetherLauncher.AssetKey);
+        Assert.Equal("DialogueBucketParameter.Item.TetherLauncher", GadgetsBatchTwoCatalog.TetherLauncher.DialogueObjectTag);
+        Assert.Equal(5.0, GadgetsBatchTwoCatalog.TetherLauncher.Weight);
+        Assert.Equal(2, GadgetsBatchTwoCatalog.TetherLauncher.Purpose);
+        Assert.Equal(0.35, GadgetsBatchTwoCatalog.TetherLauncher.EquipTimeSeconds);
+        Assert.Equal(0.2, GadgetsBatchTwoCatalog.TetherLauncher.UnequipTimeSeconds);
+        Assert.Equal(0.2, GadgetsBatchTwoCatalog.TetherLauncher.UnequipTimeToItemsSeconds);
+        Assert.Equal(0.03, GadgetsBatchTwoCatalog.TetherLauncher.DurabilityConsumedOnUse);
+        Assert.True(GadgetsBatchTwoCatalog.TetherLauncher.EnablesZoom);
+        Assert.True(GadgetsBatchTwoCatalog.TetherLauncher.EnablesPrediction);
+        Assert.Equal("Online.Release.2.0", GadgetsBatchTwoCatalog.TetherLauncher.ReleaseTag);
+        Assert.Equal(["UI.Crosshair.TetherLauncher"], GadgetsBatchTwoCatalog.TetherLauncher.DisplayTags);
+        Assert.Null(GadgetsBatchTwoCatalog.TetherLauncher.OnUsePositionSource);
+        Assert.Null(GadgetsBatchTwoCatalog.TetherLauncher.OnUseEffectDataAsset);
+        Assert.Null(GadgetsBatchTwoCatalog.TetherLauncher.OnUseEndedEffectDataAsset);
+        Assert.Equal(55.0, GadgetsBatchTwoCatalog.TetherLauncher.ActivationCost);
+        Assert.Equal(0.3, GadgetsBatchTwoCatalog.TetherLauncher.FailedAttemptActivationCostFraction);
+        Assert.False(GadgetsBatchTwoCatalog.TetherLauncher.DestroyWhenConsumed);
+        Assert.Equal(1.0, GadgetsBatchTwoCatalog.TetherLauncher.ChargeTimerDurationSeconds);
+        Assert.Equal(0.2, GadgetsBatchTwoCatalog.TetherLauncher.BaseCameraZoomTimeSeconds);
+        Assert.True(GadgetsBatchTwoCatalog.TetherLauncher.WalkOnSecondaryUse);
+        Assert.Null(GadgetsBatchTwoCatalog.TetherLauncher.Effects);
+        Assert.Empty(GadgetsBatchTwoCatalog.TetherLauncher.UndecodedEffectPaths);
 
-        Assert.NotNull(item.TetherAnchor);
-        TetherAnchorDefinition anchor = item.TetherAnchor;
+        Assert.NotNull(GadgetsBatchTwoCatalog.TetherLauncher.TetherAnchor);
+        TetherAnchorDefinition anchor = GadgetsBatchTwoCatalog.TetherLauncher.TetherAnchor;
         Assert.Equal("/Game/Pioneer/Items/Gadgets/TetherGun/Launcher/BP_WItem_TetherAnchor", anchor.BlueprintPath);
         Assert.Equal("/Game/Pioneer/Items/Gadgets/TetherGun/Launcher/BP_WItem_TetherAnchor.BP_WItem_TetherAnchor_C", anchor.ClassPath);
         Assert.Equal(10.0, anchor.MaxHealth);

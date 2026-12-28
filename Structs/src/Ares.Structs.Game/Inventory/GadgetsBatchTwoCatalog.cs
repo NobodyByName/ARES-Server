@@ -144,7 +144,7 @@ public sealed record GadgetBatchTwoEntry(
 public static class GadgetsBatchTwoCatalog
 {
     /// <summary>Photoelectric Cloak (<c>DA_Item_ARCFriendifierGadgetV2</c>).</summary>
-    public static GadgetBatchTwoEntry PhotoelectricCloak { get; } = new GadgetBatchTwoEntry(
+    public static GadgetBatchTwoEntry PhotoelectricCloak { get; } = new(
         AssetKey: "ARCFriendifierGadgetV2",
         DataAssetPath: "/Game/Pioneer/Items/Gadgets/ARCFriendifierV2/DA_Item_ARCFriendifierGadgetV2",
         ItemClass: "/Game/Pioneer/Items/Gadgets/ARCFriendifierV2/BP_Gadget_ARCFriendifierV2.BP_Gadget_ARCFriendifierV2_C",
@@ -232,7 +232,7 @@ public static class GadgetsBatchTwoCatalog
         TetherAnchor: null);
 
     /// <summary>Flame Spray (<c>DA_Item_SprayCan_Fire</c>).</summary>
-    public static GadgetBatchTwoEntry FlameSpray { get; } = new GadgetBatchTwoEntry(
+    public static GadgetBatchTwoEntry FlameSpray { get; } = new(
         AssetKey: "SprayCan_Fire",
         DataAssetPath: "/Game/Pioneer/Items/Gadgets/SprayCan_Fire/DA_Item_SprayCan_Fire",
         ItemClass: "/Game/Pioneer/Items/Gadgets/SprayCan_Fire/BP_Item_SprayCan_Fire.BP_Item_SprayCan_Fire_C",
@@ -287,7 +287,7 @@ public static class GadgetsBatchTwoCatalog
         TetherAnchor: null);
 
     /// <summary>Tether Launcher (<c>DA_Item_TetherGun</c>) and its anchor world item (<c>BP_WItem_TetherAnchor</c>).</summary>
-    public static GadgetBatchTwoEntry TetherLauncher { get; } = new GadgetBatchTwoEntry(
+    public static GadgetBatchTwoEntry TetherLauncher { get; } = new(
         AssetKey: "TetherGun",
         DataAssetPath: "/Game/Pioneer/Items/Gadgets/TetherGun/DA_Item_TetherGun",
         ItemClass: "/Game/Pioneer/Items/Gadgets/TetherGun/Launcher/BP_Item_TetherLauncher.BP_Item_TetherLauncher_C",
