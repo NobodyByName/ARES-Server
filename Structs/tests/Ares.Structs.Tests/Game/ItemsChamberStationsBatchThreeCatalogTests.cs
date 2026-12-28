@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using Ares.Structs.Game.World;
 
 namespace Ares.Structs.Tests.Game;
