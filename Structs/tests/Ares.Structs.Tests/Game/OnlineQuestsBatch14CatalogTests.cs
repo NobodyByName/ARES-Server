@@ -30,11 +30,11 @@ public sealed class OnlineQuestsBatch14CatalogTests
             Assert.Null(q.LimitInteractionToQuestHavers);
         });
 
-        Assert.All(OnlineQuestsBatch14Catalog.InteractionQuests.Where(q => !q.Name.StartsWith("DA_InteractionQuest_Frigate_", StringComparison.Ordinal)), q =>
+        foreach (OnlineQuestBatch14Definition q in OnlineQuestsBatch14Catalog.InteractionQuests.Where(q => !q.Name.StartsWith("DA_InteractionQuest_Frigate_", StringComparison.Ordinal)))
         {
             Assert.NotNull(q.DisplayName);
             Assert.True(q.LimitInteractionToQuestHavers);
-        });
+        }
     }
 
     [Fact]
