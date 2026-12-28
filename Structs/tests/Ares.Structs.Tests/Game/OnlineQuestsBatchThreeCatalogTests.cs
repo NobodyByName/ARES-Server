@@ -31,19 +31,19 @@ public sealed class OnlineQuestsBatchThreeCatalogTests
         Assert.Equal(22, all.Count(q => q.LimitInteractionToQuestHavers == true));
         Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBreachDoor.LimitInteractionToQuestHavers);
         Assert.Equal("BreachDoor", OnlineQuestsBatchThreeCatalog.InteractBreachDoor.DisplayName);
-        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCity_LifeOfPharma1_1_Photo.DisplayName);
-        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCity_LifeOfPharma1_1_Photo.LimitInteractionToQuestHavers);
-        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCity_LifeOfPharma1_2_Photo.DisplayName);
-        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCity_LifeOfPharma1_2_Photo.LimitInteractionToQuestHavers);
+        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCityLifeOfPharma11Photo.DisplayName);
+        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCityLifeOfPharma11Photo.LimitInteractionToQuestHavers);
+        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCityLifeOfPharma12Photo.DisplayName);
+        Assert.Null(OnlineQuestsBatchThreeCatalog.InteractBuriedCityLifeOfPharma12Photo.LimitInteractionToQuestHavers);
     }
 
     [Fact]
     public void RepresentativeQuests_MatchCookedIdentifiersAndAssetIds()
     {
-        Assert.Equal("A New Type Of Plant 1", OnlineQuestsBatchThreeCatalog.InteractANewTypeOFPlant1_1.DisplayName);
-        Assert.Equal(-1962130308, OnlineQuestsBatchThreeCatalog.InteractANewTypeOFPlant1_1.AssetId);
-        Assert.Equal("Online.Quest.Interact.BuriedCity.EastTower.FuelCell", OnlineQuestsBatchThreeCatalog.InteractBuriedCity_Com_Outpost1.IdentifierTag);
-        Assert.Equal("Online.Quest.Interact.BuriedCity.PiazzaArbusto.LifeOfPharma1_3", OnlineQuestsBatchThreeCatalog.InteractBuriedCity_LifeOfPharma1_3.IdentifierTag);
-        Assert.Equal(-1735602742, OnlineQuestsBatchThreeCatalog.InteractBuriedCity_LifeOfPharma1_3.AssetId);
+        Assert.Equal("A New Type Of Plant 1", OnlineQuestsBatchThreeCatalog.InteractANewTypeOfPlant11.DisplayName);
+        Assert.Equal(-1962130308, OnlineQuestsBatchThreeCatalog.InteractANewTypeOfPlant11.AssetId);
+        Assert.Equal("Online.Quest.Interact.BuriedCity.EastTower.FuelCell", OnlineQuestsBatchThreeCatalog.InteractBuriedCityComOutpost1.IdentifierTag);
+        Assert.Equal("Online.Quest.Interact.BuriedCity.PiazzaArbusto.LifeOfPharma1_3", OnlineQuestsBatchThreeCatalog.InteractBuriedCityLifeOfPharma13.IdentifierTag);
+        Assert.Equal(-1735602742, OnlineQuestsBatchThreeCatalog.InteractBuriedCityLifeOfPharma13.AssetId);
     }
 }

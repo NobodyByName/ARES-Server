@@ -22,7 +22,7 @@ public sealed record OnlineQuestBatchThreeDefinition(
 public static class OnlineQuestsBatchThreeCatalog
 {
     /// <summary><c>DA_InteractQuest_ANewTypeOFPlant1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractANewTypeOFPlant1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractANewTypeOfPlant11 { get; } = new(
         Name: "DA_InteractQuest_ANewTypeOFPlant1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_ANewTypeOFPlant1_1",
         DisplayName: "A New Type Of Plant 1",
@@ -31,7 +31,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -1962130308);
 
     /// <summary><c>DA_InteractQuest_ANewTypeOFPlant1_2</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractANewTypeOFPlant1_2 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractANewTypeOfPlant12 { get; } = new(
         Name: "DA_InteractQuest_ANewTypeOFPlant1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_ANewTypeOFPlant1_2",
         DisplayName: "A New Type Of Plant 1",
@@ -40,7 +40,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1630788237);
 
     /// <summary><c>DA_InteractQuest_AWarmPlaceToRest_Grave</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractAWarmPlaceToRest_Grave { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractAWarmPlaceToRestGrave { get; } = new(
         Name: "DA_InteractQuest_AWarmPlaceToRest_Grave",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_AWarmPlaceToRest_Grave",
         DisplayName: "Grave",
@@ -49,7 +49,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1103806409);
 
     /// <summary><c>DA_InteractQuest_AndroidLove1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractAndroidLove1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractAndroidLove11 { get; } = new(
         Name: "DA_InteractQuest_AndroidLove1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_AndroidLove1_1",
         DisplayName: "Android Love 1",
@@ -58,7 +58,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 946052743);
 
     /// <summary><c>DA_InteractQuest_AndroidLove1_2</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractAndroidLove1_2 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractAndroidLove12 { get; } = new(
         Name: "DA_InteractQuest_AndroidLove1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_AndroidLove1_2",
         DisplayName: "Android Love 2",
@@ -67,7 +67,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -751988899);
 
     /// <summary><c>DA_InteractQuest_AndroidLove2_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractAndroidLove2_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractAndroidLove21 { get; } = new(
         Name: "DA_InteractQuest_AndroidLove2_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_AndroidLove2_1",
         DisplayName: "Android Love Ice Cream",
@@ -76,7 +76,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1616597973);
 
     /// <summary><c>DA_InteractQuest_ArmoredTransport_SpareKey</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractArmoredTransport_SpareKey { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractArmoredTransportSpareKey { get; } = new(
         Name: "DA_InteractQuest_ArmoredTransport_SpareKey",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_ArmoredTransport_SpareKey",
         DisplayName: "Dam Key",
@@ -85,7 +85,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 717047839);
 
     /// <summary><c>DA_InteractQuest_Bee1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBee1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBee11 { get; } = new(
         Name: "DA_InteractQuest_Bee1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Bee1_1",
         DisplayName: "Bees!",
@@ -103,7 +103,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -313425154);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_Bees</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_Bees { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityBees { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_Bees",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Bees",
         DisplayName: "Bees",
@@ -112,7 +112,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -1350234131);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_Birdman1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_Birdman1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityBirdman11 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_Birdman1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Birdman1_1",
         DisplayName: "BuriedCity_Birdman1_1",
@@ -121,7 +121,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -1679343519);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_Birdman1_2</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_Birdman1_2 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityBirdman12 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_Birdman1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Birdman1_2",
         DisplayName: "BuriedCity_Birdman1_2",
@@ -130,7 +130,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1545008671);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_Com_Outpost1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_Com_Outpost1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityComOutpost1 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_Com_Outpost1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Com_Outpost1",
         DisplayName: "BuriedCity_Comm_Outpost1",
@@ -139,7 +139,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -1280832740);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_DiggingUpDirt</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_DiggingUpDirt { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityDiggingUpDirt { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_DiggingUpDirt",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_DiggingUpDirt",
         DisplayName: "BuriedCity_DiggingUpDirt1_2",
@@ -148,7 +148,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1903782479);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_EastTower_AntennaTerminal1_2</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_EastTower_AntennaTerminal1_2 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityEastTowerAntennaTerminal12 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_EastTower_AntennaTerminal1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_EastTower_AntennaTerminal1_2",
         DisplayName: "BuriedCity_EastTower_AntennaTerminal1_2",
@@ -157,7 +157,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -1808524506);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_EastTower_PowerCell1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_EastTower_PowerCell1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityEastTowerPowerCell11 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_EastTower_PowerCell1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_EastTower_PowerCell1_1",
         DisplayName: "BuriedCity_EastTower_Powercell1_1",
@@ -166,7 +166,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 138427052);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_EastTower_Switch1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_EastTower_Switch1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityEastTowerSwitch11 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_EastTower_Switch1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_EastTower_Switch1_1",
         DisplayName: "BuriedCity_EastTower_Switch1_1",
@@ -175,7 +175,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -2014032577);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_FloodedSolar1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_FloodedSolar1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityFloodedSolar11 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_FloodedSolar1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_FloodedSolar1_1",
         DisplayName: "BuriedCity_FloodedSolar1_1",
@@ -184,7 +184,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1866305756);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_HighwaySurvivorCamp</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_HighwaySurvivorCamp { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityHighwaySurvivorCamp { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_HighwaySurvivorCamp",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_HighwaySurvivorCamp",
         DisplayName: "BuriedCityHighwaySurvivorCamp",
@@ -193,7 +193,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 644489263);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_LidarDevice</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_LidarDevice { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityLidarDevice { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_LidarDevice",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LidarDevice",
         DisplayName: "Lidar Device",
@@ -202,7 +202,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1708173933);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_LifeOfPharma1_1</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_LifeOfPharma1_1 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityLifeOfPharma11 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_LifeOfPharma1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_1",
         DisplayName: "BuriedCity_LifeOfPharma1_1",
@@ -211,7 +211,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 891945283);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_LifeOfPharma1_1_Photo</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_LifeOfPharma1_1_Photo { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityLifeOfPharma11Photo { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_LifeOfPharma1_1_Photo",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_1_Photo",
         DisplayName: null,
@@ -220,7 +220,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: 1039844992);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_LifeOfPharma1_2</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_LifeOfPharma1_2 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityLifeOfPharma12 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_LifeOfPharma1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_2",
         DisplayName: "BuriedCity_LifeOfPharma1_2",
@@ -229,7 +229,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -286665755);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_LifeOfPharma1_2_Photo</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_LifeOfPharma1_2_Photo { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityLifeOfPharma12Photo { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_LifeOfPharma1_2_Photo",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_2_Photo",
         DisplayName: null,
@@ -238,7 +238,7 @@ public static class OnlineQuestsBatchThreeCatalog
         AssetId: -1233538642);
 
     /// <summary><c>DA_InteractQuest_BuriedCity_LifeOfPharma1_3</c>.</summary>
-    public static OnlineQuestBatchThreeDefinition InteractBuriedCity_LifeOfPharma1_3 { get; } = new(
+    public static OnlineQuestBatchThreeDefinition InteractBuriedCityLifeOfPharma13 { get; } = new(
         Name: "DA_InteractQuest_BuriedCity_LifeOfPharma1_3",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_3",
         DisplayName: "BuriedCity_LifeOfPharma1_3",
@@ -248,30 +248,30 @@ public static class OnlineQuestsBatchThreeCatalog
 
     /// <summary>All twenty-five extracted <c>DA_InteractQuest_*</c> definitions in batch 3.</summary>
     public static ImmutableArray<OnlineQuestBatchThreeDefinition> All { get; } = [
-        InteractANewTypeOFPlant1_1,
-        InteractANewTypeOFPlant1_2,
-        InteractAWarmPlaceToRest_Grave,
-        InteractAndroidLove1_1,
-        InteractAndroidLove1_2,
-        InteractAndroidLove2_1,
-        InteractArmoredTransport_SpareKey,
-        InteractBee1_1,
+        InteractANewTypeOfPlant11,
+        InteractANewTypeOfPlant12,
+        InteractAWarmPlaceToRestGrave,
+        InteractAndroidLove11,
+        InteractAndroidLove12,
+        InteractAndroidLove21,
+        InteractArmoredTransportSpareKey,
+        InteractBee11,
         InteractBreachDoor,
-        InteractBuriedCity_Bees,
-        InteractBuriedCity_Birdman1_1,
-        InteractBuriedCity_Birdman1_2,
-        InteractBuriedCity_Com_Outpost1,
-        InteractBuriedCity_DiggingUpDirt,
-        InteractBuriedCity_EastTower_AntennaTerminal1_2,
-        InteractBuriedCity_EastTower_PowerCell1_1,
-        InteractBuriedCity_EastTower_Switch1_1,
-        InteractBuriedCity_FloodedSolar1_1,
-        InteractBuriedCity_HighwaySurvivorCamp,
-        InteractBuriedCity_LidarDevice,
-        InteractBuriedCity_LifeOfPharma1_1,
-        InteractBuriedCity_LifeOfPharma1_1_Photo,
-        InteractBuriedCity_LifeOfPharma1_2,
-        InteractBuriedCity_LifeOfPharma1_2_Photo,
-        InteractBuriedCity_LifeOfPharma1_3,
+        InteractBuriedCityBees,
+        InteractBuriedCityBirdman11,
+        InteractBuriedCityBirdman12,
+        InteractBuriedCityComOutpost1,
+        InteractBuriedCityDiggingUpDirt,
+        InteractBuriedCityEastTowerAntennaTerminal12,
+        InteractBuriedCityEastTowerPowerCell11,
+        InteractBuriedCityEastTowerSwitch11,
+        InteractBuriedCityFloodedSolar11,
+        InteractBuriedCityHighwaySurvivorCamp,
+        InteractBuriedCityLidarDevice,
+        InteractBuriedCityLifeOfPharma11,
+        InteractBuriedCityLifeOfPharma11Photo,
+        InteractBuriedCityLifeOfPharma12,
+        InteractBuriedCityLifeOfPharma12Photo,
+        InteractBuriedCityLifeOfPharma13,
     ];
 }
