@@ -65,23 +65,40 @@ public sealed class CloudGasGrenadeTests
     [Fact]
     public void Stamina_dot_grenade_matches_extracted_properties_and_effect_spec()
     {
-        CloudGasGrenadeDefinition def = CloudGasGrenadeCatalog.StaminaDoTGrenade;
-        Assert.Equal("DA_Item_Throwable_StaminaDoTGrenade", def.TechnicalName);
-        Assert.Equal("/Game/Pioneer/Items/Throwable/StaminaDoTGrenade/BP_WItem_Throwable_StaminaDoTGrenade", def.WorldItemActorPath);
-        Assert.Equal(0.2, def.Weight);
-        Assert.Equal(3, def.MaxStackCount);
-        Assert.Equal(3, def.AudioFadeOutTimeSeconds);
-        Assert.Equal("/Game/Pioneer/Effects/Systems/Items/Smoke/NS_StaminaGrenade", def.NiagaraSystemPath);
-        Assert.Equal("/Game/Pioneer/Audio/Gadgets/Grenades/GasGrenade/GasGrenade_Explosion", def.AudioSoundPath);
+        (
+            string technicalName,
+            _,
+            string worldItemActorPath,
+            _,
+            _,
+            double weight,
+            int maxStackCount,
+            _,
+            string niagaraSystemPath,
+            string audioSoundPath,
+            double audioFadeOutTimeSeconds,
+            double? visionObstructingRadius,
+            double? maxEffectDurationSeconds,
+            bool? allowAttachingGoOffables,
+            double? maxLaunchVelocity,
+            double? chargeTimerDurationSeconds,
+            CloudGasGameplayEffectSpec? gameplayEffect) = CloudGasGrenadeCatalog.StaminaDoTGrenade;
+        Assert.Equal("DA_Item_Throwable_StaminaDoTGrenade", technicalName);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/StaminaDoTGrenade/BP_WItem_Throwable_StaminaDoTGrenade", worldItemActorPath);
+        Assert.Equal(0.2, weight);
+        Assert.Equal(3, maxStackCount);
+        Assert.Equal(3, audioFadeOutTimeSeconds);
+        Assert.Equal("/Game/Pioneer/Effects/Systems/Items/Smoke/NS_StaminaGrenade", niagaraSystemPath);
+        Assert.Equal("/Game/Pioneer/Audio/Gadgets/Grenades/GasGrenade/GasGrenade_Explosion", audioSoundPath);
 
-        Assert.Null(def.VisionObstructingRadius);
-        Assert.Null(def.MaxEffectDurationSeconds);
-        Assert.Null(def.AllowAttachingGoOffables);
-        Assert.Null(def.MaxLaunchVelocity);
-        Assert.Null(def.ChargeTimerDurationSeconds);
+        Assert.Null(visionObstructingRadius);
+        Assert.Null(maxEffectDurationSeconds);
+        Assert.Null(allowAttachingGoOffables);
+        Assert.Null(maxLaunchVelocity);
+        Assert.Null(chargeTimerDurationSeconds);
 
-        Assert.NotNull(def.GameplayEffect);
-        CloudGasGameplayEffectSpec effect = def.GameplayEffect;
+        Assert.NotNull(gameplayEffect);
+        CloudGasGameplayEffectSpec effect = gameplayEffect;
         Assert.Equal("/Game/Pioneer/Core/Gameplay/StatusEffects/GE_StaminaDotGrenade.GE_StaminaDotGrenade_C", effect.EffectClassPath);
         Assert.Equal("HasDuration", effect.DurationPolicy);
         Assert.Equal(1.5, effect.DurationSeconds);
