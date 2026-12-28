@@ -18,7 +18,7 @@ public sealed class ItemsWeaponModBatch2CatalogTests
         HashSet<string> packageNames = new(StringComparer.Ordinal);
         HashSet<string> assetPaths = new(StringComparer.Ordinal);
         HashSet<string> tags = new(StringComparer.Ordinal);
-        HashSet<int> assetIds = new();
+        HashSet<int> assetIds = [];
 
         foreach (WeaponModPersistenceBatch2Entry entry in entries)
         {
