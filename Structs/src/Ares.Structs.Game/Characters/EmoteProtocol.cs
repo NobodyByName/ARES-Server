@@ -26,7 +26,7 @@ public static class EmoteProtocol
     public const string SprayType = "EmoteType.Spray";
 
     /// <summary>Item type of an emote's menu description.</summary>
-    public const string ItemType = "CharacterExpression";
+    public const string ItemType = "Emote";
 }
 
 /// <summary>Who a quick reply's voice line is for (<c>EEmoteQuickReplyDialogueState</c>), as an emote's dialogue data carries it.</summary>

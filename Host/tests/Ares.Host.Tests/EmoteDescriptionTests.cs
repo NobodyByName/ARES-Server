@@ -11,7 +11,7 @@ namespace Ares.Host.Tests;
 public sealed class EmoteDescriptionTests
 {
     [Fact]
-    public void Emote_descriptions_are_unique_non_stackable_items_with_their_own_base_and_tags()
+    public void Emote_descriptions_are_unique_non_stackable_items_with_zero_base_and_release_tags()
     {
         EmoteCatalog emotes = new SyntheticGameData().Build().Emotes;
 
@@ -20,12 +20,14 @@ public sealed class EmoteDescriptionTests
         Assert.Equal(emotes.All.Select(emote => emote.AssetId), descriptions.Select(item => item.GameAssetId));
         Assert.All(descriptions, item =>
         {
+            Assert.Equal("Emote", item.ItemType);
             Assert.Equal(EmoteProtocol.ItemType, item.ItemType);
             Assert.Equal(1, item.MaxAmount);
             Assert.False(item.Stackable);
             Assert.True(item.Unique);
-            Assert.Equal(item.GameAssetId, item.BaseGameAssetId);
+            Assert.Equal(0, item.BaseGameAssetId);
             Assert.Contains(ItemDataRules.UniqueTag, item.Tags);
+            Assert.DoesNotContain(item.Tags, tag => tag.StartsWith("CharacterExpression.ItemType", StringComparison.Ordinal));
             Assert.Equal(item.Tags.Distinct().Order(StringComparer.Ordinal), item.Tags);
         });
     }
@@ -41,9 +43,11 @@ public sealed class EmoteDescriptionTests
         Assert.All(emotes.All, emote =>
         {
             ItemDescription description = byId[emote.AssetId];
-            Assert.Equal(EmoteProtocol.ItemType, description.ItemType);
+            Assert.Equal("Emote", description.ItemType);
             Assert.True(description.Unique);
-            Assert.Contains("CharacterExpression.ItemType.Action.Emote", description.Tags);
+            Assert.Equal(0, description.BaseGameAssetId);
+            Assert.Contains(ItemDataRules.UniqueTag, description.Tags);
+            Assert.DoesNotContain(description.Tags, tag => tag.StartsWith("CharacterExpression.ItemType", StringComparison.Ordinal));
         });
     }
 }
