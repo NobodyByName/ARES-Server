@@ -11,13 +11,13 @@ public sealed class OctoberCharacterSkillsBatch1CatalogTests
 
         Assert.Equal(25, all.Count);
         Assert.Equal(25, all.Select(entry => entry.PackageName).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(all, entry =>
+        foreach (OctoberCharacterSkillBatch1Entry entry in all)
         {
             Assert.StartsWith("/Game/Pioneer/CharacterSkills/October/", entry.AssetPath, StringComparison.Ordinal);
             Assert.Equal(2, entry.BelongsToSkillTreeVersion);
             Assert.Equal(2, entry.DevelopmentAvailability);
             Assert.NotEmpty(entry.Tags);
-        });
+        }
     }
 
     [Fact]
