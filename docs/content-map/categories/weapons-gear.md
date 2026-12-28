@@ -19,7 +19,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-0-0-0"></a>Tempest | Working | Draws, aims, fires and reloads. |
 | <a id="content-root-3-0-0-1"></a>Arpeggio | Working | Draws, aims, fires its bursts and reloads. |
 | <a id="content-root-3-0-0-2"></a>Bettina | Working | Draws, aims, fires and reloads. |
-| <a id="content-root-3-0-0-3"></a>Amplified Bettina | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |
+| <a id="content-root-3-0-0-3"></a>Amplified Bettina | Working | Draws, aims, fires and reloads like the Bettina, with its own changes. |
 | <a id="content-root-3-0-0-4"></a>Amplified Bettina (Bigger Mag) | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-0-5"></a>Amplified Bettina (Semi Auto) | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-0-6"></a>Amplified Bettina (Semi Auto, X Rounds) | Present | Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run. |

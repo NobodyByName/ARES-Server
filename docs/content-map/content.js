@@ -52,8 +52,8 @@ globalThis.AresContent = {
             {
               "name": "Bridges that move",
               "id": "bridges",
-              "status": "present",
-              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
+              "status": "working",
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
             },
             {
               "name": "Power stations",
@@ -76,7 +76,7 @@ globalThis.AresContent = {
               "name": "Matchmaking",
               "id": "matchmaking",
               "status": "working",
-              "note": "The Dam, Buried City, Spaceport, Pendola Pass and Blue Gate were played in live runs so far."
+              "note": "The Dam, Buried City, Spaceport, Pendola Pass, Blue Gate and Stella Montis were played in live runs so far."
             },
             {
               "name": "Free loadout",
@@ -164,8 +164,8 @@ globalThis.AresContent = {
             {
               "name": "Raids under a map condition",
               "id": "map-conditions",
-              "status": "present",
-              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. A raid under the Matriarch condition loaded and was played; that raids keep to all of these rules is not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess."
+              "status": "working",
+              "note": "A map offers its conditions in the menu, each with a queue of its own, and the raid runs by the condition's rules: length, extraction points, ARCs, loot, places and light. ARCs that are missing in ARES are missing there too. Raids under several conditions were played in live runs; that raids keep to all of these rules is not yet shown in a live run. The game files don't say when a condition comes: the hours follow the timetable players have worked out, and content/map-conditions.json can change them. When Redirection comes is a guess."
             },
             {
               "name": "Night Raid",
@@ -284,19 +284,19 @@ globalThis.AresContent = {
               "name": "Shooting",
               "id": "shooting",
               "status": "working",
-              "note": "Every firearm draws, aims, fires and reloads with its own ammunition and way of firing; the amplified ones are not yet shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them. A gun put away for the Raider Tool to open or search something comes back into the hands afterwards, not yet shown in a live run."
+              "note": "Every firearm draws, aims, fires and reloads with its own ammunition and way of firing; of the amplified ones only the Bettina is shown in a live run. Raid works out recoil and spread as the client does, not yet shown in a live run, and does not check hits against them. A gun put away for the Raider Tool to open or search something comes back into the hands afterwards, not yet shown in a live run."
             },
             {
               "name": "Damaging ARCs",
               "id": "arc-damage",
               "status": "working",
-              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer, Pop, Turret and Matriarch; the other ARCs take damage too, not yet shown in a live run. Launcher rounds hit the legs and every other part of walking ARCs, not yet shown in a live run. How far bullets push the flying ones still needs tuning."
+              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer, Pop, Turret, Sentinel, Fireball, Tick, Comet, Shredder, Skulker, Leaper, Bully and Matriarch; the other ARCs take damage too, not yet shown in a live run. Launcher rounds hit the legs and every other part of walking ARCs, not yet shown in a live run. How far bullets push the flying ones still needs tuning."
             },
             {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer, Pop, Sentinel, Fireball, Tick, Shredder, Skulker, Leaper, Bastion and Bully. Turret, Comet, Surveyor, Spotter, Bombardier and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, shields herself and calls other ARCs; her gas, flashbangs and smoke are missing. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer, Pop, Sentinel, Fireball, Tick, Shredder, Skulker, Leaper, Bastion, Bully, Turret and Comet. Surveyor, Spotter, Bombardier and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, shields herself and calls other ARCs; her gas, flashbangs and smoke are missing. After downing its target an ARC stops instead of searching for others."
             },
             {
               "name": "ARC spawning",
@@ -489,13 +489,13 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. Taking points back and the effects in raids are not yet shown in a live run. In raids 46 of the tree's 48 skills have an effect; Sure-Footed Scrambler can be unlocked but does nothing yet, and the game itself no longer applies Ready To Roll."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. The effects in raids are not yet shown in a live run. In raids 46 of the tree's 48 skills have an effect; Sure-Footed Scrambler can be unlocked but does nothing yet, and the game itself no longer applies Ready To Roll."
             },
             {
               "name": "Quests",
               "id": "quests",
-              "status": "present",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live so far is one quest, Picking Up The Pieces, with its texts, voice line and progress in a raid, but not handing it in. Daily, weekly, mastery, project and Outpost quests are missing."
+              "status": "working",
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. In one live run the menu showed only the rewards of quests, without their texts and goals. Daily, weekly, mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",
@@ -1019,7 +1019,7 @@ globalThis.AresContent = {
               "name": "Blue Gate",
               "technical": "DA_Level_TheBlueGate_01_P",
               "status": "working",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out. The ARCs it spawns by itself are not yet seen in a live run.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out.",
               "id": "blue-gate"
             },
             {
@@ -1243,8 +1243,8 @@ globalThis.AresContent = {
             {
               "name": "Flash freezes",
               "technical": "FlashFreeze",
-              "status": "present",
-              "note": "Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Not yet shown in a live run.",
+              "status": "working",
+              "note": "Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. How the blizzard looks and the shelters are not yet checked in a live run.",
               "id": "flash-freezes"
             },
             {
@@ -1336,8 +1336,8 @@ globalThis.AresContent = {
                 {
                   "name": "Village",
                   "technical": "DA_ExtractionPoint_FZT_Village",
-                  "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "status": "working",
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 }
               ]
             }
@@ -1349,8 +1349,8 @@ globalThis.AresContent = {
             {
               "name": "Stella Montis",
               "technical": "DA_Level_MountainCompound",
-              "status": "present",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run.",
+              "status": "working",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are missing.",
               "id": "stella-montis"
             },
             {
@@ -1406,14 +1406,14 @@ globalThis.AresContent = {
                 {
                   "name": "Loading Bay",
                   "technical": "DA_ExtractionPoint_MountainCompound_LoadingBay",
-                  "status": "present",
-                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
+                  "status": "working",
+                  "note": "The metro comes when called and takes players out."
                 },
                 {
                   "name": "Lobby Metro Station",
                   "technical": "DA_ExtractionPoint_MountainCompound_LobbyMetroStation",
-                  "status": "present",
-                  "note": "The metro comes when called and takes players out; not yet shown in a live run."
+                  "status": "working",
+                  "note": "The metro comes when called and takes players out."
                 },
                 {
                   "name": "Seed Vault Airshaft",
@@ -1610,8 +1610,8 @@ globalThis.AresContent = {
             {
               "name": "Comet",
               "technical": "DA_EnemyType_Rollbot_Boom",
-              "status": "present",
-              "note": "Built, but not yet seen in a live run: charges at players, chases them and blows itself up beside them. Its charge and its blast knock players back."
+              "status": "working",
+              "note": "Charges at players, chases them and blows itself up beside them. Its charge and its blast knock players back."
             },
             {
               "name": "ARC Surveyor",
@@ -1680,8 +1680,8 @@ globalThis.AresContent = {
                 {
                   "name": "Amplified Bettina",
                   "technical": "DA_Item_AssaultRifle_Heavy_01_Ascended",
-                  "status": "present",
-                  "note": "Draws, aims, fires and reloads like the Bettina, with its own changes; not yet shown in a live run."
+                  "status": "working",
+                  "note": "Draws, aims, fires and reloads like the Bettina, with its own changes."
                 },
                 {
                   "name": "Amplified Bettina (Bigger Mag)",
@@ -10512,8 +10512,11 @@ globalThis.AresContent = {
             {
               "name": "Picking Up The Pieces",
               "technical": "Quest_OnboardingLootAreas",
-              "status": "working",
-              "note": "Shows its title, text and goals, can be accepted with Shani's voice line, and raids count its goals. Finishing it and handing it in is not yet shown in a live run."
+              "status": "almost",
+              "note": "Shows its title, text and goals, can be accepted with Shani's voice line, raids count its goals, and it can be handed in.",
+              "waitingOn": [
+                "quests"
+              ]
             },
             {
               "name": "Reduced to Rubble",
@@ -10523,8 +10526,8 @@ globalThis.AresContent = {
             {
               "name": "The First Nomads",
               "technical": "Quest_NomadsOutskirtsBunker",
-              "status": "present",
-              "note": "Shani offers it after a raid in which the player or a squadmate was at the sphere in the Hidden Bunker of the Spaceport. Not yet shown in a live run."
+              "status": "working",
+              "note": "Shani offers it after a raid in which the player or a squadmate was at the sphere in the Hidden Bunker of the Spaceport. Raids on Blue Gate and Stella Montis count its goals. When it is offered, finishing it and handing it in are not yet shown in a live run."
             },
             {
               "name": "The Stench of Corruption",
@@ -11212,8 +11215,11 @@ globalThis.AresContent = {
                 {
                   "name": "BG Security Wing",
                   "technical": "DA_QuestArea_BG_SecurityWing",
-                  "status": "present",
-                  "note": "Raids count the goals of quests here; not yet shown in a live run."
+                  "status": "almost",
+                  "note": "Raids count the goals of quests here.",
+                  "waitingOn": [
+                    "quests"
+                  ]
                 },
                 {
                   "name": "BG Security Wing Strong Room",
@@ -11248,14 +11254,20 @@ globalThis.AresContent = {
                 {
                   "name": "Blue Gate Pilgrims Peak Antenna",
                   "technical": "DA_QuestArea_BlueGate_PilgrimsPeak_Antenna",
-                  "status": "present",
-                  "note": "Raids count the goals of quests here; not yet shown in a live run."
+                  "status": "almost",
+                  "note": "Raids count the goals of quests here.",
+                  "waitingOn": [
+                    "quests"
+                  ]
                 },
                 {
                   "name": "Blue Gate Security Wing Control Room",
                   "technical": "DA_QuestArea_BlueGate_SecurityWing_ControlRoom",
-                  "status": "present",
-                  "note": "Raids count the goals of quests here; not yet shown in a live run."
+                  "status": "almost",
+                  "note": "Raids count the goals of quests here.",
+                  "waitingOn": [
+                    "quests"
+                  ]
                 },
                 {
                   "name": "Gondola Prototype Blue Gate",
@@ -11491,8 +11503,11 @@ globalThis.AresContent = {
                 {
                   "name": "Stella Montis Hidden Bunker Comms",
                   "technical": "DA_QuestArea_StellaMontis_HiddenBunker_Comms",
-                  "status": "present",
-                  "note": "Raids count the goals of quests here; not yet shown in a live run."
+                  "status": "almost",
+                  "note": "Raids count the goals of quests here.",
+                  "waitingOn": [
+                    "quests"
+                  ]
                 }
               ]
             },
@@ -11532,8 +11547,8 @@ globalThis.AresContent = {
                 {
                   "name": "Highlighted Loot Area",
                   "technical": "DA_QuestArea_HighlightedLootArea",
-                  "status": "present",
-                  "note": "Raids count the goals of quests here; not yet shown in a live run."
+                  "status": "working",
+                  "note": "Raids count the goals of quests here. Shown in a live run on Blue Gate, not yet on the other maps."
                 },
                 {
                   "name": "Offer Refuse Caches",
@@ -12995,8 +13010,8 @@ globalThis.AresContent = {
             {
               "name": "Console 03 A",
               "technical": "DA_LootContainer_Console_03_A",
-              "status": "present",
-              "note": "Can be searched on Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Pendola Pass and Stella Montis. Drop rates are provisional."
             },
             {
               "name": "Rsr Electrical Cabinet 01 A",
@@ -13130,8 +13145,8 @@ globalThis.AresContent = {
             {
               "name": "Res Closet 02 Lid 02 A",
               "technical": "DA_LootContainer_Res_Closet_02_Lid_02_A",
-              "status": "present",
-              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass. Drop rates are provisional."
             },
             {
               "name": "Console Chest Drawer 01",
@@ -13154,8 +13169,8 @@ globalThis.AresContent = {
             {
               "name": "Res Dumpster Lid 01",
               "technical": "DA_LootContainer_Res_Dumpster_Lid_01",
-              "status": "present",
-              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides and Pendola Pass. Drop rates are provisional."
             },
             {
               "name": "Res Bench Kitchen 01 175x125 D",
@@ -13242,8 +13257,8 @@ globalThis.AresContent = {
             {
               "name": "Sct Crate 01 A",
               "technical": "DA_LootContainer_Sct_Crate_01_A",
-              "status": "present",
-              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "status": "working",
+              "note": "Can be searched on Blue Gate, Riven Tides, Pendola Pass and Stella Montis. Drop rates are provisional."
             },
             {
               "name": "Sct Locker 01 A",
