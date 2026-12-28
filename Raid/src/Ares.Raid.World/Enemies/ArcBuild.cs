@@ -27,6 +27,9 @@ public sealed record ArcBuild
     /// <summary>The weapon it fires at its target, or null for an ARC without one it can fire (<see cref="UnknownWeapon"/>).</summary>
     public ArcWeapon? Weapon { get; private init; }
 
+    /// <summary>All weapons it knows how to fire, in extraction order. Empty for an ARC without any.</summary>
+    public IReadOnlyList<ArcWeapon> Weapons { get; private init; } = [];
+
     /// <summary>
     /// The weapon it has but does not fire, because the states of its state machine are not known (<see cref="ArcClass.TurretStates"/>)
     /// or its profile does not tell how its grenades bounce (<see cref="ArcShootingProfile.Grenades"/>) or its homing missiles leave
@@ -124,10 +127,14 @@ public sealed record ArcBuild
                 Muzzles.Count: > 0,
             }),
         ];
-        ArcWeapon? known = candidates.FirstOrDefault(weapon => arc.TurretStates.ContainsKey(weapon.StateMachineClass)
-            && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null)
-            && (weapon.Missile?.Homing is null || Profile.Shooting?.Missiles is not null));
-        return this with { Weapon = known, UnknownWeapon = known is null ? candidates.FirstOrDefault() : null };
+        ArcWeapon[] knownWeapons =
+        [
+            .. candidates.Where(weapon => arc.TurretStates.ContainsKey(weapon.StateMachineClass)
+                && (weapon.Mortar?.Scatter is null || Profile.Shooting?.Grenades is not null)
+                && (weapon.Missile?.Homing is null || Profile.Shooting?.Missiles is not null)),
+        ];
+        ArcWeapon? known = knownWeapons.FirstOrDefault();
+        return this with { Weapon = known, Weapons = knownWeapons, UnknownWeapon = known is null ? candidates.FirstOrDefault() : null };
     }
 
     /// <summary>The gameplay cue of its flame: the tags of the part it leaves, then the flamethrower's.</summary>

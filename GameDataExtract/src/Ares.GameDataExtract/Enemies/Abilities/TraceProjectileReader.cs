@@ -120,7 +120,9 @@ internal sealed class TraceProjectileReader : IArcAbilityReader
         ArcDamageModelReader.Number(turret, turret.Contains(TurretModeReader.PreparingTime) ? TurretModeReader.PreparingTime : TurretStateMachineReader.WindUpTime, 0);
 
     private static double WindDown(PropertyBag turret) =>
-        ArcDamageModelReader.Number(turret, turret.Contains(TurretModeReader.CoolingDownTime) ? TurretModeReader.CoolingDownTime : TurretStateMachineReader.WindDownTime, 0);
+        ArcDamageModelReader.Number(turret, turret.Contains(TurretModeReader.CoolingDownTime) ? TurretModeReader.CoolingDownTime
+            : turret.Contains(TurretStateMachineReader.WindDownTime) ? TurretStateMachineReader.WindDownTime
+            : TurretStateMachineReader.WindDownTimeMin, 0);
 
     /// <summary>An activation pattern from a turret's <c>ActivationPatternData</c>, else <see cref="ArcWeaponDefaults"/>.</summary>
     internal static ArcActivationPattern Pattern(PropertyBag? data)

@@ -31,6 +31,12 @@ internal sealed class TurretStateMachineReader
     /// <summary>Time the turret stays on after firing, in seconds.</summary>
     public const string WindDownTime = "WindDownTime";
 
+    /// <summary>Minimum time a flat turret state machine stays on after firing, in seconds.</summary>
+    public const string WindDownTimeMin = "WindDownTimeMin";
+
+    /// <summary>Maximum time a flat turret state machine stays on after firing, in seconds.</summary>
+    public const string WindDownTimeMax = "WindDownTimeMax";
+
     /// <summary>Whether the turret locks its aim before it fires.</summary>
     public const string LockBeforeActivation = "LockBeforeActivation";
 
@@ -112,7 +118,18 @@ internal sealed class TurretStateMachineReader
     // The state machine a class starts in, which must declare all of some members.
     private TimedStateMachine Start(ExportRef machineClass, string[] required)
     {
-        ExportRef template = StartingTemplate(machineClass);
+        if (TryStartingTemplate(machineClass) is not { } template)
+        {
+            ExportRef defaults = ArcBlueprints.ClassDefault(machineClass);
+            StructSchema flatSchema = _sources.ChainOf(defaults);
+            HashSet<string?> flatDeclared = [.. Enumerable.Range(0, flatSchema.ChainLength).Select(i => flatSchema.At(i).Field?.Name)];
+            bool isFlatTurret = flatDeclared.Contains(WindUpTime) && flatDeclared.Contains(ActivationPatternData)
+                && (flatDeclared.Contains(WindDownTime) || (flatDeclared.Contains(WindDownTimeMin) && flatDeclared.Contains(WindDownTimeMax)));
+            return isFlatTurret
+                ? new TimedStateMachine(_blueprints.ScriptMembers(defaults), true)
+                : throw new UnsupportedCapabilityException($"{machineClass.Path} starts in 0 referenced state machines, expected one");
+        }
+
         if (_sources.Packages.Resolve(template.Package, template.Export.Class) is not { } type
             || _sources.Layouts.NameOf(_blueprints.ScriptClass(type), "U") is not { } script || !_sources.Derives(script, CapabilityStateMachine))
         {
@@ -156,8 +173,8 @@ internal sealed class TurretStateMachineReader
             : null;
     }
 
-    /// <summary>The template of the one referenced state machine the graph of <paramref name="machineClass"/> starts in.</summary>
-    private ExportRef StartingTemplate(ExportRef machineClass)
+    /// <summary>The template of the one referenced state machine the graph of <paramref name="machineClass"/> starts in, or null for a flat state machine.</summary>
+    private ExportRef? TryStartingTemplate(ExportRef machineClass)
     {
         PropertyBag graph = _blueprints.OwnScriptMembers(ArcBlueprints.ClassDefault(machineClass));
         string[] starting =
@@ -166,6 +183,11 @@ internal sealed class TurretStateMachineReader
                 .Where(node => node.Contains(StateMachineStructs.ReferencedTemplateName) && node.Get(StateMachineStructs.IsRootNode, false))
                 .Select(node => node.Get<string>(StateMachineStructs.ReferencedTemplateName)),
         ];
+        if (starting.Length == 0 && (graph.Contains(WindUpTime) || graph.Contains(ActivationPatternData)))
+        {
+            return null;
+        }
+
         if (starting.Length != 1)
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} starts in {starting.Length} referenced state machines, expected one");
