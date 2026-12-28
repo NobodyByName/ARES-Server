@@ -94,7 +94,9 @@ filled doors:
 ```
 
 Here 2 filled doors is the most common result (9 in 19), then none (6 in 19), then 1 (4 in 19). Which doors are filled is
-random. The shipped rules use this for server racks, locker racks, filing cabinets and electrical transformers.
+random. The shipped rules use this for server racks, locker racks, filing cabinets and electrical transformers, and for
+the cellar of the Blue Gate's Ancient Fort: the room the fuel cells open always has 2 to 4 drawers and doors to search. That
+number is our guess, the game files don't say it.
 
 - With `tags`, each prop is its own group. With `containers`, all the listed ones form a single group.
 - Placed containers and dynamic spawners ignore it.
