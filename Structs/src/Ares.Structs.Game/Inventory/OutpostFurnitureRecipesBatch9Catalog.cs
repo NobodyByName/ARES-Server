@@ -69,7 +69,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
     private static readonly ImmutableArray<string> s_epicDropTags = [FurnitureDesignsDropTag, "Item.Drop.Rarity.04Epic"];
 
     /// <summary>SM_Rsr_Cabinet_M_02_X100cm_A — <c>BatteredLabCabinet</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition SM_Rsr_Cabinet_M_02_X100cm_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition SmRsrCabinetM02X100CmA { get; } = new(
         Name: "SM_Rsr_Cabinet_M_02_X100cm_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/SM_Rsr_Cabinet_M_02_X100cm_A/DA_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X100cm_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/SM_Rsr_Cabinet_M_02_X100cm_A/BP_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X100cm_A.BP_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X100cm_A_C",
@@ -95,7 +95,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SM_Rsr_Cabinet_M_02_X200cm_A — <c>BatteredLabCabinetWide</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition SM_Rsr_Cabinet_M_02_X200cm_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition SmRsrCabinetM02X200CmA { get; } = new(
         Name: "SM_Rsr_Cabinet_M_02_X200cm_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/SM_Rsr_Cabinet_M_02_X200cm_A/DA_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X200cm_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/SM_Rsr_Cabinet_M_02_X200cm_A/BP_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X200cm_A.BP_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X200cm_A_C",
@@ -121,7 +121,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SM_Wrh_Desk_01_A — <c>WarehouseDesk</c> (<c>CanDrop = false</c>).</summary>
-    public static OutpostFurnitureRecipeBatch9Definition SM_Wrh_Desk_01_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition SmWrhDesk01A { get; } = new(
         Name: "SM_Wrh_Desk_01_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/SM_Wrh_Desk_01_A/DA_Item_OutpostFurnitureRecipe_SM_Wrh_Desk_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/SM_Wrh_Desk_01_A/BP_Item_OutpostFurnitureRecipe_SM_Wrh_Desk_01_A.BP_Item_OutpostFurnitureRecipe_SM_Wrh_Desk_01_A_C",
@@ -147,7 +147,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Sct_Chair_01_A — <c>SecurityChair</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition Sct_Chair_01_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition SctChair01A { get; } = new(
         Name: "Sct_Chair_01_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Sct_Chair_01_A/DA_Item_OutpostFurnitureRecipe_Sct_Chair_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Sct_Chair_01_A/BP_Item_OutpostFurnitureRecipe_Sct_Chair_01_A.BP_Item_OutpostFurnitureRecipe_Sct_Chair_01_A_C",
@@ -173,7 +173,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Shelves_02_A — <c>BatteredShelf</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition Shelves_02_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition Shelves02A { get; } = new(
         Name: "Shelves_02_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Shelves_02_A/DA_Item_OutpostFurnitureRecipe_Shelves_02_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Shelves_02_A/BP_Item_OutpostFurnitureRecipe_Shelves_02_A.BP_Item_OutpostFurnitureRecipe_Shelves_02_A_C",
@@ -199,7 +199,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Shelves_02_B — <c>SturdyShelf</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition Shelves_02_B { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition Shelves02B { get; } = new(
         Name: "Shelves_02_B",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Shelves_02_B/DA_Item_OutpostFurnitureRecipe_Shelves_02_B",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Shelves_02_B/BP_Item_OutpostFurnitureRecipe_Shelves_02_B.BP_Item_OutpostFurnitureRecipe_Shelves_02_B_C",
@@ -225,7 +225,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Sofa_01_A — <c>TuftedSofa</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition Sofa_01_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition Sofa01A { get; } = new(
         Name: "Sofa_01_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Sofa_01_A/DA_Item_OutpostFurnitureRecipe_Sofa_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Sofa_01_A/BP_Item_OutpostFurnitureRecipe_Sofa_01_A.BP_Item_OutpostFurnitureRecipe_Sofa_01_A_C",
@@ -251,7 +251,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>South_Forest_Bush_Holly_01_C — <c>HollyBush</c>.</summary>
-    public static OutpostFurnitureRecipeBatch9Definition South_Forest_Bush_Holly_01_C { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition SouthForestBushHolly01C { get; } = new(
         Name: "South_Forest_Bush_Holly_01_C",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/South_Forest_Bush_Holly_01_C/DA_Item_OutpostFurnitureRecipe_South_Forest_Bush_Holly_01_C",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/South_Forest_Bush_Holly_01_C/BP_Item_OutpostFurnitureRecipe_South_Forest_Bush_Holly_01_C.BP_Item_OutpostFurnitureRecipe_South_Forest_Bush_Holly_01_C_C",
@@ -277,7 +277,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Stash_01_A — <c>BatteredStash</c> (<c>CanDrop = false</c>, <c>DropTags = null</c>).</summary>
-    public static OutpostFurnitureRecipeBatch9Definition Stash_01_A { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition Stash01A { get; } = new(
         Name: "Stash_01_A",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Stash_01_A/DA_Item_OutpostFurnitureRecipe_Stash_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Stash_01_A/BP_Item_OutpostFurnitureRecipe_Stash_01_A.BP_Item_OutpostFurnitureRecipe_Stash_01_A_C",
@@ -303,7 +303,7 @@ public static class OutpostFurnitureRecipesBatch9Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Stash_01_B — <c>SturdyStash</c> (<c>CanDrop = false</c>, <c>DropTags = null</c>).</summary>
-    public static OutpostFurnitureRecipeBatch9Definition Stash_01_B { get; } = new(
+    public static OutpostFurnitureRecipeBatch9Definition Stash01B { get; } = new(
         Name: "Stash_01_B",
         DataAssetPackage: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Stash_01_B/DA_Item_OutpostFurnitureRecipe_Stash_01_B",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Stash_01_B/BP_Item_OutpostFurnitureRecipe_Stash_01_B.BP_Item_OutpostFurnitureRecipe_Stash_01_B_C",
@@ -331,15 +331,15 @@ public static class OutpostFurnitureRecipesBatch9Catalog
     /// <summary>All ten extracted outpost furniture design definitions in batch 9.</summary>
     public static ImmutableArray<OutpostFurnitureRecipeBatch9Definition> All { get; } =
     [
-        SM_Rsr_Cabinet_M_02_X100cm_A,
-        SM_Rsr_Cabinet_M_02_X200cm_A,
-        SM_Wrh_Desk_01_A,
-        Sct_Chair_01_A,
-        Shelves_02_A,
-        Shelves_02_B,
-        Sofa_01_A,
-        South_Forest_Bush_Holly_01_C,
-        Stash_01_A,
-        Stash_01_B,
+        SmRsrCabinetM02X100CmA,
+        SmRsrCabinetM02X200CmA,
+        SmWrhDesk01A,
+        SctChair01A,
+        Shelves02A,
+        Shelves02B,
+        Sofa01A,
+        SouthForestBushHolly01C,
+        Stash01A,
+        Stash01B,
     ];
 }

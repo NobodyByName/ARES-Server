@@ -38,15 +38,15 @@ public sealed class OutpostFurnitureRecipesBatch9CatalogTests
     [Fact]
     public void Non_droppable_designs_and_null_drop_tags_match_extracted_json()
     {
-        Assert.False(OutpostFurnitureRecipesBatch9Catalog.SM_Wrh_Desk_01_A.CanDrop);
-        Assert.NotNull(OutpostFurnitureRecipesBatch9Catalog.SM_Wrh_Desk_01_A.DropTags);
-        Assert.Contains("Item.Drop.Rarity.02Uncommon", OutpostFurnitureRecipesBatch9Catalog.SM_Wrh_Desk_01_A.DropTags.Value);
+        Assert.False(OutpostFurnitureRecipesBatch9Catalog.SmWrhDesk01A.CanDrop);
+        Assert.NotNull(OutpostFurnitureRecipesBatch9Catalog.SmWrhDesk01A.DropTags);
+        Assert.Contains("Item.Drop.Rarity.02Uncommon", OutpostFurnitureRecipesBatch9Catalog.SmWrhDesk01A.DropTags.Value);
 
-        Assert.False(OutpostFurnitureRecipesBatch9Catalog.Stash_01_A.CanDrop);
-        Assert.Null(OutpostFurnitureRecipesBatch9Catalog.Stash_01_A.DropTags);
+        Assert.False(OutpostFurnitureRecipesBatch9Catalog.Stash01A.CanDrop);
+        Assert.Null(OutpostFurnitureRecipesBatch9Catalog.Stash01A.DropTags);
 
-        Assert.False(OutpostFurnitureRecipesBatch9Catalog.Stash_01_B.CanDrop);
-        Assert.Null(OutpostFurnitureRecipesBatch9Catalog.Stash_01_B.DropTags);
+        Assert.False(OutpostFurnitureRecipesBatch9Catalog.Stash01B.CanDrop);
+        Assert.Null(OutpostFurnitureRecipesBatch9Catalog.Stash01B.DropTags);
     }
 
     [Fact]
@@ -54,11 +54,11 @@ public sealed class OutpostFurnitureRecipesBatch9CatalogTests
     {
         OutpostFurnitureRecipeBatch9Definition[] uncommon =
         [
-            OutpostFurnitureRecipesBatch9Catalog.SM_Rsr_Cabinet_M_02_X100cm_A,
-            OutpostFurnitureRecipesBatch9Catalog.SM_Rsr_Cabinet_M_02_X200cm_A,
-            OutpostFurnitureRecipesBatch9Catalog.Sct_Chair_01_A,
-            OutpostFurnitureRecipesBatch9Catalog.Shelves_02_A,
-            OutpostFurnitureRecipesBatch9Catalog.Shelves_02_B,
+            OutpostFurnitureRecipesBatch9Catalog.SmRsrCabinetM02X100CmA,
+            OutpostFurnitureRecipesBatch9Catalog.SmRsrCabinetM02X200CmA,
+            OutpostFurnitureRecipesBatch9Catalog.SctChair01A,
+            OutpostFurnitureRecipesBatch9Catalog.Shelves02A,
+            OutpostFurnitureRecipesBatch9Catalog.Shelves02B,
         ];
 
         Assert.All(uncommon, item =>
@@ -71,8 +71,8 @@ public sealed class OutpostFurnitureRecipesBatch9CatalogTests
 
         OutpostFurnitureRecipeBatch9Definition[] epic =
         [
-            OutpostFurnitureRecipesBatch9Catalog.Sofa_01_A,
-            OutpostFurnitureRecipesBatch9Catalog.South_Forest_Bush_Holly_01_C,
+            OutpostFurnitureRecipesBatch9Catalog.Sofa01A,
+            OutpostFurnitureRecipesBatch9Catalog.SouthForestBushHolly01C,
         ];
 
         Assert.All(epic, item =>
