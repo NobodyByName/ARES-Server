@@ -290,7 +290,7 @@ globalThis.AresContent = {
               "name": "Damaging ARCs",
               "id": "arc-damage",
               "status": "working",
-              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer, Pop, Turret and Matriarch; the other ARCs take damage too, not yet shown in a live run. Launcher rounds pass through the legs of the Matriarch. How far bullets push the flying ones still needs tuning."
+              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer, Pop, Turret and Matriarch; the other ARCs take damage too, not yet shown in a live run. Launcher rounds hit the legs and every other part of walking ARCs, not yet shown in a live run. How far bullets push the flying ones still needs tuning."
             },
             {
               "name": "ARC attacks on players",
@@ -1588,7 +1588,7 @@ globalThis.AresContent = {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
               "status": "working",
-              "note": "Goes after players, stomps, fires salvos of homing missiles, puts up a dome for 20 seconds, over and over, that stops shots from outside, and calls groups of other ARCs to her side. She loses the armor on her legs and her legs, falls apart, and her legs can be searched once she is dead. That they can be searched where they fall while she lives is not yet shown in a live run. Not right yet: the plates of her head and the padded covers of her knees stay on after they break, launcher rounds pass through her legs, and she stands still while the only player near is hidden from ARCs. When she dies there is no explosion, her core is missing and her sounds go on. ARCs see and shoot through her dome, which is not how the game does it, and she never uses her longer one of three minutes. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m. How she limps, how fast she notices players, how often she stomps, how her missiles leave, how the ARCs she calls arrive, how long she waits between two calls and what her parts hold are estimates."
+              "note": "Goes after players, stomps, fires salvos of homing missiles, puts up a dome for 20 seconds, over and over, that stops shots from outside, and calls groups of other ARCs to her side. She loses the armor on her legs and her legs, falls apart, and her legs can be searched once she is dead. That they can be searched where they fall while she lives, and that launcher rounds hit her legs, is not yet shown in a live run. Not right yet: the plates of her head and the padded covers of her knees stay on after they break, and she stands still while the only player near is hidden from ARCs. When she dies there is no explosion, her core is missing and her sounds go on. ARCs see and shoot through her dome, which is not how the game does it, and she never uses her longer one of three minutes. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m. How she limps, how fast she notices players, how often she stomps, how her missiles leave, how the ARCs she calls arrive, how long she waits between two calls and what her parts hold are estimates."
             }
           ]
         },
@@ -2275,7 +2275,7 @@ globalThis.AresContent = {
                   "name": "Hullcracker",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01",
                   "status": "working",
-                  "note": "Draws, aims, fires rounds that explode and reloads. It destroys turrets, but its rounds pass through the legs of the Matriarch."
+                  "note": "Draws, aims, fires rounds that explode and reloads. It destroys turrets. Its rounds hit the legs and every other part of walking ARCs such as the Matriarch; that is not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hullcracker",
