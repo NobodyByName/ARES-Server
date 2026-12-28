@@ -26,9 +26,9 @@ public sealed class OnlineQuestsBatch24CatalogTests
     [Fact]
     public void FrozenTrailSpelling_PreservesSingularOnInteractAndPluralOnAreas()
     {
-        Assert.Equal("Online.Quest.Interact.FrozenTrail.BigFallenArc1_42", OnlineQuestsBatch24Catalog.BigFallenARC142.IdentifierTag);
-        Assert.Equal("BigFallenARC_1_42", OnlineQuestsBatch24Catalog.BigFallenARC142.DisplayName);
-        Assert.Equal("Online.Quest.Interact.FrozenTrail.BigFallenArc1_11", OnlineQuestsBatch24Catalog.BigFallenARC111.IdentifierTag);
+        Assert.Equal("Online.Quest.Interact.FrozenTrail.BigFallenArc1_42", OnlineQuestsBatch24Catalog.BigFallenArc142.IdentifierTag);
+        Assert.Equal("BigFallenARC_1_42", OnlineQuestsBatch24Catalog.BigFallenArc142.DisplayName);
+        Assert.Equal("Online.Quest.Interact.FrozenTrail.BigFallenArc1_11", OnlineQuestsBatch24Catalog.BigFallenArc111.IdentifierTag);
         Assert.Equal("Online.Quest.Area.FrozenTrails.TrainTracks.South", OnlineQuestsBatch24Catalog.AreaFrozenTrailsTrainTracksSouth01.IdentifierTag);
         Assert.Equal("Online.Quest.Area.FrozenTrails.FallenCollector.Areas.Area01", OnlineQuestsBatch24Catalog.AreaFrozenTrailsCollectorArea01.IdentifierTag);
     }

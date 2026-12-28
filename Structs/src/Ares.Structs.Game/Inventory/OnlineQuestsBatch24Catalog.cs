@@ -34,7 +34,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Area.FrozenTrails.FallenCollector.Balcony",
         AssetId: -1129916235);
 
-    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenARCWreckage { get; } = new(
+    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenArcWreckage { get; } = new(
         PackageName: "DA_QuestArea_FrozenTrails_FallenARCWreckage",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_QuestArea_FrozenTrails_FallenARCWreckage",
         DisplayName: null,
@@ -42,7 +42,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Area.FrozenTrails.FallenCollector.Wreckage",
         AssetId: 1325061919);
 
-    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenARCLeg03 { get; } = new(
+    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenArcLeg03 { get; } = new(
         PackageName: "DA_QuestArea_FrozenTrails_FallenARCLeg_03",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_QuestArea_FrozenTrails_FallenARCLeg_03",
         DisplayName: null,
@@ -50,7 +50,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Area.FrozenTrails.FallenCollector.Leg03",
         AssetId: -2124540308);
 
-    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenARCLeg02 { get; } = new(
+    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenArcLeg02 { get; } = new(
         PackageName: "DA_QuestArea_FrozenTrails_FallenARCLeg_02",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_QuestArea_FrozenTrails_FallenARCLeg_02",
         DisplayName: null,
@@ -58,7 +58,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Area.FrozenTrails.FallenCollector.Leg02",
         AssetId: 104100918);
 
-    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenARCLeg01 { get; } = new(
+    public static OnlineQuestBatch24Entry AreaFrozenTrailsFallenArcLeg01 { get; } = new(
         PackageName: "DA_QuestArea_FrozenTrails_FallenARCLeg_01",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_QuestArea_FrozenTrails_FallenARCLeg_01",
         DisplayName: null,
@@ -122,7 +122,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Area.FrozenTrails.FallenCollector.Areas.Area01",
         AssetId: 15428);
 
-    public static OnlineQuestBatch24Entry BigFallenARC142 { get; } = new(
+    public static OnlineQuestBatch24Entry BigFallenArc142 { get; } = new(
         PackageName: "DA_InteractQuest_BigFallenARC1_42",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_InteractQuest_BigFallenARC1_42",
         DisplayName: "BigFallenARC_1_42",
@@ -130,7 +130,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Interact.FrozenTrail.BigFallenArc1_42",
         AssetId: 1665477875);
 
-    public static OnlineQuestBatch24Entry BigFallenARC141 { get; } = new(
+    public static OnlineQuestBatch24Entry BigFallenArc141 { get; } = new(
         PackageName: "DA_InteractQuest_BigFallenARC1_41",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_InteractQuest_BigFallenARC1_41",
         DisplayName: "BigFallenARC_1_41",
@@ -138,7 +138,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Interact.FrozenTrail.BigFallenArc1_41",
         AssetId: -736107268);
 
-    public static OnlineQuestBatch24Entry BigFallenARC131 { get; } = new(
+    public static OnlineQuestBatch24Entry BigFallenArc131 { get; } = new(
         PackageName: "DA_InteractQuest_BigFallenARC1_31",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_InteractQuest_BigFallenARC1_31",
         DisplayName: "BigFallenARC_1_31",
@@ -146,7 +146,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Interact.FrozenTrail.BigFallenArc1_31",
         AssetId: 1716723382);
 
-    public static OnlineQuestBatch24Entry BigFallenARC121 { get; } = new(
+    public static OnlineQuestBatch24Entry BigFallenArc121 { get; } = new(
         PackageName: "DA_InteractQuest_BigFallenARC1_21",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_InteractQuest_BigFallenARC1_21",
         DisplayName: "BigFallenARC_1_21",
@@ -154,7 +154,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Interact.FrozenTrail.BigFallenArc1_21",
         AssetId: 916356246);
 
-    public static OnlineQuestBatch24Entry BigFallenARC113 { get; } = new(
+    public static OnlineQuestBatch24Entry BigFallenArc113 { get; } = new(
         PackageName: "DA_InteractQuest_BigFallenARC1_13",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_InteractQuest_BigFallenARC1_13",
         DisplayName: "BigFallenARC_1_13",
@@ -162,7 +162,7 @@ public static class OnlineQuestsBatch24Catalog
         IdentifierTag: "Online.Quest.Interact.FrozenTrail.BigFallenArc1_13",
         AssetId: 51686571);
 
-    public static OnlineQuestBatch24Entry BigFallenARC111 { get; } = new(
+    public static OnlineQuestBatch24Entry BigFallenArc111 { get; } = new(
         PackageName: "DA_InteractQuest_BigFallenARC1_11",
         AssetPath: "/Game/Pioneer/Online/Quests/FrozenTrails/UXR/DA_InteractQuest_BigFallenARC1_11",
         DisplayName: "BigFallenARC_1_11",
@@ -213,22 +213,22 @@ public static class OnlineQuestsBatch24Catalog
     public static IReadOnlyList<OnlineQuestBatch24Entry> InteractionQuests { get; } =
     [
         HiddenBunkerDownloadInformation,
-        BigFallenARC142,
-        BigFallenARC141,
-        BigFallenARC131,
-        BigFallenARC121,
-        BigFallenARC113,
-        BigFallenARC111,
+        BigFallenArc142,
+        BigFallenArc141,
+        BigFallenArc131,
+        BigFallenArc121,
+        BigFallenArc113,
+        BigFallenArc111,
     ];
 
     public static IReadOnlyList<OnlineQuestBatch24Entry> QuestAreas { get; } =
     [
         AreaFrozenTrailsTrainTracksSouth01,
         AreaFrozenTrailsFallenCollectorBalcony,
-        AreaFrozenTrailsFallenARCWreckage,
-        AreaFrozenTrailsFallenARCLeg03,
-        AreaFrozenTrailsFallenARCLeg02,
-        AreaFrozenTrailsFallenARCLeg01,
+        AreaFrozenTrailsFallenArcWreckage,
+        AreaFrozenTrailsFallenArcLeg03,
+        AreaFrozenTrailsFallenArcLeg02,
+        AreaFrozenTrailsFallenArcLeg01,
         AreaFrozenTrailsCollectorArea06,
         AreaFrozenTrailsCollectorArea05,
         AreaFrozenTrailsCollectorArea04,
