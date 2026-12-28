@@ -63,7 +63,7 @@ public static class ExtractedFinalFirearms
 
     /// <summary>Il Toro pump-action shotgun — <c>Shotgun_PumpAction_01</c>.</summary>
     public static ExtractedFinalFirearmDefinition ShotgunPumpAction01 { get; } =
-        new ExtractedFinalFirearmDefinition(
+        new(
             Name: "Shotgun_PumpAction_01",
             DataAssetPackage: "/Game/Pioneer/Items/Firearms/Shotgun_PumpAction_01/DA_Item_Shotgun_PumpAction_01",
             ItemClass: "/Game/Pioneer/Items/Firearms/Shotgun_PumpAction_01/BP_Item_Shotgun_PumpAction_01.BP_Item_Shotgun_PumpAction_01_C",
@@ -104,7 +104,7 @@ public static class ExtractedFinalFirearms
 
     /// <summary>Vulcano semi-auto shotgun — <c>Shotgun_SemiAuto_01</c>.</summary>
     public static ExtractedFinalFirearmDefinition ShotgunSemiAuto01 { get; } =
-        new ExtractedFinalFirearmDefinition(
+        new(
             Name: "Shotgun_SemiAuto_01",
             DataAssetPackage: "/Game/Pioneer/Items/Firearms/Shotgun_SemiAuto_01/DA_Item_Shotgun_SemiAuto_01",
             ItemClass: "/Game/Pioneer/Items/Firearms/Shotgun_SemiAuto_01/BP_Item_Shotgun_SemiAuto_01.BP_Item_Shotgun_SemiAuto_01_C",
@@ -145,7 +145,7 @@ public static class ExtractedFinalFirearms
 
     /// <summary>Osprey bolt-action sniper rifle — <c>SniperRifle_BoltAction_Medium_01</c>.</summary>
     public static ExtractedFinalFirearmDefinition SniperRifleBoltActionMedium01 { get; } =
-        new ExtractedFinalFirearmDefinition(
+        new(
             Name: "SniperRifle_BoltAction_Medium_01",
             DataAssetPackage: "/Game/Pioneer/Items/Firearms/SniperRifle_BoltAction_Medium_01/DA_Item_SniperRifle_BoltAction_Medium_01",
             ItemClass: "/Game/Pioneer/Items/Firearms/SniperRifle_BoltAction_Medium_01/BP_Item_SniperRifle_BoltAction_Medium_01.BP_Item_SniperRifle_BoltAction_Medium_01_C",
@@ -186,7 +186,7 @@ public static class ExtractedFinalFirearms
 
     /// <summary>Equalizer beam rifle — <c>Special_BeamRifle_01</c>.</summary>
     public static ExtractedFinalFirearmDefinition SpecialBeamRifle01 { get; } =
-        new ExtractedFinalFirearmDefinition(
+        new(
             Name: "Special_BeamRifle_01",
             DataAssetPackage: "/Game/Pioneer/Items/Firearms/Special_BeamRifle_01/DA_Item_Special_BeamRifle_01",
             ItemClass: "/Game/Pioneer/Items/Firearms/Special_BeamRifle_01/BP_Item_Special_BeamRifle_01.BP_Item_Special_BeamRifle_01_C",
@@ -227,7 +227,7 @@ public static class ExtractedFinalFirearms
 
     /// <summary>Jupiter railgun — <c>Special_Railgun_01</c>.</summary>
     public static ExtractedFinalFirearmDefinition SpecialRailgun01 { get; } =
-        new ExtractedFinalFirearmDefinition(
+        new(
             Name: "Special_Railgun_01",
             DataAssetPackage: "/Game/Pioneer/Items/Firearms/Special_Railgun_01/DA_Item_Special_Railgun_01",
             ItemClass: "/Game/Pioneer/Items/Firearms/Special_Railgun_01/BP_Item_Special_Railgun_01.BP_Item_Special_Railgun_01_C",
