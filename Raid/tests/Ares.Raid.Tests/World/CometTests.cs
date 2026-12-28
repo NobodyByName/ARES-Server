@@ -202,6 +202,26 @@ public sealed class CometTests
     }
 
     [Fact]
+    public void Its_transform_tells_where_its_head_looks_alive_and_dead()
+    {
+        Yard yard = new();
+        yard.Run(1);
+        yard.Player(s_feet);
+        yard.Fight();
+        yard.Run(1);
+        Rotator facing = Assert.Single(ArcPartFacing.Read(yard.Arcs.State(yard.Arc)[CometArc.Class.Blackboard.TurretAimSlot].Value)).Rotation;
+        ArcHeadTransform transform = ArcHeadTransform.Read(yard.Arcs.State(yard.Arc)[CometArc.TransformSlot].Value);
+
+        Assert.InRange(ArcRoutes.Distance(yard.Pose.Location, transform.Location), 0, 0.2);
+        Assert.InRange(Math.Abs(Math.IEEERemainder(facing.Yaw - transform.Head.Yaw, 360)), 0, 0.8);
+        Assert.InRange(facing.Pitch - transform.Head.Pitch, -0.8, 0.8);
+
+        yard.Arcs.Kill(yard.Arc);
+        yard.Run(1);
+        Assert.Equal(ArcHeadTransform.DescriptorId, yard.Arcs.State(yard.Arc)[CometArc.TransformSlot].DescriptorId);
+    }
+
+    [Fact]
     public void Its_charge_hurts_the_player_it_hits()
     {
         ScriptedPlayer session = new();

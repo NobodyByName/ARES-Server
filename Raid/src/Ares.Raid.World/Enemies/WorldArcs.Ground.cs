@@ -128,7 +128,10 @@ public sealed partial class WorldArcs
 
         ArcGround ground = movement switch
         {
-            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? []),
+            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? [])
+            {
+                TransformDescriptorId = arc.Class.Blackboard.InitialState.Single(variable => variable.Slot == arc.Class.Blackboard.TransformSlot).DescriptorId,
+            },
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, PathsOf(arc.Class), seed),
             ArcWalkingProfile walking when _builds[arc.Class].Walker is { } walker =>
