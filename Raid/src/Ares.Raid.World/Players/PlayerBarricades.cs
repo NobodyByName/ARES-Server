@@ -28,7 +28,7 @@ internal sealed class PlayerBarricades : IPlayerFamily
         PlayerBarricades copy = (PlayerBarricades)MemberwiseClone();
         copy._links = _links.Copy();
         copy._exports = new Dictionary<ulong, ReliableKey>(_exports);
-        copy._failed = new HashSet<int>(_failed);
+        copy._failed = [.. _failed];
         return copy;
     }
 
@@ -42,11 +42,13 @@ internal sealed class PlayerBarricades : IPlayerFamily
 
         foreach ((int index, BarricadeLink link) in _links)
         {
-            if (link.Channel == channel)
+            if (link.Channel != channel)
             {
-                _failed.Add(index);
-                return true;
+                continue;
             }
+
+            _failed.Add(index);
+            return true;
         }
 
         return false;

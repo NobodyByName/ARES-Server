@@ -103,6 +103,5 @@ public static class BarricadeDefaults
         Height: null,
         FriendlyFire,
         MinimumLedgeDistance,
-        FoldHoldDuration,
-        DamagedHealthThreshold);
+        FoldHoldDuration);
 }
