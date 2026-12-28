@@ -50,77 +50,77 @@ public static class UiMetaDataBatchOneCatalog
 
     /// <summary>All 15 <c>DA_Persistence_BattlepassGridLayout_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<UiMetaDataBatch1PersistenceDefinition> PersistenceDefinitions { get; } = [
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_1",
             "DA_Persistence_BattlepassGridLayout_Layout_1",
             "Online.BattlepassGridLayout.Layout_1",
             2009759482),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_5_1VH_1V_3",
             "DA_Persistence_BattlepassGridLayout_Layout_5_1VH_1V_3",
             "Online.BattlepassGridLayout.Layout_5_1VH_1V_3",
             1256588356),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_5_1V_1VH_03",
             "DA_Persistence_BattlepassGridLayout_Layout_5_1V_1VH_03",
             "Online.BattlepassGridLayout.Layout_5_1V_1VH_3",
             981764183),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_6_1VH_5",
             "DA_Persistence_BattlepassGridLayout_Layout_6_1VH_5",
             "Online.BattlepassGridLayout.Layout_6_1VH_5",
             -1535375243),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_6_2V_1H_3",
             "DA_Persistence_BattlepassGridLayout_Layout_6_2V_1H_3",
             "Online.BattlepassGridLayout.Layout_6_2V_1H_3",
             637013238),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_6_2_1V_3",
             "DA_Persistence_BattlepassGridLayout_Layout_6_2_1V_3",
             "Online.BattlepassGridLayout.Layout_6_2_1V_3",
             -1962546082),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_7_1H_1V_5",
             "DA_Persistence_BattlepassGridLayout_Layout_7_1H_1V_5",
             "Online.BattlepassGridLayout.Layout_7_1H_1V_5",
             -807607752),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_7_1V_1H_5",
             "DA_Persistence_BattlepassGridLayout_Layout_7_1V_1H_5",
             "Online.BattlepassGridLayout.Layout_7_1V_1H_5",
             1651794331),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_7_2H_5",
             "DA_Persistence_BattlepassGridLayout_Layout_7_2H_5",
             "Online.BattlepassGridLayout.Layout_7_2H_5",
             1358020638),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_7_2V_5",
             "DA_Persistence_BattlepassGridLayout_Layout_7_2V_5",
             "Online.BattlepassGridLayout.Layout_7_2V_5",
             2073606973),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_7_2V_5_2",
             "DA_Persistence_BattlepassGridLayout_Layout_7_2V_5_2",
             "Online.BattlepassGridLayout.Layout_7_2V_5_2",
             422572687),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_7_2V_5_3",
             "DA_Persistence_BattlepassGridLayout_Layout_7_2V_5_3",
             "Online.BattlepassGridLayout.Layout_7_2V_5_3",
             -532917507),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_8_1H_7",
             "DA_Persistence_BattlepassGridLayout_Layout_8_1H_7",
             "Online.BattlepassGridLayout.Layout_8_1H_7",
             -2037595939),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_8_1V_7",
             "DA_Persistence_BattlepassGridLayout_Layout_8_1V_7",
             "Online.BattlepassGridLayout.Layout_8_1V_7",
             -1381670029),
-        new(
+        new UiMetaDataBatch1PersistenceDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_Persistence_BattlepassGridLayout_Layout_9",
             "DA_Persistence_BattlepassGridLayout_Layout_9",
             "Online.BattlepassGridLayout.Layout_9",
@@ -129,7 +129,7 @@ public static class UiMetaDataBatchOneCatalog
 
     /// <summary>All 10 <c>DA_UIMetaData_BattlepassGridLayout_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<UiMetaDataBatch1LayoutMetaDataDefinition> LayoutMetaDataDefinitions { get; } = [
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_1",
             "DA_UIMetaData_BattlepassGridLayout_Layout_1",
             UiMetaDataSchemaError,
@@ -137,10 +137,10 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 3, 3),
+                new UiMetaDataBatch1Tile(0, 0, 3, 3),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_1.Layout_1"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_5_1VH_1V_3",
             "DA_UIMetaData_BattlepassGridLayout_Layout_5_1VH_1V_3",
             UiMetaDataSchemaError,
@@ -148,14 +148,14 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 2, 2),
-                new(0, 2, 2, 1),
-                new(2, 0, 1, 1),
-                new(2, 1, 1, 1),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 2, 2),
+                new UiMetaDataBatch1Tile(0, 2, 2, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 1),
+                new UiMetaDataBatch1Tile(2, 1, 1, 1),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_5_1VH_1V_3.Layout_5_1VH_1V_3"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_5_1V_1VH_03",
             "DA_UIMetaData_BattlepassGridLayout_Layout_5_1V_1VH_03",
             UiMetaDataSchemaError,
@@ -163,14 +163,14 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 2, 1),
-                new(0, 1, 2, 2),
-                new(2, 0, 1, 1),
-                new(2, 1, 1, 1),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 2, 1),
+                new UiMetaDataBatch1Tile(0, 1, 2, 2),
+                new UiMetaDataBatch1Tile(2, 0, 1, 1),
+                new UiMetaDataBatch1Tile(2, 1, 1, 1),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_5_1V_1VH_3.Layout_5_1V_1VH_3"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_6_1VH_5",
             "DA_UIMetaData_BattlepassGridLayout_Layout_6_1VH_5",
             UiMetaDataSchemaError,
@@ -178,15 +178,15 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 2, 2),
-                new(0, 2, 1, 1),
-                new(1, 2, 1, 1),
-                new(2, 0, 1, 1),
-                new(2, 1, 1, 1),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 2, 2),
+                new UiMetaDataBatch1Tile(0, 2, 1, 1),
+                new UiMetaDataBatch1Tile(1, 2, 1, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 1),
+                new UiMetaDataBatch1Tile(2, 1, 1, 1),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_6_1VH_5.Layout_6_1VH_5"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_6_2V_1H_3",
             "DA_UIMetaData_BattlepassGridLayout_Layout_6_2V_1H_3",
             UiMetaDataSchemaError,
@@ -194,15 +194,15 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 2, 1),
-                new(0, 1, 1, 1),
-                new(0, 2, 2, 1),
-                new(1, 1, 1, 1),
-                new(2, 0, 1, 2),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 2, 1),
+                new UiMetaDataBatch1Tile(0, 1, 1, 1),
+                new UiMetaDataBatch1Tile(0, 2, 2, 1),
+                new UiMetaDataBatch1Tile(1, 1, 1, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 2),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_6_2V_1H_3.Layout_6_2V_1H_3"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_6_2_1V_3",
             "DA_UIMetaData_BattlepassGridLayout_Layout_6_2_1V_3",
             UiMetaDataSchemaError,
@@ -210,15 +210,15 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 1, 2),
-                new(0, 2, 1, 1),
-                new(1, 0, 1, 1),
-                new(1, 1, 1, 1),
-                new(1, 2, 2, 1),
-                new(2, 0, 1, 2),
+                new UiMetaDataBatch1Tile(0, 0, 1, 2),
+                new UiMetaDataBatch1Tile(0, 2, 1, 1),
+                new UiMetaDataBatch1Tile(1, 0, 1, 1),
+                new UiMetaDataBatch1Tile(1, 1, 1, 1),
+                new UiMetaDataBatch1Tile(1, 2, 2, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 2),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_6_2_1V_3.Layout_6_2_1V_3"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_7_1H_1V_5",
             "DA_UIMetaData_BattlepassGridLayout_Layout_7_1H_1V_5",
             UiMetaDataSchemaError,
@@ -226,16 +226,16 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 1, 2),
-                new(0, 2, 1, 1),
-                new(1, 0, 2, 1),
-                new(1, 1, 1, 1),
-                new(1, 2, 1, 1),
-                new(2, 1, 1, 1),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 1, 2),
+                new UiMetaDataBatch1Tile(0, 2, 1, 1),
+                new UiMetaDataBatch1Tile(1, 0, 2, 1),
+                new UiMetaDataBatch1Tile(1, 1, 1, 1),
+                new UiMetaDataBatch1Tile(1, 2, 1, 1),
+                new UiMetaDataBatch1Tile(2, 1, 1, 1),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_7_1H_1V_5.Layout_7_1H_1V_5"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_7_1V_1H_5",
             "DA_UIMetaData_BattlepassGridLayout_Layout_7_1V_1H_5",
             UiMetaDataSchemaError,
@@ -243,16 +243,16 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 2, 1),
-                new(0, 1, 1, 1),
-                new(0, 2, 1, 1),
-                new(1, 1, 1, 1),
-                new(1, 2, 1, 1),
-                new(2, 0, 1, 1),
-                new(2, 1, 1, 2),
+                new UiMetaDataBatch1Tile(0, 0, 2, 1),
+                new UiMetaDataBatch1Tile(0, 1, 1, 1),
+                new UiMetaDataBatch1Tile(0, 2, 1, 1),
+                new UiMetaDataBatch1Tile(1, 1, 1, 1),
+                new UiMetaDataBatch1Tile(1, 2, 1, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 1),
+                new UiMetaDataBatch1Tile(2, 1, 1, 2),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_7_1V_1H_5.Layout_7_1V_1H_5"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_7_2H_5",
             "DA_UIMetaData_BattlepassGridLayout_Layout_7_2H_5",
             UiMetaDataSchemaError,
@@ -260,16 +260,16 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 1, 2),
-                new(0, 2, 1, 1),
-                new(1, 0, 1, 1),
-                new(1, 1, 1, 1),
-                new(1, 2, 1, 1),
-                new(2, 0, 1, 2),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 1, 2),
+                new UiMetaDataBatch1Tile(0, 2, 1, 1),
+                new UiMetaDataBatch1Tile(1, 0, 1, 1),
+                new UiMetaDataBatch1Tile(1, 1, 1, 1),
+                new UiMetaDataBatch1Tile(1, 2, 1, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 2),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_7_2H_5.Layout_7_2H_5"),
-        new(
+        new UiMetaDataBatch1LayoutMetaDataDefinition(
             "/Game/Pioneer/UI/MetaData/BattlepassGridLayouts/DA_UIMetaData_BattlepassGridLayout_Layout_7_2V_5",
             "DA_UIMetaData_BattlepassGridLayout_Layout_7_2V_5",
             UiMetaDataSchemaError,
@@ -277,13 +277,13 @@ public static class UiMetaDataBatchOneCatalog
             "UIBattlepassGridLayoutMetaDataItem_0",
             null,
             [
-                new(0, 0, 2, 1),
-                new(0, 1, 1, 1),
-                new(0, 2, 1, 1),
-                new(1, 1, 2, 1),
-                new(1, 2, 1, 1),
-                new(2, 0, 1, 1),
-                new(2, 2, 1, 1),
+                new UiMetaDataBatch1Tile(0, 0, 2, 1),
+                new UiMetaDataBatch1Tile(0, 1, 1, 1),
+                new UiMetaDataBatch1Tile(0, 2, 1, 1),
+                new UiMetaDataBatch1Tile(1, 1, 2, 1),
+                new UiMetaDataBatch1Tile(1, 2, 1, 1),
+                new UiMetaDataBatch1Tile(2, 0, 1, 1),
+                new UiMetaDataBatch1Tile(2, 2, 1, 1),
             ],
             "/Game/Pioneer/UI/Assets/BattlepassLayouts/Layout_7_2V_5.Layout_7_2V_5"),
     ];
