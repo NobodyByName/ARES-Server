@@ -26,12 +26,12 @@ public sealed class OnlineItemsBatch5CatalogTests
         Assert.Equal(443603237, OnlineItemsBatch5Catalog.PersistenceEntries[0].AssetId);
         Assert.Equal(-1539558176, OnlineItemsBatch5Catalog.PersistenceEntries[^1].AssetId);
 
-        Assert.All(OnlineItemsBatch5Catalog.OnlineItems, item =>
+        foreach (OnlineItemBatch5ItemDefinition item in OnlineItemsBatch5Catalog.OnlineItems)
         {
             Assert.Equal(-7, item.PersistenceDataAssetImport);
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Equal(2, item.DevelopmentAvailability);
-        });
+        }
 
         OnlineItemBatch5ItemDefinition sofa = OnlineItemsBatch5Catalog.OnlineItems.Single(i => i.Name.EndsWith("AntiqueItalianSofa_01_A", StringComparison.Ordinal));
         Assert.Equal(5, sofa.Tags.Length);
@@ -42,11 +42,11 @@ public sealed class OnlineItemsBatch5CatalogTests
     [Fact]
     public void Ui_metadata_leaves_undecoded_primary_exports_and_unresolved_refs_null()
     {
-        Assert.All(OnlineItemsBatch5Catalog.UiMetaDataEntries, meta =>
+        foreach (OnlineItemBatch5UiMetaDataDefinition meta in OnlineItemsBatch5Catalog.UiMetaDataEntries)
         {
             Assert.Null(meta.UndecodedPrimaryMetaData);
             Assert.Null(meta.PersistenceDataAssetPath);
-        });
+        }
 
         OnlineItemBatch5UiMetaDataDefinition codex = OnlineItemsBatch5Catalog.UiMetaDataEntries.Single(m => m.Name == "DA_UIMetaData_Unlock_OutpostCodexEntry");
         Assert.Equal("UIGameplayItemMetaDataItem_0", codex.SubExportName);
