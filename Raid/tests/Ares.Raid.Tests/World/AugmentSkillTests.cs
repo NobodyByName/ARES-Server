@@ -33,11 +33,7 @@ public sealed class AugmentSkillTests
     }
 
     [Theory]
-<<<<<<< HEAD
     [InlineData("DA_CharacterSkill_MobileRepair", -1383736721L, "CharacterSkillEffect.MobileRepair")]
-=======
-    [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, "CharacterSkillEffect.EmergencySmoke")]
->>>>>>> origin/main
     [InlineData("DA_CharacterSkill_RevivalTopUp", 157122774L, "CharacterSkillEffect.RevivalTopUp")]
     public void Switched_augment_skills_load_with_expected_tags_and_remain_unapplied(string name, long assetId, string grantedTag)
     {
