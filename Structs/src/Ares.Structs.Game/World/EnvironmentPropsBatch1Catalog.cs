@@ -34,7 +34,7 @@ public static class EnvironmentPropsBatch1Catalog
 {
     /// <summary>All 25 decoded loot container prop assets in batch 1.</summary>
     public static ImmutableArray<EnvironmentPropLootContainerDefinition> AllLootContainers { get; } = ImmutableArray.Create<EnvironmentPropLootContainerDefinition>(
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Freezer_01",
             "/Game/Pioneer/Environment/Props/Cafeteria/Freezer_01/DA_LootContainer_Freezer_01",
             "Socket.LootContainer.Residential.Freezer01",
@@ -43,7 +43,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_CashRegister_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/CashRegister_01/DA_LootContainer_Cmr_CashRegister_01_Lid_01_A",
             "Socket.LootContainer.Commercial.CashRegister",
@@ -52,7 +52,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_CoffeeMachine_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/CoffeeMachine_01/DA_LootContainer_Cmr_CoffeeMachine_01_A",
             "Socket.LootContainer.Electrical.CoffeeMachine01",
@@ -60,11 +60,11 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropMaterialOverrideDefinition>(
-                item: new(
+                item: new EnvironmentPropMaterialOverrideDefinition(
                     "/Game/Pioneer/Environment/Props/Commercial/CoffeeMachine_01/MI_FZT_Cmr_CoffeeMachine_01_A_01.MI_FZT_Cmr_CoffeeMachine_01_A_01",
                     null)),
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_CupboardCafe_01_Drawer_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/CupboardCafe_01/DA_LootContainer_Cmr_CupboardCafe_01_Drawer_01_A",
             "Socket.LootContainer.Commercial.CupboardCafe.DrawerA",
@@ -73,7 +73,7 @@ public static class EnvironmentPropsBatch1Catalog
             1,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_CupboardCafe_01_Drawer_02_A",
             "/Game/Pioneer/Environment/Props/Commercial/CupboardCafe_01/DA_LootContainer_Cmr_CupboardCafe_01_Drawer_02_A",
             "Socket.LootContainer.Commercial.CupboardCafe.DrawerB",
@@ -82,7 +82,7 @@ public static class EnvironmentPropsBatch1Catalog
             1,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_Freezer_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/Freezer_01/DA_LootContainer_Cmr_Freezer_01_Lid_01_A",
             "Socket.LootContainer.Commercial.Freezer",
@@ -90,11 +90,11 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropMaterialOverrideDefinition>(
-                item: new(
+                item: new EnvironmentPropMaterialOverrideDefinition(
                     "/Game/Pioneer/Environment/Props/Commercial/Freezer_01/MI_FZT_Cmr_Freezer_01_A.MI_FZT_Cmr_Freezer_01_A",
                     null)),
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_Fridge_L_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/Fridge_L_01/DA_LootContainer_Cmr_Fridge_L_01_Lid_01_A",
             "Socket.LootContainer.Commercial.Fridge",
@@ -103,7 +103,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_InformationTerminal_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/InformationTerminal_01/DA_LootContainer_InformationTerminal_01_Lid_01_A",
             "Socket.LootContainer.Tech.InformationTerminal",
@@ -112,7 +112,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_LargeTicketBooth_Lid",
             "/Game/Pioneer/Environment/Props/Commercial/LargeTicketBooth_01/DA_LootContainer_LargeTicketBooth_Lid",
             "Socket.LootContainer.Electrical.LargeTicketBooth",
@@ -121,7 +121,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_PhoneBoothLid",
             "/Game/Pioneer/Environment/Props/Commercial/PhoneBooth_01/DA_LootContainer_PhoneBoothLid",
             "Socket.LootContainer.Electrical.PhoneBooth",
@@ -130,7 +130,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Shrub_03_H",
             "/Game/Pioneer/Environment/Props/Commercial/Planters/DA_LootContainer_Shrub_03_H",
             "Socket.LootContainer.Nature.Planter.Cmr",
@@ -139,7 +139,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_Shelf_03_Drawer_C",
             "/Game/Pioneer/Environment/Props/Commercial/Shelf_03/DA_LootContainer_Cmr_Shelf_03_Drawer_C",
             "Socket.LootContainer.Commercial.Shelf03",
@@ -148,7 +148,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_StackingBox_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/StackingBoxes/DA_LootContainer_StackingBox_01_A",
             "Socket.LootContainer.Commercial.StackingBox",
@@ -157,7 +157,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_StackingBox_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Commercial/StackingBoxes/DA_LootContainer_StackingBox_Lid_01_A",
             "Socket.LootContainer.Commercial.StackingBox.Lid",
@@ -166,7 +166,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_StackingBox_Lid_01_B",
             "/Game/Pioneer/Environment/Props/Commercial/StackingBoxes/DA_LootContainer_StackingBox_Lid_01_B",
             "Socket.LootContainer.Commercial.StackingBox.Lid2",
@@ -175,7 +175,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_StackingBox_Lid_01_C",
             "/Game/Pioneer/Environment/Props/Commercial/StackingBoxes/DA_LootContainer_StackingBox_Lid_01_C",
             "Socket.LootContainer.Commercial.StackingBox.Lid3",
@@ -184,7 +184,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_TrashBin_A_01",
             "/Game/Pioneer/Environment/Props/Commercial/TrashBin_01/DA_LootContainer_TrashBin_A_01",
             "Socket.LootContainer.Commercial.TrashBin.LidA",
@@ -193,7 +193,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_VendingMachineDoor",
             "/Game/Pioneer/Environment/Props/Commercial/VendingMachine_01/DA_LootContainer_VendingMachineDoor",
             "Socket.LootContainer.Electrical.VendingMachine.Door",
@@ -201,11 +201,11 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropMaterialOverrideDefinition>(
-                item: new(
+                item: new EnvironmentPropMaterialOverrideDefinition(
                     "/Game/Pioneer/Environment/Props/Commercial/VendingMachine_01/MI_FZT_VendingMachine_01.MI_FZT_VendingMachine_01",
                     null)),
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_WallAdd_01_A_Lid_01",
             "/Game/Pioneer/Environment/Props/Commercial/WallAdd_01/DA_LootContainer_Cmr_WallAdd_01_A_Lid_01",
             "Socket.LootContainer.Electrical.Cmr.WallAdd_01.Lid_01",
@@ -214,7 +214,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_WallAdd_01_A_Lid_02",
             "/Game/Pioneer/Environment/Props/Commercial/WallAdd_01/DA_LootContainer_Cmr_WallAdd_01_A_Lid_02",
             "Socket.LootContainer.Electrical.Cmr.WallAdd_01.Lid_02",
@@ -223,7 +223,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Cmr_WallAdd_03_A_Lid_01",
             "/Game/Pioneer/Environment/Props/Commercial/WallAdd_03/DA_LootContainer_Cmr_WallAdd_03_A_Lid_01",
             "Socket.LootContainer.Electrical.Cmr.WallAdd_03.Lid_01",
@@ -232,7 +232,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Coms_Console_02_A",
             "/Game/Pioneer/Environment/Props/Communications/Console_02/DA_LootContainer_Coms_Console_02_A",
             "Socket.LootContainer.Tech.Coms.Console_02.Lid_01",
@@ -241,7 +241,7 @@ public static class EnvironmentPropsBatch1Catalog
             1,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Coms_Console_03_A",
             "/Game/Pioneer/Environment/Props/Communications/Console_03/DA_LootContainer_Coms_Console_03_A",
             "Socket.LootContainer.Tech.Coms.Console_03.Lid_01",
@@ -250,7 +250,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Coms_Servers_01_A",
             "/Game/Pioneer/Environment/Props/Communications/Servers_01/DA_LootContainer_Coms_Servers_01_A",
             "Socket.LootContainer.Tech.Coms.Server_01.Rack_01",
@@ -259,7 +259,7 @@ public static class EnvironmentPropsBatch1Catalog
             null,
             ImmutableArray<EnvironmentPropMaterialOverrideDefinition>.Empty,
             2),
-        new(
+        new EnvironmentPropLootContainerDefinition(
             "DA_LootContainer_Coms_Servers_02_A",
             "/Game/Pioneer/Environment/Props/Communications/Servers_02/DA_LootContainer_Coms_Servers_02_A",
             "Socket.LootContainer.Tech.Coms.Servers_02.Rack_01",
