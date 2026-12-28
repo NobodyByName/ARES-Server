@@ -45,9 +45,11 @@ public sealed class OnlineQuestsBatchTwentyEightCatalogTests
     [Fact]
     public void Spaceport_areas_account_for_ten_entries()
     {
-        OnlineQuestBatchTwentyEightDefinition[] spaceport = OnlineQuestsBatchTwentyEightCatalog.Quests
-            .Where(q => q.ExportName.StartsWith("DA_QuestArea_Spaceport_", StringComparison.Ordinal))
-            .ToArray();
+        OnlineQuestBatchTwentyEightDefinition[] spaceport =
+        [
+            .. OnlineQuestsBatchTwentyEightCatalog.Quests
+                .Where(q => q.ExportName.StartsWith("DA_QuestArea_Spaceport_", StringComparison.Ordinal)),
+        ];
         Assert.Equal(10, spaceport.Length);
         Assert.All(spaceport, quest => Assert.StartsWith("Online.Quest.Area.Spaceport", quest.IdentifierTag, StringComparison.Ordinal));
     }
