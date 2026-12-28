@@ -61,14 +61,11 @@ public sealed partial class RaidWorld
             ? body.Points.Max(point => ArcRoutes.Distance(point, body.CenterOfMass))
             : 0;
 
-    // Returns the earliest point along [from, to] where an impact throwable touches a raider (other than its thrower) or an ARC.
+    // Returns the earliest entry point along [from, to] where an impact throwable first touches a raider (other than its thrower) or an ARC.
     private Vector3D? HitBody(Vector3D from, Vector3D to, double radius, RoundShooter owner)
     {
-        Double3 start = Double3.From(from);
-        Double3 way = Double3.From(to) - start;
-        double squared = way.LengthSquared();
-        double earliest = double.PositiveInfinity;
-        Double3 hitAt = default;
+        double nearest = double.PositiveInfinity;
+        Vector3D? hitAt = null;
 
         foreach (ArcSensedPlayer player in SensedPlayers())
         {
@@ -78,35 +75,36 @@ public sealed partial class RaidWorld
             }
 
             double halfHeight = ArcBlast.HalfHeight(PlayerStartCapsule.Group, player);
-            Double3 middle = Double3.From(player.Location) + new Double3(0, 0, halfHeight);
-            double along = squared > 0 ? Math.Clamp(Double3.Dot(middle - start, way) / squared, 0, 1) : 0;
-            Double3 ball = start + (way * along);
-            double halfAxis = Math.Max(halfHeight - PlayerStartCapsule.Group.Radius, 0);
-            Double3 axis = middle with { Z = Math.Clamp(ball.Z, middle.Z - halfAxis, middle.Z + halfAxis) };
-            if ((axis - ball).Length() > PlayerStartCapsule.Group.Radius + radius || along >= earliest)
+            Vector3D middle = player.Location with { Z = player.Location.Z + halfHeight };
+            if (ArcGunnery.CapsuleEntry(from, to, middle, PlayerStartCapsule.Group.Radius + radius, halfHeight + radius) is not { } entry)
             {
                 continue;
             }
 
-            earliest = along;
-            hitAt = ball;
+            double distance = ArcRoutes.Distance(from, entry.Point);
+            if (distance < nearest)
+            {
+                nearest = distance;
+                hitAt = entry.Point;
+            }
         }
 
         foreach (ArcBlastBody arc in Arcs.Bodies)
         {
-            Double3 centre = Double3.From(arc.Centre);
-            double along = squared > 0 ? Math.Clamp(Double3.Dot(centre - start, way) / squared, 0, 1) : 0;
-            Double3 ball = start + (way * along);
-            if ((centre - ball).Length() > arc.Radius + radius || along >= earliest)
+            if (ArcGunnery.CapsuleEntry(from, to, arc.Centre, arc.Radius + radius, arc.Radius + radius) is not { } entry)
             {
                 continue;
             }
 
-            earliest = along;
-            hitAt = ball;
+            double distance = ArcRoutes.Distance(from, entry.Point);
+            if (distance < nearest)
+            {
+                nearest = distance;
+                hitAt = entry.Point;
+            }
         }
 
-        return double.IsFinite(earliest) ? hitAt.ToVector3D() : null;
+        return hitAt;
     }
 
     // Applies blast damage and radial pushback when a throwable detonates.
@@ -119,7 +117,7 @@ public sealed partial class RaidWorld
 
         if (grenade.Definition.Push is { } push)
         {
-            Shove(grenade.Location, push, GameData.Mines.PushesThroughWalls);
+            Shove(grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
         }
     }
 }

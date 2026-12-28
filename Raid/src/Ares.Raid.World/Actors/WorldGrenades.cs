@@ -2,6 +2,7 @@ using System.Numerics;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.World.Actors;
@@ -52,6 +53,9 @@ public sealed class RaidGrenade(
     /// <summary>Whether the grenade has detonated.</summary>
     public bool Detonated { get; internal set; }
 
+    /// <summary>Whether the grenade ended without detonating after exceeding the longest flight time.</summary>
+    public bool Expired { get; internal set; }
+
     /// <summary>Raid world time (seconds) when it detonated, or null while live.</summary>
     public double? DetonatedAt { get; internal set; }
 
@@ -78,8 +82,9 @@ public sealed class WorldGrenades(
     Action<RaidGrenade> onDetonate,
     Func<Vector3D, Vector3D, double, RoundShooter, Vector3D?>? bodyHit = null)
 {
-    // A Crash Mat turns into a landable mat rather than detonating as a grenade.
-    private const string CrashMat = "DA_Item_CrashPad";
+    /// <summary>Longest time (seconds) an impact throwable may fly without hitting anything before ending without an explosion.</summary>
+    public const double MaxFlightSeconds = 15;
+
     // Of UThrowableItem: the upward speed added to every throw, in centimetres per second, how far ahead of the hand one starts and
     // how far below it when aiming straight down, in centimetres, and how many seconds of the raider's own way it starts ahead.
     private const double UpwardVelocity = 450;
@@ -127,7 +132,7 @@ public sealed class WorldGrenades(
     {
         ArgumentNullException.ThrowIfNull(definition);
         return !definition.RemoteTrigger
-            && !string.Equals(definition.TechnicalName, CrashMat, StringComparison.Ordinal)
+            && !string.Equals(definition.TechnicalName, GameNames.Items.CrashMat, StringComparison.Ordinal)
             && string.Equals(definition.TriggerType, "Impact", StringComparison.Ordinal)
             && definition.MaxLaunchVelocity > 0
             && (definition.Blast?.Damage is not null || definition.Push is not null);
@@ -249,7 +254,7 @@ public sealed class WorldGrenades(
     /// <param name="now">Current raid world time in seconds.</param>
     public void Tick(double now)
     {
-        foreach (RaidGrenade grenade in _all.Where(grenade => !grenade.Detonated))
+        foreach (RaidGrenade grenade in _all.Where(grenade => !grenade.Detonated && !grenade.Expired))
         {
             bool impacted = false;
             Vector3D? bodyHitAt = null;
@@ -290,6 +295,13 @@ public sealed class WorldGrenades(
 
             if (!impacted && now - grenade.ThrownAt < grenade.FuseSeconds)
             {
+                if (grenade.DetonateOnImpact && now - grenade.ThrownAt >= MaxFlightSeconds)
+                {
+                    grenade.Expired = true;
+                    grenade.Velocity = default;
+                    grenade.Ball = null;
+                }
+
                 continue;
             }
 

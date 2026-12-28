@@ -231,7 +231,7 @@
     "aim": {
       "height": 100,
       "turnRate": 45,
-      "stampPerSecond": 32
+      "stampPerSecond": 30
     },
     "target": {
       "radius": 35,

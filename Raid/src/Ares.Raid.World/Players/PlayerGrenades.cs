@@ -16,6 +16,10 @@ internal sealed class PlayerGrenades : IPlayerFamily
     private const double CullDistance = 20000;
     private const double MovementInterval = 0.1;
 
+    // How long after a detonation a grenade stays eligible to open and play its explosion, so a close throw whose
+    // archetype export is still in flight is not silently skipped.
+    private const double LateWindowSeconds = 2.0;
+
     private readonly ChannelRange _channels;
     private ActorChannelPool<GrenadeLink> _links;
     private Dictionary<ulong, ReliableKey> _exports = [];
@@ -71,7 +75,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
         _links.Advance(sender, steps);
         foreach (RaidGrenade grenade in raid.Grenades.All)
         {
-            if (grenade.Detonated || _links.Contains(grenade.Index) || _failed.Contains(grenade.Index) || !Relevant(player, grenade))
+            if (!WorthOpening(grenade, now) || _links.Contains(grenade.Index) || _failed.Contains(grenade.Index) || !Relevant(player, grenade))
             {
                 continue;
             }
@@ -93,6 +97,9 @@ internal sealed class PlayerGrenades : IPlayerFamily
         _links.Advance(sender, steps);
     }
 
+    private static bool WorthOpening(RaidGrenade grenade, double now) =>
+        !grenade.Expired && (!grenade.Detonated || (grenade.DetonatedAt is { } at && now - at <= LateWindowSeconds));
+
     private static bool Relevant(IPlayerChannelsContext player, RaidGrenade grenade) =>
         ArcRoutes.Distance(grenade.Location, player.RelevancePosition) <= CullDistance;
 
@@ -106,7 +113,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
             ? sender.Pending(grenades._exports[Bunch.Archetype(Grenade(index))])
             : link.Key is { } key && sender.Pending(key);
 
-        public bool Abandons(int index, GrenadeLink link) => link.Stage == ActorChannelStage.Exporting && Grenade(index).Detonated;
+        public bool Abandons(int index, GrenadeLink link) => link.Stage == ActorChannelStage.Exporting && !WorthOpening(Grenade(index), now);
 
         public GrenadeLink Spawn(ReliableSender sender, int index, GrenadeLink link)
         {
@@ -129,6 +136,11 @@ internal sealed class PlayerGrenades : IPlayerFamily
         public GrenadeLink Update(ReliableSender sender, int index, GrenadeLink link, bool waiting)
         {
             RaidGrenade grenade = Grenade(index);
+            if (grenade.Expired)
+            {
+                return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
+            }
+
             if (grenade.Detonated)
             {
                 sender.Queue(Bunch.ExplodeBunch(link.Channel, grenade.DetonateOnImpact));

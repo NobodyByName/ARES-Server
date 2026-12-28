@@ -190,6 +190,7 @@ public static class ClassPaths
     public const string StepOnMine = "/Script/Angelscript.StepOnMine";
     public const string SupplyStation = "/Script/Angelscript.SupplyStation";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
+    public const string TaggingComponent = "/Script/Angelscript.TaggingComponent";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
     public const string TransmitterDebris = "/Script/Angelscript.TransmitterDebris";
@@ -334,6 +335,7 @@ public static class StructPaths
     public const string ItemContainerComponentSoundData = "/Script/Angelscript.ItemContainerComponentSoundData";
     public const string ItemLootedEventEord = "/Script/Angelscript.ItemLootedEventEORD";
     public const string LaunchableSpawnOrchestratorInfo = "/Script/Angelscript.LaunchableSpawnOrchestratorInfo";
+    public const string LoadoutSnapshot = "/Script/Angelscript.LoadoutSnapshot";
     public const string MlLevelInstanceReplicatedData = "/Script/Angelscript.MLLevelInstanceReplicatedData";
     public const string MainMissionAnnouncement = "/Script/Angelscript.MainMissionAnnouncement";
     public const string MasteryObjectiveAnnouncementInfoData = "/Script/Angelscript.MasteryObjectiveAnnouncementInfoData";
@@ -345,6 +347,9 @@ public static class StructPaths
     public const string PingBackupPositionUpdate = "/Script/Angelscript.PingBackupPositionUpdate";
     public const string PingBackupPositionUpdates = "/Script/Angelscript.PingBackupPositionUpdates";
     public const string PingInformation = "/Script/Angelscript.PingInformation";
+    public const string PioneerFlatItemTree = "/Script/Angelscript.PioneerFlatItemTree";
+    public const string PioneerInventoryItemData = "/Script/Angelscript.PioneerInventoryItemData";
+    public const string PioneerInventorySlotData = "/Script/Angelscript.PioneerInventorySlotData";
     public const string PioneerPing = "/Script/Angelscript.PioneerPing";
     public const string PlayableAreaLimiterArray = "/Script/Angelscript.PlayableAreaLimiterArray";
     public const string PlayerDamagedInfoEord = "/Script/Angelscript.PlayerDamagedInfoEORD";
