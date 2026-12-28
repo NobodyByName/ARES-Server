@@ -154,7 +154,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
             throw new ArgumentException($"Deployable trap {placed.Trap.TechnicalName} has no positive MaxHealth ({maxHealth}).", nameof(placed));
         }
 
-        if (_live.Count >= rules.Most && (Oldest(MinePhase.Disarmed) ?? Oldest(MinePhase.Standing)) is { } oldest)
+        if (_live.Count >= rules.Most && OldestStanding() is { } oldest)
         {
             End(oldest, MinePhase.Removed, world);
         }
