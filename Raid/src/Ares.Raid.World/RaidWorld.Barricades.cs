@@ -1,6 +1,11 @@
+using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World;
 
@@ -32,5 +37,49 @@ public sealed partial class RaidWorld
         }
 
         Barricades.Hit(barricade.Index, damage.Damage.Physical * Falloff(hit, damage), PlacedBy(hit.Shooter, hit.TraceStart), WorldSeconds(hit.At));
+    }
+
+    // Lands an ARC's bullet that hit the world on a standing barricade if it intersects its volume.
+    private void HurtBarricade(ArcWeapon weapon, ArcBulletImpact impact)
+    {
+        if (Barricades.Live.Count == 0)
+        {
+            return;
+        }
+
+        Vector3D offset = new(SurfaceTolerance, SurfaceTolerance, SurfaceTolerance);
+        if (Barricades.BlocksLine(impact.Point - offset, impact.Point + offset) is not { } index)
+        {
+            return;
+        }
+
+        _ = Barricades.Hit(index, weapon.Damage.Amount, shooter: null, WorldSeconds(Clock()));
+    }
+
+    // Deals the damage of an explosion to standing barricades within its radius.
+    private void BlastBarricades(ArcExplosion explosion, Vector3D origin)
+    {
+        if (explosion.Area.ByExposure || Barricades.Live.Count == 0)
+        {
+            return;
+        }
+
+        double world = WorldSeconds(Clock());
+        foreach (int index in (int[])[.. Barricades.Live])
+        {
+            RaidBarricade barricade = Barricades.All[index];
+            double distance = ArcRoutes.Distance(origin, barricade.Location);
+            if (distance > explosion.Area.Radius)
+            {
+                continue;
+            }
+
+            double share = ArcExplosionRules.Share(explosion.Area, 0, distance);
+            double total = explosion.Damage.Sum(d => d.Amount) * share;
+            if (total > 0)
+            {
+                _ = Barricades.Hit(index, total, shooter: null, world);
+            }
+        }
     }
 }

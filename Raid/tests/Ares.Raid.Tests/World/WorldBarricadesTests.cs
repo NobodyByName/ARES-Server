@@ -23,18 +23,19 @@ public sealed class WorldBarricadesTests
         Assert.Equal(BarricadeDefaults.ActorClass, def.ActorClass);
         Assert.Equal(500, def.Placement.Range);
         Assert.Equal(350, def.Placement.GroundTrace);
+        Assert.True(def.Placement.AlignWithAim);
         Assert.Equal(1, def.HoldDuration);
-        Assert.Equal(0, def.Cooldown);
+        Assert.Equal(0.5, def.Cooldown);
         Assert.True(def.ConsumedOnUse);
         Assert.True(def.WalkOnPrimaryUse);
         Assert.Equal(500, def.Health);
         Assert.True(def.FriendlyFire);
-        Assert.Equal(240, def.Width);
+        Assert.Equal(320, def.Width);
         Assert.Equal(100, def.MinimumLedgeDistance);
         Assert.Equal(5, def.FoldHoldDuration);
         Assert.Equal(0.5, def.DamagedHealthThreshold);
-        Assert.Null(def.Thickness);
-        Assert.Null(def.Height);
+        Assert.Equal(129, def.Thickness);
+        Assert.Equal(365, def.Height);
     }
 
     [Fact]
@@ -52,7 +53,7 @@ public sealed class WorldBarricadesTests
         Assert.True(use.Consumes);
         Assert.True(use.WalkOnPrimaryUse);
         Assert.True(use.BlockSprintDuringPrimaryUse);
-        Assert.Equal(0, use.Cooldown);
+        Assert.Equal(0.5, use.Cooldown);
     }
 
     [Fact]
@@ -99,7 +100,7 @@ public sealed class WorldBarricadesTests
         WorldBarricades barricades = new(4, static (a, b) => a == b);
         DeployPlacement place = new(new Vector3D(100, 0, 0), default);
 
-        RaidBarricade undecoded = barricades.Place(s_owner, BarricadeDefaults.Create(), place, 0);
+        RaidBarricade undecoded = barricades.Place(s_owner, BarricadeDefaults.Create() with { Thickness = null, Height = null }, place, 0);
         Assert.Null(barricades.BlocksLine(new Vector3D(0, 0, 50), new Vector3D(200, 0, 50)));
         Assert.True(barricades.Hit(undecoded.Index, 500, s_enemy, 1));
 

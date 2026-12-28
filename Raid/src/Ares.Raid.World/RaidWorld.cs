@@ -207,8 +207,16 @@ public sealed partial class RaidWorld
             HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Hearing : 1,
             GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
             BulletLanded = hit => ApplyArcBullet(hit),
-            WorldStruck = HurtWall,
-            Blasted = BlastWalls,
+            WorldStruck = (weapon, impact) =>
+            {
+                HurtWall(weapon, impact);
+                HurtBarricade(weapon, impact);
+            },
+            Blasted = (explosion, origin) =>
+            {
+                BlastWalls(explosion, origin);
+                BlastBarricades(explosion, origin);
+            },
             FlameLanded = ApplyArcFlame,
             GroundFireLanded = ApplyGroundFire,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),

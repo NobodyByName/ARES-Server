@@ -71,8 +71,17 @@ public static class BarricadeDefaults
     /// <summary>Minimum allowed distance from a ledge, in centimetres (<c>Default__BP_DeployablePlacement_DeployableBarricade_C.MinimumAllowedDistanceFromLedge</c>).</summary>
     public const double MinimumLedgeDistance = 100;
 
-    /// <summary>Horizontal span, in centimetres (<c>Default__BP_DeployablePlacement_DeployableBarricade_C.BlockingTraces</c> Y range -120..120).</summary>
-    public const double Width = 240;
+    /// <summary>Horizontal span, in centimetres (actual barricade size per review: ~320 wide).</summary>
+    public const double Width = 320;
+
+    /// <summary>Physical depth/thickness along its local X axis, in centimetres (actual barricade size per review: ~129 deep).</summary>
+    public const double Thickness = 129;
+
+    /// <summary>Physical height along its local Z axis, in centimetres (actual barricade size per review: ~365 high).</summary>
+    public const double Height = 365;
+
+    /// <summary>Default cooldown between two barricades when omitted in the item asset, in seconds.</summary>
+    public const double Cooldown = 0.5;
 
     /// <summary>Health before breaking (<c>BP_WItem_DeployableBarricade.HealthWorldItemComponent_GEN_VARIABLE.MaxHealth</c>).</summary>
     public const double Health = 500;
@@ -86,21 +95,21 @@ public static class BarricadeDefaults
     /// <summary>Health fraction where the damaged mesh swaps in (<c>BP_WItem_DeployableBarricade.DamagedMeshWorldItemComponent_GEN_VARIABLE.DamagedMeshThresholds[0].HealthPercentageThreshold</c>).</summary>
     public const double DamagedHealthThreshold = 0.5;
 
-    /// <summary>Default definition matching the Barricade Kit game assets. Leaves undecoded <c>Thickness</c> and <c>Height</c> as <see langword="null"/>.</summary>
+    /// <summary>Default definition matching the Barricade Kit game assets.</summary>
     public static BarricadeDefinition Create() => new(
         TechnicalName,
         ItemClass,
         ActorClass,
         DeploymentTime,
-        Cooldown: 0,
+        Cooldown,
         ConsumedOnUse,
         WalkOnPrimaryUse,
         BlockSprintDuringPrimaryUse: true,
-        new DeployPlacementRules(DeployRange, GroundTrace: GroundTraceDistance),
+        new DeployPlacementRules(DeployRange, AlignWithAim: true, GroundTrace: GroundTraceDistance),
         Health,
         Width,
-        Thickness: null,
-        Height: null,
+        Thickness,
+        Height,
         FriendlyFire,
         MinimumLedgeDistance,
         FoldHoldDuration);
