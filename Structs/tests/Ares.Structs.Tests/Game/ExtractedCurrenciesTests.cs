@@ -13,7 +13,7 @@ public sealed class ExtractedCurrenciesTests
         Assert.Equal(10, ExtractedCurrencies.All.Select(item => item.DataAssetPackage).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(10, ExtractedCurrencies.All.Select(item => item.ItemClass).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(ExtractedCurrencies.All, item =>
+        foreach (ExtractedCurrencyDefinition item in ExtractedCurrencies.All)
         {
             Assert.Equal(17, item.ItemCategory);
             Assert.Null(item.Purpose);
@@ -28,7 +28,7 @@ public sealed class ExtractedCurrenciesTests
             Assert.Null(item.DropEffectsPath);
             Assert.True(item.DataAssetReadComplete);
             Assert.Null(item.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
@@ -44,14 +44,14 @@ public sealed class ExtractedCurrenciesTests
             ExtractedCurrencies.Hard,
         ];
 
-        Assert.All(withEffects, item =>
+        foreach (ExtractedCurrencyDefinition item in withEffects)
         {
             Assert.Equal(2000000000, item.MaxStackCount);
             Assert.Equal("DialogueBucketParameter.Item", item.DialogueObjectTag);
             Assert.Equal(-13, item.PersistenceDataAssetImport);
             Assert.Equal(-5, item.PickupEffectsImport);
             Assert.Equal(-4, item.DropEffectsImport);
-        });
+        }
 
         Assert.Equal("/Game/Pioneer/Items/Currency/HardCurrency/SM_RaiderToken_01_A.SM_RaiderToken_01_A", ExtractedCurrencies.Hard.DefaultPickupMesh);
         Assert.Equal(6, ExtractedCurrencies.Hard.AmountBasedPickupMeshCount);
@@ -75,14 +75,14 @@ public sealed class ExtractedCurrenciesTests
             ExtractedCurrencies.LiveEvent04,
         ];
 
-        Assert.All(withoutEffects, item =>
+        foreach (ExtractedCurrencyDefinition item in withoutEffects)
         {
             Assert.Null(item.DefaultPickupMesh);
             Assert.Null(item.AmountBasedPickupMeshCount);
             Assert.Equal(-7, item.PersistenceDataAssetImport);
             Assert.Null(item.PickupEffectsImport);
             Assert.Null(item.DropEffectsImport);
-        });
+        }
 
         Assert.Null(ExtractedCurrencies.MilestonePoints.DialogueObjectTag);
         Assert.Equal(2000000000, ExtractedCurrencies.MilestonePoints.MaxStackCount);
