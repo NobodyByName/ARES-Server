@@ -10,7 +10,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 /** The rules leave pull requests opened before this alone, and results of runs started before it don't count. */
-export const RULES_START = "2026-12-29T00:00:00Z";
+export const RULES_START = "2026-12-28T11:00:00Z";
 export const MAX_ADDED_LINES = 1000;
 export const LIVE_TEST_LABEL = "needs live test";
 /** A maintainer sets this label when the check is wrong about a pull request. */

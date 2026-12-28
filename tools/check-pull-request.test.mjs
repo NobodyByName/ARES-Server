@@ -198,7 +198,7 @@ const run = async github => {
     return { passed: github.status === "success", status: github.status, log: log.join("\n"), writes: [...github.writes] };
 };
 
-const old = "2026-12-28T23:59:59Z";
+const old = "2026-12-28T10:59:59Z";
 const at = minute => `2027-01-05T11:${String(minute).padStart(2, "0")}:00Z`;
 
 test("a pull request that is fine passes without a comment", async () => {
