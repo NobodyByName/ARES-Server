@@ -266,16 +266,6 @@ public static class AuxiliaryGadgetCatalog
     /// <summary>Finds a catalog entry by <see cref="AuxiliaryGadgetEntry.TechnicalName"/> (case-insensitive).</summary>
     /// <param name="technicalName">The <c>DA_Item_*</c> technical name to look up.</param>
     /// <returns>The matching entry, or <see langword="null"/> when absent.</returns>
-    public static AuxiliaryGadgetEntry? FindByTechnicalName(string technicalName)
-    {
-        foreach (AuxiliaryGadgetEntry entry in All)
-        {
-            if (string.Equals(entry.TechnicalName, technicalName, StringComparison.OrdinalIgnoreCase))
-            {
-                return entry;
-            }
-        }
-
-        return null;
-    }
+    public static AuxiliaryGadgetEntry? FindByTechnicalName(string technicalName) =>
+        All.FirstOrDefault(entry => string.Equals(entry.TechnicalName, technicalName, StringComparison.OrdinalIgnoreCase));
 }
