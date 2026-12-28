@@ -223,6 +223,7 @@ depend on each other, so change one at a time.
 | `centerOfMass` | `[x, y, z]`, X forward and Z up. |
 | `inertia` | Resistance to rotation around each axis (kg·cm²). |
 | `linearDamping`, `angularDamping` | How fast movement and rotation die down, per second. |
+| `corners` | Optional. The outermost points of its body, `[x, y, z]`. It lies on them once it is dead or has fewer than three thrusters left; without them it lies on its `bodyRadius` sphere, which nothing stops from turning. |
 
 ### Controller
 

@@ -570,6 +570,27 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Fact]
+    public void Every_shipped_flying_arc_has_the_corners_it_lies_on()
+    {
+        IEnumerable<ArcMovementProfile> flights = ShippedContent.Value.ArcProfiles.Values.Select(profile => profile.Flight).OfType<ArcMovementProfile>();
+        Assert.All(flights, flight => Assert.NotEmpty(flight.Physics.Corners));
+    }
+
+    [Theory]
+    [InlineData("[[1, 2]]")]
+    [InlineData("[[10, 10, 10], [-10, -10, 10]]")]
+    public void Corners_that_are_no_body_are_refused(string corners)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
+        JsonNode document = JsonNode.Parse(File.ReadAllText(path))!;
+        document["movement"]!["physics"]!["corners"] = JsonNode.Parse(corners);
+        File.WriteAllText(path, document.ToJsonString());
+
+        Assert.Contains("corners", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_shipped_wasp_contact_loads_and_one_left_out_takes_the_body_radius()
     {
         ArcMovementProfile wasp = ShippedContent.Value.ArcProfiles[Arcs.Wasp].Flight!;
