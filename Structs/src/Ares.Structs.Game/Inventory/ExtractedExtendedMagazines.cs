@@ -93,7 +93,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Light Mag I (+5 ClipSize) — <c>MagazineLight_Extended_01</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineLightExtended01 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineLight_Extended_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/BP_Item_WeaponMod_MagazineLight_Extended_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/DA_Item_WeaponMod_MagazineLight_Extended_01",
@@ -124,7 +124,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Light Mag II (+10 ClipSize) — <c>MagazineLight_Extended_02</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineLightExtended02 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineLight_Extended_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/BP_Item_WeaponMod_MagazineLight_Extended_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/DA_Item_WeaponMod_MagazineLight_Extended_02",
@@ -155,7 +155,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Light Mag III (+15 ClipSize) — <c>MagazineLight_Extended_03</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineLightExtended03 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineLight_Extended_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/BP_Item_WeaponMod_MagazineLight_Extended_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/DA_Item_WeaponMod_MagazineLight_Extended_03",
@@ -186,7 +186,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Medium Mag I (+4 ClipSize) — <c>MagazineMedium_Extended_01</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineMediumExtended01 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineMedium_Extended_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/BP_Item_WeaponMod_MagazineMedium_Extended_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/DA_Item_WeaponMod_MagazineMedium_Extended_01",
@@ -217,7 +217,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Medium Mag II (+8 ClipSize) — <c>MagazineMedium_Extended_02</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineMediumExtended02 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineMedium_Extended_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/BP_Item_WeaponMod_MagazineMedium_Extended_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/DA_Item_WeaponMod_MagazineMedium_Extended_02",
@@ -248,7 +248,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Medium Mag III (+12 ClipSize) — <c>MagazineMedium_Extended_03</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineMediumExtended03 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineMedium_Extended_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/BP_Item_WeaponMod_MagazineMedium_Extended_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/DA_Item_WeaponMod_MagazineMedium_Extended_03",
@@ -279,7 +279,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Shotgun Mag I (+2 ClipSize) — <c>MagazineShotgun_Extended_01</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineShotgunExtended01 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineShotgun_Extended_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/BP_Item_WeaponMod_MagazineShotgun_Extended_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/DA_Item_WeaponMod_MagazineShotgun_Extended_01",
@@ -310,7 +310,7 @@ public static class ExtractedExtendedMagazines
 
     /// <summary>Extended Shotgun Mag II (+4 ClipSize) — <c>MagazineShotgun_Extended_02</c>.</summary>
     public static ExtractedExtendedMagazineDefinition MagazineShotgunExtended02 { get; } =
-        new ExtractedExtendedMagazineDefinition(
+        new(
             Name: "MagazineShotgun_Extended_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/BP_Item_WeaponMod_MagazineShotgun_Extended_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/DA_Item_WeaponMod_MagazineShotgun_Extended_02",
