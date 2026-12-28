@@ -29,7 +29,7 @@ public static class OnlineQuestsBatch13Catalog
 
     public static ImmutableArray<OnlineQuestBatch13Entry> Entries { get; } =
         ImmutableArray.Create<OnlineQuestBatch13Entry>(
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_LidarDevice",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_LidarDevice",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_LidarDevice.DA_InteractQuest_Spaceport_LidarDevice",
@@ -40,7 +40,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.LidarDevice",
             AssetId: 17686509),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_LidarScannerContainer",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_LidarScannerContainer",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_LidarScannerContainer.DA_InteractQuest_Spaceport_LidarScannerContainer",
@@ -51,7 +51,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.LidarScanningContainer",
             AssetId: 528396352),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_LidarShippingNotes",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_LidarShippingNotes",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_LidarShippingNotes.DA_InteractQuest_Spaceport_LidarShippingNotes",
@@ -62,7 +62,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.LidarShippingNotes",
             AssetId: -1173897212),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_PowerOut1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_1.DA_InteractQuest_Spaceport_PowerOut1_1",
@@ -73,7 +73,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.PowerOut1_1",
             AssetId: -1934475707),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_PowerOut1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_2.DA_InteractQuest_Spaceport_PowerOut1_2",
@@ -84,7 +84,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.Spaceport.PowerOut1_2",
             AssetId: 1408772520),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_PowerOut1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_3.DA_InteractQuest_Spaceport_PowerOut1_3",
@@ -95,7 +95,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.PowerOut1_3",
             AssetId: -1779932928),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_PowerOut1_4",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_4",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_PowerOut1_4.DA_InteractQuest_Spaceport_PowerOut1_4",
@@ -106,7 +106,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.PowerOut1_4",
             AssetId: -1191053320),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_SecOurDrugs1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_SecOurDrugs1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_SecOurDrugs1_1.DA_InteractQuest_Spaceport_SecOurDrugs1_1",
@@ -117,7 +117,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.SecOurDrugs1_1",
             AssetId: -1525223235),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_Turnabout1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_Turnabout1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_Turnabout1_1.DA_InteractQuest_Spaceport_Turnabout1_1",
@@ -128,7 +128,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.Turnabout1_1",
             AssetId: -2128555916),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_Water3_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_Water3_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_Water3_1.DA_InteractQuest_Spaceport_Water3_1",
@@ -139,7 +139,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.Water3_1",
             AssetId: 1814100410),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_WaterSiph1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_WaterSiph1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_WaterSiph1_1.DA_InteractQuest_Spaceport_WaterSiph1_1",
@@ -150,7 +150,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.WaterSiph1_1",
             AssetId: 1161588786),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_Spaceport_WaterSiph1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_WaterSiph1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Spaceport_WaterSiph1_2.DA_InteractQuest_Spaceport_WaterSiph1_2",
@@ -161,7 +161,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.WaterSiph1_2",
             AssetId: -641699370),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_SymbolOfUnification_Hoist",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_SymbolOfUnification_Hoist",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_SymbolOfUnification_Hoist.DA_InteractQuest_SymbolOfUnification_Hoist",
@@ -172,7 +172,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.SymbolOfUnification.HoistTheFlag",
             AssetId: -1677878042),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_BattlePlans",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_BattlePlans",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_BattlePlans.DA_InteractQuest_TheDam_BattlePlans",
@@ -183,7 +183,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.BattlePlans",
             AssetId: 571439880),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_BrokenMonument",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_BrokenMonument",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_BrokenMonument.DA_InteractQuest_TheDam_BrokenMonument",
@@ -194,7 +194,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.BrokenMonument",
             AssetId: 2071998778),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_CelesteJournal",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_CelesteJournal",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_CelesteJournal.DA_InteractQuest_TheDam_CelesteJournal",
@@ -205,7 +205,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.CelesteJournal",
             AssetId: 1879856950),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_CelesteJournal2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_CelesteJournal2",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_CelesteJournal2.DA_InteractQuest_TheDam_CelesteJournal2",
@@ -216,7 +216,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.CelesteJournal2",
             AssetId: 1203516961),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_ElevatorRepair1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_ElevatorRepair1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_ElevatorRepair1.DA_InteractQuest_TheDam_ElevatorRepair1",
@@ -227,7 +227,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDamElevatorRepair1",
             AssetId: -2082166751),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_Fishing1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Fishing1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Fishing1_1.DA_InteractQuest_TheDam_Fishing1_1",
@@ -238,7 +238,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.FindingFish1_1",
             AssetId: 720458314),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_Fishing1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Fishing1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Fishing1_2.DA_InteractQuest_TheDam_Fishing1_2",
@@ -249,7 +249,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.FindingFish1_2",
             AssetId: -1677867477),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_Footlocker1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Footlocker1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Footlocker1_1.DA_InteractQuest_TheDam_Footlocker1_1",
@@ -260,7 +260,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.Footlocker1_1",
             AssetId: 2057946429),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_HydroponicDomes_Data",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_HydroponicDomes_Data",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_HydroponicDomes_Data.DA_InteractQuest_TheDam_HydroponicDomes_Data",
@@ -271,7 +271,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Dam.HydroponicDomes.Data",
             AssetId: 1360067759),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_HydroponicDomes_Terminal",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_HydroponicDomes_Terminal",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_HydroponicDomes_Terminal.DA_InteractQuest_TheDam_HydroponicDomes_Terminal",
@@ -282,7 +282,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Dam.HydroponicDomes.Terminal",
             AssetId: 1570107616),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_LidarDevice",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_LidarDevice",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_LidarDevice.DA_InteractQuest_TheDam_LidarDevice",
@@ -293,7 +293,7 @@ public static class OnlineQuestsBatch13Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.TheDam.LidarDevice",
             AssetId: -820013504),
-        new(
+        new OnlineQuestBatch13Entry(
             AssetName: "DA_InteractQuest_TheDam_Memorial1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Memorial1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_TheDam_Memorial1_1.DA_InteractQuest_TheDam_Memorial1_1",
