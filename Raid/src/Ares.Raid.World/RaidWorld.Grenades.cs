@@ -65,7 +65,6 @@ public sealed partial class RaidWorld
     {
         double nearest = double.PositiveInfinity;
         Vector3D? hitAt = null;
-
         foreach (ArcSensedPlayer player in SensedPlayers())
         {
             if (player.Target == owner.Target || player.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
@@ -75,35 +74,26 @@ public sealed partial class RaidWorld
 
             double halfHeight = ArcBlast.HalfHeight(PlayerStartCapsule.Group, player);
             Vector3D middle = player.Location with { Z = player.Location.Z + halfHeight };
-            if (ArcGunnery.CapsuleEntry(from, to, middle, PlayerStartCapsule.Group.Radius + radius, halfHeight + radius) is not { } entry)
-            {
-                continue;
-            }
-
-            double distance = ArcRoutes.Distance(from, entry.Point);
-            if (distance < nearest)
-            {
-                nearest = distance;
-                hitAt = entry.Point;
-            }
+            Near(ArcGunnery.CapsuleEntry(from, to, middle, PlayerStartCapsule.Group.Radius + radius, halfHeight + radius)?.Point);
         }
 
         foreach (ArcBlastBody arc in Arcs.Bodies)
         {
-            if (ArcGunnery.CapsuleEntry(from, to, arc.Centre, arc.Radius + radius, arc.Radius + radius) is not { } entry)
-            {
-                continue;
-            }
-
-            double distance = ArcRoutes.Distance(from, entry.Point);
-            if (distance < nearest)
-            {
-                nearest = distance;
-                hitAt = entry.Point;
-            }
+            // The ball around a big one reaches far beyond its parts.
+            Near(arc.Hull is { } hull
+                ? hull.Meet(from, to, radius)?.Point.ToVector3D()
+                : ArcGunnery.CapsuleEntry(from, to, arc.Centre, arc.Radius + radius, arc.Radius + radius)?.Point);
         }
 
         return hitAt;
+
+        void Near(Vector3D? entry)
+        {
+            if (entry is { } point && ArcRoutes.Distance(from, point) is var distance && distance < nearest)
+            {
+                (nearest, hitAt) = (distance, point);
+            }
+        }
     }
 
     // Applies blast damage and radial pushback when a throwable detonates.

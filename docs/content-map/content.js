@@ -53,7 +53,13 @@ globalThis.AresContent = {
               "name": "Bridges that move",
               "id": "bridges",
               "status": "working",
-              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess."
+            },
+            {
+              "name": "Lifts",
+              "id": "lifts",
+              "status": "present",
+              "note": "Raiders send the lifts of the maps up and down with the button on the platform or the one at its foot, and ride along; not yet shown in a live run. Items and ARCs only stay on one that stands still, which is a guess. The two damaged lifts of Riven Tides, which have to be repaired first, and the two lifts for cargo on the Spaceport are missing."
             },
             {
               "name": "Power stations",
@@ -331,8 +337,8 @@ globalThis.AresContent = {
             {
               "name": "Throwables",
               "id": "throwables",
-              "status": "present",
-              "note": "Heavy Fuze Grenade, Light Impact Grenade, Explosive Mixture, Snowball, and Volcanic Rock can be thrown, detonate on their fuse or on impact, apply blast damage and radial knockback, and count for quests. Timed grenades roll on after they land; stun, crash mat, sticky, remote, smoke, fire, gas, tagging, tether, decoy, firecracker, and missile throwables can be carried, but not thrown yet. Not yet shown in a live run."
+              "status": "working",
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. Not yet shown in a live run: the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -364,7 +370,7 @@ globalThis.AresContent = {
               "name": "Durability and repair",
               "id": "durability",
               "status": "working",
-              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids. A setting makes all gear wear faster, slower or never. The repairs and the setting are not yet shown in a live run."
+              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids. A setting makes all gear wear faster, slower or never. A shield whose durability runs out breaks in the middle of a fight, but its bar may stay on the screen, empty. That break, the repairs and the setting are not yet shown in a live run."
             },
             {
               "name": "Augment skills",
@@ -1350,7 +1356,7 @@ globalThis.AresContent = {
               "name": "Stella Montis",
               "technical": "DA_Level_MountainCompound",
               "status": "working",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are missing.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are not yet shown in a live run.",
               "id": "stella-montis"
             },
             {
@@ -1552,7 +1558,7 @@ globalThis.AresContent = {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
               "status": "working",
-              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong."
+              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong. That its wreck falls and can be searched is not yet shown in a live run."
             },
             {
               "name": "Skulker",
@@ -3232,8 +3238,8 @@ globalThis.AresContent = {
             {
               "name": "Heavy Fuze Grenade",
               "technical": "DA_Item_HEGrenade",
-              "status": "present",
-              "note": "Thrown, bounces, goes off after its time, hurts players and ARCs, and pushes them away. It rolls on after it lands. A right click cancels the throw, which is not yet shown in a live run."
+              "status": "working",
+              "note": "Thrown, bounces and goes off after its time. It rolls on after it lands. A right click cancels the throw, and it pushes away who is near; neither is shown in a live run yet."
             },
             {
               "name": "Seeker Grenade",

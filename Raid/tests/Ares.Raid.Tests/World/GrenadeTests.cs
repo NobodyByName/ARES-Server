@@ -4,6 +4,7 @@ using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.Tests.World.Collision;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
@@ -632,5 +633,61 @@ public sealed class GrenadeTests
         Assert.True(thrown.Detonated);
         Assert.Single(detonated);
         Assert.True(thrown.Location.X < centre.X);
+    }
+
+    /// <summary>One that goes off before the client knows its class is shown too, and none goes off twice for a client.</summary>
+    [RealDataFact]
+    public void A_close_throw_at_a_raider_is_shown_to_every_client_once()
+    {
+        ScriptedPlayer thrower = new();
+        thrower.Possess();
+        (_, double at) = thrower.Settle(30, thrower.Now + 0.1);
+        RaidWorld raid = thrower.Raid;
+        Assert.True(raid.WorldSeconds(at) < at - 10);
+        ThrowableDefinition impact = TestGameData.Data.Items.Throwables.First(WorldGrenades.IsImpact);
+
+        Vector3D raider = thrower.Member.Spawn.Location;
+        Vector3D hand = raider with { X = raider.X + 200 };
+        RaidGrenade thrown = raid.Grenades.Throw(new RoundShooter(0, 0, 0, hand, true), impact, hand, new Vector3D(-1, 0, 0), raid.Radius(impact), raid.WorldSeconds(at));
+        raid.Grenades.Tick(raid.WorldSeconds(at) + 0.2);
+        Assert.True(thrown.Detonated);
+        Assert.InRange(thrown.Location.X, raider.X + 1, hand.X);
+
+        thrower.Sent.Clear();
+        for (int step = 1; step <= 50; step++)
+        {
+            thrower.Service(at + 0.2 + (step * 0.1));
+        }
+
+        Assert.Equal(1, thrower.Sent.Count(bunch => raid.Channels.Grenades.Contains(bunch.Channel)
+            && bunch.Payload.AsSpan().SequenceEqual(raid.GrenadeBunches.ExplodeBunch(bunch.Channel, impact: true).Payload)));
+    }
+
+    /// <summary>What flies past the parts of a big ARC flies on, though it is in the ball around it.</summary>
+    [RealDataFact]
+    public void Only_the_parts_of_a_big_arc_stop_a_throw()
+    {
+        ScriptedPlayer player = new();
+        RaidWorld raid = player.Raid;
+        Assert.NotNull(raid.Arcs.Spawn(Arcs.Queen, player.Member.Spawn.Location with { X = player.Member.Spawn.Location.X + 5000 }, default));
+        ArcBlastBody queen = raid.Arcs.Bodies.First(body => body.Hull is not null);
+        ThrowableDefinition impact = TestGameData.Data.Items.Throwables.First(WorldGrenades.IsImpact);
+        double radius = raid.Radius(impact);
+
+        Vector3D beside = queen.Centre with { X = queen.Centre.X - (queen.Radius * 0.9) };
+        Assert.False(Throw(beside, new Vector3D(-1, 0, 0), 0.1).Detonated);
+
+        Vector3D above = queen.Centre with { Z = queen.Centre.Z + queen.Radius + 200 };
+        RaidGrenade onto = Throw(above, new Vector3D(0, 0, -1), 2);
+        Assert.True(onto.Detonated);
+        Assert.True(onto.Location.Z < queen.Centre.Z + queen.Radius);
+        return;
+
+        RaidGrenade Throw(Vector3D hand, Vector3D aim, double seconds)
+        {
+            RaidGrenade thrown = raid.Grenades.Throw(new RoundShooter(0, 0, 0, hand, true), impact, hand, aim, radius, 0);
+            raid.Grenades.Tick(seconds);
+            return thrown;
+        }
     }
 }
