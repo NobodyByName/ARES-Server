@@ -79,7 +79,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Lightweight Stock (-10 Stability, +10 Agility) — <c>Stock_Lightweight_01</c>.</summary>
     public static ExtractedStockGripModDefinition StockLightweight01 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "Stock_Lightweight_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/BP_Item_WeaponMod_Stock_Lightweight_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/DA_Item_WeaponMod_Stock_Lightweight_01",
@@ -122,7 +122,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Padded Stock (+10 Stability, -10 Agility) — <c>Stock_Padded_01</c>.</summary>
     public static ExtractedStockGripModDefinition StockPadded01 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "Stock_Padded_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/BP_Item_WeaponMod_Stock_Padded_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/DA_Item_WeaponMod_Stock_Padded_01",
@@ -165,7 +165,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Stable Stock I (+4 Agility, 0.8x recovery times) — <c>Stock_Stable_01</c>.</summary>
     public static ExtractedStockGripModDefinition StockStable01 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "Stock_Stable_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/BP_Item_WeaponMod_Stock_Stable_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/DA_Item_WeaponMod_Stock_Stable_01",
@@ -208,7 +208,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Stable Stock II (+6 Agility, 0.65x recovery times) — <c>Stock_Stable_02</c>.</summary>
     public static ExtractedStockGripModDefinition StockStable02 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "Stock_Stable_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/BP_Item_WeaponMod_Stock_Stable_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/DA_Item_WeaponMod_Stock_Stable_02",
@@ -251,7 +251,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Stable Stock III (+9 Agility, 0.5x recovery times, 1.2x equip/unequip) — <c>Stock_Stable_03</c>.</summary>
     public static ExtractedStockGripModDefinition StockStable03 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "Stock_Stable_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Stable_03/BP_Item_WeaponMod_Stock_Stable_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Stock_Stable_03/DA_Item_WeaponMod_Stock_Stable_03",
@@ -294,7 +294,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Anvil Splitter (3 projectiles per shot) — <c>Tech_ProjectileSplitter</c>.</summary>
     public static ExtractedStockGripModDefinition TechProjectileSplitter { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "Tech_ProjectileSplitter",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Tech_ProjectileSplitter/BP_Item_WeaponMod_Tech_ProjectileSplitter",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Tech_ProjectileSplitter/DA_Item_WeaponMod_Tech_ProjectileSplitter",
@@ -341,7 +341,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Angled Grip I (+4 Stability, 0.8x HorizontalRecoil) — <c>UnderBarrel_AngledGrip_01</c>.</summary>
     public static ExtractedStockGripModDefinition UnderBarrelAngledGrip01 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "UnderBarrel_AngledGrip_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_AngledGrip_01/BP_Item_WeaponMod_UnderBarrel_AngledGrip_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_AngledGrip_01/DA_Item_WeaponMod_UnderBarrel_AngledGrip_01",
@@ -384,7 +384,7 @@ public static class ExtractedStockGripMods
 
     /// <summary>Angled Grip II (+6 Stability, 0.7x HorizontalRecoil) — <c>UnderBarrel_AngledGrip_02</c>.</summary>
     public static ExtractedStockGripModDefinition UnderBarrelAngledGrip02 { get; } =
-        new ExtractedStockGripModDefinition(
+        new(
             Name: "UnderBarrel_AngledGrip_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_AngledGrip_02/BP_Item_WeaponMod_UnderBarrel_AngledGrip_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_AngledGrip_02/DA_Item_WeaponMod_UnderBarrel_AngledGrip_02",
