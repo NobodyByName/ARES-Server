@@ -1,4 +1,6 @@
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.World;
 
 namespace Ares.Structs.Game.Inventory;
 
@@ -131,5 +133,7 @@ public static class ItemAssetSchemas
         ["FWeaponStatModifier"] = WeaponStatModifier,
         ["FGameplayAttribute"] = GameplayAttribute,
         ["FPartDamageEventCallback"] = PartDamageEventCallback,
+        [LootContainerBlueprintMembers.ComponentSelectionStruct] = LootContainerBlueprintMembers.ComponentSelection,
+        [FrigateMembers.EffectHandleName] = FrigateMembers.EffectHandle,
     };
 }

@@ -47,7 +47,7 @@ public sealed class BullyEnrageState
     public double? EnragedAt { get; private set; }
 
     /// <summary>Number of fire patches emitted while enraged (capped at <see cref="BullyEnrage.FirePatchMaxFlames"/>).</summary>
-    public int EmittedPatches { get; private set; }
+    private int EmittedPatches { get; set; }
 
     /// <summary>Whether the Bully is currently enraged (including during self-destruct wind-up).</summary>
     public bool IsEnraged => Phase is BullyEnragePhase.Enraged or BullyEnragePhase.SelfDestructWindingUp;
