@@ -32,9 +32,11 @@ public sealed class SalvageBatchThirtyFourCatalogTests
     [Fact]
     public void Rubber_ducks_are_category_six_with_Winner01_tag_order_and_Standard_loot_placement()
     {
-        SalvageBatchThirtyFourDefinition[] ducks = SalvageBatchThirtyFourCatalog.All
-            .Where(item => item.ItemCategory == 6)
-            .ToArray();
+        SalvageBatchThirtyFourDefinition[] ducks =
+        [
+            .. SalvageBatchThirtyFourCatalog.All
+                .Where(item => item.ItemCategory == 6),
+        ];
 
         Assert.Equal(9, ducks.Length);
         Assert.All(ducks, duck =>
@@ -54,22 +56,22 @@ public sealed class SalvageBatchThirtyFourCatalogTests
 
         Assert.Equal(
             ["Inventory.ItemType.Improvised", "Inventory.ItemType.Misc.Trinket", "Inventory.ItemType.Throwable"],
-            SalvageBatchThirtyFourCatalog.Salvage_RubberDuck_Winner01.InventoryItemTypeTags);
+            SalvageBatchThirtyFourCatalog.SalvageRubberDuckWinner01.InventoryItemTypeTags);
 
         Assert.Equal(
             ["Inventory.ItemType.Throwable", "Inventory.ItemType.Improvised", "Inventory.ItemType.Misc.Trinket"],
-            SalvageBatchThirtyFourCatalog.Trinket_RubberDuck_Standard.InventoryItemTypeTags);
+            SalvageBatchThirtyFourCatalog.TrinketRubberDuckStandard.InventoryItemTypeTags);
 
-        Assert.Null(SalvageBatchThirtyFourCatalog.Trinket_RubberDuck_Standard.MaterialOverride);
-        Assert.NotNull(SalvageBatchThirtyFourCatalog.Trinket_RubberDuck_Standard.StaticLootAvoidGroups);
-        Assert.NotNull(SalvageBatchThirtyFourCatalog.Trinket_RubberDuck_Standard.StaticLootPlacementSocketTags);
-        Assert.Equal(5, SalvageBatchThirtyFourCatalog.Trinket_RubberDuck_Standard.StaticLootPlacementSocketTags.Value.Length);
+        Assert.Null(SalvageBatchThirtyFourCatalog.TrinketRubberDuckStandard.MaterialOverride);
+        Assert.NotNull(SalvageBatchThirtyFourCatalog.TrinketRubberDuckStandard.StaticLootAvoidGroups);
+        Assert.NotNull(SalvageBatchThirtyFourCatalog.TrinketRubberDuckStandard.StaticLootPlacementSocketTags);
+        Assert.Equal(5, SalvageBatchThirtyFourCatalog.TrinketRubberDuckStandard.StaticLootPlacementSocketTags.Value.Length);
     }
 
     [Fact]
     public void Trinket_TornBook_is_category_fourteen_with_expected_nulls_and_imports()
     {
-        SalvageBatchThirtyFourDefinition book = SalvageBatchThirtyFourCatalog.Trinket_TornBook;
+        SalvageBatchThirtyFourDefinition book = SalvageBatchThirtyFourCatalog.TrinketTornBook;
         Assert.Equal(14, book.ItemCategory);
         Assert.Equal(5, book.MaxStackCount);
         Assert.Null(book.ItemActorClass);

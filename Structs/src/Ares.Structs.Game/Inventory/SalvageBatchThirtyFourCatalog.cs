@@ -96,50 +96,50 @@ public static class SalvageBatchThirtyFourCatalog
     [
         "Inventory.ItemType.Throwable",
         "Inventory.ItemType.Improvised",
-        "Inventory.ItemType.Misc.Trinket"
+        "Inventory.ItemType.Misc.Trinket",
     ];
 
     private static readonly ImmutableArray<string> s_winner01ItemTypeTags =
     [
         "Inventory.ItemType.Improvised",
         "Inventory.ItemType.Misc.Trinket",
-        "Inventory.ItemType.Throwable"
+        "Inventory.ItemType.Throwable",
     ];
 
     private static readonly ImmutableArray<string> s_duckRelease113Tags =
     [
         "ItemSize.Small",
         "FE.Actors.RaiderDen.Item.Shelf.Overflow",
-        "Online.Release.1.13"
+        "Online.Release.1.13",
     ];
 
     private static readonly ImmutableArray<string> s_duckRelease145Tags =
     [
         "ItemSize.Small",
         "FE.Actors.RaiderDen.Item.Shelf.Overflow",
-        "Online.Release.1.45"
+        "Online.Release.1.45",
     ];
 
     private static readonly ImmutableArray<string> s_duckDropLowTags =
     [
         "Item.Drop.Type.Salvage.RubberDuck",
-        "Item.Drop.Tier.Low"
+        "Item.Drop.Tier.Low",
     ];
 
     private static readonly ImmutableArray<string> s_duckDropMidTags =
     [
         "Item.Drop.Type.Salvage.RubberDuck",
-        "Item.Drop.Tier.Mid"
+        "Item.Drop.Tier.Mid",
     ];
 
     private static readonly ImmutableArray<string> s_duckDropHighTags =
     [
         "Item.Drop.Type.Salvage.RubberDuck",
-        "Item.Drop.Tier.High"
+        "Item.Drop.Tier.High",
     ];
 
     /// <summary>Trinket_RubberDuck_Cow — <c>GentleDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_RubberDuck_Cow { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketRubberDuckCow { get; } = new(
         Name: "Trinket_RubberDuck_Cow",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Cow/DA_Item_Salvage_Trinket_RubberDuck_Cow",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Cow/BP_Item_Salvage_Trinket_RubberDuck_Cow.BP_Item_Salvage_Trinket_RubberDuck_Cow_C",
@@ -175,7 +175,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Trinket_RubberDuck_Flamingo — <c>TropicalDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_RubberDuck_Flamingo { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketRubberDuckFlamingo { get; } = new(
         Name: "Trinket_RubberDuck_Flamingo",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Flamingo/DA_Item_Salvage_Trinket_RubberDuck_Flamingo",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Flamingo/BP_Item_Salvage_Trinket_RubberDuck_Flamingo.BP_Item_Salvage_Trinket_RubberDuck_Flamingo_C",
@@ -211,7 +211,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Trinket_RubberDuck_Glitter — <c>DoodlyDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_RubberDuck_Glitter { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketRubberDuckGlitter { get; } = new(
         Name: "Trinket_RubberDuck_Glitter",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Glitter/DA_Item_Salvage_Trinket_RubberDuck_Glitter",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Glitter/BP_Item_Salvage_Trinket_RubberDuck_Glitter.BP_Item_Salvage_Trinket_RubberDuck_Glitter_C",
@@ -247,7 +247,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Trinket_RubberDuck_Lance — <c>FlashyDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_RubberDuck_Lance { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketRubberDuckLance { get; } = new(
         Name: "Trinket_RubberDuck_Lance",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Lance/DA_Item_Salvage_Trinket_RubberDuck_Lance",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Lance/BP_Item_Salvage_Trinket_RubberDuck_Lance.BP_Item_Salvage_Trinket_RubberDuck_Lance_C",
@@ -283,7 +283,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Trinket_RubberDuck_Scrappy — <c>FamiliarDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_RubberDuck_Scrappy { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketRubberDuckScrappy { get; } = new(
         Name: "Trinket_RubberDuck_Scrappy",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Scrappy/DA_Item_Salvage_Trinket_RubberDuck_Scrappy",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Scrappy/BP_Item_Salvage_Trinket_RubberDuck_Scrappy.BP_Item_Salvage_Trinket_RubberDuck_Scrappy_C",
@@ -319,7 +319,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Trinket_RubberDuck_Standard — <c>RubberDuck</c> (<c>MaterialOverride=null</c>).</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_RubberDuck_Standard { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketRubberDuckStandard { get; } = new(
         Name: "Trinket_RubberDuck_Standard",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Standard/DA_Item_Salvage_Trinket_RubberDuck_Standard",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Standard/BP_Item_Salvage_Trinket_RubberDuck_Standard.BP_Item_Salvage_Trinket_RubberDuck_Standard_C",
@@ -342,7 +342,7 @@ public static class SalvageBatchThirtyFourCatalog
             "Item.Drop.Category.Area.Commercial",
             "Item.Drop.Tier.Mid",
             "Item.Drop.Type.QuestItem",
-            "Item.Drop.Type.Salvage.Trinket.Birdnest"
+            "Item.Drop.Type.Salvage.Trinket.Birdnest",
         ],
         StaticLootAvoidGroups: s_trinketAvoidGroups,
         StaticLootPlacementSocketTags:
@@ -351,14 +351,14 @@ public static class SalvageBatchThirtyFourCatalog
             "Socket.LootContainer.Commercial",
             "Socket.Loot",
             "Socket.LootContainer.Medical",
-            "Socket.LootContainer.Generic"
+            "Socket.LootContainer.Generic",
         ],
         QuestTags: null,
         Tags:
         [
             "ItemSize.Small",
             "Online.Release.Base",
-            "FE.Actors.RaiderDen.Item.Shelf.Overflow"
+            "FE.Actors.RaiderDen.Item.Shelf.Overflow",
         ],
         OnUseSecondaryEffectDataAsset: SqueezeInEffect,
         OnUseSecondaryEndedEffectDataAsset: SqueezeOutEffect,
@@ -374,7 +374,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Salvage_RubberDuck_Winner01 — <c>MRIDuck</c> (unique <c>InventoryItemTypeTags</c> order).</summary>
-    public static SalvageBatchThirtyFourDefinition Salvage_RubberDuck_Winner01 { get; } = new(
+    public static SalvageBatchThirtyFourDefinition SalvageRubberDuckWinner01 { get; } = new(
         Name: "Salvage_RubberDuck_Winner01",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Winner01/DA_Item_Salvage_RubberDuck_Winner01",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Winner01/BP_Item_Salvage_RubberDuck_Winner01.BP_Item_Salvage_RubberDuck_Winner01_C",
@@ -410,7 +410,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Salvage_RubberDuck_Winner02 — <c>ArcadeDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Salvage_RubberDuck_Winner02 { get; } = new(
+    public static SalvageBatchThirtyFourDefinition SalvageRubberDuckWinner02 { get; } = new(
         Name: "Salvage_RubberDuck_Winner02",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Winner02/DA_Item_Salvage_RubberDuck_Winner02",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Winner02/BP_Item_Salvage_RubberDuck_Winner02.BP_Item_Salvage_RubberDuck_Winner02_C",
@@ -446,7 +446,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Salvage_RubberDuck_Winner03 — <c>FrostyDuck</c>.</summary>
-    public static SalvageBatchThirtyFourDefinition Salvage_RubberDuck_Winner03 { get; } = new(
+    public static SalvageBatchThirtyFourDefinition SalvageRubberDuckWinner03 { get; } = new(
         Name: "Salvage_RubberDuck_Winner03",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Winner03/DA_Item_Salvage_RubberDuck_Winner03",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_RubberDuck/RubberDuck_Winner03/BP_Item_Salvage_RubberDuck_Winner03.BP_Item_Salvage_RubberDuck_Winner03_C",
@@ -482,7 +482,7 @@ public static class SalvageBatchThirtyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Trinket_TornBook — <c>TornBook</c> (<c>ItemCategory=14</c>).</summary>
-    public static SalvageBatchThirtyFourDefinition Trinket_TornBook { get; } = new(
+    public static SalvageBatchThirtyFourDefinition TrinketTornBook { get; } = new(
         Name: "Trinket_TornBook",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Trinket_TornBook/DA_Item_Salvage_Trinket_TornBook",
         ItemClass: "/Game/Pioneer/Items/Salvage/Trinket_TornBook/BP_Item_Salvage_Trinket_TornBook.BP_Item_Salvage_Trinket_TornBook_C",
@@ -503,7 +503,7 @@ public static class SalvageBatchThirtyFourCatalog
         [
             "Item.Drop.Type.Salvage.Trinket",
             "Item.Drop.Category.Area.OldWorld",
-            "Item.Drop.Category.Area.Residential"
+            "Item.Drop.Category.Area.Residential",
         ],
         StaticLootAvoidGroups: s_trinketAvoidGroups,
         StaticLootPlacementSocketTags:
@@ -511,13 +511,13 @@ public static class SalvageBatchThirtyFourCatalog
             "Socket.LootContainer.Residential",
             "Socket.LootContainer.Commercial",
             "Socket.Loot",
-            "Socket.LootContainer.OldWorld"
+            "Socket.LootContainer.OldWorld",
         ],
         QuestTags: null,
         Tags:
         [
             "FE.Actors.RaiderDen.Item.Floor",
-            "Online.Release.Base"
+            "Online.Release.Base",
         ],
         OnUseSecondaryEffectDataAsset: null,
         OnUseSecondaryEndedEffectDataAsset: null,
@@ -535,15 +535,15 @@ public static class SalvageBatchThirtyFourCatalog
     /// <summary>All ten verified salvage/trinket item definitions from batch 34.</summary>
     public static ImmutableArray<SalvageBatchThirtyFourDefinition> All { get; } =
     [
-        Trinket_RubberDuck_Cow,
-        Trinket_RubberDuck_Flamingo,
-        Trinket_RubberDuck_Glitter,
-        Trinket_RubberDuck_Lance,
-        Trinket_RubberDuck_Scrappy,
-        Trinket_RubberDuck_Standard,
-        Salvage_RubberDuck_Winner01,
-        Salvage_RubberDuck_Winner02,
-        Salvage_RubberDuck_Winner03,
-        Trinket_TornBook
+        TrinketRubberDuckCow,
+        TrinketRubberDuckFlamingo,
+        TrinketRubberDuckGlitter,
+        TrinketRubberDuckLance,
+        TrinketRubberDuckScrappy,
+        TrinketRubberDuckStandard,
+        SalvageRubberDuckWinner01,
+        SalvageRubberDuckWinner02,
+        SalvageRubberDuckWinner03,
+        TrinketTornBook,
     ];
 }
