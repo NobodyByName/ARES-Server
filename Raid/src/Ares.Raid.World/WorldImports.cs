@@ -200,7 +200,8 @@ public sealed class WorldImports
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
         IEnumerable<ReferenceClass> putDown = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass).Concat(gameData.Data.Items.EmperorBeacons.Select(beacon => beacon.ItemClass)))
             .Select(path => new ReferenceClass(path, ClassPaths.DeployableItem, catalog.Class(ClassPaths.DeployableItem).Checksum));
-        IEnumerable<ReferenceClass> gadgets = Unknown(gameData.Items.Traits.All.Where(item => item.Detector is not null || item.Camera is not null || item.Throwable is not null || item.UsableIndex == gameData.Items.GrapplingHookIndex)
+        IEnumerable<ReferenceClass> gadgets = Unknown(gameData.Items.Traits.All.Where(item => item.Detector is not null || item.Camera is not null || item.Throwable is not null || item.Descender is not null
+                    || item.UsableIndex == gameData.Items.GrapplingHookIndex)
                 .Select(item => item.HeldClass!))
             .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, catalog.Class(ClassPaths.ItemBase).Checksum));
         IEnumerable<ReferenceClass> gadgetItems = Unknown(gameData.Items.HeldItemClasses.Where(held => gameData.Items.Gadgets.ContainsKey(held.Key))

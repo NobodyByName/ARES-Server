@@ -510,6 +510,9 @@ public static partial class GameNames
         /// <summary>Tag <c>Attribute.Movement.SuperHeavy</c>.</summary>
         public const string AttributeMovementSuperHeavy = "Attribute.Movement.SuperHeavy";
 
+        /// <summary>Tag <c>Attribute.Power.BlockRecharge.PendulumItem</c>.</summary>
+        public const string AttributePowerBlockRechargePendulumItem = "Attribute.Power.BlockRecharge.PendulumItem";
+
         /// <summary>Tag <c>Attribute.Stamina.BlockDrain.ForrestRun</c>.</summary>
         public const string AttributeStaminaBlockDrainForrestRun = "Attribute.Stamina.BlockDrain.ForrestRun";
 

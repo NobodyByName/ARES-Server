@@ -271,6 +271,23 @@ public sealed class ItemReaderTests
     }
 
     [Fact]
+    public void A_Powered_Descender_takes_its_thrust_from_its_class_and_its_wear_from_its_asset()
+    {
+        Assert.Equal(PoweredDescender.Default, GadgetItemReader.Descender(Sources(), UntypedBag.Of([]), UntypedBag.Of([])));
+        PropertyBag values = UntypedBag.Of(new Dictionary<string, object>
+        {
+            ["BaseUpwardsVelocity"] = 1400.0,
+            ["MaxUpwardsVelocity"] = 1900.0,
+            ["UpwardsVelocityIncrement"] = 200.0,
+            ["SlowRampVelocityThreshold"] = -60.0,
+            ["SlowRampMultiplier"] = 0.2,
+            ["SidewaysVelocityIncrement"] = 100.0,
+        });
+        Assert.Equal(new PoweredDescender(1400, 1900, 200, -60, 0.2, 100, 0.005),
+            GadgetItemReader.Descender(Sources(), values, UntypedBag.Of(new Dictionary<string, object> { ["DurabilityConsumedPerSecondWhileUsed"] = 0.005 })));
+    }
+
+    [Fact]
     public void The_defaults_of_every_gadget_script_class_are_known() =>
         Assert.Equal(ScriptTypes.ByName.Keys.Where(name => ScriptLayouts.Current.Derives(name, "UGadgetItem")).Order(StringComparer.Ordinal),
             GadgetItemDefaults.ByScriptClass.Keys.Order(StringComparer.Ordinal));

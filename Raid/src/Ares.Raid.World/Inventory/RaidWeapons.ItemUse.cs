@@ -84,6 +84,9 @@ public sealed partial class RaidWeapons
         /// <summary>The frame the node shows that one item left the stack for the use, or null when none did.</summary>
         internal uint? TakenAt { get; set; }
 
+        /// <summary>The frame a Powered Descender's use paid its switch-on cost on, which its node shows until the end; null before.</summary>
+        internal uint? CostPaidAt { get; set; }
+
         internal bool Running(uint frame) => frame >= Start && (NodeEnd is not { } end || frame < end);
 
         internal void Finish(uint frame, ItemEndUseReason reason, bool timed)
@@ -242,9 +245,14 @@ public sealed partial class RaidWeapons
         {
             StartDetecting(switchedOn, held.Item, frame);
         }
+        else if (item.Descender is not null)
+        {
+            _wornUntil = frame;
+        }
     }
 
     private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Detector is { } detector ? MayDetect(detector, id)
+        : item.Descender is { } descender ? MayDescend(descender, id)
         : item.Healing is { } healing ? HealingRules.CanUse(healing,
             healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),
             SecondsSinceLastUse(id, frame)) == HealingRefusal.None
@@ -364,6 +372,11 @@ public sealed partial class RaidWeapons
             StopDetecting(node.Item, frame);
         }
 
+        if (use.Item.Descender is { } descender)
+        {
+            StopDescending(descender, node.Item, use, frame);
+        }
+
         Version++;
     }
 
@@ -434,7 +447,9 @@ public sealed partial class RaidWeapons
         {
             Add(layout.UseStartTimeField, Time(latest.Start));
             Add(layout.LastUseStateField, (ulong)LastItemUseState.PrimaryUse);
-            Add(layout.UseBitsField, latest.Running(frame) ? 1UL << QuickItemNodes.ItemBeingUsedBit : 0);
+            Add(layout.UseBitsField, latest.Running(frame)
+                ? (1UL << QuickItemNodes.ItemBeingUsedBit) | (latest.CostPaidAt <= frame ? 1UL << QuickItemNodes.SwitchOnCostPaidBit : 0)
+                : 0);
         }
 
         if (node.Uses.LastOrDefault(use => use.NodeEnd <= frame) is { } last)

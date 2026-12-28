@@ -195,6 +195,9 @@ public sealed class RaidGameData
     /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
     public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
 
+    /// <summary>Whether Powered Descenders can only be carried, because the game data is older than their thrust.</summary>
+    public bool LacksDescenderThrust => Data.Items.GadgetItems.All(gadget => gadget.Descender is null);
+
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
     {

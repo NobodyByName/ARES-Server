@@ -167,7 +167,7 @@ public sealed partial class CharacterSimulation
         double? slideStarted = State.SlideStartedAt;
         SlideState? slideState = null;
         if (slideStarted is null && slide is not null && sprint is not null && heavyLanding == 0 && !rollRunning
-            && SlideMovement.CanStart(movement, current, runScale))
+            && SlideMovement.CanStart(movement, current, runScale) && !DescenderKeepsUp(heldItem, input.Frame))
         {
             slideStarted = time;
             slideState = new SlideState(default, 0) { StartFrame = input.Frame };
@@ -297,9 +297,11 @@ public sealed partial class CharacterSimulation
             }
         }
 
+        Vector3D push = default;
         if (airborne && (slideStarted is null || slideState is { Ticks: 0 }))
         {
-            velocity = aloft;
+            push = DescenderPush(heldItem, input.Frame, FlatGroundMovement.Direction(movement, yaw), seconds);
+            velocity = new Vector3D(aloft.X + push.X, aloft.Y + push.Y, aloft.Z);
             (stance, actionStance) = (CharacterStance.InAir, CharacterStance.InAir);
         }
 
@@ -390,7 +392,8 @@ public sealed partial class CharacterSimulation
         if (_world is not null && body is { } begun)
         {
             (begun, velocity) = LeaveWall(begun, velocity, seconds);
-            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds, walks ? standingLoss : 0);
+            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds, walks ? standingLoss : 0,
+                lift: rollRunning || rush.Moves || landing is not null ? 0 : push.Z);
             (body, position, velocity) = (moved, moved.Position, moved.Velocity);
             unsettled = unsettled || moved.Airborne || moved.Landing || moved.JumpRequestedAt is not null;
         }
@@ -805,7 +808,7 @@ public sealed partial class CharacterSimulation
         }
 
         if (vaults is null || State.Vault is not null || State.Roll is not null || State.Ram is not null || State.Slide is not null || State.HeavyLandingTicks > 0
-            || State.MeleeAttacking || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
+            || State.MeleeAttacking || State.DescenderBlocksVaults || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
         {
             return null;
         }

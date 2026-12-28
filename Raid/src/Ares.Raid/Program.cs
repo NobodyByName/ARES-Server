@@ -224,6 +224,15 @@ if (raidData.Data.Movement.KnockbackLevels.IsEmpty)
     log.Write(new JsonObject { ["warning"] = "nothing pushes players: the game data holds no knockback levels", ["file"] = GameTables.KnockbackLevels });
 }
 
+if (raidData.LacksDescenderThrust)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "Powered Descenders can be carried but not used: the game data does not hold their thrust; extract the game data again",
+        ["file"] = GameTables.GadgetItems,
+    });
+}
+
 if (raidData.LacksTowerBoxes(condition))
 {
     log.Write(new JsonObject

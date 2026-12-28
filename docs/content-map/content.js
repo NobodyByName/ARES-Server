@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Gadgets",
               "id": "gadgets",
               "status": "working",
-              "note": "The Snap Hook, the Grappling Hook and the two cameras work. The two metal detectors can be used too, not yet shown in a live run. The others are missing."
+              "note": "The Snap Hook, the Grappling Hook and the two cameras work. The two metal detectors and the Powered Descender can be used too, not yet shown in a live run. The others are missing."
             },
             {
               "name": "Healing and shield recharging",
@@ -3685,7 +3685,7 @@ globalThis.AresContent = {
               "name": "Powered Descender",
               "technical": "DA_Item_PoweredDescender",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "While its control is held in the air it keeps a fall from getting faster, for gadget power, and it wears. Shots at it do not take power from it yet. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]
