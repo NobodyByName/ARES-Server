@@ -11,23 +11,27 @@ public sealed class OnlineItemsBatchSeventeenCatalogTests
         Assert.Equal(34, OnlineItemsBatchSeventeenCatalog.Exports.Length);
         Assert.Equal(25, OnlineItemsBatchSeventeenCatalog.Exports.Select(e => e.PackagePath).Distinct(StringComparer.Ordinal).Count());
 
-        OnlineItemBatchSeventeenExportDefinition[] complete = OnlineItemsBatchSeventeenCatalog.Exports
-            .Where(e => e.DataAssetReadComplete)
-            .ToArray();
-        OnlineItemBatchSeventeenExportDefinition[] noSchema = OnlineItemsBatchSeventeenCatalog.Exports
-            .Where(e => !e.DataAssetReadComplete)
-            .ToArray();
+        OnlineItemBatchSeventeenExportDefinition[] complete =
+        [
+            .. OnlineItemsBatchSeventeenCatalog.Exports
+                .Where(e => e.DataAssetReadComplete),
+        ];
+        OnlineItemBatchSeventeenExportDefinition[] noSchema =
+        [
+            .. OnlineItemsBatchSeventeenCatalog.Exports
+                .Where(e => !e.DataAssetReadComplete),
+        ];
 
         Assert.Equal(25, complete.Length);
         Assert.Equal(9, noSchema.Length);
 
-        Assert.All(OnlineItemsBatchSeventeenCatalog.Exports, entry =>
+        foreach (OnlineItemBatchSeventeenExportDefinition entry in OnlineItemsBatchSeventeenCatalog.Exports)
         {
             Assert.True(entry.SerialSize > 0);
             Assert.Null(entry.PersistenceDataAssetPath);
             Assert.Null(entry.UnlockDescriptionSource);
             Assert.Null(entry.TrailingUnverifiedPayload);
-        });
+        }
 
         Assert.All(complete, entry => Assert.Null(entry.SchemaError));
         Assert.All(noSchema, entry =>
@@ -48,9 +52,11 @@ public sealed class OnlineItemsBatchSeventeenCatalogTests
     [Fact]
     public void Outpost_furniture_persistence_and_online_item_exports_preserve_decoded_values()
     {
-        OnlineItemBatchSeventeenExportDefinition[] oiExports = OnlineItemsBatchSeventeenCatalog.Exports
-            .Where(e => e.ExportName.StartsWith("DA_OI_OutpostFurnitureRecipeUnlock_", StringComparison.Ordinal))
-            .ToArray();
+        OnlineItemBatchSeventeenExportDefinition[] oiExports =
+        [
+            .. OnlineItemsBatchSeventeenCatalog.Exports
+                .Where(e => e.ExportName.StartsWith("DA_OI_OutpostFurnitureRecipeUnlock_", StringComparison.Ordinal)),
+        ];
         Assert.Equal(8, oiExports.Length);
         Assert.All(oiExports, entry =>
         {
@@ -75,9 +81,11 @@ public sealed class OnlineItemsBatchSeventeenCatalogTests
     [Fact]
     public void Outpost_furniture_ui_metadata_items_preserve_blueprint_keys()
     {
-        OnlineItemBatchSeventeenExportDefinition[] uiItems = OnlineItemsBatchSeventeenCatalog.Exports
-            .Where(e => e.ExportName == "UIUnlockMetaDataItem_0")
-            .ToArray();
+        OnlineItemBatchSeventeenExportDefinition[] uiItems =
+        [
+            .. OnlineItemsBatchSeventeenCatalog.Exports
+                .Where(e => e.ExportName == "UIUnlockMetaDataItem_0"),
+        ];
         Assert.Equal(9, uiItems.Length);
         Assert.All(uiItems, entry =>
         {
