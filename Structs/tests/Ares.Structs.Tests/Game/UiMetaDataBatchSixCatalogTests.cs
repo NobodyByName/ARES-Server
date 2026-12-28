@@ -15,13 +15,13 @@ public sealed class UiMetaDataBatchSixCatalogTests
     [Fact]
     public void OuterErrorsAndUnresolvedReferencesRemainNull()
     {
-        Assert.All(UiMetaDataBatchSixCatalog.PurchasableOffers, item =>
+        foreach (UiMetaDataBatch6PurchasableOfferItem item in UiMetaDataBatchSixCatalog.PurchasableOffers)
         {
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Equal(2, item.DevelopmentAvailability);
-        });
+        }
 
-        Assert.All(UiMetaDataBatchSixCatalog.PurchasableOfferMetaDataItems, item =>
+        foreach (UiMetaDataBatch6PurchasableOfferMetaDataItem item in UiMetaDataBatchSixCatalog.PurchasableOfferMetaDataItems)
         {
             Assert.Equal(UiMetaDataBatchSixCatalog.UiMetaDataSchemaError, item.OuterSchemaStatus);
             Assert.Null(item.OuterProperties);
@@ -30,7 +30,7 @@ public sealed class UiMetaDataBatchSixCatalogTests
             Assert.Null(item.OfferTitle.Source);
             Assert.NotNull(item.OfferImagePath);
             Assert.Equal(5, item.OfferType);
-        });
+        }
     }
 
     [Fact]
