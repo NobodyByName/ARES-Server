@@ -254,7 +254,7 @@ public sealed class WorldGrenades(
     /// <param name="now">Current raid world time in seconds.</param>
     public void Tick(double now)
     {
-        foreach (RaidGrenade grenade in _all.Where(grenade => !grenade.Detonated && !grenade.Expired))
+        foreach (RaidGrenade grenade in _all.Where(grenade => grenade is { Detonated: false, Expired: false }))
         {
             bool impacted = false;
             Vector3D? bodyHitAt = null;
