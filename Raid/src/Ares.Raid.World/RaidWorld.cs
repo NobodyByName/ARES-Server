@@ -202,6 +202,7 @@ public sealed partial class RaidWorld
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
             Players = SensedPlayers,
+            PlayerLocations = () => [.. PlayerLocations()],
             Dormancy = true,
             SightBlockers = SightBlockers,
             SightScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Sight : 1,

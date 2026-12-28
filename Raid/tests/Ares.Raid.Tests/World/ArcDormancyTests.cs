@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
@@ -138,6 +139,34 @@ public sealed class ArcDormancyTests
         time = Until(arcs, time, 1, () => !arcs.Sleeps(arc));
         Run(arcs, time, Step);
         Assert.InRange(ArcRoutes.Distance(asleep.Location, arcs.Pose(arc).Location), 0, 50);
+    }
+
+    [Theory]
+    [InlineData(nameof(Arcs.Queen))]
+    [InlineData(nameof(Arcs.Matriarch))]
+    public void A_giant_walks_on_beside_a_vanished_player_and_sinks_on_fewer_legs(string name)
+    {
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        Assert.SkipUnless(TestGameData.Raid.ArcBuilds[type].Walker is not null, "The game data was extracted before it had walkers");
+        WorldArcs arcs = new ArcYard { Collision = Floor(), Dormancy = true, Players = () => [], PlayerLocations = () => [_player] }.Build();
+        WorldArc giant = arcs.Spawn(type, s_arc with { Z = TestGameData.Raid.ArcBuilds[type].Profile.Movement!.GroundHeight!.Value }, default)!;
+        _player = s_arc with { X = 3000 };
+        double time = Until(arcs, 0, 60, () => Speed(arcs.Pose(giant)) > 100);
+        double high = arcs.Pose(giant).Location.Z;
+
+        foreach (int leg in type.Feet!.LowerLegs.Take(3))
+        {
+            Assert.NotNull(arcs.Break(giant, leg.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        time = Run(arcs, time, 20);
+        Assert.InRange(arcs.Pose(giant).Location.Z, 0, 0.93 * high);
+        time = Until(arcs, time, 60, () => Speed(arcs.Pose(giant)) > 50);
+        Assert.False(arcs.Sleeps(giant));
+        Assert.Equal((ArcAiState.Idle, 0UL), (arcs.AiState(giant).Alertness, arcs.AiState(giant).Target));
+
+        _player = s_far;
+        Until(arcs, time, 60, () => arcs.Sleeps(giant));
     }
 
     [Fact]
