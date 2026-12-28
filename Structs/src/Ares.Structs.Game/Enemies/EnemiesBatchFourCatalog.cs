@@ -1242,6 +1242,6 @@ public static class EnemiesBatchFourCatalog
             null,
             null,
             null,
-            "{\"TrackBackPercentage\":1,\"Duration\":2}")
+            "{\"TrackBackPercentage\":1,\"Duration\":2}"),
     ];
 }
