@@ -205,6 +205,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         UpdateGadget(input, frame, hand, elapsed);
         UpdateCamera(input, frame, hand, mood, elapsed);
         UseItem(input, frame, hand, placing);
+        CancelThrow(input, frame, hand, mood);
         UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
         UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets, bashAim);

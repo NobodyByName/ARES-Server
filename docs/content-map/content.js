@@ -332,7 +332,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces and goes off after its time. It rolls on after it lands, doesn't push anyone away yet, and still flies when the throw is cancelled. That it hurts players and ARCs and counts for quests is not yet shown in a live run. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces and goes off after its time. It rolls on after it lands and doesn't push anyone away yet. That a throw can be cancelled, and that it hurts players and ARCs and counts for quests, is not yet shown in a live run. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -3233,7 +3233,7 @@ globalThis.AresContent = {
               "name": "Heavy Fuze Grenade",
               "technical": "DA_Item_HEGrenade",
               "status": "working",
-              "note": "Thrown, bounces and goes off after its time. It rolls on after it lands, and it doesn't push anyone away yet. A throw can't be cancelled: a right click stops the raider's movement, but the grenade still flies."
+              "note": "Thrown, bounces and goes off after its time. It rolls on after it lands, and it doesn't push anyone away yet. A right click cancels the throw, which is not yet shown in a live run."
             },
             {
               "name": "Seeker Grenade",
