@@ -97,17 +97,11 @@ public static class ImpactPushThrowableCatalog
     public const string SimpleThrowableBasePath =
         "/Game/Pioneer/Items/TemplateDefaults/Throwable/SimpleThrowable/BP_WItem_SimpleThrowable_Base.BP_WItem_SimpleThrowable_Base_C";
 
-    /// <summary>Technical name for the Snowball throwable.</summary>
-    public const string SnowballTechnicalName = "DA_Item_Snowball";
+    private const string SnowballTechnicalName = "DA_Item_Snowball";
+    private const string VolcanicRockTechnicalName = "DA_Item_Throwable_VolcanicRock";
+    private const string CrashPadTechnicalName = "DA_Item_CrashPad";
 
-    /// <summary>Technical name for the Volcanic Rock throwable.</summary>
-    public const string VolcanicRockTechnicalName = "DA_Item_Throwable_VolcanicRock";
-
-    /// <summary>Technical name for the Crash Pad throwable.</summary>
-    public const string CrashPadTechnicalName = "DA_Item_CrashPad";
-
-    /// <summary>Extracted definition for <c>BP_WItem_InflatableCrashPad</c>.</summary>
-    public static InflatableCrashPadDefinition InflatableCrashPad { get; } = new(
+    private static InflatableCrashPadDefinition InflatableCrashPad { get; } = new(
         BlueprintPath: "/Game/Pioneer/Items/Throwable/CrashPad/BP_WItem_InflatableCrashPad",
         SuperClassPath: "/Script/Angelscript.InflatableCrashPad",
         DitherOutTimeBeforeRemoval: 6,
@@ -121,7 +115,7 @@ public static class ImpactPushThrowableCatalog
         SuperClassPath: SimpleThrowableBasePath,
         ServerTriggers:
         [
-            new("OnImpact", TriggerType: 1, DelaySeconds: 0, Repeatable: false, DestroyItem: true, []),
+            new ImpactThrowableTriggerStep("OnImpact", TriggerType: 1, DelaySeconds: 0, Repeatable: false, DestroyItem: true, []),
         ],
         Damage: new DamageComponentSpec(
             ActivationTriggerName: "OnImpact",
@@ -144,9 +138,9 @@ public static class ImpactPushThrowableCatalog
         SuperClassPath: SimpleThrowableBasePath,
         ServerTriggers:
         [
-            new("OnImpact", TriggerType: 1, DelaySeconds: 0, Repeatable: true, DestroyItem: false, ["OnFirstImpact"]),
-            new("OnFirstImpact", TriggerType: 2, DelaySeconds: 0, Repeatable: false, DestroyItem: false, []),
-            new("OnDestroy", TriggerType: 2, DelaySeconds: 0, Repeatable: false, DestroyItem: true, []),
+            new ImpactThrowableTriggerStep("OnImpact", TriggerType: 1, DelaySeconds: 0, Repeatable: true, DestroyItem: false, ["OnFirstImpact"]),
+            new ImpactThrowableTriggerStep("OnFirstImpact", TriggerType: 2, DelaySeconds: 0, Repeatable: false, DestroyItem: false, []),
+            new ImpactThrowableTriggerStep("OnDestroy", TriggerType: 2, DelaySeconds: 0, Repeatable: false, DestroyItem: true, []),
         ],
         Damage: new DamageComponentSpec(
             ActivationTriggerName: "OnFirstImpact",
@@ -169,7 +163,7 @@ public static class ImpactPushThrowableCatalog
         SuperClassPath: "/Script/Angelscript.CrashPadGrenadeWorldItem",
         ServerTriggers:
         [
-            new("OnImpact", TriggerType: 1, DelaySeconds: 0, Repeatable: false, DestroyItem: false, []),
+            new ImpactThrowableTriggerStep("OnImpact", TriggerType: 1, DelaySeconds: 0, Repeatable: false, DestroyItem: false, []),
         ],
         Damage: new DamageComponentSpec(
             ActivationTriggerName: "OnImpact",

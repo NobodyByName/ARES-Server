@@ -24,6 +24,8 @@ public sealed class ImpactPushThrowableTests
     {
         ImpactPushThrowableDefinition def = ImpactPushThrowableCatalog.Snowball;
         Assert.Equal("DA_Item_Snowball", def.TechnicalName);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/Snowball/BP_WItem_Snowball", def.WorldItemPath);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/Snowball/BP_Item_Snowball", def.ItemClassPath);
         Assert.Equal(ImpactPushThrowableCatalog.SimpleThrowableBasePath, def.SuperClassPath);
         Assert.Null(def.MaxBounces);
         Assert.Null(def.MaxChance);
@@ -45,6 +47,8 @@ public sealed class ImpactPushThrowableTests
 
         ImpactThrowableTriggerStep onImpact = Assert.Single(def.ServerTriggers);
         Assert.Equal("OnImpact", onImpact.Name);
+        Assert.Equal(1, onImpact.TriggerType);
+        Assert.Equal(0, onImpact.DelaySeconds);
         Assert.False(onImpact.Repeatable);
         Assert.True(onImpact.DestroyItem);
     }
