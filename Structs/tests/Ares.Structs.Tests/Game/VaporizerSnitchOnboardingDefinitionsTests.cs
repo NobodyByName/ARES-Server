@@ -6,10 +6,10 @@ namespace Ares.Structs.Tests.Game;
 public sealed class VaporizerSnitchOnboardingDefinitionsTests
 {
     [Fact]
-    public void Extraction_counts_match_vaporizer_snitch_v2()
+    public void Extraction_counts_match_decoded_exports()
     {
         Assert.Equal(92, VaporizerSnitchOnboardingCatalog.TotalExports);
-        Assert.Equal(79, VaporizerSnitchOnboardingCatalog.DecodedExports);
+        Assert.Equal(88, VaporizerSnitchOnboardingCatalog.DecodedExports);
     }
 
     [Fact]
@@ -64,19 +64,49 @@ public sealed class VaporizerSnitchOnboardingDefinitionsTests
     }
 
     [Fact]
-    public void Vaporizer_undecoded_exports_remain_null()
+    public void Vaporizer_newly_decoded_exports_populated_and_ai_template_remains_null()
     {
         VaporizerEnemyDefinition vaporizer = VaporizerSnitchOnboardingCatalog.Vaporizer;
         Assert.Null(vaporizer.AiTemplate);
-        Assert.Null(vaporizer.MeshStyleConfig);
-        Assert.Null(vaporizer.FocusedBeamAbility);
-        Assert.Null(vaporizer.TrackingAbility);
-        Assert.Null(vaporizer.DeadEyeAbility);
-        Assert.Null(vaporizer.AttackCooldownEffect);
-        Assert.Null(vaporizer.LaserDamageEffect);
-        Assert.Null(vaporizer.DeadEyeDamageEffect);
-        Assert.Null(vaporizer.FocusBeamDamageEffect);
-        Assert.Null(vaporizer.SalvagePartItem);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/DataAssets/CSSC_HeavyDroneLaser.CSSC_HeavyDroneLaser", vaporizer.MeshStyleConfig);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDrone_LaserFocusedBeam.GA_HeavyDrone_LaserFocusedBeam_C", vaporizer.FocusedBeamAbility);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDroneLaser_Tracking.GA_HeavyDroneLaser_Tracking_C", vaporizer.TrackingAbility);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDrone_DeadEye.GA_HeavyDrone_DeadEye_C", vaporizer.DeadEyeAbility);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserAttackCooldown.GE_HeavyDrone_LaserAttackCooldown_C", vaporizer.AttackCooldownEffect);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserDamage.GE_HeavyDrone_LaserDamage_C", vaporizer.LaserDamageEffect);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserDeadEyeDamage.GE_HeavyDrone_LaserDeadEyeDamage_C", vaporizer.DeadEyeDamageEffect);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserFocusBeamDamage.GE_HeavyDrone_LaserFocusBeamDamage_C", vaporizer.FocusBeamDamageEffect);
+        Assert.Equal("/Game/Pioneer/Items/Salvage/LaserRocketeerPart_01/DA_Item_Salvage_HeavyDroneLaser_Part.DA_Item_Salvage_HeavyDroneLaser_Part", vaporizer.SalvagePartItem);
+    }
+
+    [Fact]
+    public void Vaporizer_decoded_specs_match_extracted_json()
+    {
+        Assert.Equal(25, VaporizerDecodedSpecs.Cdo.SpawnBudgetCost);
+        Assert.Equal(60, VaporizerDecodedSpecs.Cdo.ThreatLevel);
+        Assert.Equal(250, VaporizerDecodedSpecs.Cdo.AgentRadius);
+        Assert.Equal(500, VaporizerDecodedSpecs.Cdo.AgentHeight);
+        Assert.Equal(5, VaporizerDecodedSpecs.Cdo.QuestGroupTags.Length);
+
+        Assert.Equal(0.7, VaporizerDecodedSpecs.HoverMovement.WallAvoidanceStrength);
+        Assert.Equal(0.8, VaporizerDecodedSpecs.HoverMovement.SimpleThrustModelHeaviness);
+        Assert.Equal(new VaporizerSpeedTier(37.5, 6.5, 3600), VaporizerDecodedSpecs.HoverMovement.VeryFast);
+
+        Assert.Equal(1.0, VaporizerDecodedSpecs.AttackCooldownEffect.DurationSeconds);
+        Assert.Equal(2, VaporizerDecodedSpecs.LaserDamageEffect.DamageAmount);
+        Assert.Equal(40, VaporizerDecodedSpecs.DeadEyeDamageEffect.DamageAmount);
+        Assert.Equal(10, VaporizerDecodedSpecs.FocusBeamDamageEffect.DamageAmount);
+
+        Assert.Equal(8.0, VaporizerDecodedSpecs.TrackingLaser.LaserRadius);
+        Assert.Equal(5000.0, VaporizerDecodedSpecs.TrackingLaser.LaserExtensionPastTarget);
+        Assert.Equal(8, VaporizerDecodedSpecs.FocusedBeamLaser.NumberOfActivations);
+        Assert.Equal(5000.0, VaporizerDecodedSpecs.FocusedBeamLaser.ShootPastTargetAmount);
+        Assert.Equal(9, VaporizerDecodedSpecs.DeadEyeLaser.MaxNumTargets);
+        Assert.Equal(0.15, VaporizerDecodedSpecs.DeadEyeLaser.TimeBetweenShots);
+
+        Assert.Equal(0.5, VaporizerDecodedSpecs.SalvagePart.Weight);
+        Assert.Equal(3, VaporizerDecodedSpecs.SalvagePart.MaxStackCount);
+        Assert.Equal(13, VaporizerDecodedSpecs.Sockets.Length);
     }
 
     [Fact]

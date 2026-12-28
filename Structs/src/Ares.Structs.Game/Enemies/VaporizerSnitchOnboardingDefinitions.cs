@@ -114,8 +114,8 @@ public sealed record SnitchPerceptionSpec(
     double TouchMaxAgeSeconds);
 
 /// <summary>
-/// Verified definition for Vaporizer (<c>HeavyDrone_Laser</c>) extracted from <c>vaporizer-snitch-v2.json</c>.
-/// The 10 undecoded Vaporizer exports remain explicitly <see langword="null"/>.
+/// Verified definition for Vaporizer (<c>HeavyDrone_Laser</c>) extracted from <c>vaporizer-snitch-v2.json</c>
+/// and <c>vaporizer-decoded.json</c>. <c>DA_HeavyDroneLaser_AI</c> remains explicitly <see langword="null"/>.
 /// </summary>
 public sealed record VaporizerEnemyDefinition(
     string EnemyTypeClass,
@@ -180,15 +180,15 @@ public sealed record SnitchOnboardingEnemyDefinition(
 
 /// <summary>
 /// Verified catalog entries for Vaporizer (<c>HeavyDrone_Laser</c>) and Snitch Onboarding (<c>SnitchBot_Onboarding</c>)
-/// extracted from cooked Arc Raiders 2.3.0 (UE 5.7.4, CL1438640) assets (79/92 exports decoded; 13 undecoded exports kept null).
+/// extracted from cooked Arc Raiders 2.3.0 (UE 5.7.4, CL1438640) assets (88/92 exports decoded; 4 undecoded exports kept null).
 /// </summary>
 public static class VaporizerSnitchOnboardingCatalog
 {
     /// <summary>Total export count recorded in <c>vaporizer-snitch-v2.json</c>.</summary>
     public const int TotalExports = 92;
 
-    /// <summary>Successfully decoded export count recorded in <c>vaporizer-snitch-v2.json</c>.</summary>
-    public const int DecodedExports = 79;
+    /// <summary>Successfully decoded export count (79 baseline + 9 Vaporizer exports decoded via <c>ARES-GameDataExtract</c>).</summary>
+    public const int DecodedExports = 88;
 
     /// <summary>Verified Vaporizer (<c>HeavyDrone_Laser</c>) definition.</summary>
     public static VaporizerEnemyDefinition Vaporizer { get; } = new(
@@ -277,15 +277,15 @@ public static class VaporizerSnitchOnboardingCatalog
                     ]),
             ]),
         AiTemplate: null,
-        MeshStyleConfig: null,
-        FocusedBeamAbility: null,
-        TrackingAbility: null,
-        DeadEyeAbility: null,
-        AttackCooldownEffect: null,
-        LaserDamageEffect: null,
-        DeadEyeDamageEffect: null,
-        FocusBeamDamageEffect: null,
-        SalvagePartItem: null);
+        MeshStyleConfig: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/DataAssets/CSSC_HeavyDroneLaser.CSSC_HeavyDroneLaser",
+        FocusedBeamAbility: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDrone_LaserFocusedBeam.GA_HeavyDrone_LaserFocusedBeam_C",
+        TrackingAbility: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDroneLaser_Tracking.GA_HeavyDroneLaser_Tracking_C",
+        DeadEyeAbility: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDrone_DeadEye.GA_HeavyDrone_DeadEye_C",
+        AttackCooldownEffect: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserAttackCooldown.GE_HeavyDrone_LaserAttackCooldown_C",
+        LaserDamageEffect: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserDamage.GE_HeavyDrone_LaserDamage_C",
+        DeadEyeDamageEffect: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserDeadEyeDamage.GE_HeavyDrone_LaserDeadEyeDamage_C",
+        FocusBeamDamageEffect: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GE_HeavyDrone_LaserFocusBeamDamage.GE_HeavyDrone_LaserFocusBeamDamage_C",
+        SalvagePartItem: "/Game/Pioneer/Items/Salvage/LaserRocketeerPart_01/DA_Item_Salvage_HeavyDroneLaser_Part.DA_Item_Salvage_HeavyDroneLaser_Part");
 
     /// <summary>Verified Snitch Onboarding (<c>SnitchBot_Onboarding</c>) definition.</summary>
     public static SnitchOnboardingEnemyDefinition SnitchOnboarding { get; } = new(
