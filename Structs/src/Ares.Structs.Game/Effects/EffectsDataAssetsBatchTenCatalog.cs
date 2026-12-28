@@ -55,7 +55,7 @@ public static class EffectsDataAssetsBatchTenCatalog
     /// <summary>All 25 decoded <c>ScriptImport:8161d736ce20790</c> exports in batch 10.</summary>
     public static ImmutableArray<EffectDataAssetBatchTenDefinition> Effects { get; } =
     [
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gadgets/DA_ZipLineAttach",
             FolderCategory: "Gadgets",
             ExportIndex: 0,
@@ -64,7 +64,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             SerialSize: 983,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 15,
@@ -73,7 +73,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 33),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_AirPurifierEffect",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -81,7 +81,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 30,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
@@ -89,7 +89,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             AudioSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_BigFlyingDrone_IntroSequence",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -97,19 +97,19 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 98,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/NS_Drone_SoftLandingSequence_Big.NS_Drone_SoftLandingSequence_Big"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Drone_AirDrop/Drone_AirDrop_Big_Incoming.Drone_AirDrop_Big_Incoming",
                 FadeOutTime: 20,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchTenCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 OnlyPlayForLocalPlayer: null,
                 CameraShakeClassImportIndex: null,
@@ -118,7 +118,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 CameraShakeOuterRadius: 5000,
                 CameraShakeFalloff: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_BuriedDetectableItem_RevealLoot",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -126,12 +126,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Environment/NS_BuriedDetector_ItemReveal.NS_BuriedDetector_ItemReveal"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -140,7 +140,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_CarryableActorSpawner_ToxicSwamp",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -148,12 +148,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 56,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/PSN_Impact_Water_Large.PSN_Impact_Water_Large"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -162,7 +162,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_EnemyWaveFlare_Burst",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -170,19 +170,19 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 89,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_Gamemode_WaveFlare_Burst.NS_Gamemode_WaveFlare_Burst"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Gadgets/Flare/EnemyWaveFlare_Explosion.EnemyWaveFlare_Explosion",
                 FadeOutTime: 10,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchTenCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 OnlyPlayForLocalPlayer: null,
                 CameraShakeClassImportIndex: -2,
@@ -191,7 +191,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 CameraShakeOuterRadius: 3000,
                 CameraShakeFalloff: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_EnemyWaveFlare_Trail",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -199,12 +199,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 68,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_Gamemode_WaveFlare.NS_Gamemode_WaveFlare"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -213,7 +213,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_ExposedArcPart_Explosion",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -221,12 +221,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 65,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_FZT_ExposedArcPart_Electricity_EMP.NS_FZT_ExposedArcPart_Electricity_EMP"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
@@ -235,7 +235,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_ExposedArcPart_Windup",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -243,12 +243,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 65,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_FZT_ExposedArcPart_Electricity_Windup.NS_FZT_ExposedArcPart_Electricity_Windup"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 100,
@@ -257,7 +257,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Extractor_Breaching",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -266,7 +266,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -275,7 +275,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Extractor_Closed",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -283,12 +283,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 59,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/Extractor/NS_Extractor_Idle_Steam.NS_Extractor_Idle_Steam"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -297,7 +297,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Extractor_EnterAtmosphere",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -306,7 +306,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -315,7 +315,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Extractor_Exposed",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -323,12 +323,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 59,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/Extractor/NS_Extractor_Idle_Steam.NS_Extractor_Idle_Steam"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -337,7 +337,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Extractor_Landed",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -345,19 +345,19 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 92,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/Extractor/NS_Extractor_Landing.NS_Extractor_Landing"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Interactables/Extractor/Extractor_Landed.Extractor_Landed",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchTenCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 OnlyPlayForLocalPlayer: null,
                 CameraShakeClassImportIndex: -2,
@@ -366,7 +366,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 CameraShakeOuterRadius: 5000,
                 CameraShakeFalloff: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Extractor_TakeOffPrepare",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -375,14 +375,14 @@ public static class EffectsDataAssetsBatchTenCatalog
             SerialSize: 61,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Interactables/Extractor/Extractor_TakeOffPrepare.Extractor_TakeOffPrepare",
                 FadeOutTime: null,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchTenCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 OnlyPlayForLocalPlayer: null,
                 CameraShakeClassImportIndex: null,
@@ -391,7 +391,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 CameraShakeOuterRadius: 5000,
                 CameraShakeFalloff: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_FZT_Break_IceBlocker_Gvt_Door_01",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -399,12 +399,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 63,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Prototype/IceBreak/NS_Break_FZT_IceBlocker_Gvt_Door_01.NS_Break_FZT_IceBlocker_Gvt_Door_01"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -413,7 +413,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_FZT_Break_IceBlocker_Rsr_Door_01",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -421,12 +421,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 63,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Prototype/IceBreak/NS_Break_FZT_IceBlocker_Rsr_Door_01.NS_Break_FZT_IceBlocker_Rsr_Door_01"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -435,7 +435,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_FZT_Break_IceBlocker_Wrh_Door_01",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -443,12 +443,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 63,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Prototype/IceBreak/NS_Break_FZT_IceBlocker_Wrh_Door_01.NS_Break_FZT_IceBlocker_Wrh_Door_01"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -457,7 +457,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_FZT_Ice_FireDamage",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -465,7 +465,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: true,
@@ -473,7 +473,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             AudioSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_FZT_Ice_Melting",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -481,7 +481,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 36,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: true,
@@ -489,7 +489,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             AudioSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_FossilizedLightning",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -497,7 +497,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 30,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 AutoDeattachOnParentDestroyed: null,
@@ -505,7 +505,7 @@ public static class EffectsDataAssetsBatchTenCatalog
             AudioSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Frigate_DoorHatch_Top",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -513,12 +513,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 56,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Frigate/NS_Frigate_PuzzleHatch_Top.NS_Frigate_PuzzleHatch_Top"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
@@ -527,7 +527,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Frigate_DoorHatch_Wall",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -535,12 +535,12 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 76,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Frigate/NS_Frigate_PuzzleHatch_Wall.NS_Frigate_PuzzleHatch_Wall"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
@@ -549,7 +549,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Frigate_IntroSequence",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -557,19 +557,19 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 75,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: null),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Frigate/Frigate_OrbitalEntry.Frigate_OrbitalEntry",
                 FadeOutTime: 240,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchTenCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 OnlyPlayForLocalPlayer: null,
                 CameraShakeClassImportIndex: null,
@@ -578,7 +578,7 @@ public static class EffectsDataAssetsBatchTenCatalog
                 CameraShakeOuterRadius: 5000,
                 CameraShakeFalloff: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchTenDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Frigate_IntroSequence_CloudSeparation",
             FolderCategory: "Gameplay",
             ExportIndex: 0,
@@ -586,19 +586,19 @@ public static class EffectsDataAssetsBatchTenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 88,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchTenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 AutoDeattachOnParentDestroyed: null,
                 DefaultNiagaraSystemPath: null),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchTenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: -10000,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Frigate/Frigate_OrbitalEntry_CloudSeparation.Frigate_OrbitalEntry_CloudSeparation",
                 FadeOutTime: 20,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchTenCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 OnlyPlayForLocalPlayer: true,
                 CameraShakeClassImportIndex: -2,
