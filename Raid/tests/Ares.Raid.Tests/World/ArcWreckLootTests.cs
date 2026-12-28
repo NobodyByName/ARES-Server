@@ -465,6 +465,25 @@ public sealed class ArcWreckLootTests
         Assert.Equal((uint)ArcWreckLoot.ContainerId(scene.Arc.Index, 45) ^ 0x80000000UL, OpenContainerId(scene.Second.Member.Inventory));
     }
 
+    /// <summary>The two giants' game files describe the same leg parts in different words.</summary>
+    [Theory]
+    [InlineData("queen", "C_Peppermint_C_Part_Scavengeable Part - LEG")]
+    [InlineData("matriarch", "C_Spearmint_C_Part_Scavenge Part - LEG")]
+    public void The_searches_of_a_giant_s_core_legs_and_armor_have_the_names_the_client_gives_them(string name, string leg)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        if (!TestGameData.Data.ArcDamage.ByClass.TryGetValue(type.Class.Class, out ArcDamageModel? model))
+        {
+            Assert.Skip($"The game data was extracted before it had the {name}");
+        }
+
+        string arc = leg[..leg.IndexOf("Scav", StringComparison.Ordinal)];
+        Assert.Equal((arc + "Scavengeable Part - CORE_2", 24), (Arcs.PartInteractionName(type, type.SearchedPart!.Value.Kind, type.SearchedPart.Value.PartId), type.OtherSearchedKinds.Count));
+        Assert.All(type.OtherSearchedParts, part => Assert.Equal(
+            $"{leg}{(model.Parts.Single(known => known.PartId == part).Tags.Contains("Part.Decorator.ID.Armor.Leg") ? "_ARMOR" : "")}_{part}",
+            Arcs.PartInteractionName(type, type.OtherSearchedKinds[part], part)));
+    }
+
     [Fact]
     public void Armor_shot_off_a_bastion_is_searched_on_the_ground_where_it_fell()
     {

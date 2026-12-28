@@ -12,6 +12,9 @@ public static class LeaperArc
     /// <summary>The core, which is searched once the Leaper is dead.</summary>
     public const int CorePartId = 1;
 
+    /// <summary>Kind of the core in the name of its search interaction (<see cref="Arcs.PartInteractionName"/>), the giants' too.</summary>
+    public const string CorePartKind = "Scavengeable Part - CORE";
+
     /// <summary>Slot of its legs (<see cref="ArcPartPoses"/>).</summary>
     public const int PartPosesSlot = 2;
 
@@ -73,7 +76,7 @@ public static class LeaperArc
     {
         GroundAgent = GroundAgents.Medium,
         PartPosesSlot = PartPosesSlot,
-        SearchedPart = ("Scavengeable Part - CORE", CorePartId),
+        SearchedPart = (CorePartKind, CorePartId),
         OtherSearchedParts = s_lowerLegParts,
         OtherSearchedKinds = s_lowerLegParts.ToDictionary(part => part, _ => "Scavenge+Leg"),
         Jumps = [new ArcAbility(0, s_jumpStates), new ArcAbility(4, s_jumpStates)],
