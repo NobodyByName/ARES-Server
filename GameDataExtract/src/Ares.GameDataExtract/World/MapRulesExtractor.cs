@@ -21,7 +21,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="HiddenBunker">The devices of the Hidden Bunker, or null on a map without one.</param>
 /// <param name="PowerCircuits">The switches placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="Bridges">The bridges that move placed in the persistent level and the cells, with their levers.</param>
-/// <param name="Lifts">The lifts and other non-bridge moving platforms placed in the persistent level and the cells, with their switches.</param>
+/// <param name="Lifts">The lifts placed in the persistent level and the cells, with their buttons.</param>
 /// <param name="PowerGenerators">The generators placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="PowerStations">The power stations placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="SignalCircuits">The signal drop zone circuits placed in the persistent level and the cells.</param>
@@ -58,7 +58,7 @@ internal sealed record MapRulesData(
     HiddenBunker? HiddenBunker,
     ImmutableArray<PowerCircuit> PowerCircuits,
     ImmutableArray<BridgeGroup> Bridges,
-    ImmutableArray<LiftGroup> Lifts,
+    MovableLiftData Lifts,
     ImmutableArray<PowerGenerator> PowerGenerators,
     ImmutableArray<PowerStation> PowerStations,
     ImmutableArray<SignalCircuit> SignalCircuits,
@@ -85,7 +85,7 @@ internal sealed record MapRulesData(
 
 /// <summary>
 /// Extracts a map's gameplay tables: the game mode, the ARC spawn nodes, the regular doors, the exploit prevention areas, the AI spline paths,
-/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the bridges that move, the lifts and moving platforms, the generators, the Harvesters, the landed extractors, the ARC Probes that land, the panels with an Emperor Beacon,
+/// the playable areas, the indoor volumes, the storm points, the Frigate's places, the Hidden Bunker's devices, the power circuits, the bridges that move, the lifts, the generators, the Harvesters, the landed extractors, the ARC Probes that land, the panels with an Emperor Beacon,
 /// the boxes on the launch towers, the wrecks of ARCs, the supply depots, the flash freezes, the ice walls, the objects, areas and photo targets of quests, the distant ARC activity, the round configurations, the lighting, the extraction points, the raider hatches and the MultiProbe points.
 /// </summary>
 internal static class MapRulesExtractor

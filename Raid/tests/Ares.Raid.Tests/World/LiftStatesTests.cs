@@ -1,148 +1,209 @@
 using System.Collections.Immutable;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>Lifts and moving platforms over time, including data-layer filtering, reversal, and switch cooldowns.</summary>
+/// <summary>Lifts and their buttons over time.</summary>
 public sealed class LiftStatesTests
 {
     private const string Layer = "Condition";
     private const string Cell = "/Game/Map/Cell";
     private const long Player = 42;
 
-    private static readonly ImmutableArray<LiftGroup> s_groups =
-    [
-        new(null, MovablePlatformState.Start, 10, [new MovableLift(Cell, "MastLift_1")], [Switch("A"), Switch("B")]),
-        new(Layer, MovablePlatformState.End, 8, [new MovableLift(Cell, "CargoLift_1")], [Switch("C")]),
-    ];
+    private static readonly LiftButtonId s_platform = new(0, false);
+    private static readonly LiftButtonId s_base = new(0, true);
+
+    private static readonly ImmutableArray<MovableLift> s_lifts = [Lift("Lift_1", MovablePlatformState.Start), Lift("Lift_2", MovablePlatformState.End, Layer)];
 
     [Fact]
-    public void Only_a_raid_with_present_lifts_has_them()
+    public void Only_a_raid_with_the_data_layer_of_a_lift_has_it()
     {
         Assert.Null(LiftStates.Of([], []));
-        Assert.Null(LiftStates.Of([s_groups[1]], []));
+        Assert.Null(LiftStates.Of([s_lifts[1]], []));
 
-        LiftStates lifts = LiftStates.Of(s_groups, [])!;
+        LiftStates lifts = LiftStates.Of(s_lifts, [])!;
         Assert.Equal((true, false), (lifts.Present(0), lifts.Present(1)));
-        Assert.False(lifts.Hold(2, Player, 100));
+        Assert.False(lifts.Hold(new LiftButtonId(1, true), Player, 100));
 
-        LiftStates withLayer = LiftStates.Of(s_groups, [Layer])!;
-        Assert.True(withLayer.Present(1));
-        Assert.True(withLayer.IsAtEnd(1));
-        Assert.True(withLayer.Hold(2, Player, 100));
+        lifts = LiftStates.Of(s_lifts, [Layer])!;
+        Assert.True(lifts.Present(1));
+        Assert.True(lifts.IsRaised(1));
+        Assert.True(lifts.Hold(new LiftButtonId(1, true), Player, 100));
     }
 
     [Fact]
-    public void Switches_move_a_lift_between_start_and_end_and_track_departures()
+    public void A_press_moves_the_lift_and_the_other_button_brings_it_back()
     {
-        LiftStates lifts = LiftStates.Of(s_groups, [])!;
-        Assert.Equal(new LiftState(MovablePlatformState.Start), lifts.Get(0));
-        Assert.True(lifts.IsAtStart(0));
-        Assert.False(lifts.IsMoving(0));
+        LiftStates lifts = Raid();
+        Assert.Equal(new PlatformState(MovablePlatformState.Start), lifts.Get(0).Platform);
+        Assert.Equal((true, false), (lifts.IsLowered(0), lifts.IsRaised(0)));
 
-        Assert.True(lifts.Hold(0, Player, 100));
-        Assert.Equal(CurrentInteractionState.Ongoing, lifts.Switch(0).Interaction);
+        Assert.True(lifts.Hold(s_platform, Player, 100));
+        Assert.Equal(CurrentInteractionState.Ongoing, lifts.Button(s_platform).Interaction);
         lifts.Advance(100.4);
-        Assert.Empty(lifts.TakeStarted());
-
+        Assert.Empty(lifts.TakeGone());
         lifts.Advance(100.5);
-        Assert.Equal(new LiftState(MovablePlatformState.MovingToEnd, 100.5, 0), lifts.Get(0));
-        Assert.True(lifts.IsMoving(0));
-        Assert.Equal([(0, MovablePlatformState.Start)], lifts.TakeStarted());
-        Assert.Empty(lifts.TakeStarted());
+        Assert.Equal(new PlatformState(MovablePlatformState.MovingToEnd, 100.5, 0), lifts.Get(0).Platform);
+        Assert.Equal((false, false), (lifts.IsLowered(0), lifts.IsRaised(0)));
+        Assert.Equal([(0, DoorPartKind.LoweredLift)], lifts.TakeGone());
+        Assert.Empty(lifts.TakeGone());
 
         lifts.Advance(110.4);
-        Assert.True(lifts.IsMoving(0));
+        Assert.False(lifts.IsRaised(0));
         lifts.Advance(110.5);
-        Assert.True(lifts.IsAtEnd(0));
-        Assert.False(lifts.IsMoving(0));
+        Assert.Equal(new PlatformState(MovablePlatformState.End, 110.5, 0), lifts.Get(0).Platform);
+        Assert.Empty(lifts.TakeGone());
 
-        Assert.True(lifts.Hold(1, Player, 120));
-        lifts.Advance(120.5);
-        Assert.Equal(new LiftState(MovablePlatformState.MovingToStart, 120.5, 0), lifts.Get(0));
-        Assert.Equal([(0, MovablePlatformState.End)], lifts.TakeStarted());
-        lifts.Advance(130.5);
-        Assert.True(lifts.IsAtStart(0));
+        Press(lifts, s_base, 120);
+        Assert.Equal(new PlatformState(MovablePlatformState.MovingToStart, 120, 0), lifts.Get(0).Platform);
+        Assert.Equal([(0, DoorPartKind.RaisedLift)], lifts.TakeGone());
+        lifts.Advance(130);
+        Assert.True(lifts.IsLowered(0));
         Assert.Equal(2, lifts.Moves);
     }
 
+    /// <summary>A press switches its button off. That on the platform is on again a second later, that at the foot once the lift goes up.</summary>
     [Fact]
-    public void Pressing_a_switch_mid_travel_reverses_direction_with_swapped_progress()
+    public void Buttons_go_off_with_a_press_and_come_on_again()
     {
-        LiftStates lifts = LiftStates.Of(s_groups, [])!;
-        Press(lifts, 0, 100);
-        Press(lifts, 1, 104);
+        LiftStates lifts = Raid();
+        Press(lifts, s_platform, 100);
+        Assert.Equal((CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Idle), Buttons(lifts));
+        Assert.False(lifts.Hold(s_platform, Player, 100.1));
+        lifts.Advance(100.9);
+        Assert.Equal((CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Idle), Buttons(lifts));
+        lifts.Advance(101);
+        Assert.Equal((CurrentInteractionState.Idle, CurrentInteractionState.Idle), Buttons(lifts));
 
-        Assert.Equal(new LiftState(MovablePlatformState.MovingToStart, 104, 6), lifts.Get(0));
-        Assert.Equal([(0, MovablePlatformState.Start)], lifts.TakeStarted());
+        lifts.Advance(110);
+        Press(lifts, s_base, 120);
+        Assert.Equal((CurrentInteractionState.Idle, CurrentInteractionState.SuccessDisabled), Buttons(lifts));
+        lifts.Advance(131);
+        Assert.True(lifts.IsLowered(0));
+        Assert.Equal((CurrentInteractionState.Idle, CurrentInteractionState.SuccessDisabled), Buttons(lifts));
+        Assert.False(lifts.Hold(s_base, Player, 132));
 
+        // Going up brings it on; going down from the platform switches it off without a press of its own.
+        Press(lifts, s_platform, 140);
+        Assert.Equal((CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Idle), Buttons(lifts));
+        lifts.Advance(150);
+        Press(lifts, s_platform, 160);
+        Assert.Equal((CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Disabled), Buttons(lifts));
+    }
+
+    /// <summary>The base button starts on even when the lift starts down, and then it sends the lift up. It is on again at once, as the lift goes up.</summary>
+    [Fact]
+    public void The_button_at_the_foot_can_send_a_lift_up_that_nobody_moved_yet()
+    {
+        LiftStates lifts = Raid();
+        Press(lifts, s_base, 100);
+        Assert.Equal(MovablePlatformState.MovingToEnd, lifts.Get(0).Platform.State);
+        Assert.Equal((CurrentInteractionState.Idle, CurrentInteractionState.Idle), Buttons(lifts));
+    }
+
+    [Fact]
+    public void A_button_can_start_switched_off()
+    {
+        MovableLift lift = Lift("Lift_1", MovablePlatformState.Start);
+        LiftStates lifts = LiftStates.Of([lift with { BaseButton = lift.BaseButton with { StartsEnabled = false } }], [])!;
+        Assert.Equal((CurrentInteractionState.Idle, CurrentInteractionState.Disabled), Buttons(lifts));
+        Assert.False(lifts.Hold(s_base, Player, 100));
+        Press(lifts, s_platform, 100);
+        Assert.Equal(CurrentInteractionState.Idle, lifts.Button(s_base).Interaction);
+    }
+
+    /// <summary>The progress a client gets is that of the way the lift goes now, so a turn swaps what is behind it and what is left.</summary>
+    [Fact]
+    public void A_lift_turns_back_where_it_is()
+    {
+        LiftStates lifts = Raid();
+        Press(lifts, s_platform, 100);
+        Press(lifts, s_base, 104);
+        Assert.Equal(new PlatformState(MovablePlatformState.MovingToStart, 104, 6), lifts.Get(0).Platform);
+
+        // Only the place it left at first is gone: it never got to the other one.
+        Assert.Equal([(0, DoorPartKind.LoweredLift)], lifts.TakeGone());
         lifts.Advance(107.9);
-        Assert.True(lifts.IsMoving(0));
-        lifts.Advance(108.0);
-        Assert.True(lifts.IsAtStart(0));
+        Assert.False(lifts.IsLowered(0));
+        lifts.Advance(108);
+        Assert.True(lifts.IsLowered(0));
+    }
+
+    /// <summary>Two raiders press at the same time: the one on the platform sends the lift down, and the press at the foot is over with that.</summary>
+    [Fact]
+    public void A_press_at_the_foot_ends_when_the_lift_goes_down_before_it()
+    {
+        LiftStates lifts = LiftStates.Of([Lift("Lift_1", MovablePlatformState.End)], [])!;
+        Assert.True(lifts.Hold(s_platform, Player, 100));
+        Assert.True(lifts.Hold(s_base, Player + 1, 100.2));
+        lifts.Advance(100.5);
+        Assert.Equal((CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Disabled), Buttons(lifts));
+        lifts.Advance(100.8);
+        Assert.Equal((1, MovablePlatformState.MovingToStart), (lifts.Moves, lifts.Get(0).Platform.State));
+        Assert.Equal((true, false), (lifts.HasPressed(s_platform, Player), lifts.HasPressed(s_base, Player + 1)));
     }
 
     [Fact]
-    public void Switch_release_and_cooldown_match_bridge_lever_behavior()
+    public void A_button_can_be_let_go_of()
     {
-        LiftStates lifts = LiftStates.Of(s_groups, [], switchSeconds: 2.0)!;
+        LiftStates lifts = Raid();
         Assert.False(lifts.Release(Player));
-        Assert.True(lifts.Hold(0, Player, 10));
-        Assert.False(lifts.Hold(0, Player + 1, 10));
+        Assert.True(lifts.Hold(s_platform, Player, 100));
+        Assert.False(lifts.Hold(s_platform, Player + 1, 100));
         Assert.True(lifts.Release(Player));
-        lifts.Advance(11);
-        Assert.Equal((0, CurrentInteractionState.Idle), (lifts.Moves, lifts.Switch(0).Interaction));
-
-        Press(lifts, 0, 50);
-        Assert.Equal((true, CurrentInteractionState.SuccessDisabled), (lifts.Switch(0).Engaged, lifts.Switch(0).Interaction));
-        Assert.False(lifts.Hold(0, Player, 50.1));
-        Assert.Equal(CurrentInteractionState.Idle, lifts.Switch(1).Interaction);
-        lifts.Advance(51.9);
-        Assert.True(lifts.Switch(0).Engaged);
-        lifts.Advance(52.0);
-        Assert.Equal((false, CurrentInteractionState.Idle), (lifts.Switch(0).Engaged, lifts.Switch(0).Interaction));
+        lifts.Advance(101);
+        Assert.Equal((0, CurrentInteractionState.Idle), (lifts.Moves, lifts.Button(s_platform).Interaction));
+        Assert.False(lifts.HasPressed(s_platform, Player));
     }
 
     [Fact]
-    public void Lift_devices_finds_placed_lifts_by_cell_and_actor()
+    public void Lifts_are_found_by_level_and_actor()
     {
-        LiftDevices devices = new(s_groups);
-        Assert.Equal(0, devices.Find(Cell, "MastLift_1"));
-        Assert.Equal(1, devices.Find(Cell, "CargoLift_1"));
-        Assert.Null(devices.Find(Cell, "Missing"));
+        LiftStates lifts = LiftStates.Of(s_lifts, [Layer])!;
+        Assert.Equal(0, lifts.Find(Cell, "Lift_1"));
+        Assert.Equal(1, lifts.Find(Cell, "Lift_2"));
+        Assert.Null(lifts.Find(Cell, "Missing"));
+        Assert.Null(lifts.Find("/Game/Map/Other", "Lift_1"));
     }
 
+    /// <summary>Both buttons are parts of one actor, so only the names of their components tell them apart.</summary>
     [Fact]
-    public void Lift_catalog_and_player_lifts_expose_switches_and_empty_ready_counts()
+    public void The_two_buttons_of_a_lift_have_ids_of_their_own()
     {
-        MapData emptyMap = new SyntheticGameData().Build().Maps[0];
-        ReplicationContext replication = new(GameReplication.Catalog, [KnownEnums.NetRole], new Dictionary<ulong, string>());
-        Assert.Null(LiftCatalog.Of(replication, new MapPaths(emptyMap), emptyMap));
+        ReplicationContext replication = new(GameReplication.Catalog, [KnownEnums.NetRole, MovableLiftClasses.StateEnum], new Dictionary<ulong, string>());
+        MapData without = new SyntheticGameData().Build().Maps[0];
+        Assert.Null(LiftCatalog.Of(replication, new MapPaths(without), without));
 
-        MapData withLifts = new SyntheticGameData().WithMap(content => content with { Lifts = s_groups }).Build().Maps[0];
-        LiftCatalog catalog = LiftCatalog.Of(replication, new MapPaths(withLifts), withLifts)!;
-        ulong interaction = catalog.Switches.Interaction(0);
-        Assert.Equal(0, catalog.Switches.Find(interaction));
-
-        PlayerLifts playerLifts = new(new ChannelRange(0, 0), new ChannelRange(0, 0), LiftStates.Of(s_groups, []), catalog);
-        Assert.Equal(0, playerLifts.Ready);
-        Assert.Equal(0, playerLifts.Switches);
-        Assert.True(playerLifts.Knows(null!, interaction));
+        MapData map = new SyntheticGameData().WithMap(content => content with { Lifts = s_lifts }).Build().Maps[0];
+        LiftCatalog catalog = LiftCatalog.Of(replication, new MapPaths(map), map)!;
+        LiftButtonId[] buttons = [s_platform, s_base, new(1, false), new(1, true)];
+        Assert.Equal(buttons.Length, buttons.Select(catalog.Interaction).Distinct().Count());
+        Assert.All(buttons, button => Assert.Equal(button, catalog.Find(catalog.Interaction(button))));
+        Assert.Null(catalog.Find(0));
     }
 
-    private static void Press(LiftStates lifts, int switchIndex, double at)
+    private static LiftStates Raid() => LiftStates.Of(s_lifts, [])!;
+
+    private static (CurrentInteractionState OnPlatform, CurrentInteractionState AtBase) Buttons(LiftStates lifts) =>
+        (lifts.Button(s_platform).Interaction, lifts.Button(s_base).Interaction);
+
+    // Presses a button so that the press is over at this time.
+    private static void Press(LiftStates lifts, LiftButtonId button, double at)
     {
-        Assert.True(lifts.Hold(switchIndex, Player, at - 0.5));
+        Assert.True(lifts.Hold(button, Player, at - 0.5));
         lifts.Advance(at);
     }
 
-    private static PowerSwitchPlacement Switch(string actor) =>
-        new(Cell, actor, default, new BunkerInteraction(StandardInteractionType.Hold, 0, 0.5, null), []);
+    private static MovableLift Lift(string actor, MovablePlatformState start, string? dataLayer = null)
+    {
+        LiftButton button = new(default, default, new BunkerInteraction(StandardInteractionType.Press, 0, 0.5, null), true);
+        return new MovableLift(Cell, actor, dataLayer, start, 10, button, button);
+    }
 }

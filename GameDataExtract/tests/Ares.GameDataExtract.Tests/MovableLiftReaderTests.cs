@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
@@ -9,6 +8,7 @@ using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 using static Ares.GameDataExtract.Tests.PropertyBlocks;
@@ -17,183 +17,163 @@ using M = Ares.Structs.Game.World.DoorAnimationMembers;
 
 namespace Ares.GameDataExtract.Tests;
 
-/// <summary>Lifts and non-bridge moving platforms read from made-up level cells.</summary>
+/// <summary>Lifts with their two buttons, read from made-up level cells.</summary>
 public sealed class MovableLiftReaderTests
 {
     private const string CellPath = "/Game/Synthetic/Maps/Test/_Generated_/CELL";
     private const string AnimationClass = "/Script/Angelscript.SimpleAnimationSequenceComponent";
-    private const string SwitchPowerClass = "/Script/Angelscript.PowerComponent";
-    private const string LiftActor = "BP_MovablePlatform_MastLift_C_1";
-    private const string SwitchActor = "BP_PowerSwitch_C_1";
-    private const string LiftMesh = "Mesh";
-    private const string CurveName = "Curve";
-    private const string BuiltInButton = "StandardInteractionComponent";
-    private const string SecondBuiltInButton = "StandardInteractionComponent1";
+    private const string PlatformClass = "/Script/Angelscript.MovablePlatform";
+    private const string Mesh = "Mesh";
+    private const string Curve = "Curve";
+    private const byte Adds = 1;
+
+    // The exports of one lift, in the order Level writes them.
+    private const int ExportsPerLift = 6;
+    private const int MeshOffset = 1;
+    private const int AnimationOffset = 2;
+    private const int CurveOffset = 3;
 
     private static readonly string[] s_scripts =
-    [
-        "/Script/Angelscript.MovablePlatform",
-        DoorClasses.InteractionClass,
-        SceneComponentMembers.ClassPath,
-        AnimationClass,
-        AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal),
-        SwitchPowerClass,
-        SwitchPowerClass.Replace(".", ".Default__", StringComparison.Ordinal),
-    ];
+        [PlatformClass, DoorClasses.InteractionClass, SceneComponentMembers.ClassPath, AnimationClass, AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)];
+
+    private static readonly BunkerInteraction s_press = new(StandardInteractionType.Press, 0, InteractionMovementParameters.DefaultAlignmentSeconds, null);
 
     [Fact]
-    public void Build_returns_empty_when_a_level_has_no_lifts_or_switches()
+    public void A_level_without_lifts_has_none()
     {
-        CookedPackage level = CookedPackage.Parse(SyntheticArchives.Package(CellPath, WorldAndLevel));
-        ImmutableArray<LiftGroup> groups = Read(level);
+        MovableLiftData lifts = Read(CookedPackage.Parse(SyntheticArchives.Package(CellPath, WorldAndLevel)));
 
-        Assert.Empty(groups);
+        Assert.Empty(lifts.Lifts);
+        Assert.Empty(lifts.Skipped);
     }
 
+    /// <summary>The button on the platform hangs on the mesh that the animation raises by 100 cm; the one at the foot does not.</summary>
     [Fact]
-    public void Build_ignores_a_lift_without_a_switch()
+    public void A_lift_has_two_buttons_of_its_own_and_the_one_on_the_platform_goes_along()
     {
-        CookedPackage level = Level(includeSwitch: false);
-        ImmutableArray<LiftGroup> groups = Read(level);
+        MovableLiftData lifts = Read(Level(new Lift("Lift_1")), "DL_Mast");
 
-        Assert.Empty(groups);
-    }
-
-    [Fact]
-    public void ReadLevel_and_Build_group_a_switch_with_the_lift_it_powers()
-    {
-        CookedPackage level = Level(includeSwitch: true, startState: MovablePlatformState.End);
-        ImmutableArray<LiftGroup> groups = Read(level, dataLayer: "DL_Mast");
-
-        LiftGroup group = Assert.Single(groups);
-        Assert.Equal("DL_Mast", group.DataLayer);
-        Assert.Equal(MovablePlatformState.End, group.StartState);
-        Assert.Equal(2.5, group.MoveSeconds, 6);
-        Assert.Equal([new MovableLift(CellPath, LiftActor)], group.Lifts);
-
-        PowerSwitchPlacement sw = Assert.Single(group.Switches);
-        Assert.Equal((CellPath, SwitchActor), (sw.Cell, sw.Actor));
-        Assert.Equal(new Vector3D(100, 200, 300), sw.InteractionLocation);
-    }
-
-    [Fact]
-    public void ReadLevel_and_Build_group_a_self_contained_lift_with_its_built_in_buttons()
-    {
-        CookedPackage level = Level(includeSwitch: false, includeBuiltInButtons: true, startState: MovablePlatformState.Start);
-        ImmutableArray<LiftGroup> groups = Read(level);
-
-        LiftGroup group = Assert.Single(groups);
-        Assert.Null(group.DataLayer);
-        Assert.Equal(MovablePlatformState.Start, group.StartState);
-        Assert.Equal(2.5, group.MoveSeconds, 6);
-        Assert.Equal([new MovableLift(CellPath, LiftActor)], group.Lifts);
-
-        Assert.Equal(2, group.Switches.Length);
-        Assert.All(group.Switches, sw => Assert.Equal((CellPath, LiftActor), (sw.Cell, sw.Actor)));
+        Assert.Empty(lifts.Skipped);
         Assert.Equal(
-            [new Vector3D(10, 20, 30), new Vector3D(40, 50, 60)],
-            [.. group.Switches.Select(sw => sw.InteractionLocation)]);
+            new MovableLift(CellPath, "Lift_1", "DL_Mast", MovablePlatformState.Start, 2.5,
+                new LiftButton(new Vector3D(10, 20, 530), new Vector3D(10, 20, 630), s_press, true),
+                new LiftButton(new Vector3D(40, 50, 60), new Vector3D(40, 50, 60), s_press, true)),
+            Assert.Single(lifts.Lifts));
     }
 
-    private static ImmutableArray<LiftGroup> Read(CookedPackage level, string? dataLayer = null)
+    [Fact]
+    public void A_lift_can_start_up_and_with_a_button_that_is_off()
     {
-        PackageObjectIndex movablePlatform = PackageObjectIndex.FromScriptPath("/Script/Angelscript.MovablePlatform");
-        CookedPackage liftBlueprint = CookedPackage.Parse(SyntheticArchives.Package(
+        MovableLift lift = Assert.Single(Read(Level(new Lift("Lift_1") { Start = MovablePlatformState.End, BaseStartsEnabled = false })).Lifts);
+
+        Assert.Null(lift.DataLayer);
+        Assert.Equal((MovablePlatformState.End, true, false), (lift.StartState, lift.PlatformButton.StartsEnabled, lift.BaseButton.StartsEnabled));
+    }
+
+    [Fact]
+    public void A_lift_that_does_not_read_is_left_out_and_the_others_stay()
+    {
+        MovableLiftData lifts = Read(Level(
+            new Lift("Lift_4"),
+            new Lift("Lift_3") { Start = MovablePlatformState.MovingToEnd },
+            new Lift("Lift_2") { BaseInteraction = StandardInteractionType.Hold },
+            new Lift("Lift_1")));
+
+        Assert.Equal(["Lift_1", "Lift_4"], lifts.Lifts.Select(lift => lift.Actor));
+        Assert.Equal(2, lifts.Skipped.Length);
+        Assert.EndsWith("Lift_2", lifts.Skipped[0].Path, StringComparison.Ordinal);
+        Assert.Contains("not a plain press", lifts.Skipped[0].Reason, StringComparison.Ordinal);
+        Assert.EndsWith("Lift_3", lifts.Skipped[1].Path, StringComparison.Ordinal);
+        Assert.Contains("starts on its way", lifts.Skipped[1].Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Lifts_that_work_in_another_way_are_left_out()
+    {
+        MovableLiftData lifts = Read(Level([new Lift("Lift_0"), .. MovableLiftClasses.OtherLifts.Select((blueprint, index) => new Lift($"Lift_{index + 1}") { Blueprint = blueprint })]));
+
+        Assert.Equal("Lift_0", Assert.Single(lifts.Lifts).Actor);
+        Assert.Equal(MovableLiftClasses.OtherLifts.Count, lifts.Skipped.Length);
+        Assert.All(lifts.Skipped, lift => Assert.Contains("not supported", lift.Reason, StringComparison.Ordinal));
+    }
+
+    private static MovableLiftData Read(CookedPackage level, string? dataLayer = null)
+    {
+        PackageObjectIndex platform = PackageObjectIndex.FromScriptPath(PlatformClass);
+        CookedPackage blueprint = CookedPackage.Parse(SyntheticArchives.Package(
             MovableLiftClasses.Lifts[0],
             [("BP_MovablePlatform_MastLift_C", PackageObjectIndex.Null, PackageObjectIndex.Null, 1UL, [.. ImportReference(0), .. BitConverter.GetBytes(0), .. BitConverter.GetBytes(0)])],
-            imports: [movablePlatform],
-            supers: new Dictionary<int, PackageObjectIndex> { [0] = movablePlatform }));
+            imports: [platform],
+            supers: new Dictionary<int, PackageObjectIndex> { [0] = platform }));
         PackageCache packages = new(
-            path => path == level.Name ? level : path == liftBlueprint.Name ? liftBlueprint : null,
+            path => path == level.Name ? level : path == blueprint.Name ? blueprint : null,
             s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
-        MapRuleSources sources = new(packages, ScriptLayouts.Current);
-        SceneResolver scenes = new ComponentReader(packages).Scenes;
-        MovableLiftReader reader = new(sources, scenes);
+        MovableLiftReader reader = new(new MapRuleSources(packages, ScriptLayouts.Current), new ComponentReader(packages).Scenes);
         reader.ReadLevel(new MapCell(CellPath, dataLayer is null ? [] : [dataLayer]), level);
         return reader.Build();
     }
 
-    private static CookedPackage Level(bool includeSwitch, MovablePlatformState startState = MovablePlatformState.Start, bool includeBuiltInButtons = false)
+    /// <summary>A level with lifts whose mesh is 500 cm up and goes 100 cm higher within 2.5 s.</summary>
+    private static CookedPackage Level(params Lift[] lifts)
     {
-        const int AnimIndex = FirstExport + 2;
-        const int CurveIndex = FirstExport + 3;
-        const int SwitchIndex = FirstExport + 4;
-        const int PowerExportIndex = FirstExport + 6;
-
-        byte[] liftProps = startState == MovablePlatformState.Start
-            ? []
-            : [.. Header(LiftStartStateIndex()), (byte)startState];
-
-        List<string> exportNames = ["World", "PersistentLevel", LiftActor, LiftMesh, MovableLiftClasses.Animation, CurveName];
-        if (includeSwitch)
+        PackageObjectIndex scene = PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath);
+        PackageObjectIndex animation = PackageObjectIndex.FromScriptPath(AnimationClass);
+        PackageObjectIndex interaction = PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass);
+        List<(string Name, PackageObjectIndex Outer, PackageObjectIndex Class, ulong PublicHash, byte[] Payload)> exports = [.. WorldAndLevel];
+        Dictionary<int, PackageObjectIndex> templates = [];
+        foreach ((int package, Lift lift) in lifts.Index())
         {
-            exportNames.AddRange([SwitchActor, PowerCircuitClasses.InteractionComponent, PowerCircuitClasses.SwitchPower]);
-        }
-
-        if (includeBuiltInButtons)
-        {
-            exportNames.AddRange([BuiltInButton, SecondBuiltInButton]);
-        }
-
-        int meshNameIndex = exportNames.IndexOf(LiftMesh) + 1;
-
-        List<(string Name, PackageObjectIndex Outer, PackageObjectIndex Class, ulong PublicHash, byte[] Payload)> exports =
-        [
-            .. WorldAndLevel,
-            (LiftActor, PersistentLevel, Import(0), 0, liftProps),
-            (LiftMesh, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath), 0, SceneBlock(0, Vector(0, 0, 0), rotation: Vector(0, 0, 0))),
-            (MovableLiftClasses.Animation, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(AnimationClass), 0, Animation(Track(meshNameIndex, CurveIndex))),
-            (CurveName, PackageObjectIndex.Null, PackageObjectIndex.Null, 0, Curves(2.5f)),
-        ];
-
-        Dictionary<int, PackageObjectIndex> templates = new()
-        {
-            [AnimIndex] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),
-        };
-
-        int interactionScene = ScriptLayouts.Current.ReflectedChain("UStandardInteractionComponent", out _).Count + SceneComponentMembers.ScenePart;
-        if (includeSwitch)
-        {
-            byte[] powerPayload =
+            int actor = exports.Count;
+            PackageObjectIndex outer = PackageObjectIndex.FromExport(actor);
+            templates[actor + AnimationOffset] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal));
+            exports.AddRange(
             [
-                .. Header(PowerIndex()),
-                .. BitConverter.GetBytes(1),
-                .. ExportReference(FirstExport),
-            ];
-            exports.Add((SwitchActor, PersistentLevel, Import(1), 0, []));
-            exports.Add((PowerCircuitClasses.InteractionComponent, PackageObjectIndex.FromExport(SwitchIndex), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(100, 200, 300), rotation: Vector(0, 0, 0))));
-            exports.Add((PowerCircuitClasses.SwitchPower, PackageObjectIndex.FromExport(SwitchIndex), PackageObjectIndex.FromScriptPath(SwitchPowerClass), 0, powerPayload));
-            templates[PowerExportIndex] = PackageObjectIndex.FromScriptPath(SwitchPowerClass.Replace(".", ".Default__", StringComparison.Ordinal));
+                (lift.Actor, PersistentLevel, Import(package, package), 0,
+                    lift.Start == MovablePlatformState.Start ? [] : [.. Header(Member("AMovablePlatform", MovableLiftClasses.StartState)), (byte)lift.Start]),
+                (Mesh, outer, scene, 0, [.. Header(SceneComponentMembers.RelativeLocation), .. Vector(0, 0, 500), .. new byte[ComponentNativeData.HeadSize]]),
+                (MovableLiftClasses.Animation, outer, animation, 0, Animation(Track(actor + MeshOffset, actor + CurveOffset))),
+                (Curve, PackageObjectIndex.Null, PackageObjectIndex.Null, 0, RisingCurve()),
+                (MovableLiftClasses.PlatformButton, outer, interaction, 0, Button(actor + MeshOffset, Vector(10, 20, 30), StandardInteractionType.Press, startsEnabled: true)),
+                (MovableLiftClasses.BaseButton, outer, interaction, 0, Button(null, Vector(40, 50, 60), lift.BaseInteraction, lift.BaseStartsEnabled)),
+            ]);
+            Assert.Equal(actor + ExportsPerLift, exports.Count);
         }
 
-        if (includeBuiltInButtons)
-        {
-            exports.Add((BuiltInButton, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(10, 20, 30), rotation: Vector(0, 0, 0))));
-            exports.Add((SecondBuiltInButton, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(40, 50, 60), rotation: Vector(0, 0, 0))));
-        }
-
-        string[] importedPackages = includeSwitch
-            ? [MovableLiftClasses.Lifts[0], MovableLiftClasses.Switches[0]]
-            : [MovableLiftClasses.Lifts[0]];
-        ulong[] importedHashes = includeSwitch ? [1UL, 2UL] : [1UL];
-
-        return CookedPackage.Parse(SyntheticArchives.Package(
-            CellPath,
-            [.. exports],
-            importedPackages: importedPackages,
-            importedHashes: importedHashes,
-            templates: templates));
+        return CookedPackage.Parse(SyntheticArchives.Package(CellPath, exports, importedPackages: [.. lifts.Select(lift => lift.Blueprint)],
+            importedHashes: [.. lifts.Select(_ => 1UL)], templates: templates));
     }
 
-    private static int LiftStartStateIndex() =>
-        ScriptLayouts.Current.ReflectedChain("AMovablePlatform", out _)
-            .ToList()
-            .FindIndex(member => member.Name == MovableLiftClasses.StartState);
+    private static int Member(string type, string name)
+    {
+        int index = ScriptLayouts.Current.ReflectedChain(type, out _).ToList().FindIndex(member => member.Name == name);
+        Assert.NotEqual(-1, index);
+        return index;
+    }
 
-    private static int PowerIndex() =>
-        ScriptLayouts.Current.ReflectedChain("UPowerComponent", out _)
-            .ToList()
-            .FindIndex(member => member.Name == HiddenBunkerClasses.Powers);
+    // A button: its interaction and whether it starts on when they are not the defaults, what it hangs on, and where.
+    private static byte[] Button(int? parent, byte[] location, StandardInteractionType interaction, bool startsEnabled)
+    {
+        const string Type = "UStandardInteractionComponent";
+        int scenePart = ScriptLayouts.Current.ReflectedChain(Type, out _).Count + SceneComponentMembers.ScenePart;
+        List<(int Member, byte[] Value)> stored = [(scenePart + SceneComponentMembers.RelativeLocation, location)];
+        if (parent is { } component)
+        {
+            stored.Add((scenePart + SceneComponentMembers.AttachParent, ExportReference(component)));
+        }
+
+        if (interaction != StandardInteractionDefaults.InteractionType)
+        {
+            stored.Add((Member(Type, ExtractionMembers.InteractionType), [(byte)interaction]));
+        }
+
+        // A bool that is false is marked in the zero mask and stores no value.
+        int enabled = Member(Type, MovableLiftClasses.StartsEnabled);
+        stored = [.. stored.OrderBy(member => member.Member)];
+        byte[] head = startsEnabled
+            ? Header([.. stored.Select(member => member.Member)])
+            : [.. Fragment(enabled, 1, zeroes: true), .. Header([.. stored.Select(member => member.Member - enabled - 1)]), 1];
+        return [.. head, .. stored.SelectMany(member => member.Value), .. new byte[ComponentNativeData.HeadSize]];
+    }
 
     private static byte[] Animation(byte[] track)
     {
@@ -204,25 +184,34 @@ public sealed class MovableLiftReaderTests
         return [.. Header(SchemaPrefix.IndexOf(schemas.ForPath(AnimationClass)!, M.Tracks)), .. BitConverter.GetBytes(1), .. track, 0, 0, 0, 0];
     }
 
-    private static byte[] Track(int meshNameIndex, int curveIndex)
+    // The name map holds the level's own name before those of the exports.
+    private static byte[] Track(int mesh, int curve)
     {
         string[] members = [.. ScriptTypes.ByName["FSimpleAnimationSequenceTrack"].Members.Select(member => member.Name)];
         (string Member, byte[] Value)[] stored =
         [
             (M.IdentifiedBy, [M.ByPicker]),
-            (M.Picker, [.. Header(1), .. Name(meshNameIndex)]),
-            (M.Curve, ExportReference(curveIndex)),
-            (M.Mode, [M.Replaces]),
+            (M.Picker, [.. Header(1), .. Name(mesh + 1)]),
+            (M.Curve, ExportReference(curve)),
+            (M.Mode, [Adds]),
         ];
         return [.. Header([.. stored.Select(member => Array.IndexOf(members, member.Member))]), .. stored.SelectMany(member => member.Value)];
     }
 
-    private static byte[] Curves(float durationSeconds) =>
-        [.. Header(0), .. Curve(durationSeconds), .. new byte[AnimationFormats.TranslateRotateCurveTrailer]];
+    // Translation Z with a key at its start and one at its end.
+    private static byte[] RisingCurve() =>
+        [.. Header(2), .. Header(0), .. BitConverter.GetBytes(2), .. Key(0, 0), .. Key(2.5f, 100), .. new byte[AnimationFormats.TranslateRotateCurveTrailer]];
 
-    private static byte[] Curve(float durationSeconds) =>
-        [.. Header(0), .. BitConverter.GetBytes(2), .. Key(0, 0), .. Key(durationSeconds, 100)];
+    private static byte[] Key(float time, float value) => [0, 0, 0, .. AnimationReaderTests.Floats(time, value, 0f, 0f, 0f, 0f)];
 
-    private static byte[] Key(float time, float value) =>
-        [0, 0, 0, .. AnimationReaderTests.Floats(time, value, 0f, 0f, 0f, 0f)];
+    private sealed record Lift(string Actor)
+    {
+        public string Blueprint { get; init; } = MovableLiftClasses.Lifts[0];
+
+        public MovablePlatformState Start { get; init; } = MovablePlatformState.Start;
+
+        public StandardInteractionType BaseInteraction { get; init; } = StandardInteractionType.Press;
+
+        public bool BaseStartsEnabled { get; init; } = true;
+    }
 }

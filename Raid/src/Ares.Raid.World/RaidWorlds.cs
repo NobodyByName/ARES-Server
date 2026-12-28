@@ -216,7 +216,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     /// <summary>How clients get the map's bridges that move and their levers, or null on a map without any.</summary>
     internal BridgeCatalog? Bridges { get; }
 
-    /// <summary>How clients get the map's lifts and moving platforms and their switches, or null on a map without any.</summary>
+    /// <summary>How clients get the map's lifts with their buttons, or null on a map without any.</summary>
     internal LiftCatalog? Lifts { get; }
 
     /// <summary>How clients get the map's walls of ice, or null on a map without any.</summary>

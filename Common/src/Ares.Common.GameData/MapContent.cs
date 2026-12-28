@@ -183,7 +183,7 @@ public sealed record MapContent
     public ImmutableArray<BridgeGroup> Bridges { get; init; } = [];
 
     /// <summary><see cref="MapTables.Lifts"/>, empty when the table is missing.</summary>
-    public ImmutableArray<LiftGroup> Lifts { get; init; } = [];
+    public ImmutableArray<MovableLift> Lifts { get; init; } = [];
 
     /// <summary><see cref="MapTables.BirdFlocks"/>, empty when the table is missing.</summary>
     public ImmutableArray<BirdFlock> BirdFlocks { get; init; } = [];

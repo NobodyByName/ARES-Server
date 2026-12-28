@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Ares.Common.GameData;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Replication;
@@ -8,28 +9,35 @@ using Ares.Structs.Net.Session;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// The map's lifts and moving platforms as clients get them, by lift index (<see cref="LiftDevices.Lifts"/>).
-/// Each platform replicates via <see cref="MovableLiftClasses.PlatformClass"/> (<c>AMovablePlatform</c>), and its
-/// switches are <see cref="Switches"/>.
+/// The map's lifts as clients get them, by lift index. The map places them: a lift and its two buttons are named by their map
+/// paths, and its channel opens with where it is and with the state of both buttons, which are parts of it.
 /// </summary>
 public sealed class LiftCatalog : IPlacedDevices<LiftState>
 {
     private readonly ReplicationContext _replication;
-    private readonly LiftDevices _devices;
+    private readonly ImmutableArray<MovableLift> _lifts;
     private readonly ObjectExports _exports;
     private readonly ulong[] _actors;
+    private readonly Dictionary<LiftButtonId, ulong> _buttons = [];
+    private readonly Dictionary<ulong, LiftButtonId> _byInteraction;
 
-    private LiftCatalog(ReplicationContext replication, MapPaths paths, LiftDevices devices)
+    private LiftCatalog(ReplicationContext replication, MapPaths paths, ImmutableArray<MovableLift> lifts)
     {
         _replication = replication;
-        _devices = devices;
-        _actors = [.. devices.Lifts.Select(entry => paths.MapObject(paths.Level(entry.Lift.Cell), entry.Lift.Actor))];
-        Switches = new LiftSwitchCatalog(replication, paths, devices);
+        _lifts = lifts;
+        _actors = [.. lifts.Select(lift => paths.MapObject(paths.Level(lift.Cell), lift.Actor))];
+        for (int lift = 0; lift < lifts.Length; lift++)
+        {
+            _buttons[new LiftButtonId(lift, false)] = paths.MapObject(_actors[lift], MovableLiftClasses.PlatformButton);
+            _buttons[new LiftButtonId(lift, true)] = paths.MapObject(_actors[lift], MovableLiftClasses.BaseButton);
+        }
+
+        _byInteraction = _buttons.ToDictionary(button => button.Value, button => button.Key);
         _exports = paths.Exports();
     }
 
     /// <summary>The lifts of a map.</summary>
-    /// <param name="replication">Replication context (knows <see cref="MovableLiftClasses.StateEnum"/>).</param>
+    /// <param name="replication">Replication context (knows the platforms' state enum).</param>
     /// <param name="paths">Map path ids.</param>
     /// <param name="map">The map's data.</param>
     /// <returns>The lifts, or null on a map without any.</returns>
@@ -38,107 +46,61 @@ public sealed class LiftCatalog : IPlacedDevices<LiftState>
         ArgumentNullException.ThrowIfNull(replication);
         ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(map);
-        return map.Lifts.IsEmpty ? null : new LiftCatalog(replication, paths, new LiftDevices(map.Lifts));
+        return map.Lifts.IsEmpty ? null : new LiftCatalog(replication, paths, map.Lifts);
     }
 
-    /// <summary>The switches that operate them.</summary>
-    public LiftSwitchCatalog Switches { get; }
-
     /// <summary>Level that places a lift.</summary>
-    public string Cell(int lift) => _devices.Lifts[lift].Lift.Cell;
+    /// <param name="lift">Lift index.</param>
+    /// <returns>The level.</returns>
+    public string Cell(int lift) => _lifts[lift].Cell;
+
+    /// <summary>Id of a button's interaction.</summary>
+    /// <param name="button">The button.</param>
+    /// <returns>The id.</returns>
+    public ulong Interaction(LiftButtonId button) => _buttons[button];
+
+    /// <summary>The button an interaction id belongs to.</summary>
+    /// <param name="interaction">Interaction id.</param>
+    /// <returns>The button, or null when it is none of a lift.</returns>
+    public LiftButtonId? Find(ulong interaction) => _byInteraction.TryGetValue(interaction, out LiftButtonId button) ? button : null;
 
     /// <inheritdoc />
-    public IReadOnlyList<ChannelBunch> ExportBunches(int device) => [Bunches.Exports(_exports, [_actors[device]])];
+    public IReadOnlyList<ChannelBunch> ExportBunches(int device) =>
+        [Bunches.Exports(_exports, [_buttons[new LiftButtonId(device, false)], _buttons[new LiftButtonId(device, true)]])];
 
     /// <inheritdoc />
     public ChannelBunch OpenBunch(int device, int channel, int sequence, LiftState state)
     {
-        Dictionary<string, object?> values = Values(state);
+        Dictionary<string, object?> values = state.Platform.Values();
         values[PropertyNames.Role] = (ulong)NetRole.Authority;
         values[PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy;
-        return new StaticActorInitialization(new StaticActorReference(_actors[device]), [_replication.Encode(MovableLiftClasses.PlatformClass, values)]).ToBunch(channel, sequence);
-    }
-
-    /// <inheritdoc />
-    public ChannelBunch UpdateBunch(int device, int channel, LiftState previous, LiftState state) =>
-        Bunches.Actor(channel, _replication.Encode(MovableLiftClasses.PlatformClass, Values(state)).Write);
-
-    private static Dictionary<string, object?> Values(LiftState state) => new()
-    {
-        [$"{PropertyNames.PlatformStateSnapshot}.{PropertyNames.State}"] = (ulong)state.State,
-        [$"{PropertyNames.PlatformStateSnapshot}.{PropertyNames.ServerStateChangeTime}"] = state.ChangedAt,
-        [$"{PropertyNames.PlatformStateSnapshot}.{PropertyNames.ServerPlatformProgressOnChange}"] = state.Progress,
-    };
-}
-
-/// <summary>
-/// The switches of the map's lifts as clients get them, by switch index (<see cref="LiftDevices.Switches"/>).
-/// </summary>
-public sealed class LiftSwitchCatalog : IPlacedDevices<LiftSwitchState>
-{
-    private readonly ReplicationContext _replication;
-    private readonly LiftDevices _devices;
-    private readonly ObjectExports _exports;
-    private readonly ulong[] _actors;
-    private readonly ulong[] _interactions;
-    private readonly Dictionary<ulong, int> _byInteraction;
-
-    internal LiftSwitchCatalog(ReplicationContext replication, MapPaths paths, LiftDevices devices)
-    {
-        _replication = replication;
-        _devices = devices;
-        _actors = [.. devices.Switches.Select(entry => paths.MapObject(paths.Level(entry.Switch.Cell), entry.Switch.Actor))];
-        _interactions = [.. _actors.Select(actor => paths.MapObject(actor, PowerCircuitClasses.InteractionComponent))];
-        _byInteraction = _interactions.Index().ToDictionary(entry => entry.Item, entry => entry.Index);
-        _exports = paths.Exports();
-    }
-
-    /// <summary>Level that places a switch.</summary>
-    public string Cell(int switchIndex) => _devices.Switches[switchIndex].Switch.Cell;
-
-    /// <summary>Id of a switch's interaction.</summary>
-    public ulong Interaction(int switchIndex) => _interactions[switchIndex];
-
-    /// <summary>The switch an interaction id belongs to.</summary>
-    public int? Find(ulong interaction) => _byInteraction.TryGetValue(interaction, out int switchIndex) ? switchIndex : null;
-
-    /// <inheritdoc />
-    public IReadOnlyList<ChannelBunch> ExportBunches(int device) => [Bunches.Exports(_exports, [_interactions[device]])];
-
-    /// <inheritdoc />
-    public ChannelBunch OpenBunch(int device, int channel, int sequence, LiftSwitchState state)
-    {
-        Dictionary<string, object?> values = Values(state);
-        values[PropertyNames.Role] = (ulong)NetRole.Authority;
-        values[PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy;
-        return new StaticActorInitialization(new StaticActorReference(_actors[device]), [_replication.Encode(MovableLiftClasses.SwitchClass, values)])
+        return new StaticActorInitialization(new StaticActorReference(_actors[device]), [_replication.Encode(MovableLiftClasses.PlatformClass, values)])
         {
-            Components = [InteractionContent(device, state)],
+            Components = [ButtonContent(device, atBase: false, state), ButtonContent(device, atBase: true, state)],
         }.ToBunch(channel, sequence);
     }
 
     /// <inheritdoc />
-    public ChannelBunch UpdateBunch(int device, int channel, LiftSwitchState previous, LiftSwitchState state) => Bunches.Actor(channel, writer =>
+    public ChannelBunch UpdateBunch(int device, int channel, LiftState previous, LiftState state) => Bunches.Actor(channel, writer =>
     {
-        if (previous.Engaged != state.Engaged)
+        if (previous.Platform != state.Platform)
         {
-            _replication.Encode(MovableLiftClasses.SwitchClass, Values(state)).Write(writer);
+            _replication.Encode(MovableLiftClasses.PlatformClass, state.Platform.Values()).Write(writer);
         }
 
-        InteractionContent(device, state).Write(writer);
+        foreach (bool atBase in (ReadOnlySpan<bool>)[false, true])
+        {
+            if (previous.Button(atBase).Interaction != state.Button(atBase).Interaction)
+            {
+                ButtonContent(device, atBase, state).Write(writer);
+            }
+        }
     });
 
-    private static Dictionary<string, object?> Values(LiftSwitchState state) => new() { [PropertyNames.SwitchEngaged] = state.Engaged };
-
-    private StaticSubobjectContent InteractionContent(int device, LiftSwitchState state)
-    {
-        BunkerInteraction shared = _devices.Switches[device].Switch.Interaction;
-        Dictionary<string, object?> values = new() { [PropertyNames.CurrentInteractionState] = (ulong)state.Interaction };
-        if (state.Hold is { } hold && shared.HoldSeconds > 0)
+    private StaticSubobjectContent ButtonContent(int lift, bool atBase, LiftState state) => new(
+        _buttons[new LiftButtonId(lift, atBase)],
+        _replication.Encode(ClassPaths.StandardInteractionComponent, new Dictionary<string, object?>
         {
-            values[PropertyNames.InteractionServerHoldStartedTime] = shared.HoldStartsAt(hold.PressedAt);
-        }
-
-        return new StaticSubobjectContent(_interactions[device], _replication.Encode(ClassPaths.StandardInteractionComponent, values));
-    }
+            [PropertyNames.CurrentInteractionState] = (ulong)state.Button(atBase).Interaction,
+        }));
 }

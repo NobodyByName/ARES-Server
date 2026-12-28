@@ -7,7 +7,6 @@ using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Routing;
 
-// ReSharper disable once ClassNeverInstantiated.Global
 public sealed partial class BackendRoutes
 {
     // Any other request about quests, see AddQuests.

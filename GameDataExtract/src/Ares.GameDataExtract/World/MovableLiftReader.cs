@@ -2,177 +2,92 @@ using System.Collections.Immutable;
 using Ares.Common.Maps;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 using C = Ares.Structs.Game.World.MovableLiftClasses;
 
 namespace Ares.GameDataExtract.World;
 
+/// <summary>The lifts of a map (see <see cref="MovableLiftReader"/>).</summary>
+/// <param name="Lifts">The lifts, ordered by level and actor name (ordinal).</param>
+/// <param name="Skipped">The lifts left out, in the same order.</param>
+internal sealed record MovableLiftData(ImmutableArray<MovableLift> Lifts, ImmutableArray<SkippedLift> Skipped);
+
+/// <summary>A lift the tables do not have.</summary>
+/// <param name="Path">Its object path.</param>
+/// <param name="Reason">Why it is left out.</param>
+internal sealed record SkippedLift(string Path, string Reason);
+
 /// <summary>
-/// Reads a map's lifts and other non-bridge moving platforms (<see cref="LiftGroup"/>). Platforms powered by external
-/// switches (<see cref="MovableLiftClasses.Switches"/>) are grouped with those switches; self-contained lifts with
-/// built-in button interactions (<c>StandardInteractionComponent</c>, <c>StandardInteractionComponent1</c>) form
-/// single-lift groups with those buttons. Read the persistent level and every cell with <see cref="ReadLevel"/>, then <see cref="Build"/>.
+/// Reads a map's lifts (<see cref="MovableLift"/>), each with the two buttons that are components of it. A lift that works in
+/// another way or does not decode is left out, and the map keeps the others. Read the persistent level and every cell with
+/// <see cref="ReadLevel"/>, then <see cref="Build"/>.
 /// </summary>
 /// <param name="sources">The packages and script layouts.</param>
-/// <param name="scenes">Resolves the switches' world transforms.</param>
+/// <param name="scenes">Resolves the buttons' world transforms.</param>
 internal sealed class MovableLiftReader(MapRuleSources sources, SceneResolver scenes)
 {
-    private static readonly string[] s_builtInInteractions =
-    [
-        "StandardInteractionComponent",
-        "StandardInteractionComponent1",
-    ];
+    private readonly DoorPartReader _parts = new(sources, scenes);
+    private readonly List<MovableLift> _lifts = [];
+    private readonly List<SkippedLift> _skipped = [];
 
-    private readonly PoweredActors _power = new(sources);
-    private readonly Dictionary<string, (ExportRef Actor, string? DataLayer)> _lifts = new(StringComparer.Ordinal);
-    private readonly List<(PowerSwitchPlacement Switch, string? DataLayer, string[] Lifts)> _switches = [];
-
-    /// <summary>Reads the lifts and switches placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
-    /// <exception cref="InvalidDataException">A switch does not decode as expected.</exception>
+    /// <summary>Reads the lifts placed in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>
     public void ReadLevel(MapCell cell, CookedPackage package)
     {
         foreach (ZenExport actor in PlacedActors.Actors(package))
         {
-            if (PoweredActors.Is(package, actor.Class, C.Lifts))
+            ExportRef lift = new(package, actor);
+            if (PoweredActors.Is(package, actor.Class, C.OtherLifts))
             {
-                ExportRef lift = new(package, actor);
-                _lifts.Add(lift.Path, (lift, MapCells.DataLayer(cell)));
+                _skipped.Add(new SkippedLift(lift.Path, "a lift of its kind is not supported"));
             }
-            else if (PoweredActors.Is(package, actor.Class, C.Switches))
+            else if (PoweredActors.Is(package, actor.Class, C.Lifts))
             {
-                ExportRef interaction = PoweredActors.Component(package, actor, PowerCircuitClasses.InteractionComponent);
-                string[] lifts =
-                [
-                    .. _power.Powers(PoweredActors.Component(package, actor, PowerCircuitClasses.SwitchPower))
-                        .Where(powered => PoweredActors.Is(powered.Package, powered.Export.Class, C.Lifts))
-                        .Select(powered => powered.Path)
-                        .Order(StringComparer.Ordinal),
-                ];
-                if (lifts.Length > 0)
+                try
                 {
-                    _switches.Add((
-                        new PowerSwitchPlacement(
-                            cell.PackageName,
-                            actor.Name,
-                            PlacedRoot.Read(scenes, interaction, tilted: true).Location,
-                            BunkerInteractionReader.Read(sources, interaction),
-                            InteractionItems.Read(sources, interaction)),
-                        MapCells.DataLayer(cell),
-                        lifts));
+                    _lifts.Add(Read(lift, MapCells.DataLayer(cell)));
+                }
+                catch (InvalidDataException error)
+                {
+                    _skipped.Add(new SkippedLift(lift.Path, error.Message));
                 }
             }
         }
     }
 
-    /// <summary>The groups read so far, ordered by the level and actor name of their first lift (ordinal).</summary>
-    /// <exception cref="InvalidDataException">The lifts and switches of a group are not alike, or a lift is in two groups.</exception>
-    public ImmutableArray<LiftGroup> Build()
+    /// <summary>The lifts read so far.</summary>
+    /// <exception cref="InvalidDataException">The game's states of a platform are not those the table uses.</exception>
+    public MovableLiftData Build()
     {
-        LiftGroup[] switchedGroups =
-        [
-            .. _switches
-                .GroupBy(entry => string.Join('\n', entry.Lifts), StringComparer.Ordinal)
-                .Select(group => Group([.. group])),
-        ];
-        if (switchedGroups.SelectMany(group => group.Lifts).GroupBy(lift => lift).FirstOrDefault(same => same.Count() > 1) is { } shared)
-        {
-            throw new InvalidDataException($"The switches of {shared.Key} do not all move the same lifts");
-        }
-
-        HashSet<(string Cell, string Actor)> covered = [.. switchedGroups.SelectMany(group => group.Lifts).Select(lift => (lift.Cell, lift.Actor))];
-        List<LiftGroup> groups = [.. switchedGroups];
-        foreach ((ExportRef actor, string? dataLayer) in _lifts.Values)
-        {
-            if (covered.Contains((actor.Package.Name, actor.Export.Name)))
-            {
-                continue;
-            }
-
-            PowerSwitchPlacement[] buttons = BuiltInButtons(actor);
-            if (buttons.Length == 0)
-            {
-                continue;
-            }
-
-            (MovablePlatformState startState, double seconds) = Move(actor);
-            groups.Add(new LiftGroup(
-                dataLayer,
-                startState,
-                seconds,
-                [new MovableLift(actor.Package.Name, actor.Export.Name)],
-                [.. buttons.OrderBy(sw => sw.Cell, StringComparer.Ordinal).ThenBy(sw => sw.Actor, StringComparer.Ordinal)]));
-        }
-
-        if (groups.Count > 0)
+        if (_lifts.Count > 0)
         {
             sources.CheckEnum(C.StateEnum);
         }
 
-        return
-        [
-            .. groups
-                .OrderBy(group => group.Lifts[0].Cell, StringComparer.Ordinal)
-                .ThenBy(group => group.Lifts[0].Actor, StringComparer.Ordinal),
-        ];
+        return new MovableLiftData(
+            [.. _lifts.OrderBy(lift => lift.Cell, StringComparer.Ordinal).ThenBy(lift => lift.Actor, StringComparer.Ordinal)],
+            [.. _skipped.OrderBy(lift => lift.Path, StringComparer.Ordinal)]);
     }
 
-    private PowerSwitchPlacement[] BuiltInButtons(ExportRef lift)
-    {
-        List<PowerSwitchPlacement> buttons = [];
-        foreach (string name in s_builtInInteractions)
-        {
-            if (lift.Package.Child(lift.Export.Index, name) is not { } component)
-            {
-                continue;
-            }
-
-            ExportRef interaction = new(lift.Package, component);
-            buttons.Add(new PowerSwitchPlacement(
-                lift.Package.Name,
-                lift.Export.Name,
-                PlacedRoot.Read(scenes, interaction, tilted: true).Location,
-                BunkerInteractionReader.Read(sources, interaction),
-                InteractionItems.Read(sources, interaction)));
-        }
-
-        return [.. buttons];
-    }
-
-    private LiftGroup Group((PowerSwitchPlacement Switch, string? DataLayer, string[] Lifts)[] switches)
-    {
-        (ExportRef Actor, string? DataLayer)[] lifts =
-        [
-            .. switches[0].Lifts.Select(path => _lifts.TryGetValue(path, out (ExportRef Actor, string? DataLayer) lift)
-                ? lift
-                : throw new InvalidDataException($"A switch moves {path}, which is in none of the map's cells")),
-        ];
-        string?[] layers = [.. switches.Select(entry => entry.DataLayer).Concat(lifts.Select(lift => lift.DataLayer)).Distinct(StringComparer.Ordinal)];
-        (MovablePlatformState StartState, double Seconds)[] moves = [.. lifts.Select(lift => Move(lift.Actor)).Distinct()];
-        return (layers, moves) is ([var layer], [var move])
-            ? new LiftGroup(
-                layer,
-                move.StartState,
-                move.Seconds,
-                [
-                    .. lifts.Select(lift => new MovableLift(lift.Actor.Package.Name, lift.Actor.Export.Name))
-                        .OrderBy(lift => lift.Cell, StringComparer.Ordinal)
-                        .ThenBy(lift => lift.Actor, StringComparer.Ordinal),
-                ],
-                [
-                    .. switches.Select(entry => entry.Switch)
-                        .OrderBy(sw => sw.Cell, StringComparer.Ordinal)
-                        .ThenBy(sw => sw.Actor, StringComparer.Ordinal),
-                ])
-            : throw new InvalidDataException($"{lifts[0].Actor.Path} and what moves with it are in {layers.Length} data layers and move in {moves.Length} ways");
-    }
-
-    private (MovablePlatformState StartState, double Seconds) Move(ExportRef lift)
+    private MovableLift Read(ExportRef lift, string? dataLayer)
     {
         MovablePlatformState state = (MovablePlatformState)sources.Members(lift, C.StartState).Get(C.StartState, (byte)MovablePlatformState.Start);
-        double seconds = DoorPartReader.MoveSeconds(sources, lift.Package, lift.Export, C.Animation)
-            ?? throw new InvalidDataException($"{lift.Path} does not move");
+        double seconds = DoorPartReader.MoveSeconds(sources, lift.Package, lift.Export, C.Animation) ?? throw new InvalidDataException($"{lift.Path} does not move");
         return state is MovablePlatformState.Start or MovablePlatformState.End
-            ? (state, seconds)
+            ? new MovableLift(lift.Package.Name, lift.Export.Name, dataLayer, state, seconds, Button(lift, C.PlatformButton), Button(lift, C.BaseButton))
             : throw new InvalidDataException($"{lift.Path} starts on its way");
+    }
+
+    private LiftButton Button(ExportRef lift, string component)
+    {
+        ExportRef button = PoweredActors.Component(lift.Package, lift.Export, component);
+        BunkerInteraction interaction = BunkerInteractionReader.Read(sources, button);
+        if (interaction is not { Type: StandardInteractionType.Press, HoldSeconds: 0 } || !InteractionItems.Read(sources, button).IsEmpty)
+        {
+            throw new InvalidDataException($"{button.Path} is not a plain press");
+        }
+
+        (Vector3D lowered, Vector3D raised) = _parts.Places(button, C.Animation);
+        return new LiftButton(lowered, raised, interaction, sources.Flags(button, [C.StartsEnabled]).GetValueOrDefault(C.StartsEnabled, C.DefaultStartsEnabled));
     }
 }
