@@ -147,6 +147,6 @@ public static class InventoryStashBatchThreeCatalog
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.Inventory.StashContainer.T12",
-            1615602760)
+            1615602760),
     ];
 }
