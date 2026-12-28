@@ -35,6 +35,8 @@ public sealed class RaidPlayer
     private double _spawnedAt = double.NegativeInfinity;
     private double _taggedUntil = double.NegativeInfinity;
     private readonly Lock _tagLock = new();
+    private readonly Dictionary<ulong, ShooterTag> _shooterTags = [];
+    private long _shooterTagSequence;
     private readonly Func<double> _clock;
     // Makes the weapon simulation of a new client, which tells the raid of its shots as the last one's did.
     private readonly Func<RaidWeapons, RaidWeapons> _newWeapons;

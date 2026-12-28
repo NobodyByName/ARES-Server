@@ -18,7 +18,7 @@ public sealed partial class PlayerChannels
     private const double TagLocationIntervalSeconds = 0.7;
 
     private ReliableKey? _taggingKey;
-    private Dictionary<ulong, (long Sequence, double LastSentAt)> _tagsSent = [];
+    private readonly Dictionary<ulong, (long Sequence, double LastSentAt)> _tagsSent = [];
 
     private void ServiceTagging(ReliableSender sender, double now)
     {
