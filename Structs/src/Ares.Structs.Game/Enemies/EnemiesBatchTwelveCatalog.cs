@@ -1106,6 +1106,6 @@ public static class EnemiesBatchTwelveCatalog
             null,
             null,
             null,
-            null)
+            null),
     ];
 }
