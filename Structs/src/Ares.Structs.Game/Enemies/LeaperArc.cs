@@ -34,6 +34,9 @@ public static class LeaperArc
         WindDownFailed: new CapabilityStatePath([2, 1]),
         Idle: new CapabilityStatePath([2, 34]));
 
+    // The lower halves of its legs, each searched on its own: front left, rear left, front right and rear right.
+    private static readonly int[] s_lowerLegParts = [23, 34, 45, 56];
+
     // Both jumps share their state machine's graph.
     private static readonly AbilityStates s_jumpStates = new(
         WindUp: new CapabilityStatePath([36, 18]),
@@ -70,7 +73,9 @@ public static class LeaperArc
     {
         GroundAgent = GroundAgents.Medium,
         PartPosesSlot = PartPosesSlot,
-        SearchedPart = ("Core", CorePartId),
+        SearchedPart = ("Scavengeable Part - CORE", CorePartId),
+        OtherSearchedParts = s_lowerLegParts,
+        OtherSearchedKinds = s_lowerLegParts.ToDictionary(part => part, _ => "Scavenge+Leg"),
         Jumps = [new ArcAbility(0, s_jumpStates), new ArcAbility(4, s_jumpStates)],
         Shockwaves = [new ArcAbility(1, ShockwaveStates), new ArcAbility(2, ShockwaveStates)],
     };
