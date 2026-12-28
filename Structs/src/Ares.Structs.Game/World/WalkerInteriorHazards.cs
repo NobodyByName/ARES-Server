@@ -204,26 +204,26 @@ public static class WalkerInteriorHazards
         Blueprints: WalkerInteriorClasses.Lasers,
         DamagePerBeam: 5.0,
         BurnEffect: Burning,
-        SweepCurve: new(
+        SweepCurve: new WalkerCurve(
             Package: "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Laser_01",
             IsCubic: true,
             Keys:
             [
-                new(0.0, 0.0, 0.0, 0.0),
-                new(3.0, 580.0, 0.0, 0.0),
-                new(8.0, 0.0, 0.0, 0.0),
+                new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
+                new WalkerCurveKey(3.0, 580.0, 0.0, 0.0),
+                new WalkerCurveKey(8.0, 0.0, 0.0, 0.0),
             ]),
-        RotationCurve: new(
+        RotationCurve: new WalkerCurve(
             Package: "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Laser_02",
             IsCubic: false,
             Keys:
             [
-                new(0.0, 0.0, 0.0, 0.0),
-                new(25.0, 360.0, 0.0, 0.0),
+                new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
+                new WalkerCurveKey(25.0, 360.0, 0.0, 0.0),
             ]),
-        Blocker: new(
+        Blocker: new WalkerLaserBlockerDefinition(
             Blueprint: "/Game/Pioneer/Interactables/MovingPlatforms/Collector/BP_LaserBlocker",
-            BoxExtentCm: new(160.0, 60.0, 60.0)),
+            BoxExtentCm: new Vector3D(160.0, 60.0, 60.0)),
         BeamSoundFadeSeconds: null,
         BeamSoundStartOffsetMax: null,
         ClipBeamsAgainstStaticGeometry: null,
@@ -239,23 +239,23 @@ public static class WalkerInteriorHazards
         KillboxCompactorActivationOffsetSeconds: 3.0,
         KillboxMachineryActivationOffsetSeconds: 5.5,
         PauseTimeSeconds: null,
-        TravelCurve: new(
+        TravelCurve: new WalkerCurve(
             Package: "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Compactor_01",
             IsCubic: true,
             Keys:
             [
-                new(0.0, 0.0, 0.0, 0.0),
-                new(30.0, 945.0, 8.68565e-06, 8.68565e-06),
+                new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
+                new WalkerCurveKey(30.0, 945.0, 8.68565e-06, 8.68565e-06),
             ]),
-        Volumes01: new(
-            KillboxCompactorExtentCm: new(100.0, 3060.0, 700.0),
+        Volumes01: new WalkerCompactorVolumes(
+            KillboxCompactorExtentCm: new Vector3D(100.0, 3060.0, 700.0),
             KillboxMachineryExtentXCm: 150.0,
             KillboxMachineryExtentYCm: 2320.0,
             KillboxMachineryExtentZCm: 100.0,
             TriggerboxExtentXCm: 950.0,
             TriggerboxExtentYCm: 3100.0),
-        Volumes02: new(
-            KillboxCompactorExtentCm: new(150.0, 3060.0, 150.0),
+        Volumes02: new WalkerCompactorVolumes(
+            KillboxCompactorExtentCm: new Vector3D(150.0, 3060.0, 150.0),
             KillboxMachineryExtentXCm: 296.131,
             KillboxMachineryExtentYCm: 2320.0,
             KillboxMachineryExtentZCm: null,
@@ -268,23 +268,23 @@ public static class WalkerInteriorHazards
         Blueprint: WalkerInteriorClasses.Electrofields[0],
         StunEffect: CollectorStun,
         BurnEffect: CollectorBurn01,
-        FastRotationCurve: new(
+        FastRotationCurve: new WalkerCurve(
             Package: "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Electrofield_01",
             IsCubic: false,
             Keys:
             [
-                new(0.0, 0.0, 0.0, 0.0),
-                new(2.0, 360.0, 0.0, 0.0),
+                new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
+                new WalkerCurveKey(2.0, 360.0, 0.0, 0.0),
             ]),
-        SlowRotationCurve: new(
+        SlowRotationCurve: new WalkerCurve(
             Package: "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Electrofield_02",
             IsCubic: true,
             Keys:
             [
-                new(0.0, 0.0, 128.034, 128.034),
-                new(12.0, 360.0, 1.11931e-05, 1.11931e-05),
+                new WalkerCurveKey(0.0, 0.0, 128.034, 128.034),
+                new WalkerCurveKey(12.0, 360.0, 1.11931e-05, 1.11931e-05),
             ]),
-        BlockerDimensionsCm: new(1400.0, 700.0, 600.0),
+        BlockerDimensionsCm: new Vector3D(1400.0, 700.0, 600.0),
         TriggerHalfHeightCm: 3000.0,
         TriggerRadiusCm: 950.0,
         TriggerRelativeLocationZCm: 2050.0,
@@ -299,7 +299,7 @@ public static class WalkerInteriorHazards
         IsCubic: true,
         Keys:
         [
-            new(0.0, 0.0, -113.199, 0.0),
-            new(8.0, -1800.0, 0.0, 0.0),
+            new WalkerCurveKey(0.0, 0.0, -113.199, 0.0),
+            new WalkerCurveKey(8.0, -1800.0, 0.0, 0.0),
         ]);
 }
