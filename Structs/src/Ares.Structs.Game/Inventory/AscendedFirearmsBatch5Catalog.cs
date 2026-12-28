@@ -135,14 +135,14 @@ public static class AscendedFirearmsBatch5Catalog
         "Item.Flag.Upgraded",
         "Online.Release.2.0",
         "ItemSkin.ItemType.SkinnableItem",
-        "ItemSkin.SkinnableItem.PistolSilenced01"
+        "ItemSkin.SkinnableItem.PistolSilenced01",
     ];
 
     private static readonly ImmutableArray<string> s_hairpinQuestTags =
     [
         "Quest.Groups.Items.AllWeapons",
         "Quest.Groups.Items.LightAmmoWeapon",
-        "Quest.Groups.Items.SpecificWeapon.Hairpin"
+        "Quest.Groups.Items.SpecificWeapon.Hairpin",
     ];
 
     private static readonly ImmutableArray<string> s_cantoSkinnableTags =
@@ -151,21 +151,21 @@ public static class AscendedFirearmsBatch5Catalog
         "Item.Flag.Upgraded",
         "Online.Release.2.0",
         "ItemSkin.ItemType.SkinnableItem",
-        "ItemSkin.SkinnableItem.SMGMedium01"
+        "ItemSkin.SkinnableItem.SMGMedium01",
     ];
 
     private static readonly ImmutableArray<string> s_cantoCarbineTags =
     [
         "Mod.Visual.Mag.SMG.Medium",
         "Item.Flag.Upgraded",
-        "Online.Release.2.0"
+        "Online.Release.2.0",
     ];
 
     private static readonly ImmutableArray<string> s_cantoQuestTags =
     [
         "Quest.Groups.Items.AllWeapons",
         "Quest.Groups.Items.MediumAmmoWeapon",
-        "Quest.Groups.Items.SpecificWeapon.Canto"
+        "Quest.Groups.Items.SpecificWeapon.Canto",
     ];
 
     private static readonly ImmutableArray<string> s_ilToroTags =
@@ -173,7 +173,7 @@ public static class AscendedFirearmsBatch5Catalog
         "ItemSkin.ItemType.SkinnableItem",
         "ItemSkin.SkinnableItem.ShotgunPumpAction01",
         "Item.Flag.Upgraded",
-        "Online.Release.2.0"
+        "Online.Release.2.0",
     ];
 
     private static readonly ImmutableArray<string> s_ilToroQuestTags =
@@ -181,11 +181,11 @@ public static class AscendedFirearmsBatch5Catalog
         "Quest.Groups.Items.AllWeapons",
         "Quest.Groups.Items.ShotgunAmmoWeapon",
         "Quest.Groups.Items.SpecificWeapon.IlToro",
-        "Quest.Groups.Items.Shotguns"
+        "Quest.Groups.Items.Shotguns",
     ];
 
     /// <summary>Pistol_Silenced_01_IncendiaryRounds — Hairpin upgraded permutation.</summary>
-    public static AscendedFirearmBatch5Definition Pistol_Silenced_01_IncendiaryRounds { get; } = new(
+    public static AscendedFirearmBatch5Definition PistolSilenced01IncendiaryRounds { get; } = new(
         Name: "Pistol_Silenced_01_IncendiaryRounds",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/Pistol_Silenced_01/Ascended/Permutations/DA_Item_Pistol_Silenced_01_IncendiaryRounds",
         ItemClass: "/Game/Pioneer/Items/Firearms/Pistol_Silenced_01/Ascended/Permutations/BP_Item_Pistol_Silenced_01_IncendiaryRounds.BP_Item_Pistol_Silenced_01_IncendiaryRounds_C",
@@ -227,7 +227,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Pistol_Silenced_01_SemiAuto — Hairpin upgraded permutation.</summary>
-    public static AscendedFirearmBatch5Definition Pistol_Silenced_01_SemiAuto { get; } = new(
+    public static AscendedFirearmBatch5Definition PistolSilenced01SemiAuto { get; } = new(
         Name: "Pistol_Silenced_01_SemiAuto",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/Pistol_Silenced_01/Ascended/Permutations/DA_Item_Pistol_Silenced_01_SemiAuto",
         ItemClass: "/Game/Pioneer/Items/Firearms/Pistol_Silenced_01/Ascended/Permutations/BP_Item_Pistol_Silenced_01_SemiAuto.BP_Item_Pistol_Silenced_01_SemiAuto_C",
@@ -269,7 +269,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Pistol_Silenced_01_SemiAuto_SprintShooting — Hairpin upgraded permutation.</summary>
-    public static AscendedFirearmBatch5Definition Pistol_Silenced_01_SemiAuto_SprintShooting { get; } = new(
+    public static AscendedFirearmBatch5Definition PistolSilenced01SemiAutoSprintShooting { get; } = new(
         Name: "Pistol_Silenced_01_SemiAuto_SprintShooting",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/Pistol_Silenced_01/Ascended/Permutations/DA_Item_Pistol_Silenced_01_SemiAuto_SprintShooting",
         ItemClass: "/Game/Pioneer/Items/Firearms/Pistol_Silenced_01/Ascended/Permutations/BP_Item_Pistol_Silenced_01_SemiAuto_SprintShooting.BP_Item_Pistol_Silenced_01_SemiAuto_SprintShooting_C",
@@ -311,7 +311,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SMG_Medium_01_Ascended — Canto base upgraded variation.</summary>
-    public static AscendedFirearmBatch5Definition SMG_Medium_01_Ascended { get; } = new(
+    public static AscendedFirearmBatch5Definition SmgMedium01Ascended { get; } = new(
         Name: "SMG_Medium_01_Ascended",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/DA_Item_SMG_Medium_01_Ascended",
         ItemClass: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/BP_Item_SMG_Medium_01_Ascended.BP_Item_SMG_Medium_01_Ascended_C",
@@ -353,7 +353,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SMG_Medium_01_Carbine — Canto carbine permutation (no <c>SkinSlot</c>).</summary>
-    public static AscendedFirearmBatch5Definition SMG_Medium_01_Carbine { get; } = new(
+    public static AscendedFirearmBatch5Definition SmgMedium01Carbine { get; } = new(
         Name: "SMG_Medium_01_Carbine",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/DA_Item_SMG_Medium_01_Carbine",
         ItemClass: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/BP_Item_SMG_Medium_01_Carbine.BP_Item_SMG_Medium_01_Carbine_C",
@@ -395,7 +395,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SMG_Medium_01_IncendiaryRounds — Canto incendiary rounds permutation.</summary>
-    public static AscendedFirearmBatch5Definition SMG_Medium_01_IncendiaryRounds { get; } = new(
+    public static AscendedFirearmBatch5Definition SmgMedium01IncendiaryRounds { get; } = new(
         Name: "SMG_Medium_01_IncendiaryRounds",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/DA_Item_SMG_Medium_01_IncendiaryRounds",
         ItemClass: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/BP_Item_SMG_Medium_01_IncendiaryRounds.BP_Item_SMG_Medium_01_IncendiaryRounds_C",
@@ -437,7 +437,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SMG_Medium_01_IncendiaryRounds_Carbine — Canto incendiary rounds carbine permutation (no <c>SkinSlot</c>).</summary>
-    public static AscendedFirearmBatch5Definition SMG_Medium_01_IncendiaryRounds_Carbine { get; } = new(
+    public static AscendedFirearmBatch5Definition SmgMedium01IncendiaryRoundsCarbine { get; } = new(
         Name: "SMG_Medium_01_IncendiaryRounds_Carbine",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/DA_Item_SMG_Medium_01_IncendiaryRounds_Carbine",
         ItemClass: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/BP_Item_SMG_Medium_01_IncendiaryRounds_Carbine.BP_Item_SMG_Medium_01_IncendiaryRounds_Carbine_C",
@@ -479,7 +479,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SMG_Medium_01_IncendiaryRounds_SprintShooting — Canto incendiary rounds sprint-shooting permutation.</summary>
-    public static AscendedFirearmBatch5Definition SMG_Medium_01_IncendiaryRounds_SprintShooting { get; } = new(
+    public static AscendedFirearmBatch5Definition SmgMedium01IncendiaryRoundsSprintShooting { get; } = new(
         Name: "SMG_Medium_01_IncendiaryRounds_SprintShooting",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/DA_Item_SMG_Medium_01_IncendiaryRounds_SprintShooting",
         ItemClass: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/BP_Item_SMG_Medium_01_IncendiaryRounds_SprintShooting.BP_Item_SMG_Medium_01_IncendiaryRounds_SprintShooting_C",
@@ -521,7 +521,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>SMG_Medium_01_SprintShooting — Canto sprint-shooting permutation.</summary>
-    public static AscendedFirearmBatch5Definition SMG_Medium_01_SprintShooting { get; } = new(
+    public static AscendedFirearmBatch5Definition SmgMedium01SprintShooting { get; } = new(
         Name: "SMG_Medium_01_SprintShooting",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/DA_Item_SMG_Medium_01_SprintShooting",
         ItemClass: "/Game/Pioneer/Items/Firearms/SMG_Medium_01/Ascended/Permutations/BP_Item_SMG_Medium_01_SprintShooting.BP_Item_SMG_Medium_01_SprintShooting_C",
@@ -563,7 +563,7 @@ public static class AscendedFirearmsBatch5Catalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Shotgun_PumpAction_01_Ascended — IlToro base upgraded variation.</summary>
-    public static AscendedFirearmBatch5Definition Shotgun_PumpAction_01_Ascended { get; } = new(
+    public static AscendedFirearmBatch5Definition ShotgunPumpAction01Ascended { get; } = new(
         Name: "Shotgun_PumpAction_01_Ascended",
         DataAssetPackage: "/Game/Pioneer/Items/Firearms/Shotgun_PumpAction_01/Ascended/DA_Item_Shotgun_PumpAction_01_Ascended",
         ItemClass: "/Game/Pioneer/Items/Firearms/Shotgun_PumpAction_01/Ascended/BP_Item_Shotgun_PumpAction_01_Ascended.BP_Item_Shotgun_PumpAction_01_Ascended_C",
@@ -607,15 +607,15 @@ public static class AscendedFirearmsBatch5Catalog
     /// <summary>All ten verified Ascended/upgraded firearm definitions from batch 5.</summary>
     public static ImmutableArray<AscendedFirearmBatch5Definition> All { get; } =
     [
-        Pistol_Silenced_01_IncendiaryRounds,
-        Pistol_Silenced_01_SemiAuto,
-        Pistol_Silenced_01_SemiAuto_SprintShooting,
-        SMG_Medium_01_Ascended,
-        SMG_Medium_01_Carbine,
-        SMG_Medium_01_IncendiaryRounds,
-        SMG_Medium_01_IncendiaryRounds_Carbine,
-        SMG_Medium_01_IncendiaryRounds_SprintShooting,
-        SMG_Medium_01_SprintShooting,
-        Shotgun_PumpAction_01_Ascended
+        PistolSilenced01IncendiaryRounds,
+        PistolSilenced01SemiAuto,
+        PistolSilenced01SemiAutoSprintShooting,
+        SmgMedium01Ascended,
+        SmgMedium01Carbine,
+        SmgMedium01IncendiaryRounds,
+        SmgMedium01IncendiaryRoundsCarbine,
+        SmgMedium01IncendiaryRoundsSprintShooting,
+        SmgMedium01SprintShooting,
+        ShotgunPumpAction01Ascended,
     ];
 }

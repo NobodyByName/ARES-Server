@@ -43,9 +43,9 @@ public sealed class AscendedFirearmsBatch5CatalogTests
     {
         AscendedFirearmBatch5Definition[] hairpins =
         [
-            AscendedFirearmsBatch5Catalog.Pistol_Silenced_01_IncendiaryRounds,
-            AscendedFirearmsBatch5Catalog.Pistol_Silenced_01_SemiAuto,
-            AscendedFirearmsBatch5Catalog.Pistol_Silenced_01_SemiAuto_SprintShooting
+            AscendedFirearmsBatch5Catalog.PistolSilenced01IncendiaryRounds,
+            AscendedFirearmsBatch5Catalog.PistolSilenced01SemiAuto,
+            AscendedFirearmsBatch5Catalog.PistolSilenced01SemiAutoSprintShooting,
         ];
 
         Assert.All(hairpins, item =>
@@ -62,7 +62,7 @@ public sealed class AscendedFirearmsBatch5CatalogTests
             Assert.Equal(-10, item.SkinSlotImport);
         });
 
-        AscendedFirearmBatch5Definition ilToro = AscendedFirearmsBatch5Catalog.Shotgun_PumpAction_01_Ascended;
+        AscendedFirearmBatch5Definition ilToro = AscendedFirearmsBatch5Catalog.ShotgunPumpAction01Ascended;
         Assert.Equal(8.0, ilToro.Weight);
         Assert.Null(ilToro.CanDrop);
         Assert.Equal(0.85, ilToro.EquipTime);
@@ -78,9 +78,11 @@ public sealed class AscendedFirearmsBatch5CatalogTests
     [Fact]
     public void Canto_variants_distinguish_carbine_imports_crosshair_and_null_SkinSlot()
     {
-        AscendedFirearmBatch5Definition[] cantos = AscendedFirearmsBatch5Catalog.All
-            .Where(item => string.Equals(item.DialogueObjectTag, "DialogueBucketParameter.Item.Weapon.Canto", StringComparison.Ordinal))
-            .ToArray();
+        AscendedFirearmBatch5Definition[] cantos =
+        [
+            .. AscendedFirearmsBatch5Catalog.All
+                .Where(item => string.Equals(item.DialogueObjectTag, "DialogueBucketParameter.Item.Weapon.Canto", StringComparison.Ordinal)),
+        ];
 
         Assert.Equal(6, cantos.Length);
         Assert.All(cantos, item =>
@@ -95,8 +97,8 @@ public sealed class AscendedFirearmsBatch5CatalogTests
 
         AscendedFirearmBatch5Definition[] carbines =
         [
-            AscendedFirearmsBatch5Catalog.SMG_Medium_01_Carbine,
-            AscendedFirearmsBatch5Catalog.SMG_Medium_01_IncendiaryRounds_Carbine
+            AscendedFirearmsBatch5Catalog.SmgMedium01Carbine,
+            AscendedFirearmsBatch5Catalog.SmgMedium01IncendiaryRoundsCarbine,
         ];
 
         Assert.All(carbines, item =>
@@ -110,9 +112,11 @@ public sealed class AscendedFirearmsBatch5CatalogTests
             Assert.DoesNotContain("ItemSkin.ItemType.SkinnableItem", item.Tags);
         });
 
-        AscendedFirearmBatch5Definition[] nonCarbines = cantos
-            .Where(item => !item.Name.Contains("Carbine", StringComparison.Ordinal))
-            .ToArray();
+        AscendedFirearmBatch5Definition[] nonCarbines =
+        [
+            .. cantos
+                .Where(item => !item.Name.Contains("Carbine", StringComparison.Ordinal)),
+        ];
 
         Assert.Equal(4, nonCarbines.Length);
         Assert.All(nonCarbines, item =>
