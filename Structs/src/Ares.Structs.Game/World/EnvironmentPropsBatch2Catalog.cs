@@ -62,7 +62,7 @@ public static class EnvironmentPropsBatch2Catalog
 {
     /// <summary>All 19 decoded loot container prop assets in batch 2 (preserving verbatim <c>Antenaa</c> spelling).</summary>
     public static ImmutableArray<EnvironmentPropsBatch2LootContainerDefinition> AllLootContainers { get; } = ImmutableArray.Create<EnvironmentPropsBatch2LootContainerDefinition>(
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_WheelBarrow_01",
             "/Game/Pioneer/Environment/Props/Construction/Wheelbarrow_01/DA_LootContainer_WheelBarrow_01",
             "Socket.LootContainer.Industrial.Wheelbarrow01",
@@ -71,7 +71,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_CUL_MuseumCrate_01_A",
             "/Game/Pioneer/Environment/Props/CulturalArchives/MuseumCrate_01/DA_LootContainer_CUL_MuseumCrate_01_A",
             "Socket.LootContainer.OldWorld.MuseumCrate_01.Lid_01",
@@ -80,7 +80,7 @@ public static class EnvironmentPropsBatch2Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_CUL_MuseumCrate_02_A",
             "/Game/Pioneer/Environment/Props/CulturalArchives/MuseumCrate_02/DA_LootContainer_CUL_MuseumCrate_02_A",
             "Socket.LootContainer.OldWorld.MuseumCrate_02.Lid_01",
@@ -89,7 +89,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_OldMovieProjectorLid_01_A",
             "/Game/Pioneer/Environment/Props/CulturalArchives/OldMovieProjector_01/DA_LootContainer_OldMovieProjectorLid_01_A",
             "Socket.LootContainer.Electrical.OldMovieProjector",
@@ -98,7 +98,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_StudyDesk_A",
             "/Game/Pioneer/Environment/Props/CulturalArchives/StudyDesk_01/DA_LootContainer_StudyDesk_A",
             "Socket.LootContainer.OldWorld.StudyDesk.Lid_01",
@@ -107,7 +107,7 @@ public static class EnvironmentPropsBatch2Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_StudyDesk_B",
             "/Game/Pioneer/Environment/Props/CulturalArchives/StudyDesk_01/DA_LootContainer_StudyDesk_B",
             "Socket.LootContainer.OldWorld.StudyDesk.Lid_02",
@@ -116,7 +116,7 @@ public static class EnvironmentPropsBatch2Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_StudyDesk_C",
             "/Game/Pioneer/Environment/Props/CulturalArchives/StudyDesk_01/DA_LootContainer_StudyDesk_C",
             "Socket.LootContainer.OldWorld.StudyDesk.Lid_03",
@@ -125,7 +125,7 @@ public static class EnvironmentPropsBatch2Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_StudyDesk_D",
             "/Game/Pioneer/Environment/Props/CulturalArchives/StudyDesk_01/DA_LootContainer_StudyDesk_D",
             "Socket.LootContainer.OldWorld.StudyDesk.Lid_04",
@@ -134,7 +134,7 @@ public static class EnvironmentPropsBatch2Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Fertilizer",
             "/Game/Pioneer/Environment/Props/Dam/Planter_01/DA_LootContainer_Fertilizer",
             "Socket.LootContainer.Nature.Fertilizer",
@@ -143,7 +143,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Moss",
             "/Game/Pioneer/Environment/Props/Dam/WaterTank_01/DA_LootContainer_Moss",
             "Socket.LootContainer.Nature.WaterTank",
@@ -152,7 +152,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Antenaa_XL_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Government/Antenna_XL_01/DA_LootContainer_Antenaa_XL_01_Lid_01_A",
             "Socket.LootContainer.Electrical.AntennaXL.Lid01",
@@ -161,7 +161,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Antenaa_XL_01_Lid_02_A",
             "/Game/Pioneer/Environment/Props/Government/Antenna_XL_01/DA_LootContainer_Antenaa_XL_01_Lid_02_A",
             "Socket.LootContainer.Electrical.AntennaXL.Lid02",
@@ -170,7 +170,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Gvt_BinTrash_01_A",
             "/Game/Pioneer/Environment/Props/Government/BinTrash_01/DA_LootContainer_Gvt_BinTrash_01_A",
             "Socket.LootContainer.Commercial.Gvt.Trashbin",
@@ -178,10 +178,10 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch2MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Government/BinTrash_01/MI_Gvt_BinTrash_01_C.MI_Gvt_BinTrash_01_C", null),
-                new("/Game/Pioneer/Environment/Props/Government/BinTrash_01/MI_FZT_Gvt_BinTrash_01_A.MI_FZT_Gvt_BinTrash_01_A", null)),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/BinTrash_01/MI_Gvt_BinTrash_01_C.MI_Gvt_BinTrash_01_C", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/BinTrash_01/MI_FZT_Gvt_BinTrash_01_A.MI_FZT_Gvt_BinTrash_01_A", null)),
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Gvt_CenterBench_M_01_A",
             "/Game/Pioneer/Environment/Props/Government/CenterBench_M_01/DA_LootContainer_Gvt_CenterBench_M_01_A",
             "Socket.LootContainer.Commercial.Centerbench.Drawers",
@@ -190,7 +190,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Gvt_Computer_01_A",
             "/Game/Pioneer/Environment/Props/Government/Computer_01/DA_LootContainer_Gvt_Computer_01_A",
             "Socket.LootContainer.Tech.Computer02.Screen",
@@ -199,7 +199,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Gvt_Computer_03",
             "/Game/Pioneer/Environment/Props/Government/Computer_03/DA_LootContainer_Gvt_Computer_03",
             "Socket.LootContainer.Tech.Computer03.Panel",
@@ -207,10 +207,10 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             1,
             ImmutableArray.Create<EnvironmentPropsBatch2MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Government/Computer_03/MI_Gvt_Computer_03_A_Clean.MI_Gvt_Computer_03_A_Clean", null),
-                new("/Game/Pioneer/Environment/Props/Government/Computer_03/MI_FZT_Gvt_Computer_03_A.MI_FZT_Gvt_Computer_03_A", null)),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Computer_03/MI_Gvt_Computer_03_A_Clean.MI_Gvt_Computer_03_A_Clean", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Computer_03/MI_FZT_Gvt_Computer_03_A.MI_FZT_Gvt_Computer_03_A", null)),
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_Gvt_Desk_01",
             "/Game/Pioneer/Environment/Props/Government/Desk_01/DA_LootContainer_Gvt_Desk_01",
             "Socket.LootContainer.Commercial.GvtDesk.Drawer",
@@ -218,15 +218,15 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch2MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_A_Blue.MI_Gvt_Desk_01_A_Blue", null),
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_Corner_A_Blue.MI_Gvt_Desk_01_Corner_A_Blue", null),
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_A_Green.MI_Gvt_Desk_01_A_Green", null),
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_A_Red.MI_Gvt_Desk_01_A_Red", null),
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_Corner_A_Red.MI_Gvt_Desk_01_Corner_A_Red", null),
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_SpaceTravelCo.MI_Gvt_Desk_01_SpaceTravelCo", null),
-                new("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_Corner_A_SpaceTravelCo.MI_Gvt_Desk_01_Corner_A_SpaceTravelCo", null)),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_A_Blue.MI_Gvt_Desk_01_A_Blue", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_Corner_A_Blue.MI_Gvt_Desk_01_Corner_A_Blue", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_A_Green.MI_Gvt_Desk_01_A_Green", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_A_Red.MI_Gvt_Desk_01_A_Red", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_Corner_A_Red.MI_Gvt_Desk_01_Corner_A_Red", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_SpaceTravelCo.MI_Gvt_Desk_01_SpaceTravelCo", null),
+                new EnvironmentPropsBatch2MaterialOverride("/Game/Pioneer/Environment/Props/Government/Desk_01/MI_Gvt_Desk_01_Corner_A_SpaceTravelCo.MI_Gvt_Desk_01_Corner_A_SpaceTravelCo", null)),
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_FloodlightTower_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Government/FloodlightTower_01/DA_LootContainer_FloodlightTower_01_Lid_01_A",
             "Socket.LootContainer.Electrical.FloodLight.Lid01",
@@ -235,7 +235,7 @@ public static class EnvironmentPropsBatch2Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch2MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch2LootContainerDefinition(
             "DA_LootContainer_FloodlightTower_01_Lid_02_A",
             "/Game/Pioneer/Environment/Props/Government/FloodlightTower_01/DA_LootContainer_FloodlightTower_01_Lid_02_A",
             "Socket.LootContainer.Electrical.FloodLight.Lid02",
@@ -248,11 +248,11 @@ public static class EnvironmentPropsBatch2Catalog
 
     /// <summary>All 5 decoded <c>DA_Persistence_Workshop*</c> assets in batch 2.</summary>
     public static ImmutableArray<EnvironmentPropsBatch2PersistenceDefinition> AllWorkshopPersistence { get; } = ImmutableArray.Create<EnvironmentPropsBatch2PersistenceDefinition>(
-        new("DA_Persistence_Workshop", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop", "Online.Item.Workshop", -214902808),
-        new("DA_Persistence_Workshop_Room_A_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_A_01", "Online.Item.Workshop.Room.A_01", -725542566),
-        new("DA_Persistence_Workshop_Room_B_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_B_01", "Online.Item.Workshop.Room.B_01", -159098122),
-        new("DA_Persistence_Workshop_Room_C_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_C_01", "Online.Item.Workshop.Room.C_01", -1462300809),
-        new("DA_Persistence_Workshop_Room_D_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_D_01", "Online.Item.Workshop.Room.D_01", 13529440)
+        new EnvironmentPropsBatch2PersistenceDefinition("DA_Persistence_Workshop", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop", "Online.Item.Workshop", -214902808),
+        new EnvironmentPropsBatch2PersistenceDefinition("DA_Persistence_Workshop_Room_A_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_A_01", "Online.Item.Workshop.Room.A_01", -725542566),
+        new EnvironmentPropsBatch2PersistenceDefinition("DA_Persistence_Workshop_Room_B_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_B_01", "Online.Item.Workshop.Room.B_01", -159098122),
+        new EnvironmentPropsBatch2PersistenceDefinition("DA_Persistence_Workshop_Room_C_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_C_01", "Online.Item.Workshop.Room.C_01", -1462300809),
+        new EnvironmentPropsBatch2PersistenceDefinition("DA_Persistence_Workshop_Room_D_01", "/Game/Pioneer/Environment/Props/FrontEnd/Chambers/DA_Persistence_Workshop_Room_D_01", "Online.Item.Workshop.Room.D_01", 13529440)
     );
 
     /// <summary>Decoded <c>DA_VoidSpaceBackgroundSettings</c> asset in batch 2.</summary>
@@ -264,10 +264,10 @@ public static class EnvironmentPropsBatch2Catalog
         3,
         null,
         ImmutableArray.Create<EnvironmentPropsBatch2SceneFogSetting>(
-            new("FE.Background.Character.Void.Customization", false),
-            new("FE.Background.Character.Void.Customization.Emote", false),
-            new("FE.Background.Character.Void.Ground", true),
-            new("FE.Background.Character.Void.Customization.RaiderTool", false)),
+            new EnvironmentPropsBatch2SceneFogSetting("FE.Background.Character.Void.Customization", false),
+            new EnvironmentPropsBatch2SceneFogSetting("FE.Background.Character.Void.Customization.Emote", false),
+            new EnvironmentPropsBatch2SceneFogSetting("FE.Background.Character.Void.Ground", true),
+            new EnvironmentPropsBatch2SceneFogSetting("FE.Background.Character.Void.Customization.RaiderTool", false)),
         ImmutableArray.Create(
             "UI.Nav.Store.Bundle",
             "UI.Nav.LiveEventRewards",
