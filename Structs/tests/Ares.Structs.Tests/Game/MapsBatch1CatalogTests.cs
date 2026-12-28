@@ -12,8 +12,8 @@ public sealed class MapsBatch1CatalogTests
         Assert.Equal(25, all.Count);
         Assert.Equal(25, all.Select(entry => entry.PackageName).Distinct(StringComparer.Ordinal).Count());
         Assert.All(all, entry => Assert.StartsWith("/Game/Pioneer/Maps/", entry.AssetPath, StringComparison.Ordinal));
-        Assert.Equal(17, all.Count(entry => entry.SchemaStatus == "complete" && entry.OuterWrapperSchemaStatus is null));
-        Assert.Equal(4, all.Count(entry => entry.SchemaStatus == "complete" && entry.OuterWrapperSchemaStatus is not null));
+        Assert.Equal(17, all.Count(entry => entry is { SchemaStatus: "complete", OuterWrapperSchemaStatus: null }));
+        Assert.Equal(4, all.Count(entry => entry is { SchemaStatus: "complete", OuterWrapperSchemaStatus: not null }));
         Assert.Equal(4, all.Count(entry => entry.SchemaStatus.StartsWith("error:", StringComparison.Ordinal)));
     }
 
