@@ -102,7 +102,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Extended Shotgun Mag III (+6 ClipSize) — <c>MagazineShotgun_Extended_03</c>.</summary>
     public static ExtractedMuzzleModDefinition MagazineShotgunExtended03 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "MagazineShotgun_Extended_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/BP_Item_WeaponMod_MagazineShotgun_Extended_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/DA_Item_WeaponMod_MagazineShotgun_Extended_03",
@@ -143,7 +143,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Muzzle Brake I (0.85x Horizontal/Vertical recoil) — <c>Muzzle_Brake_01</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleBrake01 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_Brake_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/BP_Item_WeaponMod_Muzzle_Brake_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_Item_WeaponMod_Muzzle_Brake_01",
@@ -184,7 +184,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Muzzle Brake II (0.8x Horizontal/Vertical recoil) — <c>Muzzle_Brake_02</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleBrake02 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_Brake_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_02/BP_Item_WeaponMod_Muzzle_Brake_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_02/DA_Item_WeaponMod_Muzzle_Brake_02",
@@ -225,7 +225,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Muzzle Brake III (0.75x Horizontal/Vertical recoil, 1.2x BurnRate) — <c>Muzzle_Brake_03</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleBrake03 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_Brake_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_03/BP_Item_WeaponMod_Muzzle_Brake_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_03/DA_Item_WeaponMod_Muzzle_Brake_03",
@@ -266,7 +266,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Compensator I (0.9x FireDispersionMax, 0.8x FireDispersionGain) — <c>Muzzle_Compensator_01</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleCompensator01 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_Compensator_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_01/BP_Item_WeaponMod_Muzzle_Compensator_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_01/DA_Item_WeaponMod_Muzzle_Compensator_01",
@@ -307,7 +307,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Compensator II (0.8x FireDispersionMax, 0.6x FireDispersionGain) — <c>Muzzle_Compensator_02</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleCompensator02 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_Compensator_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_02/BP_Item_WeaponMod_Muzzle_Compensator_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_02/DA_Item_WeaponMod_Muzzle_Compensator_02",
@@ -348,7 +348,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Compensator III (0.7x FireDispersionMax, 0.39999998x FireDispersionGain, 1.2x BurnRate) — <c>Muzzle_Compensator_03</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleCompensator03 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_Compensator_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_03/BP_Item_WeaponMod_Muzzle_Compensator_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_03/DA_Item_WeaponMod_Muzzle_Compensator_03",
@@ -389,7 +389,7 @@ public static class ExtractedMuzzleMods
 
     /// <summary>Extended Barrel I (1.1x LaunchSpeed, 0.95x FalloffDistance) — <c>Muzzle_ExtendedBarrel_01</c>.</summary>
     public static ExtractedMuzzleModDefinition MuzzleExtendedBarrel01 { get; } =
-        new ExtractedMuzzleModDefinition(
+        new(
             Name: "Muzzle_ExtendedBarrel_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_01/BP_Item_WeaponMod_Muzzle_ExtendedBarrel_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_01/DA_Item_WeaponMod_Muzzle_ExtendedBarrel_01",
