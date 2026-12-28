@@ -67,6 +67,9 @@ comment. Edit the description or push a change, and the comment is updated; when
 as ready again, which runs all checks once more. The check can be wrong, most of all about game data. Say so in a
 comment, and a maintainer takes a look.
 
+Labels are set by themselves: the kind from the type in the title (as in [commit messages](#commit-messages)), the area
+from the changed files, and what is still open, such as `needs work` or `conflicts`.
+
 ## Commit messages
 
 Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), with the

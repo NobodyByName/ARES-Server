@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { test } from "node:test";
 import {
-    LIVE_TEST_LABEL, RULES_START, STATUS, WAIVED_LABEL, addedLines, check, connect, findPull, fixedComment, isGameData, mentionedNumbers, parseDescription,
-    problemsOf, withoutComments,
+    CONFLICTS_LABEL, DATA_LABEL, LIVE_TEST_LABEL, RULES_START, STATUS, WAIVED_LABEL, WORK_LABEL, addedLines, check, connect, findPull, fixedComment, isGameData,
+    labelConflicts, labelsOf, mentionedNumbers, parseDescription, parseNumbers, problemsOf, withoutComments,
 } from "./check-pull-request.mjs";
 
 const repository = "owner/ares";
@@ -125,12 +125,17 @@ test("huge hostile descriptions are read quickly", () => {
     assert.ok(performance.now() - start < 5000);
 });
 
+const allLabels = [
+    "enhancement", "bug", "documentation", "tests", "build", "cleanup", "area: host", "area: raid", "area: extractor", "area: structs", "area: common",
+    "area: content", LIVE_TEST_LABEL, WORK_LABEL, DATA_LABEL, CONFLICTS_LABEL,
+];
+
 /** A GitHub that holds one pull request and remembers what was written to it. */
-function fakeGitHub({ pull, comments = [], files = small, issues = {}, refuseDraft = false, failing = () => false }) {
+function fakeGitHub({ pull, comments = [], files = small, issues = {}, refuseDraft = false, failing = () => false, labels = allLabels }) {
     const state = {
         pull: {
             number: 7, node_id: "PR_7", state: "open", draft: false, created_at: "2027-01-05T10:00:00Z", user: { login: "someone" }, title: "", labels: [],
-            head: { sha: "c0ffee", ref: "doors", repo: { id: 42 } }, ...pull,
+            mergeable: null, base: { ref: "main" }, head: { sha: "c0ffee", ref: "doors", repo: { id: 42 } }, ...pull,
         },
         comments: comments.map((comment, i) => ({ id: i + 1, user: { login: "github-actions[bot]" }, ...comment })),
         runs: [],
@@ -161,7 +166,12 @@ function fakeGitHub({ pull, comments = [], files = small, issues = {}, refuseDra
             return found;
         },
         async all(path) {
-            return structuredClone({ [`${issue}/comments`]: state.comments, [`${issue}/events`]: state.events }[path] ?? files);
+            return structuredClone({
+                [`${issue}/comments`]: state.comments,
+                [`${issue}/events`]: state.events,
+                [`/repos/${repository}/pulls/7/files`]: files,
+                [`/repos/${repository}/labels`]: labels.map(name => ({ name })),
+            }[path]);
         },
         async send(method, path, body) {
             if (path === `/repos/${repository}/statuses/${state.pull.head.sha}`) {
@@ -171,6 +181,7 @@ function fakeGitHub({ pull, comments = [], files = small, issues = {}, refuseDra
                 return;
             }
             state.writes.push(`${method} ${path.replace(`/repos/${repository}/issues`, "")}`);
+            if (path.includes("/labels") && failing(path)) throw new Error("failed");
             if (path.includes("/comments")) {
                 if (failing(path)) throw new Error("failed");
                 let comment = state.comments.find(({ id }) => path.endsWith(`/comments/${id}`));
@@ -180,7 +191,7 @@ function fakeGitHub({ pull, comments = [], files = small, issues = {}, refuseDra
             if (method === "POST") state.pull.labels.push(...body.labels.map(name => ({ name })));
             else state.pull.labels = state.pull.labels.filter(label => !path.endsWith(encodeURIComponent(label.name)));
         },
-        async mutate(query, variables) {
+        async query(query, variables) {
             assert.match(query, /convertPullRequestToDraft/);
             assert.deepEqual(variables, { id: "PR_7" });
             if (refuseDraft) throw new Error("Resource not accessible by integration");
@@ -195,7 +206,15 @@ const run = async github => {
     github.writes.length = 0;
     github.status = undefined;
     await check(github, repository, 7, line => log.push(line));
-    return { passed: github.status === "success", status: github.status, log: log.join("\n"), writes: [...github.writes] };
+    const isLabel = write => write.includes("/labels");
+    return {
+        passed: github.status === "success",
+        status: github.status,
+        log: log.join("\n"),
+        writes: github.writes.filter(write => !isLabel(write)),
+        labelWrites: github.writes.filter(isLabel),
+        labels: github.pull.labels.map(label => label.name),
+    };
 };
 
 const old = "2026-12-28T10:59:59Z";
@@ -308,13 +327,16 @@ test("the pull request of a run is found by its fork, branch and newest commit",
 
 test("the rules pass on drafts, old and dependency pull requests", async () => {
     for (const pull of [{ draft: true }, { created_at: old }, { user: { login: "dependabot[bot]" } }]) {
-        const { passed, writes } = await run(fakeGitHub({ pull: { body: "", labels: [{ name: LIVE_TEST_LABEL }], ...pull } }));
+        const { passed, writes, labels } = await run(fakeGitHub({ pull: { body: "", title: "fix(raid): 🐛 Doors", labels: [{ name: LIVE_TEST_LABEL }], ...pull } }));
         assert.ok(passed, JSON.stringify(pull));
         assert.deepEqual(writes, []);
+        assert.deepEqual(labels, [LIVE_TEST_LABEL, "bug", "area: raid"]); // they get labels too, and keep one set by hand
     }
-    const closed = await run(fakeGitHub({ pull: { body: "", state: "closed" } }));
-    assert.equal(closed.status, undefined);
-    assert.deepEqual(closed.writes, []);
+    for (const pull of [{ state: "closed" }, { base: { ref: "other" } }]) {
+        const { status, writes, labels } = await run(fakeGitHub({ pull: { body: "", ...pull } }));
+        assert.equal(status, undefined);
+        assert.deepEqual([...writes, ...labels], []);
+    }
     assert.equal((await run(fakeGitHub({ pull: { body: "", created_at: RULES_START } }))).passed, false);
 });
 
@@ -370,10 +392,173 @@ test("without its comment a pull request is not turned into a draft", async () =
 
 test("the label follows \"not yet\"", async () => {
     const github = fakeGitHub({ pull: { body: describe({ ticks: ["gameplay", "game files", "not yet"] }) } });
-    assert.deepEqual((await run(github)).writes, ["POST /7/labels"]);
-    assert.deepEqual((await run(github)).writes, []);
+    let result = await run(github);
+    assert.deepEqual(result.labels, [LIVE_TEST_LABEL, "area: raid"]);
+    assert.deepEqual(result.labelWrites, ["POST /7/labels"]);
+    assert.deepEqual((await run(github)).labelWrites, []);
     github.pull.body = describe({ ticks: ["gameplay", "game files", "yes"], what: "![door](https://example.org/door)" });
-    assert.deepEqual((await run(github)).writes, [`DELETE /7/labels/${encodeURIComponent(LIVE_TEST_LABEL)}`]);
+    result = await run(github);
+    assert.deepEqual(result.labels, ["area: raid"]);
+    assert.deepEqual(result.labelWrites, [`DELETE /7/labels/${encodeURIComponent(LIVE_TEST_LABEL)}`]);
+    github.pull.labels.push({ name: LIVE_TEST_LABEL });
+    github.pull.body = describe({ ticks: ["fix", "not yet"] });
+    assert.deepEqual((await run(github)).labels, ["area: raid"]);
+});
+
+/** The labels that labelsOf adds to a pull request without any, or with "current". */
+const added = ({ title = "", files = small, current = [], ...more }) => [...labelsOf({
+    pull: { title, body: "", mergeable: null, labels: current.map(name => ({ name })), ...more }, files, needsWork: false,
+})].filter(([, on]) => on).map(([name]) => name);
+
+test("the kind comes from the title, the area from the files", () => {
+    const kind = title => added({ title, files: [] });
+    for (const [title, label] of [
+        ["feat(raid): ✨ Doors", "enhancement"], ["fix!: 🐛 Doors", "bug"], ["docs: 📚 Doors", "documentation"], ["test: 🚨 Doors", "tests"],
+        ["ci: 👷 Doors", "build"], ["chore(deps)!: Doors", "build"], ["perf: 🚀 Doors", "cleanup"], ["style: 💎 Doors", "cleanup"],
+    ]) assert.deepEqual(kind(title), [label], title);
+    for (const title of ["Doors", "Fix: Doors", "feature: Doors", "constructor: Doors", "fix:", "revert fix: Doors", "fix(: Doors"]) assert.deepEqual(kind(title), [], title);
+
+    const area = (...paths) => added({ files: paths.map(path => file(path, code(1))) });
+    assert.deepEqual(area("Raid/src/A.cs", "Host/src/A.cs", "Raid/src/B.cs"), ["area: host", "area: raid"]);
+    assert.deepEqual(area("GameDataExtract/src/A.cs", "Structs/tests/A.cs", "docs/content-map/README.md"), ["area: extractor"]);
+    assert.deepEqual(area("Structs/tests/A.cs", "Common/tests/A.cs"), ["area: structs", "area: common"]);
+    assert.deepEqual(area("content/quests.json"), ["area: content"]);
+    assert.deepEqual(area("README.md", "tools/a.mjs", "docs/content-files/a.md"), []);
+});
+
+test("a kind or area set by hand stays, and so does every other label", async () => {
+    const title = "feat(raid): ✨ Doors";
+    assert.deepEqual(added({ title, current: ["bug", "area: host", "good first issue"] }), []);
+    assert.deepEqual(added({ title, current: ["bug"] }), ["area: raid"]);
+    assert.deepEqual(added({ title, current: ["area: host"] }), ["enhancement"]);
+    const labels = ["bug", "area: host", "help wanted", "question"];
+    const { labels: after, labelWrites } = await run(fakeGitHub({ pull: { title, body: describe(), labels: labels.map(name => ({ name })) } }));
+    assert.deepEqual(after, labels);
+    assert.deepEqual(labelWrites, []);
+});
+
+test("\"needs work\" is there as long as the comment lists something", async () => {
+    const github = fakeGitHub({ pull: { body: describe({ tests: "" }) } });
+    const needsWork = async () => (await run(github)).labels.includes(WORK_LABEL);
+    assert.ok(await needsWork());
+    github.pull.body = describe();
+    assert.ok(!await needsWork());
+    github.pull.draft = false;
+    github.ran("ci", "failure", at(1), { fails: "test" });
+    github.ran("commits", "success", at(1));
+    assert.ok(await needsWork());
+    github.pull.draft = false;
+    github.events.push({ event: "ready_for_review", created_at: at(5) });
+    assert.ok(await needsWork()); // the new runs are not there yet
+    github.ran("ci", "success", at(5));
+    github.ran("commits", "success", at(5));
+    assert.ok(!await needsWork());
+});
+
+test("typed-out data gets no label but that one", async () => {
+    const files = [file("Structs/src/Ares.Structs.Game/Items.cs", data(40))];
+    const github = fakeGitHub({ pull: { title: "feat: ✨ Items", body: "", mergeable: false, labels: [{ name: CONFLICTS_LABEL }, { name: "question" }] }, files });
+    assert.deepEqual((await run(github)).labels, ["question", DATA_LABEL]);
+    github.pull.labels.push({ name: WAIVED_LABEL });
+    assert.deepEqual((await run(github)).labels, ["question", WAIVED_LABEL, CONFLICTS_LABEL, "enhancement", "area: structs"]);
+});
+
+test("the check also knows about conflicts, unless GitHub doesn't", async () => {
+    const github = fakeGitHub({ pull: { body: describe(), mergeable: false } });
+    const conflicts = async () => (await run(github)).labels.includes(CONFLICTS_LABEL);
+    assert.ok(await conflicts());
+    github.pull.mergeable = null;
+    assert.ok(await conflicts());
+    github.pull.mergeable = true;
+    assert.ok(!await conflicts());
+});
+
+test("a missing label or a refused write is only a warning", async () => {
+    const pull = { title: "fix: 🐛 Doors", body: describe() };
+    let result = await run(fakeGitHub({ pull, labels: ["bug"] }));
+    assert.ok(result.passed);
+    assert.deepEqual(result.labels, ["bug"]);
+    assert.match(result.log, /::warning::This repository has no label "area: raid"\./);
+    result = await run(fakeGitHub({ pull, failing: path => path.includes("/labels") }));
+    assert.ok(result.passed);
+    assert.match(result.log, /::warning::Could not change the labels of #7/);
+});
+
+test("files that can't be read cost a pull request without rules only its labels", async () => {
+    for (const pull of [{ draft: true }, { created_at: old }, { user: { login: "dependabot[bot]" } }, { labels: [{ name: WAIVED_LABEL }] }]) {
+        const github = fakeGitHub({ pull: { body: "", ...pull } });
+        const { all } = github;
+        github.all = async path => {
+            if (path.endsWith("/files")) throw new Error("failed");
+            return all(path);
+        };
+        const { passed, log, labelWrites } = await run(github);
+        assert.ok(passed);
+        assert.deepEqual(labelWrites, []);
+        assert.match(log, /::warning::Could not read the changed files/);
+    }
+});
+
+/** Runs labelConflicts on lists of [number, mergeable, ...labels], one list for each time it asks. */
+async function sweep(rounds, { refuse } = {}) {
+    const result = { writes: [], waited: [], log: [], asked: 0 };
+    await labelConflicts({
+        async query(query, { search, after }) {
+            assert.equal(search, `repo:${repository} is:pr is:open base:main -label:"${DATA_LABEL}"`);
+            const round = rounds[Math.min(result.asked, rounds.length - 1)];
+            const start = Number(after);
+            const nodes = round.slice(start, start + 100).map(([number, mergeable, ...labels]) => ({ number, mergeable, labels: { nodes: labels.map(name => ({ name })) } }));
+            const hasNextPage = start + 100 < round.length;
+            if (!hasNextPage) result.asked++;
+            return { search: { nodes, pageInfo: { hasNextPage, endCursor: String(start + 100) } } };
+        },
+        all: async () => allLabels.map(name => ({ name })),
+        async send(method, path, body) {
+            result.writes.push(`${method} ${/\/issues\/(\d+)\/labels/.exec(path)[1]}`);
+            assert.equal(body?.labels[0] ?? decodeURIComponent(path.split("/").at(-1)), CONFLICTS_LABEL);
+            if (refuse) throw Object.assign(new Error("refused"), { status: refuse });
+        },
+    }, repository, { log: line => result.log.push(line), wait: async seconds => result.waited.push(seconds) });
+    return result;
+}
+
+test("a push to main labels the conflicts, once GitHub knows them", async () => {
+    const { writes, waited, asked } = await sweep([
+        [[1, "CONFLICTING"], [2, "MERGEABLE", CONFLICTS_LABEL], [3, "UNKNOWN", CONFLICTS_LABEL], [4, "UNKNOWN"], [5, "CONFLICTING", CONFLICTS_LABEL, "bug"], [6, "MERGEABLE"], [7, "CONFLICTING", DATA_LABEL]],
+        [[1, "CONFLICTING"], [2, "MERGEABLE"], [3, "MERGEABLE", CONFLICTS_LABEL], [4, "UNKNOWN"]],
+        [[4, "CONFLICTING"]],
+    ]);
+    assert.deepEqual(writes, ["POST 1", "DELETE 2", "DELETE 3", "POST 4"]);
+    assert.deepEqual(waited, [1, 20, 1, 20, 1]);
+    assert.equal(asked, 3);
+});
+
+test("what GitHub never says stays as it is", async () => {
+    const { writes, asked, log } = await sweep([[[1, "UNKNOWN", CONFLICTS_LABEL], [2, "UNKNOWN"]]]);
+    assert.deepEqual(writes, []);
+    assert.equal(asked, 6);
+    assert.match(log.join(), /does not know yet whether 2 pull requests/);
+});
+
+test("many conflicts are written slowly and not all at once, and a refusal ends it", async () => {
+    const many = Array.from({ length: 250 }, (_, i) => [i + 1, "CONFLICTING"]);
+    const { writes, waited, log } = await sweep([many]);
+    assert.equal(writes.length, 100);
+    assert.equal(waited.length, 99);
+    assert.match(log.at(-1), /::warning::Stopped after 100/);
+    assert.equal((await sweep([many], { refuse: 403 })).writes.length, 1);
+    const gone = [[1, "MERGEABLE", CONFLICTS_LABEL], [2, "MERGEABLE", CONFLICTS_LABEL]];
+    assert.equal((await sweep([gone], { refuse: 404 })).writes.length, 2); // already removed by somebody else
+    const last = await sweep([[...many.map(([number]) => [number, "MERGEABLE"]), [251, "CONFLICTING"]]]);
+    assert.deepEqual(last.writes, ["POST 251"]);
+});
+
+test("a list typed by hand is only numbers", () => {
+    assert.deepEqual(parseNumbers(" 12, 34 56,12\n"), [12, 34, 56]);
+    for (const text of ["", " ", "12;34", "#12", "12\n34", "1-5", "[1]", "12, $(id)", "12345678", "1,", "-1", "1.5"]) assert.throws(() => parseNumbers(text), /Only numbers/, text);
+    const numbers = count => Array.from({ length: count }, (_, i) => i + 1).join(",");
+    assert.equal(parseNumbers(numbers(50)).length, 50);
+    assert.throws(() => parseNumbers(numbers(51)), /At most 50/);
 });
 
 test("a maintainer can waive the rules", async () => {
@@ -432,7 +617,7 @@ test("the connection pages lists, sends JSON and reports refusals", async () => 
         const github = connect({ token: "test", api, graphql: `${api}/graphql` });
         assert.equal((await github.all("/files")).length, 103);
         await assert.rejects(github.get("/none"), { status: 404 });
-        await assert.rejects(github.mutate("mutation", {}), /not accessible/);
+        await assert.rejects(github.query("mutation", {}), /not accessible/);
         assert.equal(await github.send("DELETE", "/label"), undefined);
         assert.deepEqual(seen[0], ["GET", "/files?per_page=100&page=1", "Bearer test", ""]);
         assert.deepEqual(JSON.parse(seen[3][3]), { query: "mutation", variables: {} });
