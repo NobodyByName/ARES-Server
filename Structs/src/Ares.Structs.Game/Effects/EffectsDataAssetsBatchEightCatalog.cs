@@ -80,7 +80,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -98,7 +98,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -116,7 +116,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -134,7 +134,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -152,7 +152,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -170,7 +170,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -188,7 +188,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 33,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 OverrideScale: null,
@@ -206,13 +206,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 95,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/SoundTraps/NS_Break_SoundTrap_Small.NS_Break_SoundTrap_Small",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: 40,
@@ -222,7 +222,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -237,13 +237,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 52,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_Internal_FuelExplosion.PSN_Internal_FuelExplosion",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -263,7 +263,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 57,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
@@ -271,7 +271,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                 SurfaceTypeMappingCount: 0),
             AudioSettings: null,
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -286,13 +286,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 277,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_ChonkDroneDeath.PSN_ChonkDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -301,9 +301,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: 10000,
                 MixerDistanceMax: 25000,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Big.MI_FX_DroneScorchMark_Big",
                     RadiusX: 650,
                     RadiusY: 650,
@@ -311,7 +311,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -326,13 +326,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 107,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_Explosion_WasabiDestroyed.PSN_Explosion_WasabiDestroyed",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -342,7 +342,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMax: 50000,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -3,
                 ResolvedCameraShakeClassPath: null,
@@ -357,13 +357,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 259,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_HeavyDroneDeath.PSN_HeavyDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -372,9 +372,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Big.MI_FX_DroneScorchMark_Big",
                     RadiusX: 650,
                     RadiusY: 650,
@@ -382,7 +382,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -397,13 +397,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 243,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_LightDroneDeath.PSN_LightDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -412,9 +412,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Medium.MI_FX_DroneScorchMark_Medium",
                     RadiusX: 512,
                     RadiusY: 512,
@@ -422,7 +422,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -437,13 +437,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 243,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_MediumDroneDeath.PSN_MediumDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -452,9 +452,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Medium.MI_FX_DroneScorchMark_Medium",
                     RadiusX: 512,
                     RadiusY: 512,
@@ -462,7 +462,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -477,13 +477,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 277,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_ChonkDroneDeath.PSN_ChonkDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -492,9 +492,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: 10000,
                 MixerDistanceMax: 25000,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Big.MI_FX_DroneScorchMark_Big",
                     RadiusX: 650,
                     RadiusY: 650,
@@ -502,7 +502,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -517,13 +517,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 87,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Boss_PreBlast_Medium.NS_Boss_PreBlast_Medium",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -533,7 +533,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -548,13 +548,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 248,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_RollbotDeath_Small.PSN_RollbotDeath_Small",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -563,9 +563,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Small.MI_FX_DroneScorchMark_Small",
                     RadiusX: 300,
                     RadiusY: 300,
@@ -573,7 +573,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -588,13 +588,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 87,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/NS_Boss_PreBlast_Small.NS_Boss_PreBlast_Small",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -604,7 +604,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -619,7 +619,7 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 OverrideScale: null,
@@ -627,7 +627,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                 SurfaceTypeMappingCount: 0),
             AudioSettings: null,
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -642,13 +642,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 248,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_DroneDeath.PSN_DroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 20,
@@ -657,9 +657,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Small.MI_FX_DroneScorchMark_Small",
                     RadiusX: 300,
                     RadiusY: 300,
@@ -667,7 +667,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -682,13 +682,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 258,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_TickDroneDeath.PSN_TickDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 30,
@@ -697,9 +697,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Small.MI_FX_DroneScorchMark_Small",
                     RadiusX: 300,
                     RadiusY: 300,
@@ -707,7 +707,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -722,13 +722,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 248,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_TickDroneDeath.PSN_TickDroneDeath",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 30,
@@ -737,9 +737,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: false,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_DroneScorchMark_Small.MI_FX_DroneScorchMark_Small",
                     RadiusX: 300,
                     RadiusY: 300,
@@ -747,7 +747,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 40,
                     FadeOutTime: 5),
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -762,13 +762,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 157,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_Harvester_WeakpointDestroyed.NS_Harvester_WeakpointDestroyed",
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -777,9 +777,9 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: null,
-                DefaultDecal: new(
+                DefaultDecal: new EffectBatchEightDefaultDecalRecord(
                     MaterialPath: "/Game/Pioneer/Effects/Materials/Generic/Decals/MI_FX_GrenadeScorchMark_Small.MI_FX_GrenadeScorchMark_Small",
                     RadiusX: 128,
                     RadiusY: 256,
@@ -787,7 +787,7 @@ public static class EffectsDataAssetsBatchEightCatalog
                     LifeTime: 60,
                     FadeOutTime: 10),
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -802,13 +802,13 @@ public static class EffectsDataAssetsBatchEightCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 265,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchEightNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/PSN_Explosion_Medium_Metal_VT.PSN_Explosion_Medium_Metal_VT",
                 SurfaceTypeMappingCount: 1),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchEightAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 50,
@@ -817,11 +817,11 @@ public static class EffectsDataAssetsBatchEightCatalog
                 MixerDistanceMin: null,
                 MixerDistanceMax: null,
                 SurfaceTypeMappingCount: 1),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchEightDecalSettingsRecord(
                 AttachToComponent: null,
                 DefaultDecal: null,
                 SurfaceTypeMappingCount: 1),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchEightCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
