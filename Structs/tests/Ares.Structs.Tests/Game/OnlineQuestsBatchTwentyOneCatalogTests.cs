@@ -45,9 +45,11 @@ public sealed class OnlineQuestsBatchTwentyOneCatalogTests
     [Fact]
     public void Blue_gate_poi_areas_account_for_fourteen_entries()
     {
-        OnlineQuestBatchTwentyOneDefinition[] blueGatePoi = OnlineQuestsBatchTwentyOneCatalog.Quests
-            .Where(q => q.ExportName.StartsWith("DA_QuestArea_POI_BG_", StringComparison.Ordinal))
-            .ToArray();
+        OnlineQuestBatchTwentyOneDefinition[] blueGatePoi =
+        [
+            .. OnlineQuestsBatchTwentyOneCatalog.Quests
+                .Where(q => q.ExportName.StartsWith("DA_QuestArea_POI_BG_", StringComparison.Ordinal)),
+        ];
         Assert.Equal(14, blueGatePoi.Length);
         Assert.All(blueGatePoi, quest => Assert.StartsWith("Online.Quest.Area.BlueGate.", quest.IdentifierTag, StringComparison.Ordinal));
     }
