@@ -13,7 +13,7 @@ public sealed class ExtractedWeaponsAndModsTests
         Assert.Equal(6, ExtractedWeaponsAndMods.All.Select(item => item.AssetId).Distinct().Count());
         Assert.Equal(6, ExtractedWeaponsAndMods.All.Select(item => item.PersistenceIdentifier).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(ExtractedWeaponsAndMods.All, item =>
+        foreach (ExtractedWeaponOrModDefinition item in ExtractedWeaponsAndMods.All)
         {
             Assert.False(item.ItemDataReadComplete);
             Assert.Null(item.TrailingUnverifiedPayload);
@@ -24,7 +24,7 @@ public sealed class ExtractedWeaponsAndModsTests
             Assert.False(string.IsNullOrEmpty(item.DialogueObjectTag));
             Assert.False(string.IsNullOrEmpty(item.PickupEffectsPath));
             Assert.NotEmpty(item.Tags);
-        });
+        }
     }
 
     [Fact]
