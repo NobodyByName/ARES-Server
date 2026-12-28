@@ -260,6 +260,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.Bridges(Name), rules.Bridges, json.BridgeGroup);
         }
 
+        if (!rules.Lifts.IsEmpty)
+        {
+            writer.WriteTable(MapTables.Lifts(Name), rules.Lifts, json.LiftGroup);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         if (!rules.PowerStations.IsEmpty)

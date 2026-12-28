@@ -40,9 +40,6 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<int>
     /// <summary>Switches whose state this client has.</summary>
     public int Switches => _switches.Ready;
 
-    /// <summary>Switches this player pressed.</summary>
-    private int Pressed { get; set; }
-
     /// <inheritdoc />
     public IPlayerFamily Copy()
     {
@@ -109,16 +106,8 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<int>
 
     void IHeldDevices<int>.LetGo(IPlayerChannelsContext player) => _states!.Release(player.Member.Id);
 
-    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame)
-    {
-        if (!_states!.Switch(device).Engaged)
-        {
-            return false;
-        }
-
-        Pressed++;
-        return true;
-    }
+    bool IHeldDevices<int>.Ended(IPlayerChannelsContext player, int device, uint frame) =>
+        _states!.Switch(device).Engaged;
 
     /// <inheritdoc />
     public void Service(IPlayerChannelsContext player, ReliableSender sender, double now)

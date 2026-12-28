@@ -59,7 +59,6 @@ internal sealed class MovableLiftReader(MapRuleSources sources, SceneResolver sc
 
     /// <summary>The groups read so far, ordered by the level and actor name of their first lift (ordinal). A lift without a switch is in none.</summary>
     /// <exception cref="InvalidDataException">The lifts and switches of a group are not alike, or a lift is in two groups.</exception>
-    // ReSharper disable once UnusedMember.Global
     public ImmutableArray<LiftGroup> Build()
     {
         if (_switches.Count > 0)
