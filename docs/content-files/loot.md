@@ -11,7 +11,7 @@ which tables fill which container, so three files decide that:
 | [`loot-contents.json`](#what-it-holds) | What it holds. |
 | [`loot-rules.json`](#rules-for-chosen-containers) | Exceptions for the containers you choose. **Start here for small changes.** |
 
-[ARES-Editor](https://github.com/NobodyByName/ARES-Editor) edits all three and shows the result on a 3D map. It saves into the folder of `content-dir`, not into
+[ARES-Editor](https://github.com/NobodyByName/ARES-Editor) edits all three and shows the result on a 3D map. It saves into
 [`my-changes/`](my-changes.md).
 
 A **loose item socket** is a spot where a single item can lie in the open, such as on a table.
