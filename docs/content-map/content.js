@@ -241,7 +241,7 @@ globalThis.AresContent = {
             {
               "name": "Close Scrutiny",
               "status": "present",
-              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet, an extractor stops bullets, sight and flying ARCs but walking ones go through it, and the Vaporizers are missing."
+              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet, and the Vaporizers are missing. An extractor stops bullets, sight and ARCs, flying or walking; walking ones are not yet shown in a live run."
             },
             {
               "name": "Redirection",
