@@ -1276,6 +1276,6 @@ public static class EnemiesBatchNineCatalog
             null,
             null,
             null,
-            "{\"SecondsSinceTargetedCap\":10,\"AgentInclusion\":2}")
+            "{\"SecondsSinceTargetedCap\":10,\"AgentInclusion\":2}"),
     ];
 }
