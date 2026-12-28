@@ -90,6 +90,11 @@ public sealed class InventoryCatalog
         _branches[_carried.MainWeapon] = new InventoryPosition(InventoryArea.MainWeapon, 0);
         _branches[_carried.SecondaryWeapon] = new InventoryPosition(InventoryArea.SecondaryWeapon, 0);
         _branches[_carried.Shield] = new InventoryPosition(InventoryArea.Shield, 0);
+        // The Auxiliary slot branches of augment tiers above 1 map to the Auxiliary loadout area.
+        foreach (long extra in Items.AugmentFrames.SelectMany(Items.ExtraBranches).Distinct())
+        {
+            _branches[extra] = new InventoryPosition(InventoryArea.Auxiliary, 0);
+        }
         StashSlotAssetId = content.Stash.SlotAssetId;
         FirstStashContainerAssetId = content.Stash.FirstContainerAssetId;
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
@@ -280,10 +285,13 @@ public sealed class InventoryCatalog
     /// <summary>Which of the quests a player has, and how far they are.</summary>
     internal QuestBook QuestBook { get; }
 
-    /// <summary>The words of the quests in the language of a client, in English where there are none in it.</summary>
+    /// <summary>
+    /// The words of the quests in the language of a client, in English where there are none in it. The definitions carry the
+    /// English text, so it is both the key and the original of each entry.
+    /// </summary>
     /// <param name="language">The language, such as <c>pt-BR</c>.</param>
     public LocalizationResponse QuestLocalization(string? language) => new(
-        [.. _questTexts.Translations(Quests, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Value))]);
+        [.. _questTexts.Translations(Quests, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Key, text.Value))]);
 
     /// <summary>The skill points a player with <paramref name="experience"/> in total has earned, spent or not.</summary>
     internal int SkillPointsEarned(long experience) => Skills.Tree.PointsEarned(Levels.PlayerLevel(experience).Level, experience);
@@ -459,6 +467,7 @@ public sealed class InventoryCatalog
         InventoryArea.Backpack => CapacityOf(loadout, _carried.Backpack),
         InventoryArea.QuickUse => CapacityOf(loadout, _carried.QuickUse),
         InventoryArea.SafePockets => CapacityOf(loadout, _carried.SafePockets),
+        InventoryArea.Auxiliary => Items.ExtraBranches(FrameAssetId(loadout)) is [var branch, ..] ? CapacityOf(loadout, branch) : 0,
         InventoryArea.Augment or InventoryArea.Shield or InventoryArea.MainWeapon or InventoryArea.SecondaryWeapon => 1,
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
@@ -481,7 +490,8 @@ public sealed class InventoryCatalog
             .OfType<OwnedItem>()
             .Concat(loadout.Backpack.Items)
             .Concat(loadout.QuickUse.Items)
-            .Concat(loadout.SafePockets.Items);
+            .Concat(loadout.SafePockets.Items)
+            .Concat(loadout.Auxiliary.Items);
         foreach (OwnedItem item in carried)
         {
             long assetId = AssetId(item.Type);
@@ -504,8 +514,7 @@ public sealed class InventoryCatalog
         : throw new InvalidDataException($"Unsupported inventory item asset: {assetId}");
 
     /// <summary>
-    /// The place an equipment branch holds; null for a branch that stays empty: the melee branch, and a place only an
-    /// augment's frame has (the Auxiliary grenade slot of the tiers above 1), which no equipment of this loadout maps to.
+    /// The place an equipment branch holds; null for a branch that stays empty: the melee branch.
     /// </summary>
     internal InventoryPosition? Branch(long assetId) => _branches.GetValueOrDefault(Items.StandardBranch(assetId));
 

@@ -6,6 +6,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Net.Replication;
@@ -85,10 +86,20 @@ public sealed partial class RaidWorld
         };
     }
 
+    /// <summary>
+    /// Whether a player may hurt another one, with whatever: hits, fire and knockouts all ask here. A plugin has the say
+    /// (<see cref="RaidPlugin.CanHurt"/>), and else nobody may in a ceasefire. Everybody can hurt themselves.
+    /// </summary>
+    /// <param name="attacker">The user id of the player who would hurt.</param>
+    /// <param name="victim">The player who would be hurt.</param>
+    /// <returns>Whether they may.</returns>
+    internal bool CanHurt(long attacker, RaidPlayer victim) =>
+        attacker == victim.Id || ((Player(attacker) is { } by ? Plugins.CanHurt(this, by, victim) : null) ?? !Ceasefire);
+
     // Sets a player on fire when the shot that hit them does.
     private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
     {
-        if (Ceasefire || shot.Burn is not { } burn)
+        if (shot.Burn is not { } burn || !CanHurt(shooter, victim))
         {
             return;
         }

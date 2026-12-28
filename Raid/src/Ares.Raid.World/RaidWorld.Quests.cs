@@ -149,8 +149,15 @@ public sealed partial class RaidWorld
     // Where an object is, or at least its prompt.
     private static Vector3D? PlaceOf(QuestUse? use) => use?.Object.Location ?? use?.Interaction.Location;
 
-    // Credits an ARC's damage: experience first, which knows whom it counts for.
+    // Credits an ARC's damage, then tells the plugins.
     private void ArcDamaged(ArcDamageTaken damage)
+    {
+        CreditArcDamage(damage);
+        Plugins.ArcDamaged(this, damage);
+    }
+
+    // Experience first, which knows whom it counts for.
+    private void CreditArcDamage(ArcDamageTaken damage)
     {
         (long? dealt, long? destroyed) = Experience.ArcDamaged(damage, OwnerOf(damage.Instigator));
         if (dealt is null && destroyed is null)

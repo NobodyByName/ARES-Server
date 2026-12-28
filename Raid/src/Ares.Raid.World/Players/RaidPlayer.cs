@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Quests;
@@ -21,6 +22,7 @@ public sealed class RaidPlayer
     private const double SecondsHurtLately = 5;
 
     private bool _left;
+    private bool _hasPluginResults;
     private bool _departed;
     private bool _connected;
     private PlayerMotion? _motion;
@@ -332,7 +334,29 @@ public sealed class RaidPlayer
         Gas.Close();
         Grabs.Close();
         Cold?.Close();
+        if (!Left)
+        {
+            LeftAt = _clock();
+        }
+
         Volatile.Write(ref _left, true);
+    }
+
+    /// <summary>Raid clock at which the player left the raid; zero until they have (<see cref="Left"/>).</summary>
+    internal double LeftAt { get; private set; }
+
+    /// <summary>Whether the plugins were asked what they add to the player's result.</summary>
+    internal bool HasPluginResults => Volatile.Read(ref _hasPluginResults);
+
+    // Called once by the game loop, after the player left: nothing else changes the result then.
+    internal void AddPluginResults(IReadOnlyDictionary<string, JsonElement>? results)
+    {
+        if (results is not null && End is { } end)
+        {
+            Volatile.Write(ref _end, end with { Plugins = results });
+        }
+
+        Volatile.Write(ref _hasPluginResults, true);
     }
 
     // A server error dropped the player: unless their raid had ended before, what is left of the kit they brought comes home.
@@ -526,4 +550,7 @@ public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> It
 
     /// <summary>The goals of the player's quests that got further, as far as they keep it.</summary>
     public IReadOnlyList<QuestProgress> Quests { get; init; } = [];
+
+    /// <summary>What plugins add for their halves in Host, by plugin id (<see cref="Ares.Raid.World.Plugins.RaidPlugin.ResultFor"/>); null for nothing.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? Plugins { get; init; }
 }
