@@ -21,9 +21,6 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
     // Tells the containers of one wreck from the next one's; no wreck has as many.
     private const int ContainersPerHusk = 16;
 
-    // Damage dealt by a Husk Graveyard shock alongside the stun; provisional until an official value is verified.
-    private const double HuskShockDamage = 20;
-
     private ContainerSearch<(int Husk, int Container)> _search = new();
 
     // The wreck this player breaches, and the input frame of the press.

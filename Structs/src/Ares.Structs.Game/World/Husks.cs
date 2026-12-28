@@ -51,9 +51,15 @@ public static class HuskClasses
     /// <summary>Package of the Blueprint of a Wasp husk.</summary>
     public const string Wasp = $"{Folder}BP_ARCHusk_Small_WA";
 
-    /// <summary>Packages of the wrecks' Blueprints: a Rocketeer, a Wasp, a pile of both and a Baron's head.</summary>
+    /// <summary>Package of the Blueprint of a stunning Rocketeer husk used during Husk Graveyard.</summary>
+    public const string StunningRocketeer = $"{Folder}BP_StunningHuskMedium_WA_01";
+
+    /// <summary>Package of the Blueprint of a stunning Wasp husk used during Husk Graveyard.</summary>
+    public const string StunningWasp = $"{Folder}BP_StunningHuskSmall_WA";
+
+    /// <summary>Packages of the wrecks' Blueprints: a Rocketeer, a Wasp, the Husk Graveyard stunning variants of both, a pile of both and a Baron's head.</summary>
     public static IReadOnlyList<string> Blueprints { get; } =
-        [Rocketeer, Wasp, $"{Folder}BP_HuskPile", "/Game/Pioneer/Items/LootSpawners/SpacerTech/BP_Husk_BaronHead_WA"];
+        [Rocketeer, Wasp, StunningRocketeer, StunningWasp, $"{Folder}BP_HuskPile", "/Game/Pioneer/Items/LootSpawners/SpacerTech/BP_Husk_BaronHead_WA"];
 
     /// <summary>Tags of what is inside: that of a Rocketeer, of a Wasp and of any other wreck.</summary>
     public static IReadOnlyList<string> LootTypes { get; } = ["Loot.Activity.Husk.Rocketeer", "Loot.Activity.Husk.Wasp", "Loot.Activity.Husk"];
