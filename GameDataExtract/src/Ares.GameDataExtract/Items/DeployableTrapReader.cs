@@ -13,7 +13,7 @@ using Ares.Structs.Game.Physics;
 namespace Ares.GameDataExtract.Items;
 
 /// <summary>
-/// Reads the 11 remaining deployable traps of the catalogue (<see cref="DeployableTrapDefinition"/>), reusing
+/// Reads the 10 remaining deployable traps of the catalogue (<see cref="DeployableTrapDefinition"/>), reusing
 /// <see cref="DeployableItemReader"/> for placement/use properties and the <see cref="JumpMineReader"/> component
 /// reading pattern for triggers, health, blast, push, and spawned world items.
 /// Only real Unreal properties stored on the assets/archetypes are emitted; absent components or properties stay null.
