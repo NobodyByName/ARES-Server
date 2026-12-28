@@ -66,9 +66,13 @@ public sealed class ArcLaserSetsTests
     [InlineData("both ways")]
     [InlineData("sweep")]
     [InlineData("scorch")]
+    [InlineData("multi target count")]
+    [InlineData("multi target timing")]
+    [InlineData("multi target cone")]
     public void Lasers_that_cannot_belong_to_their_arc_are_refused(string fault)
     {
         ArcLaserChase chase = new(500, 0, 500, 0, 18000);
+        ArcLaserMultiTarget deadEye = new(9, null, 0.25, 0.8, 0.15, null, null, null, null);
         ArcLaser[] faulty = fault switch
         {
             "none" => [],
@@ -87,9 +91,20 @@ public sealed class ArcLaserSetsTests
             "both ways" => [s_laser with { Chase = chase, Swipe = [new ArcLaserSwipeLeg(0, 1, 1)] }],
             "sweep" => [s_laser with { Swipe = [] }],
             "scorch" => [s_laser with { Scorch = new ArcLaserScorch("/Game/BP.BP_C", "/Game/GE.GE_C", 0, 5, 45) }],
+            "multi target count" => [s_laser with { MultiTarget = deadEye with { MaxNumTargets = 0 } }],
+            "multi target timing" => [s_laser with { MultiTarget = deadEye with { TimeBetweenShots = -0.05 } }],
+            "multi target cone" => [s_laser with { MultiTarget = deadEye with { TargetConeAngleDegrees = double.NaN } }],
             _ => [s_laser],
         };
         Assert.Throws<GameDataException>(() => Build(fault == "class" ? "/Game/Other.Other_C" : s_model.ArcClass, faulty));
+    }
+
+    [Fact]
+    public void A_multi_target_laser_keeps_unset_fields_null()
+    {
+        ArcLaserMultiTarget deadEye = new(9, null, 0.25, 0.8, 0.15, null, null, null, null);
+        ArcLaserSets lasers = Build(s_model.ArcClass, s_laser with { BeamSeconds = 0.1, MultiTarget = deadEye });
+        Assert.Equal(deadEye, Assert.Single(lasers.ByClass[s_model.ArcClass].Lasers).MultiTarget);
     }
 
     private static ArcLaserSets Build(string arc, params ArcLaser[] lasers) =>

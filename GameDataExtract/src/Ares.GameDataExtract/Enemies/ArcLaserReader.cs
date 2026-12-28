@@ -18,15 +18,17 @@ namespace Ares.GameDataExtract.Enemies;
 internal sealed record ArcLaserData(ImmutableArray<ArcLaserSet> Sets, ImmutableArray<SkippedArcCapability> Skipped);
 
 /// <summary>
-/// Reads the lasers of ARC classes: the capabilities whose ability is the laser ability script itself (one that derives
-/// from it, such as one for several targets, works differently). The times and the way the beam moves come from the
-/// capability's state machine: one that chases its target, one that sweeps along a pattern, or a turret that fires single
-/// beams. The rest comes from the ability, its damage effect (see <see cref="DamageEffectReader"/>) and the actor of its
-/// scorched ground. Values no object stores take <see cref="ArcLaserDefaults"/>.
+/// Reads the lasers of ARC classes: the capabilities whose ability is the laser ability script itself or the multi-target
+/// laser ability (<c>UMultiTargetLaserAbility</c>). Other derived laser scripts are skipped. The times and the way the
+/// beam moves come from the capability's state machine: one that chases its target, one that sweeps along a pattern, or a
+/// turret that fires single beams. The rest comes from the ability, its damage effect (see <see cref="DamageEffectReader"/>)
+/// and the actor of its scorched ground. Values no object stores take <see cref="ArcLaserDefaults"/>; unset multi-target
+/// fields remain <see langword="null"/>.
 /// </summary>
 internal sealed class ArcLaserReader
 {
     private const string LaserAbility = "ULaserAbility";
+    private const string MultiTargetLaserAbility = "UMultiTargetLaserAbility";
     private const string LocationSwipe = "UCapabilitySwipeLocation";
     private const string DispersionTargeting = "UDispersionTargetingSetting";
     private const string Parameters = "Parameters";
@@ -97,7 +99,7 @@ internal sealed class ArcLaserReader
     {
         ExportRef abilityClass = capability.Ability ?? throw new ArgumentException("The capability grants no ability", nameof(capability));
         ExportRef machineClass = capability.StateMachine ?? throw new UnsupportedCapabilityException("it has no Blueprint state machine");
-        if (capability.AbilityScript != LaserAbility)
+        if (capability.AbilityScript is not (LaserAbility or MultiTargetLaserAbility))
         {
             throw new UnsupportedCapabilityException($"its ability is a {capability.AbilityScript}");
         }
@@ -107,18 +109,23 @@ internal sealed class ArcLaserReader
             throw new UnsupportedCapabilityException("whether it works depends on parts other than its own");
         }
 
+        bool isMultiTarget = capability.AbilityScript == MultiTargetLaserAbility;
         ExportRef defaults = ArcBlueprints.ClassDefault(abilityClass);
         PropertyBag ability = _blueprints.ScriptMembers(defaults);
         PropertyBag parameters = ability.Get<PropertyBag>(Parameters);
         CookedPackage package = _blueprints.ScriptHolder(defaults, Parameters)?.Package ?? defaults.Package;
         PropertyBag machine = _stateMachines.ReadStart(machineClass).Values;
+        bool hasPattern = machine.Contains(TurretStateMachineReader.ActivationPatternData);
         ArcActivationPattern pattern = TraceProjectileReader.Pattern(machine.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null));
         bool burst = pattern.Kind == ArcActivationPatternKind.Burst;
-        if (!burst && pattern.Kind != ArcActivationPatternKind.Duration)
+        if (!burst && pattern.Kind != ArcActivationPatternKind.Duration && !(isMultiTarget && !hasPattern))
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} fires in the pattern {pattern.Kind}");
         }
 
+        double beamSeconds = burst || (isMultiTarget && !hasPattern)
+            ? ArcDamageModelReader.Number(ability, "Duration", ArcLaserDefaults.Seconds)
+            : pattern.TimeBetweenActivations;
         IReadOnlyList<ArcLaserSwipeLeg>? swipe = machine.Contains(SwipePattern) ? Swipe(machineClass, machine) : null;
         ExportRef effect = Reference(package, parameters.Get<object[]>(HitEffects, []) is [ObjectReference only] ? only : throw new UnsupportedCapabilityException($"{abilityClass.Path} has no single damage effect"));
         GameplayEffectDefinition dealt = _effects.Read(effect);
@@ -133,7 +140,7 @@ internal sealed class ArcLaserReader
             ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindDownTime, 0),
             burst ? pattern.NumberOfActivations : 1,
             burst ? pattern.TimeBetweenActivations : 0,
-            burst ? ArcDamageModelReader.Number(ability, "Duration", ArcLaserDefaults.Seconds) : pattern.TimeBetweenActivations,
+            beamSeconds,
             abilityClass.Path,
             ArcDamageModelReader.Number(parameters, "LaserRadius", ArcLaserDefaults.Radius),
             ArcDamageModelReader.Number(parameters, "LaserExtensionPastTarget", ArcLaserDefaults.Beyond),
@@ -149,8 +156,23 @@ internal sealed class ArcLaserReader
             Chase = machine.Contains(MaxChaseSpeed) ? Chase(machine) : null,
             Swipe = swipe,
             Scorch = Scorch(package, parameters),
+            MultiTarget = isMultiTarget ? MultiTarget(ability) : null,
         };
     }
+
+    private static ArcLaserMultiTarget MultiTarget(PropertyBag ability) => new(
+        ability.Contains("MaxNumTargets") ? ability.Get<int>("MaxNumTargets") : null,
+        OptionalNumber(ability, "TargetConeAngleDegrees"),
+        OptionalNumber(ability, "TimeBetweenWindups"),
+        OptionalNumber(ability, "TimeBetweenLastWindupAndFirstActivation"),
+        OptionalNumber(ability, "TimeBetweenShots"),
+        ability.Contains("bTrackTargetDuringWindup") ? ability.Get<bool>("bTrackTargetDuringWindup") : null,
+        ability.Contains("bTrackTargetDuringActive") ? ability.Get<bool>("bTrackTargetDuringActive") : null,
+        ability.Contains("bShouldAllowIntentionalMisses") ? ability.Get<bool>("bShouldAllowIntentionalMisses") : null,
+        OptionalNumber(ability, "MinTargetClearShot"));
+
+    private static double? OptionalNumber(PropertyBag bag, string name) =>
+        bag.Contains(name) ? ArcDamageModelReader.Number(bag, name, 0) : null;
 
     private static ArcLaserChase Chase(PropertyBag machine)
     {
