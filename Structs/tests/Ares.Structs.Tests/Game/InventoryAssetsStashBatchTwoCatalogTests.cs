@@ -12,12 +12,11 @@ public sealed class InventoryAssetsStashBatchTwoCatalogTests
         Assert.Equal(5, InventoryAssetsStashBatchTwoCatalog.ExpeditionStashPersistence.Length);
         Assert.Equal(5, InventoryAssetsStashBatchTwoCatalog.SecretStashPersistence.Length);
 
-        HashSet<string> allPackages = InventoryAssetsStashBatchTwoCatalog.StashContainers
+        HashSet<string> allPackages = [.. InventoryAssetsStashBatchTwoCatalog.StashContainers
             .Select(static x => x.DataAssetPackage)
             .Concat(InventoryAssetsStashBatchTwoCatalog.BonusStashPersistence.Select(static x => x.DataAssetPackage))
             .Concat(InventoryAssetsStashBatchTwoCatalog.ExpeditionStashPersistence.Select(static x => x.DataAssetPackage))
-            .Concat(InventoryAssetsStashBatchTwoCatalog.SecretStashPersistence.Select(static x => x.DataAssetPackage))
-            .ToHashSet();
+            .Concat(InventoryAssetsStashBatchTwoCatalog.SecretStashPersistence.Select(static x => x.DataAssetPackage))];
         Assert.Equal(25, allPackages.Count);
     }
 
