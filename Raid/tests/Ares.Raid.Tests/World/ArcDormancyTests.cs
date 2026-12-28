@@ -272,6 +272,29 @@ public sealed class ArcDormancyTests
         Assert.True(arcs.IsWreck(tick));
     }
 
+    // Clients show a death only when its time is no older than a few seconds.
+    [Theory]
+    [InlineData(nameof(Arcs.Tick))]
+    [InlineData(nameof(Arcs.Shredder))]
+    [InlineData(nameof(Arcs.Comet))]
+    public void One_killed_in_its_sleep_dies_at_the_time_of_the_kill(string name)
+    {
+        WorldArcs arcs = Raid(collision: Floor());
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        WorldArc arc = arcs.Spawn(type, s_arc with { Z = 60 }, default)!;
+        double time = Until(arcs, 0, 60, () => arcs.Sleeps(arc));
+        time = Run(arcs, time, 60);
+        Assert.True(arcs.Sleeps(arc));
+
+        ArcHealth health = arcs.Health(arc)!;
+        int frame = health.Model.FramePartId;
+        Assert.Equal(frame, arcs.Break(arc, frame.ToString(CultureInfo.InvariantCulture)));
+        ArcDamageEntry death = Assert.Single(health.Table.Entries, entry => entry.AffectedPartId == frame);
+        Assert.Equal(ArcDamageReason.Destroyed, death.Reason);
+        Assert.InRange(death.ServerEventTime, time - (2 * Step), time);
+        Assert.DoesNotContain(health.TableBeforeDeath.Entries, entry => entry.AffectedPartId == frame);
+    }
+
     private static double Speed(ArcPose pose) => ArcRoutes.Distance(default, pose.Velocity);
 
     private static CollisionWorld Floor()
