@@ -241,6 +241,8 @@ public sealed partial class RaidWorld
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
         Grenades = new WorldGrenades(Collision, Detonate);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsStandardTimed));
+        PlacedZiplines = new WorldPlacedZiplines(16);
+        PlacedZiplineBunches = new PlacedZiplineBunches(replication);
         Gas = new WorldGasClouds(Dose);
         EmperorBeaconExports beaconExports = new(GameData.Data.Items.EmperorBeacons);
         BeaconBunches = new BeaconBunches(replication, beaconExports, Beacons);
