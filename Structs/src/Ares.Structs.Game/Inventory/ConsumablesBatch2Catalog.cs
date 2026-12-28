@@ -86,7 +86,7 @@ public sealed record ConsumableBatch2Entry(
 public static class ConsumablesBatch2Catalog
 {
     /// <summary>Small Bandage (<c>DA_Item_HealingHoT_Small</c>).</summary>
-    public static ConsumableBatch2Entry BandageSmall { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry BandageSmall { get; } = new(
         AssetKey: "Bandage_01",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/Bandage_01/DA_Item_HealingHoT_Small",
         ItemClass: "/Game/Pioneer/Items/Consumables/Bandage_01/BP_Item_HealingHoT_Small.BP_Item_HealingHoT_Small_C",
@@ -119,7 +119,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: []);
 
     /// <summary>Sterilized (Medium) Bandage (<c>DA_Item_HealingHoT_Medium</c>).</summary>
-    public static ConsumableBatch2Entry SterilizedBandageMedium { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry SterilizedBandageMedium { get; } = new(
         AssetKey: "SterilizedBandage_01",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/SterilizedBandage_01/DA_Item_HealingHoT_Medium",
         ItemClass: "/Game/Pioneer/Items/Consumables/SterilizedBandage_01/BP_Item_HealingHoT_Medium.BP_Item_HealingHoT_Medium_C",
@@ -152,7 +152,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: []);
 
     /// <summary>Improvised Bandage (<c>DA_Item_HealingHoT_Improvised</c>).</summary>
-    public static ConsumableBatch2Entry ImprovisedBandage { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry ImprovisedBandage { get; } = new(
         AssetKey: "HealingHoT_Improvised",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/HealingHoT_Improvised/DA_Item_HealingHoT_Improvised",
         ItemClass: "/Game/Pioneer/Items/Consumables/HealingHoT_Improvised/BP_Item_HealingHoT_Improvised.BP_Item_HealingHoT_Improvised_C",
@@ -185,7 +185,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: []);
 
     /// <summary>Health Pack / Vita Shot (<c>DA_Item_HealthPack_01</c>).</summary>
-    public static ConsumableBatch2Entry HealthPack { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry HealthPack { get; } = new(
         AssetKey: "HealthPack_01",
         DataAssetPath: "/Game/Pioneer/Items/_GENERATED_/SimpleConsumable/HealthPack_01/DA_Item_HealthPack_01",
         ItemClass: "/Game/Pioneer/Items/_GENERATED_/SimpleConsumable/HealthPack_01/BP_Item_HealthPack_01.BP_Item_HealthPack_01_C",
@@ -218,7 +218,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: []);
 
     /// <summary>Armor Pack / Shield Recharger (<c>DA_Item_Armorpack</c>).</summary>
-    public static ConsumableBatch2Entry ArmorPack { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry ArmorPack { get; } = new(
         AssetKey: "ArmorPack",
         DataAssetPath: "/Game/Pioneer/Items/_GENERATED_/SimpleConsumable/ArmorPack/DA_Item_Armorpack",
         ItemClass: "/Game/Pioneer/Items/_GENERATED_/SimpleConsumable/ArmorPack/BP_Item_Armorpack.BP_Item_Armorpack_C",
@@ -251,7 +251,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: []);
 
     /// <summary>Shield Over Time Pack (<c>DA_Item_Consumable_ShieldOverTimePack</c>).</summary>
-    public static ConsumableBatch2Entry ShieldOverTimePack { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry ShieldOverTimePack { get; } = new(
         AssetKey: "ShieldOverTimePack",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/ShieldOverTimePack/DA_Item_Consumable_ShieldOverTimePack",
         ItemClass: "/Game/Pioneer/Items/Consumables/ShieldOverTimePack/BP_Item_Consumable_ShieldOverTimePack.BP_Item_Consumable_ShieldOverTimePack_C",
@@ -275,7 +275,7 @@ public static class ConsumablesBatch2Catalog
         BlockUseWhenBeingHealedOverTime: null,
         ArmorToRepair: 40.0,
         RepairOverTime: true,
-        RepairOverTimeConfig: new ShieldOverTimeRepairConfig(
+        RepairOverTimeConfig: new(
             ArmorPerSecond: 4.0,
             InitialExtraDelaySeconds: 0.0),
         StopWhenAtMax: false,
@@ -286,7 +286,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: []);
 
     /// <summary>Apricot (<c>DA_Item_Consumable_Apricot</c>).</summary>
-    public static ConsumableBatch2Entry Apricot { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry Apricot { get; } = new(
         AssetKey: "Apricot",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/Apricot/DA_Item_Consumable_Apricot",
         ItemClass: "/Game/Pioneer/Items/Consumables/Apricot/BP_Item_Consumable_Apricot.BP_Item_Consumable_Apricot_C",
@@ -319,7 +319,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: ["/Game/Pioneer/Items/Consumables/Apricot/GE_Consumable_Apricot"]);
 
     /// <summary>Lemon (<c>DA_Item_Consumable_Lemon</c>).</summary>
-    public static ConsumableBatch2Entry Lemon { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry Lemon { get; } = new(
         AssetKey: "Lemon",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/Lemon/DA_Item_Consumable_Lemon",
         ItemClass: "/Game/Pioneer/Items/Consumables/Lemon/BP_Item_Consumable_Lemon.BP_Item_Consumable_Lemon_C",
@@ -352,7 +352,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: ["/Game/Pioneer/Items/Consumables/Lemon/GE_Consumable_Lemon"]);
 
     /// <summary>Olives (<c>DA_Item_Consumable_Olives</c>).</summary>
-    public static ConsumableBatch2Entry Olives { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry Olives { get; } = new(
         AssetKey: "Olives",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/Olives/DA_Item_Consumable_Olives",
         ItemClass: "/Game/Pioneer/Items/Consumables/Olives/BP_Item_Consumable_Olives.BP_Item_Consumable_Olives_C",
@@ -385,7 +385,7 @@ public static class ConsumablesBatch2Catalog
         UndecodedEffectPaths: ["/Game/Pioneer/Items/Consumables/Olives/GE_Consumable_Olives"]);
 
     /// <summary>Prickly Pear (<c>DA_Item_Consumable_PricklyPear</c>).</summary>
-    public static ConsumableBatch2Entry PricklyPear { get; } = new ConsumableBatch2Entry(
+    public static ConsumableBatch2Entry PricklyPear { get; } = new(
         AssetKey: "PricklyPear",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/PricklyPear/DA_Item_Consumable_PricklyPear",
         ItemClass: "/Game/Pioneer/Items/Consumables/PricklyPear/BP_Item_Consumable_PricklyPear.BP_Item_Consumable_PricklyPear_C",
