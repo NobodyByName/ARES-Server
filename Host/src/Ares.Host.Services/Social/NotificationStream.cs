@@ -22,6 +22,7 @@ public sealed class NotificationStream(JsonEventLog log, TimeProvider time, Time
     private readonly Lock _lock = new();
     private readonly List<Notification> _notifications = [];
     private long _sequence;
+    private long _gameStart;
     private TaskCompletionSource _published = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private int _polls;
     private DateTimeOffset? _lastSign;
@@ -63,21 +64,16 @@ public sealed class NotificationStream(JsonEventLog log, TimeProvider time, Time
     }
 
     /// <summary>
-    /// Drops the notifications kept so far: a newly started game polls from the start (cursor 0) and must not receive
-    /// what earlier games of the account were sent. Ids keep counting, so a poll still running never sees them repeat.
+    /// Marks where a game that starts now begins: it polls from the start (cursor 0) and must not receive what earlier
+    /// games of the account were sent. A running game also signs in again every hour; it goes on from its own cursor and
+    /// misses nothing.
     /// </summary>
     public void StartGame()
     {
-        int dropped;
-        long sequence;
         lock (_lock)
         {
-            dropped = _notifications.Count;
-            sequence = _sequence;
-            _notifications.Clear();
+            _gameStart = _sequence;
         }
-
-        log.Write(new JsonObject { ["local_notifications_cleared"] = dropped, ["sequence"] = sequence });
     }
 
     /// <summary>
@@ -167,7 +163,8 @@ public sealed class NotificationStream(JsonEventLog log, TimeProvider time, Time
                 TimeSpan remaining = deadline - time.GetUtcNow();
                 if (_sequence > cursor || remaining <= TimeSpan.Zero)
                 {
-                    Notification[] pending = [.. _notifications.Where(item => long.Parse(item.Id, CultureInfo.InvariantCulture) > cursor)];
+                    long after = cursor > 0 ? cursor : _gameStart;
+                    Notification[] pending = [.. _notifications.Where(item => long.Parse(item.Id, CultureInfo.InvariantCulture) > after)];
                     long next = Math.Max(cursor, _sequence);
                     log.Write("local_notification_delivery", new JsonObject { ["cursor"] = cursor, ["next"] = next, ["count"] = pending.Length });
                     return ServiceReply.Ok(new NotificationsResponse(pending, next.ToString(CultureInfo.InvariantCulture)));

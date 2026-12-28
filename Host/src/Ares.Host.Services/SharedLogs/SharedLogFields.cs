@@ -64,7 +64,7 @@ internal static class SharedLogFields
         input_weapon_flags input_yaw_degrees interrupted interrupted_grab_removals interrupted_knockouts inventory_moves inventory_reservation issued
         items items_dropped kind knockouts ladders_in_progress ladders_ready landed_extractors landed_probes largest_oversized_bits largest_oversized_channel
         largest_split_bits largest_split_channel largest_split_unreliable_bits largest_split_unreliable_channel launcher_friends launcher_sign_in level
-        lifts lighting lines load_ms local_matchmaking local_notification_created local_notification_delivery local_notifications_cleared location
+        lifts lighting lines load_ms local_matchmaking local_notification_created local_notification_delivery location
         loop_ms loose loot_channel_opens loot_channels loot_failed loot_failures loot_ready loot_requests loot_value loot_waiting low map map_collision
         map_condition map_conditions_without_map maps matchmaking max max_attempts max_channel max_ms max_players max_send_wait_ms medium members
         milliseconds missing_door_keys missing_hatch_keys missing_items missing_settings modal mode moves_over_limit moving_ground navigation network_clients

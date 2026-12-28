@@ -121,8 +121,8 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     }
 
     /// <summary>
-    /// A game signed in as <paramref name="userId"/> after starting: its notification stream starts empty, so the new game
-    /// gets no notifications meant for an earlier game of the account. A player that is not loaded has no stream yet.
+    /// A game signed in as <paramref name="userId"/>: when it has just started, it gets no notifications meant for an earlier
+    /// game of the account. A player that is not loaded has no stream yet.
     /// </summary>
     public void GameStarted(long userId)
     {
