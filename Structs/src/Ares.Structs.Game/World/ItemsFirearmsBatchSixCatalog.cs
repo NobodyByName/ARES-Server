@@ -205,7 +205,7 @@ public static class ItemsFirearmsBatchSixCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/T_UI_Icon_BattleRifle_BreachAction_01_SmallIcon_T1.T_UI_Icon_BattleRifle_BreachAction_01_SmallIcon_T1",
             BigIconPath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/T_UI_Icon_BattleRifle_BreachAction_01_BigIcon_T1.T_UI_Icon_BattleRifle_BreachAction_01_BigIcon_T1",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 13, 0),
+                new FirearmBatchSixItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 13, 0),
             ]),
         new(
             PackagePath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/DA_UIMetaData_BattleRifle_BreachAction_01",
@@ -225,7 +225,7 @@ public static class ItemsFirearmsBatchSixCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/T_UI_Icon_BattleRifle_BreachAction_01_SmallIcon_T2.T_UI_Icon_BattleRifle_BreachAction_01_SmallIcon_T2",
             BigIconPath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/T_UI_Icon_BattleRifle_BreachAction_01_BigIcon_T2.T_UI_Icon_BattleRifle_BreachAction_01_BigIcon_T2",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 26, 0),
+                new FirearmBatchSixItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 26, 0),
             ]),
         new(
             PackagePath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/DA_UIMetaData_BattleRifle_BreachAction_01",
@@ -245,7 +245,7 @@ public static class ItemsFirearmsBatchSixCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/T_UI_Icon_BattleRifle_BreachAction_01_SmallIcon_T3.T_UI_Icon_BattleRifle_BreachAction_01_SmallIcon_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/T_UI_Icon_BattleRifle_BreachAction_01_BigIcon_T3.T_UI_Icon_BattleRifle_BreachAction_01_BigIcon_T3",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 39, 0),
+                new FirearmBatchSixItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 39, 0),
             ]),
         new(
             PackagePath: "/Game/Pioneer/Items/Firearms/BattleRifle_EnergyBurst_01/Ascended/DA_UIMetaData_BattleRifle_EnergyBurst_01_Ascended",

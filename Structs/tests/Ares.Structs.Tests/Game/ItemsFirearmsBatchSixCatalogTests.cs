@@ -16,17 +16,17 @@ public sealed class ItemsFirearmsBatchSixCatalogTests
         Assert.Equal(4, ItemsFirearmsBatchSixCatalog.UndecodedExports.Length);
 
         Assert.All(ItemsFirearmsBatchSixCatalog.UndecodedExports, static item => Assert.Null(item.DecodedPayload));
-        Assert.All(ItemsFirearmsBatchSixCatalog.Redirectors, static item =>
+        foreach (FirearmBatchSixRedirectorDefinition item in ItemsFirearmsBatchSixCatalog.Redirectors)
         {
             Assert.Null(item.PersistenceDataAsset);
             Assert.Null(item.ActualItem);
-        });
-        Assert.All(ItemsFirearmsBatchSixCatalog.UiMetaDataItems, static item =>
+        }
+        foreach (FirearmBatchSixUiMetaDataDefinition item in ItemsFirearmsBatchSixCatalog.UiMetaDataItems)
         {
             Assert.Null(item.OuterPayload);
             Assert.Null(item.PersistenceDataAsset);
             Assert.Null(item.ItemNameSource);
-        });
+        }
     }
 
     [Fact]
