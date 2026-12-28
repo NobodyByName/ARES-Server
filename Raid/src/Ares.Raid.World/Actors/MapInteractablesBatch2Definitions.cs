@@ -115,7 +115,8 @@ public static class MapInteractablesBatch2Catalog
     private const string InteractiveDoorEventBunkerName = "BP_InteractiveDoor_EventBunker";
     private const string InteractiveSecurityDoorName = "BP_InteractiveSecurityDoor";
 
-    private static readonly IReadOnlyList<ExtractionPointSettingsDefinition> s_extractionSettingsList =
+    /// <summary>Gets all six extracted extraction point settings definitions.</summary>
+    public static IReadOnlyList<ExtractionPointSettingsDefinition> AllExtractionPointSettings { get; } =
     [
         new(
             TechnicalName: ExtractionElevatorName,
@@ -145,7 +146,8 @@ public static class MapInteractablesBatch2Catalog
             AssetPath: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPointSettings_VerticalFan"),
     ];
 
-    private static readonly IReadOnlyList<WorldStationDefinition> s_worldStationsList =
+    /// <summary>Gets all five extracted world station definitions.</summary>
+    public static IReadOnlyList<WorldStationDefinition> AllWorldStations { get; } =
     [
         new(
             TechnicalName: AedStationName,
@@ -178,7 +180,8 @@ public static class MapInteractablesBatch2Catalog
             PingSoundLocation: new MapInteractableVector3(50, 0, 200)),
     ];
 
-    private static readonly IReadOnlyList<InteractiveDoorDefinition> s_interactiveDoorsList =
+    /// <summary>Gets all four extracted interactive door definitions.</summary>
+    public static IReadOnlyList<InteractiveDoorDefinition> AllInteractiveDoors { get; } =
     [
         new(
             TechnicalName: InteractiveDoorBaseName,
@@ -208,22 +211,14 @@ public static class MapInteractablesBatch2Catalog
     ];
 
     private static readonly Dictionary<string, ExtractionPointSettingsDefinition> s_extractionSettingsByName =
-        s_extractionSettingsList.ToDictionary(static d => d.TechnicalName, StringComparer.Ordinal);
+        AllExtractionPointSettings.ToDictionary(static d => d.TechnicalName, StringComparer.Ordinal);
 
     private static readonly Dictionary<string, WorldStationDefinition> s_worldStationsByName =
-        s_worldStationsList.ToDictionary(static d => d.TechnicalName, StringComparer.Ordinal);
+        AllWorldStations.ToDictionary(static d => d.TechnicalName, StringComparer.Ordinal);
 
     private static readonly Dictionary<string, InteractiveDoorDefinition> s_interactiveDoorsByName =
-        s_interactiveDoorsList.ToDictionary(static d => d.TechnicalName, StringComparer.Ordinal);
+        AllInteractiveDoors.ToDictionary(static d => d.TechnicalName, StringComparer.Ordinal);
 
-    /// <summary>Gets all six extracted extraction point settings definitions.</summary>
-    public static IReadOnlyList<ExtractionPointSettingsDefinition> AllExtractionPointSettings => s_extractionSettingsList;
-
-    /// <summary>Gets all five extracted world station definitions.</summary>
-    public static IReadOnlyList<WorldStationDefinition> AllWorldStations => s_worldStationsList;
-
-    /// <summary>Gets all four extracted interactive door definitions.</summary>
-    public static IReadOnlyList<InteractiveDoorDefinition> AllInteractiveDoors => s_interactiveDoorsList;
 
     /// <summary>Attempts to look up an extraction point settings definition by technical name.</summary>
     /// <param name="technicalName">Data-asset technical name.</param>
