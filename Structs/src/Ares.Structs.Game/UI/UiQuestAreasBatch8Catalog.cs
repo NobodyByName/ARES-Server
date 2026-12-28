@@ -1,0 +1,56 @@
+using System.Collections.Immutable;
+
+namespace Ares.Structs.Game.UI;
+
+/// <summary>Cooked <c>DA_UIMetaData_QuestArea_POI_*</c> entry from <c>next-batch-ui-questareas-8.json</c>. Undecoded outer export and unresolved import paths remain <see langword="null"/>.</summary>
+public sealed record UiQuestAreasBatch8Entry(
+    string Name,
+    string DataAssetPath,
+    string? UndecodedPrimaryMetaData,
+    string SubExportName,
+    int? WorldQuestDataAssetImport,
+    string? WorldQuestDataAssetPath,
+    string? PoiNameNamespace,
+    string? PoiNameKey,
+    string? PoiNameSource,
+    string? PoiDescriptionNamespace,
+    string? PoiDescriptionKey,
+    string? PoiDescriptionSource);
+
+/// <summary>
+/// Verified catalog of all 25 cooked assets (50 exports) in <c>next-batch-ui-questareas-8.json</c>
+/// from <c>/Game/Pioneer/UI/QuestAreas/</c> (7 <c>Spaceport</c>, 18 <c>TheDam</c>; 89 remaining).
+/// All 25 undecoded outer <c>/Script/EmbarkUI.UIMetaDataAsset</c> exports, empty <c>Source</c> strings, absent fields, and unresolved <c>WorldQuestDataAsset</c> import refs remain explicitly <see langword="null"/>.
+/// </summary>
+public static class UiQuestAreasBatch8Catalog
+{
+    /// <summary>All 25 quest area UI metadata entries in batch 8.</summary>
+    public static ImmutableArray<UiQuestAreasBatch8Entry> Entries { get; } =
+    [
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_TransitBunker", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_TransitBunker", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_TRANSITBUNKER", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_TRANSITBUNKER", null),
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_TransitBunkerSouth", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_TransitBunkerSouth", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_SOUTHTRANSITBUNKER", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_SOUTHTRANSITBUNKER", null),
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_TransitBunker_West", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_TransitBunker_West", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_WESTTRANSITBUNKER", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_WESTTRANSITBUNKER", null),
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_Trench", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_Trench", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_TRENCH", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_TRENCH", null),
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_Tunnels", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_Tunnels", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_TUNNELS", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_TUNNELS", null),
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_WasabiWreckage", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_WasabiWreckage", null, "UIQuestAreaMetaDataItem_3", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_SCRAMBLER_HUSK", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_SPACEPORT_SCRAMBLER_HUSK", null),
+        new("DA_UIMetaData_QuestArea_POI_Spaceport_WaterTowers", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_Spaceport_WaterTowers", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_WATERTOWERS", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_WATERTOWERS", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam", null, "UIQuestAreaMetaDataItem_3", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_ALCANTARA", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_ALCANTARA", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDamPrimaryFacilities", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDamPrimaryFacilities", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_PRIMARYFACILITY", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_PRIMARYFACILITY", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_Admin_StaffRoom", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_Admin_StaffRoom", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_RESEARCH_ADMINISTRATION_STAFF_ROOM", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_RESEARCH_ADMINISTRATION_STAFF_ROOM", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_AdministrationBuilding", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_AdministrationBuilding", null, "UIQuestAreaMetaDataItem_2", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_ADMIN", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_ADMIN", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_AdministrationReception", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_AdministrationReception", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_ADMINISTRATIONRECEPTION", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_ADMINISTRATIONRECEPTION", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_ControlTowerTop", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_ControlTowerTop", null, "UIQuestAreaMetaDataItem_13", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_CONTROLTOWERTOP", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_CONTROLTOWERTOP", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_DeploymentTunnelAntenna", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_DeploymentTunnelAntenna", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_DEPLOYMENTTUNNELSANTENNA", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_DEPLOYMENTTUNNELSANTENNA", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_DeploymentTunnelBunker", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_DeploymentTunnelBunker", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_BUNKER", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_BUNKER", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_DeploymentTunnelDam", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_DeploymentTunnelDam", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_DEPLOYMENTTUNNELS", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_DEPLOYMENTTUNNELS", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_DrainageTunnel", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_DrainageTunnel", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_DRAINAGETUNNEL", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_DRAINAGETUNNEL", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_ElectricalSubstation", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_ElectricalSubstation", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_ELECTRICALSUBSTATION", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_ELECTRICALSUBSTATION", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_FloodAccessTunnel", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_FloodAccessTunnel", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_FLOODACCESSTUNNEL", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_FLOODACCESSTUNNEL", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_FloodAccessTunnel_Water", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_FloodAccessTunnel_Water", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_FLOODACCESSTUNNELWATER", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_FLOODACCESSTUNNELWATER", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_GeneratorHall", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_GeneratorHall", null, "UIQuestAreaMetaDataItem_3", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_GENERATORCOMPLEX", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_GENERATORCOMPLEX", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_HatchBensSunroof", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_HatchBensSunroof", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints", "DAM_LAINES_TITLE", null, "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints", "DAM_LAINES_TITLE", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_HatchPumphouse", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_HatchPumphouse", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints", "DAM_PUMPHOUSEHATCH_TITLE", null, "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints", "DAM_PUMPHOUSEHATCH_TITLE", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_HatchPumphouseBarons", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_HatchPumphouseBarons", null, "UIQuestAreaMetaDataItem_0", -11, null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_BARONS_HATCH", null, "/Game/Pioneer/UI/Localization/ST_Location.ST_Location", "ID_LOCATION_DAM_BARONS_HATCH", null),
+        new("DA_UIMetaData_QuestArea_POI_TheDam_HatchSpillway", "/Game/Pioneer/UI/QuestAreas/DA_UIMetaData_QuestArea_POI_TheDam_HatchSpillway", null, "UIQuestAreaMetaDataItem_8", -11, null, "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints", "ID_EXTRACTIONPOINTS_RED_LAKES_HATCH", null, "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints", "ID_EXTRACTIONPOINTS_RED_LAKES_HATCH", null),
+    ];
+}
