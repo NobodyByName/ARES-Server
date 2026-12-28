@@ -15,7 +15,7 @@ public sealed class OnlineItemsBatch13CatalogTests
 
         Assert.Equal(9, objects.Length);
         Assert.Equal(9, objects.Select(o => o.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(objects, o =>
+        foreach (OnlineItemBatch13ObjectDefinition o in objects)
         {
             Assert.Equal(2, o.DevelopmentAvailability);
             Assert.Null(o.PersistenceDataAssetPath);
@@ -23,7 +23,7 @@ public sealed class OnlineItemsBatch13CatalogTests
             Assert.Contains("Item.Flag.Persistent", o.Tags);
             Assert.Contains("Outpost.ItemType.Unlock", o.Tags);
             Assert.Contains("Online.Release.2.0", o.Tags);
-        });
+        }
     }
 
     [Fact]
@@ -59,13 +59,13 @@ public sealed class OnlineItemsBatch13CatalogTests
 
         Assert.Equal(8, metaData.Length);
         Assert.Equal(8, metaData.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(metaData, m =>
+        foreach (OnlineItemBatch13MetaDataDefinition m in metaData)
         {
             Assert.Equal("/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory", m.UnlockDescriptionNamespace);
             Assert.Equal("ID_INVENTORY_MISSING_FURNITUREBLUEPRINT", m.UnlockDescriptionKey);
             Assert.Null(m.UnlockDescriptionSource);
             Assert.Null(m.PersistenceDataAssetPath);
             Assert.Null(m.OuterMetaDataProperties);
-        });
+        }
     }
 }
