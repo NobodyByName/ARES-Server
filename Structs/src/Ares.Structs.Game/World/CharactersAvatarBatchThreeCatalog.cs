@@ -176,43 +176,43 @@ public static class CharactersAvatarBatchThreeCatalog
 {
     /// <summary>All 11 extracted interaction animation definitions in batch 3.</summary>
     public static ImmutableArray<CharacterAvatarBatchThreeInteractionAnimationDefinition> InteractionAnimations { get; } = [
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Quest_TurnSwitch",
             AssetName: "DA_InteractionAnimation_Quest_TurnSwitch",
             AttachmentAlignmentType: null,
             AllowFloatingAlignment: null,
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.Loot",
-            OverrideLocoState: new(WeaponBodyPosition: 1, DesiredWeaponReadiness: 4, BlendMask: 7, KeepPreviousBlendMode: null),
+            OverrideLocoState: new CharacterAvatarBatchThreeLocoStateOverrideDefinition(WeaponBodyPosition: 1, DesiredWeaponReadiness: 4, BlendMask: 7, KeepPreviousBlendMode: null),
             OverrideLocoStateFlag: null,
             ForceUnMirror: true,
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Quest_WeldingWall_00",
             AssetName: "DA_InteractionAnimation_Quest_WeldingWall_00",
             AttachmentAlignmentType: null,
             AllowFloatingAlignment: null,
             RequestedLocoState: null,
-            OverrideLocoState: new(WeaponBodyPosition: 1, DesiredWeaponReadiness: 4, BlendMask: 7, KeepPreviousBlendMode: null),
+            OverrideLocoState: new CharacterAvatarBatchThreeLocoStateOverrideDefinition(WeaponBodyPosition: 1, DesiredWeaponReadiness: 4, BlendMask: 7, KeepPreviousBlendMode: null),
             OverrideLocoStateFlag: null,
             ForceUnMirror: true,
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Repair",
             AssetName: "DA_InteractionAnimation_Repair",
             AttachmentAlignmentType: null,
@@ -224,12 +224,12 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: 60,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_SitOnObject",
             AssetName: "DA_InteractionAnimation_SitOnObject",
             AttachmentAlignmentType: 3,
@@ -241,13 +241,13 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: true,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_SnowPile",
             AssetName: "DA_InteractionAnimation_SnowPile",
             AttachmentAlignmentType: null,
@@ -259,13 +259,13 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_SupplyDropBreach",
             AssetName: "DA_InteractionAnimation_SupplyDropBreach",
             AttachmentAlignmentType: 4,
@@ -277,13 +277,13 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_SupplyStationConnect",
             AssetName: "DA_InteractionAnimation_SupplyStationConnect",
             AttachmentAlignmentType: 3,
@@ -295,13 +295,13 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: true,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_TurnValveLeft",
             AssetName: "DA_InteractionAnimation_TurnValveLeft",
             AttachmentAlignmentType: 3,
@@ -313,13 +313,13 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_TurnValveRight",
             AssetName: "DA_InteractionAnimation_TurnValveRight",
             AttachmentAlignmentType: 3,
@@ -331,13 +331,13 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_WipeTable",
             AssetName: "DA_InteractionAnimation_WipeTable",
             AttachmentAlignmentType: 1,
@@ -349,57 +349,57 @@ public static class CharactersAvatarBatchThreeCatalog
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: 0,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null),
-        new(
+        new CharacterAvatarBatchThreeInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_Onboarding_InteractionAnimation_DoorBreach_01",
             AssetName: "DA_Onboarding_InteractionAnimation_DoorBreach_01",
             AttachmentAlignmentType: 3,
             AllowFloatingAlignment: null,
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
-            OverrideLocoState: new(WeaponBodyPosition: 1, DesiredWeaponReadiness: 0, BlendMask: null, KeepPreviousBlendMode: true),
+            OverrideLocoState: new CharacterAvatarBatchThreeLocoStateOverrideDefinition(WeaponBodyPosition: 1, DesiredWeaponReadiness: 0, BlendMask: null, KeepPreviousBlendMode: true),
             OverrideLocoStateFlag: null,
             ForceUnMirror: true,
             FullBodyInteraction: null,
             HeightThresholdToTriggerCrouch: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchThreeAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false),
     ];
 
     /// <summary>All 4 extracted <c>DA_FrontendAnimation_*</c> definitions in batch 3.</summary>
     public static ImmutableArray<CharacterAvatarBatchThreeFrontendAnimationDefinition> FrontendAnimations { get; } = [
-        new(
+        new CharacterAvatarBatchThreeFrontendAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/FrontEnd/DA_FrontendAnimation_Outpost_Furniture_BarTable_01_A",
             AssetName: "DA_FrontendAnimation_Outpost_Furniture_BarTable_01_A",
             IdleAnimations: [
-                new(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
+                new CharacterAvatarBatchThreeFrontendIdleDefinition(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
             ]),
-        new(
+        new CharacterAvatarBatchThreeFrontendAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/FrontEnd/DA_FrontendAnimation_Outpost_Furniture_Chair",
             AssetName: "DA_FrontendAnimation_Outpost_Furniture_Chair",
             IdleAnimations: [
-                new(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
+                new CharacterAvatarBatchThreeFrontendIdleDefinition(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
             ]),
-        new(
+        new CharacterAvatarBatchThreeFrontendAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/FrontEnd/DA_FrontendAnimation_Outpost_Furniture_SofaNoArmrests_00",
             AssetName: "DA_FrontendAnimation_Outpost_Furniture_SofaNoArmrests_00",
             IdleAnimations: [
-                new(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
+                new CharacterAvatarBatchThreeFrontendIdleDefinition(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
             ]),
-        new(
+        new CharacterAvatarBatchThreeFrontendAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/FrontEnd/DA_FrontendAnimation_Outpost_Furniture_Sofa_00",
             AssetName: "DA_FrontendAnimation_Outpost_Furniture_Sofa_00",
             IdleAnimations: [
-                new(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
+                new CharacterAvatarBatchThreeFrontendIdleDefinition(Sequence: null, TransitionInSequence: null, TransitionOutSequence: null, Weight: 1),
             ]),
     ];
 
@@ -408,10 +408,10 @@ public static class CharactersAvatarBatchThreeCatalog
         PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_KnockbackAnimations",
         AssetName: "DA_KnockbackAnimations",
         KnockbackAnimations: [
-            new(Duration: 0.8, MagnitudeLevel: 1, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
-            new(Duration: 2, MagnitudeLevel: 2, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
-            new(Duration: 2.5, MagnitudeLevel: 3, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
-            new(Duration: 4, MagnitudeLevel: 4, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
+            new CharacterAvatarBatchThreeKnockbackEntryDefinition(Duration: 0.8, MagnitudeLevel: 1, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
+            new CharacterAvatarBatchThreeKnockbackEntryDefinition(Duration: 2, MagnitudeLevel: 2, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
+            new CharacterAvatarBatchThreeKnockbackEntryDefinition(Duration: 2.5, MagnitudeLevel: 3, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
+            new CharacterAvatarBatchThreeKnockbackEntryDefinition(Duration: 4, MagnitudeLevel: 4, Forward: null, Left: null, Right: null, Backward: null, Downward: null),
         ]);
 
     /// <summary>Extracted <c>DA_KnockoutAnimations</c> definition in batch 3.</summary>
@@ -437,19 +437,19 @@ public static class CharactersAvatarBatchThreeCatalog
         PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_TagBasedInteractionAnimationContainer",
         AssetName: "DA_TagBasedInteractionAnimationContainer",
         InteractionContainers: [
-            new(SemanticTags: [], InteractionAnimationContainer: null),
-            new(SemanticTags: ["Interaction.Semantic.LootContainer.Electrical"], InteractionAnimationContainer: null),
-            new(SemanticTags: ["Interaction.Semantic.LootContainer.Cabinet"], InteractionAnimationContainer: null),
-            new(SemanticTags: ["Interaction.Semantic.LootContainer.Locker"], InteractionAnimationContainer: null),
-            new(
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: [], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: ["Interaction.Semantic.LootContainer.Electrical"], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: ["Interaction.Semantic.LootContainer.Cabinet"], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: ["Interaction.Semantic.LootContainer.Locker"], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(
                 SemanticTags: [
                     "Interaction.Semantic.LootContainer.Body",
                     "Interaction.Semantic.LootContainer.Arc",
                 ],
                 InteractionAnimationContainer: null),
-            new(SemanticTags: ["Animation.Interaction.Container.OpenLid"], InteractionAnimationContainer: null),
-            new(SemanticTags: ["Animation.Interaction.Container"], InteractionAnimationContainer: null),
-            new(SemanticTags: ["Interaction.Semantic.TetherRemoval"], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: ["Animation.Interaction.Container.OpenLid"], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: ["Animation.Interaction.Container"], InteractionAnimationContainer: null),
+            new CharacterAvatarBatchThreeTagContainerEntryDefinition(SemanticTags: ["Interaction.Semantic.TetherRemoval"], InteractionAnimationContainer: null),
         ],
         QuickInteractAnimations: [null],
         DefaultQuickInteractAnimation: null);
@@ -459,18 +459,18 @@ public static class CharactersAvatarBatchThreeCatalog
         PackagePath: "/Game/Pioneer/Characters/Avatar/DA_FollowCameraBoomAsset",
         AssetName: "DA_FollowCameraBoomAsset",
         WidthToHeightKeys: [
-            new(Time: 0, Value: 0, Interpolation: "Linear", ArriveTangent: 0, LeaveTangent: 0),
-            new(Time: 1, Value: 0, Interpolation: "Linear", ArriveTangent: 0, LeaveTangent: 0),
+            new CharacterAvatarBatchThreeCurveKeyDefinition(Time: 0, Value: 0, Interpolation: "Linear", ArriveTangent: 0, LeaveTangent: 0),
+            new CharacterAvatarBatchThreeCurveKeyDefinition(Time: 1, Value: 0, Interpolation: "Linear", ArriveTangent: 0, LeaveTangent: 0),
         ]);
 
     /// <summary>Extracted <c>DA_SlopeBlendProfiles_Hip</c> and <c>DA_SyncedAnimationMap</c> definitions with undecoded entries.</summary>
     public static ImmutableArray<CharacterAvatarBatchThreeUndecodedArrayAssetDefinition> UndecodedArrayAssets { get; } = [
-        new(
+        new CharacterAvatarBatchThreeUndecodedArrayAssetDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_SlopeBlendProfiles_Hip",
             AssetName: "DA_SlopeBlendProfiles_Hip",
             PropertyName: "SlopeBlendProfiles",
             Entries: [null, null, null, null, null]),
-        new(
+        new CharacterAvatarBatchThreeUndecodedArrayAssetDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_SyncedAnimationMap",
             AssetName: "DA_SyncedAnimationMap",
             PropertyName: "SyncedAnimMap",
@@ -479,42 +479,42 @@ public static class CharactersAvatarBatchThreeCatalog
 
     /// <summary>All 6 errored <c>VaultDefinitionsDataAsset</c> exports in batch 3.</summary>
     public static ImmutableArray<CharacterAvatarBatchThreeVaultErrorDefinition> VaultErrors { get; } = [
-        new(
+        new CharacterAvatarBatchThreeVaultErrorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_ExhaustedVaultDefinitions",
             AssetName: "DA_ExhaustedVaultDefinitions",
             SerialSize: 25158,
             ErrorOffset: 2362,
             SchemaStatus: "error: /Game/Pioneer/Characters/Avatar/DA_ExhaustedVaultDefinitions: VaultDefinitionsDataAsset.FallToVaultDefinitions at offset 2362: Struct RootMotionAnimMatching_PointAtTime has no known layout",
             Properties: null),
-        new(
+        new CharacterAvatarBatchThreeVaultErrorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_VaultDefinition_Weapon",
             AssetName: "DA_VaultDefinition_Weapon",
             SerialSize: 25787,
             ErrorOffset: 2922,
             SchemaStatus: "error: /Game/Pioneer/Characters/Avatar/DA_VaultDefinition_Weapon: VaultDefinitionsDataAsset.FallToVaultDefinitions at offset 2922: Struct RootMotionAnimMatching_PointAtTime has no known layout",
             Properties: null),
-        new(
+        new CharacterAvatarBatchThreeVaultErrorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_VaultDefinitions",
             AssetName: "DA_VaultDefinitions",
             SerialSize: 33560,
             ErrorOffset: 4081,
             SchemaStatus: "error: /Game/Pioneer/Characters/Avatar/DA_VaultDefinitions: VaultDefinitionsDataAsset.FallToVaultDefinitions at offset 4081: Struct RootMotionAnimMatching_PointAtTime has no known layout",
             Properties: null),
-        new(
+        new CharacterAvatarBatchThreeVaultErrorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_VaultDefinitions_Unarmed",
             AssetName: "DA_VaultDefinitions_Unarmed",
             SerialSize: 32880,
             ErrorOffset: 4101,
             SchemaStatus: "error: /Game/Pioneer/Characters/Avatar/DA_VaultDefinitions_Unarmed: VaultDefinitionsDataAsset.FallToVaultDefinitions at offset 4101: Struct RootMotionAnimMatching_PointAtTime has no known layout",
             Properties: null),
-        new(
+        new CharacterAvatarBatchThreeVaultErrorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_VaultDefinitions_Unarmed_Exhausted",
             AssetName: "DA_VaultDefinitions_Unarmed_Exhausted",
             SerialSize: 32566,
             ErrorOffset: 3976,
             SchemaStatus: "error: /Game/Pioneer/Characters/Avatar/DA_VaultDefinitions_Unarmed_Exhausted: VaultDefinitionsDataAsset.FallToVaultDefinitions at offset 3976: Struct RootMotionAnimMatching_PointAtTime has no known layout",
             Properties: null),
-        new(
+        new CharacterAvatarBatchThreeVaultErrorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/DA_VaultDefinitions_Weapon_Exhausted",
             AssetName: "DA_VaultDefinitions_Weapon_Exhausted",
             SerialSize: 25298,
