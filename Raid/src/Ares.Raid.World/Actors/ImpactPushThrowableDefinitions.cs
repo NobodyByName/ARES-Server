@@ -206,14 +206,7 @@ public static class ImpactPushThrowableCatalog
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentException.ThrowIfNullOrWhiteSpace(triggerName);
 
-        foreach (ImpactThrowableTriggerStep step in definition.ServerTriggers)
-        {
-            if (string.Equals(step.Name, triggerName, StringComparison.Ordinal))
-            {
-                return step;
-            }
-        }
-
-        return null;
+        return definition.ServerTriggers
+            .FirstOrDefault(step => string.Equals(step.Name, triggerName, StringComparison.Ordinal));
     }
 }

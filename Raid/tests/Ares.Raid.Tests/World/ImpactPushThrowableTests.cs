@@ -98,32 +98,31 @@ public sealed class ImpactPushThrowableTests
     [Fact]
     public void Crash_pad_and_inflatable_crash_pad_match_extracted_properties()
     {
-        ImpactPushThrowableDefinition def = ImpactPushThrowableCatalog.CrashPad;
-        Assert.Equal("DA_Item_CrashPad", def.TechnicalName);
-        Assert.Equal("/Script/Angelscript.CrashPadGrenadeWorldItem", def.SuperClassPath);
-        Assert.Equal(1000, def.MaxChance);
-        Assert.Equal(2160, def.MaxLaunchVelocity);
-        Assert.Equal("/Game/Pioneer/Items/Throwable/CrashPad/BP_WItem_InflatableCrashPad.BP_WItem_InflatableCrashPad_C", def.WorldItemToSpawn);
-        Assert.Null(def.MaxBounces);
+        Assert.Equal("DA_Item_CrashPad", ImpactPushThrowableCatalog.CrashPad.TechnicalName);
+        Assert.Equal("/Script/Angelscript.CrashPadGrenadeWorldItem", ImpactPushThrowableCatalog.CrashPad.SuperClassPath);
+        Assert.Equal(1000, ImpactPushThrowableCatalog.CrashPad.MaxChance);
+        Assert.Equal(2160, ImpactPushThrowableCatalog.CrashPad.MaxLaunchVelocity);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/CrashPad/BP_WItem_InflatableCrashPad.BP_WItem_InflatableCrashPad_C", ImpactPushThrowableCatalog.CrashPad.WorldItemToSpawn);
+        Assert.Null(ImpactPushThrowableCatalog.CrashPad.MaxBounces);
 
-        ImpactThrowableTriggerStep onImpact = Assert.Single(def.ServerTriggers);
+        ImpactThrowableTriggerStep onImpact = Assert.Single(ImpactPushThrowableCatalog.CrashPad.ServerTriggers);
         Assert.Equal("OnImpact", onImpact.Name);
         Assert.False(onImpact.Repeatable);
         Assert.False(onImpact.DestroyItem);
 
-        Assert.Equal("OnImpact", def.Damage.ActivationTriggerName);
-        Assert.True(def.Damage.CanDamageInstigator);
-        Assert.Null(def.Damage.TargetTypePath);
-        Assert.Null(def.Damage.AttributeInitEffectPath);
+        Assert.Equal("OnImpact", ImpactPushThrowableCatalog.CrashPad.Damage.ActivationTriggerName);
+        Assert.True(ImpactPushThrowableCatalog.CrashPad.Damage.CanDamageInstigator);
+        Assert.Null(ImpactPushThrowableCatalog.CrashPad.Damage.TargetTypePath);
+        Assert.Null(ImpactPushThrowableCatalog.CrashPad.Damage.AttributeInitEffectPath);
 
-        Assert.Equal("OnImpact", def.Noise.ActivationTriggerName);
-        Assert.Equal("AI.Audio.Explosion.Small", def.Noise.SoundTag);
+        Assert.Equal("OnImpact", ImpactPushThrowableCatalog.CrashPad.Noise.ActivationTriggerName);
+        Assert.Equal("AI.Audio.Explosion.Small", ImpactPushThrowableCatalog.CrashPad.Noise.SoundTag);
 
-        Assert.Equal("OnImpact", def.RadialForce.ActivationTriggerName);
-        Assert.Equal(1, def.RadialForce.ForceMagnitude);
-        Assert.Null(def.RadialForce.RadiusMagnitude);
+        Assert.Equal("OnImpact", ImpactPushThrowableCatalog.CrashPad.RadialForce.ActivationTriggerName);
+        Assert.Equal(1, ImpactPushThrowableCatalog.CrashPad.RadialForce.ForceMagnitude);
+        Assert.Null(ImpactPushThrowableCatalog.CrashPad.RadialForce.RadiusMagnitude);
 
-        InflatableCrashPadDefinition? pad = def.SpawnedPad;
+        InflatableCrashPadDefinition? pad = ImpactPushThrowableCatalog.CrashPad.SpawnedPad;
         Assert.NotNull(pad);
         Assert.Equal("/Game/Pioneer/Items/Throwable/CrashPad/BP_WItem_InflatableCrashPad", pad.BlueprintPath);
         Assert.Equal("/Script/Angelscript.InflatableCrashPad", pad.SuperClassPath);
