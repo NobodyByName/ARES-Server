@@ -43,7 +43,7 @@ public static class CharactersHairsBatch1Catalog
     /// <summary>All 18 hair visual part definitions in batch 1 (17 skeletal-mesh and 1 static-mesh).</summary>
     public static ImmutableArray<CharactersHairsBatch1VisualPartDefinition> VisualPartEntries { get; } =
     [
-        new(
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_AfroFade",
             "/Game/Pioneer/Characters/Hairs/AfroFade/DA_VP_AfroFade",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -58,8 +58,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_AfroLong",
             "/Game/Pioneer/Characters/Hairs/AfroLong/DA_VP_AfroLong",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -74,8 +74,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_BackSlickMessy",
             "/Game/Pioneer/Characters/Hairs/BackSlickMessy/DA_VP_BackSlickMessy",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -90,8 +90,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_BackSlickShort",
             "/Game/Pioneer/Characters/Hairs/BackslickShort/DA_VP_BackSlickShort",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -106,8 +106,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_Bob",
             "/Game/Pioneer/Characters/Hairs/Bob/DA_VP_Bob",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -122,8 +122,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_BobSlick",
             "/Game/Pioneer/Characters/Hairs/BobSlick/DA_VP_BobSlick",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -138,8 +138,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_BowlcutMessy",
             "/Game/Pioneer/Characters/Hairs/BowlCutMessy/DA_VP_BowlcutMessy",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -154,8 +154,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_BraidedBun",
             "/Game/Pioneer/Characters/Hairs/BraidedBun/DA_VP_BraidedBun",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -170,8 +170,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_BuzzcutStraight",
             "/Game/Pioneer/Characters/Hairs/Buzzcut/Skins/Straight/DA_VP_BuzzcutStraight",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -186,8 +186,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.CoversTopOfHead", "Character.Headgear.Helmet", "Character.Headgear.Hood"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_CaesarCut",
             "/Game/Pioneer/Characters/Hairs/CaesarCut/DA_VP_CaesarCut",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -202,8 +202,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_CurlyShort",
             "/Game/Pioneer/Characters/Hairs/CurlyShort/DA_VP_CurlyShort",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -218,8 +218,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_CurtainFade",
             "/Game/Pioneer/Characters/Hairs/CurtainFade/DA_VP_CurtainFade",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -234,8 +234,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             ["Character.MorphTarget.default_ears"],
-            [new(-7, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-7, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_DreadsShort",
             "/Game/Pioneer/Characters/Hairs/DreadsShort/DA_VP_DreadsShort",
             "CustomizationVisualPartSetVisibilityModifier_0",
@@ -250,8 +250,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_DreadsSidecut",
             "/Game/Pioneer/Characters/Hairs/DreadsSidecut/DA_VP_DreadsSidecut",
             "CustomizationVisualPartSetVisibilityModifier_0",
@@ -266,8 +266,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Helmet", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_FrenchBraids",
             "/Game/Pioneer/Characters/Hairs/FrenchBraids/DA_VP_FrenchBraids",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -282,8 +282,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hairband", "Character.Headgear.Hood"],
             2,
             null,
-            [new(-6, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-6, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_HighPonytail",
             "/Game/Pioneer/Characters/Hairs/HighPonytail/DA_VP_HighPonytail",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -298,8 +298,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             ["Character.MorphTarget.default_ears"],
-            [new(-7, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-7, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_LobBangs",
             "/Game/Pioneer/Characters/Hairs/LobBangs/DA_VP_LobBangs",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -314,8 +314,8 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             ["Character.MorphTarget.default_ears"],
-            [new(-7, null, "shader_head_shader", null)]),
-        new(
+            [new CharactersHairsBatch1MaterialParameterOverride(-7, null, "shader_head_shader", null)]),
+        new CharactersHairsBatch1VisualPartDefinition(
             "DA_VP_LowBun",
             "/Game/Pioneer/Characters/Hairs/LowBun/DA_VP_LowBun",
             "CustomizationVisualPartSetVisibilityModifier_1",
@@ -330,18 +330,18 @@ public static class CharactersHairsBatch1Catalog
             ["Character.Headgear.CoversHead", "Character.Headgear.Hood", "Character.Headgear.Hairband"],
             2,
             ["Character.MorphTarget.default_ears"],
-            [new(-7, null, "shader_head_shader", null)]),
+            [new CharactersHairsBatch1MaterialParameterOverride(-7, null, "shader_head_shader", null)]),
     ];
 
     /// <summary>All 7 hair color preset definitions in batch 1.</summary>
     public static ImmutableArray<CharactersHairsBatch1ColorPresetDefinition> ColorPresetEntries { get; } =
     [
-        new("DA_VP_HairColorBlack", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlack", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
-        new("DA_VP_HairColorBlackRough", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlackRough", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
-        new("DA_VP_HairColorBlonde", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlonde", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
-        new("DA_VP_HairColorBlue", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlue", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
-        new("DA_VP_HairColorBrown", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBrown", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
-        new("DA_VP_HairColorGreen", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorGreen", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
-        new("DA_VP_HairColorGrey", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorGrey", [new(-4, null, "shader_head_shader", null), new(-3, null, "M_Hair", null), new(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorBlack", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlack", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorBlackRough", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlackRough", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorBlonde", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlonde", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorBlue", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBlue", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorBrown", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorBrown", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorGreen", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorGreen", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
+        new CharactersHairsBatch1ColorPresetDefinition("DA_VP_HairColorGrey", "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorGrey", [new CharactersHairsBatch1MaterialParameterOverride(-4, null, "shader_head_shader", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Hair", null), new CharactersHairsBatch1MaterialParameterOverride(-3, null, "M_Braids", null)]),
     ];
 }
