@@ -7,28 +7,27 @@ public sealed class GadgetsBatchFourCatalogTests
     [Fact]
     public void MetalDetector01_matches_extracted_data_asset_and_actor_flags()
     {
-        MetalDetectorGadgetDefinition item = GadgetsBatchFourCatalog.MetalDetector01;
-        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_Item_MetalDetector_01", item.DataAssetPath);
-        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Gadget_MetalDetector_01.BP_Gadget_MetalDetector_01_C", item.ItemClass);
-        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Actor_MetalDetector_01.BP_Actor_MetalDetector_01_C", item.ItemActorClass);
-        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/SM_MetalDetector_01_A.SM_MetalDetector_01_A", item.DefaultPickupMesh);
-        Assert.Equal("DialogueBucketParameter.Item.DockmastersDetector", item.DialogueObjectTag);
-        Assert.Equal(1.0, item.Weight);
-        Assert.Equal(9, item.ItemCategory);
-        Assert.Equal(1, item.Purpose);
-        Assert.Equal(0.35, item.EquipTimeSeconds);
-        Assert.Equal(0.2, item.UnequipTimeSeconds);
-        Assert.Equal(0.2, item.UnequipTimeToItemsSeconds);
-        Assert.Equal(0.005, item.DurabilityConsumedOnUse);
-        Assert.Equal(0.0025, item.DurabilityConsumedPerSecondWhileUsed);
-        Assert.Equal(5, item.OnUsePositionSource);
-        Assert.Equal("ID_INGAMEINTERACTIONS_USE", item.ContextActionKey);
-        Assert.Equal("Online.Release.1.26", item.ReleaseTag);
-        Assert.Equal(2, item.DevelopmentAvailability);
-        Assert.Equal(["Item.Drop.Type.Equipment.Gadget"], item.DropTags);
-        Assert.Equal(["Inventory.ItemType.Gadget"], item.InventoryItemTypeTags);
+        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_Item_MetalDetector_01", GadgetsBatchFourCatalog.MetalDetector01.DataAssetPath);
+        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Gadget_MetalDetector_01.BP_Gadget_MetalDetector_01_C", GadgetsBatchFourCatalog.MetalDetector01.ItemClass);
+        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Actor_MetalDetector_01.BP_Actor_MetalDetector_01_C", GadgetsBatchFourCatalog.MetalDetector01.ItemActorClass);
+        Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/SM_MetalDetector_01_A.SM_MetalDetector_01_A", GadgetsBatchFourCatalog.MetalDetector01.DefaultPickupMesh);
+        Assert.Equal("DialogueBucketParameter.Item.DockmastersDetector", GadgetsBatchFourCatalog.MetalDetector01.DialogueObjectTag);
+        Assert.Equal(1.0, GadgetsBatchFourCatalog.MetalDetector01.Weight);
+        Assert.Equal(9, GadgetsBatchFourCatalog.MetalDetector01.ItemCategory);
+        Assert.Equal(1, GadgetsBatchFourCatalog.MetalDetector01.Purpose);
+        Assert.Equal(0.35, GadgetsBatchFourCatalog.MetalDetector01.EquipTimeSeconds);
+        Assert.Equal(0.2, GadgetsBatchFourCatalog.MetalDetector01.UnequipTimeSeconds);
+        Assert.Equal(0.2, GadgetsBatchFourCatalog.MetalDetector01.UnequipTimeToItemsSeconds);
+        Assert.Equal(0.005, GadgetsBatchFourCatalog.MetalDetector01.DurabilityConsumedOnUse);
+        Assert.Equal(0.0025, GadgetsBatchFourCatalog.MetalDetector01.DurabilityConsumedPerSecondWhileUsed);
+        Assert.Equal(5, GadgetsBatchFourCatalog.MetalDetector01.OnUsePositionSource);
+        Assert.Equal("ID_INGAMEINTERACTIONS_USE", GadgetsBatchFourCatalog.MetalDetector01.ContextActionKey);
+        Assert.Equal("Online.Release.1.26", GadgetsBatchFourCatalog.MetalDetector01.ReleaseTag);
+        Assert.Equal(2, GadgetsBatchFourCatalog.MetalDetector01.DevelopmentAvailability);
+        Assert.Equal(["Item.Drop.Type.Equipment.Gadget"], GadgetsBatchFourCatalog.MetalDetector01.DropTags);
+        Assert.Equal(["Inventory.ItemType.Gadget"], GadgetsBatchFourCatalog.MetalDetector01.InventoryItemTypeTags);
 
-        MetalDetectorActorDefinition primary = item.PrimaryActor;
+        MetalDetectorActorDefinition primary = GadgetsBatchFourCatalog.MetalDetector01.PrimaryActor;
         Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Actor_MetalDetector_01", primary.BlueprintPath);
         Assert.Null(primary.ReadDetectionAngle);
         Assert.True(primary.HasActiveEffect);
@@ -38,7 +37,7 @@ public sealed class GadgetsBatchFourCatalogTests
         Assert.True(primary.HasOnBreakSound);
         Assert.True(primary.HasOnBreakEffect);
 
-        MetalDetectorActorDefinition secondary = item.SecondaryActor;
+        MetalDetectorActorDefinition secondary = GadgetsBatchFourCatalog.MetalDetector01.SecondaryActor;
         Assert.Equal("/Game/Pioneer/Items/Gadgets/MetalDetector_02/BP_Actor_MetalDetector_02", secondary.BlueprintPath);
         Assert.True(secondary.ReadDetectionAngle);
         Assert.True(secondary.HasActiveEffect);

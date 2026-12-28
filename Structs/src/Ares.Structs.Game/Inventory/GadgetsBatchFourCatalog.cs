@@ -209,7 +209,7 @@ public static class GadgetsBatchFourCatalog
     /// <summary>
     /// Metal Detector 01 item definition with companion <c>BP_Actor_MetalDetector_01</c> and <c>BP_Actor_MetalDetector_02</c> actor flags.
     /// </summary>
-    public static MetalDetectorGadgetDefinition MetalDetector01 { get; } = new MetalDetectorGadgetDefinition(
+    public static MetalDetectorGadgetDefinition MetalDetector01 { get; } = new(
         DataAssetPath: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_Item_MetalDetector_01",
         ItemClass: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Gadget_MetalDetector_01.BP_Gadget_MetalDetector_01_C",
         ItemActorClass: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Actor_MetalDetector_01.BP_Actor_MetalDetector_01_C",
@@ -251,7 +251,7 @@ public static class GadgetsBatchFourCatalog
     /// <summary>
     /// Companion blueprint details for <c>BP_Item_Camera</c> and <c>BP_ItemActor_CameraGadget</c>.
     /// </summary>
-    public static CameraGadgetBlueprintDefinition CameraBlueprint { get; } = new CameraGadgetBlueprintDefinition(
+    public static CameraGadgetBlueprintDefinition CameraBlueprint { get; } = new(
         BlueprintPath: "/Game/Pioneer/Items/Gadgets/Camera/Camera/BP_Item_Camera",
         ActorBlueprintPath: "/Game/Pioneer/Items/Gadgets/Camera/Camera/BP_ItemActor_CameraGadget",
         BaseCameraZoomTimeSeconds: 0.7,
@@ -264,14 +264,14 @@ public static class GadgetsBatchFourCatalog
         [
             new CameraSelfieAnglePreset(40.0, "UI.SelfieAngle.Right"),
             new CameraSelfieAnglePreset(0.0, "UI.SelfieAngle.Center"),
-            new CameraSelfieAnglePreset(-30.0, "UI.SelfieAngle.Left")
+            new CameraSelfieAnglePreset(-30.0, "UI.SelfieAngle.Left"),
         ],
         CameraFilterCount: 4);
 
     /// <summary>
     /// Companion blueprint details for <c>BP_Item_BasicCamera</c> and <c>BP_ItemActor_BasicCamera</c>.
     /// </summary>
-    public static CameraGadgetBlueprintDefinition BasicCameraBlueprint { get; } = new CameraGadgetBlueprintDefinition(
+    public static CameraGadgetBlueprintDefinition BasicCameraBlueprint { get; } = new(
         BlueprintPath: "/Game/Pioneer/Items/Gadgets/Camera/BasicCamera/BP_Item_BasicCamera",
         ActorBlueprintPath: "/Game/Pioneer/Items/Gadgets/Camera/BasicCamera/BP_ItemActor_BasicCamera",
         BaseCameraZoomTimeSeconds: 0.7,
@@ -284,14 +284,14 @@ public static class GadgetsBatchFourCatalog
         [
             new CameraSelfieAnglePreset(40.0, "UI.SelfieAngle.Right"),
             new CameraSelfieAnglePreset(0.0, "UI.SelfieAngle.Center"),
-            new CameraSelfieAnglePreset(-30.0, "UI.SelfieAngle.Left")
+            new CameraSelfieAnglePreset(-30.0, "UI.SelfieAngle.Left"),
         ],
         CameraFilterCount: 2);
 
     /// <summary>
     /// Integrated Defibrillator definition decoded from <c>DA_Item_IntegratedDefibrillator</c> and <c>BP_Item_IntegratedDefibrillator</c>.
     /// </summary>
-    public static IntegratedDefibrillatorDefinition IntegratedDefibrillator { get; } = new IntegratedDefibrillatorDefinition(
+    public static IntegratedDefibrillatorDefinition IntegratedDefibrillator { get; } = new(
         DataAssetPath: "/Game/Pioneer/Items/Augment/Shared/IntegratedItems/IntegratedDefibrilator/DA_Item_IntegratedDefibrillator",
         ItemClass: "/Game/Pioneer/Items/Augment/Shared/IntegratedItems/IntegratedDefibrilator/BP_Item_IntegratedDefibrillator.BP_Item_IntegratedDefibrillator_C",
         ItemActorClass: "/Game/Pioneer/Items/Augment/Shared/IntegratedItems/IntegratedDefibrilator/BP_ItemActor_IntegratedDefibrillator.BP_ItemActor_IntegratedDefibrillator_C",
@@ -318,7 +318,7 @@ public static class GadgetsBatchFourCatalog
     /// <summary>
     /// Decoded gameplay effect for integrated binoculars (<c>GE_IntegratedBinoculars_UseBinocularEffect</c>).
     /// </summary>
-    public static GadgetCompanionEffectDefinition IntegratedBinocularsEffect { get; } = new GadgetCompanionEffectDefinition(
+    public static GadgetCompanionEffectDefinition IntegratedBinocularsEffect { get; } = new(
         EffectClass: "/Game/Pioneer/Items/Augment/Shared/IntegratedItems/IntegratedBinoculars/GE_IntegratedBinoculars_UseBinocularEffect.GE_IntegratedBinoculars_UseBinocularEffect_C",
         DurationPolicy: "Infinite",
         DurationSeconds: null,
@@ -337,7 +337,7 @@ public static class GadgetsBatchFourCatalog
                 PostMultiplyAdditive: 0.0,
                 BackingAttribute: null,
                 BackingSource: "Source",
-                Snapshot: false)
+                Snapshot: false),
         ],
         AssetTags: [],
         GrantedTags: []);
