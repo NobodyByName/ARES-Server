@@ -9971,11 +9971,8 @@ globalThis.AresContent = {
             {
               "name": "Running Repair",
               "technical": "DA_CharacterSkill_MobileRepair",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Defensive). It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Defensive). A shield recharger no longer slows the raider to a walk, but still blocks sprinting; not yet shown in a live run."
             },
             {
               "name": "Cloud of Renewal",
