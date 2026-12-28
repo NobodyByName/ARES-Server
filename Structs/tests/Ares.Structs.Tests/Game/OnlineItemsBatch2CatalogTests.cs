@@ -16,19 +16,19 @@ public sealed class OnlineItemsBatch2CatalogTests
         Assert.Equal(8, OnlineItemsBatch2Catalog.PersistenceEntries.Select(e => e.AssetId).Distinct().Count());
 
         Assert.Equal(8, OnlineItemsBatch2Catalog.ObjectEntries.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(OnlineItemsBatch2Catalog.ObjectEntries, entry =>
+        foreach (OnlineItemBatch2ObjectDefinition entry in OnlineItemsBatch2Catalog.ObjectEntries)
         {
             Assert.Equal(2, entry.DevelopmentAvailability);
             Assert.NotEmpty(entry.Tags);
             Assert.Null(entry.PersistenceDataAssetPath);
-        });
+        }
 
         Assert.Equal(9, OnlineItemsBatch2Catalog.MetaDataEntries.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(OnlineItemsBatch2Catalog.MetaDataEntries, entry =>
+        foreach (OnlineItemBatch2MetaDataDefinition entry in OnlineItemsBatch2Catalog.MetaDataEntries)
         {
             Assert.Null(entry.PersistenceDataAssetPath);
             Assert.Null(entry.OuterMetaDataProperties);
-        });
+        }
 
         Assert.Equal(-1637494236, OnlineItemsBatch2Catalog.PersistenceUnlockRaiderProjectTrophyDisplayRounds.AssetId);
         Assert.Equal("Online.Item.Unlock.RaiderProjects.TrophyDisplay", OnlineItemsBatch2Catalog.PersistenceUnlockRaiderProjectTrophyDisplayRounds.IdentifierTag);
