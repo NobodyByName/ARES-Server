@@ -205,6 +205,38 @@ public sealed class ArcDormancyTests
         Until(arcs, time, 60, () => arcs.Sleeps(arc));
     }
 
+    [Theory]
+    [InlineData(nameof(Arcs.Queen), false)]
+    [InlineData(nameof(Arcs.Queen), true)]
+    [InlineData(nameof(Arcs.Matriarch), false)]
+    [InlineData(nameof(Arcs.Matriarch), true)]
+    public void A_giant_without_legs_lies_on_its_body_whether_it_slept_or_not(string name, bool slept)
+    {
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        ArcBuild build = TestGameData.Raid.ArcBuilds[type];
+        Assert.SkipUnless(build.Walker is not null, "The game data was extracted before it had walkers");
+        double belly = ((ArcWalkingProfile)build.Profile.Movement!).Belly;
+        WorldArcs arcs = Raid(collision: Floor());
+        _player = slept ? s_far : s_arc with { X = 50000 };
+        WorldArc giant = arcs.Spawn(type, s_arc with { Z = build.Profile.Movement!.GroundHeight!.Value }, default)!;
+        double time = slept ? Until(arcs, 0, 30, () => arcs.Sleeps(giant)) : Run(arcs, 0, 1);
+
+        foreach (int leg in type.Feet!.LowerLegs)
+        {
+            Assert.NotNull(arcs.Break(giant, leg.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        time = Run(arcs, time, 10);
+        Assert.InRange(arcs.Pose(giant).Location.Z, belly - 5, belly + 5);
+        Assert.InRange(Speed(arcs.Pose(giant)), 0, 1);
+
+        // Awake again, it stays down.
+        _player = s_arc with { X = 50000 };
+        Run(arcs, time, 10);
+        Assert.False(arcs.Sleeps(giant));
+        Assert.InRange(arcs.Pose(giant).Location.Z, belly - 5, belly + 5);
+    }
+
     [Fact]
     public void A_rocket_or_fire_reaches_a_sleeping_arc()
     {

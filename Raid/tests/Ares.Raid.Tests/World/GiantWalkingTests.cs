@@ -25,6 +25,9 @@ public sealed class GiantWalkingTests
     private const float RockHalf = 1000;
     private const float RockHeight = 450;
 
+    // How deep the hollow is that its feet stand around, in centimetres.
+    private const double HollowDepth = 300;
+
     private static readonly ArcPerception s_calm = new(ArcAiState.Idle, 0, null, false, null, double.NegativeInfinity, null, false);
 
     private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Queen].Movement!;
@@ -220,6 +223,33 @@ public sealed class GiantWalkingTests
     }
 
     [Fact]
+    public void Without_legs_it_lies_on_the_ground_below_it_even_in_a_hollow_its_feet_stood_around()
+    {
+        ArcWalking walker = new(Profile, GiantShape.Walker, new Vector3D(0, 0, Profile.Height), 0, Hollow(), null, null, 1) { Settles = true };
+        Pass(1, 60);
+        Assert.InRange(walker.Pose.Location.Z, Profile.Height - 30, Profile.Height + 30);
+
+        for (int leg = 0; leg < walker.Stride.Legs.Count; leg++)
+        {
+            walker.Stride.Lose(leg);
+        }
+
+        Pass(60, 60 + (30 * 10));
+        Assert.InRange(walker.Pose.Location.Z, Profile.Belly - HollowDepth - 5, Profile.Belly - HollowDepth + 5);
+        Assert.InRange(walker.Stride.Velocity.Length(), 0, 1);
+        Assert.True(walker.Stride.Still);
+        return;
+
+        void Pass(int from, int to)
+        {
+            for (int step = from; step < to; step++)
+            {
+                walker.Advance(step * Step, s_calm, false);
+            }
+        }
+    }
+
+    [Fact]
     public void Armour_that_breaks_falls_off_its_leg_and_clients_are_told_where_it_lies()
     {
         ArcWalking walker = Giant();
@@ -380,6 +410,19 @@ public sealed class GiantWalkingTests
         builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Floor.SM_Floor", boxes: [SyntheticMaps.Box(new Vector3(30000, 30000, 10))])), cell, SyntheticMaps.At(0, 0, -10), solid);
         builder.AddPlacement(builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Rock.SM_Rock", boxes: [SyntheticMaps.Box(new Vector3(RockHalf, 2500, RockHeight / 2))])), cell,
             SyntheticMaps.At(RockAhead, 0, RockHeight / 2), solid);
+        return new CollisionWorld(builder.Build());
+    }
+
+    // Level ground with a hollow along X between where the feet of its left and its right side stand.
+    private static CollisionWorld Hollow()
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        PlacementFlags solid = CollisionChannelMask.Of(GameCollisionChannels.Minion);
+        int block = builder.AddBody(SyntheticMaps.Body("/Game/Test/SM_Block.SM_Block", boxes: [SyntheticMaps.Box(new Vector3(30000, 10000, 500))]));
+        builder.AddPlacement(block, cell, SyntheticMaps.At(0, -10500, -500), solid);
+        builder.AddPlacement(block, cell, SyntheticMaps.At(0, 10500, -500), solid);
+        builder.AddPlacement(block, cell, SyntheticMaps.At(0, 0, -500 - HollowDepth), solid);
         return new CollisionWorld(builder.Build());
     }
 
