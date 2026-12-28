@@ -130,7 +130,7 @@ public sealed class BarricadeBunches
     public ChannelBunch EndBunch(RaidBarricade barricade, int channel)
     {
         ArgumentNullException.ThrowIfNull(barricade);
-        ulong reason = barricade.Phase == BarricadePhase.Broken ? JumpMines.Broken : JumpMines.TakenAway;
+        ulong reason = barricade.Phase == BarricadePhase.Broken ? 3UL : JumpMines.TakenAway;
         return Bunches.Actor(channel, _replication.Calls().Call(
             JumpMines.ActorClass,
             JumpMines.Destroy,

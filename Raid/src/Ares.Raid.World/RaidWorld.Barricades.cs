@@ -6,7 +6,6 @@ using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World;
 
@@ -48,8 +47,10 @@ public sealed partial class RaidWorld
             return;
         }
 
-        Vector3D offset = new(SurfaceTolerance, SurfaceTolerance, SurfaceTolerance);
-        if (Barricades.BlocksLine(impact.Point - offset, impact.Point + offset) is not { } index)
+        Vector3D p = impact.Point;
+        Vector3D min = new(p.X - SurfaceTolerance, p.Y - SurfaceTolerance, p.Z - SurfaceTolerance);
+        Vector3D max = new(p.X + SurfaceTolerance, p.Y + SurfaceTolerance, p.Z + SurfaceTolerance);
+        if (Barricades.BlocksLine(min, max) is not { } index)
         {
             return;
         }
