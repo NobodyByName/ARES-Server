@@ -68,22 +68,22 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Name: "DA_Impacts_Taser",
             Category: "Impacts",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Impacts/DA_Impacts_Taser",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch14NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/New/NS_Impact_Default.NS_Impact_Default",
                 SurfaceTypeKeys: ["SurfaceType1", "SurfaceType2", "SurfaceType3", "SurfaceType4", "SurfaceType5", "SurfaceType6", "SurfaceType7", "SurfaceType8", "SurfaceType9", "SurfaceType10", "SurfaceType11", "SurfaceType12", "SurfaceType14", "SurfaceType15", "SurfaceType17", "SurfaceType18", "SurfaceType19", "SurfaceType20", "SurfaceType21", "SurfaceType22", "SurfaceType23", "SurfaceType24", "SurfaceType25", "SurfaceType26", "SurfaceType27", "SurfaceType30", "SurfaceType31", "SurfaceType32", "SurfaceType33", "SurfaceType34", "SurfaceType35", "SurfaceType36", "SurfaceType28", "SurfaceType29", "SurfaceType37", "SurfaceType38"]),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 15,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Weapons/Projectiles/BulletImpacts/BulletImpact_Taser.BulletImpact_Taser",
                 FadeOutTime: 4,
                 SurfaceTypeKeys: null),
-            DecalSettings: new(
+            DecalSettings: new EffectsDataAssetsBatch14DecalSettings(
                 AttachToComponent: false,
                 DefaultDecalMaterialPath: "/Game/Pioneer/Items/Projectiles/Shared/Blockout/projectile_materials/M_ProjectileImpactDecal_Generic.M_ProjectileImpactDecal_Generic",
-                DecalRadius: new(2, 5, 5),
+                DecalRadius: new EffectsDataAssetsBatch14Vector3(2, 5, 5),
                 RandomScaleFactor: 2,
                 LifeTime: 25,
                 FadeOutTime: 2,
@@ -92,22 +92,22 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Name: "DA_Impacts_Tiny",
             Category: "Impacts",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Impacts/DA_Impacts_Tiny",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch14NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/New/NS_Impact_Default.NS_Impact_Default",
                 SurfaceTypeKeys: ["SurfaceType1", "SurfaceType2", "SurfaceType3", "SurfaceType4", "SurfaceType5", "SurfaceType6", "SurfaceType7", "SurfaceType8", "SurfaceType9", "SurfaceType10", "SurfaceType11", "SurfaceType12", "SurfaceType14", "SurfaceType15", "SurfaceType17", "SurfaceType18", "SurfaceType19", "SurfaceType20", "SurfaceType21", "SurfaceType22", "SurfaceType23", "SurfaceType24", "SurfaceType25", "SurfaceType26", "SurfaceType27", "SurfaceType30", "SurfaceType31", "SurfaceType32", "SurfaceType33", "SurfaceType34", "SurfaceType35", "SurfaceType36", "SurfaceType28", "SurfaceType29", "SurfaceType13", "SurfaceType37", "SurfaceType38"]),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 15,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Weapons/Projectiles/BulletImpacts/BulletImpact.BulletImpact",
                 FadeOutTime: 4,
                 SurfaceTypeKeys: ["SurfaceType14", "SurfaceType6", "SurfaceType15", "SurfaceType24", "SurfaceType22", "SurfaceType11", "SurfaceType9", "SurfaceType8", "SurfaceType16", "SurfaceType7", "SurfaceType28", "SurfaceType29", "SurfaceType30", "SurfaceType1", "SurfaceType25", "SurfaceType26", "SurfaceType32", "SurfaceType27", "SurfaceType34", "SurfaceType35", "SurfaceType2", "SurfaceType23", "SurfaceType18", "SurfaceType21", "SurfaceType33", "SurfaceType31", "SurfaceType13", "SurfaceType37", "SurfaceType36", "SurfaceType12", "SurfaceType19", "SurfaceType20"]),
-            DecalSettings: new(
+            DecalSettings: new EffectsDataAssetsBatch14DecalSettings(
                 AttachToComponent: false,
                 DefaultDecalMaterialPath: "/Game/Pioneer/Items/Projectiles/Shared/Blockout/projectile_materials/M_ProjectileImpactDecal_Generic.M_ProjectileImpactDecal_Generic",
-                DecalRadius: new(6, 3.125, 3.125),
+                DecalRadius: new EffectsDataAssetsBatch14Vector3(6, 3.125, 3.125),
                 RandomScaleFactor: 2,
                 LifeTime: 50,
                 FadeOutTime: 2,
@@ -117,7 +117,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_AdrenalineShot_UseSuccess",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -136,12 +136,12 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Name: "DA_ArmourPatcher_Complete",
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_ArmourPatcher_Complete",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch14NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/NS_Armor_Recharge.NS_Armor_Recharge",
                 SurfaceTypeKeys: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -153,12 +153,12 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Name: "DA_ArmourPatcher_OverTime_Complete",
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_ArmourPatcher_OverTime_Complete",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch14NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/NS_Armor_Recharge.NS_Armor_Recharge",
                 SurfaceTypeKeys: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -170,12 +170,12 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Name: "DA_ArmourPatcher_OverTime_FullyCharged",
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_ArmourPatcher_OverTime_FullyCharged",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch14NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/NS_Armor_Recharge.NS_Armor_Recharge",
                 SurfaceTypeKeys: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -187,12 +187,12 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Name: "DA_Barricade_Damaged",
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Barricade_Damaged",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch14NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/NS_Barricade_Damaged.NS_Barricade_Damaged",
                 SurfaceTypeKeys: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: 50,
@@ -205,7 +205,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_ConsumeFruit_Complete",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -218,7 +218,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Defibrillator_Complete",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -231,7 +231,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Drink_Complete",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -244,7 +244,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_ARCAlloy",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -257,7 +257,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_ARCCircuitry",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -270,7 +270,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_ARCCore",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -283,7 +283,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_ARCCoreBig",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -296,7 +296,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_AdvancedElectricalComponents",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -309,7 +309,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_AirFilter",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -322,7 +322,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Ammo_Energy",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -335,7 +335,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Ammo_Heavy",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -348,7 +348,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Ammo_Launcher",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -361,7 +361,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Ammo_Light",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -374,7 +374,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Ammo_Medium",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -387,7 +387,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Ammo_Shotgun",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -400,7 +400,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_Apple",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -413,7 +413,7 @@ public static class EffectsDataAssetsBatchFourteenCatalog
             Category: "Items",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Items/DA_Grab_ArmorPatcher",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch14AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
