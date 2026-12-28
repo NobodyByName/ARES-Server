@@ -50,7 +50,7 @@ public static class ItemsChamberStationsBatch1Catalog
 
     public static ImmutableArray<ItemsChamberStationsBatch1Export> Exports { get; } =
         ImmutableArray.Create<ItemsChamberStationsBatch1Export>(
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_AmmoGenerator_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AmmoGenerator_01/DA_Persistence_AmmoGenerator_01",
             ExportIndex: 0,
@@ -78,7 +78,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ArmorBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_Persistence_ArmorBench_01",
             ExportIndex: 0,
@@ -106,7 +106,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ArmorBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_UIMetaData_ArmorBench_01",
             ExportIndex: 0,
@@ -134,7 +134,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/T_UI_Icon_ArmorBench_01.T_UI_Icon_ArmorBench_01",
             BigIconPath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/T_UI_Icon_ArmorBench_01.T_UI_Icon_ArmorBench_01",
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "TinyIcon", "UpgradeLevel")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ArmorBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_UIMetaData_ArmorBench_01",
             ExportIndex: 1,
@@ -162,7 +162,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ArmorBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_UIMetaData_ArmorBench_01",
             ExportIndex: 2,
@@ -190,7 +190,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ArmorBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_UIMetaData_Unlock_ArmorBench_01",
             ExportIndex: 0,
@@ -218,7 +218,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ArmorBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_01/DA_UIMetaData_Unlock_ArmorBench_01",
             ExportIndex: 1,
@@ -246,7 +246,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset", "UnlockDescription")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_ArmorBench_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_Persistence_ChamberStation_ArmorBench_02",
             ExportIndex: 0,
@@ -274,7 +274,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_ArmorBench_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_UIMetaData_ChamberStation_ArmorBench_02",
             ExportIndex: 0,
@@ -302,7 +302,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/T_UI_Icon_ChamberStation_ArmorBench_02.T_UI_Icon_ChamberStation_ArmorBench_02",
             BigIconPath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/T_UI_Icon_ChamberStation_ArmorBench_02.T_UI_Icon_ChamberStation_ArmorBench_02",
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "TinyIcon", "UpgradeLevel")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_ArmorBench_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_UIMetaData_ChamberStation_ArmorBench_02",
             ExportIndex: 1,
@@ -330,7 +330,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_ArmorBench_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_UIMetaData_ChamberStation_ArmorBench_02",
             ExportIndex: 2,
@@ -358,7 +358,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_ArmorBench_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_UIMetaData_Unlock_ChamberStation_ArmorBench_02",
             ExportIndex: 0,
@@ -386,7 +386,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_ArmorBench_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_02/DA_UIMetaData_Unlock_ChamberStation_ArmorBench_02",
             ExportIndex: 1,
@@ -414,7 +414,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset", "UnlockDescription")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_ArmorBench_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_Persistence_ChamberStation_ArmorBench_03",
             ExportIndex: 0,
@@ -442,7 +442,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_ArmorBench_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_UIMetaData_ChamberStation_ArmorBench_03",
             ExportIndex: 0,
@@ -470,7 +470,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/T_UI_Icon_ChamberStation_ArmorBench_03.T_UI_Icon_ChamberStation_ArmorBench_03",
             BigIconPath: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/T_UI_Icon_ChamberStation_ArmorBench_03.T_UI_Icon_ChamberStation_ArmorBench_03",
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "TinyIcon", "UpgradeLevel")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_ArmorBench_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_UIMetaData_ChamberStation_ArmorBench_03",
             ExportIndex: 1,
@@ -498,7 +498,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_ArmorBench_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_UIMetaData_ChamberStation_ArmorBench_03",
             ExportIndex: 2,
@@ -526,7 +526,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_ArmorBench_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_UIMetaData_Unlock_ChamberStation_ArmorBench_03",
             ExportIndex: 0,
@@ -554,7 +554,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_ArmorBench_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_03/DA_UIMetaData_Unlock_ChamberStation_ArmorBench_03",
             ExportIndex: 1,
@@ -582,7 +582,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset", "UnlockDescription")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_ArmorBench_04",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_04/DA_Persistence_ChamberStation_ArmorBench_04",
             ExportIndex: 0,
@@ -610,7 +610,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_ArmorBench_05",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ArmorBench_05/DA_Persistence_ChamberStation_ArmorBench_05",
             ExportIndex: 0,
@@ -638,7 +638,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_AssemblyStation_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_Persistence_AssemblyStation_01",
             ExportIndex: 0,
@@ -666,7 +666,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_AssemblyStation_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_UIMetaData_AssemblyStation_01",
             ExportIndex: 0,
@@ -694,7 +694,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/T_UI_Icon_AssemblyStation_01.T_UI_Icon_AssemblyStation_01",
             BigIconPath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/T_UI_Icon_AssemblyStation_01.T_UI_Icon_AssemblyStation_01",
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "TinyIcon", "UpgradeLevel")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_AssemblyStation_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_UIMetaData_AssemblyStation_01",
             ExportIndex: 1,
@@ -722,7 +722,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_AssemblyStation_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_UIMetaData_AssemblyStation_01",
             ExportIndex: 2,
@@ -750,7 +750,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_AssemblyStation_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_UIMetaData_Unlock_AssemblyStation_01",
             ExportIndex: 0,
@@ -778,7 +778,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_AssemblyStation_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_01/DA_UIMetaData_Unlock_AssemblyStation_01",
             ExportIndex: 1,
@@ -806,7 +806,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset", "UnlockDescription")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_AssemblyStation_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_Persistence_ChamberStation_AssemblyStation_02",
             ExportIndex: 0,
@@ -834,7 +834,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_AssemblyStation_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_UIMetaData_ChamberStation_AssemblyStation_02",
             ExportIndex: 0,
@@ -862,7 +862,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/T_UI_Icon_ChamberStation_AssemblyStation_02.T_UI_Icon_ChamberStation_AssemblyStation_02",
             BigIconPath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/T_UI_Icon_ChamberStation_AssemblyStation_02.T_UI_Icon_ChamberStation_AssemblyStation_02",
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "TinyIcon", "UpgradeLevel")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_AssemblyStation_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_UIMetaData_ChamberStation_AssemblyStation_02",
             ExportIndex: 1,
@@ -890,7 +890,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_AssemblyStation_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_UIMetaData_ChamberStation_AssemblyStation_02",
             ExportIndex: 2,
@@ -918,7 +918,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_02",
             ExportIndex: 0,
@@ -946,7 +946,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_02/DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_02",
             ExportIndex: 1,
@@ -974,7 +974,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset", "UnlockDescription")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_AssemblyStation_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_Persistence_ChamberStation_AssemblyStation_03",
             ExportIndex: 0,
@@ -1002,7 +1002,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_AssemblyStation_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_UIMetaData_ChamberStation_AssemblyStation_03",
             ExportIndex: 0,
@@ -1030,7 +1030,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/T_UI_Icon_ChamberStation_AssemblyStation_03.T_UI_Icon_ChamberStation_AssemblyStation_03",
             BigIconPath: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/T_UI_Icon_ChamberStation_AssemblyStation_03.T_UI_Icon_ChamberStation_AssemblyStation_03",
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "TinyIcon", "UpgradeLevel")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_AssemblyStation_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_UIMetaData_ChamberStation_AssemblyStation_03",
             ExportIndex: 1,
@@ -1058,7 +1058,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_ChamberStation_AssemblyStation_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_UIMetaData_ChamberStation_AssemblyStation_03",
             ExportIndex: 2,
@@ -1086,7 +1086,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_03",
             ExportIndex: 0,
@@ -1114,7 +1114,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/AssemblyStation_03/DA_UIMetaData_Unlock_ChamberStation_AssemblyStation_03",
             ExportIndex: 1,
@@ -1142,7 +1142,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("PersistenceDataAsset", "UnlockDescription")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_Chemlab_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ChemLab_01/DA_Persistence_Chemlab_01",
             ExportIndex: 0,
@@ -1170,7 +1170,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_ChemLab_02",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ChemLab_02/DA_Persistence_ChamberStation_ChemLab_02",
             ExportIndex: 0,
@@ -1198,7 +1198,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ChamberStation_ChemLab_03",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ChemLab_03/DA_Persistence_ChamberStation_ChemLab_03",
             ExportIndex: 0,
@@ -1226,7 +1226,7 @@ public static class ItemsChamberStationsBatch1Catalog
             IconPath: null,
             BigIconPath: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsChamberStationsBatch1Export(
             AssetName: "DA_Persistence_ExplosiveBench_01",
             DataAssetPackage: "/Game/Pioneer/Items/ChamberStations/ExplosiveBench_01/DA_Persistence_ExplosiveBench_01",
             ExportIndex: 0,
