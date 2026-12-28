@@ -27,7 +27,7 @@ public sealed class EmoteDescriptionTests
             Assert.True(item.Unique);
             Assert.Equal(0, item.BaseGameAssetId);
             Assert.Contains(ItemDataRules.UniqueTag, item.Tags);
-            Assert.False(item.Tags.Any(tag => tag.StartsWith("CharacterExpression.ItemType", StringComparison.Ordinal)));
+            Assert.Empty(item.Tags.Where(tag => tag.StartsWith("CharacterExpression.ItemType", StringComparison.Ordinal)));
             Assert.Equal(item.Tags.Distinct().Order(StringComparer.Ordinal), item.Tags);
         });
     }
@@ -47,7 +47,7 @@ public sealed class EmoteDescriptionTests
             Assert.True(description.Unique);
             Assert.Equal(0, description.BaseGameAssetId);
             Assert.Contains(ItemDataRules.UniqueTag, description.Tags);
-            Assert.DoesNotContain(description.Tags, tag => tag.StartsWith("CharacterExpression.ItemType", StringComparison.Ordinal));
+            Assert.Empty(description.Tags.Where(tag => tag.StartsWith("CharacterExpression.ItemType", StringComparison.Ordinal)));
         });
     }
 }
