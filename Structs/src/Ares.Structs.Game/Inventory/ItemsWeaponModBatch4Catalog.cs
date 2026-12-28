@@ -48,7 +48,7 @@ public static class ItemsWeaponModBatch4Catalog
 
     public static ImmutableArray<ItemsWeaponModBatch4Export> Exports { get; } =
         ImmutableArray.Create<ItemsWeaponModBatch4Export>(
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_Brake_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_Visual_WeaponMod_Muzzle_Brake_01",
             ExportIndex: 0,
@@ -75,7 +75,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: 1,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "MuzzleVfxType", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_Brake_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_02/DA_Persistence_WeaponMod_Muzzle_Brake_02",
             ExportIndex: 0,
@@ -102,7 +102,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Brake_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_02/DA_UIMetaData_WeaponMod_Muzzle_Brake_02",
             ExportIndex: 0,
@@ -129,7 +129,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Brake_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_02/DA_UIMetaData_WeaponMod_Muzzle_Brake_02",
             ExportIndex: 1,
@@ -156,7 +156,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_Brake_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_02/DA_Visual_WeaponMod_Muzzle_Brake_02",
             ExportIndex: 0,
@@ -183,7 +183,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: 1,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "MuzzleVfxType", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_Brake_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_03/DA_Persistence_WeaponMod_Muzzle_Brake_03",
             ExportIndex: 0,
@@ -210,7 +210,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Brake_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_03/DA_UIMetaData_WeaponMod_Muzzle_Brake_03",
             ExportIndex: 0,
@@ -237,7 +237,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Brake_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_03/DA_UIMetaData_WeaponMod_Muzzle_Brake_03",
             ExportIndex: 1,
@@ -264,7 +264,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_Brake_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_03/DA_Visual_WeaponMod_Muzzle_Brake_03",
             ExportIndex: 0,
@@ -291,7 +291,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: 1,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "MuzzleVfxType", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_Compensator_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_01/DA_Persistence_WeaponMod_Muzzle_Compensator_01",
             ExportIndex: 0,
@@ -318,7 +318,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Compensator_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_01/DA_UIMetaData_WeaponMod_Muzzle_Compensator_01",
             ExportIndex: 0,
@@ -345,7 +345,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Compensator_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_01/DA_UIMetaData_WeaponMod_Muzzle_Compensator_01",
             ExportIndex: 1,
@@ -372,7 +372,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_Compensator_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_01/DA_Visual_WeaponMod_Muzzle_Compensator_01",
             ExportIndex: 0,
@@ -399,7 +399,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_Compensator_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_02/DA_Persistence_WeaponMod_Muzzle_Compensator_02",
             ExportIndex: 0,
@@ -426,7 +426,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Compensator_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_02/DA_UIMetaData_WeaponMod_Muzzle_Compensator_02",
             ExportIndex: 0,
@@ -453,7 +453,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Compensator_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_02/DA_UIMetaData_WeaponMod_Muzzle_Compensator_02",
             ExportIndex: 1,
@@ -480,7 +480,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_Compensator_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_02/DA_Visual_WeaponMod_Muzzle_Compensator_02",
             ExportIndex: 0,
@@ -507,7 +507,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_Compensator_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_03/DA_Persistence_WeaponMod_Muzzle_Compensator_03",
             ExportIndex: 0,
@@ -534,7 +534,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Compensator_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_03/DA_UIMetaData_WeaponMod_Muzzle_Compensator_03",
             ExportIndex: 0,
@@ -561,7 +561,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_Compensator_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_03/DA_UIMetaData_WeaponMod_Muzzle_Compensator_03",
             ExportIndex: 1,
@@ -588,7 +588,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_Compensator_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_Compensator_03/DA_Visual_WeaponMod_Muzzle_Compensator_03",
             ExportIndex: 0,
@@ -615,7 +615,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_ExtendedBarrel_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_01/DA_Persistence_WeaponMod_Muzzle_ExtendedBarrel_01",
             ExportIndex: 0,
@@ -642,7 +642,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_01/DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_01",
             ExportIndex: 0,
@@ -669,7 +669,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_01/DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_01",
             ExportIndex: 1,
@@ -696,7 +696,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_ExtendedBarrel_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_01/DA_Visual_WeaponMod_Muzzle_ExtendedBarrel_01",
             ExportIndex: 0,
@@ -723,7 +723,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_ExtendedBarrel_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_02/DA_Persistence_WeaponMod_Muzzle_ExtendedBarrel_02",
             ExportIndex: 0,
@@ -750,7 +750,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_02/DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_02",
             ExportIndex: 0,
@@ -777,7 +777,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_02/DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_02",
             ExportIndex: 1,
@@ -804,7 +804,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_ExtendedBarrel_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_02/DA_Visual_WeaponMod_Muzzle_ExtendedBarrel_02",
             ExportIndex: 0,
@@ -831,7 +831,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: true,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("bAudio", "bDisableRemoteAudio", "bVisualPart", "SoundUpdateParams", "Visual")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Persistence_WeaponMod_Muzzle_ExtendedBarrel_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_03/DA_Persistence_WeaponMod_Muzzle_ExtendedBarrel_03",
             ExportIndex: 0,
@@ -858,7 +858,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_03/DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_03",
             ExportIndex: 0,
@@ -885,7 +885,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_03/DA_UIMetaData_WeaponMod_Muzzle_ExtendedBarrel_03",
             ExportIndex: 1,
@@ -912,7 +912,7 @@ public static class ItemsWeaponModBatch4Catalog
             IsVisualPart: null,
             MuzzleVfxType: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsWeaponModBatch4Export(
             AssetName: "DA_Visual_WeaponMod_Muzzle_ExtendedBarrel_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/Muzzle_ExtendedBarrel_03/DA_Visual_WeaponMod_Muzzle_ExtendedBarrel_03",
             ExportIndex: 0,
