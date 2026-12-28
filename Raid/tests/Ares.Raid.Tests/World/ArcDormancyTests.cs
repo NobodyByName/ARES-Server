@@ -90,6 +90,18 @@ public sealed class ArcDormancyTests
     }
 
     [Fact]
+    public void One_held_idle_in_its_sleep_is_logged_as_dormant_before()
+    {
+        WorldArcs arcs = Raid();
+        WorldArc wasp = arcs.Spawn(Arcs.Wasp, s_arc, default)!;
+        Run(arcs, 0, 1);
+        Assert.True(arcs.Sleeps(wasp));
+        arcs.ForceAlertness(wasp, new ArcForcedAlertness(ArcAiState.Idle, 0));
+        ArcAlertnessChange change = arcs.AlertnessEvents[^1].Change;
+        Assert.Equal(("dormant", "idle"), (ArcAlertnessChange.Name(change.From), ArcAlertnessChange.Name(change.To)));
+    }
+
+    [Fact]
     public void An_arc_with_a_distance_of_its_own_sleeps_in_sight()
     {
         WorldArcs arcs = Raid(profile => profile with { DormantDistance = 3000 });
