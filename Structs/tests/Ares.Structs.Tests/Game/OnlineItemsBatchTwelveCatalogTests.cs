@@ -11,23 +11,27 @@ public sealed class OnlineItemsBatchTwelveCatalogTests
         Assert.Equal(33, OnlineItemsBatchTwelveCatalog.Exports.Length);
         Assert.Equal(25, OnlineItemsBatchTwelveCatalog.Exports.Select(e => e.PackagePath).Distinct(StringComparer.Ordinal).Count());
 
-        OnlineItemBatchTwelveExportDefinition[] complete = OnlineItemsBatchTwelveCatalog.Exports
-            .Where(e => e.DataAssetReadComplete)
-            .ToArray();
-        OnlineItemBatchTwelveExportDefinition[] noSchema = OnlineItemsBatchTwelveCatalog.Exports
-            .Where(e => !e.DataAssetReadComplete)
-            .ToArray();
+        OnlineItemBatchTwelveExportDefinition[] complete =
+        [
+            .. OnlineItemsBatchTwelveCatalog.Exports
+                .Where(e => e.DataAssetReadComplete),
+        ];
+        OnlineItemBatchTwelveExportDefinition[] noSchema =
+        [
+            .. OnlineItemsBatchTwelveCatalog.Exports
+                .Where(e => !e.DataAssetReadComplete),
+        ];
 
         Assert.Equal(25, complete.Length);
         Assert.Equal(8, noSchema.Length);
 
-        Assert.All(OnlineItemsBatchTwelveCatalog.Exports, entry =>
+        foreach (OnlineItemBatchTwelveExportDefinition entry in OnlineItemsBatchTwelveCatalog.Exports)
         {
             Assert.True(entry.SerialSize > 0);
             Assert.Null(entry.PersistenceDataAssetPath);
             Assert.Null(entry.UnlockDescriptionSource);
             Assert.Null(entry.TrailingUnverifiedPayload);
-        });
+        }
 
         Assert.All(complete, entry => Assert.Null(entry.SchemaError));
         Assert.All(noSchema, entry =>
@@ -48,9 +52,11 @@ public sealed class OnlineItemsBatchTwelveCatalogTests
     [Fact]
     public void Research_ascended_persistence_and_online_item_exports_preserve_decoded_values()
     {
-        OnlineItemBatchTwelveExportDefinition[] oiExports = OnlineItemsBatchTwelveCatalog.Exports
-            .Where(e => e.ExportName.StartsWith("DA_OI_Unlock_Research_Ascended_", StringComparison.Ordinal))
-            .ToArray();
+        OnlineItemBatchTwelveExportDefinition[] oiExports =
+        [
+            .. OnlineItemsBatchTwelveCatalog.Exports
+                .Where(e => e.ExportName.StartsWith("DA_OI_Unlock_Research_Ascended_", StringComparison.Ordinal)),
+        ];
         Assert.Equal(9, oiExports.Length);
         Assert.All(oiExports, entry =>
         {
@@ -75,9 +81,11 @@ public sealed class OnlineItemsBatchTwelveCatalogTests
     [Fact]
     public void Research_ascended_ui_metadata_items_preserve_step_requirement_keys()
     {
-        OnlineItemBatchTwelveExportDefinition[] uiItems = OnlineItemsBatchTwelveCatalog.Exports
-            .Where(e => e.ExportName == "UIUnlockMetaDataItem_0")
-            .ToArray();
+        OnlineItemBatchTwelveExportDefinition[] uiItems =
+        [
+            .. OnlineItemsBatchTwelveCatalog.Exports
+                .Where(e => e.ExportName == "UIUnlockMetaDataItem_0"),
+        ];
         Assert.Equal(8, uiItems.Length);
         Assert.All(uiItems, entry =>
         {
