@@ -110,8 +110,7 @@ public sealed partial class InventoryStore
                 candidate = InventoryAreas.WithItems(candidate, area, items);
             }
 
-            candidate = WithFittingSafePockets(candidate, etag, updatedAt);
-            Save(candidate);
+            SaveSettled(WithFittingSafePockets(candidate, etag, updatedAt), result, now);
             return lost ? RaidSettlement.SavedAsLost : RaidSettlement.Saved;
 
             // A record that came home, in its slot and without mods; it keeps the version of the brought item it equals.
@@ -227,8 +226,29 @@ public sealed partial class InventoryStore
             Scrappy = _state.Scrappy is { } scrappy ? _rules.AfterRaid(scrappy, result.Seconds, result.Outcome == RaidOutcomes.Extracted, now.ToUnixTimeSeconds()) : null,
             Quests = Catalog.QuestBook.WithProgress(_state.Quests, result.Quests, etag, updatedAt),
         };
-        Save(candidate);
+        SaveSettled(candidate, result, now);
         return RaidSettlement.Saved;
+    }
+
+    // Saves a settled inventory with what plugins change in it. A result that Host refuses is refused before they are asked, and a change of
+    // theirs that Host could not save is left out, so they never keep the player from getting the result.
+    private void SaveSettled(PlayerInventory inventory, RaidResult result, DateTimeOffset now)
+    {
+        InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, inventory);
+        PlayerInventory settled = _plugins?.ChangeSettledInventory(inventory, result, changed =>
+        {
+            PlayerInventory complete = WithLayout(changed with
+            {
+                Revision = inventory.Revision,
+                RaidTicketId = null,
+                OperationReceipts = inventory.OperationReceipts,
+            }, now);
+            InventoryProjection changedProjection = InventoryProjection.Create(Catalog, _userId, complete);
+            _ = Serialize(complete);
+            projection = changedProjection;
+            return complete;
+        }) ?? inventory;
+        Save(settled, projection);
     }
 
     // Whether carried items hold more of any item type than the brought ones, mods included on both sides: a mod may have
