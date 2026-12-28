@@ -106,7 +106,7 @@ public sealed partial class RaidWorld
 
         if (grenade.Definition.Push is { } push)
         {
-            Shove(grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
+            Shove(grenade.Owner.Id, grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
         }
     }
 }

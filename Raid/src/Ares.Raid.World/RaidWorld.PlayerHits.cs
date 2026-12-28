@@ -96,6 +96,16 @@ public sealed partial class RaidWorld
     internal bool CanHurt(long attacker, RaidPlayer victim) =>
         attacker == victim.Id || ((Player(attacker) is { } by ? Plugins.CanHurt(this, by, victim) : null) ?? !Ceasefire);
 
+    /// <summary>
+    /// Whether what a player does may push or stun another one, which does not hurt by itself: only a plugin that does not let
+    /// them hurt the other one (<see cref="RaidPlugin.CanHurt"/>) stops it, and a ceasefire does not.
+    /// </summary>
+    /// <param name="attacker">The user id of the player who would push or stun; 0 for nobody.</param>
+    /// <param name="victim">The player who would be pushed or stunned.</param>
+    /// <returns>Whether they may.</returns>
+    internal bool CanHinder(long attacker, RaidPlayer victim) =>
+        attacker == victim.Id || Player(attacker) is not { } by || Plugins.CanHurt(this, by, victim) != false;
+
     // Sets a player on fire when the shot that hit them does.
     private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
     {

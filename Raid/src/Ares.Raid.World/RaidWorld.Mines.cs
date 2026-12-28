@@ -126,7 +126,7 @@ public sealed partial class RaidWorld
 
         if (mine.Mine.Burst.Push is { } push)
         {
-            Shove(mine.Location, push, GameData.Mines.PushesThroughWalls);
+            Shove(mine.Owner.Id, mine.Location, push, GameData.Mines.PushesThroughWalls);
         }
 
         if (GasClouds.Of(mine.Mine.Burst.Leaves) is { } cloud)
@@ -144,7 +144,7 @@ public sealed partial class RaidWorld
         double now = Clock();
         foreach (ReachedPlayer reached in raiders ? reach?.Players ?? [] : [])
         {
-            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != mine.Owner.Id))
+            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != mine.Owner.Id) && CanHinder(mine.Owner.Id, player))
             {
                 player.Electrification.Electrify(WorldSeconds(now), ElectrifiedEffects.JoltMineStun);
             }
@@ -158,7 +158,7 @@ public sealed partial class RaidWorld
     }
 
     // Pushes everyone around a mine or a drop away from it, its owner and their squad too. An ARC does not learn from it whose it was.
-    private void Shove(Vector3D place, JumpMinePush push, bool throughWalls)
+    private void Shove(long owner, Vector3D place, JumpMinePush push, bool throughWalls)
     {
         double radius = ForceMagnitudes.Radius(push.Reach);
         if (Arcs.Around(place, radius, throughWalls) is not { } reach)
@@ -169,7 +169,10 @@ public sealed partial class RaidWorld
         BlastPush strength = push.Weakens ? BlastPush.Even(radius, push.Force, ForceMagnitude.VerySmall) : new BlastPush(radius, [new BlastPushStep(double.PositiveInfinity, push.Force)]);
         foreach (ReachedPlayer reached in reach.Players)
         {
-            Unsheltered(reached.Target)?.Shove(new Push(strength.At(Double3.From(reached.Way).Length()), reached.Way));
+            if (Unsheltered(reached.Target) is { } player && CanHinder(owner, player))
+            {
+                player.Shove(new Push(strength.At(Double3.From(reached.Way).Length()), reached.Way));
+            }
         }
 
         foreach (ReachedArc reached in reach.Arcs)
