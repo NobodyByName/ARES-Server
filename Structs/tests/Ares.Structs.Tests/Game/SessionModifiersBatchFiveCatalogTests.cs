@@ -28,9 +28,11 @@ public sealed class SessionModifiersBatchFiveCatalogTests
     [Fact]
     public void PersistenceModifiers_PreserveExactIdentifierTagsAndAssetIds()
     {
-        ImmutableArray<SessionModifiersBatchFiveDefinition> persistence = SessionModifiersBatchFiveCatalog.All
-            .Where(m => m.IdentifierTag is not null)
-            .ToImmutableArray();
+        ImmutableArray<SessionModifiersBatchFiveDefinition> persistence =
+        [
+            .. SessionModifiersBatchFiveCatalog.All
+                .Where(m => m.IdentifierTag is not null),
+        ];
 
         Assert.Equal(7, persistence.Length);
         Assert.Equal(7, persistence.Select(m => m.AssetId).Distinct().Count());
@@ -50,9 +52,11 @@ public sealed class SessionModifiersBatchFiveCatalogTests
     [Fact]
     public void WeatherModifiers_ShareTargetTypeAndPreserveNullPersistenceFields()
     {
-        ImmutableArray<SessionModifiersBatchFiveDefinition> weather = SessionModifiersBatchFiveCatalog.All
-            .Where(m => m.Name.StartsWith("DA_SessionMod_Weather_", StringComparison.Ordinal))
-            .ToImmutableArray();
+        ImmutableArray<SessionModifiersBatchFiveDefinition> weather =
+        [
+            .. SessionModifiersBatchFiveCatalog.All
+                .Where(m => m.Name.StartsWith("DA_SessionMod_Weather_", StringComparison.Ordinal)),
+        ];
 
         Assert.Equal(18, weather.Length);
         Assert.All(weather, m =>
