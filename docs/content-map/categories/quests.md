@@ -123,7 +123,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-3-25"></a>Off The Radar | Present |  |
 | <a id="content-root-10-3-26"></a>Our Presence up There | Present |  |
 | <a id="content-root-10-3-27"></a>Out of the Shadows | Present |  |
-| <a id="content-root-10-3-28"></a>Picking Up The Pieces | Present |  |
+| <a id="content-root-10-3-28"></a>Picking Up The Pieces | Working | Shows its title, text and goals, can be accepted with Shani's voice line, and raids count its goals. Finishing it and handing it in is not yet shown in a live run. |
 | <a id="content-root-10-3-29"></a>Reduced to Rubble | Present |  |
 | <a id="content-root-10-3-30"></a>The First Nomads | Present |  |
 | <a id="content-root-10-3-31"></a>The Stench of Corruption | Present |  |
