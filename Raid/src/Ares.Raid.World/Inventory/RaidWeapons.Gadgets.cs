@@ -28,8 +28,9 @@ public sealed partial class RaidWeapons
     private bool GadgetPowerPaused => _activeGadget is { } active && DelayPassed(_frame, active.StartedAtFrame, active.Definition);
 
     /// <summary>Starts, ticks activation delay or gadget power drain for, or ends a supported gadget in hand for one input frame.</summary>
-    private void UpdateGadget(WeaponInput input, uint frame, HandState hand, double elapsedSeconds)
+    private void UpdateGadget(WeaponInput input, uint frame, HandState hand, double elapsedSeconds, WeaponMood mood)
     {
+        bool aiming = input.AnySecondaryDown && !mood.AimBlocked;
         Guid? cancelled = _cancelRequested;
         if (_activeGadget is { } active)
         {
