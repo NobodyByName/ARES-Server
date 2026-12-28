@@ -33,9 +33,11 @@ public sealed class OnlineQuestsBatchSixCatalogTests
     [Fact]
     public void Monolith_variants_preserve_exact_display_name()
     {
-        OnlineQuestBatchSixDefinition[] monoliths = OnlineQuestsBatchSixCatalog.Quests
-            .Where(q => q.Name.StartsWith("DA_InteractQuest_LootArc_Monolith", StringComparison.Ordinal))
-            .ToArray();
+        OnlineQuestBatchSixDefinition[] monoliths =
+        [
+            .. OnlineQuestsBatchSixCatalog.Quests
+                .Where(q => q.Name.StartsWith("DA_InteractQuest_LootArc_Monolith", StringComparison.Ordinal)),
+        ];
         Assert.Equal(4, monoliths.Length);
         Assert.All(monoliths, q => Assert.Equal("LootArcMonolithFrame", q.DisplayName));
     }
