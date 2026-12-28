@@ -91,7 +91,8 @@ dotnet jb inspectcode ARES-Server.slnx --severity=HINT --no-build --format=Text 
 ```
 
 The inspections are ReSharper's, the ones Rider shows, and must report nothing, hints included
-(`artifacts/inspections.txt` lists no issue). CI runs the same checks on every pull request.
+(`artifacts/inspections.txt` lists no issue). CI runs the same checks on every pull request; drafts are only
+built and tested, without the inspections.
 
 Tests that need the real game data run when `ARES_GAMEDATA_DIR` names a folder written by
 ARES-GameDataExtract (see [docs/game-data.md](docs/game-data.md)); without it they are skipped, and the logic tests run on

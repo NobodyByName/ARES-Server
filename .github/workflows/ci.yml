@@ -4,9 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
+
+# A new push to a pull request cancels the run of the older one. Every push to main has a group of its own.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 # Inspect and test start once build passes, so a build failure shows on its own instead of three times. They run on the
 # build job's output (bin/obj) instead of building again, and take the NuGet packages it resolves against from the cache.
@@ -43,8 +49,10 @@ jobs:
       - name: Check the content map
         run: node tools/render-content-map.mjs --check
 
+  # Drafts are only built and tested; marking one as ready for review starts a new run with the inspection.
   inspect:
     needs: build
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
