@@ -232,7 +232,7 @@ public sealed class HealingItemUseTests
     {
         HealingItemDefinition recharger = Shield();
         long rechargerAsset = TestGameData.Data.Items.ByTechnicalName[recharger.TechnicalName].AssetId;
-        RaidInventory equippedShield = new(TestGameData.Items, AddBeltItem(ShieldTests.WithShield(), 0, rechargerAsset, 2));
+        RaidInventory equippedShield = new(TestGameData.Items, AddBeltItem(ShieldTests.WithShield(WeaponTests.WithWeapons()), 0, rechargerAsset, 2));
         ContainerItem?[] equippedSlots = [.. equippedShield.Containers[equippedShield.Loadout].Items];
         Guid equippedId = equippedShield.Containers[equippedShield.Belt].Items[0]!.Id;
         Dictionary<Guid, ulong> equippedObjects = new()
