@@ -188,7 +188,7 @@ public static class GadgetsBatchTwoCatalog
         TetherAnchor: null);
 
     /// <summary>Powered Descender (<c>DA_Item_PoweredDescender</c>).</summary>
-    public static GadgetBatchTwoEntry PoweredDescender { get; } = new GadgetBatchTwoEntry(
+    public static GadgetBatchTwoEntry PoweredDescender { get; } = new(
         AssetKey: "PoweredDescender",
         DataAssetPath: "/Game/Pioneer/Items/Gadgets/PoweredDescender/DA_Item_PoweredDescender",
         ItemClass: "/Game/Pioneer/Items/Gadgets/PoweredDescender/BP_Gadget_PoweredDescender.BP_Gadget_PoweredDescender_C",
@@ -342,7 +342,7 @@ public static class GadgetsBatchTwoCatalog
             DefaultObjectDecoded: null));
 
     /// <summary>Grappling Hook (<c>DA_Item_GrapplingHook</c>).</summary>
-    public static GadgetBatchTwoEntry GrapplingHook { get; } = new GadgetBatchTwoEntry(
+    public static GadgetBatchTwoEntry GrapplingHook { get; } = new(
         AssetKey: "GrapplingHook",
         DataAssetPath: "/Game/Pioneer/Items/Gadgets/GrapplingHook/DA_Item_GrapplingHook",
         ItemClass: "/Game/Pioneer/Items/Gadgets/GrapplingHook/BP_Item_Gadget_GrapplingHook.BP_Item_Gadget_GrapplingHook_C",
