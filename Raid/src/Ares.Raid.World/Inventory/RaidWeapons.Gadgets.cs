@@ -79,11 +79,29 @@ public sealed partial class RaidWeapons
         }
 
         ushort asset = (ushort)node.Asset;
-        if (_items.Gadgets.TryGetValue(asset, out GadgetDefinition? gadget) && CanStartGadget(node.Item, gadget))
+        if (_items.Gadgets.TryGetValue(asset, out GadgetDefinition? gadget)
+            && (!IsBinoculars(gadget.Kind) || aiming)
+            && CanStartGadget(node.Item, gadget))
         {
             StartGadget(node, asset, gadget, frame);
         }
     }
+
+    /// <summary>The held item with what binoculars in hand do to movement: aiming enables zoom and walks slower.</summary>
+    private HeldItemInput WithBinoculars(HeldItemInput held, HandState hand) =>
+        hand.Current.Node is { Asset: >= 0 and <= ushort.MaxValue } node
+            && _items.Gadgets.TryGetValue((ushort)node.Asset, out GadgetDefinition? gadget)
+            && IsBinoculars(gadget.Kind)
+            ? held with
+            {
+                Item = held.Item with { WalkOnSecondaryUse = true },
+                EnablesZoom = true,
+                ZoomAllowed = true,
+            }
+            : held;
+
+    private static bool IsBinoculars(GadgetKind kind) =>
+        kind is GadgetKind.CommonBinoculars or GadgetKind.IntegratedBinoculars;
 
     private bool CanStartGadget(Guid item, GadgetDefinition gadget)
     {
