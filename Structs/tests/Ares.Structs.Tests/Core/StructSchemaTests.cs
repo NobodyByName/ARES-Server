@@ -1,5 +1,6 @@
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
@@ -39,6 +40,12 @@ public sealed class StructSchemaTests
         Assert.Equal("PersistenceDataAsset", item.At(item.Members.Count).Field!.Name);
         Assert.Equal("NativeClass", item.At(item.ChainLength - 1).Field!.Name);
         Assert.Same(item, schemas.ForPath(ItemAssetSchemas.AugmentItemDataAssetClass)!.Super);
+    }
+
+    [Fact]
+    public void Item_asset_natives_include_embark_component_selection()
+    {
+        Assert.Same(LootContainerBlueprintMembers.ComponentSelection, ItemAssetSchemas.Natives[LootContainerBlueprintMembers.ComponentSelectionStruct]);
     }
 
     [Fact]

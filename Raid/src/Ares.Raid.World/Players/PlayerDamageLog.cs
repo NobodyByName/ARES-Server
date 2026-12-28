@@ -8,8 +8,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>The damage the raid's players took: one log line per hit with damage, whatever its source.</summary>
 /// <param name="experience">Credits the players who dealt damage.</param>
-/// <param name="ceasefire">Whether hits from other players are ignored.</param>
-public sealed class PlayerDamageLog(RaidExperience experience, bool ceasefire = false)
+/// <param name="canHurt">Whether a player, by user id, may hurt another one; everybody may by default. Hits of those who may not are ignored.</param>
+public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPlayer, bool>? canHurt = null)
 {
     /// <summary>Name of the log line of each hit.</summary>
     public const string EventName = "raid_player_damage";
@@ -23,7 +23,7 @@ public sealed class PlayerDamageLog(RaidExperience experience, bool ceasefire = 
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
     /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
-    /// <see cref="RaidPlayer.Sheltered"/> player takes none, and during a ceasefire hits from other players deal none.
+    /// <see cref="RaidPlayer.Sheltered"/> player takes none, and hits from a player who may not hurt this one deal none.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
@@ -40,7 +40,7 @@ public sealed class PlayerDamageLog(RaidExperience experience, bool ceasefire = 
         ArgumentNullException.ThrowIfNull(hit);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(shown);
-        if (player.Sheltered || (ceasefire && attacker is { } byPlayer && byPlayer != player.Id))
+        if (player.Sheltered || (attacker is { } byPlayer && canHurt?.Invoke(byPlayer, player) == false))
         {
             return player.Vitals.Unhurt(hit);
         }
