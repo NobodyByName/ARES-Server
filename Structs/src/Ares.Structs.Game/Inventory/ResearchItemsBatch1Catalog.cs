@@ -48,7 +48,7 @@ public static class ResearchItemsBatch1Catalog
     private static readonly ImmutableArray<string> s_unlockTags = ["Research.ItemType.Unlock", "Online.Release.2.0"];
 
     /// <summary>Ascended Anti-Shield research unlock (<c>DA_Item_Research_Ascended_AntiShield</c>).</summary>
-    public static ResearchBatch1Entry AscendedAntiShield { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedAntiShield { get; } = new(
         AssetKey: "Ascended_AntiShield",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_AntiShield/DA_Item_Research_Ascended_AntiShield",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_AntiShield/BP_Item_Research_Ascended_AntiShield.BP_Item_Research_Ascended_AntiShield_C",
@@ -66,7 +66,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Anti-Weak-Point research unlock (<c>DA_Item_Research_Ascended_AntiWeakPoint</c>).</summary>
-    public static ResearchBatch1Entry AscendedAntiWeakPoint { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedAntiWeakPoint { get; } = new(
         AssetKey: "Ascended_AntiWeakPoint",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_AntiWeakPoint/DA_Item_Research_Ascended_AntiWeakPoint",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_AntiWeakPoint/BP_Item_Research_Ascended_AntiWeakPoint.BP_Item_Research_Ascended_AntiWeakPoint_C",
@@ -84,7 +84,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Burst Fire research unlock (<c>DA_Item_Research_Ascended_BurstFire</c>).</summary>
-    public static ResearchBatch1Entry AscendedBurstFire { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedBurstFire { get; } = new(
         AssetKey: "Ascended_BurstFire",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_BurstFire/DA_Item_Research_Ascended_BurstFire",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_BurstFire/BP_Item_Research_Ascended_BurstFire.BP_Item_Research_Ascended_BurstFire_C",
@@ -102,7 +102,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Charged Burst research unlock (<c>DA_Item_Research_Ascended_ChargedBurst</c>).</summary>
-    public static ResearchBatch1Entry AscendedChargedBurst { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedChargedBurst { get; } = new(
         AssetKey: "Ascended_ChargedBurst",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_ChargedBurst/DA_Item_Research_Ascended_ChargedBurst",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_ChargedBurst/BP_Item_Research_Ascended_ChargedBurst.BP_Item_Research_Ascended_ChargedBurst_C",
@@ -120,7 +120,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Drum Mag research unlock (<c>DA_Item_Research_Ascended_DrumMag</c>).</summary>
-    public static ResearchBatch1Entry AscendedDrumMag { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedDrumMag { get; } = new(
         AssetKey: "Ascended_DrumMag",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_DrumMag/DA_Item_Research_Ascended_DrumMag",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_DrumMag/BP_Item_Research_Ascended_DrumMag.BP_Item_Research_Ascended_DrumMag_C",
@@ -138,7 +138,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Incendiary Grenades research unlock (<c>DA_Item_Research_Ascended_IncendiaryGrenades</c>).</summary>
-    public static ResearchBatch1Entry AscendedIncendiaryGrenades { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedIncendiaryGrenades { get; } = new(
         AssetKey: "Ascended_IncendiaryGrenades",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryGrenades/DA_Item_Research_Ascended_IncendiaryGrenades",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_IncendiaryGrenades/BP_Item_Research_Ascended_IncendiaryGrenades.BP_Item_Research_Ascended_IncendiaryGrenades_C",
@@ -156,7 +156,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Incendiary Rounds research unlock (<c>DA_Item_Research_Ascended_IncendiaryRounds</c>).</summary>
-    public static ResearchBatch1Entry AscendedIncendiaryRounds { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedIncendiaryRounds { get; } = new(
         AssetKey: "Ascended_IncendiaryRounds",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryRounds/DA_Item_Research_Ascended_IncendiaryRounds",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_IncendiaryRounds/BP_Item_Research_Ascended_IncendiaryRounds.BP_Item_Research_Ascended_IncendiaryRounds_C",
@@ -174,7 +174,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Increased Burst research unlock (<c>DA_Item_Research_Ascended_IncreasedBurst</c>).</summary>
-    public static ResearchBatch1Entry AscendedIncreasedBurst { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedIncreasedBurst { get; } = new(
         AssetKey: "Ascended_IncreasedBurst",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_IncreasedBurst/DA_Item_Research_Ascended_IncreasedBurst",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_IncreasedBurst/BP_Item_Research_Ascended_IncreasedBurst.BP_Item_Research_Ascended_IncreasedBurst_C",
@@ -192,7 +192,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Ramping Damage research unlock (<c>DA_Item_Research_Ascended_RampingDamage</c>).</summary>
-    public static ResearchBatch1Entry AscendedRampingDamage { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedRampingDamage { get; } = new(
         AssetKey: "Ascended_RampingDamage",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_RampingDamage/DA_Item_Research_Ascended_RampingDamage",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_RampingDamage/BP_Item_Research_Ascended_RampingDamage.BP_Item_Research_Ascended_RampingDamage_C",
@@ -210,7 +210,7 @@ public static class ResearchItemsBatch1Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary>Ascended Scoped research unlock (<c>DA_Item_Research_Ascended_Scoped</c>).</summary>
-    public static ResearchBatch1Entry AscendedScoped { get; } = new ResearchBatch1Entry(
+    public static ResearchBatch1Entry AscendedScoped { get; } = new(
         AssetKey: "Ascended_Scoped",
         DataAssetPath: "/Game/Pioneer/Items/Research/Ascended_Scoped/DA_Item_Research_Ascended_Scoped",
         ItemClass: "/Game/Pioneer/Items/Research/Ascended_Scoped/BP_Item_Research_Ascended_Scoped.BP_Item_Research_Ascended_Scoped_C",
