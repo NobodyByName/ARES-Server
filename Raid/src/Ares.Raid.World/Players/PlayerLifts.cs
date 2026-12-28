@@ -11,7 +11,7 @@ namespace Ares.Raid.World.Players;
 /// <summary>
 /// The map's lifts and moving platforms and their switches as one player sees them while the client has their level,
 /// and the player's use of a switch. Mirrors <see cref="PlayerBridges"/> so it can be registered in
-/// <see cref="PlayerFamilies"/> once raid channel allocation is wired up.
+/// <see cref="PlayerFamilies"/>.
 /// </summary>
 internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<int>
 {

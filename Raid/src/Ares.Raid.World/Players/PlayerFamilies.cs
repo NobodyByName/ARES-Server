@@ -34,6 +34,7 @@ internal sealed class PlayerFamilies
             new PlayerSignalCircuits(raid.Channels.SignalDevices),
             new PlayerZiplineLaunchers(raid.Channels.ZiplineLaunchers, raid.Channels.LaunchedZiplines),
             new PlayerBridges(raid.Channels.Bridges, raid.Channels.BridgeLevers),
+            new PlayerLifts(raid.Channels.Lifts, raid.Channels.LiftSwitches, raid.Lifts, raid.LiftCatalog),
             new PlayerHarvesterLockers(raid.Channels.Lockers),
             new PlayerHarvesterBoxes(raid.Channels.HarvesterBoxes),
             new PlayerHarvesterCore(raid.Channels.HarvesterCore, raid.Channels.HarvesterWeakPoints),

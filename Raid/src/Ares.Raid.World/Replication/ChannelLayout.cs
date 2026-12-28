@@ -127,11 +127,13 @@ public sealed class ChannelLayout
     /// <param name="iceBlockers">Number of walls of ice.</param>
     /// <param name="powerStations">Number of power stations.</param>
     /// <param name="signalDevices">Number of signal drop zones and relays.</param>
+    /// <param name="lifts">Number of lifts and moving platforms.</param>
+    /// <param name="liftSwitches">Number of switches that operate them.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
         int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
-        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0)
+        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0, int lifts = 0, int liftSwitches = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -186,6 +188,8 @@ public sealed class ChannelLayout
         IceBlockers = new ChannelRange(Grenades.End, iceBlockers);
         PowerStations = new ChannelRange(IceBlockers.End, powerStations);
         SignalDevices = new ChannelRange(PowerStations.End, signalDevices);
+        Lifts = new ChannelRange(SignalDevices.End, lifts);
+        LiftSwitches = new ChannelRange(Lifts.End, liftSwitches);
     }
 
     private const int GrenadeChannels = 16;
@@ -357,6 +361,12 @@ public sealed class ChannelLayout
 
     /// <summary>The drop zones and relays of the map's signal circuits, one channel each.</summary>
     public ChannelRange SignalDevices { get; }
+
+    /// <summary>The map's lifts and moving platforms, one channel each; none on a map without any.</summary>
+    public ChannelRange Lifts { get; }
+
+    /// <summary>The switches that operate them, one channel each.</summary>
+    public ChannelRange LiftSwitches { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
