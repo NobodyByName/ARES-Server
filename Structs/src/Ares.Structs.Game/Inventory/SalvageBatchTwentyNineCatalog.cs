@@ -86,11 +86,11 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Category.Area.Exodus",
         ],
         StaticLootPlacement: [
-            new(SocketTag: "Socket.Loot", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Commercial.GvtDesk", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.Loot", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Commercial.GvtDesk", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Security",
                 ExcludeTags: [
                     "Socket.LootContainer.Security.LockerMedical01",
@@ -140,7 +140,7 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.Closet",
@@ -151,7 +151,7 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Commercial",
                 ExcludeTags: [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -165,13 +165,13 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.LootContainer.Commercial.StackingBox.Lid2",
                     "Socket.LootContainer.Commercial.StackingBox.Lid",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Industrial",
                 ExcludeTags: [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Bus.A",
@@ -198,8 +198,8 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.Loot.TruckUtility_02",
                     "Socket.Loot.Workstation",
                 ]),
-            new(SocketTag: "Socket.LootContainer.OldWorld", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.OldWorld", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
         ],
         DisplayTags: null,
         ContextActions: null,
@@ -243,7 +243,7 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Car01",
@@ -260,7 +260,7 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Commercial",
                 ExcludeTags: [
                     "Socket.LootContainer.Commercial.Freezer",
@@ -269,21 +269,21 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.LootContainer.Commercial.SosBooth01",
                     "Socket.LootContainer.Electrical.CoffeeMachine01",
                 ]),
-            new(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
-            new(SocketTag: "Socket.LootCOntainer.Medical.RsrCartShelf", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootCOntainer.Medical.RsrCartShelf", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Industrial",
                 ExcludeTags: [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Trashbin",
                 ]),
-            new(SocketTag: "Socket.LootContainer.OldWorld", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.OldWorld", ExcludeTags: []),
         ],
         DisplayTags: null,
         ContextActions: null,
@@ -323,12 +323,12 @@ public static class SalvageBatchTwentyNineCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Industrial",
                 ExcludeTags: [
                     "Socket.LootContainer.Industrial.Lockers.Door",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Nature",
@@ -387,9 +387,9 @@ public static class SalvageBatchTwentyNineCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(SocketTag: "Socket.LootContainer.Mechanical.UtilityTruck.Hatch", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Exodus", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Mechanical.UtilityTruck.Hatch", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Exodus", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Armchair",
@@ -410,14 +410,14 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.Loot.StorageRack",
                     "Socket.Loot.TrolleyTools",
                 ]),
-            new(SocketTag: "Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer", ExcludeTags: []),
         ],
         DisplayTags: [
             "UI.HUD.Throwable",
         ],
         ContextActions: [
-            new(ActionName: "Fire", EnhancedInputActionPath: null, Modifier: 1, ActionLiteral: "", Toggleable: false),
-            new(
+            new SalvageBatchTwentyNineContextAction(ActionName: "Fire", EnhancedInputActionPath: null, Modifier: 1, ActionLiteral: "", Toggleable: false),
+            new SalvageBatchTwentyNineContextAction(
                 ActionName: "FireSecondary",
                 EnhancedInputActionPath: "/Game/Pioneer/Core/Blueprints/Player/InputActions/IA_FireSecondaryHold.IA_FireSecondaryHold",
                 Modifier: 0,
@@ -460,9 +460,9 @@ public static class SalvageBatchTwentyNineCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
-            new(SocketTag: "Socket.Loot.Medical", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.Loot.Medical", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
         ],
         DisplayTags: null,
         ContextActions: null,
@@ -504,14 +504,14 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Security",
                 ExcludeTags: [
                     "Socket.LootContainer.Security.TruckScannerLeft01",
                     "Socket.LootContainer.Security.TruckScannerRight01",
                 ]),
-            new(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
         ],
         DisplayTags: null,
         ContextActions: null,
@@ -553,14 +553,14 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Security",
                 ExcludeTags: [
                     "Socket.LootContainer.Security.TruckScannerLeft01",
                     "Socket.LootContainer.Security.TruckScannerRight01",
                 ]),
-            new(SocketTag: "Socket.LootContainer.Industrial.Crate.TopLid", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Crate.TopLid", ExcludeTags: []),
         ],
         DisplayTags: null,
         ContextActions: null,
@@ -605,7 +605,7 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.CupboardKitchen",
@@ -614,7 +614,7 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Commercial",
                 ExcludeTags: [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -624,8 +624,8 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.LootContainer.Commercial.Fridge",
                     "Socket.LootContainer.Commercial.InformationTerminal",
                 ]),
-            new(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Bus",
@@ -635,9 +635,9 @@ public static class SalvageBatchTwentyNineCatalog
                     "Socket.Loot.Car03",
                     "Socket.Loot.CartSupplies",
                 ]),
-            new(SocketTag: "Socket.LootCOntainer.Medical.RsrCartShelf", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.OldWorld", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootCOntainer.Medical.RsrCartShelf", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.OldWorld", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Generic", ExcludeTags: []),
         ],
         DisplayTags: null,
         ContextActions: null,
@@ -681,11 +681,11 @@ public static class SalvageBatchTwentyNineCatalog
             "Item.Drop.Category.Area.Exodus",
         ],
         StaticLootPlacement: [
-            new(SocketTag: "Socket.Loot", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
-            new(SocketTag: "Socket.LootContainer.Commercial.GvtDesk", ExcludeTags: []),
-            new(
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.Loot", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Industrial.Lockers.Door", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Medical", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(SocketTag: "Socket.LootContainer.Commercial.GvtDesk", ExcludeTags: []),
+            new SalvageBatchTwentyNineLootPlacement(
                 SocketTag: "Socket.LootContainer.Security",
                 ExcludeTags: [
                     "Socket.LootContainer.Security.LockerMedical01",
