@@ -102,7 +102,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
     /// <summary>All 23 decoded <c>ScriptImport:8161d736ce20790</c> exports in batch 3.</summary>
     public static ImmutableArray<EffectDataAssetBatchThreeDefinition> Effects { get; } =
     [
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_Downwash_Large",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -110,12 +110,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Downwash.PSN_Downwash",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -129,7 +129,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_Downwash_Rocket",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -137,12 +137,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Downwash_Rocket.PSN_Downwash_Rocket",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -156,7 +156,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_Downwash_Small",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -164,12 +164,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 60,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Downwash.PSN_Downwash",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -183,7 +183,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_JetEngineThruster_Extractor_IndividualRocket",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -191,12 +191,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 40,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Jetengine_Extractor_IndividualRocket.PSN_Jetengine_Extractor_IndividualRocket",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -210,7 +210,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_JetEngineThruster_Extractor_Main",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -218,12 +218,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 59,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/Extractor/NS_Extractor_Thruster_Main.NS_Extractor_Thruster_Main",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -237,7 +237,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_JetEngineThruster_Extractor_Side",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -245,18 +245,18 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 44,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/Extractor/NS_Extractor_Thruster_Side.NS_Extractor_Thruster_Side",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
             AudioSettings: null,
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_JetEngineThruster_Rocket",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -264,12 +264,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Jetengine_Rocket.PSN_Jetengine_Rocket",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -283,7 +283,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_AlertNearby_Pinger",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -291,12 +291,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 69,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Snitch/NS_Pinger_TargetAlert.NS_Pinger_TargetAlert",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -310,7 +310,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_AlertNearby_Snitch",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -318,12 +318,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 45,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: null,
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -337,7 +337,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_AlertNearby_TickBot",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -345,12 +345,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 59,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/SonicLure/NS_RadioDistortion_Enemy.NS_RadioDistortion_Enemy",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -364,7 +364,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_Boom_SelfDestruct_Explosion",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -372,12 +372,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 101,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Boom/NS_Boom_Explosion.NS_Boom_Explosion",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -389,11 +389,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_Boom_SelfDestruct_Prepare",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -401,12 +401,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 91,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Boom/NS_Boom_Prepare.NS_Boom_Prepare",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -418,11 +418,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_Boom_SelfDestruct_Ready",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -430,12 +430,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 91,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Boom/NS_Boom_Ready.NS_Boom_Ready",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -447,11 +447,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_Boss_EMP_ChargeUp",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -459,12 +459,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 44,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: null,
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -478,7 +478,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_BullCrab_Jump",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -486,12 +486,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_BullCrab_Jump.NS_BullCrab_Jump",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -503,11 +503,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_BullCrab_Land",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -515,12 +515,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_Bullcrab_Land.NS_Bullcrab_Land",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -531,15 +531,15 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 RandomMaxStartTime: null,
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectBatchThreeDecalSettingsRecord(
                 AttachToComponent: false,
                 DefaultDecalMaterialPath: null,
                 SurfaceTypeMappingCount: 0),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_BullCrab_SelfDestruct_Prepare",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -547,12 +547,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 101,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_BullCrab_Selfdestruct_Windup.NS_BullCrab_Selfdestruct_Windup",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 300.0d,
@@ -564,11 +564,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_BullCrab_Shockwave_Active",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -576,12 +576,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 95,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_BullCrab_Shockwave.NS_BullCrab_Shockwave",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: 100.0d,
@@ -593,11 +593,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_BullCrab_Shockwave_Prepare",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -605,12 +605,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 87,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_BullCrab_Shockwave_Windup.NS_BullCrab_Shockwave_Windup",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -622,11 +622,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_BullCrab_TaserPrepare",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -634,12 +634,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 94,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_BullCrab_Stun_Windup.NS_BullCrab_Stun_Windup",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -651,11 +651,11 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_CallReinforcements_AirstrikeMarker_Drop",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -663,12 +663,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 69,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Snitch/NS_SnitchSkybeam.NS_SnitchSkybeam",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -682,7 +682,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_CallReinforcements_Airstrike_Success",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -691,7 +691,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             SerialSize: 35,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -705,7 +705,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DecalSettings: null,
             CameraShakeSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Enemies/Capabilities/DA_ChonkMortar_Shockwave_Active",
             FolderCategory: "Enemies/Capabilities",
             ExportIndex: 0,
@@ -713,12 +713,12 @@ public static class EffectsDataAssetsBatchThreeCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 96,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchThreeNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_ChonkMortar_Shockwave.NS_ChonkMortar_Shockwave",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchThreeAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 300.0d,
@@ -730,7 +730,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchThreeCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             TrailingUnverifiedPayload: null),
@@ -739,7 +739,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
     /// <summary>All 1 decoded <c>DA_DownwashData_*</c> (<c>ScriptImport:1d385cea4c57da8</c>) export in batch 3.</summary>
     public static ImmutableArray<DownwashDataBatchThreeDefinition> DownwashData { get; } =
     [
-        new(
+        new DownwashDataBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_DownwashData_Standard",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -758,7 +758,7 @@ public static class EffectsDataAssetsBatchThreeCatalog
     /// <summary>All 1 decoded <c>DA_DownwashPropertyMap_*</c> (<c>ScriptImport:326ba32c01dbec00</c>) export in batch 3.</summary>
     public static ImmutableArray<DownwashPropertyMapBatchThreeDefinition> DownwashPropertyMaps { get; } =
     [
-        new(
+        new DownwashPropertyMapBatchThreeDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Downwash/DA_DownwashPropertyMap_Default",
             FolderCategory: "Downwash",
             ExportIndex: 0,
@@ -768,16 +768,16 @@ public static class EffectsDataAssetsBatchThreeCatalog
             DataAssetReadComplete: true,
             SurfaceTypeBoolPropertyMap:
             [
-                new(SurfaceType: "SurfaceType2", PropertyName: "Sand"),
-                new(SurfaceType: "SurfaceType5", PropertyName: "Gravel"),
-                new(SurfaceType: "SurfaceType12", PropertyName: "GravelRough"),
-                new(SurfaceType: "SurfaceType18", PropertyName: "Gravel"),
-                new(SurfaceType: "SurfaceType20", PropertyName: "Gravel"),
-                new(SurfaceType: "SurfaceType19", PropertyName: "GravelRough"),
-                new(SurfaceType: "SurfaceType4", PropertyName: "Grass"),
-                new(SurfaceType: "SurfaceType23", PropertyName: "Salt"),
-                new(SurfaceType: "SurfaceType9", PropertyName: "Water"),
-                new(SurfaceType: "SurfaceType10", PropertyName: "Snow"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType2", PropertyName: "Sand"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType5", PropertyName: "Gravel"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType12", PropertyName: "GravelRough"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType18", PropertyName: "Gravel"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType20", PropertyName: "Gravel"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType19", PropertyName: "GravelRough"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType4", PropertyName: "Grass"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType23", PropertyName: "Salt"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType9", PropertyName: "Water"),
+                new DownwashSurfaceTypePropertyEntry(SurfaceType: "SurfaceType10", PropertyName: "Snow"),
             ],
             TrailingUnverifiedPayload: null),
     ];
