@@ -58,7 +58,7 @@ public sealed class ItemsGadgetsBatch1CatalogTests
         Assert.Equal("UI.CameraFilter.None", ItemsGadgetsBatch1Catalog.CameraFilterNone.MetadataTag);
 
         Assert.Equal(7, animations.Count);
-        Assert.Equal(4, animations.Count(entry => entry.IsComplete && entry.DecodeError is null));
-        Assert.Equal(3, animations.Count(entry => !entry.IsComplete && entry.DecodeError is not null));
+        Assert.Equal(4, animations.Count(entry => entry is { IsComplete: true, DecodeError: null }));
+        Assert.Equal(3, animations.Count(entry => entry is { IsComplete: false, DecodeError: not null }));
     }
 }
