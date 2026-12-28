@@ -103,7 +103,7 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: s_recyclableAvoidGroups,
         StaticLootPlacement:
         [
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
@@ -113,7 +113,7 @@ public static class ExtractedSalvageBatch1Catalog
                     "Socket.LootContainer.Residential.KitchenBench",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerLarge",
                 ]),
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
@@ -125,7 +125,7 @@ public static class ExtractedSalvageBatch1Catalog
                     "Socket.Loot.TrolleyTools",
                     "Socket.Loot.Workstation",
                 ]),
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -139,13 +139,13 @@ public static class ExtractedSalvageBatch1Catalog
                     "Socket.LootContainer.Commercial.SosBooth01",
                     "Socket.LootContainer.Commercial.StackingBox",
                 ]),
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley",
                 ]),
-            new("Socket.LootContainer.OldWorld", []),
+            new ExtractedSalvageLootPlacement("Socket.LootContainer.OldWorld", []),
         ],
         Tags: ["FE.Actors.RaiderDen.Item.Floor", "Online.Release.Base"],
         InventoryItemTypeTags: s_miscTypeTags,
@@ -192,8 +192,8 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.Loot.Console", []),
-            new(
+            new ExtractedSalvageLootPlacement("Socket.Loot.Console", []),
+            new ExtractedSalvageLootPlacement(
                 "Socket.LootContainer.Electrical",
                 [
                     "Socket.LootContainer.Electrical.ButtonPanel",
@@ -227,7 +227,7 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.LootContainer.Mechanical", []),
+            new ExtractedSalvageLootPlacement("Socket.LootContainer.Mechanical", []),
         ],
         Tags: s_releaseBaseTags,
         InventoryItemTypeTags: s_miscTypeTags,
@@ -252,13 +252,13 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: s_recyclableAvoidGroups,
         StaticLootPlacement:
         [
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -267,7 +267,7 @@ public static class ExtractedSalvageBatch1Catalog
                     "Socket.LootContainer.Commercial.InformationTerminal",
                     "Socket.LootContainer.Commercial.StackingBox",
                 ]),
-            new(
+            new ExtractedSalvageLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -333,9 +333,9 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.Loot.Medical", []),
-            new(
+            new ExtractedSalvageLootPlacement("Socket.LootContainer.Medical", []),
+            new ExtractedSalvageLootPlacement("Socket.Loot.Medical", []),
+            new ExtractedSalvageLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -357,7 +357,7 @@ public static class ExtractedSalvageBatch1Catalog
                     "Socket.Loot.WrhShelf01",
                     "Socket.Loot.Chair",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new ExtractedSalvageLootPlacement("Socket.LootContainer.Generic", []),
         ],
         Tags: s_releaseBaseTags,
         InventoryItemTypeTags: s_miscTypeTags,
@@ -382,7 +382,7 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.LootContainer.ARC.Parasitic.Lid", []),
+            new ExtractedSalvageLootPlacement("Socket.LootContainer.ARC.Parasitic.Lid", []),
         ],
         Tags: s_releaseBaseTags,
         InventoryItemTypeTags: s_miscTypeTags,
@@ -407,7 +407,7 @@ public static class ExtractedSalvageBatch1Catalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.LootContainer.ARC.Parasitic.Lid", []),
+            new ExtractedSalvageLootPlacement("Socket.LootContainer.ARC.Parasitic.Lid", []),
         ],
         Tags: s_releaseBaseTags,
         InventoryItemTypeTags: s_miscTypeTags,
