@@ -78,7 +78,7 @@ public sealed class MatriarchSpecialAttacksTests
         WorldArc arc = new(0, MatriarchArc.Class, 1, default, default);
         List<MatriarchAttackEvent> events = [];
         MatriarchSpecialAttacks ability = new(events.Add);
-        StubSurroundings world = new(targetCount: 2, target: 42, targetLocation: new Vector3D(1000, 0, 0));
+        StubSurroundings world = new(targetCount: 2, targetId: 42, targetLocation: new Vector3D(1000, 0, 0));
         ArcSituation fighting = new(Dead: false, Health: [30000, 10000], InCombat: true, Location: default);
 
         // Start Gas Grenade salvo (Rain 1: wind-up 2s, 3 shots spaced 0.5s, wind-down 3s).
@@ -159,7 +159,7 @@ public sealed class MatriarchSpecialAttacksTests
         WorldArc arc = new(0, MatriarchArc.Class, 1, default, default);
         List<MatriarchAttackEvent> events = [];
         MatriarchSpecialAttacks ability = new(events.Add);
-        StubSurroundings world = new(targetCount: 4, target: 42, targetLocation: new Vector3D(1000, 0, 0));
+        StubSurroundings world = new(targetCount: 4, targetId: 42, targetLocation: new Vector3D(1000, 0, 0));
         ArcSituation fighting = new(Dead: false, Health: [30000, 10000], InCombat: true, Location: default);
 
         ability.Update(0.0, arc, fighting, world);
@@ -182,7 +182,7 @@ public sealed class MatriarchSpecialAttacksTests
         WorldArc arc = new(0, MatriarchArc.Class, 1, default, default);
         List<MatriarchAttackEvent> events = [];
         MatriarchSpecialAttacks ability = new(events.Add);
-        StubSurroundings world = new(targetCount: 1, target: 42, targetLocation: new Vector3D(1000, 0, 0));
+        StubSurroundings world = new(targetCount: 1, targetId: 42, targetLocation: new Vector3D(1000, 0, 0));
         ArcSituation fighting = new(Dead: false, Health: [30000, 10000], InCombat: true, Location: default);
 
         // Run through Gas and Flashbang to reach Smoke.
