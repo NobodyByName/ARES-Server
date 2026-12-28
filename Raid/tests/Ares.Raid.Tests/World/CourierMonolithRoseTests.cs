@@ -102,9 +102,9 @@ public sealed class CourierMonolithRoseTests
         Assert.Equal(400, def.NavAgentRadius);
         Assert.Equal("Loot.Enemy.Monolith", def.LootType);
         Assert.Null(def.PullResistance);
-        Assert.Null(def.PerceptionRange);
+        Assert.Equal(15000, def.PerceptionRange);
         Assert.Null(def.BarrageCount);
-        Assert.Null(def.CooldownSeconds);
+        Assert.Equal(30, def.CooldownSeconds);
 
         Assert.Equal(14, def.PartHealth.Count);
         Assert.Equal(4000, def.PartHealth[0].Health);

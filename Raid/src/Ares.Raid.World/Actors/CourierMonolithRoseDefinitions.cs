@@ -120,7 +120,7 @@ public sealed record MonolithScatterAttackSpec(
 /// <summary>
 /// Verified definition for <c>Courier</c>, <c>Monolith</c>, or <c>Turret/Rose</c> derived solely from
 /// <c>reclaimer-turbine-frigate.json</c> and <c>reclaimer-turbine-frigate-details.json</c>.
-/// Undecoded perception ranges, barrage counts, and <c>ConstructableGameplayEffect</c> cooldowns remain null.
+/// Verified raw-uasset perception and cooldown values are populated where unambiguous; undecoded fields remain null.
 /// </summary>
 /// <param name="EntryName">Balancing entry name (<c>EntryName</c>).</param>
 /// <param name="EnemyTypeClass">Full enemy class path (<c>EnemyTypeClass</c>).</param>
@@ -137,9 +137,9 @@ public sealed record MonolithScatterAttackSpec(
 /// <param name="NavAgentRadius">Verified <c>CachedNavProps.AgentRadius</c>, or null when absent.</param>
 /// <param name="LootType">Verified <c>DebrisService.LootType.TagName</c>, or null when absent.</param>
 /// <param name="PullResistance">Verified <c>PullResistance</c>, or null when absent.</param>
-/// <param name="PerceptionRange">Always null here because <c>ConstructablePerceptionServiceConfig</c> is undecoded.</param>
-/// <param name="BarrageCount">Always null here because <c>GA_Rose_Barrage</c> (<c>IntVector2</c>) is undecoded.</param>
-/// <param name="CooldownSeconds">Always null here because <c>ConstructableGameplayEffect</c> cooldowns are undecoded.</param>
+/// <param name="PerceptionRange">Default sight radius (<c>Sight_1.SightRadius</c>) from raw <c>DA_*_Perception.uasset</c> (Monolith: 15000; Courier has Damage/Touch <c>MaxAge=30</c> only; Rose has no senses).</param>
+/// <param name="BarrageCount">Always null here because <c>GA_Rose_Barrage</c> (<c>IntVector2</c> / unversioned property map) is undecoded.</param>
+/// <param name="CooldownSeconds">Verified cooldown duration from raw <c>GE_*_Cooldown.uasset</c> (Monolith <c>GE_Monolith_SpiralMineCooldown</c>: 30 s; <c>GE_Monolith_StunPlayer</c> duration: 1.5 s), or null when absent.</param>
 /// <param name="FloatingMovement">Verified floating movement spec, or null when absent.</param>
 /// <param name="CourierDocking">Verified Courier docking spec, or null when absent.</param>
 /// <param name="CourierScanner">Verified Courier scanner spec, or null when absent.</param>
@@ -270,6 +270,8 @@ public static class CourierMonolithRoseCatalog
         CanFly: false,
         NavAgentRadius: 400,
         LootType: "Loot.Enemy.Monolith",
+        PerceptionRange: 15000,
+        CooldownSeconds: 30,
         FloatingMovement: new EnemyFloatingMovementSpec(
             HorizontalSpeed: 250),
         MonolithSpiralMine: new MonolithSpiralMineSpec(
