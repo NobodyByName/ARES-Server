@@ -87,7 +87,7 @@ public static class ExtractedSalvageItemsBatch9
     private static readonly ImmutableArray<string> s_releaseBaseTags = ["Online.Release.Base"];
 
     /// <summary>FlashlightBroken_01 — <c>DA_Item_Salvage_FlashlightBroken_01</c>.</summary>
-    public static SalvageItemBatch9Definition FlashlightBroken_01 { get; } = new(
+    public static SalvageItemBatch9Definition FlashlightBroken01 { get; } = new(
         Name: "FlashlightBroken_01",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/FlashlightBroken_01/DA_Item_Salvage_FlashlightBroken_01",
         ItemClass: "/Game/Pioneer/Items/Salvage/FlashlightBroken_01/BP_Item_Salvage_FlashlightBroken_01.BP_Item_Salvage_FlashlightBroken_01_C",
@@ -141,7 +141,7 @@ public static class ExtractedSalvageItemsBatch9
         TrailingUnverifiedPayload: null);
 
     /// <summary>FootballShoes_01_Green — cooked <c>MaterialOverrides</c> references <c>MI_FootballShoes_01_Red_A</c> verbatim.</summary>
-    public static SalvageItemBatch9Definition FootballShoes_01_Green { get; } = new(
+    public static SalvageItemBatch9Definition FootballShoes01Green { get; } = new(
         Name: "FootballShoes_01_Green",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/FootballShoes_01_Green/DA_Item_Salvage_FootballShoes_01_Green",
         ItemClass: "/Game/Pioneer/Items/Salvage/FootballShoes_01_Green/BP_Item_Salvage_FootballShoes_01_Green.BP_Item_Salvage_FootballShoes_01_Green_C",
@@ -168,7 +168,7 @@ public static class ExtractedSalvageItemsBatch9
         TrailingUnverifiedPayload: null);
 
     /// <summary>FootballShoes_01_Red — cooked <c>MaterialOverrides</c> references <c>MI_FootballShoes_01_Green_A</c> verbatim.</summary>
-    public static SalvageItemBatch9Definition FootballShoes_01_Red { get; } = new(
+    public static SalvageItemBatch9Definition FootballShoes01Red { get; } = new(
         Name: "FootballShoes_01_Red",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/FootballShoes_01_Red/DA_Item_Salvage_FootballShoes_01_Red",
         ItemClass: "/Game/Pioneer/Items/Salvage/FootballShoes_01_Red/BP_Item_Salvage_FootballShoes_01_Red.BP_Item_Salvage_FootballShoes_01_Red_C",
@@ -195,7 +195,7 @@ public static class ExtractedSalvageItemsBatch9
         TrailingUnverifiedPayload: null);
 
     /// <summary>FootballShoes_01_Silver — <c>DA_Item_Salvage_FootballShoes_01_Silver</c>.</summary>
-    public static SalvageItemBatch9Definition FootballShoes_01_Silver { get; } = new(
+    public static SalvageItemBatch9Definition FootballShoes01Silver { get; } = new(
         Name: "FootballShoes_01_Silver",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/FootballShoes_01_Silver/DA_Item_Salvage_FootballShoes_01_Silver",
         ItemClass: "/Game/Pioneer/Items/Salvage/FootballShoes_01_Silver/BP_Item_Salvage_FootballShoes_01_Silver.BP_Item_Salvage_FootballShoes_01_Silver_C",
@@ -359,11 +359,11 @@ public static class ExtractedSalvageItemsBatch9
     /// <summary>All ten extracted salvage item definitions in batch 9.</summary>
     public static ImmutableArray<SalvageItemBatch9Definition> All { get; } =
     [
-        FlashlightBroken_01,
+        FlashlightBroken01,
         FlowController,
-        FootballShoes_01_Green,
-        FootballShoes_01_Red,
-        FootballShoes_01_Silver,
+        FootballShoes01Green,
+        FootballShoes01Red,
+        FootballShoes01Silver,
         FossilizedLightning,
         FrequencyModulationBox,
         FriedMotherboard,
