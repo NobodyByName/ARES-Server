@@ -1,6 +1,6 @@
 # ARES-Raid
 
-[Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTE.md)
+[Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 The game-session server. One process runs one raid on one map: Host starts it, reserves places in it for parties, and
 collects each player's result when they leave. The process stops once its raid is over.
