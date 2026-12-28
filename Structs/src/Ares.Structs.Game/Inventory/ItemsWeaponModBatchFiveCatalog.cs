@@ -81,49 +81,49 @@ public static class ItemsWeaponModBatchFiveCatalog
     /// <summary>All 7 extracted <c>DA_Persistence_WeaponMod_*</c> definitions.</summary>
     public static ImmutableArray<WeaponModBatchFivePersistenceDefinition> PersistenceAssets { get; } =
     [
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_Stock_Stable_03",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_03/DA_Persistence_WeaponMod_Stock_Stable_03",
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.WeaponMod.Stock_Stable_03",
             -123856886),
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_Stock_Stable_02",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/DA_Persistence_WeaponMod_Stock_Stable_02",
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.WeaponMod.Stock_Stable_02",
             1287783108),
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_Stock_Stable_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/DA_Persistence_WeaponMod_Stock_Stable_01",
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.WeaponMod.Stock_Stable_01",
             775298648),
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_Stock_Padded_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/DA_Persistence_WeaponMod_Stock_Padded_01",
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.WeaponMod.Stock_Padded_01",
             1682428740),
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_Stock_Lightweight_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/DA_Persistence_WeaponMod_Stock_Lightweight_01",
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.WeaponMod.Stock_Lightweight_01",
             -2095596285),
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_ShotgunMuzzle_Silencer_01",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Silencer_01/DA_Persistence_WeaponMod_ShotgunMuzzle_Silencer_01",
             "ScriptImport:3a2e3362c240f94b",
             24L,
             "Online.Item.WeaponMod.ShotgunMuzzle_Silencer_01",
             -319966965),
-        new(
+        new WeaponModBatchFivePersistenceDefinition(
             "DA_Persistence_WeaponMod_ShotgunMuzzle_Choke_03",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_03/DA_Persistence_WeaponMod_ShotgunMuzzle_Choke_03",
             "ScriptImport:3a2e3362c240f94b",
@@ -135,7 +135,7 @@ public static class ItemsWeaponModBatchFiveCatalog
     /// <summary>All 9 extracted <c>DA_UIMetaData_WeaponMod_*</c> definitions (9 complete inner exports + 9 undecoded outer exports).</summary>
     public static ImmutableArray<WeaponModBatchFiveUiMetaDataDefinition> UiMetaDataAssets { get; } =
     [
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_Stock_Stable_03",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_03/DA_UIMetaData_WeaponMod_Stock_Stable_03",
             "ScriptImport:2b79c39079edd6b7",
@@ -157,7 +157,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_03/T_UI_Icon_WeaponMod_Stock_Stable_03.T_UI_Icon_WeaponMod_Stock_Stable_03",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_03/T_UI_Icon_WeaponMod_Stock_Stable_03.T_UI_Icon_WeaponMod_Stock_Stable_03",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -168,7 +168,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     50,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -179,7 +179,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     50,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -190,7 +190,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     20,
                     false,
                     1),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -202,7 +202,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     1)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_Stock_Stable_02",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/DA_UIMetaData_WeaponMod_Stock_Stable_02",
             "ScriptImport:2b79c39079edd6b7",
@@ -224,7 +224,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/T_UI_Icon_WeaponMod_Stock_Stable_02.T_UI_Icon_WeaponMod_Stock_Stable_02",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/T_UI_Icon_WeaponMod_Stock_Stable_02.T_UI_Icon_WeaponMod_Stock_Stable_02",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -235,7 +235,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     35,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -247,7 +247,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     0)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_Stock_Stable_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/DA_UIMetaData_WeaponMod_Stock_Stable_01",
             "ScriptImport:2b79c39079edd6b7",
@@ -269,7 +269,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/T_UI_Icon_WeaponMod_Stock_Stable_01.T_UI_Icon_WeaponMod_Stock_Stable_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/T_UI_Icon_WeaponMod_Stock_Stable_01.T_UI_Icon_WeaponMod_Stock_Stable_01",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -280,7 +280,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     20,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -292,7 +292,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     0)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_Stock_Padded_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/DA_UIMetaData_WeaponMod_Stock_Padded_01",
             "ScriptImport:2b79c39079edd6b7",
@@ -314,7 +314,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/T_UI_Icon_WeaponMod_Stock_Padded_01.T_UI_Icon_WeaponMod_Stock_Padded_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/T_UI_Icon_WeaponMod_Stock_Padded_01.T_UI_Icon_WeaponMod_Stock_Padded_01",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -325,7 +325,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     15,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -336,7 +336,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     15,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -347,7 +347,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     20,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -358,7 +358,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     20,
                     false,
                     1),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -369,7 +369,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     20,
                     false,
                     1),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -381,7 +381,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     1)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_Stock_Lightweight_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/DA_UIMetaData_WeaponMod_Stock_Lightweight_01",
             "ScriptImport:2b79c39079edd6b7",
@@ -403,7 +403,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/T_UI_Icon_WeaponMod_Stock_Lightweight_01.T_UI_Icon_WeaponMod_Stock_Lightweight_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/T_UI_Icon_WeaponMod_Stock_Lightweight_01.T_UI_Icon_WeaponMod_Stock_Lightweight_01",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -414,7 +414,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     200,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -425,7 +425,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     30,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -436,7 +436,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     30,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -447,7 +447,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     50,
                     false,
                     1),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -459,7 +459,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     1)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_Stock_ActiveStabilizer_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_ActiveStabilizer_01/DA_UIMetaData_WeaponMod_Stock_ActiveStabilizer_01",
             "ScriptImport:2b79c39079edd6b7",
@@ -481,7 +481,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/Stock_ActiveStabilizer_01/T_UI_Icon_WeaponMod_Stock_ActiveStabilizer_01.T_UI_Icon_WeaponMod_Stock_ActiveStabilizer_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_ActiveStabilizer_01/T_UI_Icon_WeaponMod_Stock_ActiveStabilizer_01.T_UI_Icon_WeaponMod_Stock_ActiveStabilizer_01",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -492,7 +492,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     15,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -503,7 +503,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     20,
                     false,
                     1),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -515,7 +515,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     1)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_ShotgunMuzzle_Silencer_01",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Silencer_01/DA_UIMetaData_WeaponMod_ShotgunMuzzle_Silencer_01",
             "ScriptImport:2b79c39079edd6b7",
@@ -537,7 +537,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Silencer_01/T_UI_Icon_WeaponMod_ShotgunMuzzle_Silencer_01.T_UI_Icon_WeaponMod_ShotgunMuzzle_Silencer_01",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Silencer_01/T_UI_Icon_WeaponMod_ShotgunMuzzle_Silencer_01.T_UI_Icon_WeaponMod_ShotgunMuzzle_Silencer_01",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -549,7 +549,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     0)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_ShotgunMuzzle_Choke_03",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_03/DA_UIMetaData_WeaponMod_ShotgunMuzzle_Choke_03",
             "ScriptImport:2b79c39079edd6b7",
@@ -571,7 +571,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_03/T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_03.T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_03",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_03/T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_03.T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_03",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -582,7 +582,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     30,
                     false,
                     0),
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -594,7 +594,7 @@ public static class ItemsWeaponModBatchFiveCatalog
                     false,
                     1)
             ]),
-        new(
+        new WeaponModBatchFiveUiMetaDataDefinition(
             "DA_UIMetaData_WeaponMod_ShotgunMuzzle_Choke_02",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_02/DA_UIMetaData_WeaponMod_ShotgunMuzzle_Choke_02",
             "ScriptImport:2b79c39079edd6b7",
@@ -616,7 +616,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_02/T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_02.T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_02",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_02/T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_02.T_UI_Icon_WeaponMod_ShotgunMuzzle_Choke_02",
             [
-                new(
+                new WeaponModBatchFiveEffectDataDefinition(
                     false,
                     null,
                     null,
@@ -633,7 +633,7 @@ public static class ItemsWeaponModBatchFiveCatalog
     /// <summary>All 9 extracted <c>DA_Visual_WeaponMod_*</c> definitions.</summary>
     public static ImmutableArray<WeaponModBatchFiveVisualDefinition> VisualAssets { get; } =
     [
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_Stock_Stable_02",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_02/DA_Visual_WeaponMod_Stock_Stable_02",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -644,7 +644,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Stock",
             ["Weapon.Visual.Part.Stock"],
             "{\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Stock\",\"ReplacesPartUsingTags\":[\"Weapon.Visual.Part.Stock\"]}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_Stock_Stable_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Stable_01/DA_Visual_WeaponMod_Stock_Stable_01",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -655,7 +655,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Stock",
             ["Weapon.Visual.Part.Stock"],
             "{\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Stock\",\"ReplacesPartUsingTags\":[\"Weapon.Visual.Part.Stock\"]}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_Stock_Padded_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Padded_01/DA_Visual_WeaponMod_Stock_Padded_01",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -666,7 +666,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Stock",
             ["Weapon.Visual.Part.Stock"],
             "{\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Stock\",\"ReplacesPartUsingTags\":[\"Weapon.Visual.Part.Stock\"]}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_Stock_Lightweight_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Lightweight_01/DA_Visual_WeaponMod_Stock_Lightweight_01",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -677,7 +677,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Stock",
             ["Weapon.Visual.Part.Stock"],
             "{\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Stock\",\"ReplacesPartUsingTags\":[\"Weapon.Visual.Part.Stock\"]}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_Stock_Default_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_Default_01/DA_Visual_WeaponMod_Stock_Default_01",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -688,7 +688,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Stock",
             [],
             "{\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-4,\"IsNull\":false},\"AttachmentSocket\":\"Stock\"}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_Stock_ActiveStabilizer_01",
             "/Game/Pioneer/Items/WeaponMod/Stock_ActiveStabilizer_01/DA_Visual_WeaponMod_Stock_ActiveStabilizer_01",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -699,7 +699,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Stock",
             ["Weapon.Visual.Part.Stock"],
             "{\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Stock\",\"ReplacesPartUsingTags\":[\"Weapon.Visual.Part.Stock\"]}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_ShotgunMuzzle_Silencer_01",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Silencer_01/DA_Visual_WeaponMod_ShotgunMuzzle_Silencer_01",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -710,7 +710,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Muzzle",
             [],
             "{\"bAudio\":true,\"SoundUpdateParams\":{\"Layers\":[{\"Value\":-8,\"IsNull\":false}],\"ParametersToWrite\":[\"[Suppressed, 0,8]\"]},\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Muzzle\"}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_ShotgunMuzzle_Choke_03",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_03/DA_Visual_WeaponMod_ShotgunMuzzle_Choke_03",
             "ScriptImport:2dfa4497a2f44c5b",
@@ -721,7 +721,7 @@ public static class ItemsWeaponModBatchFiveCatalog
             "Muzzle",
             [],
             "{\"bDisableRemoteAudio\":true,\"bAudio\":true,\"SoundUpdateParams\":{\"Layers\":[{\"Value\":-8,\"IsNull\":false}],\"ParametersToWrite\":[\"[MuzzlePitch, 1,2]\",\"[Suppressed, 0,35]\"]},\"bVisualPart\":true,\"Visual\":{\"Mesh\":{\"Value\":-6,\"IsNull\":false},\"AttachmentSocket\":\"Muzzle\"}}"),
-        new(
+        new WeaponModBatchFiveVisualDefinition(
             "DA_Visual_WeaponMod_ShotgunMuzzle_Choke_02",
             "/Game/Pioneer/Items/WeaponMod/ShotgunMuzzle_Choke_02/DA_Visual_WeaponMod_ShotgunMuzzle_Choke_02",
             "ScriptImport:2dfa4497a2f44c5b",
