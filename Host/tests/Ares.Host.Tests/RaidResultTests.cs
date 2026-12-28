@@ -97,12 +97,7 @@ public sealed class RaidResultTests : IAsyncLifetime
         Assert.Null(store.ReservedTicketId);
         long revision = store.Inventory.Revision;
 
-        using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(10));
-        while (_host.Raid.Settled.Count == 0)
-        {
-            await Task.Delay(50, timeout.Token);
-        }
+        await Waiting.Until(() => _host.Raid.Settled.Count > 0);
 
         Assert.Equal(revision, store.Inventory.Revision);
         Assert.Equal(ticket, _host.Raid.Settled[0].TicketId);
