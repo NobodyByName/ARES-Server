@@ -94,13 +94,11 @@ public sealed class MovableLiftReaderTests
 
     private static CookedPackage Level(bool includeSwitch, MovablePlatformState startState = MovablePlatformState.Start)
     {
-        int liftIndex = FirstExport;
-        int meshIndex = liftIndex + 1;
-        int animIndex = liftIndex + 2;
-        int curveIndex = liftIndex + 3;
-        int switchIndex = liftIndex + 4;
-        int interactionIndex = liftIndex + 5;
-        int powerIndex = liftIndex + 6;
+        const int LiftIndex = FirstExport;
+        const int AnimIndex = LiftIndex + 2;
+        const int CurveIndex = LiftIndex + 3;
+        const int SwitchIndex = LiftIndex + 4;
+        const int PowerExportIndex = LiftIndex + 6;
 
         byte[] liftProps = startState == MovablePlatformState.Start
             ? []
@@ -117,14 +115,14 @@ public sealed class MovableLiftReaderTests
         [
             .. WorldAndLevel,
             (LiftActor, PersistentLevel, Import(0), 0, liftProps),
-            (LiftMesh, PackageObjectIndex.FromExport(liftIndex), PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath), 0, SceneBlock(0, Vector(0, 0, 0), rotation: Vector(0, 0, 0))),
-            (MovableLiftClasses.Animation, PackageObjectIndex.FromExport(liftIndex), PackageObjectIndex.FromScriptPath(AnimationClass), 0, Animation(Track(meshNameIndex, curveIndex))),
+            (LiftMesh, PackageObjectIndex.FromExport(LiftIndex), PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath), 0, SceneBlock(0, Vector(0, 0, 0), rotation: Vector(0, 0, 0))),
+            (MovableLiftClasses.Animation, PackageObjectIndex.FromExport(LiftIndex), PackageObjectIndex.FromScriptPath(AnimationClass), 0, Animation(Track(meshNameIndex, CurveIndex))),
             (CurveName, PackageObjectIndex.Null, PackageObjectIndex.Null, 0, Curves(2.5f)),
         ];
 
         Dictionary<int, PackageObjectIndex> templates = new()
         {
-            [animIndex] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),
+            [AnimIndex] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),
         };
 
         if (includeSwitch)
@@ -134,12 +132,12 @@ public sealed class MovableLiftReaderTests
             [
                 .. Header(PowerIndex()),
                 .. BitConverter.GetBytes(1),
-                .. ExportReference(liftIndex),
+                .. ExportReference(LiftIndex),
             ];
             exports.Add((SwitchActor, PersistentLevel, Import(1), 0, []));
-            exports.Add((PowerCircuitClasses.InteractionComponent, PackageObjectIndex.FromExport(switchIndex), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(100, 200, 300), rotation: Vector(0, 0, 0))));
-            exports.Add((PowerCircuitClasses.SwitchPower, PackageObjectIndex.FromExport(switchIndex), PackageObjectIndex.FromScriptPath(SwitchPowerClass), 0, powerPayload));
-            templates[powerIndex] = PackageObjectIndex.FromScriptPath(SwitchPowerClass.Replace(".", ".Default__", StringComparison.Ordinal));
+            exports.Add((PowerCircuitClasses.InteractionComponent, PackageObjectIndex.FromExport(SwitchIndex), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(100, 200, 300), rotation: Vector(0, 0, 0))));
+            exports.Add((PowerCircuitClasses.SwitchPower, PackageObjectIndex.FromExport(SwitchIndex), PackageObjectIndex.FromScriptPath(SwitchPowerClass), 0, powerPayload));
+            templates[PowerExportIndex] = PackageObjectIndex.FromScriptPath(SwitchPowerClass.Replace(".", ".Default__", StringComparison.Ordinal));
         }
 
         string[] importedPackages = includeSwitch

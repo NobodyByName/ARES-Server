@@ -113,6 +113,24 @@ public sealed class LiftStatesTests
         Assert.Null(devices.Find(Cell, "Missing"));
     }
 
+    [Fact]
+    public void Lift_catalog_and_player_lifts_expose_switches_and_empty_ready_counts()
+    {
+        MapData emptyMap = new SyntheticGameData().Build().Maps[0];
+        ReplicationContext replication = new(GameReplication.Catalog, [KnownEnums.NetRole], new Dictionary<ulong, string>());
+        Assert.Null(LiftCatalog.Of(replication, new MapPaths(emptyMap), emptyMap));
+
+        MapData withLifts = new SyntheticGameData().WithMap(content => content with { Lifts = s_groups }).Build().Maps[0];
+        LiftCatalog catalog = LiftCatalog.Of(replication, new MapPaths(withLifts), withLifts)!;
+        ulong interaction = catalog.Switches.Interaction(0);
+        Assert.Equal(0, catalog.Switches.Find(interaction));
+
+        PlayerLifts playerLifts = new(new ChannelRange(0, 0), new ChannelRange(0, 0), LiftStates.Of(s_groups, []), catalog);
+        Assert.Equal(0, playerLifts.Ready);
+        Assert.Equal(0, playerLifts.Switches);
+        Assert.True(playerLifts.Knows(null!, interaction));
+    }
+
     private static void Press(LiftStates lifts, int switchIndex, double at)
     {
         Assert.True(lifts.Hold(switchIndex, Player, at - 0.5));
