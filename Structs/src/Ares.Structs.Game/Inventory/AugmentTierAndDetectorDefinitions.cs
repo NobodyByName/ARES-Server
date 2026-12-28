@@ -94,7 +94,7 @@ public static class AugmentTierAndDetectorDefinitions
 {
     public static IReadOnlyList<AugmentTierDefinition> Augments { get; } =
     [
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Looting_FreeLoadout",
             ItemClass: "/Game/Pioneer/Items/Augment/Looting/Looting_FreeLoadout/BP_Item_Augment_Looting_FreeLoadout.BP_Item_Augment_Looting_FreeLoadout_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_Free_01/SM_Augment_Pickup_Free_01_A.SM_Augment_Pickup_Free_01_A",
@@ -110,7 +110,7 @@ public static class AugmentTierAndDetectorDefinitions
             DevelopmentAvailability: 2,
             AttachedSkill: null,
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Looting_T1",
             ItemClass: "/Game/Pioneer/Items/Augment/Looting/Looting_T1/BP_Item_Augment_Looting_T1.BP_Item_Augment_Looting_T1_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_02/SM_Augment_Pickup_02_A.SM_Augment_Pickup_02_A",
@@ -130,7 +130,7 @@ public static class AugmentTierAndDetectorDefinitions
             DevelopmentAvailability: 2,
             AttachedSkill: null,
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Looting_T2",
             ItemClass: "/Game/Pioneer/Items/Augment/Looting/Looting_T2/BP_Item_Augment_Looting_T2.BP_Item_Augment_Looting_T2_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_02/SM_Augment_Pickup_02_A.SM_Augment_Pickup_02_A",
@@ -161,7 +161,7 @@ public static class AugmentTierAndDetectorDefinitions
                 AssetTags: ["CharacterSkillEffect"],
                 GrantedTags: ["CharacterSkillEffect.AutomaticTickDetach"]),
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Combat_T1",
             ItemClass: "/Game/Pioneer/Items/Augment/Combat/Combat_T1/BP_Item_Augment_Combat_T1.BP_Item_Augment_Combat_T1_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_01/SM_Augment_Pickup_01_A.SM_Augment_Pickup_01_A",
@@ -181,7 +181,7 @@ public static class AugmentTierAndDetectorDefinitions
             DevelopmentAvailability: 2,
             AttachedSkill: null,
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Combat_T2",
             ItemClass: "/Game/Pioneer/Items/Augment/Combat/Combat_T2/BP_Item_Augment_Combat_T2.BP_Item_Augment_Combat_T2_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_01/SM_Augment_Pickup_01_A.SM_Augment_Pickup_01_A",
@@ -201,7 +201,7 @@ public static class AugmentTierAndDetectorDefinitions
             DevelopmentAvailability: 2,
             AttachedSkill: null,
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Utility_T1",
             ItemClass: "/Game/Pioneer/Items/Augment/Utility/Utility_T1/BP_Item_Augment_Utility_T1.BP_Item_Augment_Utility_T1_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_03/SM_Augment_Pickup_03_A.SM_Augment_Pickup_03_A",
@@ -221,7 +221,7 @@ public static class AugmentTierAndDetectorDefinitions
             DevelopmentAvailability: 2,
             AttachedSkill: null,
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Utility_T2",
             ItemClass: "/Game/Pioneer/Items/Augment/Utility/Utility_T2/BP_Item_Augment_Utility_T2.BP_Item_Augment_Utility_T2_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_03/SM_Augment_Pickup_03_A.SM_Augment_Pickup_03_A",
@@ -241,7 +241,7 @@ public static class AugmentTierAndDetectorDefinitions
             DevelopmentAvailability: 2,
             AttachedSkill: null,
             IntegratedItem: null),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Looting_T3_Cautious",
             ItemClass: "/Game/Pioneer/Items/Augment/Looting/Looting_T3_Cautious/BP_Item_Augment_Looting_T3_Cautious.BP_Item_Augment_Looting_T3_Cautious_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_02/SM_Augment_Pickup_02_A.SM_Augment_Pickup_02_A",
@@ -275,7 +275,7 @@ public static class AugmentTierAndDetectorDefinitions
                 InitialAmount: 1,
                 MaxAmount: 1,
                 RegenerationIntervalSeconds: 0)),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Utility_T3_Defensive",
             ItemClass: "/Game/Pioneer/Items/Augment/Utility/Utility_T3_Defensive/BP_Item_Augment_Utility_T3_Defensive.BP_Item_Augment_Utility_T3_Defensive_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_03/SM_Augment_Pickup_03_A.SM_Augment_Pickup_03_A",
@@ -309,7 +309,7 @@ public static class AugmentTierAndDetectorDefinitions
                 InitialAmount: 0,
                 MaxAmount: 1,
                 RegenerationIntervalSeconds: 120)),
-        new AugmentTierDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Utility_T3_Healing",
             ItemClass: "/Game/Pioneer/Items/Augment/Utility/Utility_T3_Healing/BP_Item_Augment_Utility_T3_Healing.BP_Item_Augment_Utility_T3_Healing_C",
             DefaultPickupMesh: "/Game/Pioneer/Items/Augment/Shared/Augment_Pickup_03/SM_Augment_Pickup_03_A.SM_Augment_Pickup_03_A",
