@@ -43,8 +43,8 @@ public sealed class SalvageBatchNineteenCatalogTests
         Assert.Null(SalvageBatchNineteenCatalog.PlasticTrash.DropTags);
         Assert.Null(SalvageBatchNineteenCatalog.PlasticTrash.StaticLootAvoidGroups);
 
-        Assert.Null(SalvageBatchNineteenCatalog.PortableTV.MaxStackCount);
-        Assert.Null(SalvageBatchNineteenCatalog.PortableTV.CanDrop);
+        Assert.Null(SalvageBatchNineteenCatalog.PortableTv.MaxStackCount);
+        Assert.Null(SalvageBatchNineteenCatalog.PortableTv.CanDrop);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class SalvageBatchNineteenCatalogTests
         Assert.Equal(5, SalvageBatchNineteenCatalog.PlasticTrash.MaxStackCount);
         Assert.Equal(0.8, SalvageBatchNineteenCatalog.PollutedAirFilter.Weight);
         Assert.Equal(3, SalvageBatchNineteenCatalog.PollutedAirFilter.MaxStackCount);
-        Assert.Equal(3.0, SalvageBatchNineteenCatalog.PortableTV.Weight);
+        Assert.Equal(3.0, SalvageBatchNineteenCatalog.PortableTv.Weight);
         Assert.Equal(0.3, SalvageBatchNineteenCatalog.PosterNature01.Weight);
         Assert.Equal(0.4, SalvageBatchNineteenCatalog.PottedPlant.Weight);
         Assert.Equal(2, SalvageBatchNineteenCatalog.PottedPlant.MaxStackCount);

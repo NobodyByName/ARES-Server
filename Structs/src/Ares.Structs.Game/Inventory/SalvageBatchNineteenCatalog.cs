@@ -72,7 +72,7 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.BasicMaterial",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
@@ -80,14 +80,14 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.Loot.Medical",
                     "Socket.Loot.Sofa",
                 ]),
-            new("Socket.LootContainer.Residential", []),
-            new("Socket.LootContainer.Commercial", []),
-            new("Socket.LootContainer.Tech", []),
-            new("Socket.LootContainer.Security", []),
-            new("Socket.LootContainer.OldWorld", []),
-            new("Socket.LootContainer.Nature.Seedvault.Console_01.Lid_01", []),
-            new("Socket.LootContainer.Nature.Seedbox_01.Drawer_01", []),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Residential", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Commercial", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Tech", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Security", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Nature.Seedvault.Console_01.Lid_01", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Nature.Seedbox_01.Drawer_01", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         Tags: [
@@ -121,7 +121,7 @@ public static class SalvageBatchNineteenCatalog
         DropTags: null,
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Closet",
@@ -130,7 +130,7 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -139,7 +139,7 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Commercial.InformationTerminal",
                     "Socket.LootContainer.Commercial.Shelf03",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -193,13 +193,13 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -275,7 +275,7 @@ public static class SalvageBatchNineteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary><c>DA_Item_Salvage_PortableTV</c>.</summary>
-    public static SalvageBatchNineteenItemDefinition PortableTV { get; } = new(
+    public static SalvageBatchNineteenItemDefinition PortableTv { get; } = new(
         Name: "PortableTV",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/PortableTV/DA_Item_Salvage_PortableTV",
         ItemClass: "/Game/Pioneer/Items/Salvage/PortableTV/BP_Item_Salvage_PortableTV.BP_Item_Salvage_PortableTV_C",
@@ -299,7 +299,7 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.CupboardKitchen",
@@ -308,7 +308,7 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Residential.Suitcase",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -320,7 +320,7 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Commercial.Shelf03",
                     "Socket.LootContainer.Commercial.StackingBox",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -380,7 +380,7 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Car01",
@@ -397,7 +397,7 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.Freezer",
@@ -406,15 +406,15 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Commercial.SosBooth01",
                     "Socket.LootContainer.Electrical.CoffeeMachine01",
                 ]),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootCOntainer.Medical.RsrCartShelf", []),
-            new(
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootCOntainer.Medical.RsrCartShelf", []),
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
@@ -457,7 +457,7 @@ public static class SalvageBatchNineteenCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -518,7 +518,7 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -542,8 +542,8 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new("Socket.LootContainer.OldWorld", []),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         Tags: [
@@ -585,7 +585,7 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -594,14 +594,14 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Commercial.InformationTerminal",
                     "Socket.LootContainer.Commercial.StackingBox",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.CupboardKitchen",
                     "Socket.LootContainer.Residential.KitchenBench",
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -617,13 +617,13 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.Loot.TrolleyTools",
                     "Socket.Loot.TruckUtility_02",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         Tags: [
@@ -667,7 +667,7 @@ public static class SalvageBatchNineteenCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -676,14 +676,14 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.LootContainer.Commercial.InformationTerminal",
                     "Socket.LootContainer.Commercial.StackingBox",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.CupboardKitchen",
                     "Socket.LootContainer.Residential.KitchenBench",
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -699,13 +699,13 @@ public static class SalvageBatchNineteenCatalog
                     "Socket.Loot.TrolleyTools",
                     "Socket.Loot.TruckUtility_02",
                 ]),
-            new(
+            new SalvageBatchNineteenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchNineteenLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         Tags: [
@@ -727,7 +727,7 @@ public static class SalvageBatchNineteenCatalog
         PlasticTrash,
         PollutedAirFilter,
         PopPart,
-        PortableTV,
+        PortableTv,
         PosterNature01,
         PottedPlant,
         Pottery01,
