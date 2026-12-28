@@ -38,26 +38,26 @@ public static class CharacterSkillsRootBatch2FinalCatalog
 {
     /// <summary>All 15 extracted root <c>PersistenceDataAsset</c> definitions in batch 2.</summary>
     public static ImmutableArray<CharacterSkillsRootBatch2PersistenceDefinition> AllPersistence { get; } = ImmutableArray.Create<CharacterSkillsRootBatch2PersistenceDefinition>(
-        new("DA_Persistence_CharacterSkillTraversalStaminaCost", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillTraversalStaminaCost", "Online.Skills.TraversalStaminaCost", -1006467082),
-        new("DA_Persistence_CharacterSkillStaminaRegen", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillStaminaRegen", "Online.Skills.StaminaRegen", -1292067623),
-        new("DA_Persistence_CharacterSkillSprintReload", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillSprintReload", "Online.Skills.SprintReload", -1185465044),
-        new("DA_Persistence_CharacterSkillSprintDodgeRollDistance", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillSprintDodgeRollDistance", "Online.Skills.SprintDodgeRollDistance", -1836746099),
-        new("DA_Persistence_CharacterSkillReducedMovementNoise", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillReducedMovementNoise", "Online.Skills.ReducedMovementNoise", 556744715),
-        new("DA_Persistence_CharacterSkillReducedLootingNoise", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillReducedLootingNoise", "Online.Skills.ReducedLootingNoise", -1081018347),
-        new("DA_Persistence_CharacterSkillRecoveryRollHeight", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillRecoveryRollHeight", "Online.Skills.RecoveryRollHeight", 1763834681),
-        new("DA_Persistence_CharacterSkillMeleeStaminaCost", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillMeleeStaminaCost", "Online.Skills.MeleeStaminaCost", 239822813),
-        new("DA_Persistence_CharacterSkillMaxStamina", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillMaxStamina", "Online.Skills.MaxStamina", -572130902),
-        new("DA_Persistence_CharacterSkillMaxGadgetPower", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillMaxGadgetPower", "Online.Skills.MaxGadgetPower", -720653279),
-        new("DA_Persistence_CharacterSkillLootRevealSpeed", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillLootRevealSpeed", "Online.Skills.LootRevealSpeed", 882365006),
-        new("DA_Persistence_CharacterSkillHealthRegen", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillHealthRegen", "Online.Skills.CriticalHealthRegen", -758926874),
-        new("DA_Persistence_CharacterSkillGadgetPowerRechargeRate", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillGadgetPowerRechargeRate", "Online.Skills.PowerRechargeRate", -802963611),
-        new("DA_Persistence_CharacterSkillFallHeight", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillFallHeight", "Online.Skills.FallHeight", -1066948704),
-        new("DA_Persistence_CharacterSkillExhaustedStateExitThreshold", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillExhaustedStateExitThreshold", "Online.Skills.ExhaustedStateExitThreshold", 260984402)
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillTraversalStaminaCost", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillTraversalStaminaCost", "Online.Skills.TraversalStaminaCost", -1006467082),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillStaminaRegen", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillStaminaRegen", "Online.Skills.StaminaRegen", -1292067623),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillSprintReload", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillSprintReload", "Online.Skills.SprintReload", -1185465044),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillSprintDodgeRollDistance", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillSprintDodgeRollDistance", "Online.Skills.SprintDodgeRollDistance", -1836746099),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillReducedMovementNoise", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillReducedMovementNoise", "Online.Skills.ReducedMovementNoise", 556744715),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillReducedLootingNoise", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillReducedLootingNoise", "Online.Skills.ReducedLootingNoise", -1081018347),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillRecoveryRollHeight", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillRecoveryRollHeight", "Online.Skills.RecoveryRollHeight", 1763834681),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillMeleeStaminaCost", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillMeleeStaminaCost", "Online.Skills.MeleeStaminaCost", 239822813),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillMaxStamina", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillMaxStamina", "Online.Skills.MaxStamina", -572130902),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillMaxGadgetPower", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillMaxGadgetPower", "Online.Skills.MaxGadgetPower", -720653279),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillLootRevealSpeed", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillLootRevealSpeed", "Online.Skills.LootRevealSpeed", 882365006),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillHealthRegen", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillHealthRegen", "Online.Skills.CriticalHealthRegen", -758926874),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillGadgetPowerRechargeRate", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillGadgetPowerRechargeRate", "Online.Skills.PowerRechargeRate", -802963611),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillFallHeight", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillFallHeight", "Online.Skills.FallHeight", -1066948704),
+        new CharacterSkillsRootBatch2PersistenceDefinition("DA_Persistence_CharacterSkillExhaustedStateExitThreshold", "/Game/Pioneer/CharacterSkills/DA_Persistence_CharacterSkillExhaustedStateExitThreshold", "Online.Skills.ExhaustedStateExitThreshold", 260984402)
     );
 
     /// <summary>All 16 extracted root <c>DA_UIMetaData_*</c> definitions in batch 2.</summary>
     public static ImmutableArray<CharacterSkillsRootBatch2UiMetaDataDefinition> AllUiMetaData { get; } = ImmutableArray.Create<CharacterSkillsRootBatch2UiMetaDataDefinition>(
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillTraversalStaminaCost",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillTraversalStaminaCost",
             OuterUiMetaDataAsset: null,
@@ -70,7 +70,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_Marathon.T_UI_CharProg_Marathon",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Decrease.T_UI_CharProg_Decrease"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillStaminaRegen",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillStaminaRegen",
             OuterUiMetaDataAsset: null,
@@ -83,7 +83,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_ProperBreathing.T_UI_CharProg_ProperBreathing",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_TimeRecharge.T_UI_CharProg_TimeRecharge"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillSprintDodgeRollDistance",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillSprintDodgeRollDistance",
             OuterUiMetaDataAsset: null,
@@ -96,7 +96,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_HeroicLeap.T_UI_CharProg_HeroicLeap",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillReducedLootingNoise",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillReducedLootingNoise",
             OuterUiMetaDataAsset: null,
@@ -109,7 +109,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_SilentScavenger.T_UI_CharProg_SilentScavenger",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Decrease.T_UI_CharProg_Decrease"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillMeleeStaminaCost",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillMeleeStaminaCost",
             OuterUiMetaDataAsset: null,
@@ -122,7 +122,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_EffortlessSwing.T_UI_CharProg_EffortlessSwing",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Decrease.T_UI_CharProg_Decrease"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillMaxStamina",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillMaxStamina",
             OuterUiMetaDataAsset: null,
@@ -135,7 +135,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_Lungs.T_UI_CharProg_Lungs",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillLootRevealSpeed",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillLootRevealSpeed",
             OuterUiMetaDataAsset: null,
@@ -148,7 +148,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_LootersInstinct.T_UI_CharProg_LootersInstinct",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillHealthRegen",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillHealthRegen",
             OuterUiMetaDataAsset: null,
@@ -161,7 +161,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_BackOnYourFeet.T_UI_CharProg_BackOnYourFeet",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_TimeRecharge.T_UI_CharProg_TimeRecharge"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillExhaustedStateExitThreshold",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillExhaustedStateExitThreshold",
             OuterUiMetaDataAsset: null,
@@ -174,7 +174,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_ThreeDeepBreath.T_UI_CharProg_ThreeDeepBreath",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_TimeRecharge.T_UI_CharProg_TimeRecharge"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillDodgeRollStaminaCost",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillDodgeRollStaminaCost",
             OuterUiMetaDataAsset: null,
@@ -187,7 +187,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_EffortlessRoll.T_UI_CharProg_EffortlessRoll",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Decrease.T_UI_CharProg_Decrease"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillDamageStaminaBoost",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillDamageStaminaBoost",
             OuterUiMetaDataAsset: null,
@@ -200,7 +200,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_FightOrFlight.T_UI_CharProg_FightOrFlight",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillDBNOBleedRate",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillDBNOBleedRate",
             OuterUiMetaDataAsset: null,
@@ -213,7 +213,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_DownButDetermined.T_UI_CharProg_DownButDetermined",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillCrouchSpeed",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillCrouchSpeed",
             OuterUiMetaDataAsset: null,
@@ -226,7 +226,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Crouch.T_UI_CharProg_Crouch",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillClimbSpeed",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillClimbSpeed",
             OuterUiMetaDataAsset: null,
@@ -239,7 +239,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Climb.T_UI_CharProg_Climb",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_Increase.T_UI_CharProg_Increase"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillBreachSpeed",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillBreachSpeed",
             OuterUiMetaDataAsset: null,
@@ -252,7 +252,7 @@ public static class CharacterSkillsRootBatch2FinalCatalog
             DescriptionSource: null,
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Progression/T_UI_CharProg_ProficientPryer.T_UI_CharProg_ProficientPryer",
             ModifierIconPath: "/Game/Pioneer/UI/Assets/CharacterProgression/T_UI_CharProg_TimeRecharge.T_UI_CharProg_TimeRecharge"),
-        new(
+        new CharacterSkillsRootBatch2UiMetaDataDefinition(
             Name: "DA_UIMetaData_CharacterSkillArmorSpeedCompensation",
             DataAssetPackage: "/Game/Pioneer/CharacterSkills/DA_UIMetaData_CharacterSkillArmorSpeedCompensation",
             OuterUiMetaDataAsset: null,
