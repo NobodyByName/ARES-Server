@@ -1,4 +1,4 @@
-using Ares.Common.Game.Identity;
+using Ares.Raid.Transport;
 using Ares.Raid.World;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
