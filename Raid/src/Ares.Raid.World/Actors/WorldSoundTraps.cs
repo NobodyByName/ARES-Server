@@ -12,7 +12,7 @@ public enum SoundTrapPhase
     /// <summary>A visitor is inside <c>WatchRadius</c>; emits periodic alarm pulses every <c>PeriodicEffectsInterval</c> seconds.</summary>
     Alarmed,
 
-    /// <summary>Removed from the raid.</summary>
+    /// <summary>Removed or destroyed in the raid.</summary>
     Removed,
 }
 
@@ -25,6 +25,7 @@ public enum SoundTrapPhase
 /// <param name="PlacedAt">Raid world time it was placed.</param>
 /// <param name="PeriodicEffectsInterval">Seconds between alarm pulses while alarmed (<c>BP_WItem_Deployable_SoundTrap_C.PeriodicEffectsInterval</c>).</param>
 /// <param name="IgnoreSameTeam">Whether the owner's squad is ignored (<c>bIgnoreSameTeam</c>).</param>
+/// <param name="Health">Remaining health before destruction (<c>ActorHealthComponent.MaxHealth</c>).</param>
 public sealed record RaidSoundTrap(
     int Index,
     DeployableTrapDefinition Trap,
@@ -33,7 +34,8 @@ public sealed record RaidSoundTrap(
     Rotator Rotation,
     double PlacedAt,
     double PeriodicEffectsInterval,
-    bool IgnoreSameTeam)
+    bool IgnoreSameTeam,
+    double Health)
 {
     /// <summary>What it does now.</summary>
     public SoundTrapPhase Phase { get; init; }
@@ -57,8 +59,8 @@ public sealed record RaidSoundTrap(
 /// <summary>
 /// Server-side lifecycle for sound traps (<c>DA_Item_Deployable_SoundTrap</c>) driven strictly by real extracted
 /// <see cref="DeployableTrapDefinition"/> and CDO constants from <c>BP_WItem_Deployable_SoundTrap_C</c> /
-/// <c>BP_WItem_Deployable_SoundTrap_Base</c>. <c>ActorHealthComponent.MaxHealth</c> is intentionally left unmodeled
-/// until <c>EmbarkComponentSelection</c> has a known layout. Used on the game loop only.
+/// <c>BP_WItem_Deployable_SoundTrap_Base</c> (including <c>ActorHealthComponent.MaxHealth = 30</c> decoded via
+/// <c>FEmbarkComponentSelection</c>). Used on the game loop only.
 /// </summary>
 /// <param name="visitors">Raiders and ARCs currently alive in the raid.</param>
 /// <param name="friends">Whether a raider is on the same side as a trap's owner (owner or squadmate).</param>
@@ -68,6 +70,9 @@ public sealed class WorldSoundTraps(
     Func<long, long, bool> friends,
     Action<RaidSoundTrap> alarm)
 {
+    /// <summary>Default <c>ActorHealthComponent.MaxHealth</c> from <c>BP_WItem_Deployable_SoundTrap_Base</c>.</summary>
+    public const double DefaultMaxHealth = 30;
+
     /// <summary>Default <c>PeriodicEffectsInterval</c> from <c>BP_WItem_Deployable_SoundTrap_C</c>, in seconds.</summary>
     public const double DefaultPeriodicEffectsInterval = 1;
 
@@ -123,6 +128,7 @@ public sealed class WorldSoundTraps(
     /// <param name="world">Raid world time.</param>
     /// <param name="periodicEffectsInterval">Interval between alarm pulses in seconds.</param>
     /// <param name="ignoreSameTeam">Whether to ignore the owner's squad.</param>
+    /// <param name="maxHealth">Maximum health (<c>ActorHealthComponent.MaxHealth</c>).</param>
     /// <returns>The placed trap.</returns>
     public RaidSoundTrap Place(
         DeployableTrapDefinition definition,
@@ -131,7 +137,8 @@ public sealed class WorldSoundTraps(
         Rotator rotation,
         double world,
         double periodicEffectsInterval = DefaultPeriodicEffectsInterval,
-        bool ignoreSameTeam = DefaultIgnoreSameTeam)
+        bool ignoreSameTeam = DefaultIgnoreSameTeam,
+        double maxHealth = DefaultMaxHealth)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(owner);
@@ -145,10 +152,43 @@ public sealed class WorldSoundTraps(
             throw new ArgumentOutOfRangeException(nameof(periodicEffectsInterval), periodicEffectsInterval, "Interval must be positive.");
         }
 
-        RaidSoundTrap trap = new(_traps.Count, definition, owner, location, rotation, world, periodicEffectsInterval, ignoreSameTeam);
+        if (maxHealth <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maxHealth), maxHealth, "MaxHealth must be positive.");
+        }
+
+        RaidSoundTrap trap = new(_traps.Count, definition, owner, location, rotation, world, periodicEffectsInterval, ignoreSameTeam, maxHealth);
         _traps.Add(trap);
         _live.Add(trap.Index);
         return trap;
+    }
+
+    /// <summary>Applies damage to an active sound trap, honoring <c>IgnoreSameTeam</c> and removing it at 0 HP.</summary>
+    /// <param name="index">Index of the trap.</param>
+    /// <param name="damage">Damage amount.</param>
+    /// <param name="by">User id of the attacker.</param>
+    /// <param name="world">Raid world time.</param>
+    /// <returns>Whether the trap took the damage.</returns>
+    public bool Hit(int index, double damage, long by, double world)
+    {
+        RaidSoundTrap trap = _traps[index];
+        if (trap.Gone || damage <= 0 || (trap.IgnoreSameTeam && by != trap.Owner.Id && friends(trap.Owner.Id, by)))
+        {
+            return false;
+        }
+
+        double remaining = Math.Max(0, trap.Health - damage);
+        if (remaining <= 0)
+        {
+            _traps[index] = trap with { Health = 0, Phase = SoundTrapPhase.Removed, Since = world, NextPulseAt = null };
+            _live.Remove(index);
+        }
+        else
+        {
+            _traps[index] = trap with { Health = remaining };
+        }
+
+        return true;
     }
 
     /// <summary>Removes a sound trap from the raid.</summary>

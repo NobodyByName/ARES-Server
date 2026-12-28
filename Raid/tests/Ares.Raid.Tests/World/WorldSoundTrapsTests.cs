@@ -39,6 +39,7 @@ public sealed class WorldSoundTrapsTests
         Assert.False(WorldSoundTraps.IsSoundTrap(trap with { Leaves = "/Game/SomeItem.SomeItem_C" }));
         Assert.False(WorldSoundTraps.IsSoundTrap(trap with { Blast = new JumpMineBlast(new BlastArea("GETT", 100, [], true), true, [], new ArcAttackDamage(ArcDamageType.Explosive, 10)) }));
 
+        Assert.Equal(30, WorldSoundTraps.DefaultMaxHealth);
         Assert.Equal("/Game/Pioneer/Effects/Systems/Gadgets/NS_SoundTrap_Alarmed.NS_SoundTrap_Alarmed", WorldSoundTraps.AlarmedNiagaraEffect);
         Assert.Equal("/Game/Pioneer/Effects/DataAssets/Explosions/DA_Break_SoundTrap_Small.DA_Break_SoundTrap_Small", WorldSoundTraps.DestructionDataAsset);
         Assert.Equal("/Game/Pioneer/Audio/Gadgets/JumpMine/JumpMine_Deploy.JumpMine_Deploy", WorldSoundTraps.DeploymentSound);
@@ -58,6 +59,7 @@ public sealed class WorldSoundTrapsTests
         Assert.Equal(800, placed.WatchRadius);
         Assert.Equal(1, placed.PeriodicEffectsInterval);
         Assert.True(placed.IgnoreSameTeam);
+        Assert.Equal(30, placed.Health);
 
         // Squadmate inside WatchRadius does not trigger alarm.
         traps.Advance(11);
@@ -83,6 +85,36 @@ public sealed class WorldSoundTrapsTests
         Assert.Equal(SoundTrapPhase.Idle, traps.All[0].Phase);
         Assert.Null(traps.All[0].NextPulseAt);
         Assert.Equal(3, alarms.Count);
+    }
+
+    [Fact]
+    public void Sound_trap_takes_damage_honors_ignore_same_team_and_removes_at_zero_health()
+    {
+        List<MineVisitor> visitors = [new(Stranger, new Vector3D(100, 0, 0), 40, 80, 0)];
+        List<RaidSoundTrap> alarms = [];
+        WorldSoundTraps traps = new(() => visitors, Friends, alarms.Add);
+
+        traps.Place(SoundTrap(), new RoundShooter(Owner, 10, 100, default, false), default, default, world: 0);
+
+        // Squadmate damage ignored when IgnoreSameTeam = true.
+        Assert.False(traps.Hit(0, 10, Mate, 1));
+        Assert.Equal(30, traps.All[0].Health);
+
+        // Enemy partial hit reduces health and keeps trap active.
+        Assert.True(traps.Hit(0, 18, Stranger, 2));
+        Assert.Equal(12, traps.All[0].Health);
+        Assert.Equal(SoundTrapPhase.Idle, traps.All[0].Phase);
+
+        // Lethal hit removes trap cleanly and stops future alarms.
+        Assert.True(traps.Hit(0, 12, Stranger, 3));
+        Assert.Equal(0, traps.All[0].Health);
+        Assert.Equal(SoundTrapPhase.Removed, traps.All[0].Phase);
+        Assert.True(traps.All[0].Gone);
+        Assert.Empty(traps.Live);
+        Assert.False(traps.Hit(0, 5, Stranger, 4));
+
+        traps.Advance(10);
+        Assert.Empty(alarms);
     }
 
     [Fact]
