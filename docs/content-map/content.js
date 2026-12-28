@@ -560,7 +560,7 @@ globalThis.AresContent = {
               "name": "Pings and map markers",
               "id": "pings",
               "status": "present",
-              "note": "Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad; not yet shown in a live run. Raiders outside the squad don't hear the lines of pings, and a ping on a dead raider looks like one on a living raider. It is assumed that a ping goes when the ARC or item it is on is gone."
+              "note": "Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad, and raiders nearby hear the lines meant for everyone; not yet shown in a live run. It is assumed that a ping on a dead raider has the icon and title of the downed raider of the tutorial, and that a ping goes when the ARC or item it is on is gone."
             }
           ]
         },
@@ -669,8 +669,8 @@ globalThis.AresContent = {
                 {
                   "name": "Hazy Day",
                   "technical": "DA_SessionMod_Weather_TheDam_HazyDay",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Night",
@@ -788,8 +788,8 @@ globalThis.AresContent = {
                 {
                   "name": "Golden Overcast",
                   "technical": "DA_SessionMod_Weather_BuriedCity_GoldenOvercast",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Misty Morning",
@@ -818,8 +818,8 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_BuriedCity_Thunderstorm",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Windy Storm",
@@ -935,8 +935,8 @@ globalThis.AresContent = {
                 {
                   "name": "Pink Morning",
                   "technical": "DA_SessionMod_Weather_Spaceport_PinkMorning",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Thunderstorm",
@@ -1182,8 +1182,8 @@ globalThis.AresContent = {
                 {
                   "name": "Red Dawn",
                   "technical": "DA_SessionMod_Weather_RivenTides_RedDawn",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Sand Storm",
@@ -1277,8 +1277,8 @@ globalThis.AresContent = {
                 {
                   "name": "Default Day",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_DefaultDay",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Frigate Overcast",
@@ -1307,8 +1307,8 @@ globalThis.AresContent = {
                 {
                   "name": "Thunderstorm",
                   "technical": "DA_SessionMod_Weather_FrozenTrail_Thunderstorm",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 }
               ]
             },
@@ -1359,8 +1359,8 @@ globalThis.AresContent = {
                 {
                   "name": "Default Day",
                   "technical": "DA_SessionMod_Weather_MountainCompound_DefaultDay",
-                  "status": "missing",
-                  "note": "No raid draws it."
+                  "status": "present",
+                  "note": "No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Emergency Eve",
@@ -1546,7 +1546,7 @@ globalThis.AresContent = {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
               "status": "working",
-              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. How it runs and limps, when it attacks and what its core holds are estimates."
+              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. How it runs and limps, when it attacks and what its core and legs hold are estimates. Searching its wreck is not yet shown in a live run."
             },
             {
               "name": "Shredder",
@@ -2878,7 +2878,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 2",
               "technical": "DA_Item_Augment_Combat_T2",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2888,7 +2888,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 3 (Aggressive)",
               "technical": "DA_Item_Augment_Combat_T3_Aggressive",
               "status": "working",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2898,7 +2898,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 3 (Flanking)",
               "technical": "DA_Item_Augment_Combat_T3_Flanking",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2929,7 +2929,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 2",
               "technical": "DA_Item_Augment_Looting_T2",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2949,7 +2949,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 3 (Survivor)",
               "technical": "DA_Item_Augment_Looting_T3_DBNO",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2969,7 +2969,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 3 (Safekeeper)",
               "technical": "DA_Item_Augment_Raider_T4_Safekeeper",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2991,7 +2991,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 2",
               "technical": "DA_Item_Augment_Utility_T2",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -3011,7 +3011,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 3 (Healing)",
               "technical": "DA_Item_Augment_Utility_T3_Healing",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -3021,7 +3021,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 3 (Smoke)",
               "technical": "DA_Item_Augment_Utility_T3_Smoke",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit. Its Auxiliary grenade slot is served empty; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -3560,7 +3560,7 @@ globalThis.AresContent = {
               "name": "Photoelectric Cloak",
               "technical": "DA_Item_ARCFriendifierGadgetV2",
               "status": "present",
-              "note": "Hides you from ARC sight while it is on and uses up gadget power. Not tried in a raid yet, and your own view of it is not synced.",
+              "note": "Hides you from ARC sight while it is on and uses up gadget power. Not tried in a raid yet.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -9971,11 +9971,8 @@ globalThis.AresContent = {
             {
               "name": "Running Repair",
               "technical": "DA_CharacterSkill_MobileRepair",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Defensive). It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Defensive). A shield recharger no longer slows the raider to a walk, but still blocks sprinting; not yet shown in a live run."
             },
             {
               "name": "Cloud of Renewal",
@@ -11745,8 +11742,8 @@ globalThis.AresContent = {
             {
               "name": "Rounds extracted",
               "technical": "DA_Item_RoundsExtracted",
-              "status": "missing",
-              "note": "The server keeps no such statistics yet."
+              "status": "present",
+              "note": "The server counts the raids a player extracts from and tells the game; not yet checked in the game."
             }
           ]
         },

@@ -250,9 +250,28 @@ public sealed class QuestChangeTests : IDisposable
         Assert.Equal([("Hello", "Bonjour"), ("How are you?", "How are you?"), ("Wave", "Wave")], Texts("fr"));
         Assert.Equal([("Hello", "Hello"), ("How are you?", "How are you?"), ("Wave", "Wave")], Texts("de"));
         Assert.Equal(Texts("en"), Texts(null));
+        Assert.All(catalog.QuestLocalization("fr").Entries, entry => Assert.Equal(entry.Key, entry.Source));
         return;
 
-        IEnumerable<(string, string)> Texts(string? language) => catalog.QuestLocalization(language).Entries.Select(entry => (entry.Key, entry.Source));
+        IEnumerable<(string, string)> Texts(string? language) => catalog.QuestLocalization(language).Entries.Select(entry => (entry.Key, entry.Value));
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    public async Task Every_quest_text_reaches_the_client_with_all_the_fields_it_reads(string locale)
+    {
+        await using HostHarness host = HostHarness.Synthetic();
+        await host.InitializeAsync();
+        string bearer = await host.SignIn();
+
+        JsonElement response = await HostHarness.Json(await host.Post(PlatformPaths.Localizations, new { locale }, bearer));
+
+        JsonElement[] entries = [.. response.GetProperty("entries").EnumerateArray()];
+        Assert.NotEmpty(entries);
+        Assert.All(entries, entry => Assert.Equal(["namespace", "key", "source", "value"], entry.EnumerateObject().Select(field => field.Name)));
+        Assert.All(entries, entry => Assert.Equal("Quest", entry.GetProperty("namespace").GetString()));
+        Assert.All(entries, entry => Assert.False(string.IsNullOrEmpty(entry.GetProperty("value").GetString())));
     }
 
     [Fact]

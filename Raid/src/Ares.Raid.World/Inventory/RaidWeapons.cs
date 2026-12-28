@@ -50,6 +50,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>Multiplier applied to pistol and hand-cannon equip durations (lower is faster; 1 for no change).</summary>
     public double EquipTimeMultiplier { get; init; } = 1;
 
+    /// <summary>Whether Running Repair (<c>CharacterSkillEffect.MobileRepair</c>) lifts the forced walk of shield rechargers.</summary>
+    public bool CanMobileRepair { get; init; }
+
     /// <summary>Whether Quickdraw (<c>DA_CharacterSkill_Quickdraw</c>) speeds up equipping this firearm (pistols and hand cannons).</summary>
     private static bool IsQuickdrawWeapon(ItemDefinition item) =>
         item.TechnicalName.StartsWith("DA_Item_Pistol_", StringComparison.Ordinal)
@@ -106,6 +109,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = UseInHand(hand) is not null,
+                AllowMobileRepair = CanMobileRepair && inventory.ShieldType?.AllowMobileRepair == true,
+                ShieldRecharger = UseInHand(hand)?.Healing?.Kind == HealingEffectKind.Shield,
                 Melee = SwingMovement,
             };
             // The gun may have left its slot since the latest input: nothing is in hand then.
@@ -368,7 +373,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     private ContainerItem? Hand(int slot) => inventory.Containers[inventory.Loadout].Items[slot];
 
-    private ContainerItem? Belt(Guid item) => inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item);
+    private ContainerItem? Belt(Guid item) =>
+        inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item)
+        ?? inventory.Containers[inventory.Auxiliary].Items.FirstOrDefault(entry => entry?.Id == item);
 
     /// <summary>The loadout's two weapon slots, each holding a firearm a character can draw (one with a held class), or null.</summary>
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)
