@@ -12,12 +12,12 @@ public sealed class ExtractedAssaultRiflesAndHomingMissileTests
         Assert.Equal(8, ExtractedAssaultRiflesAndHomingMissile.All.Select(item => item.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(8, ExtractedAssaultRiflesAndHomingMissile.All.Select(item => item.PackagePath).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(ExtractedAssaultRiflesAndHomingMissile.All, item =>
+        foreach (ExtractedWeaponOrAiItemDefinition item in ExtractedAssaultRiflesAndHomingMissile.All)
         {
             Assert.True(item.PrimaryExportReadComplete);
             Assert.Null(item.TrailingUnverifiedPayload);
             Assert.False(string.IsNullOrEmpty(item.PrimaryExportName));
-        });
+        }
     }
 
     [Fact]

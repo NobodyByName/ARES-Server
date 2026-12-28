@@ -124,7 +124,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Enemy homing missile Blueprint CDO — <c>BP_Item_HomingMissile</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition HomingMissileBlueprint { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "BP_Item_HomingMissile",
             PackagePath: "/Game/Pioneer/Enemies/Shared/Projectiles/HomingMissile/BP_Item_HomingMissile",
             PrimaryExportName: "Default__BP_Item_HomingMissile_C",
@@ -165,7 +165,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Enemy homing missile data asset — <c>DA_Item_HomingMissile</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition HomingMissileDataAsset { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "DA_Item_HomingMissile",
             PackagePath: "/Game/Pioneer/Enemies/Shared/Projectiles/HomingMissile/DA_Item_HomingMissile",
             PrimaryExportName: "DA_Item_HomingMissile",
@@ -206,7 +206,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Tempest bullpup assault rifle — <c>DA_Item_AssaultRifle_Bullpup_01</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition AssaultRifleBullpup01 { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "AssaultRifle_Bullpup_01",
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_Item_AssaultRifle_Bullpup_01",
             PrimaryExportName: "DA_Item_AssaultRifle_Bullpup_01",
@@ -253,7 +253,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Arpeggio burst assault rifle — <c>DA_Item_AssaultRifle_Burst_01</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition AssaultRifleBurst01 { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "AssaultRifle_Burst_01",
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_Item_AssaultRifle_Burst_01",
             PrimaryExportName: "DA_Item_AssaultRifle_Burst_01",
@@ -300,7 +300,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Bettina heavy assault rifle (Ascended BiggerMag) — <c>DA_Item_AssaultRifle_Heavy_01_BiggerMag</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition AssaultRifleHeavy01BiggerMag { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "AssaultRifle_Heavy_01_BiggerMag",
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Heavy_01/Ascended/Permutations/DA_Item_AssaultRifle_Heavy_01_BiggerMag",
             PrimaryExportName: "DA_Item_AssaultRifle_Heavy_01_BiggerMag",
@@ -341,7 +341,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Bettina heavy assault rifle (Ascended SemiAuto) — <c>DA_Item_AssaultRifle_Heavy_01_SemiAuto</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition AssaultRifleHeavy01SemiAuto { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "AssaultRifle_Heavy_01_SemiAuto",
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Heavy_01/Ascended/Permutations/DA_Item_AssaultRifle_Heavy_01_SemiAuto",
             PrimaryExportName: "DA_Item_AssaultRifle_Heavy_01_SemiAuto",
@@ -382,7 +382,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Bettina heavy assault rifle (Ascended SemiAuto_XRounds) — <c>DA_Item_AssaultRifle_Heavy_01_SemiAuto_XRounds</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition AssaultRifleHeavy01SemiAutoXRounds { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "AssaultRifle_Heavy_01_SemiAuto_XRounds",
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Heavy_01/Ascended/Permutations/DA_Item_AssaultRifle_Heavy_01_SemiAuto_XRounds",
             PrimaryExportName: "DA_Item_AssaultRifle_Heavy_01_SemiAuto_XRounds",
@@ -423,7 +423,7 @@ public static class ExtractedAssaultRiflesAndHomingMissile
 
     /// <summary>Bettina heavy assault rifle — <c>DA_Item_AssaultRifle_Heavy_01</c>.</summary>
     public static ExtractedWeaponOrAiItemDefinition AssaultRifleHeavy01 { get; } =
-        new ExtractedWeaponOrAiItemDefinition(
+        new(
             Name: "AssaultRifle_Heavy_01",
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Heavy_01/DA_Item_AssaultRifle_Heavy_01",
             PrimaryExportName: "DA_Item_AssaultRifle_Heavy_01",
