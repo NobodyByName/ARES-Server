@@ -11,13 +11,13 @@ public sealed class UiQuestAreasBatch10CatalogTests
         Assert.Equal(25, UiQuestAreasBatch10Catalog.Entries.Length);
         Assert.Equal(15, UiQuestAreasBatch10Catalog.Entries.Count(static e => e.PoiNameNamespace == "/Game/Pioneer/UI/Localization/ST_Location.ST_Location"));
         Assert.Equal(10, UiQuestAreasBatch10Catalog.Entries.Count(static e => e.PoiNameNamespace == "/Game/Pioneer/UI/Localization/ST_Location_RivenTides.ST_Location_RivenTides"));
-        Assert.All(UiQuestAreasBatch10Catalog.Entries, static e =>
+        foreach (UiQuestAreasBatch10Entry e in UiQuestAreasBatch10Catalog.Entries)
         {
             Assert.Null(e.UndecodedPrimaryMetaData);
             Assert.Null(e.WorldQuestDataAssetPath);
             Assert.Null(e.PoiNameSource);
             Assert.Null(e.PoiDescriptionSource);
-        });
+        }
     }
 
     [Fact]
