@@ -47,7 +47,7 @@ public static class CoreGameplayBatch3Catalog
     public const int TotalPackageCount = 25;
 
     public static ImmutableArray<CoreGameplayBatch3ExtractionPointEntry> ExtractionPoints { get; } =
-        ImmutableArray.Create<CoreGameplayBatch3ExtractionPointEntry>(
+    [
         new(
             AssetName: "DA_ExtractionPoint_TBG_HatchVillage",
             DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_HatchVillage",
@@ -55,10 +55,10 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:479ae48fbc2ac77",
             SerialSize: 141,
             SchemaStatus: "complete",
-            TitleText: new(
+            TitleText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "ID_EXTRACTIONPOINTS_BLUEGATE_VILLAGEHATCH"),
-            DescriptiveText: new(
+            DescriptiveText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "ID_EXTRACTIONPOINTS_BLUEGATE_VILLAGEHATCH_DESC"),
             DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.Lucky"),
@@ -69,10 +69,10 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:479ae48fbc2ac77",
             SerialSize: 111,
             SchemaStatus: "complete",
-            TitleText: new(
+            TitleText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "BURIEDCITY_TRAINSTATION_TITLE"),
-            DescriptiveText: new(
+            DescriptiveText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "BURIEDCITY_TRAINSTATION_DESC"),
             DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.TrainStation"),
@@ -83,10 +83,10 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:479ae48fbc2ac77",
             SerialSize: 107,
             SchemaStatus: "complete",
-            TitleText: new(
+            TitleText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "SPACEPORT_TRENCH_EAST_TITLE"),
-            DescriptiveText: new(
+            DescriptiveText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "SPACEPORT_TRENCH_EAST_DESC"),
             DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.TrenchEast"),
@@ -97,16 +97,17 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:479ae48fbc2ac77",
             SerialSize: 107,
             SchemaStatus: "complete",
-            TitleText: new(
+            TitleText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "SPACEPORT_TRENCH_WEST_TITLE"),
-            DescriptiveText: new(
+            DescriptiveText: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
                 Key: "SPACEPORT_TRENCH_WEST_DESC"),
-            DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.TrenchWest"));
+            DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.TrenchWest"),
+    ];
 
     public static ImmutableArray<CoreGameplayBatch3PingInfoEntry> PingInfos { get; } =
-        ImmutableArray.Create<CoreGameplayBatch3PingInfoEntry>(
+    [
         new(
             AssetName: "DA_PingInfo_ARCCourier",
             DataAssetPackage: "/Game/Pioneer/Core/Gameplay/Ping/DA_PingInfo_ARCCourier",
@@ -114,7 +115,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 81,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_ARCCOURIER"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Map/T_UI_Icon_Map_Arc-Wreckage.T_UI_Icon_Map_Arc-Wreckage",
@@ -127,7 +128,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 87,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_ARCPROBE"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Map/T_UI_Icon_Event-ARC-Probe.T_UI_Icon_Event-ARC-Probe",
@@ -140,7 +141,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 88,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_SOUNDTRAP_DROID_2"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Map/T_UI_Icon_Loot-Electrical.T_UI_Icon_Loot-Electrical",
@@ -153,7 +154,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 88,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_BARONHUSK"),
             IconPath: "/Game/Pioneer/UI/Assets/Enemies/T_UI_Ping_Enemy_BaronHusk.T_UI_Ping_Enemy_BaronHusk",
@@ -166,7 +167,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 83,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Enemy.ST_Enemy",
                 Key: "ID_ENEMY_CHONK_NAME"),
             IconPath: "/Game/Pioneer/UI/Assets/Enemies/T_UI_Ping_Enemy_Chonk.T_UI_Ping_Enemy_Chonk",
@@ -179,7 +180,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 82,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Enemy.ST_Enemy",
                 Key: "ID_ENEMY_BULL_NAME"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Enemies/T_UI_Ping_Enemy_Bison.T_UI_Ping_Enemy_Bison",
@@ -192,7 +193,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 82,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Enemy.ST_Enemy",
                 Key: "ID_ENEMY_BOOM_NAME"),
             IconPath: "/Game/Pioneer/UI/Assets/Enemies/T_UI_Ping_Enemy_Boom.T_UI_Ping_Enemy_Boom",
@@ -205,7 +206,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 70,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Map.ST_Map",
                 Key: "ID_MAP_ANTENNA"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/TempOutpostIcons/T_UI_Temp_Icon_Radar.T_UI_Temp_Icon_Radar",
@@ -218,7 +219,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 83,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECTS_BURIED_MINE"),
             IconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Utility_Mine.T_UI_Utility_Mine",
@@ -231,7 +232,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 77,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_BUTTON"),
             IconPath: "/Game/Pioneer/UI/Assets/Icons/T_Icon_Ping_Puzzle.T_Icon_Ping_Puzzle",
@@ -244,7 +245,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 77,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_CAMERA"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Enemies/T_UI_Ping_Enemy_Camera.T_UI_Ping_Enemy_Camera",
@@ -257,7 +258,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 79,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_CARALARM"),
             IconPath: "/Game/Pioneer/UI/Assets/Icons/T_UI_Ping_CarAlarm.T_UI_Ping_CarAlarm",
@@ -270,7 +271,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 82,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames.ST_ItemNames",
                 Key: "ID_ITEMNAMES_DEFIBRILLATOR"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Map/T_UI_Icon_Map_Field-Crate.T_UI_Icon_Map_Field-Crate",
@@ -283,7 +284,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 90,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Enemy.ST_Enemy",
                 Key: "ID_ENEMY_CHONK_MORTAR_NAME"),
             IconPath: "/Game/Pioneer/UI/Assets/Enemies/T_UI_Ping_Enemy_Bombardier.T_UI_Ping_Enemy_Bombardier",
@@ -296,7 +297,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 77,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Map.ST_Map",
                 Key: "ID_MARKER_FIELD_CRATE"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Map/T_UI_Icon_Map_Field-Crate.T_UI_Icon_Map_Field-Crate",
@@ -309,7 +310,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 79,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_Map.ST_Map",
                 Key: "ID_MARKER_FIELD_STATION"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Map/T_UI_Icon_Map_Field-Station.T_UI_Icon_Map_Field-Station",
@@ -322,7 +323,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 88,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_CONTAINER_AMMOBOX"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Ping/T_UI_Ping_LootingHere.T_UI_Ping_LootingHere",
@@ -335,7 +336,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 97,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_CONTAINER_GRENADECONTAINER"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Ping/T_UI_Ping_LootingHere.T_UI_Ping_LootingHere",
@@ -348,7 +349,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 91,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_CONTAINER_MEDICALBAG"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Ping/T_UI_Ping_LootingHere.T_UI_Ping_LootingHere",
@@ -361,7 +362,7 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 95,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECT_CONTAINER_RAIDERBACKPACK"),
             IconPath: "/Game/Pioneer/Core/UI/UI_Elements/Icons/Ping/T_UI_Ping_LootingHere.T_UI_Ping_LootingHere",
@@ -374,10 +375,11 @@ public static class CoreGameplayBatch3Catalog
             ExportClass: "ScriptImport:3fb57942c685c61a",
             SerialSize: 80,
             SchemaStatus: "complete",
-            Title: new(
+            Title: new CoreGameplayBatch3StringTableEntry(
                 Namespace: "/Game/Pioneer/UI/Localization/ST_WorldObjects.ST_WorldObjects",
                 Key: "ID_WORLDOBJECTS_SNOWPILE"),
             IconPath: "/Game/Pioneer/UI/Assets/Icons/Map_Conditions/T_Icon_MapCondition_Frost.T_Icon_MapCondition_Frost",
             ObjectTag: null,
-            DialogueTag: "DialogueBucketParameter.Object.LootContainer.SnowPile"));
+            DialogueTag: "DialogueBucketParameter.Object.LootContainer.SnowPile"),
+    ];
 }
