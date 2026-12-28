@@ -211,6 +211,11 @@ public sealed class ArcDormancyTests
     [InlineData(nameof(Arcs.Spotter), 600)]
     [InlineData(nameof(Arcs.Wasp), 300)]
     [InlineData(nameof(Arcs.Comet), 200)]
+    [InlineData(nameof(Arcs.Shredder), 200)]
+    [InlineData(nameof(Arcs.Pop), 100)]
+    [InlineData(nameof(Arcs.Fireball), 100)]
+    [InlineData(nameof(Arcs.Turret), 100)]
+    [InlineData(nameof(Arcs.Tick), 75)]
     public void A_client_has_an_arc_as_far_away_as_its_class_says(string name, int metres)
     {
         ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
