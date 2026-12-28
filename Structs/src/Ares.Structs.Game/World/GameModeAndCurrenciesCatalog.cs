@@ -85,7 +85,7 @@ public static class GameModeAndCurrenciesCatalog
         ColdBreathingEffectPath: null,
         LocalPlayerFreezingSoundPath: null);
 
-    public static string FlashFreezeEffectPackagePath { get; } =
+    public static string FlashFreezeEffectPackagePath =>
         "/Game/Pioneer/GameMode/DynamicEvents/DA_FlashFreezeEffect";
 
     public static IReadOnlyList<ExtractedCurrencyDefinition> Currencies { get; } =
