@@ -2415,7 +2415,7 @@ internal static class GameReplicationClassesPart1
         new("/Script/Angelscript.PowerSwitchDropzoneActivatable", (ClassFlags)0xC40804U, "/Script/Angelscript.PowerSwitchBase", [], [], 0x4E7E60AAU),
         new("/Script/Angelscript.ProjectileDeflectService", (ClassFlags)0xE40804U, "/Script/Angelscript.ConstructableServiceComponentBaseAS", ["/Script/Angelscript.ProjectileDeflectService.LatestData"],
             [
-                new FunctionSchema("Multicast_OnDeflect", (FunctionFlags)0x40D0U, ["/Script/Angelscript.ProjectileDeflectService.Multicast_OnDeflect.QuantizedImpactLocation"]),
+                new FunctionSchema("Multicast_OnDeflect", (FunctionFlags)0x4050U, ["/Script/Angelscript.ProjectileDeflectService.Multicast_OnDeflect.QuantizedImpactLocation"]),
             ], 0x2DD4264U),
         new("/Script/Angelscript.RemoteEffectPlayerProxy", (ClassFlags)0xE40804U, "/Script/Engine.ActorComponent", [],
             [
