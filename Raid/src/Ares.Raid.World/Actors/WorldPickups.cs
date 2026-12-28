@@ -68,6 +68,9 @@ public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, Contain
     /// <summary>The raid spawned the item: an operator's stack, or what a breach gave. No player dropped it.</summary>
     public bool FromRaid { get; init; }
 
+    /// <summary>The item took the place of something that stood there. Clients get no drop time, so they play no drop effects.</summary>
+    public bool Left { get; init; }
+
     /// <summary>The character that picked the whole stack up, once one has.</summary>
     public ulong? PickedUpBy { get; init; }
 
@@ -79,8 +82,8 @@ public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, Contain
 }
 
 /// <summary>
-/// The item stacks lying in a raid: the loose items the map places at the start, player drops and the stacks the raid
-/// spawns for an operator or a breach. A drop joins the
+/// The item stacks lying in a raid: the loose items the map places at the start, player drops, the stacks the raid
+/// spawns for an operator or a breach and the mines that were disarmed. A drop joins the
 /// same player's nearby pickup of the item when it can, or spawns a pickup actor; a pickup is taken whole or in part,
 /// first come first served; a pickup taken whole floats to its picker on the clients and is destroyed shortly after.
 /// Drops and spawned stacks fall to the ground below them and rest there; a resting pickup is not simulated.
@@ -260,6 +263,27 @@ public sealed class WorldPickups
     }
 
     /// <summary>
+    /// Leaves an item in the place of something that stood there: a pickup no player dropped, which never takes merges and
+    /// falls from where that stood. Clients get neither a drop time nor a dropping player.
+    /// </summary>
+    /// <param name="player">User id of the player whose doing it is, for the event line.</param>
+    /// <param name="item">The stack.</param>
+    /// <param name="location">Where it stood.</param>
+    /// <param name="rotation">How it stood.</param>
+    /// <param name="worldSeconds">Raid world time.</param>
+    public void Leave(long player, ContainerItem item, Vector3D location, Rotator rotation, double worldSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        WorldPickup left = Add(item, PickupFall.At(_collision, _items.PickupBodies.GetValueOrDefault(item.AssetIndex), location, rotation), worldSeconds) with
+        {
+            FromRaid = true,
+            Left = true,
+        };
+        _pickups[left.Index] = left;
+        _events.Add($"leave #{left.Index} {Describe(item)} by {player} at {Describe(left.Location)} guid 0x{left.Guid:x}");
+    }
+
+    /// <summary>
     /// Moves the falling pickups to where they are at a time, and destroys those whose time is up. One that comes to rest is
     /// a changed pickup and costs nothing from then on.
     /// </summary>
@@ -422,7 +446,8 @@ public sealed class WorldPickups
     /// <summary>
     /// Opens a pickup's channel: spawns the actor where it lies with all its properties, or, for a client that keeps
     /// it dormant, names the actor it already has and brings it up to date. A map pickup sends no rounds in the clip,
-    /// drop time or dropping player; an operator's pickup sends no dropping player.
+    /// drop time or dropping player; an operator's pickup sends no dropping player, and one left in the place of something
+    /// else no drop time either.
     /// </summary>
     /// <param name="pickup">The pickup.</param>
     /// <param name="channel">Channel index.</param>
@@ -439,7 +464,7 @@ public sealed class WorldPickups
             Movement = Movement(pickup),
             DataAsset = pickup.DataAsset,
             Item = Item(pickup.Item, clip: !pickup.FromMap),
-            DropServerWorldTime = pickup.FromMap ? null : pickup.DroppedAt,
+            DropServerWorldTime = pickup.FromMap || pickup.Left ? null : pickup.DroppedAt,
             DroppingPlayerId = pickup.FromMap || pickup.FromRaid ? null : pickup.DroppingPlayerId,
             PickedUpBy = pickup.PickedUpBy,
         };
@@ -544,14 +569,17 @@ public sealed class WorldPickups
     }
 
     // Adds a pickup that falls from where a character lets go of it.
-    private WorldPickup Release(ContainerItem item, PickupRelease release, double worldSeconds)
+    private WorldPickup Release(ContainerItem item, PickupRelease release, double worldSeconds) =>
+        Add(item, PickupFall.Start(_collision, _items.PickupBodies.GetValueOrDefault(item.AssetIndex), release), worldSeconds);
+
+    // Adds a pickup that falls.
+    private WorldPickup Add(ContainerItem item, PickupFall fall, double worldSeconds)
     {
         if (!_dataAssets.TryGetValue(item.AssetIndex, out ulong dataAsset))
         {
             throw new InvalidOperationException("The item has no data asset to show in the world");
         }
 
-        PickupFall fall = PickupFall.Start(_collision, _items.PickupBodies.GetValueOrDefault(item.AssetIndex), release);
         WorldPickup released = new(_pickups.Count, _firstGuid + (GuidStride * (ulong)_pickups.Count), dataAsset, item, fall.Location, fall.Rotation, 0, 0, worldSeconds)
         {
             Simulated = true,

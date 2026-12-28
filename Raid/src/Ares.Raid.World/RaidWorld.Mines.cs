@@ -43,6 +43,20 @@ public sealed partial class RaidWorld
         Mines.Place(PlacedBy(player.Id, placed.Place.Location), placed, WorldSeconds(now));
     }
 
+    // A raider disarms a mine: it is gone, and its item lies there for anybody to take. False for one that is not standing any more.
+    internal bool Disarm(int index, long by, double world)
+    {
+        if (!Mines.Disarm(index, world))
+        {
+            return false;
+        }
+
+        RaidMine mine = Mines.All[index];
+        ushort item = checked((ushort)GameData.Data.Items.ByTechnicalName[mine.Mine.TechnicalName].UsableIndex);
+        Pickups.Leave(by, new ContainerItem(item, Guid.NewGuid(), 1, 1), mine.Location, mine.Rotation, world);
+        return true;
+    }
+
     // The raider who put something down at a place, as they are now.
     private RoundShooter PlacedBy(long id, Vector3D place)
     {

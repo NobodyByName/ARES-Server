@@ -338,7 +338,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, but the mine shows no reaction yet. Barricades, traps and placed ziplines are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which leaves the mine's item to pick up; this is not yet shown in a live run. Barricades, traps and placed ziplines are missing."
             },
             {
               "name": "Gadgets",
@@ -3403,25 +3403,25 @@ globalThis.AresContent = {
               "name": "Explosive Mine",
               "technical": "DA_Item_Deployable_JumpMine_Explosive",
               "status": "working",
-              "note": "Raiders put it down; it jumps up and bursts when a foe or an ARC comes near, which is not yet shown in a live run, or when it is shot. Disarming it shows no reaction yet. How much it slows down in the air is a guess."
+              "note": "Raiders put it down; it jumps up and bursts when a foe or an ARC comes near, which is not yet shown in a live run, or when it is shot. Disarming it leaves its item in its place to pick up, which is not yet shown in a live run. How much it slows down in the air is a guess."
             },
             {
               "name": "Jolt Mine",
               "technical": "DA_Item_JoltMine",
               "status": "working",
-              "note": "Raiders put it down; it jumps up, and its burst stuns the raiders and ARCs near it. Disarming it shows no reaction yet. That it stuns every ARC as a whole and equally long is a guess, and an ARC does not show that it is stunned. Its effect on ARCs, and that it goes off when one comes near, are not yet shown in a live run."
+              "note": "Raiders put it down; it jumps up, and its burst stuns the raiders and ARCs near it. Disarming it leaves its item in its place to pick up, which is not yet shown in a live run. That it stuns every ARC as a whole and equally long is a guess, and an ARC does not show that it is stunned. Its effect on ARCs, and that it goes off when one comes near, are not yet shown in a live run."
             },
             {
               "name": "Pulse Mine",
               "technical": "DA_Item_JumpMine_Impulse",
               "status": "working",
-              "note": "Raiders put it down; it jumps up, and its burst pushes the raiders and ARCs near it away and hurts nobody. Disarming it shows no reaction yet. That walls shield from it is a guess. Its effect on ARCs, and that it goes off when one comes near, are not yet shown in a live run."
+              "note": "Raiders put it down; it jumps up, and its burst pushes the raiders and ARCs near it away and hurts nobody. Disarming it leaves its item in its place to pick up, which is not yet shown in a live run. That walls shield from it is a guess. Its effect on ARCs, and that it goes off when one comes near, are not yet shown in a live run."
             },
             {
               "name": "Gas Mine",
               "technical": "DA_Item_JumpMine_StaminaDoT",
               "status": "working",
-              "note": "Raiders put it down; it jumps up, and its burst leaves a cloud of gas that takes the stamina of every raider in it and keeps them from sprinting. Disarming it shows no reaction yet. That the gas reaches through walls is a guess. That it goes off when a foe or an ARC comes near is not yet shown in a live run."
+              "note": "Raiders put it down; it jumps up, and its burst leaves a cloud of gas that takes the stamina of every raider in it and keeps them from sprinting. Disarming it leaves its item in its place to pick up, which is not yet shown in a live run. That the gas reaches through walls is a guess. That it goes off when a foe or an ARC comes near is not yet shown in a live run."
             },
             {
               "name": "Blaze Grenade Trap",
