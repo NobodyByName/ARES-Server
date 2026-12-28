@@ -163,7 +163,7 @@ internal static class InspectCommand
         return 0;
     }
 
-    private static object FormatBag(PropertyBag bag, CookedPackage pkg, PackageCache cache)
+    private static Dictionary<string, object?> FormatBag(PropertyBag bag, CookedPackage pkg, PackageCache cache)
     {
         Dictionary<string, object?> dict = new(StringComparer.Ordinal);
         foreach (string name in bag.Names)
@@ -200,15 +200,15 @@ internal static class InspectCommand
     {
         try
         {
-            if (index == 0)
+            switch (index)
             {
-                return null;
-            }
-
-            if (index > 0)
-            {
-                int expIdx = index - 1;
-                return expIdx < pkg.Exports.Count ? pkg.Header.ExportPath(expIdx) : $"export:{expIdx}";
+                case 0:
+                    return null;
+                case > 0:
+                {
+                    int expIdx = index - 1;
+                    return expIdx < pkg.Exports.Count ? pkg.Header.ExportPath(expIdx) : $"export:{expIdx}";
+                }
             }
 
             int impIdx = -index - 1;

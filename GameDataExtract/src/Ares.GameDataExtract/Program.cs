@@ -9,20 +9,15 @@ if (args.Length == 0 || args[0] is "--help" or "-h")
     return args.Length == 0 ? ExtractCommand.UsageError : ExtractCommand.Success;
 }
 
-if (args[0] == "--version")
+switch (args[0])
 {
-    Console.WriteLine($"ARES-GameDataExtract {AresVersion.Current} (game build {GameBuild.GameDataBuildId})");
-    return ExtractCommand.Success;
-}
-
-if (args[0] == InspectCommand.ListName)
-{
-    return InspectCommand.RunList(args[1..], Console.Out, Console.Error);
-}
-
-if (args[0] == InspectCommand.InspectName)
-{
-    return InspectCommand.RunInspect(args[1..], Console.Out, Console.Error);
+    case "--version":
+        Console.WriteLine($"ARES-GameDataExtract {AresVersion.Current} (game build {GameBuild.GameDataBuildId})");
+        return ExtractCommand.Success;
+    case InspectCommand.ListName:
+        return InspectCommand.RunList(args[1..], Console.Out, Console.Error);
+    case InspectCommand.InspectName:
+        return InspectCommand.RunInspect(args[1..], Console.Out, Console.Error);
 }
 
 if (args[0] != ExtractCommand.Name)
