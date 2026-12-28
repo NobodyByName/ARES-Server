@@ -72,7 +72,7 @@ public static class SalvageBatchTwentyCatalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchTwentyLootPlacement(
                 "Socket.LootContainer.Tech",
                 [
                     "Socket.LootContainer.Tech.Computer01.Screen",
@@ -83,9 +83,9 @@ public static class SalvageBatchTwentyCatalog
                     "Socket.LootContainer.Tech.TapeDrive02.PanelSmall",
                     "Socket.LootContainer.Tech.TapeDrive04.PanelSmall",
                 ]),
-            new("Socket.Loot.Console", []),
-            new("Socket.LootContainer.Exodus", []),
-            new("Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer", []),
+            new SalvageBatchTwentyLootPlacement("Socket.Loot.Console", []),
+            new SalvageBatchTwentyLootPlacement("Socket.LootContainer.Exodus", []),
+            new SalvageBatchTwentyLootPlacement("Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer", []),
         ],
         Tags: s_releaseBaseTags,
         InventoryItemTypeTags: s_miscTypeTags,
@@ -116,7 +116,7 @@ public static class SalvageBatchTwentyCatalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchTwentyLootPlacement(
                 "Socket.LootContainer.Tech",
                 [
                     "Socket.LootContainer.Tech.TapeDrive02.PanelSmall",
@@ -158,7 +158,7 @@ public static class SalvageBatchTwentyCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"],
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchTwentyLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.CupboardKitchen",
@@ -167,7 +167,7 @@ public static class SalvageBatchTwentyCatalog
                     "Socket.LootContainer.Residential.Suitcase",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new(
+            new SalvageBatchTwentyLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -179,7 +179,7 @@ public static class SalvageBatchTwentyCatalog
                     "Socket.LootContainer.Commercial.Shelf03",
                     "Socket.LootContainer.Commercial.StackingBox",
                 ]),
-            new(
+            new SalvageBatchTwentyLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -384,7 +384,7 @@ public static class SalvageBatchTwentyCatalog
         PersistenceDataAssetPath: null);
 
     /// <summary><c>DA_Item_Salvage_Quest_ECMeter</c>.</summary>
-    public static SalvageBatchTwentyEntry QuestECMeter { get; } = new(
+    public static SalvageBatchTwentyEntry QuestEcMeter { get; } = new(
         AssetName: "DA_Item_Salvage_Quest_ECMeter",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Quest_ECMeter/DA_Item_Salvage_Quest_ECMeter",
         ItemClass: "/Game/Pioneer/Items/Salvage/Quest_ECMeter/BP_Item_Salvage_Quest_ECMeter.BP_Item_Salvage_Quest_ECMeter_C",
@@ -423,6 +423,6 @@ public static class SalvageBatchTwentyCatalog
         QuestCelesteJournal,
         QuestCollectorCircuitry,
         QuestDodgersNote,
-        QuestECMeter,
+        QuestEcMeter,
     ];
 }

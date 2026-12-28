@@ -53,8 +53,8 @@ public sealed class SalvageBatchTwentyCatalogTests
         Assert.Null(processor.CanDrop);
         Assert.Null(processor.StaticLootAvoidGroups);
         Assert.NotNull(processor.StaticLootPlacement);
-        Assert.Single(processor.StaticLootPlacement.Value);
-        Assert.Equal(3, processor.StaticLootPlacement.Value[0].ExcludeTags.Length);
+        SalvageBatchTwentyLootPlacement placement = Assert.Single(processor.StaticLootPlacement.Value);
+        Assert.Equal(3, placement.ExcludeTags.Length);
 
         SalvageBatchTwentyEntry projector = SalvageBatchTwentyCatalog.Projector01;
         Assert.Equal(2, projector.Weight);
@@ -81,7 +81,7 @@ public sealed class SalvageBatchTwentyCatalogTests
             SalvageBatchTwentyCatalog.QuestCelesteJournal,
             SalvageBatchTwentyCatalog.QuestCollectorCircuitry,
             SalvageBatchTwentyCatalog.QuestDodgersNote,
-            SalvageBatchTwentyCatalog.QuestECMeter,
+            SalvageBatchTwentyCatalog.QuestEcMeter,
         ];
 
         Assert.All(trinkets, entry =>
@@ -108,7 +108,7 @@ public sealed class SalvageBatchTwentyCatalogTests
         Assert.Equal(false, SalvageBatchTwentyCatalog.QuestCollectorCircuitry.CanDrop);
         Assert.Equal(0.5, SalvageBatchTwentyCatalog.QuestDodgersNote.Weight);
         Assert.Equal(false, SalvageBatchTwentyCatalog.QuestDodgersNote.CanDrop);
-        Assert.Equal(0.5, SalvageBatchTwentyCatalog.QuestECMeter.Weight);
-        Assert.Null(SalvageBatchTwentyCatalog.QuestECMeter.CanDrop);
+        Assert.Equal(0.5, SalvageBatchTwentyCatalog.QuestEcMeter.Weight);
+        Assert.Null(SalvageBatchTwentyCatalog.QuestEcMeter.CanDrop);
     }
 }
