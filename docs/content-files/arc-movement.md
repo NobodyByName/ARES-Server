@@ -448,8 +448,8 @@ game's; the rest is the Queen's.
 | `strides[].bob`, `strides[].sway` | How far its body goes up and down, and how many degrees it rolls from side to side: to its right in the first half of a stride, or to its left when `sway` is negative. |
 | `climbs` | Its share of its speed (`share`) on some slopes in degrees (`slope`), from the steepest downhill, which is negative, to the steepest uphill. |
 | `limps` | How it goes on after it lost legs: the first entry is for one leg lost, the second for two, and so on. |
-| `limps[].speed` | Share of its speed and turn rate it keeps. 0: it stays where it is. |
-| `limps[].height` | Share of its `height` it keeps. |
+| `limps[].speed` | Share of its speed and turn rate it keeps. 0: it stays where it is, low over the ground below it. |
+| `limps[].height` | Share of its `height` it keeps. Without any leg left it lies on the ground, whatever this says. |
 | `limps[].sag` | How much lower its body hangs where a leg is gone. |
 | `head` | The head that turns on its body and carries its eyes and its gun. Leave it out for an ARC that looks where its body faces. |
 | `head.bone`, `head.turnRate` | Which part that is, and how fast it turns, in degrees per second. A player who runs around it faster stays ahead of its gun. |
