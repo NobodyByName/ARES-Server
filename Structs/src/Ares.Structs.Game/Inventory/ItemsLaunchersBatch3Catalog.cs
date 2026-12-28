@@ -117,67 +117,67 @@ public static class ItemsLaunchersBatch3Catalog
 
     private static readonly ImmutableArray<ItemsLaunchersBatch3UiTrait> s_ascendedTraits =
     [
-        new(0, DisplayTagsNs, "ID_ITEMDISPLAYTAG_FIRINGMODE", null, DisplayTagsNs, "ID_ITEMDISPLAYTAG_FIRINGMODE_BREAKACTION", null, 0),
-        new(0, StaticStatsNs, "ID_ITEMSTATS_STATIC_ARCARMOREFFICIENCY", null, StaticStatsNs, "ID_ITEMSTATS_STATIC_ARCARMOREFFICIENCY_VERYSTRONG", null, 0),
+        new ItemsLaunchersBatch3UiTrait(0, DisplayTagsNs, "ID_ITEMDISPLAYTAG_FIRINGMODE", null, DisplayTagsNs, "ID_ITEMDISPLAYTAG_FIRINGMODE_BREAKACTION", null, 0),
+        new ItemsLaunchersBatch3UiTrait(0, StaticStatsNs, "ID_ITEMSTATS_STATIC_ARCARMOREFFICIENCY", null, StaticStatsNs, "ID_ITEMSTATS_STATIC_ARCARMOREFFICIENCY_VERYSTRONG", null, 0),
     ];
 
     private static readonly ImmutableArray<ItemsLaunchersBatch3UiEffect> s_ascendedEffects =
     [
-        new(false, null, ModifiersStatsNs, "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 20, false, 0),
+        new ItemsLaunchersBatch3UiEffect(false, null, ModifiersStatsNs, "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 20, false, 0),
     ];
 
     /// <summary>All 9 persistence identifier definitions in final batch 3.</summary>
     public static ImmutableArray<ItemsLaunchersBatch3PersistenceDefinition> PersistenceEntries { get; } =
     [
-        new("DA_Persistence_Launcher_AntiArc_Medium_01_T3", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Persistence_Launcher_AntiArc_Medium_01_T3", "Online.Item.Weapon.Launcher.AntiARC_01.T3", 1343472835),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_Ascended", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/DA_Persistence_Launcher_AntiArc_SingleShot_01_Ascended", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended", 1877975004),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity", -323832101),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity_IncendiaryRounds", -175424615),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity_SprintShooting", 1405711333),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity_SprintShooting_IncendiaryRounds", 1089253156),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.IncendiaryRounds", 748113121),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.SprintShooting", -655092666),
-        new("DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.SprintShooting_IncendiaryRounds", 733706452),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_Medium_01_T3", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Persistence_Launcher_AntiArc_Medium_01_T3", "Online.Item.Weapon.Launcher.AntiARC_01.T3", 1343472835),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_Ascended", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/DA_Persistence_Launcher_AntiArc_SingleShot_01_Ascended", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended", 1877975004),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity", -323832101),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity_IncendiaryRounds", -175424615),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity_SprintShooting", 1405711333),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.HighVelocity_SprintShooting_IncendiaryRounds", 1089253156),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.IncendiaryRounds", 748113121),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.SprintShooting", -655092666),
+        new ItemsLaunchersBatch3PersistenceDefinition("DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_Persistence_Launcher_AntiArc_SingleShot_01_SprintShooting_IncendiaryRounds", "Online.Item.Weapon.Launcher.AntiARC_SingleShot_01.Ascended.SprintShooting_IncendiaryRounds", 733706452),
     ];
 
     /// <summary>All 4 redirector definitions in final batch 3.</summary>
     public static ImmutableArray<ItemsLaunchersBatch3RedirectorDefinition> Redirectors { get; } =
     [
-        new("DA_Redirector_Launcher_AntiArc_Medium_01_T0", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T0", -10, null, -4, null, null),
-        new("DA_Redirector_Launcher_AntiArc_Medium_01_T1", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T1", -10, null, -4, null, 1),
-        new("DA_Redirector_Launcher_AntiArc_Medium_01_T2", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T2", -10, null, -4, null, 2),
-        new("DA_Redirector_Launcher_AntiArc_Medium_01_T3", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T3", -10, null, -4, null, 3),
+        new ItemsLaunchersBatch3RedirectorDefinition("DA_Redirector_Launcher_AntiArc_Medium_01_T0", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T0", -10, null, -4, null, null),
+        new ItemsLaunchersBatch3RedirectorDefinition("DA_Redirector_Launcher_AntiArc_Medium_01_T1", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T1", -10, null, -4, null, 1),
+        new ItemsLaunchersBatch3RedirectorDefinition("DA_Redirector_Launcher_AntiArc_Medium_01_T2", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T2", -10, null, -4, null, 2),
+        new ItemsLaunchersBatch3RedirectorDefinition("DA_Redirector_Launcher_AntiArc_Medium_01_T3", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Qualities/DA_Redirector_Launcher_AntiArc_Medium_01_T3", -10, null, -4, null, 3),
     ];
 
     /// <summary>All 5 weapon visuals definitions in final batch 3.</summary>
     public static ImmutableArray<ItemsLaunchersBatch3WeaponVisualsDefinition> WeaponVisuals { get; } =
     [
-        new("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonBlue", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonBlue/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonBlue", ParentMediumVisuals, null, [new(MediumSlotName, -2, null)], null),
-        new("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonGreen", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonGreen/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonGreen", ParentMediumVisuals, null, [new(MediumSlotName, -2, null)], null),
-        new("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonRed", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonRed/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonRed", ParentMediumVisuals, null, [new(MediumSlotName, -2, null)], null),
-        new("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonYellow", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonYellow/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonYellow", ParentMediumVisuals, null, [new(MediumSlotName, -2, null)], null),
-        new("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_A_Outlander", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/Outlander/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_A_Outlander", ParentMediumVisuals, ["Weapon.Visual.Part.Sensor"], [new(MediumSlotName, -2, null)],
+        new ItemsLaunchersBatch3WeaponVisualsDefinition("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonBlue", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonBlue/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonBlue", ParentMediumVisuals, null, [new ItemsLaunchersBatch3MaterialOverride(MediumSlotName, -2, null)], null),
+        new ItemsLaunchersBatch3WeaponVisualsDefinition("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonGreen", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonGreen/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonGreen", ParentMediumVisuals, null, [new ItemsLaunchersBatch3MaterialOverride(MediumSlotName, -2, null)], null),
+        new ItemsLaunchersBatch3WeaponVisualsDefinition("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonRed", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonRed/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonRed", ParentMediumVisuals, null, [new ItemsLaunchersBatch3MaterialOverride(MediumSlotName, -2, null)], null),
+        new ItemsLaunchersBatch3WeaponVisualsDefinition("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonYellow", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/CommonYellow/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_CommonYellow", ParentMediumVisuals, null, [new ItemsLaunchersBatch3MaterialOverride(MediumSlotName, -2, null)], null),
+        new ItemsLaunchersBatch3WeaponVisualsDefinition("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_A_Outlander", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Skins/Outlander/DA_WeaponVisuals_Launcher_AntiArc_Medium_01_A_Outlander", ParentMediumVisuals, ["Weapon.Visual.Part.Sensor"], [new ItemsLaunchersBatch3MaterialOverride(MediumSlotName, -2, null)],
         [
-            new(-12, null, "weapon_root", true, true, true, false, 3),
-            new(-11, null, "weapon_root", true, true, true, false, 3),
-            new(-13, null, "weapon_root", true, true, true, false, 3),
+            new ItemsLaunchersBatch3WeaponPart(-12, null, "weapon_root", true, true, true, false, 3),
+            new ItemsLaunchersBatch3WeaponPart(-11, null, "weapon_root", true, true, true, false, 3),
+            new ItemsLaunchersBatch3WeaponPart(-13, null, "weapon_root", true, true, true, false, 3),
         ]),
     ];
 
     /// <summary>All 3 UI metadata asset packages (3 complete sub-exports, 3 undecoded outer exports) in final batch 3.</summary>
     public static ImmutableArray<ItemsLaunchersBatch3UiMetaDataAsset> UiMetaDataAssets { get; } =
     [
-        new("DA_UIMetaData_Launcher_AntiArc_SingleShot_01_Ascended", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/DA_UIMetaData_Launcher_AntiArc_SingleShot_01_Ascended", null,
+        new ItemsLaunchersBatch3UiMetaDataAsset("DA_UIMetaData_Launcher_AntiArc_SingleShot_01_Ascended", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/DA_UIMetaData_Launcher_AntiArc_SingleShot_01_Ascended", null,
         [
-            new("UIGameplayItemMetaDataItem_16", -13, null, 6, 5, AscendedNameNs, AscendedNameKey, null, AscendedDescNs, AscendedDescKey, null, [SpecialTag], TinyIcon, AscendedIcon, AscendedBigIcon, s_ascendedTraits, s_ascendedEffects),
+            new ItemsLaunchersBatch3UiMetaDataItem("UIGameplayItemMetaDataItem_16", -13, null, 6, 5, AscendedNameNs, AscendedNameKey, null, AscendedDescNs, AscendedDescKey, null, [SpecialTag], TinyIcon, AscendedIcon, AscendedBigIcon, s_ascendedTraits, s_ascendedEffects),
         ]),
-        new("DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity", null,
+        new ItemsLaunchersBatch3UiMetaDataAsset("DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity", null,
         [
-            new("UIGameplayItemMetaDataItem_16", -13, null, 6, 5, AscendedNameNs, AscendedNameKey, null, AscendedDescNs, AscendedDescKey, null, [SpecialTag], TinyIcon, AscendedIcon, AscendedBigIcon, s_ascendedTraits, s_ascendedEffects),
+            new ItemsLaunchersBatch3UiMetaDataItem("UIGameplayItemMetaDataItem_16", -13, null, 6, 5, AscendedNameNs, AscendedNameKey, null, AscendedDescNs, AscendedDescKey, null, [SpecialTag], TinyIcon, AscendedIcon, AscendedBigIcon, s_ascendedTraits, s_ascendedEffects),
         ]),
-        new("DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", null,
+        new ItemsLaunchersBatch3UiMetaDataAsset("DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/Ascended/Permutations/DA_UIMetaData_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds", null,
         [
-            new("UIGameplayItemMetaDataItem_16", -13, null, 6, 5, AscendedNameNs, AscendedNameKey, null, AscendedDescNs, AscendedDescKey, null, [SpecialTag], TinyIcon, AscendedIcon, AscendedBigIcon, s_ascendedTraits, s_ascendedEffects),
+            new ItemsLaunchersBatch3UiMetaDataItem("UIGameplayItemMetaDataItem_16", -13, null, 6, 5, AscendedNameNs, AscendedNameKey, null, AscendedDescNs, AscendedDescKey, null, [SpecialTag], TinyIcon, AscendedIcon, AscendedBigIcon, s_ascendedTraits, s_ascendedEffects),
         ]),
     ];
 }
