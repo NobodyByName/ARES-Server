@@ -48,7 +48,7 @@ public static class ItemsGadgetsBatch3Catalog
 
     public static ImmutableArray<ItemsGadgetsBatch3Export> Exports { get; } =
         ImmutableArray.Create<ItemsGadgetsBatch3Export>(
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Persistence_GrapplingHook",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/GrapplingHook/DA_Persistence_GrapplingHook",
             ExportIndex: 0,
@@ -73,7 +73,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_GrapplingHook",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/GrapplingHook/DA_UIMetaData_GrapplingHook",
             ExportIndex: 0,
@@ -98,7 +98,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: "/Game/Pioneer/Items/Gadgets/GrapplingHook/T_UI_Icon_GrapplingHook.T_UI_Icon_GrapplingHook",
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemEffectData", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_GrapplingHook",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/GrapplingHook/DA_UIMetaData_GrapplingHook",
             ExportIndex: 1,
@@ -123,7 +123,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Container_Gadget_Instrument_AcousticGuitar",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/DA_Animation_Container_Gadget_Instrument_AcousticGuitar",
             ExportIndex: 0,
@@ -148,7 +148,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Gadget_Instrument_AcousticGuitar_01",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/DA_Animation_Gadget_Instrument_AcousticGuitar_01",
             ExportIndex: 0,
@@ -173,7 +173,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("CharacterGadgetAnimations")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Persistence_Gadget_Instrument_AcousticGuitar",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/DA_Persistence_Gadget_Instrument_AcousticGuitar",
             ExportIndex: 0,
@@ -198,7 +198,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_AcousticGuitar",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/DA_UIMetaData_Gadget_Instrument_AcousticGuitar",
             ExportIndex: 0,
@@ -223,7 +223,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/T_UI_Icon_Gadget_Instrument_AcousticGuitar.T_UI_Icon_Gadget_Instrument_AcousticGuitar",
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_AcousticGuitar",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/DA_UIMetaData_Gadget_Instrument_AcousticGuitar",
             ExportIndex: 1,
@@ -248,7 +248,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Container_Gadget_Instrument_Banjo",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/DA_Animation_Container_Gadget_Instrument_Banjo",
             ExportIndex: 0,
@@ -273,7 +273,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: "Animation.Item.Gadget.TwoHanded.Instrument.Guitar",
             DecodedPropertyNames: ImmutableArray.Create<string>("AnimationTag", "ArchetypeLocoStateAsset", "BasePose", "CombatLocomotionStyle", "EquipAnimation", "IKOffsets", "LeftHandItemSize", "PrimaryUseAnimations", "RightHandItemSize", "WeaponSwagSettings")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Gadget_Instrument_Banjo_01",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/DA_Animation_Gadget_Instrument_Banjo_01",
             ExportIndex: 0,
@@ -298,7 +298,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("CharacterGadgetAnimations")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Persistence_Gadget_Instrument_Banjo",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/DA_Persistence_Gadget_Instrument_Banjo",
             ExportIndex: 0,
@@ -323,7 +323,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Banjo",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/DA_UIMetaData_Gadget_Instrument_Banjo",
             ExportIndex: 0,
@@ -348,7 +348,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/T_UI_Icon_Gadget_Instrument_Banjo.T_UI_Icon_Gadget_Instrument_Banjo",
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Banjo",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/DA_UIMetaData_Gadget_Instrument_Banjo",
             ExportIndex: 1,
@@ -373,7 +373,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Container_Gadget_Instrument_Flute",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/DA_Animation_Container_Gadget_Instrument_Flute",
             ExportIndex: 0,
@@ -398,7 +398,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: "Animation.Item.Gadget.Handheld.Instrument",
             DecodedPropertyNames: ImmutableArray.Create<string>("AnimationTag", "BasePose", "CombatLocomotionStyle", "LeftHandItemSize", "PrimaryUseAnimations", "RightHandItemSize")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Gadget_Instrument_Flute_Primary",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/DA_Animation_Gadget_Instrument_Flute_Primary",
             ExportIndex: 0,
@@ -423,7 +423,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("CharacterGadgetAnimations")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Persistence_Gadget_Instrument_Flute",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/DA_Persistence_Gadget_Instrument_Flute",
             ExportIndex: 0,
@@ -448,7 +448,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Flute",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/DA_UIMetaData_Gadget_Instrument_Flute",
             ExportIndex: 0,
@@ -473,7 +473,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/T_UI_Icon_Gadget_Instrument_Flute.T_UI_Icon_Gadget_Instrument_Flute",
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Flute",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/DA_UIMetaData_Gadget_Instrument_Flute",
             ExportIndex: 1,
@@ -498,7 +498,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Container_Gadget_Instrument_Harmonica",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/DA_Animation_Container_Gadget_Instrument_Harmonica",
             ExportIndex: 0,
@@ -523,7 +523,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: "Animation.Item.Gadget.Handheld.Instrument.Harmonica",
             DecodedPropertyNames: ImmutableArray.Create<string>("AnimationTag", "BasePose", "CombatLocomotionStyle", "LeftHandItemSize", "PrimaryUseAnimations", "RightHandItemSize")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Gadget_Instrument_Harmonica_Primary",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/DA_Animation_Gadget_Instrument_Harmonica_Primary",
             ExportIndex: 0,
@@ -548,7 +548,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("CharacterGadgetAnimations")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Persistence_Gadget_Instrument_Harmonica",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/DA_Persistence_Gadget_Instrument_Harmonica",
             ExportIndex: 0,
@@ -573,7 +573,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Harmonica",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/DA_UIMetaData_Gadget_Instrument_Harmonica",
             ExportIndex: 0,
@@ -598,7 +598,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/T_UI_Icon_Gadget_Instrument_Harmonica.T_UI_Icon_Gadget_Instrument_Harmonica",
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Harmonica",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/DA_UIMetaData_Gadget_Instrument_Harmonica",
             ExportIndex: 1,
@@ -623,7 +623,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Container_Gadget_Instrument_Shaker",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/DA_Animation_Container_Gadget_Instrument_Shaker",
             ExportIndex: 0,
@@ -648,7 +648,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: "Animation.Item.Gadget.Handheld.Instrument",
             DecodedPropertyNames: ImmutableArray.Create<string>("AnimationTag", "BasePose", "CombatLocomotionStyle", "LeftHandItemSize", "PrimaryUseAnimations", "RightHandItemSize")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Gadget_Instrument_Shaker_Primary",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/DA_Animation_Gadget_Instrument_Shaker_Primary",
             ExportIndex: 0,
@@ -673,7 +673,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("CharacterGadgetAnimations")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Persistence_Gadget_Instrument_Shaker",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/DA_Persistence_Gadget_Instrument_Shaker",
             ExportIndex: 0,
@@ -698,7 +698,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AssetId", "Identifier")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Shaker",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/DA_UIMetaData_Gadget_Instrument_Shaker",
             ExportIndex: 0,
@@ -723,7 +723,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/T_UI_Icon_Gadget_Instrument_Shaker.T_UI_Icon_Gadget_Instrument_Shaker",
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BigIcon", "Description", "DisplayTags", "Icon", "ItemName", "PersistenceDataAsset", "QualityLevel")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_UIMetaData_Gadget_Instrument_Shaker",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/DA_UIMetaData_Gadget_Instrument_Shaker",
             ExportIndex: 1,
@@ -748,7 +748,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_Animation_Container_MetalDetector_01",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_Animation_Container_MetalDetector_01",
             ExportIndex: 0,
@@ -773,7 +773,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: "Animation.Item.Gadget.TwoHanded",
             DecodedPropertyNames: ImmutableArray.Create<string>("AnimationTag", "ArchetypeLocoStateAsset", "BasePose", "CombatLocomotionStyle", "EquipAnimation", "PrimaryUseAnimations", "RightHandItemSize", "SecondaryUseAnimations", "WeaponSwagSettings")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_MetalDetector_01_Detected",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_MetalDetector_01_Detected",
             ExportIndex: 0,
@@ -798,7 +798,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AudioSettings", "NiagaraSettings")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_MetalDetector_01_Ping",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_MetalDetector_01_Ping",
             ExportIndex: 0,
@@ -823,7 +823,7 @@ public static class ItemsGadgetsBatch3Catalog
             BigIconPath: null,
             AnimationTag: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("AudioSettings", "NiagaraSettings")),
-        new(
+        new ItemsGadgetsBatch3Export(
             AssetName: "DA_MetalDetector_Active",
             DataAssetPackage: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/DA_MetalDetector_Active",
             ExportIndex: 0,
