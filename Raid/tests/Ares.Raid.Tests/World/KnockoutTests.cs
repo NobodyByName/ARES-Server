@@ -9,6 +9,7 @@ using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
@@ -199,6 +200,28 @@ public sealed class KnockoutTests
         Assert.Equal((1, 0), (mate.Channels.Revives, mate.Channels.InterruptedRevives));
         Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.InteractorCall(mate.Player,
             FunctionNames.ClientEndInteractionSuccessfullyImplementation, interactions.Revive, DownedProtocol.InteractionClass).Write)));
+    }
+
+    /// <summary>The client offers the revive when the squads match, and holds it only when it knows for how long.</summary>
+    [Fact]
+    public void A_squadmate_s_client_learns_whose_character_it_sees_and_how_long_its_revive_takes()
+    {
+        ScriptedPlayer leader = new(party: [42, 43]);
+        leader.Possess();
+        ScriptedPlayer mate = new(leader, 43, reserved: true);
+        mate.Possess();
+        (_, double at) = leader.Settle(30, 101);
+        (_, at) = mate.Settle(30, at);
+        Run(leader, mate, at);
+
+        WorldState state = leader.Raid.State;
+        PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole], state.Objects([leader.Player.PlayerState])));
+        Dictionary<string, object?> shown = codec.Decode(new PropertyLayout(GameReplication.Catalog, PlayerClasses.Pawn.Class), state.ObservedPawnProperties(leader.Player));
+        Assert.Equal((leader.Player.PlayerState, leader.Player.PlayerState), (shown[PropertyNames.PlayerState], shown[PropertyNames.LastRelevantPlayerState]));
+
+        double seconds = Assert.NotNull(leader.Member.Vitals.ReviveSeconds);
+        Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(leader),
+            state.DownedInteractionContent(state.DownedInteractionsOf(leader.Player).Revive, false, CurrentInteractionState.Disabled, seconds).Write)));
     }
 
     [Fact]
