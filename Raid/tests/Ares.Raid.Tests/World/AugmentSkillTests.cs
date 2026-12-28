@@ -550,6 +550,83 @@ public sealed class AugmentSkillTests
     }
 
     [Fact]
+    public void Real_revive_triggers_cloud_of_renewal_when_revived_raider_has_skill()
+    {
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.RevivalTopUp))];
+        PlayerLoadout revivedLoadout = InventoryTests.StandardLoadout() with { UserId = 42, Skills = skills };
+        (ScriptedPlayer revived, ScriptedPlayer reviver, double at) = ReviveRealSquadmate(revivedLoadout);
+
+        Assert.Equal(PlayerStateStatus.Alive, revived.Member.Vitals.Status);
+        Assert.NotNull(revived.Member.RevivalCloud);
+        Assert.Null(reviver.Member.RevivalCloud);
+        Assert.True(revived.Member.RevivalCloud.IsActive);
+        Assert.Equal(1, revived.Member.RevivalCloud.EffectSequence);
+
+        double reviveHealth = PlayerDowning.ReviveHealth(revived.Member.Vitals.MaxHealth);
+        Assert.Equal(reviveHealth, revived.Member.Vitals.Health, 6);
+
+        // Injure the reviver standing right next to the revived raider; both should be healed by the cloud.
+        double reviverBefore = reviver.Member.Vitals.MaxHealth - 30;
+        reviver.Member.Vitals.SetHealth(reviverBefore);
+        for (int step = 0; step < 34; step++)
+        {
+            revived.Service(at += 0.1);
+            reviver.Service(at);
+        }
+
+        Assert.True(revived.Member.Vitals.Health > reviveHealth);
+        Assert.True(reviver.Member.Vitals.Health > reviverBefore);
+        Assert.False(revived.Member.RevivalCloud.IsActive);
+    }
+
+    [Fact]
+    public void Real_revive_does_not_trigger_cloud_of_renewal_when_only_reviver_has_skill()
+    {
+        SkillRank[] skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.RevivalTopUp))];
+        PlayerLoadout reviverLoadout = InventoryTests.StandardLoadout() with { UserId = 43, Skills = skills };
+        (ScriptedPlayer revived, ScriptedPlayer reviver, _) = ReviveRealSquadmate(reviverLoadout);
+
+        Assert.Equal(PlayerStateStatus.Alive, revived.Member.Vitals.Status);
+        Assert.Null(revived.Member.RevivalCloud);
+        Assert.NotNull(reviver.Member.RevivalCloud);
+        Assert.False(reviver.Member.RevivalCloud.IsActive);
+        Assert.Equal(0, reviver.Member.RevivalCloud.EffectSequence);
+    }
+
+    private static (ScriptedPlayer Revived, ScriptedPlayer Reviver, double At) ReviveRealSquadmate(PlayerLoadout loadout)
+    {
+        ScriptedPlayer revived = new(party: [42, 43], loadout: loadout);
+        revived.Possess();
+        ScriptedPlayer reviver = new(revived, 43, reserved: true);
+        reviver.Possess();
+        (_, double at) = revived.Settle(30, 101);
+        (_, at) = reviver.Settle(30, at);
+        at += SpawnInEffect.Seconds;
+        for (int step = 0; step < 10; step++)
+        {
+            revived.Service(at += 0.1);
+            reviver.Service(at += 0.1);
+        }
+
+        Assert.True(revived.Member.Vitals.Down());
+        for (int step = 0; step < 10; step++)
+        {
+            revived.Service(at += 0.1);
+            reviver.Service(at += 0.1);
+        }
+
+        ulong revive = revived.Raid.State.DownedInteractionsOf(revived.Player).Revive;
+        Vector3D there = revived.Member.Motion!.Motion.Position;
+        uint frame = reviver.Channels.InputFrame!.Value;
+        reviver.Input(frame, frame + 1, revive, revive, there);
+        frame++;
+        at = KnockoutTests.Hold(revived, reviver, ref frame, at, 2);
+        PlayerRevive active = Assert.IsType<PlayerRevive>(revived.Member.Vitals.Reviving);
+        at = KnockoutTests.Hold(revived, reviver, ref frame, at, (int)Math.Ceiling(active.Duration / 0.2) + 2);
+        return (revived, reviver, at);
+    }
+
+    [Fact]
     public void Raid_applies_mobile_repair_only_when_skill_is_equipped()
     {
         CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(-1383736721L);

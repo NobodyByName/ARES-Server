@@ -79,6 +79,8 @@ public sealed class RevivalHealingCloud
         _ticksApplied = 0;
         _readyAt = now + _cooldown;
         _pendingEffectDuration = _maxEffectDuration;
+        EffectSequence++;
+        LastEffectDuration = _maxEffectDuration;
         return true;
     }
 
@@ -89,6 +91,56 @@ public sealed class RevivalHealingCloud
         double? duration = _pendingEffectDuration;
         _pendingEffectDuration = null;
         return duration;
+    }
+
+    /// <summary>Advances the healing cloud up to <paramref name="now"/>, healing every alive raider inside its fixed radius.</summary>
+    /// <param name="now">World time, in seconds.</param>
+    /// <param name="players">All players in the raid.</param>
+    public void Advance(double now, IReadOnlyList<RaidPlayer> players)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        if (_target is not { } target)
+        {
+            return;
+        }
+
+        if (target.Status != PlayerStateStatus.Alive || _ticksApplied >= _maxTicks)
+        {
+            Clear();
+            return;
+        }
+
+        while (_ticksApplied < _maxTicks)
+        {
+            double nextAt = _startedAt + ((_ticksApplied + 1) * _period);
+            if (nextAt > now + 1e-9)
+            {
+                break;
+            }
+
+            _ticksApplied++;
+            if (_center is { } center)
+            {
+                foreach (RaidPlayer player in players)
+                {
+                    if (!player.Left && !player.Departed && player.Vitals.Status == PlayerStateStatus.Alive
+                        && !player.Vitals.IsFullHealth && player.Motion?.Motion.Position is { } position
+                        && IsWithinRadius(center, position))
+                    {
+                        player.Vitals.Heal(_healthPerPeriod);
+                    }
+                }
+            }
+            else if (!target.IsFullHealth)
+            {
+                target.Heal(_healthPerPeriod);
+            }
+        }
+
+        if (_ticksApplied >= _maxTicks || now >= _endsAt)
+        {
+            Clear();
+        }
     }
 
     /// <summary>Advances the healing cloud up to <paramref name="now"/>, applying any due healing steps while inside its fixed radius.</summary>
