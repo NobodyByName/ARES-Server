@@ -10523,7 +10523,8 @@ globalThis.AresContent = {
             {
               "name": "The First Nomads",
               "technical": "Quest_NomadsOutskirtsBunker",
-              "status": "present"
+              "status": "present",
+              "note": "Shani offers it after a raid in which the player or a squadmate was at the sphere in the Hidden Bunker of the Spaceport. Not yet shown in a live run."
             },
             {
               "name": "The Stench of Corruption",

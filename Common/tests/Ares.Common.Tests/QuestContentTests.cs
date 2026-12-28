@@ -166,12 +166,26 @@ public sealed class QuestContentTests : IDisposable
     [Fact]
     public void Every_shipped_quest_has_its_words()
     {
-        IReadOnlyList<QuestDefinition> quests = ShippedContent.Value.Quests;
+        // Nobody reads those of a hidden quest.
+        QuestDefinition[] quests = [.. ShippedContent.Value.Quests.Where(quest => !quest.IsHidden)];
 
-        Assert.Equal(123, quests.Count);
+        Assert.Equal(123, quests.Length);
         Assert.All(quests, quest => Assert.NotEmpty(quest.Description.Description));
         // The client shows the description of a goal without a title, and writes no line of its own.
         Assert.All(quests.SelectMany(quest => quest.Description.QuestObjectiveNodes).Where(node => node.Action is not null), node => Assert.NotEmpty(node.Title + node.Description));
+    }
+
+    [Fact]
+    public void One_shipped_quest_is_offered_from_the_start_and_the_first_nomads_waits_for_a_visit()
+    {
+        IReadOnlyList<QuestDefinition> quests = ShippedContent.Value.Quests;
+
+        QuestDefinition start = Assert.Single(quests, quest => quest is { IsHidden: false } && !quest.Prerequisites.Any());
+        Assert.Equal("Picking Up The Pieces", start.Description.Title);
+        int before = Assert.Single(quests.Single(quest => quest.Description.Title == "The First Nomads").Prerequisites);
+        QuestDefinition visit = quests.Single(quest => quest.Id == before);
+        Assert.True(visit.IsHidden);
+        Assert.Equal(QuestActionTypes.VisitPoi, visit.Root.Action?.Type);
     }
 
     [Fact]

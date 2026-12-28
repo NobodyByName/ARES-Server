@@ -125,7 +125,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-3-27"></a>Out of the Shadows | Present |  |
 | <a id="content-root-10-3-28"></a>Picking Up The Pieces | Working | Shows its title, text and goals, can be accepted with Shani's voice line, and raids count its goals. Finishing it and handing it in is not yet shown in a live run. |
 | <a id="content-root-10-3-29"></a>Reduced to Rubble | Present |  |
-| <a id="content-root-10-3-30"></a>The First Nomads | Present |  |
+| <a id="content-root-10-3-30"></a>The First Nomads | Present | Shani offers it after a raid in which the player or a squadmate was at the sphere in the Hidden Bunker of the Spaceport. Not yet shown in a live run. |
 | <a id="content-root-10-3-31"></a>The Stench of Corruption | Present |  |
 | <a id="content-root-10-3-32"></a>The Trifecta | Present |  |
 | <a id="content-root-10-3-33"></a>Tracks of the Beast | Present |  |
