@@ -888,6 +888,20 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Every_map_the_Frigate_comes_to_places_it_but_Riven_Tides()
+    {
+        FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
+        if (Data.Maps.All(map => map.CellLevels.IsEmpty))
+        {
+            Assert.Skip("The game data was extracted before it had the levels the cells of a map place");
+        }
+
+        Assert.All(Data.Maps, map => Assert.Equal(
+            !map.FrigatePoses.IsEmpty && map.WorldName != GameNames.Maps.RivenTides ? [new PlacedLevel(frigate.Level, frigate.Level[(frigate.Level.LastIndexOf('/') + 1)..])] : [],
+            map.CellLevels));
+    }
+
+    [RealDataFact]
     public void Every_map_locks_doors_with_known_keys_and_areas()
     {
         HashSet<string> items = [.. Data.Items.All.Select(item => item.ItemClass)];
