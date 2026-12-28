@@ -462,7 +462,7 @@ public sealed class ReplicationValueTests
         Assert.Equal(0, decodedStart["Weapon0Index"]);
         Assert.Equal(-1, decodedStart["Weapon1Index"]);
         Dictionary<string, object?> decodedEnd = Assert.IsType<Dictionary<string, object?>>(decodedData["LoadoutEndOfRound"]);
-        Assert.Equal(new object?[] { 0 }, Assert.IsType<object[]>(decodedEnd["SafePocketIndices"]));
+        Assert.Equal([0], Assert.IsType<object[]>(decodedEnd["SafePocketIndices"]));
         Assert.Equal(1.5, decodedEnd["LoadoutWeight"]);
         Assert.Equal(35.0, decodedEnd["MaxLoadoutWeight"]);
 

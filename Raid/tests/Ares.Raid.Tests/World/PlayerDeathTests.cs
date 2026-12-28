@@ -151,7 +151,7 @@ public sealed class PlayerDeathTests
         Assert.Equal(inventory.Items.Definitions.MaximumWeight(null), end["MaxLoadoutWeight"]);
 
         object[] safeIndices = Assert.IsType<object[]>(end["SafePocketIndices"]);
-        Assert.Equal(new object[] { 0 }, safeIndices);
+        Assert.Equal([0], safeIndices);
         object[] endTrees = Assert.IsType<object[]>(end["Items"]);
         Dictionary<string, object?> pocketTree = Assert.IsType<Dictionary<string, object?>>(Assert.Single(endTrees));
         Dictionary<string, object?> pocketItem = Assert.IsType<Dictionary<string, object?>>(Assert.Single(Assert.IsType<object[]>(pocketTree["Items"])));
