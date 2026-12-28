@@ -238,6 +238,7 @@ public sealed partial class RaidWorld
         PlaceCarryables(map, round, seed);
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
+        SoundTraps = new WorldSoundTraps(MineVisitors, AreFriends, _soundTrapAlarms.Add);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
         Grenades = new WorldGrenades(Collision, Detonate);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsStandardTimed));
@@ -705,6 +706,7 @@ public sealed partial class RaidWorld
         Arcs.Advance(now);
         Rounds.Advance(now);
         Mines.Advance(world);
+        SoundTraps.Advance(world);
         Grenades.Tick(world);
         Gas.Advance(world);
         AdvancePlayers(now);
