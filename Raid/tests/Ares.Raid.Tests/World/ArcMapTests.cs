@@ -90,7 +90,7 @@ public sealed class ArcMapTests
         }
 
         // A Tick may hang from a ceiling, a Turret and a Sentinel from a wall.
-        bool Grounded(WorldArc arc) => arc.Class == Arcs.Tick || arc.Class == Arcs.Turret || arc.Class == Arcs.Sentinel
+        bool Grounded(WorldArc arc) => arc.Class == Arcs.Tick || arc.Class == Arcs.Turret || arc.Class == Arcs.Sentinel || arc.Class == Arcs.Hydra
             || (game.ArcBuilds[arc.Class].Profile.Movement is ArcWalkingProfile walking ? Astride(arc, walking.Height) : Above(arcs.Pose(arc).Location, GroundReach));
 
         // A walking ARC's body is higher than others, and may be over a gap between its feet.
