@@ -31,7 +31,7 @@ public sealed class PlacedZiplineBunches
     }
 
     /// <summary>Exported archetype GUID shared by all player-placed zipline actors.</summary>
-    public ulong ArchetypeGuid { get; }
+    private ulong ArchetypeGuid { get; }
 
     /// <summary>The dynamic actor GUID for a placed zipline index.</summary>
     /// <param name="index">Index in <see cref="WorldPlacedZiplines.All"/>.</param>

@@ -34,9 +34,6 @@ internal sealed class PlayerPlacedZiplines : IUsableFamily
     /// <summary>Placed ziplines whose attach interaction this client has open.</summary>
     public int Ready => _links.Count(entry => entry.Value.Stage == ActorChannelStage.Open);
 
-    /// <summary>Attach presses handled on placed ziplines for this client.</summary>
-    public int Attaches { get; private set; }
-
     /// <inheritdoc />
     public IPlayerFamily Copy()
     {
@@ -80,7 +77,6 @@ internal sealed class PlayerPlacedZiplines : IUsableFamily
             return true;
         }
 
-        Attaches++;
         player.RideZipline(request.Frame, zipline.ToRideLine());
         return true;
     }
@@ -224,12 +220,7 @@ internal sealed class PlayerPlacedZiplines : IUsableFamily
                 return Close(sender, link, Bunches.Destroyed);
             }
 
-            if (!Relevant(player, zipline))
-            {
-                return Close(sender, link, Bunches.Relevancy);
-            }
-
-            return link;
+            return !Relevant(player, zipline) ? Close(sender, link, Bunches.Relevancy) : link;
         }
 
         public void Closed(int index, PlacedZiplineLink link)

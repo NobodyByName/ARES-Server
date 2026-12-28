@@ -65,9 +65,6 @@ public sealed class WorldPlacedZiplines
     /// <summary>Indexes of all currently standing ziplines.</summary>
     public IReadOnlyList<int> Live => _live;
 
-    /// <summary>Maximum number of simultaneously standing ziplines.</summary>
-    public int MaxCount => _maxCount;
-
     /// <summary>Checks whether both anchor points are within player deploy range and form a valid span.</summary>
     /// <param name="playerLocation">World position of the deploying player, in centimetres.</param>
     /// <param name="start">Start anchor world position, in centimetres.</param>
@@ -80,18 +77,18 @@ public sealed class WorldPlacedZiplines
             return false;
         }
 
-        double maxRange = DeployableZiplineDefaults.DeployRange;
-        return Distance(playerLocation, start) <= maxRange && Distance(playerLocation, end) <= maxRange;
+        const double MaxRange = DeployableZiplineDefaults.DeployRange;
+        return Distance(playerLocation, start) <= MaxRange && Distance(playerLocation, end) <= MaxRange;
     }
 
     /// <summary>Checks whether the distance between two anchors lies within the verified game-file limits.</summary>
     /// <param name="start">Start anchor world position, in centimetres.</param>
     /// <param name="end">End anchor world position, in centimetres.</param>
     /// <returns>True when the span is between <see cref="DeployableZiplineDefaults.MinLength"/> and <see cref="DeployableZiplineDefaults.MaxLength"/> inclusive.</returns>
-    public static bool IsValidSpan(Vector3D start, Vector3D end)
+    private static bool IsValidSpan(Vector3D start, Vector3D end)
     {
         double length = Distance(start, end);
-        return length >= DeployableZiplineDefaults.MinLength && length <= DeployableZiplineDefaults.MaxLength;
+        return length is >= DeployableZiplineDefaults.MinLength and <= DeployableZiplineDefaults.MaxLength;
     }
 
     /// <summary>Places a new zipline if the span is valid, evicting the oldest standing zipline if at capacity.</summary>

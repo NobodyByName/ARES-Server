@@ -41,12 +41,12 @@ public sealed partial class RaidWorld
     internal bool TryPlaceZipline(RaidPlayer player, Vector3D start, Vector3D end, double now, out RaidPlacedZipline? placed)
     {
         Vector3D playerLocation = player.Motion?.Motion.Position ?? start;
-        if (!WorldPlacedZiplines.CanPlace(playerLocation, start, end))
+        if (WorldPlacedZiplines.CanPlace(playerLocation, start, end))
         {
-            placed = null;
-            return false;
+            return PlacedZiplines.TryPlace(PlacedBy(player.Id, start), start, end, WorldSeconds(now), out placed);
         }
 
-        return PlacedZiplines.TryPlace(PlacedBy(player.Id, start), start, end, WorldSeconds(now), out placed);
+        placed = null;
+        return false;
     }
 }
