@@ -11,15 +11,13 @@ public sealed class ItemsWeaponModBatchSixCatalogTests
         Assert.Equal(4, ItemsWeaponModBatchSixCatalog.AllVisuals.Length);
         Assert.Equal(4, ItemsWeaponModBatchSixCatalog.AllMetaData.Length);
 
-        HashSet<int> persistenceIds = ItemsWeaponModBatchSixCatalog.AllPersistence
-            .Select(static x => x.AssetId)
-            .ToHashSet();
+        HashSet<int> persistenceIds = [.. ItemsWeaponModBatchSixCatalog.AllPersistence
+            .Select(static x => x.AssetId)];
         Assert.Equal(5, persistenceIds.Count);
 
-        HashSet<string> allPackages = ItemsWeaponModBatchSixCatalog.AllPersistence.Select(static x => x.DataAssetPackage)
+        HashSet<string> allPackages = [.. ItemsWeaponModBatchSixCatalog.AllPersistence.Select(static x => x.DataAssetPackage)
             .Concat(ItemsWeaponModBatchSixCatalog.AllVisuals.Select(static x => x.DataAssetPackage))
-            .Concat(ItemsWeaponModBatchSixCatalog.AllMetaData.Select(static x => x.DataAssetPackage))
-            .ToHashSet();
+            .Concat(ItemsWeaponModBatchSixCatalog.AllMetaData.Select(static x => x.DataAssetPackage))];
         Assert.Equal(13, allPackages.Count);
     }
 
@@ -32,14 +30,14 @@ public sealed class ItemsWeaponModBatchSixCatalogTests
         Assert.Equal(-1570319542, ItemsWeaponModBatchSixCatalog.PersistenceShotgunMuzzleChoke01.AssetId);
         Assert.Equal(-1682300422, ItemsWeaponModBatchSixCatalog.PersistenceShotgunMuzzleChoke02.AssetId);
 
-        Assert.All(ItemsWeaponModBatchSixCatalog.AllVisuals, static visual =>
+        foreach (ItemsWeaponModBatch6VisualDefinition visual in ItemsWeaponModBatchSixCatalog.AllVisuals)
         {
             Assert.True(visual.Audio);
             Assert.True(visual.VisualPart);
             Assert.Equal("Muzzle", visual.AttachmentSocket);
             Assert.Null(visual.MeshPath);
             Assert.Null(visual.AudioLayerPath);
-        });
+        }
 
         Assert.Equal(0.78, ItemsWeaponModBatchSixCatalog.VisualMuzzleSilencer01.Suppressed);
         Assert.Equal(0.9, ItemsWeaponModBatchSixCatalog.VisualMuzzleSilencer02.Suppressed);
@@ -56,13 +54,13 @@ public sealed class ItemsWeaponModBatchSixCatalogTests
     [Fact]
     public void MetaDataEntriesPreserveExactKeysEffectsAndExplicitNulls()
     {
-        Assert.All(ItemsWeaponModBatchSixCatalog.AllMetaData, static item =>
+        foreach (ItemsWeaponModBatch6MetaDataDefinition item in ItemsWeaponModBatchSixCatalog.AllMetaData)
         {
             Assert.Null(item.ItemNameSource);
             Assert.Null(item.DescriptionSource);
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Null(item.OuterMetaDataProperties);
-        });
+        }
 
         ItemsWeaponModBatch6MetaDataDefinition sil3 = ItemsWeaponModBatchSixCatalog.UiMuzzleSilencer03;
         Assert.Equal(4, sil3.QualityLevel);
