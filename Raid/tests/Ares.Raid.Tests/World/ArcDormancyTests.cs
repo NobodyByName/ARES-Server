@@ -78,6 +78,22 @@ public sealed class ArcDormancyTests
         Assert.Equal(ArcAiState.Combat, arcs.AiState(wasp).Alertness);
     }
 
+    [Theory]
+    [InlineData(nameof(Arcs.Turret))]
+    [InlineData(nameof(Arcs.Pop))]
+    public void One_asleep_hears_a_gun_farther_away_than_clients_have_it(string name)
+    {
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        WorldArcs arcs = Raid(collision: Floor());
+        WorldArc arc = arcs.Spawn(type, s_arc with { Z = 100 }, default)!;
+        _player = s_arc with { X = 18000 };
+        double time = Until(arcs, 0, 60, () => arcs.Sleeps(arc));
+        arcs.HearShot(Player, _player, 1, time);
+        arcs.Advance(time + Step);
+        Assert.False(arcs.Relevant(arc, _player));
+        Assert.False(arcs.Sleeps(arc));
+    }
+
     [Fact]
     public void One_an_operator_holds_stays_awake()
     {
@@ -209,6 +225,7 @@ public sealed class ArcDormancyTests
     [InlineData(nameof(Arcs.Rocketeer), 600)]
     [InlineData(nameof(Arcs.Snitch), 600)]
     [InlineData(nameof(Arcs.Spotter), 600)]
+    [InlineData(nameof(Arcs.Surveyor), 500)]
     [InlineData(nameof(Arcs.Wasp), 300)]
     [InlineData(nameof(Arcs.Comet), 200)]
     [InlineData(nameof(Arcs.Shredder), 200)]
