@@ -10,10 +10,11 @@ public sealed class ItemsRecipesBatchFiveCatalogTests
         Assert.Equal(14, ItemsRecipesBatchFiveCatalog.PersistenceEntries.Length);
         Assert.Equal(11, ItemsRecipesBatchFiveCatalog.UiMetaDataEntries.Length);
 
-        HashSet<string> allPackages = ItemsRecipesBatchFiveCatalog.PersistenceEntries
-            .Select(static x => x.DataAssetPackage)
-            .Concat(ItemsRecipesBatchFiveCatalog.UiMetaDataEntries.Select(static x => x.DataAssetPackage))
-            .ToHashSet();
+        HashSet<string> allPackages =
+        [
+            .. ItemsRecipesBatchFiveCatalog.PersistenceEntries.Select(static x => x.DataAssetPackage),
+            .. ItemsRecipesBatchFiveCatalog.UiMetaDataEntries.Select(static x => x.DataAssetPackage),
+        ];
         Assert.Equal(25, allPackages.Count);
     }
 
