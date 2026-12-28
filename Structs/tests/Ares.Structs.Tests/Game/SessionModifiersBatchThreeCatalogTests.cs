@@ -11,13 +11,13 @@ public sealed class SessionModifiersBatchThreeCatalogTests
         Assert.Equal(41, SessionModifiersBatchThreeCatalog.Exports.Length);
         Assert.Equal(25, SessionModifiersBatchThreeCatalog.Exports.Select(e => e.PackagePath).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(SessionModifiersBatchThreeCatalog.Exports, entry =>
+        foreach (SessionModifierBatchThreeExportDefinition entry in SessionModifiersBatchThreeCatalog.Exports)
         {
             Assert.True(entry.SerialSize > 0);
             Assert.True(entry.DataAssetReadComplete);
             Assert.Null(entry.DescriptionSource);
             Assert.Null(entry.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
@@ -38,8 +38,8 @@ public sealed class SessionModifiersBatchThreeCatalogTests
             Assert.Null(entry.AssetId);
         });
 
-        Assert.Contains(modifiers, entry => entry.ExportName == "DA_SessionMod_XP_Boost100" && entry.DescriptionKey == "ID_SESSIONMODIFIERS_XP_BOOST_100_PERCENT");
-        Assert.Contains(modifiers, entry => entry.ExportName == "DA_SessionMod_Loot_Boost200" && entry.DescriptionKey == "ID_SESSIONMODIFIERS_LOOT_BOOST_200_PERCENT");
+        Assert.Contains(modifiers, entry => entry is { ExportName: "DA_SessionMod_XP_Boost100", DescriptionKey: "ID_SESSIONMODIFIERS_XP_BOOST_100_PERCENT" });
+        Assert.Contains(modifiers, entry => entry is { ExportName: "DA_SessionMod_Loot_Boost200", DescriptionKey: "ID_SESSIONMODIFIERS_LOOT_BOOST_200_PERCENT" });
     }
 
     [Fact]
