@@ -308,6 +308,8 @@ public sealed partial class WorldArcs
         }
         else
         {
+            LoseParts(arc, health);
+
             // What breaks on a leg that already lies on the ground staggers it no more.
             Stagger(arc, motion, broken.Where(part => hung.Contains(part.PartId)), now);
         }

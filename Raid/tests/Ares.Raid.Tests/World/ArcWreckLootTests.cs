@@ -22,7 +22,7 @@ using Ares.Structs.Net.Session;
 namespace Ares.Raid.Tests.World;
 
 /// <summary>Players searching destroyed ARCs.</summary>
-public sealed class ArcWreckLootTests
+public sealed partial class ArcWreckLootTests
 {
     private const double Tick = 0.1;
     private const int MenuClosed = PendulumInput.LootingMenuClosedRequest | PendulumInput.LastInteractionSuccessfulFlag;
@@ -637,11 +637,13 @@ public sealed class ArcWreckLootTests
 
     // What the client's first bunch with a wreck's search interaction shows on it.
     private static Dictionary<string, object?> Interaction(Scene scene, ScriptedPlayer player) =>
-        new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole, DoorClasses.InteractionState], new Dictionary<ulong, string> { [scene.Arc.Guid] = Arcs.ActorClass }))
-            .Decode(new PropertyLayout(GameReplication.Catalog, ClassPaths.LootInteractionComponent), Blocks(scene, player).First(block => block.Guid == scene.Arc.FrameInteraction).Content,
-                swapActorRoles: false);
+        Decoded(scene, Blocks(scene, player).First(block => block.Guid == scene.Arc.FrameInteraction));
 
-    // The subobject blocks of an ARC's search a client got: whole bunches of them, and the one after the actor's in its death.
+    private static Dictionary<string, object?> Decoded(Scene scene, StableSubobjectContent interaction) =>
+        new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole, DoorClasses.InteractionState], new Dictionary<ulong, string> { [scene.Arc.Guid] = Arcs.ActorClass }))
+            .Decode(new PropertyLayout(GameReplication.Catalog, ClassPaths.LootInteractionComponent), interaction.Content, swapActorRoles: false);
+
+    // The subobject blocks of an ARC's search a client got: whole bunches of them, and those after the actor's in its death.
     private static IEnumerable<StableSubobjectContent> Blocks(Scene scene, ScriptedPlayer player)
     {
         foreach (ChannelBunch bunch in player.Sent.Where(bunch => bunch is { Opened: false, CloseReason: null, PackageExports: false, Sequence: not null } && bunch.Channel == scene.Channel(player)))
@@ -657,10 +659,14 @@ public sealed class ArcWreckLootTests
             }
             catch (InvalidPacketException)
             {
-                // The death starts with the actor's own block.
+                // The death, and parts that broke off, start with the actor's own block.
                 reader = new BitReader(bunch.Payload, bunch.PayloadBits);
                 ActorContentBlock.Read(reader);
-                blocks = [StableSubobjectContent.Read(reader)];
+                blocks = [];
+                while (reader.Remaining > 0)
+                {
+                    blocks.Add(StableSubobjectContent.Read(reader));
+                }
             }
 
             foreach (StableSubobjectContent block in blocks)
@@ -698,17 +704,18 @@ public sealed class ArcWreckLootTests
         return builder.Build();
     }
 
-    // Two players beside an ARC that was just destroyed; they stay with its wreck wherever it falls.
+    // Two players beside an ARC, by default one that was just destroyed; they stay with it or its wreck wherever that falls.
     private sealed class Scene
     {
         // The channel each client got the ARC on last.
         private readonly Dictionary<ScriptedPlayer, int> _channels = [];
 
-        public Scene(ArcClass type)
+        public Scene(ArcClass type, bool dies = true)
         {
             Vector3D at = new ScriptedPlayer().Member.Spawn.Location;
             First = new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), collision: Floor(at));
             Second = new ScriptedPlayer(First, 43);
+            Players = [First, Second];
             Array.ForEach(Players, player => player.Possess());
             Now = 100;
             for (uint frame = 30; Now < 116; frame += 3)
@@ -731,18 +738,19 @@ public sealed class ArcWreckLootTests
             }
 
             Assert.False(Arcs.WreckSearchable(Arc));
-            Assert.True(Arcs.Kill(Arc));
-            DiedAt = Now;
             Clear();
-            Run(1);
-            Assert.True(Arcs.WreckSearchable(Arc));
+            if (dies)
+            {
+                Kill();
+                Assert.True(Arcs.WreckSearchable(Arc));
+            }
         }
 
         public ScriptedPlayer First { get; }
 
         public ScriptedPlayer Second { get; }
 
-        public ScriptedPlayer[] Players => [First, Second];
+        public ScriptedPlayer[] Players { get; private set; }
 
         public WorldArcs Arcs => First.Raid.Arcs;
 
@@ -752,10 +760,39 @@ public sealed class ArcWreckLootTests
 
         public double Now { get; private set; }
 
-        public double DiedAt { get; }
+        public double DiedAt { get; private set; }
 
         // Where the players stand from the wreck.
         public Vector3D Offset { get; set; }
+
+        // The searched part the players stand at instead.
+        public int? Beside { get; set; }
+
+        // The ARC dies, and its clients see it.
+        public void Kill()
+        {
+            Assert.True(Arcs.Kill(Arc));
+            DiedAt = Now;
+            Clear();
+            Run(1);
+        }
+
+        // Another player comes along who has none of it yet.
+        public ScriptedPlayer Join()
+        {
+            ScriptedPlayer third = new(First, 44);
+            third.Possess();
+            for (uint frame = 30; frame < 180; frame += 3)
+            {
+                third.Input(frame, frame + 3, position: Arcs.WreckLocation(Arc));
+                Run(Tick);
+                third.Service(Now);
+                Note(third);
+            }
+
+            Players = [.. Players, third];
+            return third;
+        }
 
         public void Clear()
         {
@@ -765,7 +802,7 @@ public sealed class ArcWreckLootTests
         public void Input(ScriptedPlayer player, ulong? press = null, int request = PendulumInput.PressRequest, InventoryCommand? inventory = null, sbyte? forward = null)
         {
             uint frame = player.Channels.InputFrame!.Value;
-            Vector3D wreck = Arcs.WreckLocation(Arc);
+            Vector3D wreck = Beside is { } part ? Arcs.WreckLocation(Arc, part) : Arcs.WreckLocation(Arc);
             ulong? target = press ?? (request == PendulumInput.PressRequest ? null : 0UL);
             player.Input(frame, frame + 3, target, Arc.FrameInteraction, new Vector3D(wreck.X + Offset.X, wreck.Y + Offset.Y, wreck.Z + Offset.Z), inventory, forward: forward, request: request);
         }

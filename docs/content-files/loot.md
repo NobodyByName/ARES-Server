@@ -278,6 +278,8 @@ A list has these fields:
 
 Each item has an `item` (technical name) and an `amount`, a random number from `min` to `max` (1 when left out).
 Two players can search two parts of the same wreck at once, and the wreck goes once all of its parts are empty.
+A part that breaks off such an ARC, a leg for example, can be searched where it lies while the ARC lives on. It holds what it would in the wreck, and what
+was taken from it is gone from the wreck too.
 
 ## Breaches
 
