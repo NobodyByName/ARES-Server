@@ -30,13 +30,13 @@ public sealed class CharacterSkillsTt2BatchTwoCatalogTests
             CharacterSkillsTt2BatchTwoCatalog.WallLeapDistance,
         ];
 
-        Assert.All(leveled, skill =>
+        foreach (CharacterSkillTt2BatchTwoDefinition skill in leveled)
         {
             Assert.Equal(5, skill.MaxLevel);
             Assert.Equal(1, skill.SkillCategory);
             Assert.Equal(-3, skill.GameplayEffectImport);
             Assert.Equal(-10, skill.PersistenceDataAssetImport);
-        });
+        }
 
         CharacterSkillTt2BatchTwoDefinition[] singleTier =
         [
@@ -66,11 +66,11 @@ public sealed class CharacterSkillsTt2BatchTwoCatalogTests
         Assert.Equal(18, CharacterSkillsTt2BatchTwoCatalog.PersistenceAssets.Select(item => item.Identifier).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(18, CharacterSkillsTt2BatchTwoCatalog.PersistenceAssets.Select(item => item.AssetId).Distinct().Count());
 
-        Assert.All(CharacterSkillsTt2BatchTwoCatalog.PersistenceAssets, item =>
+        foreach (CharacterSkillPersistenceTt2BatchTwoDefinition item in CharacterSkillsTt2BatchTwoCatalog.PersistenceAssets)
         {
             Assert.True(item.DataAssetReadComplete);
             Assert.Null(item.TrailingUnverifiedPayload);
-        });
+        }
 
         Assert.Equal("Online.Skills.BreachGeneratesResources", CharacterSkillsTt2BatchTwoCatalog.PersistenceBreachGift.Identifier);
         Assert.Equal(338113108, CharacterSkillsTt2BatchTwoCatalog.PersistenceBreachGift.AssetId);
