@@ -159,42 +159,42 @@ public static class ItemsFirearmsBatchOneCatalog
 {
     /// <summary>All 8 extracted <c>DA_Persistence_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOnePersistenceDefinition> PersistenceAssets { get; } = [
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_Persistence_AssaultRifle_Bullpup_01",
             AssetName: "DA_Persistence_AssaultRifle_Bullpup_01",
             IdentifierTag: "Online.Item.Weapon.Rifle.AssaultRifle_01",
             AssetId: 607122405),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_Persistence_ItemSkinSlot_AssaultRifleBullpup01",
             AssetName: "DA_Persistence_ItemSkinSlot_AssaultRifleBullpup01",
             IdentifierTag: "Online.Item.ItemSkinSlot.AssaultRifleBullpup01",
             AssetId: -348004054),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Persistence_AssaultRifle_01_T0",
             AssetName: "DA_Persistence_AssaultRifle_01_T0",
             IdentifierTag: "Online.Item.Weapon.Rifle.AssaultRifle_01.0",
             AssetId: 1433303640),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Persistence_AssaultRifle_01_T1",
             AssetName: "DA_Persistence_AssaultRifle_01_T1",
             IdentifierTag: "Online.Item.Weapon.Rifle.AssaultRifle_01.1",
             AssetId: -1259129540),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Persistence_AssaultRifle_01_T2",
             AssetName: "DA_Persistence_AssaultRifle_01_T2",
             IdentifierTag: "Online.Item.Weapon.Rifle.AssaultRifle_01.2",
             AssetId: -672186450),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Persistence_AssaultRifle_01_T3",
             AssetName: "DA_Persistence_AssaultRifle_01_T3",
             IdentifierTag: "Online.Item.Weapon.Rifle.AssaultRifle_01.3",
             AssetId: 1629645384),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_Persistence_AssaultRifle_Burst_01",
             AssetName: "DA_Persistence_AssaultRifle_Burst_01",
             IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.Burst_01",
             AssetId: -2005124131),
-        new(
+        new FirearmBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_Persistence_ItemSkinSlot_AssaultRifleBurst01",
             AssetName: "DA_Persistence_ItemSkinSlot_AssaultRifleBurst01",
             IdentifierTag: "Online.Item.ItemSkinSlot.AssaultRifleBurst01",
@@ -203,13 +203,13 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>Both extracted <c>DA_ItemSkinSlot_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOneItemSkinSlotDefinition> ItemSkinSlots { get; } = [
-        new(
+        new FirearmBatchOneItemSkinSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_ItemSkinSlot_AssaultRifleBullpup01",
             AssetName: "DA_ItemSkinSlot_AssaultRifleBullpup01",
             PersistenceDataAsset: null,
             Tags: ["ItemSkin.ItemType.Slot", "ItemSkin.SkinnableItem.AssaultRifleBullpup01", "Online.Release.2.0"],
             DevelopmentAvailability: 2),
-        new(
+        new FirearmBatchOneItemSkinSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_ItemSkinSlot_AssaultRifleBurst01",
             AssetName: "DA_ItemSkinSlot_AssaultRifleBurst01",
             PersistenceDataAsset: null,
@@ -219,25 +219,25 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>All 4 extracted <c>DA_Redirector_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOneRedirectorDefinition> Redirectors { get; } = [
-        new(
+        new FirearmBatchOneRedirectorDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Redirector_AssaultRifle_01_T0",
             AssetName: "DA_Redirector_AssaultRifle_01_T0",
             PersistenceDataAsset: null,
             ActualItem: null,
             QualityLevel: null),
-        new(
+        new FirearmBatchOneRedirectorDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Redirector_AssaultRifle_01_T1",
             AssetName: "DA_Redirector_AssaultRifle_01_T1",
             PersistenceDataAsset: null,
             ActualItem: null,
             QualityLevel: 1),
-        new(
+        new FirearmBatchOneRedirectorDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Redirector_AssaultRifle_01_T2",
             AssetName: "DA_Redirector_AssaultRifle_01_T2",
             PersistenceDataAsset: null,
             ActualItem: null,
             QualityLevel: 2),
-        new(
+        new FirearmBatchOneRedirectorDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/Qualities/DA_Redirector_AssaultRifle_01_T3",
             AssetName: "DA_Redirector_AssaultRifle_01_T3",
             PersistenceDataAsset: null,
@@ -247,7 +247,7 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>All 10 extracted <c>UIGameplayItemMetaDataItem_*</c> inner exports in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOneUiMetaDataItemDefinition> UiMetaDataItems { get; } = [
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01",
             InnerExportName: "UIGameplayItemMetaDataItem_250",
             OuterPayload: null,
@@ -265,7 +265,7 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_T3.T_UI_Icon_AssaultRifle_Bullpup_01_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T3.T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T3",
             ItemEffectData: []),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01",
             InnerExportName: "UIGameplayItemMetaDataItem_251",
             OuterPayload: null,
@@ -283,7 +283,7 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_T0.T_UI_Icon_AssaultRifle_Bullpup_01_T0",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T0.T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T0",
             ItemEffectData: []),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01",
             InnerExportName: "UIGameplayItemMetaDataItem_252",
             OuterPayload: null,
@@ -301,10 +301,10 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_T1.T_UI_Icon_AssaultRifle_Bullpup_01_T1",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T1.T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T1",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", null, 16.6),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 13),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", null, 16.6),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 13),
             ]),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01",
             InnerExportName: "UIGameplayItemMetaDataItem_253",
             OuterPayload: null,
@@ -322,10 +322,10 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_T2.T_UI_Icon_AssaultRifle_Bullpup_01_T2",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T2.T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T2",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", null, 33.3),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 26),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", null, 33.3),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 26),
             ]),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01",
             InnerExportName: "UIGameplayItemMetaDataItem_254",
             OuterPayload: null,
@@ -343,10 +343,10 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_T3.T_UI_Icon_AssaultRifle_Bullpup_01_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T3.T_UI_Icon_AssaultRifle_Bullpup_01_Big_A_T3",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", null, 50),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 40),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", null, 50),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 40),
             ]),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01",
             InnerExportName: "UIGameplayItemMetaDataItem_0",
             OuterPayload: null,
@@ -364,10 +364,10 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_T3.T_UI_Icon_AssaultRifle_Burst_01_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_Big_A_T3.T_UI_Icon_AssaultRifle_Burst_01_Big_A_T3",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIRERATE_POSITIVE", null, 60),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 50),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIRERATE_POSITIVE", null, 60),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 50),
             ]),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01",
             InnerExportName: "UIGameplayItemMetaDataItem_1",
             OuterPayload: null,
@@ -385,7 +385,7 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_T3.T_UI_Icon_AssaultRifle_Burst_01_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_Big_A_T3.T_UI_Icon_AssaultRifle_Burst_01_Big_A_T3",
             ItemEffectData: []),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01",
             InnerExportName: "UIGameplayItemMetaDataItem_2",
             OuterPayload: null,
@@ -403,7 +403,7 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_T0.T_UI_Icon_AssaultRifle_Burst_01_T0",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_Big_A_T0.T_UI_Icon_AssaultRifle_Burst_01_Big_A_T0",
             ItemEffectData: []),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01",
             InnerExportName: "UIGameplayItemMetaDataItem_3",
             OuterPayload: null,
@@ -421,10 +421,10 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_T1.T_UI_Icon_AssaultRifle_Burst_01_T1",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_Big_A_T1.T_UI_Icon_AssaultRifle_Burst_01_Big_A_T1",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIRERATE_POSITIVE", null, 20),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 12.5),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIRERATE_POSITIVE", null, 20),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 12.5),
             ]),
-        new(
+        new FirearmBatchOneUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01",
             InnerExportName: "UIGameplayItemMetaDataItem_4",
             OuterPayload: null,
@@ -442,14 +442,14 @@ public static class ItemsFirearmsBatchOneCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_T2.T_UI_Icon_AssaultRifle_Burst_01_T2",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/T_UI_Icon_AssaultRifle_Burst_01_Big_A_T2.T_UI_Icon_AssaultRifle_Burst_01_Big_A_T2",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIRERATE_POSITIVE", null, 40),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 25),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIRERATE_POSITIVE", null, 40),
+                new FirearmBatchOneItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 25),
             ]),
     ];
 
     /// <summary>All 5 completely decoded stat inner exports in <c>DA_UIMetaData_AssaultRifle_Bullpup_01_Stats</c>.</summary>
     public static ImmutableArray<FirearmBatchOneUiStatDefinition> UiStats { get; } = [
-        new(
+        new FirearmBatchOneUiStatDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIFloatingPointStat_1",
             StatKind: "FloatingPoint",
@@ -459,7 +459,7 @@ public static class ItemsFirearmsBatchOneCatalog
             StatMaximum: null,
             CompareMode: 1,
             PropertyHash: 357935440),
-        new(
+        new FirearmBatchOneUiStatDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIFloatingPointStat_2",
             StatKind: "FloatingPoint",
@@ -469,7 +469,7 @@ public static class ItemsFirearmsBatchOneCatalog
             StatMaximum: null,
             CompareMode: null,
             PropertyHash: 1553116747),
-        new(
+        new FirearmBatchOneUiStatDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIProgressBarStat_1",
             StatKind: "ProgressBar",
@@ -479,7 +479,7 @@ public static class ItemsFirearmsBatchOneCatalog
             StatMaximum: 20000,
             CompareMode: null,
             PropertyHash: 7023609),
-        new(
+        new FirearmBatchOneUiStatDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIProgressBarStat_2",
             StatKind: "ProgressBar",
@@ -489,7 +489,7 @@ public static class ItemsFirearmsBatchOneCatalog
             StatMaximum: 5,
             CompareMode: null,
             PropertyHash: 1039726891),
-        new(
+        new FirearmBatchOneUiStatDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIProgressBarStat_3",
             StatKind: "ProgressBar",
@@ -503,7 +503,7 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>Both extracted <c>DA_DispersionState_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOneDispersionStateDefinition> DispersionStates { get; } = [
-        new(
+        new FirearmBatchOneDispersionStateDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_DispersionState_AssaultRifle_Bullpup_01",
             AssetName: "DA_DispersionState_AssaultRifle_Bullpup_01",
             SampleCount: 25,
@@ -520,7 +520,7 @@ public static class ItemsFirearmsBatchOneCatalog
             VelocityDispersionRecovery: 5.5,
             DispersionPopMax: 0.15,
             PopRecoverySpeed: 0.1),
-        new(
+        new FirearmBatchOneDispersionStateDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_DispersionState_AssaultRifle_Burst_01",
             AssetName: "DA_DispersionState_AssaultRifle_Burst_01",
             SampleCount: 24,
@@ -541,7 +541,7 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>Both extracted <c>DA_RecoilProfile_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOneRecoilProfileDefinition> RecoilProfiles { get; } = [
-        new(
+        new FirearmBatchOneRecoilProfileDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_RecoilProfile_AssaultRifle_Bullpup_01",
             AssetName: "DA_RecoilProfile_AssaultRifle_Bullpup_01",
             SampleCount: 25,
@@ -551,7 +551,7 @@ public static class ItemsFirearmsBatchOneCatalog
             ProceduralSwingSpeed: null,
             YawProceduralRange: [-0.699999988079071, 0.699999988079071],
             PitchProceduralRange: [0, 0.10000000149011612]),
-        new(
+        new FirearmBatchOneRecoilProfileDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_RecoilProfile_AssaultRifle_Burst_01",
             AssetName: "DA_RecoilProfile_AssaultRifle_Burst_01",
             SampleCount: 24,
@@ -565,7 +565,7 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>The extracted <c>DA_WeaponAnimations_AssaultRifle_Burst_01</c> definition in batch 1.</summary>
     public static ImmutableArray<FirearmBatchOneWeaponAnimationDefinition> WeaponAnimations { get; } = [
-        new(
+        new FirearmBatchOneWeaponAnimationDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_WeaponAnimations_AssaultRifle_Burst_01",
             AssetName: "DA_WeaponAnimations_AssaultRifle_Burst_01",
             GunUpPose: null,
@@ -577,42 +577,42 @@ public static class ItemsFirearmsBatchOneCatalog
 
     /// <summary>All 8 undecoded or errored exports recorded explicitly as <see langword="null"/>.</summary>
     public static ImmutableArray<FirearmBatchOneUndecodedExportDefinition> UndecodedExports { get; } = [
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_ItemAnimationContainer_AssaultRifle_Bullpup_01",
             ExportName: "DA_ItemAnimationContainer_AssaultRifle_Bullpup_01",
             SchemaError: "Struct BWABlendSettings has no known layout",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01",
             ExportName: "DA_UIMetaData_AssaultRifle_Bullpup_01",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIFloatingPointStat_0",
             SchemaError: "UIFloatingPointStat.AttirbuteOverride at offset 2288: String length 1331734580 at offset 2344 is too large",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Bullpup_01/DA_UIMetaData_AssaultRifle_Bullpup_01_Stats",
             ExportName: "UIProgressBarStat_0",
             SchemaError: "UIProgressBarStat.Modifiers at offset 2604: Count -1934671434 at offset 2663 is outside 0..1048576",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_ItemAnimationContainer_AssaultRifle_Burst_01",
             ExportName: "DA_ItemAnimationContainer_AssaultRifle_Burst_01",
             SchemaError: "Struct BWABlendSettings has no known layout",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01",
             ExportName: "DA_UIMetaData_AssaultRifle_Burst_01",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             DecodedPayload: null),
-        new(
+        new FirearmBatchOneUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Burst_01/DA_UIMetaData_AssaultRifle_Burst_01_Stats",
             ExportName: "DA_UIMetaData_AssaultRifle_Burst_01_Stats",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
