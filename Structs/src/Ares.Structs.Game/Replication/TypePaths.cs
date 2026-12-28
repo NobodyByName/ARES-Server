@@ -22,8 +22,10 @@ public static class ClassPaths
     public const string BpPowerStationC = "/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation.BP_PowerStation_C";
     public const string BpPowerStationCleanC = "/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation_Clean.BP_PowerStation_Clean_C";
     public const string BpFlashFreezeLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C";
+    public const string BpSignalButtonC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalButton.BP_SignalButton_C";
     public const string BpSignalDropzoneC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalDropzone.BP_SignalDropzone_C";
     public const string BpSignalMultiDropzoneC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalMultiDropzone.BP_SignalMultiDropzone_C";
+    public const string BpSignalRelayQuadC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Quad.BP_SignalRelay_Quad_C";
     public const string BpSignalRelayTripleC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Triple.BP_SignalRelay_Triple_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
@@ -182,6 +184,7 @@ public static class ClassPaths
     public const string SalvageExtractionPointMetro = "/Script/Angelscript.SalvageExtractionPoint_Metro";
     public const string SalvageExtractionPointMinor = "/Script/Angelscript.SalvageExtractionPoint_Minor";
     public const string SequencePuzzleRelay = "/Script/Angelscript.SequencePuzzleRelay";
+    public const string SignalButton = "/Script/Angelscript.SignalButton";
     public const string SignalComponent = "/Script/Angelscript.SignalComponent";
     public const string SignalDropzone = "/Script/Angelscript.SignalDropzone";
     public const string SignalRelay = "/Script/Angelscript.SignalRelay";

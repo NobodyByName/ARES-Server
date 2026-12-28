@@ -119,7 +119,7 @@ public static partial class MapTables
     public static string PowerStations(string mapName) => GameDataFiles.MapFile(mapName, "power-stations.json");
 
     /// <summary>
-    /// The map's signal drop zone circuits (<see cref="SignalCircuit"/>), ordered by level and actor name (ordinal);
+    /// The map's signal circuits (<see cref="SignalCircuit"/>), ordered by level and actor name (ordinal);
     /// missing on a map without any.
     /// </summary>
     /// <param name="mapName">The map's world name.</param>

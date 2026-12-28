@@ -317,7 +317,7 @@ public sealed class MapData
     /// <summary>The power stations that take carried objects directly and power doors; empty in game data older than them.</summary>
     public ImmutableArray<PowerStation> PowerStations { get; }
 
-    /// <summary>The signal drop zone circuits that power doors directly or through a relay; empty in game data older than them.</summary>
+    /// <summary>The circuits of signal drop zones or buttons that power doors directly or through a relay; empty in game data older than them.</summary>
     public ImmutableArray<SignalCircuit> SignalCircuits { get; }
 
     /// <summary>The Harvesters raiders can enter; a round has one at most.</summary>

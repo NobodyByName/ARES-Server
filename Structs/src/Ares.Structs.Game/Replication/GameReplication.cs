@@ -2125,7 +2125,7 @@ internal static class GameReplicationPropertiesPart8
     ];
 }
 
-/// <summary>Entries 0 to 133 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 134 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart0
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2145,8 +2145,10 @@ internal static class GameReplicationClassesPart0
         new("/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation.BP_PowerStation_C", (ClassFlags)0xC40804U, "/Script/Angelscript.PowerStation", [], [], 0x2FF7DEB0U),
         new("/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation_Clean.BP_PowerStation_Clean_C", (ClassFlags)0xC40804U, "/Script/Angelscript.PowerStation", [], [], 0x2FF7DEB0U),
         new("/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C", (ClassFlags)0xC40804U, "/Script/Engine.Actor", ["/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C.bIsOpen"], [], 0x2ED09B51U),
+        new("/Game/Pioneer/Interactables/Puzzles/BP_SignalButton.BP_SignalButton_C", (ClassFlags)0xC40804U, "/Script/Angelscript.SignalButton", [], [], 0x4BE6F5AU),
         new("/Game/Pioneer/Interactables/Puzzles/BP_SignalDropzone.BP_SignalDropzone_C", (ClassFlags)0xC40804U, "/Script/Angelscript.SignalDropzone", [], [], 0x4BE6F5AU),
         new("/Game/Pioneer/Interactables/Puzzles/BP_SignalMultiDropzone.BP_SignalMultiDropzone_C", (ClassFlags)0xC40804U, "/Script/Angelscript.SignalDropzone", [], [], 0x4BE6F5AU),
+        new("/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Quad.BP_SignalRelay_Quad_C", (ClassFlags)0xC40804U, "/Script/Angelscript.SignalRelay", [], [], 0x4BE6F5AU),
         new("/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Triple.BP_SignalRelay_Triple_C", (ClassFlags)0xC40804U, "/Script/Angelscript.SignalRelay", [], [], 0x4BE6F5AU),
         new("/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [],
             [
@@ -2427,15 +2429,15 @@ internal static class GameReplicationClassesPart0
                 new FunctionSchema("Server_DebugOutput", (FunctionFlags)0x42000D0U, []),
                 new FunctionSchema("Server_DebugResetQuest", (FunctionFlags)0x42000D0U, ["/Script/Angelscript.PioneerPlayerQuestComponent.Server_DebugResetQuest.Key"]),
             ], 0x2A7E91D6U),
-        new("/Script/Angelscript.PioneerPlayerState", (ClassFlags)0xC40804U, "/Script/Angelscript.EmbarkPlayerState", ["/Script/Angelscript.PioneerPlayerState.PlayerStatus", "/Script/Angelscript.PioneerPlayerState.ServerStatus", "/Script/Angelscript.PioneerPlayerState.bIsInEncounter", "/Script/Angelscript.PioneerPlayerState.PioneerCharacter", "/Script/Angelscript.PioneerPlayerState.CurrentPawn", "/Script/Angelscript.PioneerPlayerState.RespawnInfo", "/Script/Angelscript.PioneerPlayerState.PlayerMatchmakingOptions", "/Script/Angelscript.PioneerPlayerState.bFinishedRound"], [], 0x9D3F8D96U),
     ];
 }
 
-/// <summary>Entries 134 to 246 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 135 to 249 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
     [
+        new("/Script/Angelscript.PioneerPlayerState", (ClassFlags)0xC40804U, "/Script/Angelscript.EmbarkPlayerState", ["/Script/Angelscript.PioneerPlayerState.PlayerStatus", "/Script/Angelscript.PioneerPlayerState.ServerStatus", "/Script/Angelscript.PioneerPlayerState.bIsInEncounter", "/Script/Angelscript.PioneerPlayerState.PioneerCharacter", "/Script/Angelscript.PioneerPlayerState.CurrentPawn", "/Script/Angelscript.PioneerPlayerState.RespawnInfo", "/Script/Angelscript.PioneerPlayerState.PlayerMatchmakingOptions", "/Script/Angelscript.PioneerPlayerState.bFinishedRound"], [], 0x9D3F8D96U),
         new("/Script/Angelscript.PioneerSessionAttributeSet", (ClassFlags)0x640800U, "/Script/Angelscript.PioneerAttributeSet", [], [], 0x0U),
         new("/Script/Angelscript.PioneerSpectatorManagerComponent", (ClassFlags)0xE40804U, "/Script/Engine.ActorComponent", [],
             [
@@ -2484,6 +2486,7 @@ internal static class GameReplicationClassesPart1
         new("/Script/Angelscript.SalvageExtractionPoint_Metro", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPoint_Major", [], [], 0xF9306095U),
         new("/Script/Angelscript.SalvageExtractionPoint_Minor", (ClassFlags)0xC40804U, "/Script/Angelscript.SalvageExtractionPoint", [], [], 0xF9306095U),
         new("/Script/Angelscript.SequencePuzzleRelay", (ClassFlags)0xC40804U, "/Script/EmbarkGameplay.EmbarkActor", ["/Script/Angelscript.SequencePuzzleRelay.Activations"], [], 0x47711C75U),
+        new("/Script/Angelscript.SignalButton", (ClassFlags)0xC40804U, "/Script/EmbarkGameplay.PreloadableEmbarkActor", [], [], 0x4BE6F5AU),
         new("/Script/Angelscript.SignalComponent", (ClassFlags)0xC40804U, "/Script/Engine.ActorComponent", ["/Script/Angelscript.SignalComponent.Progress", "/Script/Angelscript.SignalComponent.State", "/Script/Angelscript.SignalComponent.LastStateChangeTime"], [], 0xDDD73440U),
         new("/Script/Angelscript.SignalDropzone", (ClassFlags)0xC40804U, "/Script/EmbarkGameplay.PreloadableEmbarkActor", [], [], 0x4BE6F5AU),
         new("/Script/Angelscript.SignalRelay", (ClassFlags)0xC40804U, "/Script/EmbarkGameplay.PreloadableEmbarkActor", [], [], 0x4BE6F5AU),
@@ -2709,7 +2712,7 @@ internal static class GameReplicationClassesPart1
     ];
 }
 
-/// <summary>Entries 247 to 255 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 250 to 258 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart2
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =

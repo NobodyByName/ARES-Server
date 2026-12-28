@@ -24,7 +24,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="Lifts">The lifts placed in the persistent level and the cells, with their buttons.</param>
 /// <param name="PowerGenerators">The generators placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="PowerStations">The power stations placed in the persistent level and the cells, with the doors they power.</param>
-/// <param name="SignalCircuits">The signal drop zone circuits placed in the persistent level and the cells.</param>
+/// <param name="SignalCircuits">The signal circuits placed in the persistent level and the cells.</param>
 /// <param name="Harvesters">The Harvesters placed in the persistent level and the cells.</param>
 /// <param name="LandedExtractors">The places extractors can land at, placed in the persistent level and the cells.</param>
 /// <param name="ProbeLandings">When and where ARC Probes land.</param>
