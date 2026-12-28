@@ -67,13 +67,13 @@ public static class SalvageBatchElevenCatalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.Loot", []),
-            new(
+            new SalvageBatchElevenLootPlacement("Socket.Loot", []),
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -86,7 +86,7 @@ public static class SalvageBatchElevenCatalog
                     "Socket.LootContainer.Electrical.LargeTicketBooth",
                     "Socket.LootContainer.Electrical.PhoneBooth",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
@@ -127,13 +127,13 @@ public static class SalvageBatchElevenCatalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.Loot", []),
-            new(
+            new SalvageBatchElevenLootPlacement("Socket.Loot", []),
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -146,7 +146,7 @@ public static class SalvageBatchElevenCatalog
                     "Socket.LootContainer.Electrical.LargeTicketBooth",
                     "Socket.LootContainer.Electrical.PhoneBooth",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
@@ -187,13 +187,13 @@ public static class SalvageBatchElevenCatalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.Loot", []),
-            new(
+            new SalvageBatchElevenLootPlacement("Socket.Loot", []),
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -206,7 +206,7 @@ public static class SalvageBatchElevenCatalog
                     "Socket.LootContainer.Electrical.LargeTicketBooth",
                     "Socket.LootContainer.Electrical.PhoneBooth",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
@@ -251,26 +251,26 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.Freezer",
                     "Socket.LootContainer.Commercial.Fridge",
                     "Socket.LootContainer.Commercial.InformationTerminal",
                 ]),
-            new("Socket.LootContainer.Industrial.Lockers.Door", []),
-            new("Socket.LootContainer.Industrial.Crate.TopLid", []),
-            new("Socket.LootContainer.Mechanical.Car01.Trunk", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Lockers.Door", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Crate.TopLid", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Mechanical.Car01.Trunk", []),
         ],
         Tags: [
             "Online.Release.2.0",
@@ -311,26 +311,26 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.Freezer",
                     "Socket.LootContainer.Commercial.Fridge",
                     "Socket.LootContainer.Commercial.InformationTerminal",
                 ]),
-            new("Socket.LootContainer.Industrial.Lockers.Door", []),
-            new("Socket.LootContainer.Industrial.Crate.TopLid", []),
-            new("Socket.LootContainer.Mechanical.Car01.Trunk", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Lockers.Door", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Crate.TopLid", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Mechanical.Car01.Trunk", []),
         ],
         Tags: [
             "Online.Release.2.0",
@@ -367,7 +367,7 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Closet",
@@ -378,7 +378,7 @@ public static class SalvageBatchElevenCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -391,8 +391,8 @@ public static class SalvageBatchElevenCatalog
                     "Socket.LootContainer.Commercial.Shelf03",
                     "Socket.LootContainer.Commercial.Wrh",
                 ]),
-            new("Socket.Loot.Counter", []),
-            new("Socket.Loot.KitchenModules", []),
+            new SalvageBatchElevenLootPlacement("Socket.Loot.Counter", []),
+            new SalvageBatchElevenLootPlacement("Socket.Loot.KitchenModules", []),
         ],
         Tags: [
             "FE.Actors.RaiderDen.Item.Shelf",
@@ -431,11 +431,11 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new("Socket.Loot", []),
-            new("Socket.LootContainer.Industrial.Lockers.Door", []),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootContainer.Commercial.GvtDesk", []),
-            new(
+            new SalvageBatchElevenLootPlacement("Socket.Loot", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Lockers.Door", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Commercial.GvtDesk", []),
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Security",
                 [
                     "Socket.LootContainer.Security.LockerMedical01",
@@ -480,12 +480,12 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
@@ -494,7 +494,7 @@ public static class SalvageBatchElevenCatalog
                     "Socket.Loot.Sofa",
                     "Socket.Loot.Medical",
                 ]),
-            new("Socket.LootContainer.Exodus", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Exodus", []),
         ],
         Tags: [
             "Online.Release.Base",
@@ -531,8 +531,8 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new("Socket.LootContainer.Mechanical.PatrolCar.BackDoor", []),
-            new(
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Mechanical.PatrolCar.BackDoor", []),
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -540,24 +540,24 @@ public static class SalvageBatchElevenCatalog
                     "Socket.LootContainer.Commercial.Fridge",
                     "Socket.LootContainer.Commercial.InformationTerminal",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Medical",
                 [
                     "Socket.LootCOntainer.Medical.RsrCartShelf",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Security",
                 [
                     "Socket.LootContainer.Security.SecurityCamera01",
                     "Socket.LootContainer.Security.TruckScannerLeft01",
                     "Socket.LootContainer.Security.TruckScannerRight01",
                 ]),
-            new(
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
@@ -599,14 +599,14 @@ public static class SalvageBatchElevenCatalog
         ],
         StaticLootPlacement:
         [
-            new("Socket.LootContainer.Industrial.Lockers.Door", []),
-            new(
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Lockers.Door", []),
+            new SalvageBatchElevenLootPlacement(
                 "Socket.LootContainer.Security",
                 [
                     "Socket.LootContainer.Security.TruckScannerLeft01",
                     "Socket.LootContainer.Security.TruckScannerRight01",
                 ]),
-            new("Socket.LootContainer.Industrial.Crate.TopLid", []),
+            new SalvageBatchElevenLootPlacement("Socket.LootContainer.Industrial.Crate.TopLid", []),
         ],
         Tags: [
             "FE.Actors.RaiderDen.Item.Shelf",
