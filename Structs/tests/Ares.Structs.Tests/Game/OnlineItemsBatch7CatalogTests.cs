@@ -15,14 +15,14 @@ public sealed class OnlineItemsBatch7CatalogTests
 
         Assert.Equal(9, objects.Length);
         Assert.Equal(9, objects.Select(o => o.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(objects, o =>
+        foreach (OnlineItemBatch7ObjectDefinition o in objects)
         {
             Assert.Equal(2, o.DevelopmentAvailability);
             Assert.Null(o.PersistenceDataAssetPath);
             Assert.Contains("Item.Flag.Unlock", o.Tags);
             Assert.Contains("Item.Flag.Persistent", o.Tags);
             Assert.Contains("Outpost.ItemType.Unlock", o.Tags);
-        });
+        }
 
         Assert.Equal(8, objects.Count(o => o.Tags.Contains("Online.Release.2.0")));
         Assert.Equal(1, objects.Count(o => o.Tags.Contains("Online.Release.2.9")));
@@ -49,11 +49,11 @@ public sealed class OnlineItemsBatch7CatalogTests
         ImmutableArray<OnlineItemBatch7MetaDataDefinition> metaData = OnlineItemsBatch7Catalog.MetaData;
 
         Assert.Equal(8, metaData.Length);
-        Assert.All(metaData, m =>
+        foreach (OnlineItemBatch7MetaDataDefinition m in metaData)
         {
             Assert.Equal("ID_INVENTORY_MISSING_FURNITUREBLUEPRINT", m.UnlockDescriptionKey);
             Assert.Null(m.PersistenceDataAssetPath);
             Assert.Null(m.OuterMetaDataProperties);
-        });
+        }
     }
 }

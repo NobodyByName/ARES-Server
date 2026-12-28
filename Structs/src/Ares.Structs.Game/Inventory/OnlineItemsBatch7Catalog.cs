@@ -123,7 +123,7 @@ public static class OnlineItemsBatch7Catalog
         OuterMetaDataProperties: null);
 
     /// <summary><c>DA_OI_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A</c>.</summary>
-    public static OnlineItemBatch7ObjectDefinition OiCALampFloor02A { get; } = new(
+    public static OnlineItemBatch7ObjectDefinition OiCaLampFloor02A { get; } = new(
         Name: "DA_OI_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Outpost/Unlocks/CA_LampFloor_02_A/DA_OI_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A",
         DevelopmentAvailability: 2,
@@ -136,14 +136,14 @@ public static class OnlineItemsBatch7Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary><c>DA_Persistence_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A</c>.</summary>
-    public static OnlineItemBatch7PersistenceDefinition PersistenceCALampFloor02A { get; } = new(
+    public static OnlineItemBatch7PersistenceDefinition PersistenceCaLampFloor02A { get; } = new(
         Name: "DA_Persistence_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Outpost/Unlocks/CA_LampFloor_02_A/DA_Persistence_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A",
         IdentifierTag: "Online.Item.Unlock.OutpostFurniture.CA_LampFloor_02_A",
         AssetId: 237448514);
 
     /// <summary><c>DA_UIMetaData_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A</c>.</summary>
-    public static OnlineItemBatch7MetaDataDefinition UiCALampFloor02A { get; } = new(
+    public static OnlineItemBatch7MetaDataDefinition UiCaLampFloor02A { get; } = new(
         Name: "DA_UIMetaData_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Outpost/Unlocks/CA_LampFloor_02_A/DA_UIMetaData_OutpostFurnitureRecipeUnlock_CA_LampFloor_02_A",
         UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
@@ -286,7 +286,7 @@ public static class OnlineItemsBatch7Catalog
         OiBarTable01A,
         OiBirdCageProjectTable01A,
         OiBirdCageProjectTable02A,
-        OiCALampFloor02A,
+        OiCaLampFloor02A,
         OiCafeteriaTable01A,
         OiCastIronStove,
         OiChambersBedTable01A,
@@ -299,7 +299,7 @@ public static class OnlineItemsBatch7Catalog
         PersistenceBarTable01A,
         PersistenceBirdCageProjectTable01A,
         PersistenceBirdCageProjectTable02A,
-        PersistenceCALampFloor02A,
+        PersistenceCaLampFloor02A,
         PersistenceCafeteriaTable01A,
         PersistenceCastIronStove,
         PersistenceChambersBedTable01A,
@@ -311,7 +311,7 @@ public static class OnlineItemsBatch7Catalog
         UiBarTable01A,
         UiBirdCageProjectTable01A,
         UiBirdCageProjectTable02A,
-        UiCALampFloor02A,
+        UiCaLampFloor02A,
         UiCafeteriaTable01A,
         UiCastIronStove,
         UiChambersBedTable01A,
