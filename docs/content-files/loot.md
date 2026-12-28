@@ -177,6 +177,9 @@ what doesn't fit stays for the next search. Fruit falls off its tree instead.
   many trees bear fruit (one in four, the tags `Socket.LootContainer.Nature.Apricot`, `.Lemon` and `.Olive` in
   `loot-spawn.json`) and how much falls (one to three, in `typePools`) are guesses. Game data extracted before ARES read those
   places leaves the trees bare, with a warning in the raid's log.
+- **Prickly pears** are loose items at the cacti of the Dam, the Buried City, the Spaceport and Riven Tides, which is the only
+  place the game files give them. Some fruit also lies loose under the fruit trees. `profiles` keeps other items away from those
+  places, which is a guess, and so is how many there are (`Socket.Loot.Nature` in `looseChances`).
 - **Bird nests** are in every raid on the Buried City and the Blue Gate. They hold the trinkets that the game files mark for
   nests. Bird City has more of them; how many more is a guess, set in `conditionChances`.
 

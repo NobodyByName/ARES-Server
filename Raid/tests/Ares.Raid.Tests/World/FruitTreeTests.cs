@@ -119,6 +119,21 @@ public sealed class FruitTreeTests
         });
     }
 
+    /// <summary>The game places prickly pears at cacti only, and has places for loose fruit under the trees.</summary>
+    [Theory]
+    [InlineData("Socket.Loot.Nature.Cactus", "DA_Item_Consumable_PricklyPear")]
+    [InlineData("Socket.Loot.Nature.Apricot", "DA_Item_Consumable_Apricot")]
+    [InlineData("Socket.Loot.Nature.Lemon", "DA_Item_Consumable_Lemon")]
+    [InlineData("Socket.Loot.Nature.Olive", "DA_Item_Consumable_Olives")]
+    public void What_lies_at_a_cactus_or_under_a_fruit_tree_is_its_fruit(string tag, string fruit)
+    {
+        Assert.Contains(TestGameData.Data.Maps, map => map.LooseItemSockets.Any(socket => socket.Tag == tag));
+        Assert.Contains(TestGameData.Data.Items.ByTechnicalName[fruit].LootPlacements, placement => placement.SocketTag == tag);
+        Random random = new(1);
+        LootStack?[] drawn = [.. Enumerable.Range(0, 200).Select(_ => TestGameData.Raid.LooseRolls.Roll(tag, PointOfInterestLootValue.Unknown, random))];
+        Assert.All(drawn, stack => Assert.Equal((fruit, 1), (stack?.Item.TechnicalName, stack?.Amount)));
+    }
+
     [Fact]
     public void A_kick_plays_in_the_interact_node_and_leaves_no_loot_screen_to_restage()
     {
