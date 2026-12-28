@@ -1,3 +1,4 @@
+using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Raid.World.Inventory;
@@ -39,9 +40,9 @@ internal static class EndOfRoundInventory
         List<object?> trees = [];
         double weight = 0;
 
-        int weapon0 = parsed.Branches.TryGetValue(places.MainWeapon, out IReadOnlyList<InventoryItem?>? main) && main.Count > 0 ? AddTree(main[0]) : EmptySlotIndex;
-        int weapon1 = parsed.Branches.TryGetValue(places.SecondaryWeapon, out IReadOnlyList<InventoryItem?>? secondary) && secondary.Count > 0 ? AddTree(secondary[0]) : EmptySlotIndex;
-        int armor = parsed.Branches.TryGetValue(places.Shield, out IReadOnlyList<InventoryItem?>? shield) && shield.Count > 0 ? AddTree(shield[0]) : EmptySlotIndex;
+        int weapon0 = parsed.Branches.TryGetValue(places.MainWeapon, out IReadOnlyList<InventoryItem?>? main) && main is { Count: > 0 } ? AddTree(main[0]) : EmptySlotIndex;
+        int weapon1 = parsed.Branches.TryGetValue(places.SecondaryWeapon, out IReadOnlyList<InventoryItem?>? secondary) && secondary is { Count: > 0 } ? AddTree(secondary[0]) : EmptySlotIndex;
+        int armor = parsed.Branches.TryGetValue(places.Shield, out IReadOnlyList<InventoryItem?>? shield) && shield is { Count: > 0 } ? AddTree(shield[0]) : EmptySlotIndex;
         object?[] backpack = AddBranch(places.Backpack);
         object?[] belt = AddBranch(places.QuickUse);
         IReadOnlyList<long> extra = rules.ExtraBranches(frameAssetId);
