@@ -36,7 +36,7 @@ public static class EnvironmentSouthBatch2Catalog
 
     public static ImmutableArray<EnvironmentSouthBatch2Export> Exports { get; } =
         ImmutableArray.Create<EnvironmentSouthBatch2Export>(
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_LootContainer_Resin",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Forest/Vegetation/AleppoPine_01/DA_LootContainer_Resin",
             ExportIndex: 0,
@@ -52,7 +52,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: 2,
             DecodedPropertyNames: ImmutableArray.Create<string>("ContainerClasses", "DevelopmentAvailability", "LootContainerTag")),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_LootContainer_MushroomCluster_01_A",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/Lootables/DA_LootContainer_MushroomCluster_01_A",
             ExportIndex: 0,
@@ -68,7 +68,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: 3,
             DevelopmentAvailability: 2,
             DecodedPropertyNames: ImmutableArray.Create<string>("bIgnoreMaterialOverrides", "ContainerClasses", "DevelopmentAvailability", "LootContainerTag", "MaxContainersPerGroup")),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_South_Swamp_Logs_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_South_Swamp_Logs_01",
             ExportIndex: 0,
@@ -84,7 +84,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_South_Swamp_Twigs_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_South_Swamp_Twigs_01",
             ExportIndex: 0,
@@ -100,7 +100,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_South_Swamp_WaterLilies_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_South_Swamp_WaterLilies_01",
             ExportIndex: 0,
@@ -116,7 +116,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_Swamp_Bushes_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_Swamp_Bushes_01",
             ExportIndex: 0,
@@ -132,7 +132,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_Swamp_DeadTrees_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_Swamp_DeadTrees_01",
             ExportIndex: 0,
@@ -148,7 +148,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_Swamp_GrassTufts_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_Swamp_GrassTufts_01",
             ExportIndex: 0,
@@ -164,7 +164,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_Swamp_Reeds",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_Swamp_Reeds",
             ExportIndex: 0,
@@ -180,7 +180,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_Swamp_Reeds_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/Swamp/ScatterBPs/DA_Swamp_Reeds_01",
             ExportIndex: 0,
@@ -196,7 +196,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_LootContainer_VolcanicRock_Temp",
             DataAssetPackage: "/Game/Pioneer/Environment/South/VolcanicRed/Meshes/Cliff_XL_01/DA_LootContainer_VolcanicRock_Temp",
             ExportIndex: 0,
@@ -212,7 +212,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: 2,
             DecodedPropertyNames: ImmutableArray.Create<string>("ContainerClasses", "DevelopmentAvailability", "LootContainerTag")),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_South_VolcanicRed_Rock_Cliff_Bush_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/VolcanicRed/ScatterBPs/DA_South_VolcanicRed_Rock_Cliff_Bush_01",
             ExportIndex: 0,
@@ -228,7 +228,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_South_VolcanicRed_Rock_L_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/VolcanicRed/ScatterBPs/DA_South_VolcanicRed_Rock_L_01",
             ExportIndex: 0,
@@ -244,7 +244,7 @@ public static class EnvironmentSouthBatch2Catalog
             MaxContainersPerGroup: null,
             DevelopmentAvailability: null,
             DecodedPropertyNames: ImmutableArray<string>.Empty),
-        new(
+        new EnvironmentSouthBatch2Export(
             AssetName: "DA_South_VolcanicRed_Rock_M_01",
             DataAssetPackage: "/Game/Pioneer/Environment/South/VolcanicRed/ScatterBPs/DA_South_VolcanicRed_Rock_M_01",
             ExportIndex: 0,
