@@ -36,7 +36,7 @@ public static class CharactersScrappyBatch2Catalog
 
     public static ImmutableArray<CharactersScrappyBatch2Export> Exports { get; } =
         ImmutableArray.Create<CharactersScrappyBatch2Export>(
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Jukebox_Glasses",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Jukebox/Glasses/DA_VP_Scrappy_Jukebox_Glasses",
             ExportIndex: 0,
@@ -51,7 +51,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_front"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_MaskShift_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/MaskShift/Helmet/DA_VP_MaskShift_Helmet",
             ExportIndex: 0,
@@ -66,7 +66,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Nurse_HatPart",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Nurse/HatPart/DA_VP_Scrappy_Rooster_Nurse_HatPart",
             ExportIndex: 0,
@@ -81,7 +81,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "MaterialOverrides", "StaticMesh", "TagOverrides")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Nurse_HatPart",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Nurse/HatPart/DA_VP_Scrappy_Rooster_Nurse_HatPart",
             ExportIndex: 1,
@@ -96,7 +96,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: 1,
             DecodedPropertyNames: ImmutableArray.Create<string>("BoneTransforms")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Outlander_Headgear",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Outlander/Headgear/DA_VP_Outlander_Headgear",
             ExportIndex: 0,
@@ -111,7 +111,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_front"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BroadcastTags", "MaterialOverrides", "Mesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Outlander_Mask",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Outlander/Mask/DA_VP_Outlander_Mask",
             ExportIndex: 0,
@@ -126,7 +126,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Audio.Customization.Scrappy.Outlander"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BroadcastTags", "MaterialOverrides", "Mesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Outlander_SkullMask",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Outlander/SkullMask/DA_VP_Outlander_SkullMask",
             ExportIndex: 0,
@@ -141,7 +141,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("MaterialOverrides", "Mesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Outlander_Visor",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Outlander/Visor/DA_VP_Outlander_Visor",
             ExportIndex: 0,
@@ -156,7 +156,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("Mesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Pilot_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Pilot/Helmet/DA_VP_Scrappy_Rooster_Pilot_Helmet",
             ExportIndex: 0,
@@ -171,7 +171,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_front"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "Mesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Pirate_Hat",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Pirate/Hat/DA_VP_Scrappy_Pirate_Hat",
             ExportIndex: 0,
@@ -186,7 +186,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Pirate_Hat_Dark",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Pirate/Hat/DA_VP_Scrappy_Pirate_Hat_Dark",
             ExportIndex: 0,
@@ -201,7 +201,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Popstar_ChinGuard",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Popstar/ChinGuard/DA_VP_Popstar_ChinGuard",
             ExportIndex: 0,
@@ -216,7 +216,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Popstar_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Popstar/Helmet/DA_VP_Popstar_Helmet",
             ExportIndex: 0,
@@ -231,7 +231,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right", "Audio.Customization.Scrappy.Helmet"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Popstar_Visor",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Popstar/Visor/DA_VP_Popstar_Visor",
             ExportIndex: 0,
@@ -246,7 +246,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Renzo_Hat",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Renzo/Hat/DA_VP_Renzo_Hat",
             ExportIndex: 0,
@@ -261,7 +261,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_RuinWalker_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/RuinWalker/Helmet/DA_VP_Scrappy_Rooster_RuinWalker_Helmet",
             ExportIndex: 0,
@@ -276,7 +276,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Shani_Fez",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Shani/Fez/DA_VP_Scrappy_Rooster_Shani_Fez",
             ExportIndex: 0,
@@ -291,7 +291,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_left"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_StationMaster_Hat",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/StationMaster/Hat/DA_VP_StationMaster_Hat",
             ExportIndex: 0,
@@ -306,7 +306,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_left"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Theraphosa_EyeTech",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Theraphosa/EyeTech/DA_VP_Theraphosa_EyeTech",
             ExportIndex: 0,
@@ -321,7 +321,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Theraphosa_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Theraphosa/Helmet/DA_VP_Theraphosa_Helmet",
             ExportIndex: 0,
@@ -336,7 +336,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_right"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Theraphosa_HelmetAttachments",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Theraphosa/HelmetAttachments/DA_VP_Theraphosa_HelmetAttachments",
             ExportIndex: 0,
@@ -351,7 +351,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Vanguard_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Vanguard/Helmet/DA_VP_Scrappy_Rooster_Vanguard_Helmet",
             ExportIndex: 0,
@@ -366,7 +366,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "MaterialOverrides", "StaticMesh", "TagOverrides")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Vanguard_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Vanguard/Helmet/DA_VP_Scrappy_Rooster_Vanguard_Helmet",
             ExportIndex: 1,
@@ -381,7 +381,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: 1,
             DecodedPropertyNames: ImmutableArray.Create<string>("BoneTransforms")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Wayfarer_Turban",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Wayfarer/Turban/DA_VP_Scrappy_Wayfarer_Turban",
             ExportIndex: 0,
@@ -396,7 +396,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_front"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("BroadcastTags", "MaterialOverrides", "Mesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_WelsummerRed",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Welsummer/Skins/WelsummerRed/DA_VP_Scrappy_Rooster_WelsummerRed",
             ExportIndex: 0,
@@ -411,7 +411,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("MaterialOverrides", "Mesh", "Sockets")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_CowboyHat",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Western/Hat/DA_VP_Scrappy_Rooster_CowboyHat",
             ExportIndex: 0,
@@ -426,7 +426,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Yeti_Helmet",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Yeti/Helmet/DA_VP_Yeti_Helmet",
             ExportIndex: 0,
@@ -441,7 +441,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_left", "Audio.Customization.Scrappy.Yeti"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Yeti_ToggleLightLid",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Yeti/ToggleLightLid/DA_VP_Yeti_ToggleLightLid",
             ExportIndex: 0,
@@ -456,7 +456,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_left"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Yeti_ToggleVisor",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Assets/Yeti/ToggleVisor/DA_VP_Yeti_ToggleVisor",
             ExportIndex: 0,
@@ -471,7 +471,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray.Create<string>("Character.Scrappy.MorphTarget.comb_left"),
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("ApplyTransform", "AttachToSocket", "bOverrideAttachment", "BroadcastTags", "MaterialOverrides", "StaticMesh")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_AustriaWhite",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Rooster/Skins/AustriaWhite/DA_VP_Scrappy_Rooster_AustriaWhite",
             ExportIndex: 0,
@@ -486,7 +486,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("MaterialOverrides", "Mesh", "Sockets")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_AyamCemani",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Rooster/Skins/AyamCemani/DA_VP_Scrappy_Rooster_AyamCemani",
             ExportIndex: 0,
@@ -501,7 +501,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("MaterialOverrides", "Mesh", "Sockets")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_BuffRock",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Rooster/Skins/BuffRock/DA_VP_Scrappy_Rooster_BuffRock",
             ExportIndex: 0,
@@ -516,7 +516,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("MaterialOverrides", "Mesh", "Sockets")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_Default",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Rooster/Skins/Default/DA_VP_Scrappy_Rooster_Default",
             ExportIndex: 0,
@@ -531,7 +531,7 @@ public static class CharactersScrappyBatch2Catalog
             BroadcastTags: ImmutableArray<string>.Empty,
             BoneTransformCount: null,
             DecodedPropertyNames: ImmutableArray.Create<string>("MaterialOverrides", "Mesh", "Sockets")),
-        new(
+        new CharactersScrappyBatch2Export(
             AssetName: "DA_VP_Scrappy_Rooster_SpeckledSussex",
             DataAssetPackage: "/Game/Pioneer/Characters/Scrappy/Rooster/Skins/SpeckledSussex/DA_VP_Scrappy_Rooster_SpeckledSussex",
             ExportIndex: 0,
