@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Inventory.Handling;
@@ -184,6 +185,9 @@ public sealed partial class PlayerMovement
 
     /// <summary>The raid's wind storm, which pushes the character, or null for none.</summary>
     public StormWind? Wind { get; init; }
+
+    /// <summary>The raid's Frigate, whose wind pushes the character once it has come down, or null for none.</summary>
+    public RoundFrigate? Frigate { get; init; }
 
     /// <summary>
     /// What the client adds to a frame's simulation time to get the raid's world time (<see cref="PawnBlackboard.TimeOffsetField"/>),
@@ -642,10 +646,12 @@ public sealed partial class PlayerMovement
         }
 
         CharacterState previous = _simulation.State;
-        if (Wind is not null)
+        if (Wind is not null || Frigate is not null)
         {
-            _simulation.Blow(Wind.On(previous.Body?.Position ?? previous.Position, previous.OnCrouchedCapsule,
-                (((double)frame * PawnBlackboard.TimePerTick) + TimeOffset) / PawnBlackboard.TimePerSecond));
+            Vector3D feet = previous.Body?.Position ?? previous.Position;
+            double time = (((double)frame * PawnBlackboard.TimePerTick) + TimeOffset) / PawnBlackboard.TimePerSecond;
+            _simulation.Blow(Wind?.On(feet, previous.OnCrouchedCapsule, time),
+                Frigate?.WindOn(IndoorSpaces.BodyOf(feet, previous.OnCrouchedCapsule), time, _collision));
         }
 
         // The Snap Hook item ticks before the movement node; its move target may start a pull this tick. The Grappling Hook's

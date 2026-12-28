@@ -198,6 +198,11 @@ public sealed class RaidGameData
     /// <summary>Whether Powered Descenders can only be carried, because the game data is older than their thrust.</summary>
     public bool LacksDescenderThrust => Data.Items.GadgetItems.All(gadget => gadget.Descender is null);
 
+    /// <summary>Whether no wind blows on the Frigate of a raid under a map condition, because the game data is older than its wind.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without its wind.</returns>
+    public bool LacksFrigateWind(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Winds: null };
+
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
     {

@@ -122,3 +122,7 @@ damaged), and raids then run without collision. `"arrival_collision": "unavailab
 `arrivals.collision`: bullets and ARCs then go through extractors, capsules, ARC Probes and the Frigate. `"arrival_collision": "incomplete"` says that the file
 is there but holds no Frigate, in a raid that has one: extract again with this version of ARES. A collision file in the format of another ARES version is no such case:
 the Raid exits with code 2 and `ARES-Raid: cannot start:` followed by the file and what to do, and the match fails.
+
+Game data extracted by an older ARES can lack something a newer one uses. The raid then runs without it, and its log has a
+`warning` that names the `file`: without the thrust of the Powered Descender (`gadget-items.json`) it can only be carried, and
+without the wind of the Frigate (`map-conditions.json`) none blows on the ship. Extract again to have both.

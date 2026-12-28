@@ -174,6 +174,12 @@ public readonly record struct CharacterState(uint Frame, Vector3D Position, bool
     public CharacterWind? Wind { get; init; }
 
     /// <summary>
+    /// The velocity of the wind on the Frigate where the tick moved the character, zero where none blows, or null in a raid
+    /// without a Frigate that has come down.
+    /// </summary>
+    public Vector3D? ShipWind { get; init; }
+
+    /// <summary>
     /// Whether the character's capsule is the crouched one, which it is in a slide too. A downed character can lie on it while
     /// its movement state stands.
     /// </summary>

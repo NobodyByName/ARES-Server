@@ -37,7 +37,10 @@ internal sealed class FrigateReader(MapRuleSources sources, SceneResolver scenes
         CookedPackage level = sources.Load(sources.Members(actor, FrigateMembers.Level).Get<SoftObjectPath>(FrigateMembers.Level).PackageName);
         ExportRef descent = sources.Asset(actor, FrigateMembers.Descent);
         ZenExport ship = Ship(sources, level);
-        return new FrigateArrival(level.Name, ship.Name, descent.Path, DescentSeconds(sources, descent), CannonMount: CannonMount(sources, level, ship));
+        return new FrigateArrival(level.Name, ship.Name, descent.Path, DescentSeconds(sources, descent), CannonMount: CannonMount(sources, level, ship))
+        {
+            Winds = FrigateWindReader.Read(sources, level),
+        };
     }
 
     /// <summary>Reads the places in <paramref name="package"/>, the level of <paramref name="cell"/>.</summary>

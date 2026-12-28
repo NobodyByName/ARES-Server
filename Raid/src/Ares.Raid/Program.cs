@@ -233,6 +233,15 @@ if (raidData.LacksDescenderThrust)
     });
 }
 
+if (raidData.LacksFrigateWind(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "no wind blows on the Frigate: the game data does not hold it; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksTowerBoxes(condition))
 {
     log.Write(new JsonObject

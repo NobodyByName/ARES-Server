@@ -26,6 +26,9 @@ public sealed record FrigateArrival(
 
     /// <summary>Seconds into the raid the ship has come down.</summary>
     public double LandedAtSeconds => ArrivesAfterSeconds + DescentSeconds;
+
+    /// <summary>Where wind blows on the ship, by the name of the exhaust; null in game data that does not hold it.</summary>
+    public IReadOnlyList<FrigateWind>? Winds { get; init; }
 }
 
 /// <summary>A place of a map the Frigate can stay over (<c>AFrigatePose</c>).</summary>

@@ -918,6 +918,28 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Wind_blows_behind_the_eight_exhausts_of_the_Frigate()
+    {
+        if (Data.MapConditions["Frigate"].Frigate!.Winds is not { } winds)
+        {
+            Assert.Skip("The game data was extracted before it had the wind on the Frigate");
+            return;
+        }
+
+        Assert.Equal(8, winds.Count);
+        Assert.Equal(4, winds.Count(wind => wind.Speed is 400));
+        Assert.Equal(4, winds.Count(wind => wind.Speed is 700));
+        Assert.All(winds, wind =>
+        {
+            Assert.Equal(180, Math.Abs(wind.Yaw), 1e-3);
+            Assert.True(wind.Extent is { X: >= 1000, Y: >= 375, Z: >= 125 and <= 200 }, $"{wind.Actor}: {wind.Extent}");
+            Assert.Equal((0, 0), (wind.Cycle[0].Value, wind.Cycle[^1].Value));
+            Assert.Equal((0, 1), (wind.Falloff[0].Time, wind.Falloff[0].Value));
+            Assert.InRange(wind.Falloff[^1].Value, 0.05, 0.5);
+        });
+    }
+
+    [RealDataFact]
     public void Every_map_the_Frigate_comes_to_places_it_but_Riven_Tides()
     {
         FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
