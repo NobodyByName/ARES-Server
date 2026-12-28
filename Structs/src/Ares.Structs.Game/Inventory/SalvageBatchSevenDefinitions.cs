@@ -26,7 +26,7 @@ public static class SalvageBatchSevenDefinitions
 {
     public static IReadOnlyList<SalvageBatchSevenItemDefinition> Items { get; } =
     [
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "DartBoard_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/DartBoard_01/BP_Item_Salvage_DartBoard_01.BP_Item_Salvage_DartBoard_01_C",
             Weight: 1,
@@ -44,7 +44,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Tier.High",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "DeadFlowerBouquet_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/DeadFlowerBouquet_01/BP_Item_Salvage_DeadFlowerBouquet_01.BP_Item_Salvage_DeadFlowerBouquet_01_C",
             Weight: 0.5,
@@ -67,7 +67,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Tier.Low",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "DeskLamp",
             ItemClass: "/Game/Pioneer/Items/Salvage/DeskLamp/BP_Item_Salvage_DeskLamp.BP_Item_Salvage_DeskLamp_C",
             Weight: null,
@@ -90,7 +90,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Tier.High",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "DivingGoggles_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/DivingGoggles_01/BP_Item_Salvage_DivingGoggles_01.BP_Item_Salvage_DivingGoggles_01_C",
             Weight: 2,
@@ -112,7 +112,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Tier.Low",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "DuctTape",
             ItemClass: "/Game/Pioneer/Items/Salvage/DuctTape/BP_Item_Salvage_DuctTape.BP_Item_Salvage_DuctTape_C",
             Weight: 0.25,
@@ -131,7 +131,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Category.Area.Commercial",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "ElectricalComponents",
             ItemClass: "/Game/Pioneer/Items/Salvage/ElectricalComponents/BP_Item_Salvage_ElectricalComponents.BP_Item_Salvage_ElectricalComponents_C",
             Weight: 0.5,
@@ -149,7 +149,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Type.Salvage.Material.Uncommon",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "ElephantObelisk",
             ItemClass: "/Game/Pioneer/Items/Salvage/ElephantObelisk_01/BP_Item_Salvage_ElephantObelisk.BP_Item_Salvage_ElephantObelisk_C",
             Weight: 0.5,
@@ -172,7 +172,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Tier.High",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "EpicAscensionModule",
             ItemClass: "/Game/Pioneer/Items/Salvage/EpicAscensionModule/BP_Item_Salvage_EpicAscensionModule.BP_Item_Salvage_EpicAscensionModule_C",
             Weight: 0.5,
@@ -191,7 +191,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Rarity.04Epic",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "EquatorialSundial",
             ItemClass: "/Game/Pioneer/Items/Salvage/EquatorialSundial/BP_Item_Salvage_EquatorialSundial.BP_Item_Salvage_EquatorialSundial_C",
             Weight: 0.5,
@@ -214,7 +214,7 @@ public static class SalvageBatchSevenDefinitions
                 "Item.Drop.Category.Area.OldWorld",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchSevenItemDefinition(
+        new(
             TechnicalName: "Event_Item_Candleberries",
             ItemClass: "/Game/Pioneer/Items/Salvage/Event_Item_Candleberries/BP_Item_Salvage_Event_Item_Candleberries.BP_Item_Salvage_Event_Item_Candleberries_C",
             Weight: 0.5,
