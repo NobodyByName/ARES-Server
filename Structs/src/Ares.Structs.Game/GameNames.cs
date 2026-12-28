@@ -81,6 +81,9 @@ public static partial class GameNames
 
         /// <summary>The Zipline deployable.</summary>
         public const string Zipline = "DA_Item_Zipline";
+
+        /// <summary>The Crash Mat (<c>DA_Item_CrashPad</c>), which turns into a landable mat rather than detonating as a grenade.</summary>
+        public const string CrashMat = "DA_Item_CrashPad";
     }
 
     /// <summary>Inventory structures of the menu item tables and loadout frames, by technical name.</summary>
