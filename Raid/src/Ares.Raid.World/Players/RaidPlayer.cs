@@ -143,9 +143,12 @@ public sealed class RaidPlayer
     // The hardest push since the character's movement last took one.
     private Push _push = Push.None;
 
-    /// <summary>Something pushes the character: an ARC's blast or charge, another player's ability. The hardest push of a tick counts.</summary>
+    /// <summary>
+    /// Something pushes the character: an ARC's blast or charge, another player's ability. The hardest push of a tick counts;
+    /// none moves an <see cref="Invulnerable"/> character.
+    /// </summary>
     /// <param name="push">The push.</param>
-    public void Shove(Push push) => _push = _push.Or(push);
+    public void Shove(Push push) => _push = Invulnerable ? Push.None : _push.Or(push);
 
     // Raid clock from which on the body of a walking ARC can hit the character again.
     private double _bumpedUntil = double.NegativeInfinity;
@@ -279,6 +282,21 @@ public sealed class RaidPlayer
     {
         get => Volatile.Read(ref field);
         internal set => Volatile.Write(ref field, value);
+    }
+
+    /// <summary>
+    /// An operator made the character invulnerable (<see cref="PlayerVitals.Invulnerable"/>): no hit takes its health or wears
+    /// its shield, nothing pushes, stuns, gasses or grabs it, and downed it neither bleeds out nor can be knocked out. ARCs and
+    /// raiders still attack it, and an operator's own damage, down and kill still work.
+    /// </summary>
+    public bool Invulnerable
+    {
+        get => Vitals.Invulnerable;
+        internal set
+        {
+            Vitals.Invulnerable = value;
+            _push = value ? Push.None : _push;
+        }
     }
 
     /// <summary>

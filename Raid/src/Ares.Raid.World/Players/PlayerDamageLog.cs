@@ -23,7 +23,8 @@ public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPl
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
     /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
-    /// <see cref="RaidPlayer.Sheltered"/> player takes none, and hits from a player who may not hurt this one deal none.
+    /// <see cref="RaidPlayer.Sheltered"/> player takes none, an <see cref="RaidPlayer.Invulnerable"/> one only an operator's
+    /// (<see cref="PlayerDeathCause.Operator"/>), and hits from a player who may not hurt this one deal none.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
@@ -40,7 +41,7 @@ public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPl
         ArgumentNullException.ThrowIfNull(hit);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(shown);
-        if (player.Sheltered || (attacker is { } byPlayer && canHurt?.Invoke(byPlayer, player) == false))
+        if (player.Sheltered || (player.Invulnerable && cause != PlayerDeathCause.Operator) || (attacker is { } byPlayer && canHurt?.Invoke(byPlayer, player) == false))
         {
             return player.Vitals.Unhurt(hit);
         }
