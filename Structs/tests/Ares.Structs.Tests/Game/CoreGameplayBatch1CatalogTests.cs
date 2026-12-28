@@ -70,6 +70,6 @@ public sealed class CoreGameplayBatch1CatalogTests
             CoreGameplayBatch1Catalog.ExtractionPointMountainCompoundSeedVaultAirshaft.DialogueTag);
         Assert.Equal(
             "DialogueBucketParameter.POI.Extraction.MultiProbe.Glacial",
-            CoreGameplayBatch1Catalog.ExtractionPointFZTRiver.DialogueTag);
+            CoreGameplayBatch1Catalog.ExtractionPointFztRiver.DialogueTag);
     }
 }

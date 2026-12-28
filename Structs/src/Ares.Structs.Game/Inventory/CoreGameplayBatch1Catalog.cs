@@ -199,7 +199,7 @@ public static class CoreGameplayBatch1Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.Departures");
 
     /// <summary><c>DA_ExtractionPoint_FZT_River</c>.</summary>
-    public static ExtractionPointBatch1Definition ExtractionPointFZTRiver { get; } = new(
+    public static ExtractionPointBatch1Definition ExtractionPointFztRiver { get; } = new(
         Name: "DA_ExtractionPoint_FZT_River",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_FZT_River",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -209,7 +209,7 @@ public static class CoreGameplayBatch1Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.MultiProbe.Glacial");
 
     /// <summary><c>DA_ExtractionPoint_FZT_Supermarket</c>.</summary>
-    public static ExtractionPointBatch1Definition ExtractionPointFZTSupermarket { get; } = new(
+    public static ExtractionPointBatch1Definition ExtractionPointFztSupermarket { get; } = new(
         Name: "DA_ExtractionPoint_FZT_Supermarket",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_FZT_Supermarket",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -219,7 +219,7 @@ public static class CoreGameplayBatch1Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.MultiProbe.Supermarket");
 
     /// <summary><c>DA_ExtractionPoint_FZT_Tracks</c>.</summary>
-    public static ExtractionPointBatch1Definition ExtractionPointFZTTracks { get; } = new(
+    public static ExtractionPointBatch1Definition ExtractionPointFztTracks { get; } = new(
         Name: "DA_ExtractionPoint_FZT_Tracks",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_FZT_Tracks",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -229,7 +229,7 @@ public static class CoreGameplayBatch1Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.MultiProbe.Northern");
 
     /// <summary><c>DA_ExtractionPoint_FZT_Village</c>.</summary>
-    public static ExtractionPointBatch1Definition ExtractionPointFZTVillage { get; } = new(
+    public static ExtractionPointBatch1Definition ExtractionPointFztVillage { get; } = new(
         Name: "DA_ExtractionPoint_FZT_Village",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_FZT_Village",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -333,10 +333,10 @@ public static class CoreGameplayBatch1Catalog
         ExtractionPointCollapsedStore,
         ExtractionPointControl,
         ExtractionPointDeparture,
-        ExtractionPointFZTRiver,
-        ExtractionPointFZTSupermarket,
-        ExtractionPointFZTTracks,
-        ExtractionPointFZTVillage,
+        ExtractionPointFztRiver,
+        ExtractionPointFztSupermarket,
+        ExtractionPointFztTracks,
+        ExtractionPointFztVillage,
         ExtractionPointHighwayOverpass,
         ExtractionPointMountainCompoundEasternTunnel,
         ExtractionPointMountainCompoundHatchAssembly,
