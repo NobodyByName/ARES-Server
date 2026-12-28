@@ -238,7 +238,6 @@ public static class PropertyNames
     public const string CurrentNetSpeed = "CurrentNetSpeed";
     public const string CurrentOpenTime = "CurrentOpenTime";
     public const string CurrentPawn = "CurrentPawn";
-    public const string CurrentPlates = "CurrentPlates";
     public const string CurrentPredictionKey = "CurrentPredictionKey";
     public const string CurrentProgress = "CurrentProgress";
     public const string CurrentSlotIndex = "CurrentSlotIndex";
@@ -444,7 +443,6 @@ public static class PropertyNames
     public const string HealthChangeType = "HealthChangeType";
     public const string HealthDelta = "HealthDelta";
     public const string HealthLossPerMetre = "HealthLossPerMetre";
-    public const string HealthPerPlate = "HealthPerPlate";
     public const string HeatBaseline = "HeatBaseline";
     public const string HighestAllowedLocoMode = "HighestAllowedLocoMode";
     public const string Hit = "Hit";

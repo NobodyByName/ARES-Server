@@ -66,7 +66,7 @@ public static class GameReplication
         ];
 }
 
-/// <summary>Entries 0 to 246 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 245 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart0
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -92,13 +92,11 @@ internal static class GameReplicationPropertiesPart0
         new("/Script/Angelscript.AreaAnnouncementInfoData.ParentAreaText", PropertyKind.TextProperty, "FText", (PropertyFlags)0x5UL) { LayoutIndex = 1 },
         new("/Script/Angelscript.AreaAnnouncementInfoData.ThreatLevel", PropertyKind.EnumProperty, "EPointOfInterestEnemyThreatLevel", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 2, TypePath = "/Script/Angelscript.EPointOfInterestEnemyThreatLevel", Underlying = "/Script/Angelscript.AreaAnnouncementInfoData.ThreatLevel.UnderlyingType" },
         new("/Script/Angelscript.AreaAnnouncementInfoData.ThreatLevel.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
-        new("/Script/Angelscript.ArmorDataEORD.ArmorAssetID", PropertyKind.Int64Property, "int64", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 6 },
-        new("/Script/Angelscript.ArmorDataEORD.ArmorDelta", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 2 },
-        new("/Script/Angelscript.ArmorDataEORD.CurrentHealth", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 1 },
-        new("/Script/Angelscript.ArmorDataEORD.CurrentPlates", PropertyKind.IntProperty, "int32", (PropertyFlags)0x8001040000205UL),
-        new("/Script/Angelscript.ArmorDataEORD.DamageMitigatedByArmor", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 3 },
-        new("/Script/Angelscript.ArmorDataEORD.HealthPerPlate", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 4 },
-        new("/Script/Angelscript.ArmorDataEORD.MaxArmorValue", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 5 },
+        new("/Script/Angelscript.ArmorDataEORD.ArmorAssetID", PropertyKind.Int64Property, "int64", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 4 },
+        new("/Script/Angelscript.ArmorDataEORD.ArmorDelta", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 1 },
+        new("/Script/Angelscript.ArmorDataEORD.CurrentHealth", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL),
+        new("/Script/Angelscript.ArmorDataEORD.DamageMitigatedByArmor", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 2 },
+        new("/Script/Angelscript.ArmorDataEORD.MaxArmorValue", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 3 },
         new("/Script/Angelscript.ArmorOverTimeConfig.ArmorPerSecond", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040010205UL),
         new("/Script/Angelscript.ArmorOverTimeConfig.InitialExtraDelay", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040010205UL) { LayoutIndex = 2 },
         new("/Script/Angelscript.ArmorOverTimeConfig.ReceivePeriod", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040010205UL) { LayoutIndex = 1 },
@@ -318,15 +316,15 @@ internal static class GameReplicationPropertiesPart0
         new("/Script/Angelscript.EmoteDialogueData.EmoteAssetId", PropertyKind.Int64Property, "int64", (PropertyFlags)0x8001040000205UL),
         new("/Script/Angelscript.EmoteDialogueData.QuickReplyState", PropertyKind.EnumProperty, "EEmoteQuickReplyDialogueState", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 1, TypePath = "/Script/Angelscript.EEmoteQuickReplyDialogueState", Underlying = "/Script/Angelscript.EmoteDialogueData.QuickReplyState.UnderlyingType" },
         new("/Script/Angelscript.EmoteDialogueData.QuickReplyState.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
+        new("/Script/Angelscript.EmoteDialogueData.ServerTimeStamp", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 2 },
     ];
 }
 
-/// <summary>Entries 247 to 460 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 246 to 458 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart1
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
     [
-        new("/Script/Angelscript.EmoteDialogueData.ServerTimeStamp", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 2 },
         new("/Script/Angelscript.EmoteQuickReplyServerData.BroadcastType", PropertyKind.EnumProperty, "EPioneerPingBroadcastType", (PropertyFlags)0x8001040002200UL) { LayoutIndex = 1, TypePath = "/Script/Angelscript.EPioneerPingBroadcastType", Underlying = "/Script/Angelscript.EmoteQuickReplyServerData.BroadcastType.UnderlyingType" },
         new("/Script/Angelscript.EmoteQuickReplyServerData.BroadcastType.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
         new("/Script/Angelscript.EmoteQuickReplyServerData.ReplyToPlayerId", PropertyKind.IntProperty, "int32", (PropertyFlags)0x8001040002200UL),
@@ -543,7 +541,7 @@ internal static class GameReplicationPropertiesPart1
     ];
 }
 
-/// <summary>Entries 461 to 654 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 459 to 652 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart2
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -745,7 +743,7 @@ internal static class GameReplicationPropertiesPart2
     ];
 }
 
-/// <summary>Entries 655 to 911 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 653 to 909 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart3
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -941,7 +939,7 @@ internal static class GameReplicationPropertiesPart3
         new("/Script/Angelscript.PlayerDamagedInfoEORD.BodyPartHit.UnderlyingType", PropertyKind.ByteProperty, "uint8", (PropertyFlags)0x8001040000200UL),
         new("/Script/Angelscript.PlayerDamagedInfoEORD.ConstructAssetID", PropertyKind.Int64Property, "int64", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 1 },
         new("/Script/Angelscript.PlayerDamagedInfoEORD.ConstructSpawnID", PropertyKind.IntProperty, "int32", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 2 },
-        new("/Script/Angelscript.PlayerDamagedInfoEORD.CurrentArmorData", PropertyKind.StructProperty, "FArmorDataEORD", (PropertyFlags)0x5UL) { LayoutIndex = 13, TypePath = "/Script/Angelscript.ArmorDataEORD", StructFlags = (StructFlags)0x1000U, Children = ["/Script/Angelscript.ArmorDataEORD.CurrentPlates", "/Script/Angelscript.ArmorDataEORD.CurrentHealth", "/Script/Angelscript.ArmorDataEORD.ArmorDelta", "/Script/Angelscript.ArmorDataEORD.DamageMitigatedByArmor", "/Script/Angelscript.ArmorDataEORD.HealthPerPlate", "/Script/Angelscript.ArmorDataEORD.MaxArmorValue", "/Script/Angelscript.ArmorDataEORD.ArmorAssetID"] },
+        new("/Script/Angelscript.PlayerDamagedInfoEORD.CurrentArmorData", PropertyKind.StructProperty, "FArmorDataEORD", (PropertyFlags)0x5UL) { LayoutIndex = 13, TypePath = "/Script/Angelscript.ArmorDataEORD", StructFlags = (StructFlags)0x1000U, Children = ["/Script/Angelscript.ArmorDataEORD.CurrentHealth", "/Script/Angelscript.ArmorDataEORD.ArmorDelta", "/Script/Angelscript.ArmorDataEORD.DamageMitigatedByArmor", "/Script/Angelscript.ArmorDataEORD.MaxArmorValue", "/Script/Angelscript.ArmorDataEORD.ArmorAssetID"] },
         new("/Script/Angelscript.PlayerDamagedInfoEORD.CurrentHealth", PropertyKind.DoubleProperty, "double", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 11 },
         new("/Script/Angelscript.PlayerDamagedInfoEORD.DamagingItemAssetID", PropertyKind.Int64Property, "int64", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 14 },
         new("/Script/Angelscript.PlayerDamagedInfoEORD.EnvironmentalDamageSourceID", PropertyKind.Int64Property, "int64", (PropertyFlags)0x8001040000205UL) { LayoutIndex = 3 },
@@ -1010,7 +1008,7 @@ internal static class GameReplicationPropertiesPart3
     ];
 }
 
-/// <summary>Entries 912 to 1180 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 910 to 1178 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart4
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1287,7 +1285,7 @@ internal static class GameReplicationPropertiesPart4
     ];
 }
 
-/// <summary>Entries 1181 to 1454 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1179 to 1452 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart5
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1569,7 +1567,7 @@ internal static class GameReplicationPropertiesPart5
     ];
 }
 
-/// <summary>Entries 1455 to 1699 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1453 to 1697 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart6
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1822,7 +1820,7 @@ internal static class GameReplicationPropertiesPart6
     ];
 }
 
-/// <summary>Entries 1700 to 1864 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1698 to 1862 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart7
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
@@ -1995,7 +1993,7 @@ internal static class GameReplicationPropertiesPart7
     ];
 }
 
-/// <summary>Entries 1865 to 1979 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 1863 to 1977 of the properties of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationPropertiesPart8
 {
     public static IReadOnlyList<PropertyDefinition> Entries { get; } =
