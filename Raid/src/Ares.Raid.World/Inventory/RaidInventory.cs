@@ -284,6 +284,13 @@ public sealed partial class RaidInventory
     {
         ArgumentNullException.ThrowIfNull(command);
         command = Resolve(command);
+
+        // The slot of the open world container of a move between it and the player's own.
+        ItemContainerSlot? world = command.Type is not (InventoryCommandType.SwapItems or InventoryCommandType.SplitItems) || command.From.Parent == command.To.Parent ? null
+            : command.From.Parent.Id == OpenLoot ? command.From
+            : command.To.Parent.Id == OpenLoot ? command.To
+            : null;
+        ContainerItem? offered = world is { } there && Valid(there) ? Containers[there.Parent.Id].Items[there.Index] : null;
         rejection = command.Type switch
         {
             InventoryCommandType.SwapItems => Swap(command),
@@ -295,12 +302,20 @@ public sealed partial class RaidInventory
         {
             UnloadExcessRounds(command.From.Parent.Id);
             UnloadExcessRounds(command.To.Parent.Id);
+            if (offered is not null && Containers[world!.Value.Parent.Id].Items[world.Value.Index] is var left
+                && offered.Amount - (left?.Id == offered.Id ? left.Amount : 0) is > 0 and var taken)
+            {
+                Taken?.Invoke(offered, taken);
+            }
         }
 
         Version++;
         Blackboard = EncodeContainers(Version);
         return rejection is null;
     }
+
+    /// <summary>Called when the player took an amount of an item from the world: out of the open container, or picked up.</summary>
+    internal Action<ContainerItem, int>? Taken { get; set; }
 
     /// <summary>The searched world container the player has open, as an extra container after the player's own.</summary>
     public int? OpenLoot { get; private set; }

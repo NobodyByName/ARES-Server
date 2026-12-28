@@ -39,7 +39,7 @@ public sealed partial class RaidWorld
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
-        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
+        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag) { Item = shot.Firearm };
         Ignite(victim, hit.Shooter, shot, shown);
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
@@ -184,7 +184,10 @@ public sealed partial class RaidWorld
         }
 
         PlayerHitSource shown = new(hit.Shooter.Pawn, null, null, hit.Origin, hit.Impact, hit.Normal,
-            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag);
+            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag)
+        {
+            Item = hit.Shot.Firearm,
+        };
         PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter.Id} ({hit.Shot.Firearm}{(hit.Exploded ? " explosion" : "")})"), shown,
             attacker: hit.Shooter.Id == player.Id ? null : hit.Shooter.Id);
     }

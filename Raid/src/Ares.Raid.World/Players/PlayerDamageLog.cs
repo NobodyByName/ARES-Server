@@ -20,6 +20,9 @@ public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPl
     /// <summary>The raid's player damage events, oldest first.</summary>
     public IReadOnlyList<string> Events => _events;
 
+    /// <summary>Called with every hit with damage, once it is applied.</summary>
+    public Action<PlayerDamageTaken>? Taken { get; init; }
+
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
     /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
@@ -74,6 +77,8 @@ public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPl
         {
             _experience.RaiderDamaged(by, player, outcome.HealthDealt, before);
         }
+
+        Taken?.Invoke(new PlayerDamageTaken(player, outcome, shown, cause, attacker, before));
 
         return outcome;
     }

@@ -197,7 +197,7 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Quests = new RaidQuests(GameData.QuestPlaces);
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
-        PlayerDamage = new PlayerDamageLog(Experience, CanHurt);
+        PlayerDamage = new PlayerDamageLog(Experience, CanHurt) { Taken = NoteDamage };
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
@@ -622,6 +622,7 @@ public sealed partial class RaidWorld
                 player.Weapons.Struck = strike => Strike(player, strike);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
                 LifeLog.Watch(player, () => WorldSeconds(Clock()));
+                FollowJourney(player);
                 player.Vitals.Died += death => Plugins.PlayerDied(this, player, death);
                 _playersById.TryAdd(player.Id, player);
             }
@@ -729,6 +730,7 @@ public sealed partial class RaidWorld
         ExtractionStates.Advance(world, PlayersInside);
         Pings.Advance(now);
         AdvanceQuests(now);
+        AdvanceJourneys(now);
     }
 
     // Lets what rested on a part of a door or on something that landed fall once that is gone.

@@ -25,11 +25,13 @@ public sealed partial class RaidInventory
 
         List<ItemContainerState> updated = [.. Containers];
         int taken = item.Amount - Give(updated, item);
-        if (taken > 0)
+        if (taken <= 0)
         {
-            Commit([.. updated]);
+            return taken;
         }
 
+        Commit([.. updated]);
+        Taken?.Invoke(item, taken);
         return taken;
     }
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Players;
 using Ares.Common.Game.Quests;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
@@ -9,18 +10,21 @@ using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Quests;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Pings;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
@@ -290,6 +294,38 @@ public sealed class RaidQuestPlayTests
         Assert.Equal((1, 1), quests.Amount(KillWasp));
         Assert.InRange(quests.Amount(DamageWasps).Total, 1, frame);
         Assert.InRange(quests.Amount(BreakThrusters).Total, 1, 4);
+
+        // The hits are on the player's journey too: all of the ARC's health, dealt with the gun in hand, the last one deadly.
+        IReadOnlyList<JourneyArcHit> hits = player.Member.Journey.ArcHits;
+        Assert.All(hits, hit => Assert.Equal(new JourneyArc(arc.Index, WaspId), hit.Arc));
+        Assert.All(hits, hit => Assert.NotEqual(0, hit.ItemAssetId));
+        Assert.Equal(quests.Amount(DamageWasps).Total, hits.Sum(hit => hit.Damage), 1.0);
+        Assert.Equal([true], hits.Where(hit => hit.Destroyed).Select(hit => hit == hits[^1]));
+    }
+
+    [Fact]
+    public void A_raider_who_bleeds_out_was_killed_by_the_arc_that_downed_them()
+    {
+        ScriptedRaiders raid = Party([Hunt], out ScriptedPlayer player, out _);
+        WorldArc arc = Wasp(raid, player);
+        Vector3D at = player.Member.Spawn.Location;
+        PlayerHitSource source = new(0, arc.Index, null, at with { X = at.X + 500 }, at, default, TestGameData.Data.Names.BulletDamageTag);
+        PlayerHit hit = new([new PlayerDamagePart(ArcDamageType.ArmorBypass, 60)], null);
+
+        _ = player.Raid.PlayerDamage.Apply(player.Member, hit, "wasp", source);
+        _ = player.Raid.PlayerDamage.Apply(player.Member, hit, "wasp", source);
+        Assert.True(player.Member.Vitals.IsDbno);
+        Assert.True(player.Member.Vitals.Kill(PlayerDeathCause.BledOut));
+
+        PlayerJourney journey = player.Member.Journey;
+        Assert.Equal([new JourneyArc(arc.Index, WaspId), new JourneyArc(arc.Index, WaspId)], journey.Hits.Select(taken => taken.Arc!.Value));
+        Assert.Equal([PlayerStateStatus.Alive, PlayerStateStatus.Dbno], journey.Hits.Select(taken => taken.After));
+        Assert.All(journey.Hits, taken => Assert.Null(taken.By));
+        Assert.Same(journey.Hits[1], journey.DownedBy);
+        Assert.Null(journey.Death?.Killer);
+        Dictionary<string, object?> kill = PlayerJourneyTests.Entries(JourneyReport.Of(player.Raid, player.Member), PropertyNames.PlayerKilledArray).Single();
+        Assert.Equal(UniqueNetId.Empty, kill[PropertyNames.InstigatorId]);
+        Assert.Equal(new Dictionary<string, object?> { [PropertyNames.SpawnId] = arc.Index, [PropertyNames.AssetId] = WaspId }, kill[PropertyNames.ConstructId]);
     }
 
     [Fact]

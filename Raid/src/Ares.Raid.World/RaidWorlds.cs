@@ -89,7 +89,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 PowerGeneratorClasses.SwitchStateEnum, PowerGeneratorClasses.EnabledStateEnum, HarvesterClasses.LootStateEnum,
                 HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
                 PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum, LandedProbeClasses.StateEnum, StepOnMineClasses.StateEnum,
-                IceBlockerClasses.StateEnum, IceBlockerClasses.CollisionEnum, IceBlockerClasses.HealthChangeEnum, SignalCircuitClasses.SignalStateEnum],
+                IceBlockerClasses.StateEnum, IceBlockerClasses.CollisionEnum, IceBlockerClasses.HealthChangeEnum, SignalCircuitClasses.SignalStateEnum,
+                JourneyProtocol.RelationEnum, JourneyProtocol.ExtractionPointEventEnum, JourneyProtocol.BodyLocationEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);

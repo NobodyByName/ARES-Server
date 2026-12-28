@@ -193,7 +193,7 @@ public sealed partial class RaidWorld
                 continue;
             }
 
-            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
+            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag) { Item = name };
 
             // What nobody placed has no attacker.
             PlayerDamage.Apply(player, hit, owner.Id == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"player {owner.Id} ({name})"), shown,

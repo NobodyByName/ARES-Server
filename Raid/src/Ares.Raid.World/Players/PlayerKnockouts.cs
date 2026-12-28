@@ -301,6 +301,7 @@ internal sealed class PlayerKnockouts : ITimedFamily
         if (revive)
         {
             RevivesCompleted++;
+            player.Raid.Revived(player.Member, victim);
         }
         else
         {

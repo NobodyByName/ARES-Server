@@ -6,6 +6,7 @@ using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
@@ -225,6 +226,9 @@ public sealed class RaidPlayer
 
     /// <summary>The quests the player is on, which the raid counts until the player's raid ends (<see cref="End"/>).</summary>
     public PlayerQuests Quests { get; }
+
+    /// <summary>The player's way through the raid and what happened to them on it, for their end-of-round screen.</summary>
+    internal PlayerJourney Journey { get; } = new();
 
     /// <summary>How the player's character searches containers, from its skills.</summary>
     public LootRevealModifiers LootReveal { get; set; }

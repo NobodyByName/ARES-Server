@@ -136,7 +136,7 @@ globalThis.AresContent = {
               "name": "End-of-raid results",
               "id": "raid-results",
               "status": "working",
-              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. The experience page is right. The quest progress, the journey and the loadout stay empty, after an extraction as well as after a death."
+              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. The experience page is right. The journey now comes with the map, the player's way and what happened on it, but nobody has seen it in the game yet. The quest progress and the loadout stay empty, after an extraction as well as after a death."
             },
             {
               "name": "Raid timer",
