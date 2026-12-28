@@ -57,33 +57,33 @@ public static class CharactersHairsBatchTwoCatalog
 {
     /// <summary>Both extracted <c>DA_VP_HairColor*</c> definitions in final batch 2.</summary>
     public static ImmutableArray<CharacterHairBatchTwoColorDefinition> HairColors { get; } = [
-        new(
+        new CharacterHairBatchTwoColorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorPink",
             AssetName: "DA_VP_HairColorPink",
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Hair", FilterOnParentMaterial: null),
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Braids", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Hair", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Braids", FilterOnParentMaterial: null),
             ]),
-        new(
+        new CharacterHairBatchTwoColorDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/Materials/HairColors/DA_VP_HairColorRed",
             AssetName: "DA_VP_HairColorRed",
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Hair", FilterOnParentMaterial: null),
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Braids", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Hair", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "M_Braids", FilterOnParentMaterial: null),
             ]),
     ];
 
     /// <summary>All eight extracted skeletal-mesh hair <c>DA_VP_*</c> definitions in final batch 2.</summary>
     public static ImmutableArray<CharacterHairBatchTwoVisualPartDefinition> VisualParts { get; } = [
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/MiddleFade/DA_VP_MiddleFade",
             AssetName: "DA_VP_MiddleFade",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: [
                         "Character.Headgear.CoversHead",
@@ -99,16 +99,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/MohawkMessy/DA_VP_MohawkMessy",
             AssetName: "DA_VP_MohawkMessy",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: [
                         "Character.Headgear.CoversHead",
@@ -122,16 +122,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/Mullet/DA_VP_Mullet",
             AssetName: "DA_VP_Mullet",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: ["Character.Headgear.CoversHead"],
                     QueryTokenStream: [0, 1, 1, 1, 0],
@@ -141,16 +141,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/MulletCurly/DA_VP_MulletCurly",
             AssetName: "DA_VP_MulletCurly",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: [
                         "Character.Headgear.CoversHead",
@@ -164,16 +164,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: ["Character.MorphTarget.default_ears"],
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/PonytailBigCurly/DA_VP_PonytailBigCurly",
             AssetName: "DA_VP_PonytailBigCurly",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: ["Character.Headgear.CoversHead"],
                     QueryTokenStream: [0, 1, 1, 1, 0],
@@ -183,16 +183,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/RecedeMessy/DA_VP_RecedeMessy",
             AssetName: "DA_VP_RecedeMessy",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: [
                         "Character.Headgear.CoversHead",
@@ -206,16 +206,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/ShortUpswept/DA_VP_ShortUpswept",
             AssetName: "DA_VP_ShortUpswept",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: ["Character.Headgear.CoversHead"],
                     QueryTokenStream: [0, 1, 1, 1, 0],
@@ -225,16 +225,16 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_1"),
-        new(
+        new CharacterHairBatchTwoVisualPartDefinition(
             PackagePath: "/Game/Pioneer/Characters/Hairs/ShortWavy/DA_VP_ShortWavy_01",
             AssetName: "DA_VP_ShortWavy_01",
             Mesh: null,
             MaterialOverrideSlots: ["M_Hair"],
             TagOverrides: [
-                new(
+                new CharacterHairBatchTwoTagOverrideDefinition(
                     TokenStreamVersion: 0,
                     TagDictionary: [
                         "Character.Headgear.CoversHead",
@@ -248,7 +248,7 @@ public static class CharactersHairsBatchTwoCatalog
             OverrideAttachment: true,
             BroadcastTags: null,
             MaterialParameterOverrides: [
-                new(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
+                new CharacterHairBatchTwoMaterialParameterOverrideDefinition(MaterialTemplate: null, FilterOnMaterialSlotName: "shader_head_shader", FilterOnParentMaterial: null),
             ],
             VisibilityModifierExportName: "CustomizationVisualPartSetVisibilityModifier_0"),
     ];
