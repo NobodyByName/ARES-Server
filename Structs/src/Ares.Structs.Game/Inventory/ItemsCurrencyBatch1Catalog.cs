@@ -44,7 +44,7 @@ public static class ItemsCurrencyBatch1Catalog
 
     public static ImmutableArray<ItemsCurrencyBatch1Export> Exports { get; } =
         ImmutableArray.Create<ItemsCurrencyBatch1Export>(
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_BaseRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Persistence_Currency_BaseRewardPassPoints",
             ExportIndex: 0,
@@ -67,7 +67,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_BattlePassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Persistence_Currency_BattlePassPoints",
             ExportIndex: 0,
@@ -90,7 +90,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_FlickeringFlamesRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Persistence_Currency_FlickeringFlamesRewardPassPoints",
             ExportIndex: 0,
@@ -113,7 +113,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_FrozenTrailRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Persistence_Currency_FrozenTrailRewardPassPoints",
             ExportIndex: 0,
@@ -136,7 +136,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_LegacyRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Persistence_Currency_LegacyRewardPassPoints",
             ExportIndex: 0,
@@ -159,7 +159,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_MilestonePoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Persistence_Currency_MilestonePoints",
             ExportIndex: 0,
@@ -182,7 +182,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_BaseRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_BaseRewardPassPoints",
             ExportIndex: 0,
@@ -205,7 +205,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Icon_Currency_RewardPassPoints.T_UI_Icon_Currency_RewardPassPoints",
             IconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_BaseRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_BaseRewardPassPoints",
             ExportIndex: 1,
@@ -228,7 +228,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_BattlePassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_BattlePassPoints",
             ExportIndex: 0,
@@ -251,7 +251,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Icon_BattlePassPoints.T_UI_Icon_BattlePassPoints",
             IconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_BattlePassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_BattlePassPoints",
             ExportIndex: 1,
@@ -274,7 +274,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_FlickeringFlamesRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_FlickeringFlamesRewardPassPoints",
             ExportIndex: 0,
@@ -297,7 +297,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Icon_Currency_RewardPassPoints.T_UI_Icon_Currency_RewardPassPoints",
             IconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_FlickeringFlamesRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_FlickeringFlamesRewardPassPoints",
             ExportIndex: 1,
@@ -320,7 +320,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_FrozenTrailRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_FrozenTrailRewardPassPoints",
             ExportIndex: 0,
@@ -343,7 +343,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Icon_Currency_RewardPassPoints.T_UI_Icon_Currency_RewardPassPoints",
             IconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_FrozenTrailRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_FrozenTrailRewardPassPoints",
             ExportIndex: 1,
@@ -366,7 +366,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LegacyRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_LegacyRewardPassPoints",
             ExportIndex: 0,
@@ -389,7 +389,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Icon_Currency_RewardPassPoints.T_UI_Icon_Currency_RewardPassPoints",
             IconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LegacyRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_LegacyRewardPassPoints",
             ExportIndex: 1,
@@ -412,7 +412,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_MilestonePoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_MilestonePoints",
             ExportIndex: 0,
@@ -435,7 +435,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Icon_BattlePassPoints.T_UI_Icon_BattlePassPoints",
             IconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/BattlePassPoints/T_UI_Currency_BattlePassPoints_3d.T_UI_Currency_BattlePassPoints_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_MilestonePoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_UIMetaData_Currency_MilestonePoints",
             ExportIndex: 1,
@@ -458,7 +458,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_ExpeditionReward",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/Expeditions/DA_Persistence_Currency_ExpeditionReward",
             ExportIndex: 0,
@@ -481,7 +481,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_ExpeditionReward",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/Expeditions/DA_UIMetaData_Currency_ExpeditionReward",
             ExportIndex: 0,
@@ -504,7 +504,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/Expeditions/T_UI_Icon_Expedition_Reward.T_UI_Icon_Expedition_Reward",
             IconPath: "/Game/Pioneer/Items/Currency/Expeditions/T_UI_Icon_Expedition_Reward.T_UI_Icon_Expedition_Reward",
             BigIconPath: "/Game/Pioneer/Items/Currency/Expeditions/T_UI_Icon_Expedition_Reward.T_UI_Icon_Expedition_Reward"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_ExpeditionReward",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/Expeditions/DA_UIMetaData_Currency_ExpeditionReward",
             ExportIndex: 1,
@@ -527,7 +527,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_Hard",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/HardCurrency/DA_Persistence_Currency_Hard",
             ExportIndex: 0,
@@ -550,7 +550,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_Hard",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/HardCurrency/DA_UIMetaData_Currency_Hard",
             ExportIndex: 0,
@@ -573,7 +573,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/UI/Assets/Icons/T_UI_Icon_Button-State_Currency_Hard.T_UI_Icon_Button-State_Currency_Hard",
             IconPath: "/Game/Pioneer/Items/Currency/HardCurrency/T_UI_Icon_Currency_Hard.T_UI_Icon_Currency_Hard",
             BigIconPath: "/Game/Pioneer/Items/Currency/HardCurrency/T_UI_Icon_Currency_Hard.T_UI_Icon_Currency_Hard"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_Hard",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/HardCurrency/DA_UIMetaData_Currency_Hard",
             ExportIndex: 1,
@@ -596,7 +596,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_LiveEvent03",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Persistence_Currency_LiveEvent03",
             ExportIndex: 0,
@@ -619,7 +619,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_LiveEvent04",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Persistence_Currency_LiveEvent04",
             ExportIndex: 0,
@@ -642,7 +642,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_LiveEvent05",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Persistence_Currency_LiveEvent05",
             ExportIndex: 0,
@@ -665,7 +665,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_LiveEvent06",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Persistence_Currency_LiveEvent06",
             ExportIndex: 0,
@@ -688,7 +688,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_LiveEventCurrency",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Persistence_Currency_LiveEventCurrency",
             ExportIndex: 0,
@@ -711,7 +711,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_WinterEvent",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Persistence_Currency_WinterEvent",
             ExportIndex: 0,
@@ -734,7 +734,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent03",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent03",
             ExportIndex: 0,
@@ -757,7 +757,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             IconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             BigIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent03",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent03",
             ExportIndex: 1,
@@ -780,7 +780,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent04",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent04",
             ExportIndex: 0,
@@ -803,7 +803,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             IconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             BigIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent04",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent04",
             ExportIndex: 1,
@@ -826,7 +826,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent05",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent05",
             ExportIndex: 0,
@@ -849,7 +849,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             IconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             BigIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent05",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent05",
             ExportIndex: 1,
@@ -872,7 +872,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent06",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent06",
             ExportIndex: 0,
@@ -895,7 +895,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             IconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             BigIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEvent06",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEvent06",
             ExportIndex: 1,
@@ -918,7 +918,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEventCurrency",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEventCurrency",
             ExportIndex: 0,
@@ -941,7 +941,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             IconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             BigIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_LiveEventCurrency",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_LiveEventCurrency",
             ExportIndex: 1,
@@ -964,7 +964,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_WinterEvent",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_WinterEvent",
             ExportIndex: 0,
@@ -987,7 +987,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency.T_UI_Icon_CommunityEvent_Currency",
             IconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency_Color.T_UI_Icon_CommunityEvent_Currency_Color",
             BigIconPath: "/Game/Pioneer/Items/Currency/LiveEventCurrency/T_UI_Icon_CommunityEvent_Currency_Color.T_UI_Icon_CommunityEvent_Currency_Color"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_WinterEvent",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_UIMetaData_Currency_WinterEvent",
             ExportIndex: 1,
@@ -1010,7 +1010,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_ResearchPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/ResearchPoints/DA_Persistence_Currency_ResearchPoints",
             ExportIndex: 0,
@@ -1033,7 +1033,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_ResearchPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/ResearchPoints/DA_UIMetaData_Currency_ResearchPoints",
             ExportIndex: 0,
@@ -1056,7 +1056,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/Items/Currency/ResearchPoints/T_UI_Icon_Currency_ResearchPoints.T_UI_Icon_Currency_ResearchPoints",
             IconPath: "/Game/Pioneer/Items/Currency/ResearchPoints/T_UI_Icon_Currency_ResearchPoints.T_UI_Icon_Currency_ResearchPoints",
             BigIconPath: "/Game/Pioneer/Items/Currency/ResearchPoints/T_UI_Icon_Currency_ResearchPoints.T_UI_Icon_Currency_ResearchPoints"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_ResearchPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/ResearchPoints/DA_UIMetaData_Currency_ResearchPoints",
             ExportIndex: 1,
@@ -1079,7 +1079,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_SkillPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SkillPoints/DA_Persistence_Currency_SkillPoints",
             ExportIndex: 0,
@@ -1102,7 +1102,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SkillPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SkillPoints/DA_UIMetaData_Currency_SkillPoints",
             ExportIndex: 0,
@@ -1125,7 +1125,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/UI/Assets/Icons/T_UI_Icon_LevelUp.T_UI_Icon_LevelUp",
             IconPath: "/Game/Pioneer/Items/Currency/SkillPoints/T_UI_Currency_Skillpoint_3d.T_UI_Currency_Skillpoint_3d",
             BigIconPath: "/Game/Pioneer/Items/Currency/SkillPoints/T_UI_Currency_Skillpoint_3d.T_UI_Currency_Skillpoint_3d"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SkillPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SkillPoints/DA_UIMetaData_Currency_SkillPoints",
             ExportIndex: 1,
@@ -1148,7 +1148,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_SubwayPromoA",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_Persistence_Currency_SubwayPromoA",
             ExportIndex: 0,
@@ -1171,7 +1171,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_SubwayPromoB",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_Persistence_Currency_SubwayPromoB",
             ExportIndex: 0,
@@ -1194,7 +1194,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_Persistence_Currency_SubwayPromoC",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_Persistence_Currency_SubwayPromoC",
             ExportIndex: 0,
@@ -1217,7 +1217,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SubwayPromoA",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_UIMetaData_Currency_SubwayPromoA",
             ExportIndex: 0,
@@ -1240,7 +1240,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency",
             IconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency",
             BigIconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SubwayPromoA",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_UIMetaData_Currency_SubwayPromoA",
             ExportIndex: 1,
@@ -1263,7 +1263,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SubwayPromoB",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_UIMetaData_Currency_SubwayPromoB",
             ExportIndex: 0,
@@ -1286,7 +1286,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency",
             IconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency",
             BigIconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SubwayPromoB",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_UIMetaData_Currency_SubwayPromoB",
             ExportIndex: 1,
@@ -1309,7 +1309,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: null,
             IconPath: null,
             BigIconPath: null),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SubwayPromoC",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_UIMetaData_Currency_SubwayPromoC",
             ExportIndex: 0,
@@ -1332,7 +1332,7 @@ public static class ItemsCurrencyBatch1Catalog
             TinyIconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency",
             IconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency",
             BigIconPath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Currency.T_UI_ItemCategory_Currency"),
-        new(
+        new ItemsCurrencyBatch1Export(
             AssetName: "DA_UIMetaData_Currency_SubwayPromoC",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/SubwayPromotion/DA_UIMetaData_Currency_SubwayPromoC",
             ExportIndex: 1,
