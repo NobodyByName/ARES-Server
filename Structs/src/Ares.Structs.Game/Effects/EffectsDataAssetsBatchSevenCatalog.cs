@@ -69,7 +69,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -86,7 +86,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -103,7 +103,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -120,7 +120,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -137,7 +137,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -154,7 +154,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -171,7 +171,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -188,7 +188,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -205,12 +205,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_SteamPressure_Wasabi.PSN_SteamPressure_Wasabi"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -228,12 +228,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 62,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_Internal_Junk.PSN_Internal_Junk"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -251,12 +251,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 52,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_Internal_Junk.PSN_Internal_Junk"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -274,12 +274,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 52,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_PartDestruction_Heavy.PSN_PartDestruction_Heavy"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -297,12 +297,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 62,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_Wasabi_PartDestruction.PSN_Wasabi_PartDestruction"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -320,12 +320,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 62,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_PartDestruction_XS.PSN_PartDestruction_XS"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -343,7 +343,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -360,7 +360,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -377,7 +377,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -394,7 +394,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -411,7 +411,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -428,12 +428,12 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1081,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/Footplants/NS_Footplant_XSmall_Default.NS_Footplant_XSmall_Default"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSevenAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 30,
@@ -441,42 +441,42 @@ public static class EffectsDataAssetsBatchSevenCatalog
                 FadeOutTime: null,
                 SurfaceTypeMappings:
                 [
-                    new("SurfaceType1", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType2", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType3", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType4", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass"),
-                    new("SurfaceType5", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType6", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType7", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType8", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType9", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Water.Tick_Step_Water"),
-                    new("SurfaceType10", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType11", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_WoodenFloor.Tick_Step_WoodenFloor"),
-                    new("SurfaceType12", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType13", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType14", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType15", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType16", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType17", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass"),
-                    new("SurfaceType18", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType19", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType20", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType21", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType22", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType23", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType24", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass"),
-                    new("SurfaceType25", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType26", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType27", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_ChainLinkFence.Tick_Step_ChainLinkFence"),
-                    new("SurfaceType28", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType29", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType30", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_WoodenFloor.Tick_Step_WoodenFloor"),
-                    new("SurfaceType31", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
-                    new("SurfaceType32", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType33", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_WoodenFloor.Tick_Step_WoodenFloor"),
-                    new("SurfaceType34", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType35", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
-                    new("SurfaceType36", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass")
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType1", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType2", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType3", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType4", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType5", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType6", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType7", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType8", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType9", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Water.Tick_Step_Water"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType10", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType11", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_WoodenFloor.Tick_Step_WoodenFloor"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType12", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType13", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType14", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType15", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType16", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType17", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType18", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType19", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType20", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType21", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType22", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType23", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType24", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType25", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType26", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType27", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_ChainLinkFence.Tick_Step_ChainLinkFence"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType28", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType29", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType30", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_WoodenFloor.Tick_Step_WoodenFloor"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType31", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_DirtSurface.Tick_Step_DirtSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType32", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType33", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_WoodenFloor.Tick_Step_WoodenFloor"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType34", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType35", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_HardSurface.Tick_Step_HardSurface"),
+                    new EffectBatchSevenAudioSurfaceTypeMapping("SurfaceType36", "/Game/Pioneer/Audio/Drones/Tick/Tick_Step_Grass.Tick_Step_Grass")
                 ]),
             DecalSettings: null,
             CameraShakeSettings: null,
@@ -489,7 +489,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -506,7 +506,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -523,7 +523,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -540,7 +540,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -557,7 +557,7 @@ public static class EffectsDataAssetsBatchSevenCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSevenNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
