@@ -576,13 +576,13 @@ public sealed class WorldPickups
     // rounds in the clip only with a clip.
     private static PickupItem Item(ContainerItem item, bool clip)
     {
-        int durability = (int)Math.Round(item.Durability * InventoryBlackboard.DurabilityScale);
+        sbyte durability = ItemDurability.Quantize(item.Durability);
         return new PickupItem
         {
             DataAssetIndex = item.AssetIndex,
             Quality = checked((sbyte)item.Quality),
             Amount = item.Amount,
-            QuantizedDurability = durability < InventoryBlackboard.DurabilityScale ? (sbyte)durability : null,
+            QuantizedDurability = durability < ItemDurability.Full ? durability : null,
             AmmoInClip = clip ? checked((ushort)item.AmmoInClip) : null,
             Guid = item.Id,
         };
