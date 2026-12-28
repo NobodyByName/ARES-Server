@@ -129,7 +129,7 @@ public sealed class MovableLiftReaderTests
             exports.AddRange(
             [
                 (lift.Actor, PersistentLevel, Import(package, package), 0,
-                    lift.Start == MovablePlatformState.Start ? [] : [.. Header(Member("AMovablePlatform", MovableLiftClasses.StartState)), (byte)lift.Start]),
+                    lift.Start == MovablePlatformState.Start ? Header() : [.. Header(Member("AMovablePlatform", MovableLiftClasses.StartState)), (byte)lift.Start]),
                 (Mesh, outer, scene, 0, [.. Header(SceneComponentMembers.RelativeLocation), .. Vector(0, 0, 500), .. new byte[ComponentNativeData.HeadSize]]),
                 (MovableLiftClasses.Animation, outer, animation, 0, Animation(Track(actor + MeshOffset, actor + CurveOffset))),
                 (Curve, PackageObjectIndex.Null, PackageObjectIndex.Null, 0, RisingCurve()),
