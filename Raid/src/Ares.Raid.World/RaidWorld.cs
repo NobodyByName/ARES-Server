@@ -81,7 +81,7 @@ public sealed partial class RaidWorld
         PowerStationCatalog = worlds.PowerStations;
         PowerStations = PowerStationStates.Of(map.PowerStations, map.Doors, DoorStates, ActiveDataLayers, TakeForPowerStation);
         SignalCircuitCatalog = worlds.SignalCircuits;
-        SignalCircuits = SignalCircuitStates.Of(map.SignalCircuits, map.Doors, DoorStates, ActiveDataLayers, TakeForSignalDropzone);
+        SignalCircuits = SignalCircuitStates.Of(map.SignalCircuits, map.Doors, DoorStates, ActiveDataLayers, TakeForSignalDropzone, seed);
         FlashFreezeCatalog = worlds.FlashFreezes;
         FlashFreezes = BringsFlashFreezes(GameData, round) ? new FlashFreezeStates(map.FlashFreezes!, GameData.FlashFreezes.WarningSeconds, map.Doors, DoorStates, seed) : null;
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);

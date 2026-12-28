@@ -126,7 +126,7 @@ public sealed class ChannelLayout
     /// <param name="landedProbes">Number of ARC Probes that land during the raid.</param>
     /// <param name="iceBlockers">Number of walls of ice.</param>
     /// <param name="powerStations">Number of power stations.</param>
-    /// <param name="signalDevices">Number of signal drop zones and relays.</param>
+    /// <param name="signalDevices">Number of signal drop zones, relays and buttons.</param>
     /// <param name="lifts">Number of lifts.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
@@ -357,7 +357,7 @@ public sealed class ChannelLayout
     /// <summary>The map's power stations, one channel each.</summary>
     public ChannelRange PowerStations { get; }
 
-    /// <summary>The drop zones and relays of the map's signal circuits, one channel each.</summary>
+    /// <summary>The drop zones, relays and buttons of the map's signal circuits, one channel each.</summary>
     public ChannelRange SignalDevices { get; }
 
     /// <summary>The map's lifts, one channel each with their buttons; none on a map without any.</summary>

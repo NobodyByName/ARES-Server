@@ -68,6 +68,12 @@ globalThis.AresContent = {
               "note": "A fuel cell or a crate put into a power station gives its doors power, on Stella Montis, the Dam and the Blue Gate. The big ones take three. The three fuse boxes of the Blue Gate's Ancient Fort open their door together; the stations of Stella Montis and the Dam are not yet shown in a live run. Whether the doors of Stella Montis and the Dam get power at the last cell or once the hatch is shut isn't known. Stations that power something other than doors, such as on Riven Tides, do nothing yet."
             },
             {
+              "name": "Hidden door buttons",
+              "id": "hidden-buttons",
+              "status": "present",
+              "note": "Four buttons around the Blue Gate's Raider's Refuge, each at another place in every raid, open the hatch of its cellar once all are pressed; the lamps beside it count them. Not yet shown in a live run. The buttons of other puzzles do nothing yet."
+            },
+            {
               "name": "Birds",
               "id": "birds",
               "status": "present",

@@ -31,7 +31,7 @@ internal sealed class PlayerFamilies
             new PlayerPowerCircuits(raid.Channels.PowerDevices),
             new PlayerPowerGenerators(raid.Channels.Generators),
             new PlayerPowerStations(raid.Channels.PowerStations),
-            new PlayerSignalCircuits(raid.Channels.SignalDevices),
+            new PlayerSignalCircuits(raid.Channels.SignalDevices, raid.SignalCircuits?.PlacedCount ?? 0),
             new PlayerZiplineLaunchers(raid.Channels.ZiplineLaunchers, raid.Channels.LaunchedZiplines),
             new PlayerBridges(raid.Channels.Bridges, raid.Channels.BridgeLevers),
             new PlayerLifts(raid.Channels.Lifts, raid.Lifts, raid.LiftCatalog),
