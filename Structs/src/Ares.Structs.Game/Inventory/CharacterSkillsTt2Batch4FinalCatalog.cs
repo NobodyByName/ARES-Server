@@ -167,7 +167,7 @@ public static class CharacterSkillsTt2Batch4FinalCatalog
         OuterMetaDataProperties: null);
 
     /// <summary><c>DA_UIMetaData_CharacterSkillReducedDBNODamage</c>.</summary>
-    public static CharacterSkillTt2Batch4Entry CharacterSkillReducedDBNODamage { get; } = new(
+    public static CharacterSkillTt2Batch4Entry CharacterSkillReducedDbnoDamage { get; } = new(
         Name: "DA_UIMetaData_CharacterSkillReducedDBNODamage",
         DataAssetPackage: "/Game/Pioneer/CharacterSkills/TT2/DA_UIMetaData_CharacterSkillReducedDBNODamage",
         MetaDataExportName: "UICharacterSkillMetaDataItem_0",
@@ -181,7 +181,7 @@ public static class CharacterSkillsTt2Batch4FinalCatalog
         OuterMetaDataProperties: null);
 
     /// <summary><c>DA_UIMetaData_CharacterSkillReducedAIAccuracy</c>.</summary>
-    public static CharacterSkillTt2Batch4Entry CharacterSkillReducedAIAccuracy { get; } = new(
+    public static CharacterSkillTt2Batch4Entry CharacterSkillReducedAiAccuracy { get; } = new(
         Name: "DA_UIMetaData_CharacterSkillReducedAIAccuracy",
         DataAssetPackage: "/Game/Pioneer/CharacterSkills/TT2/DA_UIMetaData_CharacterSkillReducedAIAccuracy",
         MetaDataExportName: "UICharacterSkillMetaDataItem_0",
@@ -347,8 +347,8 @@ public static class CharacterSkillsTt2Batch4FinalCatalog
         CharacterSkillSprintDodgeRollSprintStamina,
         CharacterSkillSlideFriction,
         CharacterSkillReducedWeaponEncumbrance,
-        CharacterSkillReducedDBNODamage,
-        CharacterSkillReducedAIAccuracy,
+        CharacterSkillReducedDbnoDamage,
+        CharacterSkillReducedAiAccuracy,
         CharacterSkillRecoveryRollWindow,
         CharacterSkillOverencumberedStaminaRegen,
         CharacterSkillMineDisarm,
