@@ -134,7 +134,7 @@ public sealed record GroundPhysicsMovementDefinition(
     string? AlwaysActivateWithTag,
     bool? AlwaysBalanceRoll,
     double? MaximumTurningVelocity,
-    double? PidKP,
+    double? PidKp,
     double? PidMaxOutput,
     double? PidIntegralDecay,
     double? CacheDistanceSquared,
@@ -241,13 +241,13 @@ public static class EnemiesSharedCatalog
         EntryName: "C_BasicBot",
         AttributeData:
         [
-            new("Part.Decorator.ID.Frame", 100.0),
-            new("Part.Decorator.ID.Leg", 50.0),
+            new EnemyPartHealthDefinition("Part.Decorator.ID.Frame", 100.0),
+            new EnemyPartHealthDefinition("Part.Decorator.ID.Leg", 50.0),
         ],
         ForceDataGrabs:
         [
-            new("Part.Decorator.ID.Frame", 1.0, 1.0, 1.0, 1.0, 1.0),
-            new("Part.Decorator.ID.Leg", 2.0, 3.0, 4.0, 5.0, 6.0),
+            new EnemyForceDataGrabDefinition("Part.Decorator.ID.Frame", 1.0, 1.0, 1.0, 1.0, 1.0),
+            new EnemyForceDataGrabDefinition("Part.Decorator.ID.Leg", 2.0, 3.0, 4.0, 5.0, 6.0),
         ]);
 
     /// <summary>Behavior utility definition for <c>DA_SnitchPinger_ThrowOff_Utility</c> (undecoded secondary export is <see langword="null"/>).</summary>
@@ -273,10 +273,10 @@ public static class EnemiesSharedCatalog
             0.6,
             null,
             [
-                new("Frame", 0.0, false, 0.5, 0.2, 3.3),
-                new("Leg Part", 0.5, false, 0.5, 0.2, 3.3),
-                new("Head", 0.0, true, 0.5, 0.2, 3.3),
-                new("HeadPivot", 0.0, true, 0.0, 0.2, 3.3),
+                new DismembermentEntryDefinition("Frame", 0.0, false, 0.5, 0.2, 3.3),
+                new DismembermentEntryDefinition("Leg Part", 0.5, false, 0.5, 0.2, 3.3),
+                new DismembermentEntryDefinition("Head", 0.0, true, 0.5, 0.2, 3.3),
+                new DismembermentEntryDefinition("HeadPivot", 0.0, true, 0.0, 0.2, 3.3),
             ]),
         new(
             "DA_LeggedBoss_Dismemberment",
@@ -284,11 +284,11 @@ public static class EnemiesSharedCatalog
             0.5,
             3.0,
             [
-                new("Frame", 0.0, true, 0.0, 0.2, 5.2),
-                new("Leg Part", 0.5, false, 1.0, 2.0, 6.5),
-                new("Scavengeable Part - CORE", 1.0, false, 1.0, 0.2, 4.0),
-                new("Head", 0.0, true, 1.0, 0.2, 1.0),
-                new("Extra HatchFrame", 0.0, true, 0.0, 0.2, 3.3),
+                new DismembermentEntryDefinition("Frame", 0.0, true, 0.0, 0.2, 5.2),
+                new DismembermentEntryDefinition("Leg Part", 0.5, false, 1.0, 2.0, 6.5),
+                new DismembermentEntryDefinition("Scavengeable Part - CORE", 1.0, false, 1.0, 0.2, 4.0),
+                new DismembermentEntryDefinition("Head", 0.0, true, 1.0, 0.2, 1.0),
+                new DismembermentEntryDefinition("Extra HatchFrame", 0.0, true, 0.0, 0.2, 3.3),
             ]),
     ];
 
