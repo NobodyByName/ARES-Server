@@ -61,6 +61,12 @@ matchmaking. Direct-start URLs, scripted travel, map previews and client listen 
 "Ready for review" means that you think it is finished: the description is filled in, the checks below pass, and you
 have read the whole change once yourself. Keep it a draft until then.
 
+A check looks at the description and at the size of the change once a pull request is ready for review. If something is
+missing, or CI or the check of the commit messages fails, it turns the pull request into a draft and says why in a
+comment. Edit the description or push a change, and the comment is updated; when nothing is left, mark the pull request
+as ready again, which runs all checks once more. The check can be wrong, most of all about game data. Say so in a
+comment, and a maintainer takes a look.
+
 ## Commit messages
 
 Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), with the

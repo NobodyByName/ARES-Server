@@ -48,6 +48,8 @@ jobs:
         run: dotnet format whitespace ARES-Server.slnx --verify-no-changes
       - name: Check the content map
         run: node tools/render-content-map.mjs --check
+      - name: Test the pull request check
+        run: node --test tools/check-pull-request.test.mjs
 
   # Drafts are only built and tested; marking one as ready for review starts a new run with the inspection.
   inspect:
