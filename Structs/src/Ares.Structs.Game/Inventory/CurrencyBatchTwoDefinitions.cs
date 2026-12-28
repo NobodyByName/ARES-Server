@@ -25,7 +25,7 @@ public static class CurrencyBatchTwoDefinitions
 {
     public static IReadOnlyList<CurrencyBatchTwoItemDefinition> Items { get; } =
     [
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "LiveEvent05",
             ItemClass: "/Game/Pioneer/Items/Currency/LiveEventCurrency/BP_Item_Currency_LiveEvent05.BP_Item_Currency_LiveEvent05_C",
             Weight: null,
@@ -37,7 +37,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.1.26"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "LiveEvent06",
             ItemClass: "/Game/Pioneer/Items/Currency/LiveEventCurrency/BP_Item_Currency_LiveEvent06.BP_Item_Currency_LiveEvent06_C",
             Weight: null,
@@ -49,7 +49,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.1.42"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "LiveEventCurrency",
             ItemClass: "/Game/Pioneer/Items/Currency/LiveEventCurrency/BP_Item_Currency_LiveEvent.BP_Item_Currency_LiveEvent_C",
             Weight: null,
@@ -61,7 +61,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.Base"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "WinterEvent",
             ItemClass: "/Game/Pioneer/Items/Currency/LiveEventCurrency/BP_Item_Currency_WinterEvent.BP_Item_Currency_WinterEvent_C",
             Weight: null,
@@ -73,7 +73,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.1.7"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "ResearchPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/ResearchPoints/BP_Item_Currency_ResearchPoints.BP_Item_Currency_ResearchPoints_C",
             Weight: null,
@@ -85,7 +85,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.2.0"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "SkillPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/SkillPoints/BP_Item_Currency_SkillPoints.BP_Item_Currency_SkillPoints_C",
             Weight: null,
@@ -97,7 +97,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.Base"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "SubwayPromoA",
             ItemClass: "/Game/Pioneer/Items/Currency/SubwayPromotion/BP_Item_Currency_SubwayPromoA.BP_Item_Currency_SubwayPromoA_C",
             Weight: null,
@@ -109,7 +109,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.1.42"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "SubwayPromoB",
             ItemClass: "/Game/Pioneer/Items/Currency/SubwayPromotion/BP_Item_Currency_SubwayPromoB.BP_Item_Currency_SubwayPromoB_C",
             Weight: null,
@@ -121,7 +121,7 @@ public static class CurrencyBatchTwoDefinitions
             InventoryItemTypeTags: null,
             Tags: ["Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.1.42"],
             DevelopmentAvailability: 2),
-        new CurrencyBatchTwoItemDefinition(
+        new(
             TechnicalName: "SubwayPromoC",
             ItemClass: "/Game/Pioneer/Items/Currency/SubwayPromotion/BP_Item_Currency_SubwayPromoC.BP_Item_Currency_SubwayPromoC_C",
             Weight: null,
