@@ -11,6 +11,8 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 public sealed partial class PlayerChannels
 {
+    private int _healingCloudSequence;
+
     // The classes of the healing items' effects that last, each once: the heals over time, then those that give stamina.
     private string[] HealingEffectClasses =>
     [
@@ -29,9 +31,10 @@ public sealed partial class PlayerChannels
             return;
         }
 
-        if (_member.RevivalCloud?.TakeEffectDuration() is { } cloudDuration)
+        if (_member.RevivalCloud is { } cloud && cloud.EffectSequence != _healingCloudSequence)
         {
-            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.HealingCloudEffectCall(cloudDuration).Write));
+            _healingCloudSequence = cloud.EffectSequence;
+            sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.HealingCloudEffectCall(cloud.LastEffectDuration).Write));
         }
 
         IReadOnlyList<HealOverTimeRun> heals = _member.Healing.HealsOverTime;

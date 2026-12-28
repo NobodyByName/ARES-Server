@@ -5,12 +5,12 @@ using Ares.Structs.Game.Characters;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// The healing cloud a character with an augment for it releases when it revives a raider (the skill Cloud of Renewal).
+/// The healing cloud a character with an augment for it releases when revived from being downed (the skill Cloud of Renewal).
 /// <para>
 /// Verified from Paks (<c>DA_UIMetaData_CharacterSkill_RevivalTopUp.Modifiers</c> and <c>BP_WItem_HealthCloud</c>):
 /// restores 45 HP over 3 s (1.5 HP every 0.1 s = 15 HP/s) within a 150 cm radius (<c>GasGameplayEffectRadius</c>),
 /// with <c>MaxEffectDuration</c> = 3.1 s and a 45 s cooldown (<c>ThirdModifierValue</c>).
-/// The cloud stays at the fixed location where the revive happened and does not follow the revived raider.
+/// The cloud stays at the fixed location where the revive happened and heals every alive raider inside its radius.
 /// </para>
 /// Times are the raid's world time, in seconds.
 /// <para>Not thread-safe: the raid's game loop owns it.</para>
@@ -31,6 +31,12 @@ public sealed class RevivalHealingCloud
     private int _ticksApplied;
     private double _readyAt = double.NegativeInfinity;
     private double? _pendingEffectDuration;
+
+    /// <summary>Monotonically increasing count of healing cloud triggers for replication to owner and observers.</summary>
+    public int EffectSequence { get; private set; }
+
+    /// <summary>Duration of the latest triggered cloud effect, in seconds.</summary>
+    public double LastEffectDuration { get; private set; }
 
     /// <summary>Starts with no cloud running and cooldown ready.</summary>
     /// <param name="rules">Verified Cloud of Renewal parameters from <c>content/augment-skills.json</c>.</param>
@@ -130,13 +136,11 @@ public sealed class RevivalHealingCloud
         }
     }
 
-    private bool IsInCloud()
-    {
-        if (_center is not { } center || _targetPosition?.Invoke() is not { } position)
-        {
-            return true;
-        }
+    private bool IsInCloud() =>
+        _center is not { } center || _targetPosition?.Invoke() is not { } position || IsWithinRadius(center, position);
 
+    private bool IsWithinRadius(Vector3D center, Vector3D position)
+    {
         double dx = position.X - center.X;
         double dy = position.Y - center.Y;
         double dz = position.Z - center.Z;

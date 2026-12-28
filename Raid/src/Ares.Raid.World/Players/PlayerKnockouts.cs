@@ -301,11 +301,8 @@ internal sealed class PlayerKnockouts : ITimedFamily
         if (revive)
         {
             RevivesCompleted++;
-            player.Member.RevivalCloud?.Trigger(
-                victim.Vitals,
-                player.Raid.WorldSeconds(now),
-                victim.Motion?.Motion.Position,
-                () => victim.Motion?.Motion.Position);
+            player.Raid.Revived(player.Member, victim);
+            victim.RevivalCloud?.Trigger(victim.Vitals, player.Raid.WorldSeconds(now), victim.Motion?.Motion.Position);
         }
         else
         {
@@ -319,11 +316,11 @@ internal sealed class PlayerKnockouts : ITimedFamily
     }
 
     // Whether this player may knock out a downed character now: it is downed with nobody else knocking it out or reviving
-    // it, it is not in this player's squad (the knockout's access is for players outside the squad), the raid is not a
-    // ceasefire, and this player is within reach.
+    // it, it is not in this player's squad (the knockout's access is for players outside the squad), this player is within
+    // reach, it is not invulnerable and they may hurt it.
     private static bool MayKnockOut(IPlayerChannelsContext player, RaidPlayer victim) =>
-        !player.Raid.Ceasefire && victim.Vitals is { IsDbno: true, Knockout: null, Reviving: null } && player.Raid.State.FindPlayer(victim.Id) is { } actors
-        && actors.Squad != player.Player.Squad && InReach(player, victim);
+        victim is { Invulnerable: false, Vitals: { IsDbno: true, Knockout: null, Reviving: null } } && player.Raid.State.FindPlayer(victim.Id) is { } actors
+        && actors.Squad != player.Player.Squad && InReach(player, victim) && player.Raid.CanHurt(player.Member.Id, victim);
 
     // Whether this player may revive a downed character now: it is downed with nobody knocking it out or reviving it, it
     // is in this player's squad, it has a revive duration, and this player is within reach.
