@@ -13,7 +13,7 @@ public sealed class SalvageBatchTwentyFourCatalogTests
         Assert.Equal(10, SalvageBatchTwentyFourCatalog.All.Select(item => item.DataAssetPackage).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(10, SalvageBatchTwentyFourCatalog.All.Select(item => item.ItemClass).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(SalvageBatchTwentyFourCatalog.All, item =>
+        foreach (SalvageBatchTwentyFourDefinition item in SalvageBatchTwentyFourCatalog.All)
         {
             Assert.Equal(14, item.ItemCategory);
             Assert.Equal(12, item.Purpose);
@@ -26,7 +26,7 @@ public sealed class SalvageBatchTwentyFourCatalogTests
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.True(item.DataAssetReadComplete);
             Assert.Null(item.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class SalvageBatchTwentyFourCatalogTests
         Assert.Equal(["Quest.Groups.Items.AscensionModules"], module.QuestTags.Value);
         Assert.Equal("DialogueBucketParameter.Item.AmplificationModuleMKIII", module.DialogueObjectTag);
 
-        SalvageBatchTwentyFourDefinition jewelry = SalvageBatchTwentyFourCatalog.RedCoralJewelry_01;
+        SalvageBatchTwentyFourDefinition jewelry = SalvageBatchTwentyFourCatalog.RedCoralJewelry01;
         Assert.Equal(["Inventory.ItemType.Misc.Trinket"], jewelry.InventoryItemTypeTags);
         Assert.NotNull(jewelry.StaticLootPlacementSocketTags);
         Assert.Contains("Socket.LootCOntainer.Medical.RsrCartShelf", jewelry.StaticLootPlacementSocketTags.Value);
@@ -57,7 +57,7 @@ public sealed class SalvageBatchTwentyFourCatalogTests
             SalvageBatchTwentyFourCatalog.RivenTidesHotelKey1,
             SalvageBatchTwentyFourCatalog.RivenTidesHotelKey2,
             SalvageBatchTwentyFourCatalog.RivenTidesHotelKey3,
-            SalvageBatchTwentyFourCatalog.RivenTidesHotelKey4
+            SalvageBatchTwentyFourCatalog.RivenTidesHotelKey4,
         ];
 
         Assert.All(keys, key =>

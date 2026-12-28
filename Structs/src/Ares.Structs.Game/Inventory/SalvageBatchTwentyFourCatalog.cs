@@ -76,21 +76,21 @@ public static class SalvageBatchTwentyFourCatalog
     [
         "Item.Drop.Type.Salvage.Material.UtilityKey",
         "Item.Drop.Rarity.04Epic",
-        "Item.Drop.Type.Salvage.Key.RivenTides"
+        "Item.Drop.Type.Salvage.Key.RivenTides",
     ];
 
     private static readonly ImmutableArray<string> s_hotelKeyDropTagsGeneric =
     [
         "Item.Drop.Type.Salvage.Material.UtilityKey",
         "Item.Drop.Type.Salvage.Key",
-        "Item.Drop.Rarity.04Epic"
+        "Item.Drop.Rarity.04Epic",
     ];
 
     private static readonly ImmutableArray<string> s_hotelKeyAvoidGroups =
     [
         "Item.Drop.Type.Salvage.Key",
         "Item.Drop.Type.Consumable",
-        "Item.Drop.Type.Equipment"
+        "Item.Drop.Type.Equipment",
     ];
 
     private static readonly ImmutableArray<string> s_hotelKeySocketTags =
@@ -100,7 +100,7 @@ public static class SalvageBatchTwentyFourCatalog
         "Socket.LootContainer.Commercial",
         "Socket.LootContainer.Industrial.Lockers.Door",
         "Socket.LootContainer.Industrial.Crate.TopLid",
-        "Socket.LootContainer.Mechanical.Car01.Trunk"
+        "Socket.LootContainer.Mechanical.Car01.Trunk",
     ];
 
     private static readonly ImmutableArray<string> s_recyclablesAvoidGroups = ["Item.Drop.Type.Salvage.Recyclables"];
@@ -126,7 +126,7 @@ public static class SalvageBatchTwentyFourCatalog
             "Item.Drop.Category.Area.Industrial",
             "Item.Drop.Category.Area.Mechanical",
             "Item.Drop.Type.Salvage.Trinket",
-            "Item.Drop.Tier.Mid"
+            "Item.Drop.Tier.Mid",
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacementSocketTags:
@@ -135,14 +135,14 @@ public static class SalvageBatchTwentyFourCatalog
             "Socket.LootContainer.Commercial",
             "Socket.LootContainer.Residential",
             "Socket.LootContainer.Generic",
-            "Socket.Loot"
+            "Socket.Loot",
         ],
         QuestTags: null,
         Tags:
         [
             "Online.Release.2.3",
             "FE.Actors.RaiderDen.Item.Floor",
-            "FE.Actors.RaiderDen"
+            "FE.Actors.RaiderDen",
         ],
         PickupEffectsImport: -5,
         DropEffectsImport: -4,
@@ -172,7 +172,7 @@ public static class SalvageBatchTwentyFourCatalog
             "Item.Drop.Category.Area.Frigate",
             "Item.Drop.Category.Area.Collector",
             "Item.Drop.Type.Salvage.Ascension.Module",
-            "Item.Drop.Rarity.03Rare"
+            "Item.Drop.Rarity.03Rare",
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacementSocketTags: null,
@@ -188,7 +188,7 @@ public static class SalvageBatchTwentyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>RedCoralJewelry_01 — preserves cooked socket tag casing <c>Socket.LootCOntainer.Medical.RsrCartShelf</c>.</summary>
-    public static SalvageBatchTwentyFourDefinition RedCoralJewelry_01 { get; } = new(
+    public static SalvageBatchTwentyFourDefinition RedCoralJewelry01 { get; } = new(
         Name: "RedCoralJewelry_01",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/RedCoralJewelry_01/DA_Item_Salvage_RedCoralJewelry_01",
         ItemClass: "/Game/Pioneer/Items/Salvage/RedCoralJewelry_01/BP_Item_Salvage_RedCoralJewelry_01.BP_Item_Salvage_RedCoralJewelry_01_C",
@@ -206,7 +206,7 @@ public static class SalvageBatchTwentyFourCatalog
             "Item.Drop.Tier.High",
             "Item.Drop.Category.Area.Residential",
             "Item.Drop.Category.Area.OldWorld",
-            "Item.Drop.Type.Salvage.Trinket.Birdnest"
+            "Item.Drop.Type.Salvage.Trinket.Birdnest",
         ],
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Trinket"],
         StaticLootPlacementSocketTags:
@@ -217,13 +217,13 @@ public static class SalvageBatchTwentyFourCatalog
             "Socket.LootCOntainer.Medical.RsrCartShelf",
             "Socket.LootContainer.Industrial",
             "Socket.LootContainer.Residential",
-            "Socket.LootContainer.OldWorld"
+            "Socket.LootContainer.OldWorld",
         ],
         QuestTags: null,
         Tags:
         [
             "FE.Actors.RaiderDen.Item.Shelf",
-            "Online.Release.Base"
+            "Online.Release.Base",
         ],
         PickupEffectsImport: -5,
         DropEffectsImport: -4,
@@ -252,13 +252,13 @@ public static class SalvageBatchTwentyFourCatalog
         [
             "Item.Drop.Category.Area.Security",
             "Item.Drop.Type.Salvage.Material.Rare",
-            "Item.Drop.Category.Area.Industrial"
+            "Item.Drop.Category.Area.Industrial",
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacementSocketTags:
         [
             "Socket.LootContainer.Security",
-            "Socket.LootContainer.Industrial"
+            "Socket.LootContainer.Industrial",
         ],
         QuestTags: null,
         Tags: s_releaseBaseTags,
@@ -289,21 +289,21 @@ public static class SalvageBatchTwentyFourCatalog
         [
             "Item.Drop.Type.Salvage.Recyclables",
             "Item.Drop.Category.Area.Residential",
-            "Item.Drop.Tier.Low"
+            "Item.Drop.Tier.Low",
         ],
         StaticLootAvoidGroups: s_recyclablesAvoidGroups,
         StaticLootPlacementSocketTags:
         [
             "Socket.LootContainer.Residential",
             "Socket.LootContainer.Commercial",
-            "Socket.Loot"
+            "Socket.Loot",
         ],
         QuestTags: null,
         Tags:
         [
             "FE.Actors.RaiderDen.Item.Shelf",
             "ItemSize.Small",
-            "Online.Release.Base"
+            "Online.Release.Base",
         ],
         PickupEffectsImport: -5,
         DropEffectsImport: -4,
@@ -315,7 +315,7 @@ public static class SalvageBatchTwentyFourCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>RiotShieldBroken_01 — <c>DialogueBucketParameter.Item.BrokenRiotShield</c>.</summary>
-    public static SalvageBatchTwentyFourDefinition RiotShieldBroken_01 { get; } = new(
+    public static SalvageBatchTwentyFourDefinition RiotShieldBroken01 { get; } = new(
         Name: "RiotShieldBroken_01",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/RiotShieldBroken_01/DA_Item_Salvage_RiotShieldBroken_01",
         ItemClass: "/Game/Pioneer/Items/Salvage/RiotShieldBroken_01/BP_Item_Salvage_RiotShieldBroken_01.BP_Item_Salvage_RiotShieldBroken_01_C",
@@ -332,19 +332,19 @@ public static class SalvageBatchTwentyFourCatalog
         [
             "Item.Drop.Type.Salvage.Recyclables",
             "Item.Drop.Category.Area.Security",
-            "Item.Drop.Tier.Low"
+            "Item.Drop.Tier.Low",
         ],
         StaticLootAvoidGroups: s_recyclablesAvoidGroups,
         StaticLootPlacementSocketTags:
         [
             "Socket.LootContainer.Industrial.Lockers.Door",
-            "Socket.LootContainer.Security"
+            "Socket.LootContainer.Security",
         ],
         QuestTags: null,
         Tags:
         [
             "FE.Actors.RaiderDen.Item.Floor",
-            "Online.Release.Base"
+            "Online.Release.Base",
         ],
         PickupEffectsImport: -5,
         DropEffectsImport: -4,
@@ -472,13 +472,13 @@ public static class SalvageBatchTwentyFourCatalog
     [
         RailwayLantern,
         RareAscensionModule,
-        RedCoralJewelry_01,
+        RedCoralJewelry01,
         RefinedExplosives,
         RemoteControl,
-        RiotShieldBroken_01,
+        RiotShieldBroken01,
         RivenTidesHotelKey1,
         RivenTidesHotelKey2,
         RivenTidesHotelKey3,
-        RivenTidesHotelKey4
+        RivenTidesHotelKey4,
     ];
 }
