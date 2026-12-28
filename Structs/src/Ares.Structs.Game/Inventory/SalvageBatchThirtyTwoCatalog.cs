@@ -74,12 +74,12 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -99,7 +99,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
@@ -136,7 +136,7 @@ public static class SalvageBatchThirtyTwoCatalog
         DropTags: null,
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Closet",
@@ -145,7 +145,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -153,7 +153,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Commercial.Wrh",
                     "Socket.LootContainer.Commercial.Shelf03",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Cabinet",
@@ -211,7 +211,7 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Closet",
@@ -220,7 +220,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -230,7 +230,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Commercial.Shelf03",
                     "Socket.LootContainer.Commercial.Wrh",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -254,7 +254,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
@@ -334,7 +334,7 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Closet",
@@ -345,7 +345,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -356,7 +356,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Commercial.InformationTerminal",
                     "Socket.LootContainer.Commercial.Wrh",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -382,7 +382,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
@@ -427,7 +427,7 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Car01",
@@ -444,7 +444,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.Freezer",
@@ -453,21 +453,21 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Commercial.SosBooth01",
                     "Socket.LootContainer.Electrical.CoffeeMachine01",
                 ]),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootCOntainer.Medical.RsrCartShelf", []),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootCOntainer.Medical.RsrCartShelf", []),
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Trashbin",
                 ]),
-            new("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.OldWorld", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
@@ -511,7 +511,7 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Mechanical",
                 [
                     "Socket.LootContainer.Mechanical.Bus",
@@ -520,13 +520,13 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Mechanical.PressureMonitor",
                     "Socket.LootContainer.Mechanical.UtilityTruck",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -540,7 +540,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Commercial.Wrh",
                     "Socket.LootContainer.Electrical.CoffeeMachine01",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Closet",
@@ -548,7 +548,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
@@ -592,7 +592,7 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Car01",
@@ -609,7 +609,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.Freezer",
@@ -618,21 +618,21 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.LootContainer.Commercial.SosBooth01",
                     "Socket.LootContainer.Electrical.CoffeeMachine01",
                 ]),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootCOntainer.Medical.RsrCartShelf", []),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootCOntainer.Medical.RsrCartShelf", []),
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Trashbin",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
@@ -676,13 +676,13 @@ public static class SalvageBatchThirtyTwoCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchThirtyTwoLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -696,7 +696,7 @@ public static class SalvageBatchThirtyTwoCatalog
                     "Socket.Loot.Shelves",
                     "Socket.Loot.Sofa",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyTwoLootPlacement("Socket.LootContainer.Generic", []),
         ],
         DisplayTags: null,
         OnUseSecondaryEffectPath: null,
