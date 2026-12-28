@@ -11,9 +11,9 @@ using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
-using M = Ares.Structs.Game.World.DoorAnimationMembers;
 using static Ares.GameDataExtract.Tests.PropertyBlocks;
 using static Ares.GameDataExtract.Tests.SyntheticLevels;
+using M = Ares.Structs.Game.World.DoorAnimationMembers;
 
 namespace Ares.GameDataExtract.Tests;
 
@@ -94,11 +94,10 @@ public sealed class MovableLiftReaderTests
 
     private static CookedPackage Level(bool includeSwitch, MovablePlatformState startState = MovablePlatformState.Start)
     {
-        const int LiftIndex = FirstExport;
-        const int AnimIndex = LiftIndex + 2;
-        const int CurveIndex = LiftIndex + 3;
-        const int SwitchIndex = LiftIndex + 4;
-        const int PowerExportIndex = LiftIndex + 6;
+        const int AnimIndex = FirstExport + 2;
+        const int CurveIndex = FirstExport + 3;
+        const int SwitchIndex = FirstExport + 4;
+        const int PowerExportIndex = FirstExport + 6;
 
         byte[] liftProps = startState == MovablePlatformState.Start
             ? []
@@ -115,8 +114,8 @@ public sealed class MovableLiftReaderTests
         [
             .. WorldAndLevel,
             (LiftActor, PersistentLevel, Import(0), 0, liftProps),
-            (LiftMesh, PackageObjectIndex.FromExport(LiftIndex), PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath), 0, SceneBlock(0, Vector(0, 0, 0), rotation: Vector(0, 0, 0))),
-            (MovableLiftClasses.Animation, PackageObjectIndex.FromExport(LiftIndex), PackageObjectIndex.FromScriptPath(AnimationClass), 0, Animation(Track(meshNameIndex, CurveIndex))),
+            (LiftMesh, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(SceneComponentMembers.ClassPath), 0, SceneBlock(0, Vector(0, 0, 0), rotation: Vector(0, 0, 0))),
+            (MovableLiftClasses.Animation, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(AnimationClass), 0, Animation(Track(meshNameIndex, CurveIndex))),
             (CurveName, PackageObjectIndex.Null, PackageObjectIndex.Null, 0, Curves(2.5f)),
         ];
 
@@ -132,7 +131,7 @@ public sealed class MovableLiftReaderTests
             [
                 .. Header(PowerIndex()),
                 .. BitConverter.GetBytes(1),
-                .. ExportReference(LiftIndex),
+                .. ExportReference(FirstExport),
             ];
             exports.Add((SwitchActor, PersistentLevel, Import(1), 0, []));
             exports.Add((PowerCircuitClasses.InteractionComponent, PackageObjectIndex.FromExport(SwitchIndex), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(100, 200, 300), rotation: Vector(0, 0, 0))));
