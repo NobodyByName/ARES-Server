@@ -83,7 +83,7 @@ public static class ItemsDeployablesBatchTwoCatalog
     /// <summary>All 30 exports across the 25 packages in batch 2.</summary>
     public static ImmutableArray<DeployablesBatchTwoExportRecord> AllExports { get; } =
     [
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Zipline/DA_Persistence_Zipline",
             ExportIndex: 0,
             ExportName: "DA_Persistence_Zipline",
@@ -93,7 +93,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/ZipLine/DA_UIMetaData_Zipline",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_13",
@@ -103,7 +103,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/ZipLine/DA_UIMetaData_Zipline",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_Zipline",
@@ -113,7 +113,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_UIMetaData_WhiteFlag",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -123,7 +123,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_UIMetaData_WhiteFlag",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WhiteFlag",
@@ -133,7 +133,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_PingInfo_WhiteFlag",
             ExportIndex: 0,
             ExportName: "DA_PingInfo_WhiteFlag",
@@ -143,7 +143,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_Persistence_WhiteFlag",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WhiteFlag",
@@ -153,7 +153,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_Animation_Gadget_Deployable_WhiteFlag_Secondary",
             ExportIndex: 0,
             ExportName: "DA_Animation_Gadget_Deployable_WhiteFlag_Secondary",
@@ -163,7 +163,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_Animation_Gadget_Deployable_WhiteFlag_Primary",
             ExportIndex: 0,
             ExportName: "DA_Animation_Gadget_Deployable_WhiteFlag_Primary",
@@ -173,7 +173,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_Animation_Container_WhiteFlag",
             ExportIndex: 0,
             ExportName: "DA_Animation_Container_WhiteFlag",
@@ -183,7 +183,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_UIMetaData_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -193,7 +193,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_UIMetaData_TimedMine_Explosive",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_TimedMine_Explosive",
@@ -203,7 +203,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_PingInfo_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "DA_PingInfo_TimedMine_Explosive",
@@ -213,7 +213,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_Persistence_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "DA_Persistence_TimedMine_Explosive",
@@ -223,7 +223,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_Effect_TimedMine_Explosive_PreExplosion",
             ExportIndex: 0,
             ExportName: "DA_Effect_TimedMine_Explosive_PreExplosion",
@@ -233,7 +233,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_Effect_TimedMine_Explosive_Explosion",
             ExportIndex: 0,
             ExportName: "DA_Effect_TimedMine_Explosive_Explosion",
@@ -243,7 +243,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_Effect_TimedMine_Explosive_Deployed",
             ExportIndex: 0,
             ExportName: "DA_Effect_TimedMine_Explosive_Deployed",
@@ -253,7 +253,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_Animation_Container_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "DA_Animation_Container_TimedMine_Explosive",
@@ -263,7 +263,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_UIMetaData_Deployable_SoundTrap",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -273,7 +273,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_UIMetaData_Deployable_SoundTrap",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_Deployable_SoundTrap",
@@ -283,7 +283,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_PingInfo_DeployableSoundTrap",
             ExportIndex: 0,
             ExportName: "DA_PingInfo_DeployableSoundTrap",
@@ -293,7 +293,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_Persistence_Deployable_SoundTrap",
             ExportIndex: 0,
             ExportName: "DA_Persistence_Deployable_SoundTrap",
@@ -303,7 +303,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/DA_UIMetaData_Redirection_Transmitter",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -313,7 +313,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/DA_UIMetaData_Redirection_Transmitter",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_Redirection_Transmitter",
@@ -323,7 +323,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/DA_Persistence_Transmitter",
             ExportIndex: 0,
             ExportName: "DA_Persistence_Transmitter",
@@ -333,7 +333,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/DA_Animation_Container_Transmitter",
             ExportIndex: 0,
             ExportName: "DA_Animation_Container_Transmitter",
@@ -343,7 +343,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/LaserTrap/DA_Effect_LaserTrap_Triggered",
             ExportIndex: 0,
             ExportName: "DA_Effect_LaserTrap_Triggered",
@@ -353,7 +353,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/LaserTrap/DA_Effect_LaserTrap_Looping",
             ExportIndex: 0,
             ExportName: "DA_Effect_LaserTrap_Looping",
@@ -363,7 +363,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/LaserTrap/DA_Effect_LaserTrap_Deployed",
             ExportIndex: 0,
             ExportName: "DA_Effect_LaserTrap_Deployed",
@@ -373,7 +373,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoExportRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/LaserTrap/DA_Effect_LaserTrap_Armed",
             ExportIndex: 0,
             ExportName: "DA_Effect_LaserTrap_Armed",
@@ -388,7 +388,7 @@ public static class ItemsDeployablesBatchTwoCatalog
     /// <summary>All 5 <c>DA_Persistence_*</c> exports in batch 2.</summary>
     public static ImmutableArray<DeployablesBatchTwoPersistenceRecord> PersistenceItems { get; } =
     [
-        new(
+        new DeployablesBatchTwoPersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Zipline/DA_Persistence_Zipline",
             ExportIndex: 0,
             ExportName: "DA_Persistence_Zipline",
@@ -398,7 +398,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             IdentifierTag: "Online.Item.Gadget.Deployable.Zipline",
             AssetId: 793992947,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoPersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_Persistence_WhiteFlag",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WhiteFlag",
@@ -408,7 +408,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             IdentifierTag: "Online.Item.Gadget.Deployable.WhiteFlag",
             AssetId: -1708115302,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoPersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_Persistence_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "DA_Persistence_TimedMine_Explosive",
@@ -418,7 +418,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             IdentifierTag: "Online.Item.Gadget.Deployable.PlantedTimedExplosive_01",
             AssetId: 409593267,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoPersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_Persistence_Deployable_SoundTrap",
             ExportIndex: 0,
             ExportName: "DA_Persistence_Deployable_SoundTrap",
@@ -428,7 +428,7 @@ public static class ItemsDeployablesBatchTwoCatalog
             IdentifierTag: "Online.Item.Gadget.Deployable.SoundTrap",
             AssetId: 2028871781,
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoPersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/DA_Persistence_Transmitter",
             ExportIndex: 0,
             ExportName: "DA_Persistence_Transmitter",
@@ -443,7 +443,7 @@ public static class ItemsDeployablesBatchTwoCatalog
     /// <summary>All 5 decoded inner <c>UIGameplayItemMetaDataItem_*</c> exports in batch 2.</summary>
     public static ImmutableArray<DeployablesBatchTwoUIMetaDataRecord> UIMetaDataItems { get; } =
     [
-        new(
+        new DeployablesBatchTwoUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/ZipLine/DA_UIMetaData_Zipline",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_13",
@@ -452,24 +452,24 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -12,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Gadgets.ST_ItemNames_Gadgets", Key: "ID_ITEMNAMES_GADGETS_ZIPLINE", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_ZIPLINE", Source: null),
+            ItemName: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Gadgets.ST_ItemNames_Gadgets", Key: "ID_ITEMNAMES_GADGETS_ZIPLINE", Source: null),
+            Description: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_ZIPLINE", Source: null),
             QualityLevel: 3,
             DisplayTags: ["UI.ItemClassification.Category.Utility.Tools"],
             IconPath: "/Game/Pioneer/Items/Deployables/Zipline/T_UI_Icon_Zipline.T_UI_Icon_Zipline",
             BigIconPath: "/Game/Pioneer/Items/Deployables/Zipline/T_UI_Icon_Zipline.T_UI_Icon_Zipline",
             ItemEffectData:
             [
-                new(
+                new DeployablesBatchTwoItemEffectData(
                     UseStaticTitle: true,
-                    StaticTitle: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_RANGE", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_RADIUS_METERS", Source: null),
+                    StaticTitle: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_RANGE", Source: null),
+                    TextFormat: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_RADIUS_METERS", Source: null),
                     ModifierValue: 60,
                     AlwaysShowSign: false,
                     EffectType: 2),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new DeployablesBatchTwoUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_UIMetaData_WhiteFlag",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -478,15 +478,15 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -10,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_WHITEFLAG", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_DEPLOYABLEWHITEFLAG", Source: null),
+            ItemName: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_WHITEFLAG", Source: null),
+            Description: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_DEPLOYABLEWHITEFLAG", Source: null),
             QualityLevel: 1,
             DisplayTags: ["UI.ItemClassification.Category.Utility.Tools"],
             IconPath: "/Game/Pioneer/Items/Deployables/WhiteFlag/T_UI_Icon_WhiteFlag.T_UI_Icon_WhiteFlag",
             BigIconPath: "/Game/Pioneer/Items/Deployables/WhiteFlag/T_UI_Icon_WhiteFlag.T_UI_Icon_WhiteFlag",
             ItemEffectData: [],
             OuterUIMetaDataPayload: null),
-        new(
+        new DeployablesBatchTwoUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_UIMetaData_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -495,38 +495,38 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -12,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_TIMEDMINE_EXPLOSIVE", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_TIMEDMINE_EXPLOSIVE", Source: null),
+            ItemName: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_TIMEDMINE_EXPLOSIVE", Source: null),
+            Description: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_TIMEDMINE_EXPLOSIVE", Source: null),
             QualityLevel: 4,
             DisplayTags: ["UI.ItemClassification.Category.Utility.Mine"],
             IconPath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/T_UI_Icon_TimedMine_Explosive.T_UI_Icon_TimedMine_Explosive",
             BigIconPath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/T_UI_Icon_TimedMine_Explosive.T_UI_Icon_TimedMine_Explosive",
             ItemEffectData:
             [
-                new(
+                new DeployablesBatchTwoItemEffectData(
                     UseStaticTitle: true,
-                    StaticTitle: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_FLATDAMAGE", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_DEFAULT", Source: null),
+                    StaticTitle: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_FLATDAMAGE", Source: null),
+                    TextFormat: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_DEFAULT", Source: null),
                     ModifierValue: 1000,
                     AlwaysShowSign: false,
                     EffectType: 2),
-                new(
+                new DeployablesBatchTwoItemEffectData(
                     UseStaticTitle: true,
-                    StaticTitle: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_RADIUS", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_RADIUS_METERS", Source: null),
+                    StaticTitle: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_RADIUS", Source: null),
+                    TextFormat: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_RADIUS_METERS", Source: null),
                     ModifierValue: 10,
                     AlwaysShowSign: false,
                     EffectType: 2),
-                new(
+                new DeployablesBatchTwoItemEffectData(
                     UseStaticTitle: true,
-                    StaticTitle: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_TIMERDURATION", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_DURATION_SECONDS", Source: null),
+                    StaticTitle: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_TIMERDURATION", Source: null),
+                    TextFormat: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_DURATION_SECONDS", Source: null),
                     ModifierValue: 6,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new DeployablesBatchTwoUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_UIMetaData_Deployable_SoundTrap",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -535,31 +535,31 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -12,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_SOUNDTRAP", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_DEPLOYABLESOUNDTRAP", Source: null),
+            ItemName: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_SOUNDTRAP", Source: null),
+            Description: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Deployables.ST_ItemDescriptions_Deployables", Key: "ID_ITEMDESC_DEPLOYABLESOUNDTRAP", Source: null),
             QualityLevel: 1,
             DisplayTags: ["UI.ItemClassification.Category.Gadget"],
             IconPath: "/Game/Pioneer/Items/Deployables/SoundTrap/T_UI_Icon_Deployable_SoundTrap.T_UI_Icon_Deployable_SoundTrap",
             BigIconPath: "/Game/Pioneer/Items/Deployables/SoundTrap/T_UI_Icon_Deployable_SoundTrap.T_UI_Icon_Deployable_SoundTrap",
             ItemEffectData:
             [
-                new(
+                new DeployablesBatchTwoItemEffectData(
                     UseStaticTitle: true,
-                    StaticTitle: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_TRIGGERRADIUS", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_RADIUS_METERS", Source: null),
+                    StaticTitle: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_TRIGGERRADIUS", Source: null),
+                    TextFormat: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_RADIUS_METERS", Source: null),
                     ModifierValue: 8,
                     AlwaysShowSign: false,
                     EffectType: 2),
-                new(
+                new DeployablesBatchTwoItemEffectData(
                     UseStaticTitle: true,
-                    StaticTitle: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_DURATION", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_DURATION_SECONDS", Source: null),
+                    StaticTitle: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Static.ST_ItemStats_Static", Key: "ID_ITEMSTATS_STATIC_DURATION", Source: null),
+                    TextFormat: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_Stats_Format.ST_Stats_Format", Key: "ID_STATS_FORMAT_DURATION_SECONDS", Source: null),
                     ModifierValue: 4,
                     AlwaysShowSign: false,
                     EffectType: 2),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new DeployablesBatchTwoUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/DA_UIMetaData_Redirection_Transmitter",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -568,8 +568,8 @@ public static class ItemsDeployablesBatchTwoCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -10,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Salvage.ST_ItemNames_Salvage", Key: "ID_ITEMNAMES_SALVAGE_CALIBRATED_TRANSMITTER", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Salvage.ST_ItemDescriptions_Salvage", Key: "ID_ITEMDESCRIPTIONS_SALVAGE_CALIBRATED_TRANSMITTER", Source: null),
+            ItemName: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Salvage.ST_ItemNames_Salvage", Key: "ID_ITEMNAMES_SALVAGE_CALIBRATED_TRANSMITTER", Source: null),
+            Description: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_Salvage.ST_ItemDescriptions_Salvage", Key: "ID_ITEMDESCRIPTIONS_SALVAGE_CALIBRATED_TRANSMITTER", Source: null),
             QualityLevel: 4,
             DisplayTags: ["UI.ItemClassification.Category.Utility.Tools"],
             IconPath: "/Game/Pioneer/Items/Deployables/Shared/Transmitter/T_UI_Icon_Transmitter.T_UI_Icon_Transmitter",
@@ -581,36 +581,36 @@ public static class ItemsDeployablesBatchTwoCatalog
     /// <summary>All 3 <c>DA_PingInfo_*</c> exports in batch 2.</summary>
     public static ImmutableArray<DeployablesBatchTwoPingInfoRecord> PingInfos { get; } =
     [
-        new(
+        new DeployablesBatchTwoPingInfoRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/WhiteFlag/DA_PingInfo_WhiteFlag",
             ExportIndex: 0,
             ExportName: "DA_PingInfo_WhiteFlag",
             ClassImport: "ScriptImport:3fb57942c685c61a",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            Title: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_WHITEFLAG", Source: null),
+            Title: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_WHITEFLAG", Source: null),
             IconPath: null,
             DialogueTag: "DialogueBucketParameter.Item.WhiteFlag",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoPingInfoRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/DA_PingInfo_TimedMine_Explosive",
             ExportIndex: 0,
             ExportName: "DA_PingInfo_TimedMine_Explosive",
             ClassImport: "ScriptImport:3fb57942c685c61a",
             SerialSize: 100,
             DataAssetReadComplete: true,
-            Title: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_TIMEDMINE_EXPLOSIVE", Source: null),
+            Title: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_TIMEDMINE_EXPLOSIVE", Source: null),
             IconPath: "/Game/Pioneer/Items/Deployables/TimedMine_Explosive/T_UI_Icon_TimedMine_Explosive.T_UI_Icon_TimedMine_Explosive",
             DialogueTag: "DialogueBucketParameter.Item.TimedMineExplosive",
             TrailingUnverifiedPayload: null),
-        new(
+        new DeployablesBatchTwoPingInfoRecord(
             PackagePath: "/Game/Pioneer/Items/Deployables/SoundTrap/DA_PingInfo_DeployableSoundTrap",
             ExportIndex: 0,
             ExportName: "DA_PingInfo_DeployableSoundTrap",
             ClassImport: "ScriptImport:3fb57942c685c61a",
             SerialSize: 90,
             DataAssetReadComplete: true,
-            Title: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_SOUNDTRAP", Source: null),
+            Title: new DeployablesBatchTwoStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_Deployables.ST_ItemNames_Deployables", Key: "ID_ITEMNAMES_DEPLOYABLES_SOUNDTRAP", Source: null),
             IconPath: "/Game/Pioneer/UI/Assets/Social/T_Icon_VoipSound.T_Icon_VoipSound",
             DialogueTag: "DialogueBucketParameter.Item.Noisemaker",
             TrailingUnverifiedPayload: null),
