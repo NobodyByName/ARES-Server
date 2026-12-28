@@ -37,17 +37,18 @@ public sealed class ItemsEmotesBatch3CatalogTests
             Assert.Equal(
                 "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
                 uiMeta.OuterDecodeError);
-            if (uiMeta.ExportName == "UIEmoteMetaDataItem_0")
+            switch (uiMeta.ExportName)
             {
-                emoteMetaCount++;
-                Assert.Equal("/Game/Pioneer/UI/Localization/ST_Emotes.ST_Emotes", uiMeta.TextNamespace);
-                Assert.StartsWith("ID_EMOTES_", uiMeta.TextKey, StringComparison.Ordinal);
-            }
-            else if (uiMeta.ExportName == "UIItemDisplayTagMetaDataItem_4")
-            {
-                categoryMetaCount++;
-                Assert.Null(uiMeta.TextNamespace);
-                Assert.Null(uiMeta.TextKey);
+                case "UIEmoteMetaDataItem_0":
+                    emoteMetaCount++;
+                    Assert.Equal("/Game/Pioneer/UI/Localization/ST_Emotes.ST_Emotes", uiMeta.TextNamespace);
+                    Assert.StartsWith("ID_EMOTES_", uiMeta.TextKey, StringComparison.Ordinal);
+                    break;
+                case "UIItemDisplayTagMetaDataItem_4":
+                    categoryMetaCount++;
+                    Assert.Null(uiMeta.TextNamespace);
+                    Assert.Null(uiMeta.TextKey);
+                    break;
             }
         }
 
