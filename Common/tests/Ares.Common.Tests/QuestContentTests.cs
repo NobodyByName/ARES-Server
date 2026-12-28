@@ -96,7 +96,11 @@ public sealed class QuestContentTests : IDisposable
         Refused("defines goal 10 twice", quest, TestQuests.Quest(2, [], goal));
         Refused("must have an English title", quest with { Title = " " });
         Refused("positive amounts", quest with { CompleteRewardPackage = TestQuests.Reward((5, 0)) });
-        Refused("autoAccept", quest with { AutoAccept = true });
+        Refused("all of hidden, autoAccept and autoComplete", quest with { AutoAccept = true });
+        Refused("all of hidden, autoAccept and autoComplete", quest with { Hidden = true, AutoAccept = true });
+        Refused("hidden and has rewards", TestQuests.HiddenQuest(1, [], goal) with { CompleteRewardPackage = TestQuests.Reward((5, 1)) });
+        Refused("raids don't count its goal 10", TestQuests.HiddenQuest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain, 1, (QuestParameters.Item, "77"))));
+        Refused("raids don't count its goal 10", TestQuests.HiddenQuest(1, [], goal with { NotCounted = true }));
         Refused("names goal 9", quest with { RootObjectiveGameAssetId = 9 });
         Refused("which no group holds", TestQuests.Quest(1, [], goal, TestQuests.Goal(11, QuestActionTypes.Ping)));
         Refused("another group holds too", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10, 10), goal));
