@@ -110,7 +110,7 @@ public static class HomingGrenadeCatalog
     public const string ScatterMissileGrenadeTechnicalName = "DA_Item_ScatterMissileGrenade";
 
     /// <summary>Technical name for the Comet Igniter / Comet Part missile throwable.</summary>
-    public const string CometPartTechnicalName = "DA_Item_Salvage_CometPart";
+    private const string CometPartTechnicalName = "DA_Item_Salvage_CometPart";
 
     /// <summary>Extracted definition for <c>HomingMissileGrenade_01</c> (<c>DA_Item_HomingMissileGrenade</c>).</summary>
     public static HomingGrenadeDefinition HomingMissileGrenade { get; } = new(
@@ -125,12 +125,12 @@ public static class HomingGrenadeCatalog
         CanDamageInstigator: true,
         ParentServerTriggers:
         [
-            new("TargetFound", TriggerType: 2, DelaySeconds: 0, DestroyItem: false, ["WorldItem.Targeting.Target"], [], ["OnSpawn"]),
-            new("OnSpawn", TriggerType: 2, DelaySeconds: 0.6, DestroyItem: false, [], [], ["OnSpawnEnd"]),
-            new("OnSpawnEnd", TriggerType: 2, DelaySeconds: 0.2, DestroyItem: true, [], [], []),
-            new("StartTimeOutTimer", TriggerType: 0, DelaySeconds: 3, DestroyItem: false, [], [], ["OnTimeOut"]),
-            new("OnTimeOut", TriggerType: 2, DelaySeconds: 0, DestroyItem: false, ["WorldItem.Status.Disarmed"], ["WorldItem.Targeting.Target"], ["DestroyActor"]),
-            new("DestroyActor", TriggerType: 2, DelaySeconds: 0.5, DestroyItem: true, [], [], []),
+            new GrenadeTriggerStep("TargetFound", TriggerType: 2, DelaySeconds: 0, DestroyItem: false, ["WorldItem.Targeting.Target"], [], ["OnSpawn"]),
+            new GrenadeTriggerStep("OnSpawn", TriggerType: 2, DelaySeconds: 0.6, DestroyItem: false, [], [], ["OnSpawnEnd"]),
+            new GrenadeTriggerStep("OnSpawnEnd", TriggerType: 2, DelaySeconds: 0.2, DestroyItem: true, [], [], []),
+            new GrenadeTriggerStep("StartTimeOutTimer", TriggerType: 0, DelaySeconds: 3, DestroyItem: false, [], [], ["OnTimeOut"]),
+            new GrenadeTriggerStep("OnTimeOut", TriggerType: 2, DelaySeconds: 0, DestroyItem: false, ["WorldItem.Status.Disarmed"], ["WorldItem.Targeting.Target"], ["DestroyActor"]),
+            new GrenadeTriggerStep("DestroyActor", TriggerType: 2, DelaySeconds: 0.5, DestroyItem: true, [], [], []),
         ],
         Homing: new HomingComponentSpec(
             ServerTargetReceivedTrigger: "OnArmed",
@@ -155,7 +155,7 @@ public static class HomingGrenadeCatalog
         CanDamageInstigator: true,
         ParentServerTriggers:
         [
-            new("OnScatter", TriggerType: 0, DelaySeconds: 1.0, DestroyItem: true, [], [], [], "GameplayCue.Explosion.XSmall"),
+            new GrenadeTriggerStep("OnScatter", TriggerType: 0, DelaySeconds: 1.0, DestroyItem: true, [], [], [], "GameplayCue.Explosion.XSmall"),
         ],
         Homing: new HomingComponentSpec(
             ServerTargetReceivedTrigger: "OnArmed",
@@ -184,8 +184,8 @@ public static class HomingGrenadeCatalog
         CanDamageInstigator: true,
         ParentServerTriggers:
         [
-            new("OnStartDelayed", TriggerType: 0, DelaySeconds: 0.6, DestroyItem: false, [], [], ["SpawnAndDestroy"]),
-            new("SpawnAndDestroy", TriggerType: 2, DelaySeconds: 0.2, DestroyItem: true, [], [], []),
+            new GrenadeTriggerStep("OnStartDelayed", TriggerType: 0, DelaySeconds: 0.6, DestroyItem: false, [], [], ["SpawnAndDestroy"]),
+            new GrenadeTriggerStep("SpawnAndDestroy", TriggerType: 2, DelaySeconds: 0.2, DestroyItem: true, [], [], []),
         ],
         ManualRadius: 600,
         ForceMagnitude: 1,
