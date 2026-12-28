@@ -44,7 +44,7 @@ internal sealed class PlayerHusks(ChannelRange channels) : PlayerWrecks
         if (player.Raid.Husks is { } husks && husks.Model(husk).Class is { } modelClass
             && (IsBlueprint(modelClass, HuskClasses.Rocketeer) || IsBlueprint(modelClass, HuskClasses.Wasp)))
         {
-            ShockForHuskGraveyard(player, husks.Design(husk).Searches[container].Location, world);
+            ShockForHuskGraveyard(player, world);
         }
     }
 }

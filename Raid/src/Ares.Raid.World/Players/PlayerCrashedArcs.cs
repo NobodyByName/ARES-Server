@@ -46,7 +46,7 @@ internal sealed class PlayerCrashedArcs(ChannelRange channels) : PlayerWrecks
     {
         if (player.Raid.CrashedArcs?.States is { } wrecks && IsBlueprint(wrecks.Model(husk).Class, CrashedArcClasses.Courier))
         {
-            ShockForHuskGraveyard(player, wrecks.Design(husk).Searches[container].Location, world);
+            ShockForHuskGraveyard(player, world);
         }
     }
 }

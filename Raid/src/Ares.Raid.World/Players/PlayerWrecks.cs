@@ -284,22 +284,22 @@ internal abstract class PlayerWrecks : ILootingFamily, ISearchedContainers<(int 
     protected static bool IsBlueprint(string modelClass, string package) =>
         modelClass.StartsWith($"{package}.", StringComparison.Ordinal);
 
-    /// <summary>Shocks the player during Husk Graveyard with both the Hornet stun and shock damage.</summary>
+    /// <summary>Stuns the player during Husk Graveyard without dealing damage.</summary>
+    /// <remarks>
+    /// Real stunning husks (<c>BP_StunningHuskMedium_WA_01</c>, <c>BP_StunningHuskSmall_WA</c>) trigger on unlock,
+    /// open loot 2s later, apply <c>GE_StunGrenade_Stun_Players</c> (2s stun, no damage) from 2 to 2.5s,
+    /// and apply heavy knockback (radius 600) at 4s (Rocketeer) / 3.5s (Wasp); extractor support for their spawners is still pending.
+    /// </remarks>
     /// <param name="player">The player who opened the wreck.</param>
-    /// <param name="origin">Where the shock came from, in world centimetres.</param>
     /// <param name="world">World time.</param>
-    protected static void ShockForHuskGraveyard(IPlayerChannelsContext player, Vector3D origin, double world)
+    protected static void ShockForHuskGraveyard(IPlayerChannelsContext player, double world)
     {
-        if (!player.Raid.HuskGraveyard || !player.Member.Electrification.Electrify(world))
+        if (!player.Raid.HuskGraveyard)
         {
             return;
         }
 
-        _ = player.Raid.PlayerDamage.Apply(
-            player.Member,
-            new PlayerHit([new PlayerDamagePart(ArcDamageType.Shock, HuskShockDamage)], null),
-            "husk shock",
-            new PlayerHitSource(0, null, null, origin, origin, new Vector3D(0, 0, 1), player.Raid.GameData.Data.Names.ElectricDamageTag));
+        _ = player.Member.Electrification.Electrify(world);
     }
 
     private static bool Breaching(HuskStates husks, long player, int husk) => husks.Get(husk).Hold is { } hold && hold.Player == player;

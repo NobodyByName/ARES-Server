@@ -222,7 +222,7 @@ public sealed class HuskTests
     }
 
     [RealDataFact]
-    public void Husk_graveyard_shocks_and_damages_only_wasp_and_rocketeer_placed_husks()
+    public void Husk_graveyard_stuns_without_damage_only_wasp_and_rocketeer_placed_husks()
     {
         ScriptedRaiders plain = new(Player());
         ScriptedPlayer unshocked = plain.First;
@@ -242,10 +242,8 @@ public sealed class HuskTests
         graveyard.Run(6.0);
         Assert.Equal("ready=3 breached=0 opened=1 cancelled=0", shocked.Channels.Husks);
         Assert.Equal(ElectrifiedPhase.Stunned, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.True(shocked.Member.Vitals.Health < fullHealth);
-        Assert.Contains(shocked.Raid.PlayerDamage.Events, line => line.Contains("husk shock", StringComparison.Ordinal));
-        double afterShock = shocked.Member.Vitals.Health;
-        int damageCount = shocked.Raid.PlayerDamage.Events.Count;
+        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
+        Assert.Empty(shocked.Raid.PlayerDamage.Events);
 
         // A second search of an opened husk after the shock wears off does not shock again.
         graveyard.Run(5.0);
@@ -253,8 +251,8 @@ public sealed class HuskTests
         graveyard.Press(shocked, Use(shocked, Rocketeer, 0));
         graveyard.Run(2.0);
         Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(afterShock, shocked.Member.Vitals.Health);
-        Assert.Equal(damageCount, shocked.Raid.PlayerDamage.Events.Count);
+        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
+        Assert.Empty(shocked.Raid.PlayerDamage.Events);
 
         // Baron heads and husk piles do not shock or damage.
         graveyard.CloseMenu(shocked);
@@ -267,16 +265,16 @@ public sealed class HuskTests
         graveyard.Press(shocked, At(graveyard, shocked, Baron));
         graveyard.Run(2.0);
         Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(afterShock, shocked.Member.Vitals.Health);
-        Assert.Equal(damageCount, shocked.Raid.PlayerDamage.Events.Count);
+        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
+        Assert.Empty(shocked.Raid.PlayerDamage.Events);
 
         graveyard.CloseMenu(shocked);
         graveyard.Run(0.5);
         graveyard.Press(shocked, At(graveyard, shocked, Pile));
         graveyard.Run(6.0);
         Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(afterShock, shocked.Member.Vitals.Health);
-        Assert.Equal(damageCount, shocked.Raid.PlayerDamage.Events.Count);
+        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
+        Assert.Empty(shocked.Raid.PlayerDamage.Events);
     }
 
     private static Husks Design(Vector3D start)
