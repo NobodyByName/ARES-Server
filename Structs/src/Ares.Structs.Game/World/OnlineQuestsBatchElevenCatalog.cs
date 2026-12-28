@@ -221,7 +221,7 @@ public static class OnlineQuestsBatchElevenCatalog
         AssetId: 495410294);
 
     /// <summary><c>DA_InteractionQuest_HiddenBunker_BG_FrequencySignal</c>.</summary>
-    public static OnlineQuestBatchElevenDefinition HiddenBunkerBGFrequencySignal { get; } = new(
+    public static OnlineQuestBatchElevenDefinition HiddenBunkerBgFrequencySignal { get; } = new(
         AssetName: "DA_InteractionQuest_HiddenBunker_BG_FrequencySignal",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_HiddenBunker_BG_FrequencySignal",
         Name: "Blue Gate Frequency Signal",
@@ -230,7 +230,7 @@ public static class OnlineQuestsBatchElevenCatalog
         AssetId: 258747908);
 
     /// <summary><c>DA_InteractionQuest_HiddenBunker_BG_AntennaBooster</c>.</summary>
-    public static OnlineQuestBatchElevenDefinition HiddenBunkerBGAntennaBooster { get; } = new(
+    public static OnlineQuestBatchElevenDefinition HiddenBunkerBgAntennaBooster { get; } = new(
         AssetName: "DA_InteractionQuest_HiddenBunker_BG_AntennaBooster",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_HiddenBunker_BG_AntennaBooster",
         Name: "Blue Gate Antenna Booster",
@@ -271,8 +271,8 @@ public static class OnlineQuestsBatchElevenCatalog
         HiddenBunkerStellaMontisFrequencySignal,
         HiddenBunkerStellaMontisEnablePower,
         HiddenBunkerSpaceportMarkSphereLocation,
-        HiddenBunkerBGFrequencySignal,
-        HiddenBunkerBGAntennaBooster,
+        HiddenBunkerBgFrequencySignal,
+        HiddenBunkerBgAntennaBooster,
         FrigateSpecialCargoLoot,
     ];
 }
