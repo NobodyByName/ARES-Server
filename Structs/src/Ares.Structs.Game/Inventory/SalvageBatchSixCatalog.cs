@@ -47,7 +47,7 @@ public static class SalvageBatchSixCatalog
 {
     public static IReadOnlyList<SalvageBatchSixItemDefinition> Items { get; } =
     [
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "CoolingCoil",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/CoolingCoil/DA_Item_Salvage_CoolingCoil",
             ItemClass: "/Game/Pioneer/Items/Salvage/CoolingCoil/BP_Item_Salvage_CoolingCoil.BP_Item_Salvage_CoolingCoil_C",
@@ -69,7 +69,7 @@ public static class SalvageBatchSixCatalog
                 "Item.Drop.Tier.Mid",
             ],
             StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"]),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "CoolingFan",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/CoolingFan/DA_Item_Salvage_CoolingFan",
             ItemClass: "/Game/Pioneer/Items/Salvage/CoolingFan/BP_Item_Salvage_CoolingFan.BP_Item_Salvage_CoolingFan_C",
@@ -91,7 +91,7 @@ public static class SalvageBatchSixCatalog
                 "Item.Drop.Tier.High",
             ],
             StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"]),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "Corrupted_ARC_Part_01",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_01/DA_Item_Salvage_Corrupted_ARC_Part_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_01/BP_Item_Salvage_Corrupted_ARC_Part_01.BP_Item_Salvage_Corrupted_ARC_Part_01_C",
@@ -108,7 +108,7 @@ public static class SalvageBatchSixCatalog
             Tags: ["Online.Release.1.42"],
             DropTags: ["Item.Drop.Type.Project.CorruptedARC"],
             StaticLootAvoidGroups: null),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "Corrupted_ARC_Part_02",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_02/DA_Item_Salvage_Corrupted_ARC_Part_02",
             ItemClass: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_02/BP_Item_Salvage_Corrupted_ARC_Part_02.BP_Item_Salvage_Corrupted_ARC_Part_02_C",
@@ -125,7 +125,7 @@ public static class SalvageBatchSixCatalog
             Tags: ["Online.Release.1.42"],
             DropTags: ["Item.Drop.Type.Project.CorruptedARC"],
             StaticLootAvoidGroups: null),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "Corrupted_ARC_Part_03",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_03/DA_Item_Salvage_Corrupted_ARC_Part_03",
             ItemClass: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_03/BP_Item_Salvage_Corrupted_ARC_Part_03.BP_Item_Salvage_Corrupted_ARC_Part_03_C",
@@ -142,7 +142,7 @@ public static class SalvageBatchSixCatalog
             Tags: ["Online.Release.1.42"],
             DropTags: ["Item.Drop.Type.Project.CorruptedARC"],
             StaticLootAvoidGroups: null),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "Corrupted_ARC_Part_04",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_04/DA_Item_Salvage_Corrupted_ARC_Part_04",
             ItemClass: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_04/BP_Item_Salvage_Corrupted_ARC_Part_04.BP_Item_Salvage_Corrupted_ARC_Part_04_C",
@@ -159,7 +159,7 @@ public static class SalvageBatchSixCatalog
             Tags: ["Online.Release.1.42"],
             DropTags: ["Item.Drop.Type.Project.CorruptedARC"],
             StaticLootAvoidGroups: null),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "Corrupted_ARC_Part_05",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_05/DA_Item_Salvage_Corrupted_ARC_Part_05",
             ItemClass: "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_05/BP_Item_Salvage_Corrupted_ARC_Part_05.BP_Item_Salvage_Corrupted_ARC_Part_05_C",
@@ -176,7 +176,7 @@ public static class SalvageBatchSixCatalog
             Tags: ["Online.Release.1.42"],
             DropTags: ["Item.Drop.Type.Project.CorruptedARC"],
             StaticLootAvoidGroups: null),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "CrumpledPlasticBottle",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/CrumpledPlasticBottle/DA_Item_Salvage_CrumpledPlasticBottle",
             ItemClass: "/Game/Pioneer/Items/Salvage/CrumpledPlasticBottle/BP_Item_Salvage_CrumpledPlasticBottle.BP_Item_Salvage_CrumpledPlasticBottle_C",
@@ -199,7 +199,7 @@ public static class SalvageBatchSixCatalog
                 "Item.Drop.Tier.Low",
             ],
             StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"]),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "DamControlledAccessZoneKey",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/DamControlledAccessZoneKey/DA_Item_Salvage_DamControlledAccessZoneKey",
             ItemClass: "/Game/Pioneer/Items/Salvage/DamControlledAccessZoneKey/BP_Item_Salvage_DamControlledAccessZoneKey.BP_Item_Salvage_DamControlledAccessZoneKey_C",
@@ -226,7 +226,7 @@ public static class SalvageBatchSixCatalog
                 "Item.Drop.Type.Consumable",
                 "Item.Drop.Type.Equipment",
             ]),
-        new SalvageBatchSixItemDefinition(
+        new(
             TechnicalName: "DamagedHeatSink",
             DataAssetPath: "/Game/Pioneer/Items/Salvage/DamagedHeatSink/DA_Item_Salvage_DamagedHeatSink",
             ItemClass: "/Game/Pioneer/Items/Salvage/DamagedHeatSink/BP_Item_Salvage_DamagedHeatSink.BP_Item_Salvage_DamagedHeatSink_C",
