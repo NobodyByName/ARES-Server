@@ -1174,6 +1174,6 @@ public static class EnemiesBatchSixCatalog
             null,
             null,
             null,
-            "{\"NiagaraSettings\":{\"bAttachToComponent\":true,\"DefaultNiagaraSystem\":{\"NiagaraSystem\":\"/Game/Pioneer/Effects/Systems/Enemies/Peppermint/NS_Peppermint_Swipe_Prepare.NS_Peppermint_Swipe_Prepare\"}},\"AudioSettings\":{\"bAttachToComponent\":true,\"DefaultSound\":\"/Game/Pioneer/Audio/Weapons/Laser/Laser_Prepare_Peppermint.Laser_Prepare_Peppermint\"}}")
+            "{\"NiagaraSettings\":{\"bAttachToComponent\":true,\"DefaultNiagaraSystem\":{\"NiagaraSystem\":\"/Game/Pioneer/Effects/Systems/Enemies/Peppermint/NS_Peppermint_Swipe_Prepare.NS_Peppermint_Swipe_Prepare\"}},\"AudioSettings\":{\"bAttachToComponent\":true,\"DefaultSound\":\"/Game/Pioneer/Audio/Weapons/Laser/Laser_Prepare_Peppermint.Laser_Prepare_Peppermint\"}}"),
     ];
 }
