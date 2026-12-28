@@ -195,7 +195,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-180"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
 | <a id="content-root-14-0-181"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
 | <a id="content-root-14-0-182"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-183"></a>Raider ammo boxes | Not implemented | The server can't place them yet. |
+| <a id="content-root-14-0-183"></a>Raider ammo boxes | Present | Can be searched. Not yet shown in a live run. |
 
 <a id="content-root-14-1"></a>
 

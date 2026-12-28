@@ -13452,8 +13452,8 @@ globalThis.AresContent = {
             {
               "name": "Raider ammo boxes",
               "technical": "BP_SocketContainer_Raider_AmmoBox_01_Lid_A_Dynamic",
-              "status": "missing",
-              "note": "The server can't place them yet."
+              "status": "present",
+              "note": "Can be searched. Not yet shown in a live run."
             }
           ]
         },
