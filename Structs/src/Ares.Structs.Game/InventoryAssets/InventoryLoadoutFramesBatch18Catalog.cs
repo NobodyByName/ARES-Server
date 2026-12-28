@@ -1,0 +1,56 @@
+using System.Collections.Immutable;
+
+namespace Ares.Structs.Game.InventoryAssets;
+
+/// <summary>Cooked <c>DA_*</c> loadout frame asset from <c>next-batch-inventory-loadoutframes-18.json</c>. Absent fields and unresolved import paths remain <see langword="null"/>.</summary>
+public sealed record InventoryLoadoutFramesBatch18Entry(
+    string Name,
+    string PackagePath,
+    string ClassId,
+    string? IdentifierTagName,
+    int? AssetId,
+    int? NumSlots,
+    int? ContainerCount,
+    int? PersistenceDataAssetImport,
+    int? ContentSlotAssetImport,
+    int? DefaultContainerImport,
+    int? DevelopmentAvailability,
+    string? TagsCsv);
+
+/// <summary>
+/// Verified catalog of all 25 cooked assets (25 <c>complete</c> exports) in <c>next-batch-inventory-loadoutframes-18.json</c>
+/// from <c>/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/</c> and <c>/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/</c> (468 remaining).
+/// Preserves exact verbatim asset names, <c>Identifier.TagName</c>, <c>AssetId</c>, <c>NumSlots</c>, <c>ContainerCount</c>, <c>DevelopmentAvailability</c>, tags, and import indices; absent fields remain explicitly <see langword="null"/>.
+/// </summary>
+public static class InventoryLoadoutFramesBatch18Catalog
+{
+    /// <summary>All 25 loadout frame entries in batch 18.</summary>
+    public static ImmutableArray<InventoryLoadoutFramesBatch18Entry> Entries { get; } =
+    [
+        new("DA_Inventory_LF_Mobility_ContainerSlot_Gadget", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Inventory_LF_Mobility_ContainerSlot_Gadget", "ScriptImport:1eb1c2e1e6d8bb5b", null, null, null, null, -11, null, -4, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerSlot.Gadget,Inventory.Structure.LoadoutFrame.Type.Mobility,Online.Release.Base"),
+        new("DA_Inventory_LF_Mobility_ContainerSlot_Melee", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Inventory_LF_Mobility_ContainerSlot_Melee", "ScriptImport:1eb1c2e1e6d8bb5b", null, null, null, null, -11, null, -4, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerSlot.Melee,Inventory.Structure.LoadoutFrame.Type.Mobility,Online.Release.Base"),
+        new("DA_Inventory_LF_Mobility_ContainerSlot_SafePocket", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Inventory_LF_Mobility_ContainerSlot_SafePocket", "ScriptImport:1eb1c2e1e6d8bb5b", null, null, null, null, -11, null, -4, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerSlot.SafePocket,Inventory.Structure.LoadoutFrame.Type.Mobility,Online.Release.Base"),
+        new("DA_Inventory_LF_Mobility_ContainerSlot_Weapon1", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Inventory_LF_Mobility_ContainerSlot_Weapon1", "ScriptImport:1eb1c2e1e6d8bb5b", null, null, null, null, -11, null, -4, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerSlot.Weapon1,Inventory.Structure.LoadoutFrame.Type.Mobility,Online.Release.Base"),
+        new("DA_Persistence_Inventory_LF_Mobility", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Item", 1326891585, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_Armor", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_Armor", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.Armor", -1758317677, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_Backpack", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_Backpack", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.Backpack", -1923982250, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_Belt", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_Belt", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.Belt", 1937219300, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_Gadget", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_Gadget", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.Gadget", -512942385, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_Melee", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_Melee", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.Melee", 1795979974, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_SafePocket", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_SafePocket", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.SafePocket", -1337009080, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerItem_Weapon1", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerItem_Weapon1", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.Container.Weapon1", -88527392, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Armor", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Armor", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.Armor", -288107141, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Backpack", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Backpack", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.Backpack", -2104108661, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Belt", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Belt", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.Belt", 1205507629, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Gadget", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Gadget", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.Gadget", -1152999066, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Melee", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Melee", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.Melee", 1757650828, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_SafePocket", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_SafePocket", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.SafePocket", 377672765, null, null, null, null, null, null, null),
+        new("DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Weapon1", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Mobility/DA_Persistence_Inventory_LF_Mobility_ContainerSlot_Weapon1", "ScriptImport:3a2e3362c240f94b", "Online.Item.Loadout.Mobility.ContainerSlot.Weapon1", 1593302090, null, null, null, null, null, null, null),
+        new("DA_Inventory_LF_Raider01_ContainerItem_Armor", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/DA_Inventory_LF_Raider01_ContainerItem_Armor", "ScriptImport:25d3f0d36bf08132", null, null, 1, null, -11, -5, null, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerItem.Armor,Inventory.Structure.LoadoutFrame.Type.Raider01,Online.Release.Base"),
+        new("DA_Inventory_LF_Raider01_ContainerItem_Backpack", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/DA_Inventory_LF_Raider01_ContainerItem_Backpack", "ScriptImport:25d3f0d36bf08132", null, null, 16, null, -11, -5, null, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerItem.Backpack,Inventory.Structure.LoadoutFrame.Type.Raider01,Online.Release.Base"),
+        new("DA_Inventory_LF_Raider01_ContainerItem_Belt", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/DA_Inventory_LF_Raider01_ContainerItem_Belt", "ScriptImport:25d3f0d36bf08132", null, null, 6, null, -11, -5, null, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerItem.Belt,Inventory.Structure.LoadoutFrame.Type.Raider01,Online.Release.Base"),
+        new("DA_Inventory_LF_Raider01_ContainerItem_Melee", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/DA_Inventory_LF_Raider01_ContainerItem_Melee", "ScriptImport:25d3f0d36bf08132", null, null, 1, null, -11, -5, null, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerItem.Melee,Inventory.Structure.LoadoutFrame.Type.Raider01,Online.Release.Base"),
+        new("DA_Inventory_LF_Raider01_ContainerItem_SafePocket", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/DA_Inventory_LF_Raider01_ContainerItem_SafePocket", "ScriptImport:25d3f0d36bf08132", null, null, 2, null, -11, -5, null, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerItem.SafePocket,Inventory.Structure.LoadoutFrame.Type.Raider01,Online.Release.Base"),
+        new("DA_Inventory_LF_Raider01_ContainerItem_Weapon1", "/Game/Pioneer/InventoryAssets/LoadoutFrames/Raider_01/DA_Inventory_LF_Raider01_ContainerItem_Weapon1", "ScriptImport:25d3f0d36bf08132", null, null, 1, null, -11, -5, null, 2, "Item.Flag.Unique,Item.Flag.Persistent,Inventory.Structure.LoadoutFrame.ContainerItem.Weapon1,Inventory.Structure.LoadoutFrame.Type.Raider01,Online.Release.Base"),
+    ];
+}
