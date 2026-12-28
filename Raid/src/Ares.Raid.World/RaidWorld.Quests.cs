@@ -105,7 +105,7 @@ public sealed partial class RaidWorld
     /// <param name="by">The player.</param>
     /// <param name="healed">User id of the raider.</param>
     /// <param name="item">Technical name of the item.</param>
-    internal void Healed(RaidPlayer by, long healed, string item) => Quests.Healed(by.Id, healed, StandsForItem(item));
+    private void Healed(RaidPlayer by, long healed, string item) => Quests.Healed(by.Id, healed, StandsForItem(item));
 
     /// <summary>A player pinged something, or answered a ping on it.</summary>
     /// <param name="by">The player.</param>

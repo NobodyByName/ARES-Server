@@ -1,6 +1,7 @@
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.Game.Skills;
+using Ares.Raid.World;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
@@ -474,66 +475,69 @@ public sealed class AugmentSkillTests
     }
 
     [Fact]
-    public void Revival_healing_cloud_restores_45_hp_over_3s_with_45s_cooldown_at_fixed_position()
+    public void Revival_healing_cloud_restores_45_hp_over_3s_with_45s_cooldown()
     {
-        double[] clock = [Start];
-        Vector3D origin = new(1000, 2000, 50);
-        Vector3D[] position = [origin];
-        PlayerVitals target = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
-            new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        AugmentSkillRules rules = new(1, 25.5, 5, 15, 3, 3.1, 15, 0.1, 150, 45);
-        RevivalHealingCloud cloud = new(rules);
+        (RevivalHealingCloud cloud, AugmentSkillRules rules, RaidWorld raid, PlayerVitals target, Vector3D place) = Cloud();
+        Assert.True(cloud.Trigger(target, Start, place));
+        Assert.Equal(place, cloud.Center);
+        Assert.Equal((1, rules.RevivalTopUpMaxEffectDurationSeconds), (cloud.EffectSequence, cloud.LastEffectDuration));
 
-        Assert.True(target.Down());
-        Assert.True(target.DefibRevive(30));
-        Assert.True(cloud.Trigger(target, Start, origin, () => position[0]));
-        Assert.True(cloud.IsActive);
-        Assert.Equal(origin, cloud.Center);
-        Assert.Equal(rules.RevivalTopUpMaxEffectDurationSeconds, cloud.TakeEffectDuration());
-        Assert.Null(cloud.TakeEffectDuration());
-
-        cloud.Advance(Start + 0.05);
+        cloud.Advance(Start + 0.05, raid.Players);
         Assert.Equal(30, target.Health, 6);
-
-        cloud.Advance(Start + 0.1);
+        cloud.Advance(Start + 0.1, raid.Players);
         Assert.Equal(31.5, target.Health, 6);
-
-        cloud.Advance(Start + 1.0);
+        cloud.Advance(Start + 1.0, raid.Players);
         Assert.Equal(45, target.Health, 6);
-
-        cloud.Advance(Start + 3.0);
+        cloud.Advance(Start + 3.0, raid.Players);
         Assert.Equal(75, target.Health, 6);
         Assert.False(cloud.IsActive);
 
-        // Second revive during the 45 s cooldown does not deploy a cloud.
-        Assert.True(target.Down());
-        Assert.True(target.DefibRevive(30));
-        Assert.False(cloud.Trigger(target, Start + 44.9, origin, () => position[0]));
+        Assert.False(cloud.Trigger(target, Start + 44.9, place));
         Assert.False(cloud.IsActive);
-        Assert.Null(cloud.TakeEffectDuration());
+        Assert.Equal(1, cloud.EffectSequence);
+        Assert.True(cloud.Trigger(target, Start + 45.0, place));
+        Assert.Equal(2, cloud.EffectSequence);
+    }
 
-        // Revive at 45 s deploys a cloud fixed at its spawn location (does not follow player outside 150 cm).
-        Assert.True(cloud.Trigger(target, Start + 45.0, origin, () => position[0]));
-        Assert.True(cloud.IsActive);
-        position[0] = origin with { X = origin.X + 151 };
-        cloud.Advance(Start + 46.0);
-        Assert.Equal(30, target.Health, 6);
-        Assert.True(cloud.IsActive);
+    [Theory]
+    [InlineData(149, 75)]
+    [InlineData(151, 30)]
+    public void Revival_healing_cloud_heals_only_who_stands_in_it(double away, double health)
+    {
+        (RevivalHealingCloud cloud, _, RaidWorld raid, PlayerVitals target, Vector3D place) = Cloud();
+        Assert.True(cloud.Trigger(target, Start, place with { X = place.X + away }));
+        cloud.Advance(Start + 3.0, raid.Players);
+        Assert.Equal(health, target.Health, 6);
+    }
 
-        // Stepping back inside the 150 cm cloud resumes healing for the remaining ticks (20 ticks x 1.5 = 30 HP).
-        position[0] = origin with { X = origin.X + 149 };
-        cloud.Advance(Start + 48.0);
+    [Fact]
+    public void Revival_healing_cloud_stays_when_the_revived_raider_goes_down_again()
+    {
+        (RevivalHealingCloud cloud, _, RaidWorld raid, PlayerVitals target, Vector3D place) = Cloud();
+        Assert.True(cloud.Trigger(target, Start, place));
+        Assert.True(target.Down());
+        double downed = target.Health;
+        cloud.Advance(Start + 1.0, raid.Players);
+        Assert.True(cloud.IsActive);
+        Assert.Equal(downed, target.Health, 6);
+
+        Assert.True(target.DefibRevive(30));
+        cloud.Advance(Start + 3.0, raid.Players);
         Assert.Equal(60, target.Health, 6);
         Assert.False(cloud.IsActive);
+    }
 
-        // Going down ends an active cloud early.
+    // A cloud of its own, and a raider who was just revived with 30 health.
+    private static (RevivalHealingCloud Cloud, AugmentSkillRules Rules, RaidWorld Raid, PlayerVitals Target, Vector3D Place) Cloud()
+    {
+        ScriptedPlayer player = new(loadout: InventoryTests.StandardLoadout());
+        player.Possess();
+        player.Settle(30, 101);
+        PlayerVitals target = player.Member.Vitals;
         Assert.True(target.Down());
         Assert.True(target.DefibRevive(30));
-        Assert.True(cloud.Trigger(target, Start + 90.0, origin, () => origin));
-        Assert.True(cloud.IsActive);
-        Assert.True(target.Down());
-        cloud.Advance(Start + 90.1);
-        Assert.False(cloud.IsActive);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 3, 3.1, 15, 0.1, 150, 45);
+        return (new RevivalHealingCloud(rules), rules, player.Raid, target, player.Member.Motion!.Motion.Position);
     }
 
     [Fact]
@@ -562,8 +566,9 @@ public sealed class AugmentSkillTests
         Assert.True(revived.Member.RevivalCloud.IsActive);
         Assert.Equal(1, revived.Member.RevivalCloud.EffectSequence);
 
+        // It may have healed them a little already.
         double reviveHealth = PlayerDowning.ReviveHealth(revived.Member.Vitals.MaxHealth);
-        Assert.Equal(reviveHealth, revived.Member.Vitals.Health, 6);
+        Assert.True(revived.Member.Vitals.Health >= reviveHealth);
 
         // Injure the reviver standing right next to the revived raider; both should be healed by the cloud.
         double reviverBefore = reviver.Member.Vitals.MaxHealth - 30;

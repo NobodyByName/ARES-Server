@@ -10,7 +10,8 @@ namespace Ares.Raid.World.Players;
 /// Verified from Paks (<c>DA_UIMetaData_CharacterSkill_RevivalTopUp.Modifiers</c> and <c>BP_WItem_HealthCloud</c>):
 /// restores 45 HP over 3 s (1.5 HP every 0.1 s = 15 HP/s) within a 150 cm radius (<c>GasGameplayEffectRadius</c>),
 /// with <c>MaxEffectDuration</c> = 3.1 s and a 45 s cooldown (<c>ThirdModifierValue</c>).
-/// The cloud stays at the fixed location where the revive happened and heals every alive raider inside its radius.
+/// The cloud stays at the fixed location where the revive happened and heals every alive raider inside its radius. It is an object of
+/// its own in the world, so it stays when the revived raider goes down again.
 /// </para>
 /// Times are the raid's world time, in seconds.
 /// <para>Not thread-safe: the raid's game loop owns it.</para>
@@ -25,12 +26,10 @@ public sealed class RevivalHealingCloud
     private readonly int _maxTicks;
     private PlayerVitals? _target;
     private Vector3D? _center;
-    private Func<Vector3D?>? _targetPosition;
     private double _startedAt;
     private double _endsAt;
     private int _ticksApplied;
     private double _readyAt = double.NegativeInfinity;
-    private double? _pendingEffectDuration;
 
     /// <summary>Monotonically increasing count of healing cloud triggers for replication to owner and observers.</summary>
     public int EffectSequence { get; private set; }
@@ -57,13 +56,12 @@ public sealed class RevivalHealingCloud
     /// <summary>Fixed world location where the active cloud was deployed; null when no cloud is active.</summary>
     public Vector3D? Center => _target is not null ? _center : null;
 
-    /// <summary>Starts the healing cloud at the revive location if off cooldown and queues its multicast effect duration.</summary>
+    /// <summary>Starts the healing cloud at the revive location if off cooldown.</summary>
     /// <param name="target">The revived raider's vitals.</param>
     /// <param name="now">World time when the revive completed, in seconds.</param>
-    /// <param name="origin">Fixed world position where the revive happened; null disables radius checks.</param>
-    /// <param name="targetPosition">Accessor for the revived raider's live world position; null disables radius checks.</param>
+    /// <param name="origin">Fixed world position where the revive happened; null when it is not known, then only the revived raider is healed.</param>
     /// <returns>True if the cloud was deployed, false if skipped due to cooldown or target status.</returns>
-    public bool Trigger(PlayerVitals target, double now, Vector3D? origin = null, Func<Vector3D?>? targetPosition = null)
+    public bool Trigger(PlayerVitals target, double now, Vector3D? origin)
     {
         ArgumentNullException.ThrowIfNull(target);
         if (target.Status != PlayerStateStatus.Alive || now < _readyAt)
@@ -73,24 +71,13 @@ public sealed class RevivalHealingCloud
 
         _target = target;
         _center = origin;
-        _targetPosition = targetPosition;
         _startedAt = now;
         _endsAt = now + _maxEffectDuration;
         _ticksApplied = 0;
         _readyAt = now + _cooldown;
-        _pendingEffectDuration = _maxEffectDuration;
         EffectSequence++;
         LastEffectDuration = _maxEffectDuration;
         return true;
-    }
-
-    /// <summary>Consumes the duration of the pending <c>MulticastPlayHealingCloudEffect</c> call, if one was triggered.</summary>
-    /// <returns>The cloud duration in seconds, or null when none is pending.</returns>
-    public double? TakeEffectDuration()
-    {
-        double? duration = _pendingEffectDuration;
-        _pendingEffectDuration = null;
-        return duration;
     }
 
     /// <summary>Advances the healing cloud up to <paramref name="now"/>, healing every alive raider inside its fixed radius.</summary>
@@ -101,12 +88,6 @@ public sealed class RevivalHealingCloud
         ArgumentNullException.ThrowIfNull(players);
         if (_target is not { } target)
         {
-            return;
-        }
-
-        if (target.Status != PlayerStateStatus.Alive || _ticksApplied >= _maxTicks)
-        {
-            Clear();
             return;
         }
 
@@ -131,7 +112,7 @@ public sealed class RevivalHealingCloud
                     }
                 }
             }
-            else if (!target.IsFullHealth)
+            else if (target is { Status: PlayerStateStatus.Alive, IsFullHealth: false })
             {
                 target.Heal(_healthPerPeriod);
             }
@@ -142,54 +123,6 @@ public sealed class RevivalHealingCloud
             Clear();
         }
     }
-
-    /// <summary>Advances the healing cloud up to <paramref name="now"/>, applying any due healing steps while inside its fixed radius.</summary>
-    /// <param name="now">World time, in seconds.</param>
-    public void Advance(double now)
-    {
-        if (_target is not { } target)
-        {
-            return;
-        }
-
-        if (target.Status != PlayerStateStatus.Alive || target.IsFullHealth || _ticksApplied >= _maxTicks)
-        {
-            Clear();
-            return;
-        }
-
-        while (_ticksApplied < _maxTicks)
-        {
-            double nextAt = _startedAt + ((_ticksApplied + 1) * _period);
-            if (nextAt > now + 1e-9)
-            {
-                break;
-            }
-
-            _ticksApplied++;
-            if (!IsInCloud())
-            {
-                continue;
-            }
-
-            target.Heal(_healthPerPeriod);
-            if (!target.IsFullHealth)
-            {
-                continue;
-            }
-
-            Clear();
-            return;
-        }
-
-        if (_ticksApplied >= _maxTicks || now >= _endsAt)
-        {
-            Clear();
-        }
-    }
-
-    private bool IsInCloud() =>
-        _center is not { } center || _targetPosition?.Invoke() is not { } position || IsWithinRadius(center, position);
 
     private bool IsWithinRadius(Vector3D center, Vector3D position)
     {
@@ -203,6 +136,5 @@ public sealed class RevivalHealingCloud
     {
         _target = null;
         _center = null;
-        _targetPosition = null;
     }
 }

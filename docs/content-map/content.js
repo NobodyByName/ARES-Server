@@ -53,7 +53,13 @@ globalThis.AresContent = {
               "name": "Bridges that move",
               "id": "bridges",
               "status": "working",
-              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess. Lifts are missing."
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess."
+            },
+            {
+              "name": "Lifts",
+              "id": "lifts",
+              "status": "present",
+              "note": "Raiders send the lifts of the maps up and down with the button on the platform or the one at its foot, and ride along; not yet shown in a live run. Items and ARCs only stay on one that stands still, which is a guess. The two damaged lifts of Riven Tides, which have to be repaired first, and the two lifts for cargo on the Spaceport are missing."
             },
             {
               "name": "Power stations",
@@ -364,7 +370,7 @@ globalThis.AresContent = {
               "name": "Durability and repair",
               "id": "durability",
               "status": "working",
-              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids. A setting makes all gear wear faster, slower or never. The repairs and the setting are not yet shown in a live run."
+              "note": "Shields lose durability from hits, weapons from their shots, and gear is repaired in the Workshop or, with a skill, in raids. A setting makes all gear wear faster, slower or never. A shield whose durability runs out breaks in the middle of a fight, but its bar may stay on the screen, empty. That break, the repairs and the setting are not yet shown in a live run."
             },
             {
               "name": "Augment skills",
@@ -1350,7 +1356,7 @@ globalThis.AresContent = {
               "name": "Stella Montis",
               "technical": "DA_Level_MountainCompound",
               "status": "working",
-              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are missing.",
+              "note": "Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are not yet shown in a live run.",
               "id": "stella-montis"
             },
             {
@@ -1552,7 +1558,7 @@ globalThis.AresContent = {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
               "status": "working",
-              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong."
+              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong. That its wreck falls and can be searched is not yet shown in a live run."
             },
             {
               "name": "Skulker",
@@ -3224,10 +3230,7 @@ globalThis.AresContent = {
               "name": "Cloud of Renewal",
               "technical": "DA_Item_HealthCloud",
               "status": "present",
-              "note": "Part of the augment Tactical Mk. 3 (Healing), whose skill is missing.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "note": "Part of the augment Tactical Mk. 3 (Healing): the cloud of its skill. Not yet shown in a live run."
             },
             {
               "name": "Heavy Fuze Grenade",
@@ -9977,11 +9980,8 @@ globalThis.AresContent = {
             {
               "name": "Cloud of Renewal",
               "technical": "DA_CharacterSkill_RevivalTopUp",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Healing). It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augment Tactical Mk. 3 (Healing). A raider who has it leaves a cloud where they are revived, which heals everyone in it by up to 45 health over 3 seconds, at most once every 45 seconds; not yet shown in a live run."
             }
           ]
         }

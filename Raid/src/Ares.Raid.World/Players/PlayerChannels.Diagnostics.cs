@@ -165,6 +165,19 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>
+    /// The map's lifts: those this client has, the times they were sent off in the raid, and the buttons this player pressed;
+    /// empty in a raid without any.
+    /// </summary>
+    public string Lifts
+    {
+        get
+        {
+            PlayerLifts own = _families.Of<PlayerLifts>();
+            return _raid.Lifts is { } lifts ? $"ready={own.Ready} moves={lifts.Moves} pressed={own.Pressed}" : "";
+        }
+    }
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _families.Of<PlayerLoot>().Ready;
 
