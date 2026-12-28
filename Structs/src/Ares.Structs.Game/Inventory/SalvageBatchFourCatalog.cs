@@ -44,7 +44,7 @@ public sealed record SalvageBatchFourEntry(
 public static class SalvageBatchFourCatalog
 {
     /// <summary>Buried City Hospital Key (<c>BuriedCityUtilityKey1</c>).</summary>
-    public static SalvageBatchFourEntry BuriedCityUtilityKey1 { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry BuriedCityUtilityKey1 { get; } = new(
         AssetKey: "BuriedCityUtilityKey1",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey1/DA_Item_Salvage_BuriedCityUtilityKey1",
         ItemClass: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey1/BP_Item_Salvage_BuriedCityUtilityKey1.BP_Item_Salvage_BuriedCityUtilityKey1_C",
@@ -63,7 +63,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Key", "Item.Drop.Type.Consumable", "Item.Drop.Type.Equipment"]);
 
     /// <summary>Buried City JKV Employee Access Card (<c>BuriedCityUtilityKey2</c>).</summary>
-    public static SalvageBatchFourEntry BuriedCityUtilityKey2 { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry BuriedCityUtilityKey2 { get; } = new(
         AssetKey: "BuriedCityUtilityKey2",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey2/DA_Item_Salvage_BuriedCityUtilityKey2",
         ItemClass: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey2/BP_Item_Salvage_BuriedCityUtilityKey2.BP_Item_Salvage_BuriedCityUtilityKey2_C",
@@ -82,7 +82,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Key", "Item.Drop.Type.Consumable", "Item.Drop.Type.Equipment"]);
 
     /// <summary>Buried City Town Hall Key (<c>BuriedCityUtilityKey3</c>).</summary>
-    public static SalvageBatchFourEntry BuriedCityUtilityKey3 { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry BuriedCityUtilityKey3 { get; } = new(
         AssetKey: "BuriedCityUtilityKey3",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey3/DA_Item_Salvage_BuriedCityUtilityKey3",
         ItemClass: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey3/BP_Item_Salvage_BuriedCityUtilityKey3.BP_Item_Salvage_BuriedCityUtilityKey3_C",
@@ -101,7 +101,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Key", "Item.Drop.Type.Consumable", "Item.Drop.Type.Equipment"]);
 
     /// <summary>Buried City Residential Master Key (<c>BuriedCityUtilityKey4</c>).</summary>
-    public static SalvageBatchFourEntry BuriedCityUtilityKey4 { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry BuriedCityUtilityKey4 { get; } = new(
         AssetKey: "BuriedCityUtilityKey4",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey4/DA_Item_Salvage_BuriedCityUtilityKey4",
         ItemClass: "/Game/Pioneer/Items/Salvage/BuriedCityUtilityKey4/BP_Item_Salvage_BuriedCityUtilityKey4.BP_Item_Salvage_BuriedCityUtilityKey4_C",
@@ -120,7 +120,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Key", "Item.Drop.Type.Consumable", "Item.Drop.Type.Equipment"]);
 
     /// <summary>Camera Lens (<c>CameraLens_01</c>).</summary>
-    public static SalvageBatchFourEntry CameraLens01 { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry CameraLens01 { get; } = new(
         AssetKey: "CameraLens_01",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/CameraLens_01/DA_Item_Salvage_CameraLens_01",
         ItemClass: "/Game/Pioneer/Items/Salvage/CameraLens_01/BP_Item_Salvage_CameraLens_01.BP_Item_Salvage_CameraLens_01_C",
@@ -139,7 +139,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"]);
 
     /// <summary>Candle Holder (<c>CandleHolder</c>).</summary>
-    public static SalvageBatchFourEntry CandleHolder { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry CandleHolder { get; } = new(
         AssetKey: "CandleHolder",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/CandleHolder_01/DA_Item_Salvage_CandleHolder",
         ItemClass: "/Game/Pioneer/Items/Salvage/CandleHolder_01/BP_Item_Salvage_CandleHolder.BP_Item_Salvage_CandleHolder_C",
@@ -158,7 +158,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"]);
 
     /// <summary>Canister (<c>Canister</c>).</summary>
-    public static SalvageBatchFourEntry Canister { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry Canister { get; } = new(
         AssetKey: "Canister",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/Canister/DA_Item_Salvage_Canister",
         ItemClass: "/Game/Pioneer/Items/Salvage/Canister/BP_Item_Salvage_Canister.BP_Item_Salvage_Canister_C",
@@ -177,7 +177,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: null);
 
     /// <summary>Cat Bed (<c>CatBed_01</c>).</summary>
-    public static SalvageBatchFourEntry CatBed01 { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry CatBed01 { get; } = new(
         AssetKey: "CatBed_01",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/CatBed_01/DA_Item_Salvage_CatBed_01",
         ItemClass: "/Game/Pioneer/Items/Salvage/CatBed_01/BP_Item_Salvage_CatBed_01.BP_Item_Salvage_CatBed_01_C",
@@ -196,7 +196,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Trinket"]);
 
     /// <summary>Chemicals (<c>Chemicals</c>).</summary>
-    public static SalvageBatchFourEntry Chemicals { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry Chemicals { get; } = new(
         AssetKey: "Chemicals",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/Chemicals/DA_Item_Salvage_Chemicals",
         ItemClass: "/Game/Pioneer/Items/Salvage/Chemicals/BP_Item_Salvage_Chemicals.BP_Item_Salvage_Chemicals_C",
@@ -215,7 +215,7 @@ public static class SalvageBatchFourCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.BasicMaterial"]);
 
     /// <summary>Bastion Part (<c>Chonk_Part</c>).</summary>
-    public static SalvageBatchFourEntry ChonkPart { get; } = new SalvageBatchFourEntry(
+    public static SalvageBatchFourEntry ChonkPart { get; } = new(
         AssetKey: "Chonk_Part",
         DataAssetPath: "/Game/Pioneer/Items/Salvage/Chonk_Part/DA_Item_Salvage_Chonk_Part",
         ItemClass: "/Game/Pioneer/Items/Salvage/Chonk_Part/BP_Item_Salvage_Chonk_Part.BP_Item_Salvage_Chonk_Part_C",
