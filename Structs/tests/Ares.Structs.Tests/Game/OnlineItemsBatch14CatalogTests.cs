@@ -16,19 +16,19 @@ public sealed class OnlineItemsBatch14CatalogTests
         Assert.Equal(8, OnlineItemsBatch14Catalog.PersistenceEntries.Select(e => e.AssetId).Distinct().Count());
 
         Assert.Equal(8, OnlineItemsBatch14Catalog.ObjectEntries.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(OnlineItemsBatch14Catalog.ObjectEntries, entry =>
+        foreach (OnlineItemBatch14ObjectDefinition entry in OnlineItemsBatch14Catalog.ObjectEntries)
         {
             Assert.Equal(2, entry.DevelopmentAvailability);
             Assert.NotEmpty(entry.Tags);
             Assert.Null(entry.PersistenceDataAssetPath);
-        });
+        }
 
         Assert.Equal(9, OnlineItemsBatch14Catalog.MetaDataEntries.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(OnlineItemsBatch14Catalog.MetaDataEntries, entry =>
+        foreach (OnlineItemBatch14MetaDataDefinition entry in OnlineItemsBatch14Catalog.MetaDataEntries)
         {
             Assert.Null(entry.PersistenceDataAssetPath);
             Assert.Null(entry.OuterMetaDataProperties);
-        });
+        }
 
         Assert.Equal(-904901659, OnlineItemsBatch14Catalog.PersistenceUnlockPracticeRangeRounds.AssetId);
         Assert.Equal(-821544679, OnlineItemsBatch14Catalog.PersistenceUnlockPendolaPassRounds.AssetId);
