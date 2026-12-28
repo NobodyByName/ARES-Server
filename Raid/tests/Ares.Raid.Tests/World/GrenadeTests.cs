@@ -597,16 +597,16 @@ public sealed class GrenadeTests
     public void Impact_throwable_uses_capsule_entry_for_first_contact_with_body()
     {
         Vector3D centre = new(100, 0, 100);
-        const double bodyRadius = 35;
-        const double halfHeight = 90;
-        const double grenadeRadius = 7;
+        const double BodyRadius = 35;
+        const double HalfHeight = 90;
+        const double GrenadeRadius = 7;
 
         Vector3D from = new(0, 0, 100);
         Vector3D to = new(100, 0, 100);
 
-        ArcCapsuleEntry? entry = ArcGunnery.CapsuleEntry(from, to, centre, bodyRadius + grenadeRadius, halfHeight + grenadeRadius);
+        ArcCapsuleEntry? entry = ArcGunnery.CapsuleEntry(from, to, centre, BodyRadius + GrenadeRadius, HalfHeight + GrenadeRadius);
         Assert.NotNull(entry);
-        Assert.Equal(centre.X - bodyRadius - grenadeRadius, entry.Value.Point.X, precision: 3);
+        Assert.Equal(centre.X - BodyRadius - GrenadeRadius, entry.Value.Point.X, precision: 3);
         Assert.True(entry.Value.Point.X < centre.X);
 
         List<RaidGrenade> detonated = [];
@@ -614,7 +614,7 @@ public sealed class GrenadeTests
             collision: null,
             detonated.Add,
             (stepFrom, stepTo, radius, _) =>
-                ArcGunnery.CapsuleEntry(stepFrom, stepTo, centre, bodyRadius + radius, halfHeight + radius)?.Point);
+                ArcGunnery.CapsuleEntry(stepFrom, stepTo, centre, BodyRadius + radius, HalfHeight + radius)?.Point);
 
         ThrowableDefinition impact = HeGrenade() with
         {
@@ -622,7 +622,7 @@ public sealed class GrenadeTests
             TriggerType = "Impact",
             FuseSeconds = null,
         };
-        RaidGrenade thrown = grenades.Throw(s_owner, impact, from, new Vector3D(1, 0, 0), radius: grenadeRadius, now: 0);
+        RaidGrenade thrown = grenades.Throw(s_owner, impact, from, new Vector3D(1, 0, 0), radius: GrenadeRadius, now: 0);
         double now = 0;
         while (now < 1.0 && !thrown.Detonated)
         {
