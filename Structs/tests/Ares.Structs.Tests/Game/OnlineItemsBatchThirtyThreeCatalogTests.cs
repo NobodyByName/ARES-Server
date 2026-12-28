@@ -39,8 +39,8 @@ public sealed class OnlineItemsBatchThirtyThreeCatalogTests
     {
         Assert.Equal(9, OnlineItemsBatchThirtyThreeCatalog.UiMetaDataAssets.Length);
         Assert.Contains(
-            OnlineItemsBatchThirtyThreeCatalog.UiMetaDataAssets,
-            a => a.Name == "DA_UIMetaData_Unlock_CraftLootingAgumentT3DBNO");
+            "DA_UIMetaData_Unlock_CraftLootingAgumentT3DBNO",
+            OnlineItemsBatchThirtyThreeCatalog.UiMetaDataAssets.Select(a => a.Name));
         foreach (OnlineItemBatchThirtyThreeUiMetaDataDefinition asset in OnlineItemsBatchThirtyThreeCatalog.UiMetaDataAssets)
         {
             Assert.StartsWith("/Game/Pioneer/Online/Items/Unlocks/", asset.PackagePath);
