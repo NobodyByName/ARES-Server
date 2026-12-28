@@ -62,12 +62,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_LandedProbe_BlowHatch",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_LandedProbe_BlowHatch",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Wasabi/Damage/PSN_PartDestruction_XS.PSN_PartDestruction_XS",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -81,7 +81,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_LandedProbe_BreachComplete",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -95,7 +95,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_LandedProbe_BreachLoop",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -108,7 +108,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_LandedProbe_LensFlare",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_LandedProbe_LensFlare",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Lensflare/NS_Lensflare_Simple_Blinking.NS_Lensflare_Simple_Blinking",
@@ -119,12 +119,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_LightningStrikeAnticipationBlockout",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_LightningStrikeAnticipationBlockout",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Environment/NS_LightningStrike_Anticipation.NS_LightningStrike_Anticipation",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -137,7 +137,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_LightningStrikeBlockout",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_LightningStrikeBlockout",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Environment/NS_LightningStrike.NS_LightningStrike",
@@ -148,12 +148,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Monolith_IntroSequence",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Monolith_IntroSequence",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_HeatShield.NS_Monolith_HeatShield",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
@@ -161,7 +161,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
                 FadeInTime: null,
                 FadeOutTime: 20,
                 RandomMaxStartTime: null),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectsDataAssetsBatch12CameraShakeSettings(
                 EnableCameraShake: true,
                 CameraShakeClassImport: null,
                 CameraShakeClassPath: null,
@@ -178,12 +178,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_PowerStation_Activate",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_PowerStation_Activate",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Explosion/DynamicObjects/NS_ElectricalBox_Short.NS_ElectricalBox_Short",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -196,12 +196,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_PuzzleRelay_Activate",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_PuzzleRelay_Activate",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: null,
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 50,
@@ -214,12 +214,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_PuzzleRelay_Complete",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_PuzzleRelay_Complete",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: null,
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 50,
@@ -232,12 +232,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Redirection_CollectorTransmitter_Beam",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Redirection_CollectorTransmitter_Beam",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_MapCondition_Beam_Wide_Local_Flickering.NS_MapCondition_Beam_Wide_Local_Flickering",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -250,12 +250,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Redirection_RandomDebris_DebrisShower",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Redirection_RandomDebris_DebrisShower",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Prototype/Redirection/NS_Redirection_RandomDebris_DebrisShower.NS_Redirection_RandomDebris_DebrisShower",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -268,12 +268,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Redirection_TransmitterBeacon_Beam",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Redirection_TransmitterBeacon_Beam",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_MapCondition_Beam_Local.NS_MapCondition_Beam_Local",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: 30,
@@ -286,12 +286,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Redirection_TransmitterBeacon_HarmlessDebris",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Redirection_TransmitterBeacon_HarmlessDebris",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Prototype/Redirection/NS_Redirection_DebrisShower.NS_Redirection_DebrisShower",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -304,12 +304,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_ResupplyDrop_Contrail",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_ResupplyDrop_Contrail",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_ResupplyDrop_Contrails.NS_ResupplyDrop_Contrails",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -323,7 +323,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_ResupplyDrop_ParachuteLoop",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -331,7 +331,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
                 FadeInTime: 2,
                 FadeOutTime: 1.5,
                 RandomMaxStartTime: null),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectsDataAssetsBatch12CameraShakeSettings(
                 EnableCameraShake: true,
                 CameraShakeClassImport: -2,
                 CameraShakeClassPath: null,
@@ -341,12 +341,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_ResupplyDrop_TetherLineBreak",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_ResupplyDrop_TetherLineBreak",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_ResupplyDrop_Balloon.NS_ResupplyDrop_Balloon",
                 CastShadow: true),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -359,12 +359,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Skybucket_IntroSmoke",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Skybucket_IntroSmoke",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_Skybucket_IntroSmoke.NS_Skybucket_IntroSmoke",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -377,12 +377,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Skybucket_Thrusters",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Skybucket_Thrusters",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_Skybucket_Thrusters.NS_Skybucket_Thrusters",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -395,12 +395,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_SmallFlyingDrone_IntroSequence",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_SmallFlyingDrone_IntroSequence",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/NS_Drone_SoftLandingSequence_Small.NS_Drone_SoftLandingSequence_Small",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 200,
@@ -408,7 +408,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
                 FadeInTime: null,
                 FadeOutTime: 20,
                 RandomMaxStartTime: null),
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectsDataAssetsBatch12CameraShakeSettings(
                 EnableCameraShake: true,
                 CameraShakeClassImport: null,
                 CameraShakeClassPath: null,
@@ -418,7 +418,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_ToxicSludgeEffect",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_ToxicSludgeEffect",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_ToxicSwamp_SludgeBubbles.NS_ToxicSwamp_SludgeBubbles",
@@ -430,7 +430,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_TubeRequestTerminal_Activate",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -444,7 +444,7 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_TubeRequestTerminal_Delivery",
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -457,12 +457,12 @@ public static class EffectsDataAssetsBatchTwelveCatalog
             Name: "DA_Turbulence_Flyover",
             Category: "Gameplay",
             DataAssetPackage: "/Game/Pioneer/Effects/DataAssets/Gameplay/DA_Turbulence_Flyover",
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectsDataAssetsBatch12NiagaraSettings(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Environment/NS_Turbulence_Flyover.NS_Turbulence_Flyover",
                 CastShadow: null),
-            AudioSettings: new(
+            AudioSettings: new EffectsDataAssetsBatch12AudioSettings(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
