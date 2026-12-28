@@ -48,7 +48,7 @@ public sealed class AscendedFirearmsBatch1CatalogTests
             AscendedFirearmsBatch1Catalog.AssaultRiflePneumatic01AntiShieldFullAuto,
         ];
 
-        Assert.All(skinnable, item =>
+        foreach (AscendedFirearmBatch1Definition item in skinnable)
         {
             Assert.Equal(-7, item.PickupEffectsImport);
             Assert.Equal(-6, item.DropEffectsImport);
@@ -56,7 +56,7 @@ public sealed class AscendedFirearmsBatch1CatalogTests
             Assert.Equal(-10, item.SkinSlotImport);
             Assert.Equal(-19, item.PersistenceDataAssetImport);
             Assert.Contains("ItemSkin.ItemType.SkinnableItem", item.Tags);
-        });
+        }
     }
 
     [Fact]
