@@ -60,19 +60,19 @@ public static class SalvageBatchTwentyFiveCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new("Socket.LootCOntainer.Medical.RsrCartShelf", []),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootCOntainer.Medical.RsrCartShelf", []),
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Generic", []),
         ],
         Tags: [
             "Online.Release.Base",
@@ -108,14 +108,14 @@ public static class SalvageBatchTwentyFiveCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.CupboardKitchen",
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Trashbin",
                 ]),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Bus",
@@ -138,8 +138,8 @@ public static class SalvageBatchTwentyFiveCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new("Socket.LootContainer.OldWorld", []),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Generic", []),
         ],
         Tags: [
             "FE.Actors.RaiderDen.Item.Shelf",
@@ -176,11 +176,11 @@ public static class SalvageBatchTwentyFiveCatalog
             "Item.Drop.Category.Area.Exodus",
         ],
         StaticLootPlacement: [
-            new("Socket.Loot", []),
-            new("Socket.LootContainer.Industrial.Lockers.Door", []),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootContainer.Commercial.GvtDesk", []),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement("Socket.Loot", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Industrial.Lockers.Door", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Commercial.GvtDesk", []),
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Security",
                 [
                     "Socket.LootContainer.Security.LockerMedical01",
@@ -223,7 +223,7 @@ public static class SalvageBatchTwentyFiveCatalog
             "Item.Drop.Type.Salvage.BasicMaterial",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
@@ -232,14 +232,14 @@ public static class SalvageBatchTwentyFiveCatalog
                     "Socket.Loot.Sofa",
                     "Socket.Loot.Chair",
                 ]),
-            new("Socket.LootContainer.Industrial", []),
-            new("Socket.LootContainer.Electrical", []),
-            new("Socket.LootContainer.Mechanical", []),
-            new("Socket.LootContainer.Security", []),
-            new("Socket.LootContainer.OldWorld", []),
-            new("Socket.LootContainer.Nature.Seedbox_01.Drawer_01", []),
-            new("Socket.LootContainer.Nature.Seedvault.Console_01.Lid_01", []),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Industrial", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Electrical", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Mechanical", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Security", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Nature.Seedbox_01.Drawer_01", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Nature.Seedvault.Console_01.Lid_01", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Generic", []),
         ],
         Tags: [
             "Online.Release.Base",
@@ -271,12 +271,12 @@ public static class SalvageBatchTwentyFiveCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -333,15 +333,15 @@ public static class SalvageBatchTwentyFiveCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Electrical",
                 [
                     "Socket.LootContainer.Electrical.Fusebox.PanelSmall",
                     "Socket.LootContainer.Electrical.Android",
                     "Socket.LootContainer.Electrical.DroidTorso",
                 ]),
-            new("Socket.LootContainer.Industrial", []),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Industrial", []),
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -450,13 +450,13 @@ public static class SalvageBatchTwentyFiveCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new("Socket.LootContainer.Mechanical", []),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Mechanical", []),
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                 ]),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -510,13 +510,13 @@ public static class SalvageBatchTwentyFiveCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new("Socket.LootContainer.Mechanical", []),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Mechanical", []),
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                 ]),
-            new(
+            new SalvageBatchTwentyFiveLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -535,7 +535,7 @@ public static class SalvageBatchTwentyFiveCatalog
                     "Socket.Loot.Shelves",
                     "Socket.Loot.Sofa",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchTwentyFiveLootPlacement("Socket.LootContainer.Generic", []),
         ],
         Tags: [
             "Online.Release.Base",
