@@ -12,7 +12,7 @@ public sealed class MapConditionsCatalogTests
 
         Assert.Equal(21, all.Length);
         Assert.Equal(21, all.Select(entry => entry.AssetName).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(all, entry =>
+        foreach (MapConditionMetaDataEntry entry in all)
         {
             Assert.Equal(14, entry.WrapperSerialSize);
             Assert.Equal("error: No property chain is known for /Script/EmbarkUI.UIMetaDataAsset", entry.WrapperSchemaStatus);
@@ -22,7 +22,7 @@ public sealed class MapConditionsCatalogTests
             Assert.False(string.IsNullOrEmpty(entry.Title.Key));
             Assert.False(string.IsNullOrEmpty(entry.Description.Key));
             Assert.False(string.IsNullOrEmpty(entry.IconPath));
-        });
+        }
 
         Assert.Equal(5, all.Count(entry => entry.RaiderHatchesBlocked == true));
         Assert.Equal(4, all.Count(entry => entry.LoadoutRequirement == 1));
@@ -69,7 +69,7 @@ public sealed class MapConditionsCatalogTests
         Assert.Equal(8, storm.MaxAmountOfStrikes);
         Assert.Equal(45, storm.FossilizedLightningSpawnInterval);
 
-        MapConditionFrigateAIManagerSettings ai = MapConditionsCatalog.FrigateAIManager;
+        MapConditionFrigateAiManagerSettings ai = MapConditionsCatalog.FrigateAiManager;
         Assert.Equal(["Enemy.Navigation.Frigate"], ai.FrigateSpaceNavQueryTags);
         Assert.Equal([0, 1, 1, 1, 0], ai.FrigateSpaceNavQueryTokenStream);
         Assert.Equal(240, ai.FlyingRespawnCooldownEscalation);
@@ -85,31 +85,31 @@ public sealed class MapConditionsCatalogTests
     [Fact]
     public void PicnicTablesAndShieldFlickerSettingsMatchExtractedData()
     {
-        Assert.Single(MapConditionsCatalog.RequiredItemTablePicnicA.Entries);
-        Assert.Equal(1, MapConditionsCatalog.RequiredItemTablePicnicA.Entries[0].MinAmount);
-        Assert.Equal(1, MapConditionsCatalog.RequiredItemTablePicnicA.Entries[0].MaxAmount);
-        Assert.Null(MapConditionsCatalog.RequiredItemTablePicnicA.Entries[0].RequiredItemPath);
+        MapConditionRequiredItemRow picnicA = Assert.Single(MapConditionsCatalog.RequiredItemTablePicnicA.Entries);
+        Assert.Equal(1, picnicA.MinAmount);
+        Assert.Equal(1, picnicA.MaxAmount);
+        Assert.Null(picnicA.RequiredItemPath);
 
-        Assert.Single(MapConditionsCatalog.RequiredItemTablePicnicB.Entries);
-        Assert.Equal(3, MapConditionsCatalog.RequiredItemTablePicnicB.Entries[0].MinAmount);
-        Assert.Equal(5, MapConditionsCatalog.RequiredItemTablePicnicB.Entries[0].MaxAmount);
+        MapConditionRequiredItemRow picnicB = Assert.Single(MapConditionsCatalog.RequiredItemTablePicnicB.Entries);
+        Assert.Equal(3, picnicB.MinAmount);
+        Assert.Equal(5, picnicB.MaxAmount);
 
         Assert.Equal(3, MapConditionsCatalog.RequiredItemTablePicnicC.Entries.Length);
-        Assert.All(MapConditionsCatalog.RequiredItemTablePicnicC.Entries, row =>
+        foreach (MapConditionRequiredItemRow row in MapConditionsCatalog.RequiredItemTablePicnicC.Entries)
         {
             Assert.Equal(10, row.MinAmount);
             Assert.Equal(20, row.MaxAmount);
             Assert.Null(row.RequiredItemPath);
-        });
+        }
 
-        MapConditionShieldFlickerSettings flicker1p = MapConditionsCatalog.ShieldFlicker1p;
-        Assert.Equal(true, flicker1p.AudioAttachToComponent);
-        Assert.Equal(2, flicker1p.AudioAttachmentRule);
-        Assert.NotNull(flicker1p.DefaultSoundPath);
+        MapConditionShieldFlickerSettings flicker1P = MapConditionsCatalog.ShieldFlicker1P;
+        Assert.Equal(true, flicker1P.AudioAttachToComponent);
+        Assert.Equal(2, flicker1P.AudioAttachmentRule);
+        Assert.NotNull(flicker1P.DefaultSoundPath);
 
-        MapConditionShieldFlickerSettings flicker3p = MapConditionsCatalog.ShieldFlicker3p;
-        Assert.Null(flicker3p.AudioAttachToComponent);
-        Assert.Null(flicker3p.AudioAttachmentRule);
-        Assert.Null(flicker3p.DefaultSoundPath);
+        MapConditionShieldFlickerSettings flicker3P = MapConditionsCatalog.ShieldFlicker3P;
+        Assert.Null(flicker3P.AudioAttachToComponent);
+        Assert.Null(flicker3P.AudioAttachmentRule);
+        Assert.Null(flicker3P.DefaultSoundPath);
     }
 }
