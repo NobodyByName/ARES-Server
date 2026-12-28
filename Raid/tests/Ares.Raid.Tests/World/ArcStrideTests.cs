@@ -278,9 +278,9 @@ public sealed class ArcStrideTests
         ArcStride stride = Place(Landed(new Vector3(2000, 0, 0), () => stands), 0);
         Run(stride, 20, Toward(new Double3(100000, 0, 0), 300));
 
-        double side = 2000 - LandedHalfLength;
-        Assert.Equal(stands, stride.Location.X < side);
-        Assert.Equal(stands, stride.Location.X > side - Profile.BodyRadius - 10 && stride.Blocked);
+        const double Side = 2000 - LandedHalfLength;
+        Assert.Equal(stands, stride.Location.X < Side);
+        Assert.Equal(stands, stride.Location.X > Side - Profile.BodyRadius - 10 && stride.Blocked);
     }
 
     [Fact]
