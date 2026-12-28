@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Actors;
 /// <param name="AtBase">Whether it is the one at the foot, and not the one on the platform.</param>
 public readonly record struct LiftButtonId(int Lift, bool AtBase);
 
-/// <summary>A button of a lift in one raid as clients see it.</summary>
+/// <summary>A button of a lift in one raid.</summary>
 /// <param name="Rest">State of its interaction while nobody presses it: idle, or off because the lift says so or since its last press.</param>
 /// <param name="Hold">The player pressing it now, or null.</param>
 public readonly record struct LiftButtonState(CurrentInteractionState Rest, BunkerHold? Hold = null)
@@ -28,12 +28,21 @@ public readonly record struct LiftButtonState(CurrentInteractionState Rest, Bunk
     };
 }
 
-/// <summary>A lift in one raid as clients see it.</summary>
+/// <summary>A lift as clients see it: they do not get who presses a button.</summary>
+/// <param name="Platform">Where it is, or goes.</param>
+/// <param name="OnPlatform">State of the interaction of the button on the platform.</param>
+/// <param name="AtBase">State of the interaction of the button at its foot.</param>
+public readonly record struct LiftView(PlatformState Platform, CurrentInteractionState OnPlatform, CurrentInteractionState AtBase);
+
+/// <summary>A lift in one raid.</summary>
 /// <param name="Platform">Where it is, or goes.</param>
 /// <param name="OnPlatform">The button on the platform.</param>
 /// <param name="AtBase">The button at its foot.</param>
 public readonly record struct LiftState(PlatformState Platform, LiftButtonState OnPlatform, LiftButtonState AtBase)
 {
+    /// <summary>What clients see of it.</summary>
+    public LiftView View => new(Platform, OnPlatform.Interaction, AtBase.Interaction);
+
     /// <summary>One of its buttons.</summary>
     /// <param name="atBase">Whether that at its foot.</param>
     /// <returns>The button's state.</returns>
@@ -187,11 +196,13 @@ public sealed class LiftStates
             foreach (bool atBase in (ReadOnlySpan<bool>)[false, true])
             {
                 LiftButtonId button = new(lift, atBase);
-                if (Button(button).Hold?.Player == player)
+                if (Button(button).Hold?.Player != player)
                 {
-                    Set(button, Button(button) with { Hold = null });
-                    return true;
+                    continue;
                 }
+
+                Set(button, Button(button) with { Hold = null });
+                return true;
             }
         }
 

@@ -17,7 +17,7 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<LiftButtonId>
 {
     private readonly LiftStates? _states;
     private readonly LiftCatalog? _catalog;
-    private PlacedDeviceChannels<LiftState> _lifts;
+    private PlacedDeviceChannels<LiftView> _lifts;
     private DeviceHold<LiftButtonId> _hold = new();
 
     /// <summary>Creates the lifts of a connection that has none of them yet.</summary>
@@ -28,7 +28,7 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<LiftButtonId>
     {
         _states = states;
         _catalog = catalog;
-        _lifts = new PlacedDeviceChannels<LiftState>(lifts);
+        _lifts = new PlacedDeviceChannels<LiftView>(lifts);
     }
 
     /// <summary>Lifts whose state this client has.</summary>
@@ -121,7 +121,7 @@ internal sealed class PlayerLifts : ITimedFamily, IHeldDevices<LiftButtonId>
 
         for (int lift = 0; lift < _states.Lifts.Length; lift++)
         {
-            _lifts.Service(sender, _catalog, lift, _states.Get(lift), _states.Present(lift) && player.LevelVisible(_catalog.Cell(lift)));
+            _lifts.Service(sender, _catalog, lift, _states.Get(lift).View, _states.Present(lift) && player.LevelVisible(_catalog.Cell(lift)));
         }
     }
 

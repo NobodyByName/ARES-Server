@@ -44,16 +44,15 @@ public sealed class LiftTests
         Assert.All((ScriptedPlayer[])[player, other], raider => raider.ReportVisible((Cell, true, false)));
         raid.Run(1);
         int channel = world.Channels.Lifts.Channel(0);
-        LiftState still = world.Lifts!.Get(0);
+        LiftView still = world.Lifts!.Get(0).View;
         Assert.Equal(1, world.Channels.Lifts.Count);
         Assert.All((ScriptedPlayer[])[player, other], raider => Assert.Single(raider.Sent, bunch => bunch.Channel == channel && bunch.Opened));
 
         raid.Press(player, world.LiftCatalog!.Interaction(s_platform));
         raid.Run(0.8);
-        LiftState sent = world.Lifts.Get(0);
-        Assert.Equal((MovablePlatformState.MovingToEnd, CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Idle),
-            (sent.Platform.State, sent.OnPlatform.Interaction, sent.AtBase.Interaction));
-        LiftState pressed = still with { OnPlatform = new LiftButtonState(CurrentInteractionState.Idle, new BunkerHold(player.Member.Id, 0)) };
+        LiftView sent = world.Lifts.Get(0).View;
+        Assert.Equal((MovablePlatformState.MovingToEnd, CurrentInteractionState.SuccessDisabled, CurrentInteractionState.Idle), (sent.Platform.State, sent.OnPlatform, sent.AtBase));
+        LiftView pressed = still with { OnPlatform = CurrentInteractionState.Ongoing };
         Assert.All((ScriptedPlayer[])[player, other], raider =>
         {
             Assert.Single(raider.Sent, bunch => Same(bunch, world.LiftCatalog.UpdateBunch(0, channel, still, pressed)));
@@ -217,10 +216,8 @@ public sealed class LiftTests
         {
             double world = session.Raid.WorldSeconds(at) - lag;
             PlatformState platform = lifts.Get(0).Platform;
-            double way = platform.Moves && world > platform.ChangedAt ? Way(world - platform.ChangedAt, seconds)
-                : platform.Moves ? 0
-                : platform.ChangedAt == MovableBridgeClasses.NeverMoved ? 0
-                : Way(Math.Min(seconds, seconds + world - platform.ChangedAt), seconds);
+            double since = world - platform.ChangedAt;
+            double way = Way(platform.Moves ? since : lifts.Moves == 0 ? 0 : seconds + since, seconds);
             return low.Z + (Rise * (up ? way : 1 - way));
         }
 

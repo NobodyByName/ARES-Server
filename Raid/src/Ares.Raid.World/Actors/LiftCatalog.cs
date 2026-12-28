@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Actors;
 /// The map's lifts as clients get them, by lift index. The map places them: a lift and its two buttons are named by their map
 /// paths, and its channel opens with where it is and with the state of both buttons, which are parts of it.
 /// </summary>
-public sealed class LiftCatalog : IPlacedDevices<LiftState>
+public sealed class LiftCatalog : IPlacedDevices<LiftView>
 {
     private readonly ReplicationContext _replication;
     private readonly ImmutableArray<MovableLift> _lifts;
@@ -69,38 +69,40 @@ public sealed class LiftCatalog : IPlacedDevices<LiftState>
         [Bunches.Exports(_exports, [_buttons[new LiftButtonId(device, false)], _buttons[new LiftButtonId(device, true)]])];
 
     /// <inheritdoc />
-    public ChannelBunch OpenBunch(int device, int channel, int sequence, LiftState state)
+    public ChannelBunch OpenBunch(int device, int channel, int sequence, LiftView state)
     {
         Dictionary<string, object?> values = state.Platform.Values();
         values[PropertyNames.Role] = (ulong)NetRole.Authority;
         values[PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy;
         return new StaticActorInitialization(new StaticActorReference(_actors[device]), [_replication.Encode(MovableLiftClasses.PlatformClass, values)])
         {
-            Components = [ButtonContent(device, atBase: false, state), ButtonContent(device, atBase: true, state)],
+            Components = [ButtonContent(device, atBase: false, state.OnPlatform), ButtonContent(device, atBase: true, state.AtBase)],
         }.ToBunch(channel, sequence);
     }
 
     /// <inheritdoc />
-    public ChannelBunch UpdateBunch(int device, int channel, LiftState previous, LiftState state) => Bunches.Actor(channel, writer =>
+    public ChannelBunch UpdateBunch(int device, int channel, LiftView previous, LiftView state) => Bunches.Actor(channel, writer =>
     {
         if (previous.Platform != state.Platform)
         {
             _replication.Encode(MovableLiftClasses.PlatformClass, state.Platform.Values()).Write(writer);
         }
 
-        foreach (bool atBase in (ReadOnlySpan<bool>)[false, true])
+        if (previous.OnPlatform != state.OnPlatform)
         {
-            if (previous.Button(atBase).Interaction != state.Button(atBase).Interaction)
-            {
-                ButtonContent(device, atBase, state).Write(writer);
-            }
+            ButtonContent(device, atBase: false, state.OnPlatform).Write(writer);
+        }
+
+        if (previous.AtBase != state.AtBase)
+        {
+            ButtonContent(device, atBase: true, state.AtBase).Write(writer);
         }
     });
 
-    private StaticSubobjectContent ButtonContent(int lift, bool atBase, LiftState state) => new(
+    private StaticSubobjectContent ButtonContent(int lift, bool atBase, CurrentInteractionState state) => new(
         _buttons[new LiftButtonId(lift, atBase)],
         _replication.Encode(ClassPaths.StandardInteractionComponent, new Dictionary<string, object?>
         {
-            [PropertyNames.CurrentInteractionState] = (ulong)state.Button(atBase).Interaction,
+            [PropertyNames.CurrentInteractionState] = (ulong)state,
         }));
 }
