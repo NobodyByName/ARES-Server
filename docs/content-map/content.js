@@ -211,7 +211,7 @@ globalThis.AresContent = {
             {
               "name": "ARC Frigate",
               "status": "present",
-              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate comes down over one of the map's places a minute into the raid and stays there. It does nothing yet: its cannons, its crew, the Couriers that carry raiders aboard and all there is aboard are missing. Once it has come down, it stops ARCs and shots, and Snitches under it call no other ARCs, not yet seen in a live run."
+              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate comes down over one of the map's places a minute into the raid and stays there. Once it has come down, its cannon shells raiders in the open below it, it stops ARCs and shots, and Snitches under it call no other ARCs, not yet seen in a live run. Its crew, the Couriers that carry raiders aboard and all there is aboard are missing."
             },
             {
               "name": "Hurricane",
@@ -1650,7 +1650,8 @@ globalThis.AresContent = {
             {
               "name": "Frigate Cannon",
               "technical": "DA_EnemyType_Rose",
-              "status": "missing"
+              "status": "present",
+              "note": "Hangs under the Frigate and shells raiders in the open below: it marks 16 places, then fires a shell at each. Not yet seen in a live run. That it starts once the ship has come down, and at which group of raiders it fires first, are guesses."
             }
           ]
         }

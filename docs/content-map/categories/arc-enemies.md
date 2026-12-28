@@ -59,4 +59,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-3-0"></a>Turret | Present | Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it; its wreck is not yet checked. How fast it turns in combat is a guess. |
 | <a id="content-root-2-3-1"></a>Sentinel | Working | Guards its post and snipes at players from afar. Destroyed, it lets go of the wall or ceiling and falls. How fast it turns in combat is a guess. |
 | <a id="content-root-2-3-2"></a>Hydra | Not implemented |  |
-| <a id="content-root-2-3-3"></a>Frigate Cannon | Not implemented |  |
+| <a id="content-root-2-3-3"></a>Frigate Cannon | Present | Hangs under the Frigate and shells raiders in the open below: it marks 16 places, then fires a shell at each. Not yet seen in a live run. That it starts once the ship has come down, and at which group of raiders it fires first, are guesses. |
