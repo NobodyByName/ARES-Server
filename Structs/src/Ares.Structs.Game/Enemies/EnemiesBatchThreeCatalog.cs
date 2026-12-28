@@ -414,6 +414,6 @@ public static class EnemiesBatchThreeCatalog
             -143345608,
             null,
             null,
-            "{\"Identifier\":{\"TagName\":\"Online.Enemy.TractorDrill\"},\"AssetId\":-143345608}")
+            "{\"Identifier\":{\"TagName\":\"Online.Enemy.TractorDrill\"},\"AssetId\":-143345608}"),
     ];
 }
