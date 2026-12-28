@@ -66,12 +66,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 65,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Tarragon/NS_Tarragon_ClusterSplit.NS_Tarragon_ClusterSplit"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -89,12 +89,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 66,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Tarragon/NS_Tarragon_ClusterMuzzle.NS_Tarragon_ClusterMuzzle"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -112,7 +112,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
@@ -129,12 +129,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 101,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/BullCrab/NS_BullCrab_Selfdestruct_Windup.NS_BullCrab_Selfdestruct_Windup"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 300,
@@ -142,7 +142,7 @@ public static class EffectsDataAssetsBatchSixCatalog
                 FadeInTime: null,
                 FadeOutTime: 0.10000000000000001),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchSixCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -157,7 +157,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             SerialSize: 31,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -176,7 +176,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             SerialSize: 31,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -195,7 +195,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             SerialSize: 31,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -214,7 +214,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             SerialSize: 31,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -233,7 +233,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             SerialSize: 42,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -251,7 +251,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 37,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: true,
@@ -268,12 +268,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 48,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Drone_LandingTrail.PSN_Drone_LandingTrail"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -291,12 +291,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 48,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/PSN_Drone_LandingTrail_Heavy.PSN_Drone_LandingTrail_Heavy"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -314,12 +314,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_Drone_StatusEffect_Fire.NS_Drone_StatusEffect_Fire"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -337,12 +337,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DebrisSmokeGeneric_M.NS_DebrisSmokeGeneric_M"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10,
@@ -360,12 +360,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DebrisSmokeGeneric_M.NS_DebrisSmokeGeneric_M"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10,
@@ -383,12 +383,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DebrisSmokeGeneric_S.NS_DebrisSmokeGeneric_S"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10,
@@ -406,12 +406,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DebrisSmokeGeneric_XL.NS_DebrisSmokeGeneric_XL"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10,
@@ -429,12 +429,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 84,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_DebrisSmokeGeneric_S.NS_DebrisSmokeGeneric_S"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10,
@@ -452,12 +452,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 66,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/EliteDrone/Flamethrower/NS_EliteDrone_Flamethrower_Damaged.NS_EliteDrone_Flamethrower_Damaged"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 50,
@@ -475,12 +475,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 74,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/NS_FlyoverContrails.NS_FlyoverContrails"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -498,12 +498,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 74,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/PSN_CargoDrop_Trail.PSN_CargoDrop_Trail"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -521,12 +521,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 62,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/NS_Redirection_Debris_LandingTrail.NS_Redirection_Debris_LandingTrail"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -544,12 +544,12 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 OverrideScale: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/NS_Redirection_Transmitter_LandingTrail.NS_Redirection_Transmitter_LandingTrail"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchSixAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -567,7 +567,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
@@ -584,7 +584,7 @@ public static class EffectsDataAssetsBatchSixCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchSixNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 0,
                 OverrideScale: null,
