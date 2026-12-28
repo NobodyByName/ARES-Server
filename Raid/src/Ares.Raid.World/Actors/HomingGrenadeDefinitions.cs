@@ -104,10 +104,10 @@ public static class HomingGrenadeCatalog
         "/Game/Pioneer/Items/Common/Curve_AOE_RadialDamageFalloff.Curve_AOE_RadialDamageFalloff";
 
     /// <summary>Technical name for the Seeker / Homing Missile Grenade.</summary>
-    public const string HomingMissileGrenadeTechnicalName = "DA_Item_HomingMissileGrenade";
+    private const string HomingMissileGrenadeTechnicalName = "DA_Item_HomingMissileGrenade";
 
     /// <summary>Technical name for the Wolfpack / Scatter Missile Grenade.</summary>
-    public const string ScatterMissileGrenadeTechnicalName = "DA_Item_ScatterMissileGrenade";
+    private const string ScatterMissileGrenadeTechnicalName = "DA_Item_ScatterMissileGrenade";
 
     /// <summary>Technical name for the Comet Igniter / Comet Part missile throwable.</summary>
     private const string CometPartTechnicalName = "DA_Item_Salvage_CometPart";
