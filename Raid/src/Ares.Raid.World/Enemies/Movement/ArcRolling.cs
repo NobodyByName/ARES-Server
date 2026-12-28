@@ -41,6 +41,9 @@ internal sealed class ArcRolling : ArcGround, IArcCharger
     /// <summary>Its ball.</summary>
     public ArcRoller Ball => _pilot.Body;
 
+    /// <summary>Descriptor of its transform variable: <see cref="ArcHeadTransform"/>'s for one that also tells there where its head looks.</summary>
+    public int TransformDescriptorId { get; init; } = ArcGroundTransform.DescriptorId;
+
     /// <inheritdoc/>
     public ArcCharge? Charge { get; set; }
 
@@ -172,8 +175,13 @@ internal sealed class ArcRolling : ArcGround, IArcCharger
     }
 
     /// <inheritdoc/>
-    public override IReadOnlyList<PendulumValue> Transform(ArcPose pose, int index) =>
-        new ArcGroundTransform(Rotation(ArcGroundTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, index % ArcGroundTransform.MaxSurfaceTrackMoverId).Values();
+    public override IReadOnlyList<PendulumValue> Transform(ArcPose pose, int index)
+    {
+        int mover = index % ArcGroundTransform.MaxSurfaceTrackMoverId;
+        return TransformDescriptorId == ArcHeadTransform.DescriptorId
+            ? new ArcHeadTransform(Rotation(ArcHeadTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Ball.Head, mover).Values()
+            : new ArcGroundTransform(Rotation(ArcGroundTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, mover).Values();
+    }
 
     // The middle of a ball standing at a place on the ground.
     private Vector3D? Centre(Vector3D? place) => place is { } at ? at with { Z = at.Z + _profile.BodyRadius } : null;
