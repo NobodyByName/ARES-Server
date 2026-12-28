@@ -71,7 +71,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Advanced Camera recipe — <c>DA_Item_Recipe_AdvancedCameraRecipe</c>.</summary>
     public static ExtractedRecipeItemDefinition AdvancedCameraRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "AdvancedCameraRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/AdvancedCameraRecipe/DA_Item_Recipe_AdvancedCameraRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/AdvancedCameraRecipe/BP_Item_Recipe_AdvancedCameraRecipe.BP_Item_Recipe_AdvancedCameraRecipe_C",
@@ -94,7 +94,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Bettina heavy assault rifle recipe — <c>DA_Item_Recipe_AssaultRifleHeavyRecipe</c>.</summary>
     public static ExtractedRecipeItemDefinition AssaultRifleHeavyRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "AssaultRifleHeavyRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/AssaultRifleHeavyRecipe/DA_Item_Recipe_AssaultRifleHeavyRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/AssaultRifleHeavyRecipe/BP_Item_Recipe_AssaultRifleHeavyRecipe.BP_Item_Recipe_AssaultRifleHeavyRecipe_C",
@@ -117,7 +117,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Banjo recipe — <c>DA_Item_Recipe_Banjo</c>.</summary>
     public static ExtractedRecipeItemDefinition Banjo { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "Banjo",
             PackagePath: "/Game/Pioneer/Items/Recipes/Banjo/DA_Item_Recipe_Banjo",
             ItemClass: "/Game/Pioneer/Items/Recipes/Banjo/BP_Item_Recipe_Banjo.BP_Item_Recipe_Banjo_C",
@@ -140,7 +140,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Stiletto light battle rifle recipe — <c>DA_Item_Recipe_BattlerifleLight01Recipe</c>.</summary>
     public static ExtractedRecipeItemDefinition BattlerifleLight01Recipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "BattlerifleLight01Recipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/BattlerifleLight01Recipe/DA_Item_Recipe_BattlerifleLight01Recipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/BattlerifleLight01Recipe/BP_Item_Recipe_BattlerifleLight01Recipe.BP_Item_Recipe_BattlerifleLight01Recipe_C",
@@ -163,7 +163,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Blue Light Stick recipe — <c>DA_Item_Recipe_BlueGlowstickRecipe</c>.</summary>
     public static ExtractedRecipeItemDefinition BlueGlowstickRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "BlueGlowstickRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/BlueGlowstickRecipe/DA_Item_Recipe_BlueGlowstickRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/BlueGlowstickRecipe/BP_Item_Recipe_BlueGlowstickRecipe.BP_Item_Recipe_BlueGlowstickRecipe_C",
@@ -193,7 +193,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Canto recipe — <c>DA_Item_Recipe_CantoRecipe</c>.</summary>
     public static ExtractedRecipeItemDefinition CantoRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "CantoRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/CantoRecipe/DA_Item_Recipe_CantoRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/CantoRecipe/BP_Item_Recipe_CantoRecipe.BP_Item_Recipe_CantoRecipe_C",
@@ -216,7 +216,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Aphelion charge rifle recipe — <c>DA_Item_Recipe_ChargeRifleRecipe</c>.</summary>
     public static ExtractedRecipeItemDefinition ChargeRifleRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "ChargeRifleRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/ChargeRifleRecipe/DA_Item_Recipe_ChargeRifleRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/ChargeRifleRecipe/BP_Item_Recipe_ChargeRifleRecipe.BP_Item_Recipe_ChargeRifleRecipe_C",
@@ -239,7 +239,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Emperor Gateway Conduit recipe — <c>DA_Item_Recipe_CollectorKey</c>.</summary>
     public static ExtractedRecipeItemDefinition CollectorKey { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "CollectorKey",
             PackagePath: "/Game/Pioneer/Items/Recipes/CollectorKey/DA_Item_Recipe_CollectorKey",
             ItemClass: "/Game/Pioneer/Items/Recipes/CollectorKey/BP_Item_Recipe_CollectorKey.BP_Item_Recipe_CollectorKey_C",
@@ -261,8 +261,8 @@ public static class ExtractedRecipesBatch1
             TrailingUnverifiedPayload: null);
 
     /// <summary>Combat Augment III Flanking recipe — <c>DA_Item_Recipe_CombatAgumentIIIFlankingRecipe</c>.</summary>
-    public static ExtractedRecipeItemDefinition CombatAgumentIIIFlankingRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+    public static ExtractedRecipeItemDefinition CombatAgumentIiiFlankingRecipe { get; } =
+        new(
             Name: "CombatAgumentIIIFlankingRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/CombatAgumentIIIFlankingRecipe/DA_Item_Recipe_CombatAgumentIIIFlankingRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/CombatAgumentIIIFlankingRecipe/BP_Item_Recipe_CombatAgumentIIIFlankingRecipe.BP_Item_Recipe_CombatAgumentIIIFlankingRecipe_C",
@@ -285,7 +285,7 @@ public static class ExtractedRecipesBatch1
 
     /// <summary>Combat Augment T3 Aggressive recipe — <c>DA_Item_Recipe_CombatAgumentT3AggressiveRecipe</c>.</summary>
     public static ExtractedRecipeItemDefinition CombatAgumentT3AggressiveRecipe { get; } =
-        new ExtractedRecipeItemDefinition(
+        new(
             Name: "CombatAgumentT3AggressiveRecipe",
             PackagePath: "/Game/Pioneer/Items/Recipes/CombatAgumentT3AggressiveRecipe/DA_Item_Recipe_CombatAgumentT3AggressiveRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/CombatAgumentT3AggressiveRecipe/BP_Item_Recipe_CombatAgumentT3AggressiveRecipe.BP_Item_Recipe_CombatAgumentT3AggressiveRecipe_C",
@@ -317,7 +317,7 @@ public static class ExtractedRecipesBatch1
         CantoRecipe,
         ChargeRifleRecipe,
         CollectorKey,
-        CombatAgumentIIIFlankingRecipe,
+        CombatAgumentIiiFlankingRecipe,
         CombatAgumentT3AggressiveRecipe,
     ];
 }

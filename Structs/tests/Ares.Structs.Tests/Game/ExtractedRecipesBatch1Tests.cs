@@ -61,7 +61,7 @@ public sealed class ExtractedRecipesBatch1Tests
             ExtractedRecipesBatch1.BattlerifleLight01Recipe,
             ExtractedRecipesBatch1.BlueGlowstickRecipe,
             ExtractedRecipesBatch1.CollectorKey,
-            ExtractedRecipesBatch1.CombatAgumentIIIFlankingRecipe,
+            ExtractedRecipesBatch1.CombatAgumentIiiFlankingRecipe,
             ExtractedRecipesBatch1.CombatAgumentT3AggressiveRecipe,
         ];
 
@@ -78,7 +78,7 @@ public sealed class ExtractedRecipesBatch1Tests
             "DialogueBucketParameter.Item.Recipe.EmperorGatewayConduit",
             ExtractedRecipesBatch1.CollectorKey.DialogueObjectTag);
         Assert.Equal(
-            ExtractedRecipesBatch1.CombatAgumentIIIFlankingRecipe.DropTags,
+            ExtractedRecipesBatch1.CombatAgumentIiiFlankingRecipe.DropTags,
             ExtractedRecipesBatch1.CombatAgumentT3AggressiveRecipe.DropTags);
     }
 }
