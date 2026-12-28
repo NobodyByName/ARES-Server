@@ -128,7 +128,10 @@ public readonly record struct ExtractionPointPlacement(
 /// <param name="SummonHoldSeconds">Hold time of the call button.</param>
 /// <param name="ExtractionHoldSeconds">Hold time of a descend switch.</param>
 /// <param name="ShutdownMaxExtractionSeconds">Longest time an extraction point that is shut down while called stays ready.</param>
+/// <param name="DefaultTimeToExtractReadySeconds">Override of <c>DefaultTimeToExtractReady</c> when the settings asset sets one; <see langword="null"/> when omitted.</param>
 public sealed record ExtractionSettings(
     double SummonHoldSeconds,
     double ExtractionHoldSeconds,
-    double ShutdownMaxExtractionSeconds = ExtractionDefaults.ShutdownMaxExtractionSeconds);
+    double ShutdownMaxExtractionSeconds = ExtractionDefaults.ShutdownMaxExtractionSeconds,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    double? DefaultTimeToExtractReadySeconds = null);

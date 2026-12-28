@@ -17,6 +17,9 @@ public enum ExtractionPointKind
 
     /// <summary>An airshaft with its fan in a wall.</summary>
     FanHorizontal,
+
+    /// <summary>The Practice Range metro station (<c>BP_SalvageExtractionPoint_MetroPracticeRange</c>).</summary>
+    MetroPracticeRange,
 }
 
 /// <summary>A button of an extraction point class.</summary>
@@ -72,6 +75,15 @@ public static class ExtractionClasses
 
     private static readonly ExtractionButtonClass[] s_fanButtons = [new("FanBreaksInteraction", ExtractionButtonRole.Summon), .. s_descents, .. s_repairs];
 
+    private static readonly ExtractionButtonClass[] s_metroButtons =
+    [
+        new("MetroSummonInteraction_A", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
+        new("MetroSummonInteraction_B", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
+        new("DepartureInteraction_A", ExtractionButtonRole.Descend),
+        new("DepartureInteraction_B", ExtractionButtonRole.Descend),
+        .. s_repairs,
+    ];
+
     /// <summary>Every kind of extraction point, in <see cref="ExtractionPointKind"/> order.</summary>
     public static IReadOnlyList<ExtractionPointClass> All { get; } =
     [
@@ -79,18 +91,13 @@ public static class ExtractionClasses
             ScriptWiring.ElevatorExtractionType, "ElevatorDoorAnimationComponent",
             [new ExtractionButtonClass("ElevatorSummonInteraction", ExtractionButtonRole.Summon), .. s_descents, .. s_repairs]),
         new(ExtractionPointKind.Metro, Folder + "BP_SalvageExtractionPoint_Metro", ClassPaths.SalvageExtractionPointMetro,
-            ScriptWiring.MetroExtractionType, "MetroDoorAnimationComponent",
-            [
-                new ExtractionButtonClass("MetroSummonInteraction_A", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
-                new ExtractionButtonClass("MetroSummonInteraction_B", ExtractionButtonRole.Summon, ExtractionDefaults.MetroSummonAlignmentSeconds),
-                new ExtractionButtonClass("DepartureInteraction_A", ExtractionButtonRole.Descend),
-                new ExtractionButtonClass("DepartureInteraction_B", ExtractionButtonRole.Descend),
-                .. s_repairs,
-            ]),
+            ScriptWiring.MetroExtractionType, "MetroDoorAnimationComponent", s_metroButtons),
         new(ExtractionPointKind.FanVertical, Folder + "BP_SalvageExtractionPoint_FanVertical", ClassPaths.SalvageExtractionPointFan,
             ScriptWiring.ElevatorExtractionType, ExtractionMembers.FanOuterDoorAnimation, s_fanButtons),
         new(ExtractionPointKind.FanHorizontal, Folder + "BP_SalvageExtractionPoint_FanHorizontal", ClassPaths.SalvageExtractionPointFan,
             ScriptWiring.ElevatorExtractionType, ExtractionMembers.FanOuterDoorAnimation, s_fanButtons),
+        new(ExtractionPointKind.MetroPracticeRange, Folder + "BP_SalvageExtractionPoint_MetroPracticeRange", ClassPaths.SalvageExtractionPointMetro,
+            ScriptWiring.MetroExtractionType, "MetroDoorAnimationComponent", s_metroButtons),
     ];
 
     /// <summary>The extraction-state enum (<c>EExtractionState</c>) as replication needs it.</summary>
@@ -117,6 +124,9 @@ public static class ExtractionMembers
 
     /// <summary><c>SettingsDataAsset</c>: the settings asset an extraction point's Blueprint default names.</summary>
     public const string SettingsDataAsset = "SettingsDataAsset";
+
+    /// <summary><c>USalvageExtractionPointSettingsDataAsset_Major.DefaultTimeToExtractReady</c>.</summary>
+    public const string DefaultTimeToExtractReady = "DefaultTimeToExtractReady";
 
     /// <summary>The extraction zone trigger component (a box).</summary>
     public const string ExtractionZoneTrigger = "ExtractionZoneTrigger";

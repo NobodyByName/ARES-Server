@@ -5,14 +5,15 @@ using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
 /// Reads what the extraction points of one kind share (<see cref="ExtractionPointModel"/>) from their Blueprint: the buttons
-/// and the zone trigger, the settings asset it names (which must store nothing over its class defaults; the hold times are
-/// those of <see cref="ExtractionDefaults"/>), the lengths of its animations and the class defaults the server needs.
+/// and the zone trigger, the settings asset it names (which may override <see cref="ExtractionMembers.DefaultTimeToExtractReady"/>;
+/// the hold times are those of <see cref="ExtractionDefaults"/>), the lengths of its animations and the class defaults the server needs.
 /// </summary>
 internal static class ExtractionModelReader
 {
@@ -27,18 +28,19 @@ internal static class ExtractionModelReader
             ? new ExtractionFan(ExtractionDefaults.FanBrakeDelaySeconds, Seconds(ExtractionMembers.FanStartAnimation), Seconds(ExtractionMembers.FanLoopAnimation),
                 Seconds(ExtractionMembers.FanStopAnimation))
             : null;
+        (string settingsAsset, double? readySeconds) = SettingsAsset(sources, classDefault);
         return new ExtractionPointModel(
             type.Kind,
             type.ExtractionType,
-            SettingsAsset(sources, classDefault),
-            new ExtractionSettings(ExtractionDefaults.SummonHoldSeconds, ExtractionDefaults.ExtractionHoldSeconds),
+            settingsAsset,
+            new ExtractionSettings(ExtractionDefaults.SummonHoldSeconds, ExtractionDefaults.ExtractionHoldSeconds, DefaultTimeToExtractReadySeconds: readySeconds),
             halfExtent,
             location,
             rotation,
             StandardInteractionDefaults.NoHoldStartedTime,
             ExtractionDefaults.NoExtractionStartedTime,
             Seconds(type.ClosingAnimation),
-            type.Kind == ExtractionPointKind.Metro ? MetroArrivalSeconds(sources, classDefault) + Seconds(ExtractionMembers.MetroArrivalAnimation)
+            type.Kind is ExtractionPointKind.Metro or ExtractionPointKind.MetroPracticeRange ? MetroArrivalSeconds(sources, classDefault) + Seconds(ExtractionMembers.MetroArrivalAnimation)
                 : fan is not null ? fan.BrakeDelaySeconds + fan.StopSeconds
                 : 0,
             fan,
@@ -49,18 +51,39 @@ internal static class ExtractionModelReader
         double Seconds(string animation) => SequenceLengthReader.Seconds(sources, Component(animation));
     }
 
-    private static string SettingsAsset(MapRuleSources sources, ExportRef classDefault)
+    private static (string Asset, double? ReadySeconds) SettingsAsset(MapRuleSources sources, ExportRef classDefault)
     {
         ExportRef settings = sources.Asset(classDefault, ExtractionMembers.SettingsDataAsset);
-        if (UnversionedHeader.Read(settings.Package.Data, CookedPackage.StartOf(settings.Export)).Members.Count != 0)
+        (_, string settingsClass) = sources.ScriptClassOf(settings.Package, settings.Export.Class, settings.Path);
+        if (settingsClass != ExtractionDefaults.SettingsClass)
         {
-            throw new InvalidDataException($"{settings.Path} overrides its script defaults");
+            throw new InvalidDataException($"{settings.Path} is a {settingsClass}, not a {ExtractionDefaults.SettingsClass}");
         }
 
-        (_, string settingsClass) = sources.ScriptClassOf(settings.Package, settings.Export.Class, settings.Path);
-        return settingsClass == ExtractionDefaults.SettingsClass
-            ? settings.Package.Name
-            : throw new InvalidDataException($"{settings.Path} is a {settingsClass}, not a {ExtractionDefaults.SettingsClass}");
+        UnversionedHeader header = UnversionedHeader.Read(settings.Package.Data, CookedPackage.StartOf(settings.Export));
+        if (header.Members.Count == 0)
+        {
+            return (settings.Package.Name, null);
+        }
+
+        IReadOnlyList<ScriptMemberDefinition> members = sources.Layouts.ReflectedChain(settingsClass, out _);
+        int readyIndex = -1;
+        for (int index = 0; index < members.Count; index++)
+        {
+            if (members[index].Name == ExtractionMembers.DefaultTimeToExtractReady)
+            {
+                readyIndex = index;
+                break;
+            }
+        }
+
+        if (readyIndex < 0 || header.Members.Any(member => member.Index != readyIndex))
+        {
+            throw new InvalidDataException($"{settings.Path} overrides unexpected script defaults");
+        }
+
+        double ready = sources.Members(settings, ExtractionMembers.DefaultTimeToExtractReady).Get<double>(ExtractionMembers.DefaultTimeToExtractReady);
+        return (settings.Package.Name, ready);
     }
 
     /// <summary>Seconds from the call until the train starts to arrive.</summary>

@@ -129,18 +129,26 @@ internal sealed class ExtractionReader
         (Vector3D location, Rotator rotation) = PlacedRoot.Read(_scenes, new ExportRef(map, root));
         ExportRef asset = _sources.Asset(placed, ExtractionMembers.ExtractionDataAsset);
         PropertyBag texts = _sources.Members(asset, ExtractionMembers.TitleText, ExtractionMembers.DescriptiveText, ExtractionMembers.DialogueTag);
+        string descriptionKey = type.Kind == ExtractionPointKind.MetroPracticeRange && !texts.Contains(ExtractionMembers.DescriptiveText)
+            ? string.Empty
+            : TableKey(texts, ExtractionMembers.DescriptiveText, asset);
+        PropertyBag dialogueBag = texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)
+            ?? (type.Kind == ExtractionPointKind.MetroPracticeRange
+                ? _sources.Nearest(placed, ExtractionMembers.DialogueTag)?.Values.Get<PropertyBag>(ExtractionMembers.DialogueTag)
+                : null)
+            ?? throw new InvalidDataException($"{asset.Path}: {ExtractionMembers.DialogueTag} is missing");
         return new ExtractionPointPlacement(
             type.Kind,
             cell,
             placed.Export.Name,
             asset.Package.Name,
             TableKey(texts, ExtractionMembers.TitleText, asset),
-            TableKey(texts, ExtractionMembers.DescriptiveText, asset),
-            MapRuleSources.Tag(texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)),
+            descriptionKey,
+            MapRuleSources.Tag(dialogueBag),
             location,
             rotation)
         {
-            MetroTag = type.Kind == ExtractionPointKind.Metro
+            MetroTag = type.Kind is ExtractionPointKind.Metro or ExtractionPointKind.MetroPracticeRange
                 ? _sources.Nearest(placed, ExtractionMembers.MetroTag)?.Values.Get<string>(ExtractionMembers.MetroTag)
                 : null,
         };

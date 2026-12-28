@@ -128,4 +128,30 @@ public sealed class WorldDataTests
         Assert.Equal(4500, PracticeRangeRoundDefaults.LateJoinSeconds);
         Assert.Equal(1, PracticeRangeRoundDefaults.ArcBudgetFactor);
     }
+
+    [Fact]
+    public void Practice_range_extraction_and_turret_constants_match_extracted_assets()
+    {
+        ExtractionPointClass practiceMetro = ExtractionClasses.Of(ExtractionPointKind.MetroPracticeRange);
+        Assert.Equal(new ArchetypeClass(
+            "/Game/Pioneer/Core/GameModes/Scavenge/BP_SalvageExtractionPoint_MetroPracticeRange.BP_SalvageExtractionPoint_MetroPracticeRange_C",
+            "/Game/Pioneer/Core/GameModes/Scavenge/BP_SalvageExtractionPoint_MetroPracticeRange.Default__BP_SalvageExtractionPoint_MetroPracticeRange_C"), practiceMetro.Blueprint);
+        Assert.Equal(ClassPaths.SalvageExtractionPointMetro, practiceMetro.ActorClass);
+        Assert.Equal(ScriptWiring.MetroExtractionType, practiceMetro.ExtractionType);
+        Assert.Contains(practiceMetro.Buttons, button => button.Component == "MetroSummonInteraction_A" && button.Role == ExtractionButtonRole.Summon);
+        Assert.Contains(practiceMetro.Buttons, button => button.Component == "MetroSummonInteraction_B" && button.Role == ExtractionButtonRole.Summon);
+        Assert.Contains(practiceMetro.Buttons, button => button.Component == "DepartureInteraction_A" && button.Role == ExtractionButtonRole.Descend);
+        Assert.Contains(practiceMetro.Buttons, button => button.Component == "DepartureInteraction_B" && button.Role == ExtractionButtonRole.Descend);
+
+        Assert.Equal("ID_EXTRACTIONPOINTS_BACK_TO_SPERANZA", PracticeRangeExtractionDefaults.TitleTextKey);
+        Assert.Equal(15, PracticeRangeExtractionDefaults.DefaultTimeToExtractReadySeconds);
+        Assert.Equal("DialogueBucketParameter.Extraction.Metro.PracticeRange", PracticeRangeExtractionDefaults.DialogueTag);
+        Assert.Equal(5, PracticeRangeExtractionDefaults.DepartureHoldSeconds);
+        Assert.Equal(1, PracticeRangeExtractionDefaults.DepartureAlignmentSeconds);
+        Assert.Equal("Interaction.Semantic.Extraction.Metro", PracticeRangeExtractionDefaults.DepartureSemanticTag);
+
+        Assert.Equal("/Game/Pioneer/Maps/PracticeRangeArray/BP_PracticeRangeTurret", PracticeRangeTurretClass.Package);
+        Assert.Equal("RespawnInteraction", PracticeRangeTurretClass.RespawnInteractionComponent);
+        Assert.Equal("ID_INGAMEINTERACTIONS_DEPLOY", PracticeRangeTurretClass.RespawnPromptTextKey);
+    }
 }
