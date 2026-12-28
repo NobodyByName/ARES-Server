@@ -23,14 +23,14 @@ public sealed class CharacterSkillsRootBatch1CatalogTests
         Assert.Equal(9, persistence.Select(p => p.IdentifierTag).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(9, persistence.Select(p => p.AssetId).Distinct().Count());
 
-        Assert.All(skills, skill =>
+        foreach (CharacterSkillRootBatch1Definition skill in skills)
         {
             Assert.Equal(2, skill.DevelopmentAvailability);
             Assert.Single(skill.Tags);
             Assert.Contains("Online.Release.Base", skill.Tags);
             Assert.Null(skill.GameplayEffectPath);
             Assert.Null(skill.PersistenceDataAssetPath);
-        });
+        }
 
         Assert.Equal(13, skills.Count(s => s.MaxLevel == 5));
         Assert.Equal(3, skills.Count(s => s.MaxLevel is null));
