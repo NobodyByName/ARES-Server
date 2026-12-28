@@ -32,6 +32,7 @@ public sealed class TriggerNadeTests
         Assert.Equal("WORLDITEM_RemoteUse", TriggerNadeDefaults.RemoteUseTrigger);
         Assert.Equal("OnDetonationStart", TriggerNadeDefaults.DetonationStartTrigger);
         Assert.Equal("OnDetonationEnd", TriggerNadeDefaults.DetonationEndTrigger);
+        Assert.Equal("OnDead", TriggerNadeDefaults.DeadTrigger);
         Assert.Equal("OnDisasrmed_Server", TriggerNadeDefaults.DisarmedTrigger);
         Assert.Equal("WorldItem.Status.Exhausted", TriggerNadeDefaults.ExhaustedTag);
         Assert.Equal("WorldItem.Status.Disarmed", TriggerNadeDefaults.DisarmedTag);
@@ -75,6 +76,11 @@ public sealed class TriggerNadeTests
         RaidTriggerNade nade = nades.Place(s_owner, new Vector3D(10, 20, 30), default, now: 10.0);
 
         Assert.Equal(TriggerNadePhase.Armed, nade.Phase);
+        Assert.Equal(new Vector3D(10, 20, 30), nade.Location);
+        Assert.Equal(default, nade.Rotation);
+        Assert.Equal(10.0, nade.PlacedAt);
+        Assert.Same(TriggerNadeDefaults.Blast, nade.Blast);
+        Assert.Same(nade, Assert.Single(nades.All));
         Assert.Equal(5.0, nade.Health);
         Assert.False(nade.Destroyed);
         Assert.Empty(nade.Tags);

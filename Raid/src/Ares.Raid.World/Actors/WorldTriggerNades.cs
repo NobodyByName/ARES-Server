@@ -18,7 +18,7 @@ public static class TriggerNadeDefaults
     public const string ThrowActorClass = "/Game/Pioneer/Items/_GENERATED_/ExplosionThrowable/StickyRemoteGrenade/BP_WItem_StickyRemoteGrenade.BP_WItem_StickyRemoteGrenade_C";
 
     /// <summary>Target type class name used by the blast area.</summary>
-    public const string TargetTypeClass = "GETT_StickyRemoteGrenade_C";
+    private const string TargetTypeClass = "GETT_StickyRemoteGrenade_C";
 
     /// <summary>Manual trigger fired by the remote detonator (<c>WithDelay = 0</c>).</summary>
     public const string RemoteUseTrigger = "WORLDITEM_RemoteUse";
@@ -230,19 +230,8 @@ public sealed class WorldTriggerNades(Action<RaidTriggerNade> onDetonate)
     /// <param name="ownerId">Owner player id.</param>
     /// <param name="now">Current raid world time in seconds.</param>
     /// <returns>Number of grenades whose detonation countdown started.</returns>
-    public int RemoteUseAll(long ownerId, double now)
-    {
-        int triggered = 0;
-        for (int i = 0; i < _all.Count; i++)
-        {
-            if (_all[i].Owner.Id == ownerId && RemoteUse(i, now))
-            {
-                triggered++;
-            }
-        }
-
-        return triggered;
-    }
+    public int RemoteUseAll(long ownerId, double now) =>
+        Enumerable.Range(0, _all.Count).Count(i => _all[i].Owner.Id == ownerId && RemoteUse(i, now));
 
     /// <summary>
     /// Attempts to complete the disarm interaction (<see cref="TriggerNadeDefaults.DisarmedTrigger"/>).
