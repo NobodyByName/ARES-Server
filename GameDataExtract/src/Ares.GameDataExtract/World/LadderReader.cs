@@ -21,7 +21,7 @@ namespace Ares.GameDataExtract.World;
 internal sealed class LadderReader
 {
     private const string ClassDefaultPrefix = "Default__";
-    private const double MaxSplineOffset = 10;
+    private const double MaxSplineOffset = 12.5;
     private const double MaxSplineTop = 10000;
     private const double MaxCoordinate = 1e7;
 
@@ -108,12 +108,16 @@ internal sealed class LadderReader
         ExportRef spline = new(package, splines[0]);
         double top = SplineTop(spline);
         (Vector3D location, Rotator rotation) = SplineTransform(spline);
+        ExportRef spawning = new(package, component);
+        bool autoClimbOffTop = _sources.Flags(spawning, [LadderLogic.AllowAutoClimbOffTop])
+            .GetValueOrDefault(LadderLogic.AllowAutoClimbOffTop, LadderParameters.AutoClimbOffTop);
         return new LadderPlacement(cell.PackageName, actor.Name, top, location, rotation.Yaw)
         {
             Pitch = rotation.Pitch,
             Roll = rotation.Roll,
-            Logic = Logic(new ExportRef(package, component)),
+            Logic = Logic(spawning),
             DataLayer = MapCells.DataLayer(cell),
+            AutoClimbOffTop = autoClimbOffTop,
         };
     }
 
@@ -123,11 +127,6 @@ internal sealed class LadderReader
     /// </summary>
     private ArchetypeClass Logic(ExportRef component)
     {
-        if (_sources.Flags(component, [LadderLogic.AllowAutoClimbOffTop]).GetValueOrDefault(LadderLogic.AllowAutoClimbOffTop, LadderParameters.AutoClimbOffTop) != LadderParameters.AutoClimbOffTop)
-        {
-            throw new InvalidDataException($"the ladder changes {LadderLogic.AllowAutoClimbOffTop}, which is not supported");
-        }
-
         IReadOnlyList<ExportRef> chain = _sources.Archetypes(component);
         ArchetypeClass shared = LogicOf(chain.Skip(1)) ?? throw new InvalidDataException("the ladder's Blueprint names no logic data");
         _blueprintLogic.Add(shared);
@@ -185,22 +184,35 @@ internal sealed class LadderReader
     }
 
     /// <summary>
-    /// The relative location and rotation of a ladder's root spline, which must have no attach parent and no scale. A
-    /// location is always stored; a rotation that is not is the template's.
+    /// The world location and rotation of a ladder's root spline (via <see cref="SceneResolver.WorldTransform(CookedPackage, ZenExport)"/>,
+    /// which includes any placed-level transform). Must have no attach parent and unit scale.
     /// </summary>
     private (Vector3D Location, Rotator Rotation) SplineTransform(ExportRef spline)
     {
         IReadOnlyList<SceneMembers> chain = [.. _sources.Archetypes(spline).Select(current => _scenes.Scene(current.Package, current.Export))];
-        if (chain.Any(scene => scene.Parent is not (null or 0)) || chain.Any(scene => scene.Scale is { } scale && scale != Vector3D.One) || chain[0].Location is not { } at)
+        if (chain.Any(scene => scene.Parent is not (null or 0)) || chain[0].Location is null)
         {
             throw new InvalidDataException($"spline transform members {string.Join(", ", chain[0].Header.Members.Select(member => member.Index))}");
         }
 
-        Rotator turn = chain.Select(scene => scene.Rotation).FirstOrDefault(rotation => rotation is not null) ?? default;
+        Transform world = _scenes.WorldTransform(spline.Package, spline.Export);
+        if (!IsUnitScale(world.Scale3D))
+        {
+            throw new InvalidDataException($"spline world scale {world.Scale3D}");
+        }
+
+        Vector3D at = world.Translation;
+        Rotator turn = TransformMath.ToRotator(world.Rotation);
+        double pitch = Tilt(Math.Round(turn.Pitch, 12));
+        double yaw = Math.Round(turn.Yaw, 12) + 0.0;
+        double roll = Tilt(Math.Round(turn.Roll, 12));
         return Math.Abs(at.X) < MaxCoordinate && Math.Abs(at.Y) < MaxCoordinate && Math.Abs(at.Z) < MaxCoordinate && double.IsFinite(turn.Pitch + turn.Yaw + turn.Roll)
-            ? (new Vector3D(at.X + 0.0, at.Y + 0.0, at.Z + 0.0), new Rotator(Tilt(turn.Pitch), turn.Yaw + 0.0, Tilt(turn.Roll)))
+            ? (new Vector3D(at.X + 0.0, at.Y + 0.0, at.Z + 0.0), new Rotator(pitch, yaw, roll))
             : throw new InvalidDataException($"implausible spline transform {at} {turn}");
     }
+
+    private static bool IsUnitScale(Vector3D scale) =>
+        Math.Abs(scale.X - 1.0) <= UprightTilt && Math.Abs(scale.Y - 1.0) <= UprightTilt && Math.Abs(scale.Z - 1.0) <= UprightTilt;
 
     private static double Tilt(double degrees) => Math.Abs(degrees) <= UprightTilt ? 0 : degrees;
 

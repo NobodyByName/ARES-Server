@@ -35,7 +35,7 @@ public sealed class LadderReaderTests
     {
         (ImmutableArray<LadderPlacement> ladders, ArchetypeClass? logic) = Read(Spline(s_straight, Vector(0, -419.999997, 0)));
 
-        Assert.Equal(new LadderPlacement(CellPath, Actor, 396, new Vector3D(10, 20, 30), -419.999997) { DataLayer = Layer }, Assert.Single(ladders));
+        Assert.Equal(new LadderPlacement(CellPath, Actor, 396, new Vector3D(10, 20, 30), -59.999997) { DataLayer = Layer }, Assert.Single(ladders));
         Assert.Equal(LogicClass(SharedLogic), logic);
     }
 
@@ -88,7 +88,7 @@ public sealed class LadderReaderTests
         Assert.Throws<InvalidDataException>(() => Read(Spline(otherLength, null)));
         Assert.Throws<InvalidDataException>(() => Read(scaled));
         Assert.Throws<InvalidDataException>(() => Read(attached));
-        Assert.Throws<InvalidDataException>(() => Read(Spline(s_straight, null), stopsAtTheTop));
+        Assert.False(Assert.Single(Read(Spline(s_straight, null), stopsAtTheTop).Ladders).AutoClimbOffTop);
     }
 
     /// <summary>The ladders of a cell that places one ladder with <paramref name="spline"/> and the spawning component <paramref name="spawning"/>.</summary>

@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Movement;
 
 namespace Ares.Structs.Game.World;
 
@@ -32,6 +33,19 @@ public readonly record struct LadderPlacement(string Cell, string Actor, double 
     /// <summary>Data layer that streams the ladder, or <see langword="null"/> (left out of the table) when it is always present.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DataLayer { get; init; }
+
+    /// <summary>Whether climbing up past the top exit height leaves over the top (<c>bAllowAutoClimbOffTop</c>); stored only when false.</summary>
+    [JsonIgnore]
+    public bool AutoClimbOffTop { get; init; } = LadderParameters.AutoClimbOffTop;
+
+    /// <summary>JSON backing property for <see cref="AutoClimbOffTop"/>, omitted when it keeps its default value (<c>true</c>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("autoClimbOffTop")]
+    public bool? StoredAutoClimbOffTop
+    {
+        get => AutoClimbOffTop == LadderParameters.AutoClimbOffTop ? null : AutoClimbOffTop;
+        init => AutoClimbOffTop = value ?? LadderParameters.AutoClimbOffTop;
+    }
 
     /// <summary>World rotation of the ladder (and of its climbable actor).</summary>
     public Rotator Rotation => new(Pitch, Yaw, Roll);

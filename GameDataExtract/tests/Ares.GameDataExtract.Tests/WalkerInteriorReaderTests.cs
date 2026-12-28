@@ -72,9 +72,9 @@ public sealed class WalkerInteriorReaderTests
         Assert.Equal(3.0, compactor.KillboxCompactorActivationOffset);
         Assert.Equal(5.5, compactor.KillboxMachineryActivationOffset);
         Assert.Null(compactor.PauseTime);
-        Assert.Single(compactor.Curves);
-        Assert.Equal(30.0, compactor.Curves[0].Keys[^1].Time);
-        Assert.Equal(945.0, compactor.Curves[0].Keys[^1].Value);
+        WalkerCurveDefinition compactorCurve = Assert.Single(compactor.Curves);
+        Assert.Equal(30.0, compactorCurve.Keys[^1].Time);
+        Assert.Equal(945.0, compactorCurve.Keys[^1].Value);
 
         WalkerElectrofieldDefaults electro = WalkerInteriorClasses.ElectrofieldDefaults;
         Assert.Equal(2.0, electro.StunEffect.DurationSeconds);
