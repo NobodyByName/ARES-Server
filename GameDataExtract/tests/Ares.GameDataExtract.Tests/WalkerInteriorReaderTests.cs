@@ -6,7 +6,7 @@ using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Tests;
 
-/// <summary>Recognition of the verified Blueprint classes placed inside <c>LI_Walker_01_Int_04</c>.</summary>
+/// <summary>Recognition and verified CDO defaults for the Blueprint classes placed inside <c>LI_Walker_01_Int_04</c>.</summary>
 public sealed class WalkerInteriorReaderTests
 {
     private const string Interior = "/Game/Pioneer/Environment/POI/FrozenTrail/Walker_01/LI_Walker_01_Int_04";
@@ -52,5 +52,43 @@ public sealed class WalkerInteriorReaderTests
         Assert.Equal(6, actual.Count(actor => actor.Kind == WalkerInteriorKind.Door));
         Assert.Equal(actual.Select(actor => actor.Actor).Order(StringComparer.Ordinal), actual.Select(actor => actor.Actor));
         Assert.DoesNotContain(actual, actor => actor.Blueprint == Unrelated);
+    }
+
+    [Fact]
+    public void Exposes_verified_cdo_defaults_and_keeps_undecoded_fields_null()
+    {
+        WalkerLaserDefaults laser = WalkerInteriorClasses.LaserDefaults;
+        Assert.Equal(5.0, laser.DamagePerBeam);
+        Assert.Equal(1.5, laser.BurnEffect.DurationSeconds);
+        Assert.Equal(0.1, laser.BurnEffect.PeriodSeconds);
+        Assert.Equal(1.125, laser.BurnEffect.ModifierMagnitude);
+        Assert.Equal((160.0, 60.0, 60.0), laser.BlockerExtentCm);
+        Assert.Equal(2, laser.Curves.Count);
+        Assert.Equal(8.0, laser.Curves[0].Keys[^1].Time);
+        Assert.Equal(580.0, laser.Curves[0].Keys[1].Value);
+        Assert.Equal(25.0, laser.Curves[1].Keys[^1].Time);
+
+        WalkerCompactorDefaults compactor = WalkerInteriorClasses.CompactorDefaults;
+        Assert.Equal(3.0, compactor.KillboxCompactorActivationOffset);
+        Assert.Equal(5.5, compactor.KillboxMachineryActivationOffset);
+        Assert.Null(compactor.PauseTime);
+        Assert.Single(compactor.Curves);
+        Assert.Equal(30.0, compactor.Curves[0].Keys[^1].Time);
+        Assert.Equal(945.0, compactor.Curves[0].Keys[^1].Value);
+
+        WalkerElectrofieldDefaults electro = WalkerInteriorClasses.ElectrofieldDefaults;
+        Assert.Equal(2.0, electro.StunEffect.DurationSeconds);
+        Assert.Equal(0.1, electro.StunEffect.PeriodSeconds);
+        Assert.Null(electro.StunEffect.ModifierMagnitude);
+        Assert.Equal(1.0, electro.BurnEffect.DurationSeconds);
+        Assert.Equal(0.5, electro.BurnEffect.ModifierMagnitude);
+        Assert.Null(electro.SpinStart);
+        Assert.Null(electro.SpinWindDownStart);
+        Assert.Null(electro.SpinSymmetryFoldCount);
+        Assert.Equal(2, electro.Curves.Count);
+
+        Assert.Equal(8.0, WalkerInteriorClasses.PistonLiftCurve.Keys[^1].Time);
+        Assert.Equal(-1800.0, WalkerInteriorClasses.PistonLiftCurve.Keys[^1].Value);
+        Assert.Equal(60.0, WalkerInteriorClasses.PayloadExplosiveDamageMagnitude);
     }
 }
