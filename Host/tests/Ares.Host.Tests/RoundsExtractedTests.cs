@@ -18,7 +18,7 @@ public sealed class RoundsExtractedTests
 
         PlayerInventory playedOnly = PlayerInventory.Empty with { RaidsPlayed = 3, RaidsExtracted = 0 };
         InventorySnapshot snapshot = InventoryProjection.Create(TestCatalog.Real, TestDatabase.UserId, playedOnly).Snapshot;
-        Assert.Contains(snapshot.Items, item => item.GameAssetId == SyncedLevelTrackingItems.RoundsPlayed && item.Amount == 3);
+        Assert.Contains(snapshot.Items, item => item is { GameAssetId: SyncedLevelTrackingItems.RoundsPlayed, Amount: 3 });
         Assert.DoesNotContain(snapshot.Items, item => item.GameAssetId == SyncedLevelTrackingItems.RoundsExtracted);
     }
 
