@@ -51,7 +51,7 @@ public sealed class ItemsAugmentBatch1CatalogTests
             Assert.Equal(["UI.ItemClassification.Category.Augment"], meta.DisplayTags);
         });
 
-        Assert.All(ItemsAugmentBatch1Catalog.SkillUiMetaDataEntries, meta =>
+        foreach (ItemsAugmentBatch1SkillUiMetaDataDefinition meta in ItemsAugmentBatch1Catalog.SkillUiMetaDataEntries)
         {
             Assert.Null(meta.UndecodedPrimaryMetaData);
             Assert.Equal("UICharacterSkillMetaDataItem_0", meta.SubExportName);
@@ -59,7 +59,7 @@ public sealed class ItemsAugmentBatch1CatalogTests
             Assert.Null(meta.PersistenceDataAssetPath);
             Assert.Null(meta.DisplayNameSource);
             Assert.Null(meta.DescriptionSource);
-        });
+        }
 
         ItemsAugmentBatch1SkillUiMetaDataDefinition regen = ItemsAugmentBatch1Catalog.SkillUiMetaDataEntries
             .Single(m => m.Name == "DA_UIMetaData_CharacterSkill_HealthRegen2");
