@@ -190,6 +190,7 @@ public static class ClassPaths
     public const string StepOnMine = "/Script/Angelscript.StepOnMine";
     public const string SupplyStation = "/Script/Angelscript.SupplyStation";
     public const string SyncedEmoteInteraction = "/Script/Angelscript.SyncedEmoteInteraction";
+    public const string TaggingComponent = "/Script/Angelscript.TaggingComponent";
     public const string TarragonBouncingGrenadeWorldItem = "/Script/Angelscript.TarragonBouncingGrenadeWorldItem";
     public const string TetherSystem = "/Script/Angelscript.TetherSystem";
     public const string TransmitterDebris = "/Script/Angelscript.TransmitterDebris";

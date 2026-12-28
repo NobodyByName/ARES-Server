@@ -684,6 +684,7 @@ public static class PropertyNames
     public const string ObjectiveProgresses = "ObjectiveProgresses";
     public const string ObjectiveProgressesInner = "ObjectiveProgresses_Inner";
     public const string OfferId = "OfferId";
+    public const string Offset = "Offset";
     public const string OldAccel = "OldAccel";
     public const string OldMoveFlags = "OldMoveFlags";
     public const string OldTimeStamp = "OldTimeStamp";
@@ -1056,6 +1057,7 @@ public static class PropertyNames
     public const string SyncedAnimTag = "SyncedAnimTag";
     public const string SyncedAnimationTriggerData = "SyncedAnimationTriggerData";
     public const string SystemState = "SystemState";
+    public const string Ttl = "TTL";
     public const string Tag = "Tag";
     public const string TagName = "TagName";
     public const string Tags = "Tags";
@@ -1460,6 +1462,7 @@ public static class FunctionNames
     public const string ClientVoiceHandshakeComplete = "ClientVoiceHandshakeComplete";
     public const string ClientWasKicked = "ClientWasKicked";
     public const string ClientAddEmote = "Client_AddEmote";
+    public const string ClientAddTag = "Client_AddTag";
     public const string ClientDebugInteractAtPendulumTick = "Client_DebugInteractAtPendulumTick";
     public const string ClientNotifyExtracted = "Client_NotifyExtracted";
     public const string ClientOnPlayerXpLogUpdated = "Client_OnPlayerXPLogUpdated";
@@ -1485,6 +1488,7 @@ public static class FunctionNames
     public const string ClientStopWeaponSound = "Client_StopWeaponSound";
     public const string ClientTakeDamage = "Client_TakeDamage";
     public const string ClientUpdateDebugXpEventLog = "Client_UpdateDebugXPEventLog";
+    public const string ClientUpdateLocation = "Client_UpdateLocation";
     public const string DebugSkipExecutingInput = "DebugSkipExecutingInput";
     public const string EndOfRoundJourneyDataTransferComplete = "EndOfRoundJourneyDataTransferComplete";
     public const string LoadLevelInstanceBySoftObjectPtr = "LoadLevelInstanceBySoftObjectPtr";
