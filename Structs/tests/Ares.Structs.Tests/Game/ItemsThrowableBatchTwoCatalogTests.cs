@@ -11,15 +11,13 @@ public sealed class ItemsThrowableBatchTwoCatalogTests
         Assert.Equal(7, ItemsThrowableBatchTwoCatalog.AllAnimations.Length);
         Assert.Equal(14, ItemsThrowableBatchTwoCatalog.AllMetaData.Length);
 
-        HashSet<int> persistenceIds = ItemsThrowableBatchTwoCatalog.AllPersistence
-            .Select(static x => x.AssetId)
-            .ToHashSet();
+        HashSet<int> persistenceIds = [.. ItemsThrowableBatchTwoCatalog.AllPersistence
+            .Select(static x => x.AssetId)];
         Assert.Equal(8, persistenceIds.Count);
 
-        HashSet<string> allPackages = ItemsThrowableBatchTwoCatalog.AllPersistence.Select(static x => x.DataAssetPackage)
+        HashSet<string> allPackages = [.. ItemsThrowableBatchTwoCatalog.AllPersistence.Select(static x => x.DataAssetPackage)
             .Concat(ItemsThrowableBatchTwoCatalog.AllAnimations.Select(static x => x.DataAssetPackage))
-            .Concat(ItemsThrowableBatchTwoCatalog.AllMetaData.Select(static x => x.DataAssetPackage))
-            .ToHashSet();
+            .Concat(ItemsThrowableBatchTwoCatalog.AllMetaData.Select(static x => x.DataAssetPackage))];
         Assert.Equal(29, allPackages.Count);
     }
 
@@ -55,13 +53,13 @@ public sealed class ItemsThrowableBatchTwoCatalogTests
     [Fact]
     public void MetaDataEntriesPreserveExactKeysTraitsEffectsAndExplicitNulls()
     {
-        Assert.All(ItemsThrowableBatchTwoCatalog.AllMetaData, static item =>
+        foreach (ItemsThrowableBatch2MetaDataDefinition item in ItemsThrowableBatchTwoCatalog.AllMetaData)
         {
             Assert.Null(item.ItemNameSource);
             Assert.Null(item.DescriptionSource);
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Null(item.OuterMetaDataProperties);
-        });
+        }
 
         ItemsThrowableBatch2MetaDataDefinition shrapnel = ItemsThrowableBatchTwoCatalog.UiShrapnelGrenade;
         Assert.Equal("ST_ITEMDESC_SHRAPNELGRENADE", shrapnel.DescriptionKey);
