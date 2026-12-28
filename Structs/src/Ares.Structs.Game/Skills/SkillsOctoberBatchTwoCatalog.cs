@@ -280,7 +280,7 @@ public static class SkillsOctoberBatchTwoCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary><c>DA_CharacterSkill_ReducedDBNODamage_OctTree</c>.</summary>
-    public static SkillsOctoberBatchTwoDefinition ReducedDBNODamageOctTree { get; } = new(
+    public static SkillsOctoberBatchTwoDefinition ReducedDbnoDamageOctTree { get; } = new(
         Name: "ReducedDBNODamage_OctTree",
         DataAssetPackage: "/Game/Pioneer/CharacterSkills/October/DA_CharacterSkill_ReducedDBNODamage_OctTree",
         MaxLevel: 5,
@@ -418,7 +418,7 @@ public static class SkillsOctoberBatchTwoCatalog
         OverencumberedStaminaRegenOctTree,
         RecoveryRollHeightOctTree,
         RecoveryRollWindowOctTree,
-        ReducedDBNODamageOctTree,
+        ReducedDbnoDamageOctTree,
         ReducedLootingNoiseOctTree,
         ReducedWeaponEncumbranceOctTree,
         RunForrest,
