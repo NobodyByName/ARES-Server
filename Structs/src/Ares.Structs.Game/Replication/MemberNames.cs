@@ -1345,6 +1345,8 @@ public static class PropertyNames
     public const string TimeStampKnownClient = "bTimeStampKnown_Client";
     public const string TriggerNewSyncedAnim = "bTriggerNewSyncedAnim";
     public const string TryMakeVisible = "bTryMakeVisible";
+    public const string Unknown2 = "bUnknown2";
+    public const string Unknown3 = "bUnknown3";
     public const string UseAnimationContainer = "bUseAnimationContainer";
     public const string UseLocalPlayerPosition = "bUseLocalPlayerPosition";
     public const string UseWaitDelayForAnimationNonLocal = "bUseWaitDelayForAnimationNonLocal";
@@ -1481,6 +1483,7 @@ public static class FunctionNames
     public const string ClientSpawnExpensiveHitEffect = "Client_SpawnExpensiveHitEffect";
     public const string ClientSpawnHitEffect = "Client_SpawnHitEffect";
     public const string ClientSpawnHitEffectWithComponent = "Client_SpawnHitEffectWithComponent";
+    public const string ClientSpawnMeleeHitEffect = "Client_SpawnMeleeHitEffect";
     public const string ClientSpawnProjectileImpactDetonation = "Client_SpawnProjectileImpactDetonation";
     public const string ClientSpawnSound = "Client_SpawnSound";
     public const string ClientSpawnSoundFromActor = "Client_SpawnSoundFromActor";
