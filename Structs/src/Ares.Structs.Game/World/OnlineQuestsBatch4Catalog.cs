@@ -29,7 +29,7 @@ public static class OnlineQuestsBatch4Catalog
 
     public static ImmutableArray<OnlineQuestBatch4Entry> Entries { get; } =
         ImmutableArray.Create<OnlineQuestBatch4Entry>(
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_LifeOfPharma1_3_Photo",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_3_Photo",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_3_Photo.DA_InteractQuest_BuriedCity_LifeOfPharma1_3_Photo",
@@ -40,7 +40,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.PiazzaArbusto.LifeOfPharma1_3.Photo",
             AssetId: 2112909279),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_LifeOfPharma1_4",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_4",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_4.DA_InteractQuest_BuriedCity_LifeOfPharma1_4",
@@ -51,7 +51,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.PiazzaArbusto.LifeOfPharma1_4",
             AssetId: -646895446),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_LifeOfPharma1_4_Photo",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_4_Photo",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_LifeOfPharma1_4_Photo.DA_InteractQuest_BuriedCity_LifeOfPharma1_4_Photo",
@@ -62,7 +62,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.PiazzaArbusto.LifeOfPharma1_4.Photo",
             AssetId: -263068266),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_Pharmacy1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Pharmacy1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Pharmacy1_1.DA_InteractQuest_BuriedCity_Pharmacy1_1",
@@ -73,7 +73,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.PiazaRosa.Pharmacy1_1",
             AssetId: -1421965438),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_RareBooks1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_RareBooks1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_RareBooks1_1.DA_InteractQuest_BuriedCity_RareBooks1_1",
@@ -84,7 +84,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.RareBooks1_1",
             AssetId: -781633322),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_RareBooks1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_RareBooks1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_RareBooks1_2.DA_InteractQuest_BuriedCity_RareBooks1_2",
@@ -95,7 +95,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.RareBooks1_2",
             AssetId: -48376846),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_RareBooks1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_RareBooks1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_RareBooks1_3.DA_InteractQuest_BuriedCity_RareBooks1_3",
@@ -106,7 +106,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.RareBooks1_3",
             AssetId: 1957375310),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_SoakingUpTheSun",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_SoakingUpTheSun",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_SoakingUpTheSun.DA_InteractQuest_BuriedCity_SoakingUpTheSun",
@@ -117,7 +117,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.SoakingUpTheSun1_1",
             AssetId: 1243957750),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_Tampering1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Tampering1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Tampering1_1.DA_InteractQuest_BuriedCity_Tampering1_1",
@@ -128,7 +128,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.SolarPanelTampering1_1",
             AssetId: -1997654335),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_Tampering1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Tampering1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_Tampering1_2.DA_InteractQuest_BuriedCity_Tampering1_2",
@@ -139,7 +139,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.SolarPanelTampering1_2",
             AssetId: -2122038651),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_BuriedCity_TrattoriaPiccolo_BlackGold1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_TrattoriaPiccolo_BlackGold1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_BuriedCity_TrattoriaPiccolo_BlackGold1_1.DA_InteractQuest_BuriedCity_TrattoriaPiccolo_BlackGold1_1",
@@ -150,7 +150,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BuriedCity.BlackGold1_1",
             AssetId: -1225833524),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_CallSupply",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CallSupply",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CallSupply.DA_InteractQuest_CallSupply",
@@ -161,7 +161,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.CallSupply",
             AssetId: -1433008247),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_CleanDream0_0",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CleanDream0_0",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CleanDream0_0.DA_InteractQuest_CleanDream0_0",
@@ -172,7 +172,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.CleanDream0_0",
             AssetId: -1332673894),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_CleanDream1_0",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CleanDream1_0",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CleanDream1_0.DA_InteractQuest_CleanDream1_0",
@@ -183,7 +183,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BlueGate.CleanDream1_0",
             AssetId: 506684554),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_CleanDream1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CleanDream1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_CleanDream1_1.DA_InteractQuest_CleanDream1_1",
@@ -194,7 +194,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.CleanDream1_1",
             AssetId: -2049419835),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_ControlTower_SpareKey",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_ControlTower_SpareKey",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_ControlTower_SpareKey.DA_InteractQuest_ControlTower_SpareKey",
@@ -205,7 +205,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.ControlTower.SpareKey",
             AssetId: 106599600),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_Deforester_End",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Deforester_End",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Deforester_End.DA_InteractQuest_Deforester_End",
@@ -216,7 +216,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.Deforester.End",
             AssetId: -345440805),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_Deforester_Entry",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Deforester_Entry",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Deforester_Entry.DA_InteractQuest_Deforester_Entry",
@@ -227,7 +227,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.Deforester.Entry",
             AssetId: -700558136),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_DeliverAnyCarryable",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_DeliverAnyCarryable",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_DeliverAnyCarryable.DA_InteractQuest_DeliverAnyCarryable",
@@ -238,7 +238,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.DeliverAnyCarryable",
             AssetId: -1911902371),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_DropColonySupply",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_DropColonySupply",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_DropColonySupply.DA_InteractQuest_DropColonySupply",
@@ -249,7 +249,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Interact.DropColonySupply",
             AssetId: -733024722),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_Fertilizer",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Fertilizer",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_Fertilizer.DA_InteractQuest_Fertilizer",
@@ -260,7 +260,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Fertilizer",
             AssetId: 616937897),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_FieldDepotAntennaRepair",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FieldDepotAntennaRepair",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FieldDepotAntennaRepair.DA_InteractQuest_FieldDepotAntennaRepair",
@@ -271,7 +271,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.FieldDepotAntennaRepair",
             AssetId: 1649442161),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_FindersKeepers_BilgunsTrace",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FindersKeepers_BilgunsTrace",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FindersKeepers_BilgunsTrace.DA_InteractQuest_FindersKeepers_BilgunsTrace",
@@ -282,7 +282,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.FindersKeepers.BilgunsTrace",
             AssetId: 2057393771),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_FindersKeepers_StolenNote",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FindersKeepers_StolenNote",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FindersKeepers_StolenNote.DA_InteractQuest_FindersKeepers_StolenNote",
@@ -293,7 +293,7 @@ public static class OnlineQuestsBatch4Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.FindersKeepers.StolenNote",
             AssetId: 310899431),
-        new(
+        new OnlineQuestBatch4Entry(
             AssetName: "DA_InteractQuest_FirstWaveArmorer1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FirstWaveArmorer1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/DA_InteractQuest_FirstWaveArmorer1_1.DA_InteractQuest_FirstWaveArmorer1_1",
