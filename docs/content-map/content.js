@@ -308,7 +308,7 @@ globalThis.AresContent = {
               "name": "Looting ARC wrecks",
               "id": "arc-wrecks",
               "status": "working",
-              "note": "Every ARC, the big walking ones part by part. Of those, only the legs of a dead Matriarch are shown in a live run so far; her core is missing once she is dead. The legs and armor a big one loses can be searched while it lives, not yet shown in a live run. What they hold is a guess operators can edit. Without experience for searching."
+              "note": "Every ARC, the big walking ones part by part. Of those, only the legs of a dead Matriarch are shown in a live run so far. The core of a dead one can be searched too, and the legs and armor a big one loses while it lives; neither is shown in a live run yet. What they hold is a guess operators can edit. Without experience for searching."
             },
             {
               "name": "PvP damage",
@@ -1588,7 +1588,7 @@ globalThis.AresContent = {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
               "status": "working",
-              "note": "Goes after players, stomps, fires salvos of homing missiles, puts up a dome for 20 seconds, over and over, that stops shots from outside, and calls groups of other ARCs to her side. She loses the armor on her legs and her legs, falls apart, and her legs can be searched once she is dead. That they can be searched where they fall while she lives, and that launcher rounds hit her legs, is not yet shown in a live run. Not right yet: the plates of her head and the padded covers of her knees stay on after they break, and she stands still while the only player near is hidden from ARCs. When she dies there is no explosion, her core is missing and her sounds go on. ARCs see and shoot through her dome, which is not how the game does it, and she never uses her longer one of three minutes. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m. How she limps, how fast she notices players, how often she stomps, how her missiles leave, how the ARCs she calls arrive, how long she waits between two calls and what her parts hold are estimates."
+              "note": "Goes after players, stomps, fires salvos of homing missiles, puts up a dome for 20 seconds, over and over, that stops shots from outside, and calls groups of other ARCs to her side. She loses the armor on her legs and her legs, falls apart, and her legs can be searched once she is dead. That they can be searched where they fall while she lives, and that launcher rounds hit her legs, is not yet shown in a live run. The same goes for three fixes: the plates of her head and the padded covers of her knees fall off once they break, her core stays in her head once she is dead, and she walks on while the only player near is hidden from ARCs. Not right yet: when she dies there is no explosion and her sounds go on. ARCs see and shoot through her dome, which is not how the game does it, and she never uses her longer one of three minutes. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m. How she limps, how fast she notices players, how often she stomps, how her missiles leave, how the ARCs she calls arrive, how long she waits between two calls and what her parts hold are estimates."
             }
           ]
         },
@@ -1628,7 +1628,7 @@ globalThis.AresContent = {
               "name": "Turret",
               "technical": "DA_EnemyType_TurretEnemy",
               "status": "present",
-              "note": "Guards its post on a floor, wall or ceiling and shoots at players, which is not yet seen in a live run. Launchers and the Jupiter hit and destroy it; its wreck is not yet checked. How fast it turns in combat is a guess."
+              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it; its wreck is not yet checked. How fast it turns in combat is a guess."
             },
             {
               "name": "Sentinel",
