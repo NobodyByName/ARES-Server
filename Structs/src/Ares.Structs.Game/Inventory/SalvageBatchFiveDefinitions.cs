@@ -26,7 +26,7 @@ public static class SalvageBatchFiveDefinitions
 {
     public static IReadOnlyList<SalvageBatchFiveItemDefinition> Items { get; } =
     [
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "Collector1",
             ItemClass: "/Game/Pioneer/Items/Salvage/Collector1/BP_Item_Salvage_Collector1.BP_Item_Salvage_Collector1_C",
             Weight: 0.5,
@@ -43,7 +43,7 @@ public static class SalvageBatchFiveDefinitions
                 "Item.Drop.Type.Salvage.Material.Legendary",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "CollectorKeyComponent_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_01/BP_Item_Salvage_CollectorKeyComponent_01.BP_Item_Salvage_CollectorKeyComponent_01_C",
             Weight: null,
@@ -56,7 +56,7 @@ public static class SalvageBatchFiveDefinitions
             Tags: ["Online.Release.2.0"],
             DropTags: ["Item.Drop.Type.Salvage.CollectorKeyPart"],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "CollectorKeyComponent_02",
             ItemClass: "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_02/BP_Item_Salvage_CollectorKeyComponent_02.BP_Item_Salvage_CollectorKeyComponent_02_C",
             Weight: null,
@@ -69,7 +69,7 @@ public static class SalvageBatchFiveDefinitions
             Tags: ["Online.Release.2.0"],
             DropTags: ["Item.Drop.Type.Salvage.CollectorKeyPart"],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "CollectorKeyComponent_03",
             ItemClass: "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_03/BP_Item_Salvage_CollectorKeyComponent_03.BP_Item_Salvage_CollectorKeyComponent_03_C",
             Weight: 0.5,
@@ -82,7 +82,7 @@ public static class SalvageBatchFiveDefinitions
             Tags: ["Online.Release.2.0"],
             DropTags: ["Item.Drop.Type.Salvage.CollectorKeyPart"],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "CollectorKey_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/CollectorKey_01/BP_Item_Salvage_CollectorKey_01.BP_Item_Salvage_CollectorKey_01_C",
             Weight: 0.5,
@@ -95,7 +95,7 @@ public static class SalvageBatchFiveDefinitions
             Tags: ["Online.Release.2.0"],
             DropTags: null,
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "ComfortablePillow_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/ComfortablePillow_01/BP_Item_Salvage_ComfortablePillow_01.BP_Item_Salvage_ComfortablePillow_01_C",
             Weight: 0.3,
@@ -114,7 +114,7 @@ public static class SalvageBatchFiveDefinitions
                 "Item.Drop.Type.Salvage.UpgradeItems",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "CommonAscensionModule",
             ItemClass: "/Game/Pioneer/Items/Salvage/CommonAscensionModule/BP_Item_Salvage_CommonAscensionModule.BP_Item_Salvage_CommonAscensionModule_C",
             Weight: 0.5,
@@ -133,7 +133,7 @@ public static class SalvageBatchFiveDefinitions
                 "Item.Drop.Rarity.01Common",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "Community_Event_TT1_Bunker_Key",
             ItemClass: "/Game/Pioneer/Items/Salvage/Community_Event_TT1_Bunker_Key/BP_Item_Salvage_Community_Event_TT1_Bunker_Key.BP_Item_Salvage_Community_Event_TT1_Bunker_Key_C",
             Weight: 0.01,
@@ -151,7 +151,7 @@ public static class SalvageBatchFiveDefinitions
                 "Item.Drop.Rarity.04Epic",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "ComplexGunParts",
             ItemClass: "/Game/Pioneer/Items/Salvage/ComplexGunParts/BP_Item_Salvage_ComplexGunParts.BP_Item_Salvage_ComplexGunParts_C",
             Weight: 1,
@@ -169,7 +169,7 @@ public static class SalvageBatchFiveDefinitions
                 "Item.Drop.Type.Salvage.GunParts",
             ],
             DevelopmentAvailability: 2),
-        new SalvageBatchFiveItemDefinition(
+        new(
             TechnicalName: "Coolant",
             ItemClass: "/Game/Pioneer/Items/Salvage/Coolant/BP_Item_Salvage_Coolant.BP_Item_Salvage_Coolant_C",
             Weight: 2,
