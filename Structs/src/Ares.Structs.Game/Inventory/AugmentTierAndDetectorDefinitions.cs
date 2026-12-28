@@ -342,7 +342,7 @@ public static class AugmentTierAndDetectorDefinitions
             IntegratedItem: null),
     ];
 
-    public static MetalDetectorDefinition MetalDetector01 { get; } = new MetalDetectorDefinition(
+    public static MetalDetectorDefinition MetalDetector01 { get; } = new(
         TechnicalName: "DA_Item_MetalDetector_01",
         ItemClass: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Gadget_MetalDetector_01.BP_Gadget_MetalDetector_01_C",
         ItemActorClass: "/Game/Pioneer/Items/Gadgets/MetalDetector_01/BP_Actor_MetalDetector_01.BP_Actor_MetalDetector_01_C",
