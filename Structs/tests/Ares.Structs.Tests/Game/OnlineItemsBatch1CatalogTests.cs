@@ -11,13 +11,13 @@ public sealed class OnlineItemsBatch1CatalogTests
 
         Assert.Equal(13, items.Count);
         Assert.Equal(13, items.Select(entry => entry.PackageName).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(items, entry =>
+        foreach (OnlineItemBatch1Entry entry in items)
         {
             Assert.StartsWith("/Game/Pioneer/Online/Items/Battlepass/", entry.AssetPath, StringComparison.Ordinal);
             Assert.Null(entry.PersistenceDataAsset);
             Assert.Equal(2, entry.DevelopmentAvailability);
             Assert.Contains("Item.Flag.Unique", entry.Tags);
-        });
+        }
     }
 
     [Fact]
@@ -43,11 +43,11 @@ public sealed class OnlineItemsBatch1CatalogTests
         Assert.Equal(12, persistence.Count);
         Assert.Equal(12, persistence.Select(entry => entry.PackageName).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(12, persistence.Select(entry => entry.AssetId).Distinct().Count());
-        Assert.All(persistence, entry =>
+        foreach (OnlineItemPersistenceBatch1Entry entry in persistence)
         {
             Assert.StartsWith("/Game/Pioneer/Online/Items/Battlepass/", entry.AssetPath, StringComparison.Ordinal);
             Assert.NotEmpty(entry.IdentifierTag);
-        });
+        }
         Assert.Equal(1959680150, OnlineItemsBatch1Catalog.PersistenceBackAlleyMarket02.AssetId);
         Assert.Equal(-706981308, OnlineItemsBatch1Catalog.PersistenceDefault.AssetId);
         Assert.Equal(369131630, OnlineItemsBatch1Catalog.PersistenceFrozenTrailFree1.AssetId);
