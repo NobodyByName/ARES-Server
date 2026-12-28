@@ -45,7 +45,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
     private const string SharedRecipeMesh = "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Shared/SM_FurnitureRecipes_01_A.SM_FurnitureRecipes_01_A";
 
     /// <summary>Alpine Wardrobe 01 (<c>DA_Item_OutpostFurnitureRecipe_AlpineWardrobe_01</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry AlpineWardrobe01 { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry AlpineWardrobe01 { get; } = new(
         AssetKey: "AlpineWardrobe_01",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/AlpineWardrobe_01/DA_Item_OutpostFurnitureRecipe_AlpineWardrobe_01",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/AlpineWardrobe_01/BP_Item_OutpostFurnitureRecipe_AlpineWardrobe_01.BP_Item_OutpostFurnitureRecipe_AlpineWardrobe_01_C",
@@ -62,7 +62,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.04Epic"]);
 
     /// <summary>Antique Italian Sofa 01 A (<c>DA_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry AntiqueItalianSofa01A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry AntiqueItalianSofa01A { get; } = new(
         AssetKey: "AntiqueItalianSofa_01_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/AntiqueItalianSofa_01_A/DA_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/AntiqueItalianSofa_01_A/BP_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A.BP_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A_C",
@@ -79,7 +79,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns"]);
 
     /// <summary>Bar Stool 01 A (<c>DA_Item_OutpostFurnitureRecipe_BarStool_01_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry BarStool01A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry BarStool01A { get; } = new(
         AssetKey: "BarStool_01_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BarStool_01_A/DA_Item_OutpostFurnitureRecipe_BarStool_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BarStool_01_A/BP_Item_OutpostFurnitureRecipe_BarStool_01_A.BP_Item_OutpostFurnitureRecipe_BarStool_01_A_C",
@@ -96,7 +96,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.01Common"]);
 
     /// <summary>Bar Table 01 A (<c>DA_Item_OutpostFurnitureRecipe_BarTable_01_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry BarTable01A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry BarTable01A { get; } = new(
         AssetKey: "BarTable_01_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BarTable_01_A/DA_Item_OutpostFurnitureRecipe_BarTable_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BarTable_01_A/BP_Item_OutpostFurnitureRecipe_BarTable_01_A.BP_Item_OutpostFurnitureRecipe_BarTable_01_A_C",
@@ -113,7 +113,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.01Common"]);
 
     /// <summary>Bird Cage Project Table 01 A (<c>DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_01_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry BirdCageProjectTable01A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry BirdCageProjectTable01A { get; } = new(
         AssetKey: "BirdCageProject_Table_01_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BirdCageProject_Table_01_A/DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BirdCageProject_Table_01_A/BP_Item_OutpostFurnitureRecipe_BirdCageProject_Table_01_A.BP_Item_OutpostFurnitureRecipe_BirdCageProject_Table_01_A_C",
@@ -130,7 +130,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.03Rare"]);
 
     /// <summary>Bird Cage Project Table 02 A (<c>DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_02_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry BirdCageProjectTable02A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry BirdCageProjectTable02A { get; } = new(
         AssetKey: "BirdCageProject_Table_02_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BirdCageProject_Table_02_A/DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_02_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/BirdCageProject_Table_02_A/BP_Item_OutpostFurnitureRecipe_BirdCageProject_Table_02_A.BP_Item_OutpostFurnitureRecipe_BirdCageProject_Table_02_A_C",
@@ -147,7 +147,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.04Epic"]);
 
     /// <summary>CA Lamp Floor 02 A (<c>DA_Item_OutpostFurnitureRecipe_CA_LampFloor_02_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry CaLampFloor02A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry CaLampFloor02A { get; } = new(
         AssetKey: "CA_LampFloor_02_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/CA_LampFloor_02_A/DA_Item_OutpostFurnitureRecipe_CA_LampFloor_02_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/CA_LampFloor_02_A/BP_Item_OutpostFurnitureRecipe_CA_LampFloor_02_A.BP_Item_OutpostFurnitureRecipe_CA_LampFloor_02_A_C",
@@ -164,7 +164,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.04Epic"]);
 
     /// <summary>Cafeteria Table 01 A (<c>DA_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry CafeteriaTable01A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry CafeteriaTable01A { get; } = new(
         AssetKey: "CafeteriaTable_01_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/CafeteriaTable_01_A/DA_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/CafeteriaTable_01_A/BP_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A.BP_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A_C",
@@ -181,7 +181,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns", "Item.Drop.Rarity.01Common"]);
 
     /// <summary>Cast Iron Stove (<c>DA_Item_OutpostFurnitureRecipe_CastIronStove</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry CastIronStove { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry CastIronStove { get; } = new(
         AssetKey: "CastIronStove",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/CastIronStove/DA_Item_OutpostFurnitureRecipe_CastIronStove",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/CastIronStove/BP_Item_OutpostFurnitureRecipe_CastIronStove.BP_Item_OutpostFurnitureRecipe_CastIronStove_C",
@@ -198,7 +198,7 @@ public static class OutpostFurnitureRecipesBatch1Catalog
         DropTags: ["Item.Drop.Type.FurnitureDesigns"]);
 
     /// <summary>Chambers Bed Table 01 A (<c>DA_Item_OutpostFurnitureRecipe_Chambers_BedTable_01_A</c>).</summary>
-    public static OutpostFurnitureRecipeBatch1Entry ChambersBedTable01A { get; } = new OutpostFurnitureRecipeBatch1Entry(
+    public static OutpostFurnitureRecipeBatch1Entry ChambersBedTable01A { get; } = new(
         AssetKey: "Chambers_BedTable_01_A",
         DataAssetPath: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Chambers_BedTable_01_A/DA_Item_OutpostFurnitureRecipe_Chambers_BedTable_01_A",
         ItemClass: "/Game/Pioneer/Items/Outpost/FurnitureRecipes/Chambers_BedTable_01_A/BP_Item_OutpostFurnitureRecipe_Chambers_BedTable_01_A.BP_Item_OutpostFurnitureRecipe_Chambers_BedTable_01_A_C",
