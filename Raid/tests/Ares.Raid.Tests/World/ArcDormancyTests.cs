@@ -206,6 +206,21 @@ public sealed class ArcDormancyTests
     }
 
     [Theory]
+    [InlineData(nameof(Arcs.Rocketeer), 600)]
+    [InlineData(nameof(Arcs.Snitch), 600)]
+    [InlineData(nameof(Arcs.Spotter), 600)]
+    [InlineData(nameof(Arcs.Wasp), 300)]
+    [InlineData(nameof(Arcs.Comet), 200)]
+    public void A_client_has_an_arc_as_far_away_as_its_class_says(string name, int metres)
+    {
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        WorldArcs arcs = Raid();
+        WorldArc arc = arcs.Spawn(type, s_arc, default)!;
+        Assert.True(arcs.Relevant(arc, s_arc with { X = (metres * 100) - 100 }));
+        Assert.False(arcs.Relevant(arc, s_arc with { X = (metres * 100) + 100 }));
+    }
+
+    [Theory]
     [InlineData(nameof(Arcs.Queen), false)]
     [InlineData(nameof(Arcs.Queen), true)]
     [InlineData(nameof(Arcs.Matriarch), false)]

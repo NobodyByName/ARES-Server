@@ -60,7 +60,7 @@ public static class CometArc
             new PendulumVariable(ExplosionsSlot, 22, 1, ArcExplosions.DescriptorId, []),
         ]),
         ArcAttributeSets.OnePartSet,
-        30000,
+        20000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [CometAbilities.SelfDestructStateMachineClass] = CometAbilities.SelfDestruct })
     {
         TurretAimKind = 0,
