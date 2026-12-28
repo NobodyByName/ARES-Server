@@ -50,7 +50,7 @@ public static class BastionArc
             new PendulumVariable(8, 37, 1, 33, []),
         ]),
         ArcAttributeSets.OnePartSet,
-        30000,
+        60000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [BastionGun.StateMachineClass] = BastionGun.States })
     {
         GroundAgent = GroundAgents.Large,

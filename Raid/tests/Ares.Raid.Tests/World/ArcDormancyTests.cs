@@ -181,6 +181,30 @@ public sealed class ArcDormancyTests
         Until(arcs, time, 60, () => arcs.Sleeps(giant));
     }
 
+    [Theory]
+    [InlineData(nameof(Arcs.Queen), 1000)]
+    [InlineData(nameof(Arcs.Matriarch), 1000)]
+    [InlineData(nameof(Arcs.Bastion), 600)]
+    [InlineData(nameof(Arcs.Bombardier), 600)]
+    [InlineData(nameof(Arcs.Bully), 600)]
+    [InlineData(nameof(Arcs.Leaper), 600)]
+    public void A_large_arc_is_seen_from_afar_and_awake_there(string name, int metres)
+    {
+        ArcClass type = Arcs.All.Single(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        ArcBuild build = TestGameData.Raid.ArcBuilds[type];
+        Assert.SkipUnless(build.Walker is not null, "The game data was extracted before it had walkers");
+        WorldArcs arcs = Raid(collision: Floor());
+        WorldArc arc = arcs.Spawn(type, s_arc with { Z = build.Profile.Movement!.GroundHeight!.Value }, default)!;
+        _player = s_arc with { X = (metres * 100) - 1000 };
+        double time = Run(arcs, 0, 5);
+        Assert.True(arcs.Relevant(arc, _player));
+        Assert.False(arcs.Sleeps(arc));
+
+        _player = s_arc with { X = (metres * 100) + 20000 };
+        Assert.False(arcs.Relevant(arc, _player));
+        Until(arcs, time, 60, () => arcs.Sleeps(arc));
+    }
+
     [Fact]
     public void A_rocket_or_fire_reaches_a_sleeping_arc()
     {
