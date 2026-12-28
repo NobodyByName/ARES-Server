@@ -104,8 +104,7 @@ public sealed class RevivalHealingCloud
             {
                 foreach (RaidPlayer player in players)
                 {
-                    if (!player.Left && !player.Departed && player.Vitals.Status == PlayerStateStatus.Alive
-                        && !player.Vitals.IsFullHealth && player.Motion?.Motion.Position is { } position
+                    if (player is { Left: false, Departed: false, Vitals: { Status: PlayerStateStatus.Alive, IsFullHealth: false }, Motion.Motion.Position: var position }
                         && IsWithinRadius(center, position))
                     {
                         player.Vitals.Heal(_healthPerPeriod);
