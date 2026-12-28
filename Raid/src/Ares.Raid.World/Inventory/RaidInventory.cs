@@ -89,7 +89,7 @@ public sealed partial class RaidInventory
         Add(nameof(Backpack), Branch(places.Backpack), places.Backpack);
         Add(nameof(Belt), Branch(places.QuickUse), places.QuickUse);
         Add(nameof(SafePouch), Branch(places.SafePockets), places.SafePockets);
-        // The Auxiliary grenade slot of the augment tiers above 1 is sized and allowed like the frame has it.
+        // The Auxiliary slot of the augment tiers above 1 is sized and allowed like the frame has it.
         IReadOnlyList<long> extra = rules.ExtraBranches(FrameAssetId);
         Add(nameof(Auxiliary), extra.Count > 0 ? Branch(extra[0]) : [], extra.Count > 0 ? extra[0] : null);
         for (int container = 0, count = containers.Count; container < count; container++)

@@ -2878,7 +2878,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 2",
               "technical": "DA_Item_Augment_Combat_T2",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2888,7 +2888,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 3 (Aggressive)",
               "technical": "DA_Item_Augment_Combat_T3_Aggressive",
               "status": "working",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2898,7 +2898,7 @@ globalThis.AresContent = {
               "name": "Combat Mk. 3 (Flanking)",
               "technical": "DA_Item_Augment_Combat_T3_Flanking",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2929,7 +2929,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 2",
               "technical": "DA_Item_Augment_Looting_T2",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2949,7 +2949,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 3 (Survivor)",
               "technical": "DA_Item_Augment_Looting_T3_DBNO",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2969,7 +2969,7 @@ globalThis.AresContent = {
               "name": "Looting Mk. 3 (Safekeeper)",
               "technical": "DA_Item_Augment_Raider_T4_Safekeeper",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -2991,7 +2991,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 2",
               "technical": "DA_Item_Augment_Utility_T2",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -3011,7 +3011,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 3 (Healing)",
               "technical": "DA_Item_Augment_Utility_T3_Healing",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"
@@ -3021,7 +3021,7 @@ globalThis.AresContent = {
               "name": "Tactical Mk. 3 (Smoke)",
               "technical": "DA_Item_Augment_Utility_T3_Smoke",
               "status": "present",
-              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary grenade slot; not yet shown in a live run.",
+              "note": "Equipping it selects its own loadout frame, with that frame's places and carrying limit, including its Auxiliary slot; not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills",
                 "encumbrance"

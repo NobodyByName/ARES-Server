@@ -90,7 +90,7 @@ public sealed class InventoryCatalog
         _branches[_carried.MainWeapon] = new InventoryPosition(InventoryArea.MainWeapon, 0);
         _branches[_carried.SecondaryWeapon] = new InventoryPosition(InventoryArea.SecondaryWeapon, 0);
         _branches[_carried.Shield] = new InventoryPosition(InventoryArea.Shield, 0);
-        // The Auxiliary grenade slot branches of augment tiers above 1 map to the Auxiliary loadout area.
+        // The Auxiliary slot branches of augment tiers above 1 map to the Auxiliary loadout area.
         foreach (long extra in Items.AugmentFrames.SelectMany(Items.ExtraBranches).Distinct())
         {
             _branches[extra] = new InventoryPosition(InventoryArea.Auxiliary, 0);

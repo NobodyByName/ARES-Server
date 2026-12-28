@@ -165,10 +165,10 @@ public sealed class EveryAugmentTests : IDisposable
 
             OwnedItem augment = Augment(name);
             OwnedItem grenade = new(Guid.NewGuid().ToString("D"), allowedType, 1, OwnedItem.FullDurability, OwnedItem.FullDurability, "initial", 0);
-            OwnedItem duck = new(Guid.NewGuid().ToString("D"), ItemTechnicalNames.RubberDuck, 1, OwnedItem.FullDurability, OwnedItem.FullDurability, "initial", 0);
+            OwnedItem metal = new(Guid.NewGuid().ToString("D"), ItemTechnicalNames.MetalParts, 1, OwnedItem.FullDurability, OwnedItem.FullDurability, "initial", 0);
             store.Import(PlayerInventory.Empty with
             {
-                Stash = new PlayerStash(TestCatalog.StashContainer, [grenade, duck]),
+                Stash = new PlayerStash(TestCatalog.StashContainer, [grenade, metal]),
                 Loadout = PlayerInventory.Empty.Loadout with { Augment = augment },
             }, store.Inventory.Revision);
 
@@ -180,7 +180,8 @@ public sealed class EveryAugmentTests : IDisposable
             string auxSlotId = auxContainerNode.Slots[0];
 
             // Disallowed items are rejected; allowed items move into Auxiliary.
-            Assert.Equal(400, Move(store, duck.InstanceId, auxSlotId));
+            Assert.DoesNotContain(TestCatalog.Asset(ItemTechnicalNames.MetalParts), auxSlotDef.AllowedSlotAssetIds);
+            Assert.Equal(400, Move(store, metal.InstanceId, auxSlotId));
             Assert.Equal(200, Move(store, grenade.InstanceId, auxSlotId));
             Assert.Equal(grenade.InstanceId, store.Inventory.Loadout.Auxiliary.Items.Single().InstanceId);
             Assert.Equal(0, store.Inventory.Loadout.Auxiliary.Items.Single().Slot);

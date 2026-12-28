@@ -559,17 +559,18 @@ public sealed class InventoryTests
         Assert.Equal((int)auxLayout.NumberOfSlots, inventory.Containers[inventory.Auxiliary].Items.Count);
         Assert.All(inventory.Containers[inventory.Auxiliary].Items, Assert.Null);
 
-        // A disallowed item (rubber duck) cannot move into the Auxiliary slot.
-        Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, inventory.Auxiliary, 0)));
-        Assert.Equal(s_duckId, inventory.Containers[inventory.Backpack].Items[3]!.Id);
-
-        // An allowed item from the slot's definition moves into Auxiliary and comes home on extraction.
+        // Only an item of the slot's own list moves into Auxiliary, and it comes home on extraction.
         SingleItemSlot auxSlot = (SingleItemSlot)TestGameData.Items.Definitions.ByAsset[auxLayout.SlotAssetId].SlotConfig!;
         long allowedAsset = auxSlot.AllowedSlotAssetIds.First(TestGameData.Items.Definitions.SupportsCarriedItem);
         ushort allowedIndex = checked((ushort)TestGameData.Items.Definitions.UsableIndex(allowedAsset));
         Guid grenadeId = Guid.NewGuid();
         ContainerItem grenade = new(allowedIndex, grenadeId, 1, 1);
-        int loot = inventory.OpenWorldContainer([grenade], TestGameData.Items.UnitWeights);
+        long metalAsset = TestGameData.AssetId("DA_Item_Salvage_ScrapMetal")!.Value;
+        Assert.DoesNotContain(metalAsset, auxSlot.AllowedSlotAssetIds);
+        ContainerItem metal = new(checked((ushort)TestGameData.Items.Definitions.UsableIndex(metalAsset)), Guid.NewGuid(), 1, 1);
+        int loot = inventory.OpenWorldContainer([grenade, metal], TestGameData.Items.UnitWeights);
+        Assert.False(inventory.Apply(Swap(loot, 1, inventory.Auxiliary, 0)));
+        Assert.Null(inventory.Containers[inventory.Auxiliary].Items[0]);
         Assert.True(inventory.Apply(Swap(loot, 0, inventory.Auxiliary, 0)));
         Assert.Equal(grenadeId, inventory.Containers[inventory.Auxiliary].Items[0]!.Id);
 
