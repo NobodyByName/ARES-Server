@@ -94,7 +94,7 @@ public static class ExtractedPlantConsumables
 
     /// <summary>Agave — <c>DA_Item_Consumable_Agave</c>.</summary>
     public static ExtractedPlantConsumableDefinition Agave { get; } =
-        new ExtractedPlantConsumableDefinition(
+        new(
             Name: "Agave",
             DataAssetPackage: "/Game/Pioneer/Items/Consumables/Agave/DA_Item_Consumable_Agave",
             BlueprintItemPackage: "/Game/Pioneer/Items/Consumables/Agave/BP_Item_Consumable_Agave",
@@ -133,7 +133,7 @@ public static class ExtractedPlantConsumables
 
     /// <summary>Moss — <c>DA_Item_Consumable_Moss</c>.</summary>
     public static ExtractedPlantConsumableDefinition Moss { get; } =
-        new ExtractedPlantConsumableDefinition(
+        new(
             Name: "Moss",
             DataAssetPackage: "/Game/Pioneer/Items/Consumables/Moss/DA_Item_Consumable_Moss",
             BlueprintItemPackage: "/Game/Pioneer/Items/Consumables/Moss/BP_Item_Consumable_Moss",
@@ -172,7 +172,7 @@ public static class ExtractedPlantConsumables
 
     /// <summary>Mushroom — <c>DA_Item_Consumable_Mushroom</c>.</summary>
     public static ExtractedPlantConsumableDefinition Mushroom { get; } =
-        new ExtractedPlantConsumableDefinition(
+        new(
             Name: "Mushroom",
             DataAssetPackage: "/Game/Pioneer/Items/Consumables/Mushroom/DA_Item_Consumable_Mushroom",
             BlueprintItemPackage: "/Game/Pioneer/Items/Consumables/Mushroom/BP_Item_Consumable_Mushroom",
@@ -211,7 +211,7 @@ public static class ExtractedPlantConsumables
 
     /// <summary>Resin — <c>DA_Item_Consumable_Resin</c>.</summary>
     public static ExtractedPlantConsumableDefinition Resin { get; } =
-        new ExtractedPlantConsumableDefinition(
+        new(
             Name: "Resin",
             DataAssetPackage: "/Game/Pioneer/Items/Consumables/Resin/DA_Item_Consumable_Resin",
             BlueprintItemPackage: "/Game/Pioneer/Items/Consumables/Resin/BP_Item_Consumable_Resin",
