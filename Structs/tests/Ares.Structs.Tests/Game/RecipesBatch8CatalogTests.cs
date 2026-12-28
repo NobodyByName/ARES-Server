@@ -64,11 +64,11 @@ public sealed class RecipesBatch8CatalogTests
         Assert.Equal(["Item.Drop.Type.Recipe", "Item.Drop.Tier.High"], RecipesBatch8Catalog.RecipeJupiter.DropTags);
         Assert.Equal(["Item.Drop.Type.Recipe"], RecipesBatch8Catalog.RecipeJupiter.StaticLootAvoidGroups);
 
-        Assert.Equal("DialogueBucketParameter.Item.Recipe.TorrenteRecipe", RecipesBatch8Catalog.RecipeMediumLMG.DialogueObjectTag);
-        Assert.Null(RecipesBatch8Catalog.RecipeMediumLMG.CanDrop);
-        Assert.Equal(["Online.Release.Base"], RecipesBatch8Catalog.RecipeMediumLMG.Tags);
-        Assert.Equal(["Item.Drop.Type.Recipe", "Item.Drop.Category.Area.Raider", "Item.Drop.Tier.Mid"], RecipesBatch8Catalog.RecipeMediumLMG.DropTags);
-        Assert.Equal(["Item.Drop.Type.Recipe", "Item.Drop.Type.Equipment"], RecipesBatch8Catalog.RecipeMediumLMG.StaticLootAvoidGroups);
+        Assert.Equal("DialogueBucketParameter.Item.Recipe.TorrenteRecipe", RecipesBatch8Catalog.RecipeMediumLmg.DialogueObjectTag);
+        Assert.Null(RecipesBatch8Catalog.RecipeMediumLmg.CanDrop);
+        Assert.Equal(["Online.Release.Base"], RecipesBatch8Catalog.RecipeMediumLmg.Tags);
+        Assert.Equal(["Item.Drop.Type.Recipe", "Item.Drop.Category.Area.Raider", "Item.Drop.Tier.Mid"], RecipesBatch8Catalog.RecipeMediumLmg.DropTags);
+        Assert.Equal(["Item.Drop.Type.Recipe", "Item.Drop.Type.Equipment"], RecipesBatch8Catalog.RecipeMediumLmg.StaticLootAvoidGroups);
     }
 
     [Fact]

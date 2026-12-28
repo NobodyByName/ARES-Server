@@ -278,7 +278,7 @@ public static class RecipesBatch8Catalog
         ]);
 
     /// <summary><c>DA_Item_Recipe_Recipe_MediumLMG</c>.</summary>
-    public static RecipesBatch8ItemDefinition RecipeMediumLMG { get; } = new(
+    public static RecipesBatch8ItemDefinition RecipeMediumLmg { get; } = new(
         AssetName: "DA_Item_Recipe_Recipe_MediumLMG",
         DataAssetPath: "/Game/Pioneer/Items/Recipes/Recipe_MediumLMG/DA_Item_Recipe_Recipe_MediumLMG",
         ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_MediumLMG/BP_Item_Recipe_Recipe_MediumLMG.BP_Item_Recipe_Recipe_MediumLMG_C",
@@ -316,6 +316,6 @@ public static class RecipesBatch8Catalog
         LootingAugmentT3CustodianRecipe,
         RecipeLureGrenade,
         RecipeMediumGunParts,
-        RecipeMediumLMG,
+        RecipeMediumLmg,
     ];
 }
