@@ -30,8 +30,8 @@ public sealed class ArcContentTests : IDisposable
         AresContent content = ShippedContent.Value;
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
-        // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots,
-        // or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
+        // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots
+        // or shells the ground, or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
         // Bastion, the Bombardier, the Bully, the Queen and the Matriarch walk and shoot.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
         Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
@@ -40,8 +40,9 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
         Assert.Equal([Arcs.Pop, Arcs.Turret, Arcs.Sentinel, Arcs.Fireball, Arcs.Tick, Arcs.Comet, Arcs.Surveyor, Arcs.Shredder, Arcs.Skulker, Arcs.Leaper, Arcs.Bastion,
-                Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch],
+                Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch, Arcs.FrigateCannon],
             With(arc => arc.Flight is null ? arc.Movement : null));
+        Assert.Equal([Arcs.FrigateCannon], With(arc => arc.Barrage));
         Assert.Equal([Arcs.Bombardier, Arcs.Matriarch], With(arc => arc.Backup));
         Assert.Equal([Arcs.Tick], With(arc => arc.Pounce));
         Assert.Equal([Arcs.Shredder], With(arc => arc.Shrapnel));
@@ -439,10 +440,13 @@ public sealed class ArcContentTests : IDisposable
 
     [Theory]
     [InlineData("tick", null, "bully", "throwOff", "has throwOff, but it throws no one off")]
-    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp or trample")]
+    [InlineData("pop", "selfDestruct", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp, trample or barrage")]
+    [InlineData("pop", null, "frigatecannon", "barrage", "has barrage, which needs standing")]
+    [InlineData("turret", null, "frigatecannon", "barrage", "goes with no shooting")]
+    [InlineData("turret", "shooting", "frigatecannon", "barrage", "has barrage, but is no ARC with one")]
     [InlineData("pop", "rolling", null, null, "needs exactly one of movement, rolling, standing, crawling and walking")]
     [InlineData("pop", null, "wasp", "movement", "needs exactly one of movement, rolling, standing, crawling and walking")]
-    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp or trample")]
+    [InlineData("tick", "pounce", null, null, "needs shooting, flame, ram, selfDestruct, reinforcement, pounce, shrapnel, shockwaves, jump, stomp, trample or barrage")]
     [InlineData("pop", null, "tick", "pounce", "has pounce, which needs crawling")]
     [InlineData("pop", null, "shredder", "shrapnel", "has shrapnel, which needs crawling")]
     [InlineData("tick", null, "shredder", "shrapnel", "both pounce and shrapnel")]

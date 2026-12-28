@@ -50,7 +50,7 @@ there.
 ## Movement
 
 `movement` in a flying ARC's file, such as `arcs/wasp.json`. The others have one of these instead: [`rolling`](#rolling) (Pop,
-Fireball, Comet, Surveyor), [`crawling`](#crawling) (Tick, Shredder, Skulker) or [`standing`](#standing) (Turret, Sentinel).
+Fireball, Comet, Surveyor), [`crawling`](#crawling) (Tick, Shredder, Skulker) or [`standing`](#standing) (Turret, Sentinel, the Frigate's cannon).
 
 | Section | Covers |
 | --- | --- |
@@ -502,6 +502,10 @@ servers it would rather stay behind cover than see its target.
 its gun, so it only notices players the gun points near to. Idle, it looks at its post's guard points by turns. Alert, it
 turns to where it last noticed something, and in combat to its target. It shoots at most as far off its gun's direction as
 its weapon allows, so a player who runs around it fast enough stays ahead of its gun.
+
+`arcs/frigatecannon.json` has one too. That cannon hangs under the Frigate and turns to the places it
+[shells](arc-combat.md#barrage), at `turnRates.combat`; its shells go there even when the gun isn't there yet. Its
+`turnRates` come from the game, its `bodyRadius` and `mass` are guesses.
 
 **The useful ones for difficulty** are `turnRates.combat` and `turnRates.idle`.
 

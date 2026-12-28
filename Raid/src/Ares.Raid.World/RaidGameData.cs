@@ -57,7 +57,10 @@ public sealed class RaidGameData
         QuestPlaces = QuestPlaces.Of(QuestTargets, map);
         PhotoTargets = PhotoTargets.Of(QuestTargets, map);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
-        Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
+        // Game data from before ARES read the Frigate's cannon does not know that ARC. Raids do without it.
+        IEnumerable<KeyValuePair<ArcClass, ArcProfile>> known = content.ArcProfiles
+            .Where(pair => pair.Key != FrigateCannonArc.Class || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
+        Dictionary<ArcClass, ArcProfile> arcs = known.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
         ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value));
         MissingWalkers = [.. arcs.Where(pair => pair.Value.Movement is null && content.ArcProfiles[pair.Key].Movement is not null
@@ -145,7 +148,7 @@ public sealed class RaidGameData
 
     /// <summary>
     /// What each ARC the servers spawn is built from. One that walks on legs has no movement where the game data does not have
-    /// its body or the map has no ways for it.
+    /// its body or the map has no ways for it. The Frigate's cannon is missing when the game data is older than it.
     /// </summary>
     public IReadOnlyDictionary<ArcClass, ArcBuild> ArcBuilds { get; }
 
@@ -182,6 +185,12 @@ public sealed class RaidGameData
     public bool LacksTowerBoxes(RoundConfiguration? condition) => condition is not null && Map.LaunchTowerBoxes is null
         && Map.DataLayers.Where(layer => condition.DataLayers.Any(brought => layer.Asset.StartsWith(brought.Package + '.', StringComparison.Ordinal)))
             .Any(layer => Map.PowerGenerators.Any(generator => generator.DataLayer == layer.Name));
+
+    /// <summary>Whether raids under a map condition have a Frigate but no cannon on it, because the game data is older than that.</summary>
+    /// <param name="condition">The map condition, or null for regular raids.</param>
+    /// <returns>True when the cannon is missing.</returns>
+    public bool LacksFrigateCannon(RoundConfiguration? condition) => condition?.Frigate is { } ship && !Map.FrigatePoses.IsEmpty
+        && (ship.CannonMount is null || ArcBuilds.GetValueOrDefault(FrigateCannonArc.Class)?.Barrage is null);
 
     /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
     public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };

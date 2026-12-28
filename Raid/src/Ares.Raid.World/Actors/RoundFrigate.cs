@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -10,8 +11,8 @@ namespace Ares.Raid.World.Actors;
 /// The Frigate a map condition brings to a raid (<see cref="RoundConfiguration.Frigate"/>): which of the map's places it
 /// stays over, and when it comes down there. The ship is a level of its own: most maps place it, far from where it stays,
 /// and clients have it with the map; on the others they are told to load it. They see it from its arrival on. Once
-/// it has come down it is solid (<see cref="Arrival"/>), with its doors and hatches as its level has them. The server knows no
-/// more of it: nothing aboard does anything.
+/// it has come down it is solid (<see cref="Arrival"/>), with its doors and hatches as its level has them. From then
+/// on its cannon (<see cref="Cannon"/>) shells the ground below. The server knows no more of what is aboard.
 /// </summary>
 public sealed class RoundFrigate
 {
@@ -58,6 +59,21 @@ public sealed class RoundFrigate
 
     /// <summary>The ship at its place, in the way once it has come down, not while it does.</summary>
     public Arrival Arrival => new(LevelFile, Pose.Location, new Rotator(0, Pose.Yaw, 0), () => _stands);
+
+    /// <summary>Where the ship's cannon hangs once it has come down, in world centimetres, and how it is turned; null for a ship without one.</summary>
+    public (Vector3D Location, Rotator Rotation)? Cannon
+    {
+        get
+        {
+            if (_arrival.CannonMount is not { } mount)
+            {
+                return null;
+            }
+
+            Quaternion ship = ArcHoverMath.FromRotator(Arrival.Rotation);
+            return ((Double3.From(Pose.Location) + ArcHoverMath.Rotate(ship, Double3.From(mount.Translation))).ToVector3D(), ArcHoverMath.ToRotator(ArcHoverMath.Multiply(ship, mount.Rotation)));
+        }
+    }
 
     /// <summary>The Frigate of a raid.</summary>
     /// <param name="round">The raid's round configuration.</param>

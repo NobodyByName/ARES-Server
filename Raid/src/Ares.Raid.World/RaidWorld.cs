@@ -822,7 +822,7 @@ public sealed partial class RaidWorld
         {
             Landings.Advance(Timer.DisplayedTimeLeft(now), world, LandingWitnesses());
             Lightning?.Advance(now, world);
-            Frigate?.Advance(world, Timer.Elapsed(now));
+            AdvanceFrigate(now, world);
             AdvanceBunker(now, world);
             AdvanceDownloads(now, world);
             Circuits?.Advance(world);

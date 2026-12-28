@@ -83,10 +83,7 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
     // From this many degrees up or down on, a body counts as right above or below the blast.
     private const double SteepDegrees = 70;
 
-    // What each line from a blast that starts from a ball counts, and the share of a body's radius they go to.
-    private const double MiddleShare = 0.5;
-    private const double HeadShare = 0.3;
-    private const double OtherShare = 0.2;
+    // The share of a body's radius the lines from a blast that starts from a ball go to.
     private const double LooksWithin = 0.92;
 
     /// <summary>Whom an explosion hits.</summary>
@@ -301,11 +298,12 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         Double3 side = flat > 0 ? new Double3(toward.Y / flat, -toward.X / flat, 0) : new Double3(0, 1, 0);
         double wide = radius * LooksWithin;
         Double3 high = new(0, 0, halfHeight - radius + wide);
-        double clear = (Open(from, centre) ? MiddleShare : 0)
-            + (Open(from + new Double3(0, 0, source.Radius * source.Top), centre + high) ? HeadShare : 0)
-            + (Open(from - new Double3(0, 0, source.Radius * source.Bottom), centre - high) ? OtherShare : 0)
-            + (Open(from + (side * (source.Radius * source.Side)), centre + (side * wide)) ? OtherShare : 0)
-            + (Open(from - (side * (source.Radius * source.Side)), centre - (side * wide)) ? OtherShare : 0);
+        BlastLines lines = source.Lines ?? ArcExplosionDefaults.SourceLines;
+        double clear = (Open(from, centre) ? lines.Middle : 0)
+            + (Open(from + new Double3(0, 0, source.Radius * source.Top), centre + high) ? lines.Head : 0)
+            + (Open(from - new Double3(0, 0, source.Radius * source.Bottom), centre - high) ? lines.Other : 0)
+            + (Open(from + (side * (source.Radius * source.Side)), centre + (side * wide)) ? lines.Other : 0)
+            + (Open(from - (side * (source.Radius * source.Side)), centre - (side * wide)) ? lines.Other : 0);
         return Math.Min(clear, 1);
 
         bool Open(Double3 at, Double3 to) => Clear(at, to, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex);

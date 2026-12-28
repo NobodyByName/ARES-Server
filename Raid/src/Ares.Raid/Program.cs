@@ -233,6 +233,15 @@ if (raidData.LacksTowerBoxes(condition))
     });
 }
 
+if (raidData.LacksFrigateCannon(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the Frigate has no cannon: the game data does not hold it; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksFlashFreezes)
 {
     log.Write(new JsonObject

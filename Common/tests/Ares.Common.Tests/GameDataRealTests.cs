@@ -888,6 +888,36 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_Frigates_cannon_covers_the_ground_below_the_ship()
+    {
+        string cannon = Arcs.FrigateCannon.Class.Class;
+        if (Data.MapConditions["Frigate"].Frigate!.CannonMount is not { } mount || !Data.ArcWeapons.ByClass.TryGetValue(cannon, out ArcWeaponSet? set))
+        {
+            Assert.Skip("The game data was extracted before it had the Frigate's cannon");
+            return;
+        }
+
+        // It hangs upside down below the ship.
+        Assert.Equal((-244.0, 2.4, -5124.6), (Math.Round(mount.Translation.X, 1), Math.Round(mount.Translation.Y, 1), Math.Round(mount.Translation.Z, 1)));
+        Assert.InRange(Math.Abs(mount.Rotation.Y), 0.9999, 1.0001);
+
+        ArcWeapon weapon = Assert.Single(set.Weapons);
+        Assert.Equal((0, 0.0, 6.0, false), (weapon.CapabilityId, weapon.WindUpSeconds, weapon.WindDownSeconds, weapon.RequireTargetToStart));
+        Assert.Equal((8000.0, 3.0, 400.0), (weapon.Ability.MuzzleSpeed, weapon.Ability.GravityScale, weapon.Ability.SpawnLocationOutOffset));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 75), weapon.Damage);
+        Assert.Equal([5, 6], weapon.Muzzles.Select(muzzle => muzzle.PartId));
+        ArcBarrage barrage = weapon.Barrage!;
+        Assert.Equal((800.0, true, true), (barrage.Area.Radius, barrage.Area.Occluded, barrage.HurtsOwner));
+        Assert.Equal(new BlastSource(100, 1, 1, 1) { Lines = new BlastLines(0.5, 0.4, 0.1) }, barrage.Area.Source);
+        Assert.Equal((4, 4, 1600.0, 0.12, 1500.0, 500.0), (barrage.Columns, barrage.Rows, barrage.CellSize, barrage.Jitter, barrage.ClusterRadius, barrage.CentreOffset));
+        Assert.Equal((0.25, 1.75, 0.35, 0.5), (barrage.WarningInterval, barrage.WarningSeconds, barrage.ShotInterval, barrage.RowInterval));
+        Assert.Equal(new ArcBarragePlayers(20000, 15, 60, 100, 2000, 0.5, 2), barrage.Players);
+
+        ArcDamageModel model = Data.ArcDamage.ByClass[cannon];
+        Assert.Equal(["Barrel_L", "Barrel_R"], model.Parts.Where(part => part.PartId is 5 or 6).Select(part => part.Bone));
+    }
+
+    [RealDataFact]
     public void Every_map_the_Frigate_comes_to_places_it_but_Riven_Tides()
     {
         FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
