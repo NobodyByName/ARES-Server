@@ -1,0 +1,325 @@
+﻿using System.Collections.Immutable;
+
+namespace Ares.Structs.Game.World;
+
+/// <summary>
+/// Verified cooked persistence data for an inventory content slot asset extracted from
+/// <c>/Game/Pioneer/InventoryAssets/ContentSlots/</c> in final batch 2.
+/// </summary>
+public sealed record InventoryContentSlotPersistenceDefinition(
+    string PackagePath,
+    string AssetName,
+    string IdentifierTag,
+    int AssetId);
+
+/// <summary>
+/// Verified cooked UI metadata summary for an inventory content slot or mod slot asset extracted
+/// from <c>/Game/Pioneer/InventoryAssets/ContentSlots/</c> in final batch 2. Undecoded outer
+/// <c>UIMetaDataAsset</c> exports, unresolved <c>PersistenceDataAsset</c> references, and empty
+/// <c>Source</c> strings are explicitly <see langword="null"/>.
+/// </summary>
+public sealed record InventoryContentSlotUiMetaDataDefinition(
+    string PackagePath,
+    string AssetName,
+    string InnerExportName,
+    bool IsModSlot,
+    string? OuterPayload,
+    string? PersistenceDataAsset,
+    string EmptySlotImagePath,
+    string EmptySlotTooltipNamespace,
+    string EmptySlotTooltipKey,
+    string? EmptySlotTooltipSource);
+
+/// <summary>
+/// Verified inventory content slot definitions (final batch 2) extracted from cooked Arc Raiders 2.3.0
+/// (UE 5.7.4, CL1438640) assets: 29 packages / 51 exports under <c>/Game/Pioneer/InventoryAssets/ContentSlots/</c>
+/// (7 <c>DA_Persistence_Inventory_ContentSlot_*</c>, 8 <c>DA_UIMetaData_ModSlot_*</c>,
+/// 14 <c>DA_UIMetaData_ContentSlot_*</c>).
+/// </summary>
+public static class InventoryContentSlotsBatchTwoCatalog
+{
+    /// <summary>All seven extracted <c>DA_Persistence_Inventory_ContentSlot_*</c> definitions in batch 2.</summary>
+    public static ImmutableArray<InventoryContentSlotPersistenceDefinition> PersistenceAssets { get; } = [
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_Auxiliary_Utility",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_Auxiliary_Utility",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.Auxiliary.Utility",
+            AssetId: -22259425),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_Belt_Generic",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_Belt_Generic",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.Belt.Any",
+            AssetId: -1277506061),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_Firearm_Generic",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_Firearm_Generic",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.Firearm.Any",
+            AssetId: -620731692),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_Gadget_Generic",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_Gadget_Generic",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.Gadget.Any",
+            AssetId: 958345526),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_MeleeWeapon_Generic",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_MeleeWeapon_Generic",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.MeleeWeapon.Any",
+            AssetId: -666604429),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_SafePocket",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_SafePocket",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.SafePocket",
+            AssetId: -3680536),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_Persistence_Inventory_ContentSlot_XLSafePocket",
+            AssetName: "DA_Persistence_Inventory_ContentSlot_XLSafePocket",
+            IdentifierTag: "Online.Item.Inventory.ContentSlot.XLSafePocket",
+            AssetId: 2116860288),
+    ];
+
+    /// <summary>All 22 extracted <c>DA_UIMetaData_*</c> definitions (8 mod slots + 14 content slots) in batch 2.</summary>
+    public static ImmutableArray<InventoryContentSlotUiMetaDataDefinition> UiMetaDataAssets { get; } = [
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_UnderBarrel",
+            AssetName: "DA_UIMetaData_ModSlot_UnderBarrel",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Grip.T_UI_Mods_Grip",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_AN_UNDERBARREL_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_Tech",
+            AssetName: "DA_UIMetaData_ModSlot_Tech",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Tech-Mod.T_UI_Mods_Tech-Mod",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_TECH_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_Stock",
+            AssetName: "DA_UIMetaData_ModSlot_Stock",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Stock.T_UI_Mods_Stock",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_STOCK_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_ShotgunMuzzle",
+            AssetName: "DA_UIMetaData_ModSlot_ShotgunMuzzle",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Shotgun-Muzzle.T_UI_Mods_Shotgun-Muzzle",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_SHOTGUN_MUZZLE_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_ShotgunMagazine",
+            AssetName: "DA_UIMetaData_ModSlot_ShotgunMagazine",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Mag-Shotgun.T_UI_Mods_Mag-Shotgun",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_SHOTGUN_MAGAZINE_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_Muzzle",
+            AssetName: "DA_UIMetaData_ModSlot_Muzzle",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Muzzle.T_UI_Mods_Muzzle",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_MUZZLE_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_MagazineMedium",
+            AssetName: "DA_UIMetaData_ModSlot_MagazineMedium",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Mag-Medium.T_UI_Mods_Mag-Medium",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_MEDIUM_MAGAZINE_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ModSlot_MagazineLight",
+            AssetName: "DA_UIMetaData_ModSlot_MagazineLight",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: true,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Mods_Mag-Light.T_UI_Mods_Mag-Light",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_WeaponMods.ST_WeaponMods",
+            EmptySlotTooltipKey: "ID_WEAPONMODS_EMPTY_SLOT_FOR_A_LIGHT_MAGAZINE_MOD",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_XLSafePocket",
+            AssetName: "DA_UIMetaData_ContentSlot_XLSafePocket",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Inventory_Safepocket.T_UI_Inventory_Safepocket",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_SAFEPOCKET_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_SafePocket",
+            AssetName: "DA_UIMetaData_ContentSlot_SafePocket",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Inventory_Safepocket.T_UI_Inventory_Safepocket",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_SAFEPOCKET_NO_WEAPON_ARMOR",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Gadget",
+            AssetName: "DA_UIMetaData_ContentSlot_Gadget",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Gadget.T_UI_ItemCategory_Gadget",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_GADGET_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Firearm_Generic",
+            AssetName: "DA_UIMetaData_ContentSlot_Firearm_Generic",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Generic_Weapon.T_UI_Generic_Weapon",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_WEAPON_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Belt",
+            AssetName: "DA_UIMetaData_ContentSlot_Belt",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Utility.T_UI_ItemCategory_Utility",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_QUICKEQUIP_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Auxiliary_Utility",
+            AssetName: "DA_UIMetaData_ContentSlot_Auxiliary_Utility",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Utility_Tool.T_UI_Utility_Tool",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_AUXILIARY_SLOT_DEPLOYABLEUTILITY",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Auxiliary_Trinket",
+            AssetName: "DA_UIMetaData_ContentSlot_Auxiliary_Trinket",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Trinket.T_UI_ItemCategory_Trinket",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_AUXILIARY_SLOT_TRINKET",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Auxiliary_Healing",
+            AssetName: "DA_UIMetaData_ContentSlot_Auxiliary_Healing",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Utility_Regenerative.T_UI_Utility_Regenerative",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_AUXILIARY_SLOT_HEALING",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Auxiliary_Grenade",
+            AssetName: "DA_UIMetaData_ContentSlot_Auxiliary_Grenade",
+            InnerExportName: "UIInventorySlotMetaDataItem_0",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Utility_Grenade.T_UI_Utility_Grenade",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_AUXILIARY_SLOT_GRENADE",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Augment",
+            AssetName: "DA_UIMetaData_ContentSlot_Augment",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Augmentation.T_UI_ItemCategory_Augmentation",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_AUGMENT_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Armor_Medium",
+            AssetName: "DA_UIMetaData_ContentSlot_Armor_Medium",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Armor_Medium.T_UI_ItemCategory_Armor_Medium",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_MEDIUM_ARMOR_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Armor_Light",
+            AssetName: "DA_UIMetaData_ContentSlot_Armor_Light",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Armor_Light.T_UI_ItemCategory_Armor_Light",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_LIGHT_ARMOR_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Armor_Heavy",
+            AssetName: "DA_UIMetaData_ContentSlot_Armor_Heavy",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_ItemCategory_Armor_Heavy.T_UI_ItemCategory_Armor_Heavy",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_HEAVY_ARMOR_SLOT",
+            EmptySlotTooltipSource: null),
+        new(
+            PackagePath: "/Game/Pioneer/InventoryAssets/ContentSlots/DA_UIMetaData_ContentSlot_Armor_Generic",
+            AssetName: "DA_UIMetaData_ContentSlot_Armor_Generic",
+            InnerExportName: "UIInventorySlotMetaDataItem_1",
+            IsModSlot: false,
+            OuterPayload: null,
+            PersistenceDataAsset: null,
+            EmptySlotImagePath: "/Game/Pioneer/UI/Assets/ItemCategories/T_UI_Generic_Armour.T_UI_Generic_Armour",
+            EmptySlotTooltipNamespace: "/Game/Pioneer/UI/Localization/ST_IngameInventoryScreen.ST_IngameInventoryScreen",
+            EmptySlotTooltipKey: "ID_INGAME_INVENTORY_EMPTY_ARMOR_SLOT",
+            EmptySlotTooltipSource: null),
+    ];
+}
