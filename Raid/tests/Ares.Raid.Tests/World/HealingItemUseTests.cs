@@ -228,7 +228,7 @@ public sealed class HealingItemUseTests
     }
 
     [Fact]
-    public void Running_repair_allows_sprinting_with_a_shield_recharger_only_for_an_eligible_shield()
+    public void Running_repair_lifts_the_forced_walk_of_a_shield_recharger_only_for_an_eligible_shield()
     {
         HealingItemDefinition recharger = Shield();
         long rechargerAsset = TestGameData.Data.Items.ByTechnicalName[recharger.TechnicalName].AssetId;
@@ -254,10 +254,10 @@ public sealed class HealingItemUseTests
         HeldItemState shieldState = HeldItemMovement.Step(default, shieldWeapons.HeldItem with { FireDown = true, AllowPrimary = true },
             Start * PawnBlackboard.TickSeconds, PawnBlackboard.TickSeconds);
         Assert.False(shieldState.ForceWalk);
-        Assert.Equal(0, shieldState.UseSprintBlockTimer);
-        Assert.True(HeldItemMovement.AllowsSprint(shieldState, null, sprintPressed: true));
+        Assert.Equal(42, shieldState.UseSprintBlockTimer);
+        Assert.False(HeldItemMovement.AllowsSprint(shieldState, null, sprintPressed: true));
 
-        // Without an eligible shield equipped, Running Repair does not bypass walking or sprint blocking.
+        // Without an eligible shield equipped, Running Repair does not lift the forced walk.
         (RaidInventory noShieldInventory, _, Dictionary<Guid, ulong> noShieldObjects, _, Guid noShieldId) = Prepare(Shield, 2);
         RaidWeapons noShieldWeapons = new(noShieldInventory, TestGameData.Data, () => new RaiderVitals(100, 100, false, 10, 40, false, false))
         {

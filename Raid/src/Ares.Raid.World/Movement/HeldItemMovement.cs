@@ -119,7 +119,7 @@ public readonly record struct HeldItemInput(HeldItemMovementParameters Item)
     /// <summary>Whether the held item is a shield recharger (<c>UShieldRepairItem</c>), eligible for Running Repair.</summary>
     public bool ShieldRecharger { get; init; }
 
-    /// <summary>Whether Running Repair bypasses forced walking and sprint blocking for this item.</summary>
+    /// <summary>Whether Running Repair lifts the forced walk of this item; its sprint block stays.</summary>
     public bool MobileRepairActive => AllowMobileRepair && ShieldRecharger;
 
     /// <summary>Whether the primary control fires: held and not blocked.</summary>
@@ -280,7 +280,7 @@ public static class HeldItemMovement
         {
             timer = 0;
         }
-        else if (input.Item.BlockSprintDuringPrimaryUse && !input.MobileRepairActive
+        else if (input.Item.BlockSprintDuringPrimaryUse
             && (input.PrimaryUseBuffered || input.Fired || input.BeingUsed || input.SecondaryBeingUsed))
         {
             // The timer is one byte: a longer block wraps around.

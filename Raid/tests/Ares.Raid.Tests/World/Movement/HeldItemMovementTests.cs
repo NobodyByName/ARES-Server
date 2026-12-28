@@ -165,12 +165,12 @@ public sealed class HeldItemMovementTests
     }
 
     [Theory]
-    [InlineData(true, true, false, 0, true)]
-    [InlineData(false, true, true, 42, false)]
-    [InlineData(true, false, true, 42, false)]
-    [InlineData(false, false, true, 42, false)]
-    public void Running_repair_bypasses_walk_and_sprint_block_only_for_eligible_shield_rechargers(
-        bool allowMobileRepair, bool shieldRecharger, bool expectedWalk, int expectedTimer, bool expectedAllowsSprint)
+    [InlineData(true, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, false, true)]
+    public void Running_repair_lifts_the_forced_walk_but_not_the_sprint_block_of_shield_rechargers(
+        bool allowMobileRepair, bool shieldRecharger, bool expectedWalk)
     {
         HeldItemInput input = new(HeldItemMovementParameters.Default with { WalkOnPrimaryUse = true, BlockSprintDuringPrimaryUse = true })
         {
@@ -182,12 +182,12 @@ public sealed class HeldItemMovementTests
 
         HeldItemState state = HeldItemMovement.Step(default, input, 1, Tick);
         Assert.Equal(expectedWalk, state.ForceWalk);
-        Assert.Equal(expectedTimer, state.UseSprintBlockTimer);
-        Assert.Equal(expectedAllowsSprint, HeldItemMovement.AllowsSprint(state, null, sprintPressed: true));
+        Assert.Equal(42, state.UseSprintBlockTimer);
+        Assert.False(HeldItemMovement.AllowsSprint(state, null, sprintPressed: true));
     }
 
     [Fact]
-    public void Running_repair_keeps_sprinting_with_a_shield_recharger_on_the_ground()
+    public void Running_repair_jogs_with_a_shield_recharger_on_the_ground()
     {
         CharacterSimulation simulation = new(TestGameData.Data, default);
         HeldItemInput recharger = new(HeldItemMovementParameters.Default with { WalkOnPrimaryUse = true, BlockSprintDuringPrimaryUse = true })
@@ -206,8 +206,7 @@ public sealed class HeldItemMovementTests
                 sprint: SprintMovementParameters.Armed, heldItem: recharger);
         }
 
-        Assert.Equal(LocoMode.Sprinting, state.Locomotion);
+        Assert.Equal(LocoMode.Running, state.Locomotion);
         Assert.False(state.HeldItem?.ForceWalk);
-        Assert.Equal(0, state.HeldItem?.UseSprintBlockTimer);
     }
 }

@@ -260,7 +260,7 @@ public static class WeaponItemDefaults
 /// <param name="EquipChargeUp">How the shield charges up after it is equipped (<c>EquipChargeUpConfig</c>).</param>
 /// <param name="RunSpeedMultiplier">What the shield multiplies its wearer's <c>RunSpeedModifier</c> by; 1 leaves it.</param>
 /// <param name="SprintSpeedMultiplier">What the shield multiplies its wearer's <c>SprintSpeedModifier</c> by; 1 leaves it.</param>
-/// <param name="AllowMobileRepair">Whether Running Repair lets shield rechargers be used while running with this shield equipped (<c>bAllowMobileRepair</c>).</param>
+/// <param name="AllowMobileRepair">Whether Running Repair lifts the forced walk of shield rechargers with this shield equipped (<c>bAllowMobileRepair</c>).</param>
 public sealed record ShieldDefinition(
     string ItemClass,
     double MaxArmorHealth,
