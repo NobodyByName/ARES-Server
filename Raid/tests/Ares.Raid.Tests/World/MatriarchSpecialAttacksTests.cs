@@ -91,14 +91,14 @@ public sealed class MatriarchSpecialAttacksTests
 
         ability.Update(2.0, arc, fighting, world);
         ability.Update(2.0, arc, fighting, world);
-        Assert.Single(events);
-        Assert.Equal(MatriarchAttackKind.GasGrenade, events[0].Attack);
-        Assert.Equal("Head_Dispenser_1", events[0].MuzzleSocket);
-        Assert.Equal(0, events[0].SalvoIndex);
-        Assert.Equal(3, events[0].SalvoCount);
-        Assert.False(events[0].IsCrowdedSalvo);
-        Assert.True(events[0].HasBallisticData);
-        Assert.False(events[0].HasCloudData);
+        MatriarchAttackEvent firstEvent = Assert.Single(events);
+        Assert.Equal(MatriarchAttackKind.GasGrenade, firstEvent.Attack);
+        Assert.Equal("Head_Dispenser_1", firstEvent.MuzzleSocket);
+        Assert.Equal(0, firstEvent.SalvoIndex);
+        Assert.Equal(3, firstEvent.SalvoCount);
+        Assert.False(firstEvent.IsCrowdedSalvo);
+        Assert.True(firstEvent.HasBallisticData);
+        Assert.False(firstEvent.HasCloudData);
 
         ability.Update(2.5, arc, fighting, world);
         Assert.Equal("Head_Dispenser_2", events[1].MuzzleSocket);
@@ -212,12 +212,10 @@ public sealed class MatriarchSpecialAttacksTests
         Assert.Equal("Idle", ability.PhaseName);
     }
 
-    private sealed class StubSurroundings(int targetCount, ulong target, Vector3D targetLocation) : IArcSurroundings
+    private sealed class StubSurroundings(int targetCount, ulong targetId, Vector3D targetLocation) : IArcSurroundings
     {
-        private readonly IReadOnlyList<ArcSensedPlayer> _seen =
-            [.. Enumerable.Range(0, targetCount).Select(i => new ArcSensedPlayer(target + (ulong)i, targetLocation, default, default, false, default, null))];
-
-        public IReadOnlyList<ArcSensedPlayer> Players => _seen;
+        public IReadOnlyList<ArcSensedPlayer> Players { get; } =
+            [.. Enumerable.Range(0, targetCount).Select(i => new ArcSensedPlayer(targetId + (ulong)i, targetLocation, default, default, false, default, null))];
         public CollisionWorld? Collision => null;
         public ArcBlast? Blast => null;
         public IArcGrabs? Grabs => null;
@@ -226,25 +224,25 @@ public sealed class MatriarchSpecialAttacksTests
         public bool Gone(int index) => false;
         public bool Abandoned(WorldArc arc) => false;
         public bool Asleep(WorldArc arc) => false;
-        public ArcPerception Perception(WorldArc arc) => new(0, target, targetLocation, true, null, 0, null, false);
+        public ArcPerception Perception(WorldArc arc) => new(0, targetId, targetLocation, true, null, 0, null, false);
         public bool HeldIdle(WorldArc arc) => false;
         public void GiveBack(WorldArc arc, ArcForcedAlertness hold, ArcForcedAlertness? previous) { }
         public double Tilt(WorldArc arc) => 0;
         public bool UnderOpenSky(Vector3D place) => true;
         public int GroupThreat(WorldArc arc, int enough) => 0;
-        public IReadOnlyList<ArcSensedPlayer> SeenBy(WorldArc arc) => _seen;
+        public IReadOnlyList<ArcSensedPlayer> SeenBy(WorldArc arc) => Players;
         public void Launch(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcBulletFlight flight) => throw new NotSupportedException();
         public WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight, Vector3D target = default) => throw new NotSupportedException();
         public void LaunchHoming(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcHomingFlight flight) => throw new NotSupportedException();
-        public ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => throw new NotSupportedException();
-        public ArcBlastHits? WouldReach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => throw new NotSupportedException();
+        public ArcBlastHits Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => throw new NotSupportedException();
+        public ArcBlastHits WouldReach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => throw new NotSupportedException();
         public void Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type) => throw new NotSupportedException();
         public void Explode(WorldArc arc, ArcExplosion explosion, double now) => throw new NotSupportedException();
         public void ExplodeLast(WorldArc arc, ArcExplosion explosion) => throw new NotSupportedException();
         public void BurnLast(ArcFlameHit hit) => throw new NotSupportedException();
         public void Land(ArcRamLanding landing) => throw new NotSupportedException();
         public void Land(ArcLaserLanding landing) => throw new NotSupportedException();
-        public WorldScorch? Scorch(WorldArc arc, ArcLaserScorch scorch, ArcTargetBody body, Vector3D location, Double3 normal, double now) => throw new NotSupportedException();
+        public WorldScorch Scorch(WorldArc arc, ArcLaserScorch scorch, ArcTargetBody body, Vector3D location, Double3 normal, double now) => throw new NotSupportedException();
         public void Land(ArcBumpLanding landing) => throw new NotSupportedException();
         public void Land(ArcBurnLanding landing) => throw new NotSupportedException();
         public void Land(ArcThrowLanding landing) => throw new NotSupportedException();

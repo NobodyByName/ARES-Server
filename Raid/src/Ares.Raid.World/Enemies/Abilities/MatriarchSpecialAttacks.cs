@@ -90,17 +90,19 @@ public static class MatriarchAttackMath
         {
             MatriarchCurveKey previous = keys[i - 1];
             MatriarchCurveKey current = keys[i];
-            if (x <= current.Time)
+            if (x > current.Time)
             {
-                float span = current.Time - previous.Time;
-                if (span <= 0f)
-                {
-                    return current.Value;
-                }
-
-                float t = (x - previous.Time) / span;
-                return previous.Value + ((current.Value - previous.Value) * t);
+                continue;
             }
+
+            float span = current.Time - previous.Time;
+            if (span <= 0f)
+            {
+                return current.Value;
+            }
+
+            float t = (x - previous.Time) / span;
+            return previous.Value + ((current.Value - previous.Value) * t);
         }
 
         return keys[^1].Value;
@@ -335,7 +337,7 @@ internal sealed class MatriarchSpecialAttacks(Action<MatriarchAttackEvent>? onAt
 
     private void Cancel(double now)
     {
-        if (_phase == Phase.Idle || _phase == Phase.WindDown)
+        if (_phase is Phase.Idle or Phase.WindDown)
         {
             return;
         }
