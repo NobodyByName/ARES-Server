@@ -29,7 +29,7 @@ public static class OnlineQuestsBatch20Catalog
 
     public static ImmutableArray<OnlineQuestBatch20Entry> Entries { get; } =
         ImmutableArray.Create<OnlineQuestBatch20Entry>(
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_StableHouseing1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_StableHouseing1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_StableHouseing1_3.DA_InteractionQuest_StableHouseing1_3",
@@ -40,7 +40,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.StableHousing.Interaction3",
             AssetId: -1783989870),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_StableHouseing1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_StableHouseing1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_StableHouseing1_2.DA_InteractionQuest_StableHouseing1_2",
@@ -51,7 +51,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.StableHousing.Interaction2",
             AssetId: 510498608),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_StableHouseing1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_StableHouseing1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_StableHouseing1_1.DA_InteractionQuest_StableHouseing1_1",
@@ -62,7 +62,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.StableHousing.Interaction1",
             AssetId: -344013714),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_KeepingAnEyeOut",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_KeepingAnEyeOut",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_KeepingAnEyeOut.DA_InteractionQuest_KeepingAnEyeOut",
@@ -73,7 +73,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BlueGate.KeepingAnEyeOut.FindClues",
             AssetId: 139381394),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_DeadEndRecording_DropLoot",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_DeadEndRecording_DropLoot",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_DeadEndRecording_DropLoot.DA_InteractionQuest_DeadEndRecording_DropLoot",
@@ -84,7 +84,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BlueGate.DeadEndRecording.DropLoot",
             AssetId: -521034595),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_DeadEndRecording",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_DeadEndRecording",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_DeadEndRecording.DA_InteractionQuest_DeadEndRecording",
@@ -95,7 +95,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.BlueGate.DeadEndRecording",
             AssetId: -1314226718),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ARisingTide1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_ARisingTide1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_ARisingTide1_2.DA_InteractionQuest_ARisingTide1_2",
@@ -106,7 +106,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.ARisingTide.Interaction2",
             AssetId: 331677354),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ARisingTide1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_ARisingTide1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_4/DA_InteractionQuest_ARisingTide1_1.DA_InteractionQuest_ARisingTide1_1",
@@ -117,7 +117,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.ARisingTide.Interaction1",
             AssetId: 1480746099),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_QuestArea_SM_MedicalArea",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_QuestArea_SM_MedicalArea",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_QuestArea_SM_MedicalArea.DA_QuestArea_SM_MedicalArea",
@@ -128,7 +128,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Area.StellaMontis.MedicalArea",
             AssetId: 1795690460),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_QuestArea_SM_Assembly_ControlRooms",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_QuestArea_SM_Assembly_ControlRooms",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_QuestArea_SM_Assembly_ControlRooms.DA_QuestArea_SM_Assembly_ControlRooms",
@@ -139,7 +139,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Area.StellaMontis.Assembly_ControlRooms",
             AssetId: -1156212203),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_QuestArea_ProjectEcho2_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_QuestArea_ProjectEcho2_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_QuestArea_ProjectEcho2_1.DA_QuestArea_ProjectEcho2_1",
@@ -150,7 +150,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Area.Spaceport.ProjectEcho2_1",
             AssetId: 119814109),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_WithAView1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_WithAView1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_WithAView1_3.DA_InteractionQuest_WithAView1_3",
@@ -161,7 +161,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.WithAView1_3",
             AssetId: -269482711),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_WithAView1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_WithAView1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_WithAView1_2.DA_InteractionQuest_WithAView1_2",
@@ -172,7 +172,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.WithAView1_2",
             AssetId: -91506565),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_WithAView1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_WithAView1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_WithAView1_1.DA_InteractionQuest_WithAView1_1",
@@ -183,7 +183,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.WithAView1_1",
             AssetId: -270766428),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_PvE_Spotter1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_PvE_Spotter1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_PvE_Spotter1_3.DA_InteractionQuest_PvE_Spotter1_3",
@@ -194,7 +194,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.PvE.Spotter1_3",
             AssetId: -698589823),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_PvE_Spotter1_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_PvE_Spotter1_2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_PvE_Spotter1_2.DA_InteractionQuest_PvE_Spotter1_2",
@@ -205,7 +205,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.PvE.Spotter1_2",
             AssetId: 782486173),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_PvE_Spotter1_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_PvE_Spotter1_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_PvE_Spotter1_1.DA_InteractionQuest_PvE_Spotter1_1",
@@ -216,7 +216,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.PvE.Spotter1_1",
             AssetId: 562562446),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho2_4_roof",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_4_roof",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_4_roof.DA_InteractionQuest_ProjectEcho2_4_roof",
@@ -227,7 +227,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.ProjectEchostride2_4_roof",
             AssetId: 1023501414),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho2_4",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_4",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_4.DA_InteractionQuest_ProjectEcho2_4",
@@ -238,7 +238,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.ProjectEchostride2_4",
             AssetId: -1882169425),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho2_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_3.DA_InteractionQuest_ProjectEcho2_3",
@@ -249,7 +249,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.ProjectEchostride2_3",
             AssetId: -1859699981),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho2_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_2.DA_InteractionQuest_ProjectEcho2_2",
@@ -260,7 +260,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.ProjectEchostride2_2",
             AssetId: -518630574),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho2_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho2_1.DA_InteractionQuest_ProjectEcho2_1",
@@ -271,7 +271,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Spaceport.ProjectEchostride2_1",
             AssetId: 2147373972),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho1_5",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho1_5",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho1_5.DA_InteractionQuest_ProjectEcho1_5",
@@ -282,7 +282,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.ProjectEchostride1_5",
             AssetId: -1721104865),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho1_4",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho1_4",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho1_4.DA_InteractionQuest_ProjectEcho1_4",
@@ -293,7 +293,7 @@ public static class OnlineQuestsBatch20Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.StellaMontis.ProjectEchostride1_4",
             AssetId: 2107197651),
-        new(
+        new OnlineQuestBatch20Entry(
             AssetName: "DA_InteractionQuest_ProjectEcho1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release1_3/DA_InteractionQuest_ProjectEcho1_3.DA_InteractionQuest_ProjectEcho1_3",
