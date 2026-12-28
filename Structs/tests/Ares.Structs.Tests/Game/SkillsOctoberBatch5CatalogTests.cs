@@ -14,11 +14,11 @@ public sealed class SkillsOctoberBatch5CatalogTests
         Assert.Equal(7, all.Select(entry => entry.AssetName).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(7, all.Select(entry => entry.IdentifierTag).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(7, all.Select(entry => entry.AssetId).Distinct().Count());
-        Assert.All(all, entry =>
+        foreach (SkillOctoberBatch5PersistenceEntry entry in all)
         {
             Assert.Equal(24, entry.SerialSize);
             Assert.StartsWith("Online.Skills.", entry.IdentifierTag, StringComparison.Ordinal);
-        });
+        }
 
         Assert.Equal(737221938, SkillsOctoberBatch5Catalog.ReducedLootingNoisePersistence.AssetId);
         Assert.Equal(-991373569, SkillsOctoberBatch5Catalog.ReducedWeaponEncumbrancePersistence.AssetId);
@@ -32,7 +32,7 @@ public sealed class SkillsOctoberBatch5CatalogTests
 
         Assert.Equal(18, all.Length);
         Assert.Equal(18, all.Select(entry => entry.AssetName).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(all, entry =>
+        foreach (SkillOctoberBatch5MetaDataEntry entry in all)
         {
             Assert.Equal(14, entry.WrapperSerialSize);
             Assert.Equal(-9, entry.PersistenceDataAssetImportIndex);
@@ -42,7 +42,7 @@ public sealed class SkillsOctoberBatch5CatalogTests
             Assert.False(string.IsNullOrEmpty(entry.DisplayName.Key));
             Assert.False(string.IsNullOrEmpty(entry.Description.Key));
             Assert.False(string.IsNullOrEmpty(entry.IconPath));
-        });
+        }
 
         Assert.Equal(12, all.Count(entry => entry.ModifierIconPath is not null));
         Assert.Equal(6, all.Count(entry => entry.ModifierIconPath is null));
