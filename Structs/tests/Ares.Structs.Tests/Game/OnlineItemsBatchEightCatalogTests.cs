@@ -11,23 +11,27 @@ public sealed class OnlineItemsBatchEightCatalogTests
         Assert.Equal(34, OnlineItemsBatchEightCatalog.Exports.Length);
         Assert.Equal(25, OnlineItemsBatchEightCatalog.Exports.Select(e => e.PackagePath).Distinct(StringComparer.Ordinal).Count());
 
-        OnlineItemBatchEightExportDefinition[] complete = OnlineItemsBatchEightCatalog.Exports
-            .Where(e => e.DataAssetReadComplete)
-            .ToArray();
-        OnlineItemBatchEightExportDefinition[] noSchema = OnlineItemsBatchEightCatalog.Exports
-            .Where(e => !e.DataAssetReadComplete)
-            .ToArray();
+        OnlineItemBatchEightExportDefinition[] complete =
+        [
+            .. OnlineItemsBatchEightCatalog.Exports
+                .Where(e => e.DataAssetReadComplete),
+        ];
+        OnlineItemBatchEightExportDefinition[] noSchema =
+        [
+            .. OnlineItemsBatchEightCatalog.Exports
+                .Where(e => !e.DataAssetReadComplete),
+        ];
 
         Assert.Equal(25, complete.Length);
         Assert.Equal(9, noSchema.Length);
 
-        Assert.All(OnlineItemsBatchEightCatalog.Exports, entry =>
+        foreach (OnlineItemBatchEightExportDefinition entry in OnlineItemsBatchEightCatalog.Exports)
         {
             Assert.True(entry.SerialSize > 0);
             Assert.Null(entry.PersistenceDataAssetPath);
             Assert.Null(entry.UnlockDescriptionSource);
             Assert.Null(entry.TrailingUnverifiedPayload);
-        });
+        }
 
         Assert.All(complete, entry => Assert.Null(entry.SchemaError));
         Assert.All(noSchema, entry =>
@@ -70,14 +74,14 @@ public sealed class OnlineItemsBatchEightCatalogTests
     public void Unlock_ui_metadata_items_preserve_keys_and_celebration_flags()
     {
         OnlineItemBatchEightExportDefinition stellaUi = OnlineItemsBatchEightCatalog.Exports
-            .Single(e => e.PackagePath == "/Game/Pioneer/Online/Items/Unlocks/StellaMontis_Rounds/DA_UIMetaData_Unlock_StellaMontis_Rounds" && e.ExportIndex == 1);
+            .Single(e => e is { PackagePath: "/Game/Pioneer/Online/Items/Unlocks/StellaMontis_Rounds/DA_UIMetaData_Unlock_StellaMontis_Rounds", ExportIndex: 1 });
         Assert.Equal(-8, stellaUi.PersistenceDataAssetImportIndex);
         Assert.Equal("/Game/Pioneer/UI/Localization/ST_Frontend.ST_Frontend", stellaUi.UnlockDescriptionNamespace);
         Assert.Equal("ID_FRONTEND_ROUNDS_PLAYED", stellaUi.UnlockDescriptionKey);
         Assert.True(stellaUi.ShouldCelebrateUnlock);
 
         OnlineItemBatchEightExportDefinition snubUi = OnlineItemsBatchEightCatalog.Exports
-            .Single(e => e.PackagePath == "/Game/Pioneer/Online/Items/Unlocks/Snubnose01Craft/DA_UIMetaData_Unlock_Snubnose01Craft" && e.ExportIndex == 1);
+            .Single(e => e is { PackagePath: "/Game/Pioneer/Online/Items/Unlocks/Snubnose01Craft/DA_UIMetaData_Unlock_Snubnose01Craft", ExportIndex: 1 });
         Assert.Equal(-8, snubUi.PersistenceDataAssetImportIndex);
         Assert.Equal("ID_INVENTORY_MISSING_RECIPE", snubUi.UnlockDescriptionKey);
         Assert.Null(snubUi.ShouldCelebrateUnlock);
