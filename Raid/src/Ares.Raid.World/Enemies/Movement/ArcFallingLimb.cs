@@ -45,6 +45,9 @@ internal sealed class ArcFallingLimb
     /// <summary>Where it starts.</summary>
     public Double3 Location => _start.At;
 
+    /// <summary>Halfway between its ends.</summary>
+    public Double3 Middle => (_start.At + _end.At) * 0.5;
+
     /// <summary>How it is turned.</summary>
     public Quaternion Turn { get; private set; }
 

@@ -87,11 +87,14 @@ public sealed partial class WorldArcs
     /// <summary>Where a searched part of an ARC's wreck is.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="index">Which of its searched parts.</param>
-    /// <returns>The location: the wreck's for the only part of one.</returns>
+    /// <returns>
+    /// The middle of the part, or the wreck's location for the only part of one. A client puts the prompt of a large part where
+    /// that is nearest to the player, so they may stand at either end of it.
+    /// </returns>
     public Vector3D WreckLocation(WorldArc arc, int index)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return (arc.Class.OtherSearchedParts.Count > 0 ? _motions[arc.Index].Ground?.PartLocation(SearchedPartId(arc, index)) : null) ?? WreckLocation(arc);
+        return (arc.Class.OtherSearchedParts.Count > 0 ? _motions[arc.Index].Ground?.PartMiddle(SearchedPartId(arc, index)) : null) ?? WreckLocation(arc);
     }
 
     /// <summary>Where a part of an ARC is.</summary>

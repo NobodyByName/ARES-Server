@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
@@ -15,15 +16,15 @@ namespace Ares.Raid.Tests.World;
 public sealed partial class ArcWreckLootTests
 {
     [Theory]
-    [InlineData("leaper", "45", 45)]
-    [InlineData("queen", "30", 24)]
-    [InlineData("matriarch", "39", 33)]
-    [InlineData("bastion", "21", 17)]
-    public void A_leg_that_breaks_off_a_living_arc_is_searched_where_it_lies_and_once(string name, string breaks, int part)
+    [InlineData("leaper", "45", 45, 300)]
+    [InlineData("queen", "30", 24, 900)]
+    [InlineData("matriarch", "39", 33, 900)]
+    [InlineData("bastion", "21", 17, 150)]
+    public void A_leg_that_breaks_off_a_living_arc_is_searched_where_it_lies_and_once(string name, string breaks, int part, double length)
     {
         Scene scene = Living(name);
         (WorldArcs arcs, WorldArc arc) = (scene.Arcs, scene.Arc);
-        int leg = arc.Class.OtherSearchedParts.ToList().IndexOf(part) + 1;
+        int leg = IndexOf(arc, part);
         Assert.Empty(arcs.ShownParts(arc));
         Assert.NotNull(arcs.Break(arc, breaks));
         scene.Run(5);
@@ -32,9 +33,11 @@ public sealed partial class ArcWreckLootTests
         Assert.Equal([new ArcDebrisContainer(ArcWreckLoot.ContainerId(arc.Index, part), part)], Service(arcs, arc).Containers);
         Assert.Empty(Service(arcs, arc).RemovedParts);
 
-        // Both clients got its search alone, named as they name it, and it is where the leg is for them.
+        // Both clients got its search alone, named as they name it, and it is at the middle of the leg as it lies for them.
         Vector3D lies = arcs.WreckLocation(arc, leg);
-        Assert.InRange(ArcRoutes.Distance(lies, ArcPartPoses.FromValue(arcs.State(arc)[arc.Class.PartPosesSlot!.Value].Value).Parts.Single(pose => pose.PartId == part).Location), 0, 2);
+        Vector3D knee = ArcPartPoses.FromValue(arcs.State(arc)[arc.Class.PartPosesSlot!.Value].Value).Parts.Single(pose => pose.PartId == part).Location;
+        Vector3D half = new(lies.X - knee.X, lies.Y - knee.Y, lies.Z - knee.Z);
+        Assert.InRange(2 * ArcRoutes.Distance(lies, knee), length, length + 100);
         foreach (ScriptedPlayer player in scene.Players)
         {
             Assert.Equal([arc.PartInteraction(leg)], NamedSearches(arc, player));
@@ -42,7 +45,8 @@ public sealed partial class ArcWreckLootTests
             Assert.InRange(ArcRoutes.Distance(lies, ShownPlace(scene, player, leg)), 0, 1.1);
         }
 
-        scene.Beside = leg;
+        // The prompt comes up all along it: they search it from its foot.
+        (scene.Beside, scene.Offset) = (leg, half);
         Empty(scene, scene.First, leg);
         Assert.Equal([part], Service(arcs, arc).RemovedParts);
         Assert.Equal([part], ArcPartPoses.FromValue(arcs.State(arc)[arc.Class.PartPosesSlot!.Value].Value).Parts.Where(pose => pose.State == ArcPartPose.Gone).Select(pose => pose.PartId));
@@ -102,7 +106,7 @@ public sealed partial class ArcWreckLootTests
     {
         Scene scene = Living("queen");
         (WorldArcs arcs, WorldArc arc) = (scene.Arcs, scene.Arc);
-        int[] index = [.. new[] { 24, 29 }.Select(part => arc.Class.OtherSearchedParts.ToList().IndexOf(part) + 1)];
+        int[] index = [IndexOf(arc, 24), IndexOf(arc, 29)];
         Assert.NotNull(arcs.Break(arc, "30"));
         scene.Run(5);
         Assert.Equal([index[0]], arcs.ShownParts(arc));
@@ -111,6 +115,33 @@ public sealed partial class ArcWreckLootTests
         scene.Run(3);
         Assert.Equal(index.Order(), arcs.ShownParts(arc));
         Assert.All(scene.Players, player => Assert.Equal(index.Select(arc.PartInteraction).Order(), Searches(scene, player).Order()));
+    }
+
+    /// <summary>Large armor with nothing in it falls off like a leg, but there is no search for it.</summary>
+    [Theory]
+    [InlineData("queen")]
+    [InlineData("matriarch")]
+    [InlineData("bombardier")]
+    public void Large_armor_with_nothing_in_it_is_never_searched(string name)
+    {
+        ArcClass type = Arcs.Find(name)!;
+        if (TestGameData.Data.ArcWalkers.ByClass.GetValueOrDefault(type.Class.Class)?.Carried.Where(part => part.Empty).Select(part => part.PartId).ToArray() is not { Length: > 0 } empty)
+        {
+            Assert.Skip("The game data was extracted before it had such armor");
+            return;
+        }
+
+        Scene scene = Living(name);
+        (WorldArcs arcs, WorldArc arc) = (scene.Arcs, scene.Arc);
+        Assert.Empty(empty.Intersect(Enumerable.Range(0, WorldArcs.SearchedParts(arc)).Select(index => arcs.SearchedPartId(arc, index))));
+        Assert.NotNull(arcs.Break(arc, empty[0].ToString(CultureInfo.InvariantCulture)));
+        scene.Run(3);
+        Assert.False(arcs.IsWreck(arc));
+        Assert.Empty(arcs.ShownParts(arc));
+        Assert.All(scene.Players, player => Assert.Empty(Searches(scene, player)));
+
+        scene.Kill();
+        Assert.Empty(empty.Intersect(Service(arcs, arc).Containers.Select(container => container.PartId)));
     }
 
     [Fact]
@@ -168,6 +199,9 @@ public sealed partial class ArcWreckLootTests
 
         return new Scene(type, dies: false);
     }
+
+    // Which of an ARC's searched parts one is, the first being its core or head.
+    private static int IndexOf(WorldArc arc, int part) => arc.Class.OtherSearchedParts.ToList().IndexOf(part) + 1;
 
     // A player opens a part, takes everything and closes it.
     private static void Empty(Scene scene, ScriptedPlayer player, int part)

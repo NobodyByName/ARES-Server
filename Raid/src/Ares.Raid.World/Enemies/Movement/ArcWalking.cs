@@ -320,6 +320,23 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
     }
 
     /// <inheritdoc/>
+    /// <remarks>Of its legs only: how long its other parts are is not known.</remarks>
+    public override Vector3D? PartMiddle(int partId)
+    {
+        for (int leg = 0; leg < Stride.Legs.Count; leg++)
+        {
+            (ArcLeg shape, ArcLegPose pose) = (Stride.Legs[leg], Stride.Poses[leg]);
+            if (partId == shape.UpperPartId || partId == shape.LowerPartId)
+            {
+                return (_fallen.TryGetValue(partId, out ArcFallingLimb? fallen) ? fallen.Middle
+                    : (pose.Knee + (partId == shape.UpperPartId ? pose.Hip : pose.Foot)) * 0.5).ToVector3D();
+            }
+        }
+
+        return PartLocation(partId);
+    }
+
+    /// <inheritdoc/>
     public override void Broke(Func<int, bool> attached, Func<int, bool> broken)
     {
         for (int leg = 0; leg < Stride.Legs.Count; leg++)

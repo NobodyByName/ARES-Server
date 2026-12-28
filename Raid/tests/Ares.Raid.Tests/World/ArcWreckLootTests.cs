@@ -428,7 +428,9 @@ public sealed partial class ArcWreckLootTests
         // The lower parts of its first legs, on the left and on the right.
         Assert.True(ArcRoutes.Distance(places[6], places[12]) > 200);
         IReadOnlyList<ArcPartPose> parts = ArcPartPoses.FromValue(scene.Arcs.State(scene.Arc)[BastionArc.PartPosesSlot].Value).Parts;
-        Assert.All(parts, part => Assert.InRange(ArcRoutes.Distance(part.Location, places[Index(part.PartId)]), 0, 2));
+
+        // Clients get the joint a part starts at; it is searched around its middle, at most 1 m along a leg.
+        Assert.All(parts, part => Assert.InRange(ArcRoutes.Distance(part.Location, places[Index(part.PartId)]), 0, 100));
         return;
 
         int Index(int partId) => Enumerable.Range(0, places.Length).Single(index => scene.Arcs.SearchedPartId(scene.Arc, index) == partId);
@@ -739,11 +741,13 @@ public sealed partial class ArcWreckLootTests
 
             Assert.False(Arcs.WreckSearchable(Arc));
             Clear();
-            if (dies)
+            if (!dies)
             {
-                Kill();
-                Assert.True(Arcs.WreckSearchable(Arc));
+                return;
             }
+
+            Kill();
+            Assert.True(Arcs.WreckSearchable(Arc));
         }
 
         public ScriptedPlayer First { get; }
