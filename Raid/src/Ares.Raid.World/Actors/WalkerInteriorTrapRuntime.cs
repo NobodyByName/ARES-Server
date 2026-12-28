@@ -35,13 +35,6 @@ public readonly record struct WalkerElectrofieldSample(
 /// </summary>
 public static class WalkerInteriorTrapRuntime
 {
-    /// <summary>Returns the duration of <paramref name="curve"/> in seconds, or <c>0</c> if empty.</summary>
-    public static double CurveDuration(WalkerCurveDefinition curve)
-    {
-        ArgumentNullException.ThrowIfNull(curve);
-        return curve.Keys.Count == 0 ? 0.0 : curve.Keys[^1].Time;
-    }
-
     /// <summary>
     /// Samples <paramref name="curve"/> at <paramref name="timeSeconds"/> using the curve's cooked interpolation mode
     /// (<c>linear</c> or <c>cubic</c> Hermite). Clamps outside the curve's key domain when <paramref name="loop"/> is false.
@@ -49,14 +42,12 @@ public static class WalkerInteriorTrapRuntime
     public static double SampleCurve(WalkerCurveDefinition curve, double timeSeconds, bool loop = false)
     {
         ArgumentNullException.ThrowIfNull(curve);
-        if (curve.Keys.Count == 0)
+        switch (curve.Keys.Count)
         {
-            return 0.0;
-        }
-
-        if (curve.Keys.Count == 1)
-        {
-            return curve.Keys[0].Value;
+            case 0:
+                return 0.0;
+            case 1:
+                return curve.Keys[0].Value;
         }
 
         double duration = curve.Keys[^1].Time;
