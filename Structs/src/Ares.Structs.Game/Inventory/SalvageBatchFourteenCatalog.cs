@@ -90,7 +90,7 @@ public static class SalvageBatchFourteenCatalog
     private static readonly ImmutableArray<string> s_arcLowDropTags = [ArcAreaTag, LowTierTag];
 
     /// <summary>Mat_Baron_Oil — <c>DriedOutARCResin</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Baron_Oil { get; } = new(
+    public static SalvageBatchFourteenDefinition MatBaronOil { get; } = new(
         Name: "Mat_Baron_Oil",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Baron_Oil/DA_Item_Salvage_Mat_Baron_Oil",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Baron_Oil/BP_Item_Salvage_Mat_Baron_Oil.BP_Item_Salvage_Mat_Baron_Oil_C",
@@ -125,7 +125,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Baron_Rubber — <c>DegradedARCRubber</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Baron_Rubber { get; } = new(
+    public static SalvageBatchFourteenDefinition MatBaronRubber { get; } = new(
         Name: "Mat_Baron_Rubber",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Baron_Rubber/DA_Item_Salvage_Mat_Baron_Rubber",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Baron_Rubber/BP_Item_Salvage_Mat_Baron_Rubber.BP_Item_Salvage_Mat_Baron_Rubber_C",
@@ -160,7 +160,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Bison_Part — <c>BisonDriver</c> (<c>ItemCategory = 6</c>, throwable).</summary>
-    public static SalvageBatchFourteenDefinition Mat_Bison_Part { get; } = new(
+    public static SalvageBatchFourteenDefinition MatBisonPart { get; } = new(
         Name: "Mat_Bison_Part",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Bison_Part/DA_Item_Salvage_Mat_Bison_Part",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Bison_Part/BP_Item_Salvage_Mat_Bison_Part.BP_Item_Salvage_Mat_Bison_Part_C",
@@ -195,7 +195,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Burned_ARC_CircuitBoard — <c>BurnedARCCircuitry</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Burned_ARC_CircuitBoard { get; } = new(
+    public static SalvageBatchFourteenDefinition MatBurnedArcCircuitBoard { get; } = new(
         Name: "Mat_Burned_ARC_CircuitBoard",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Burned_ARC_CircuitBoard/DA_Item_Salvage_Mat_Burned_ARC_CircuitBoard",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Burned_ARC_CircuitBoard/BP_Item_Salvage_Mat_Burned_ARC_CircuitBoard.BP_Item_Salvage_Mat_Burned_ARC_CircuitBoard_C",
@@ -230,7 +230,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Damage_Rocketeer_Part — <c>DamagedRocketeerPart</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Damage_Rocketeer_Part { get; } = new(
+    public static SalvageBatchFourteenDefinition MatDamageRocketeerPart { get; } = new(
         Name: "Mat_Damage_Rocketeer_Part",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Damage_Rocketeer_Part/DA_Item_Salvage_Mat_Damage_Rocketeer_Part",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Damage_Rocketeer_Part/BP_Item_Salvage_Mat_Damage_Rocketeer_Part.BP_Item_Salvage_Mat_Damage_Rocketeer_Part_C",
@@ -265,7 +265,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Damaged_ARC_Core — <c>DamagedARCPowercell</c> (<c>Weight = null</c>, uniform scale <c>1.5</c>).</summary>
-    public static SalvageBatchFourteenDefinition Mat_Damaged_ARC_Core { get; } = new(
+    public static SalvageBatchFourteenDefinition MatDamagedArcCore { get; } = new(
         Name: "Mat_Damaged_ARC_Core",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Damaged_ARC_Core/DA_Item_Salvage_Mat_Damaged_ARC_Core",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Damaged_ARC_Core/BP_Item_Salvage_Mat_Damaged_ARC_Core.BP_Item_Salvage_Mat_Damaged_ARC_Core_C",
@@ -300,7 +300,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Damaged_Bison_Part — <c>DamagedBisonDriver</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Damaged_Bison_Part { get; } = new(
+    public static SalvageBatchFourteenDefinition MatDamagedBisonPart { get; } = new(
         Name: "Mat_Damaged_Bison_Part",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Bison_Part/DA_Item_Salvage_Mat_Damaged_Bison_Part",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Bison_Part/BP_Item_Salvage_Mat_Damaged_Bison_Part.BP_Item_Salvage_Mat_Damaged_Bison_Part_C",
@@ -335,7 +335,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Damaged_Hornet_Part — <c>DamagedHornetDriver</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Damaged_Hornet_Part { get; } = new(
+    public static SalvageBatchFourteenDefinition MatDamagedHornetPart { get; } = new(
         Name: "Mat_Damaged_Hornet_Part",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Hornet_Part/DA_Item_Salvage_Mat_Damaged_Hornet_Part",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Hornet_Part/BP_Item_Salvage_Mat_Damaged_Hornet_Part.BP_Item_Salvage_Mat_Damaged_Hornet_Part_C",
@@ -370,7 +370,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Damaged_Snitch_Scanner — <c>DamagedSnitchScanner</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Damaged_Snitch_Scanner { get; } = new(
+    public static SalvageBatchFourteenDefinition MatDamagedSnitchScanner { get; } = new(
         Name: "Mat_Damaged_Snitch_Scanner",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Snitch_Scanner/DA_Item_Salvage_Mat_Damaged_Snitch_Scanner",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Snitch_Scanner/BP_Item_Salvage_Mat_Damaged_Snitch_Scanner.BP_Item_Salvage_Mat_Damaged_Snitch_Scanner_C",
@@ -405,7 +405,7 @@ public static class SalvageBatchFourteenCatalog
         TrailingUnverifiedPayload: null);
 
     /// <summary>Mat_Damaged_Wasp_Part — <c>DamagedWaspDriver</c>.</summary>
-    public static SalvageBatchFourteenDefinition Mat_Damaged_Wasp_Part { get; } = new(
+    public static SalvageBatchFourteenDefinition MatDamagedWaspPart { get; } = new(
         Name: "Mat_Damaged_Wasp_Part",
         DataAssetPackage: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Wasp_Part/DA_Item_Salvage_Mat_Damaged_Wasp_Part",
         ItemClass: "/Game/Pioneer/Items/Salvage/Mat_Damaged_Wasp_Part/BP_Item_Salvage_Mat_Damaged_Wasp_Part.BP_Item_Salvage_Mat_Damaged_Wasp_Part_C",
@@ -442,15 +442,15 @@ public static class SalvageBatchFourteenCatalog
     /// <summary>All ten extracted salvage item definitions in batch 14.</summary>
     public static ImmutableArray<SalvageBatchFourteenDefinition> All { get; } =
     [
-        Mat_Baron_Oil,
-        Mat_Baron_Rubber,
-        Mat_Bison_Part,
-        Mat_Burned_ARC_CircuitBoard,
-        Mat_Damage_Rocketeer_Part,
-        Mat_Damaged_ARC_Core,
-        Mat_Damaged_Bison_Part,
-        Mat_Damaged_Hornet_Part,
-        Mat_Damaged_Snitch_Scanner,
-        Mat_Damaged_Wasp_Part,
+        MatBaronOil,
+        MatBaronRubber,
+        MatBisonPart,
+        MatBurnedArcCircuitBoard,
+        MatDamageRocketeerPart,
+        MatDamagedArcCore,
+        MatDamagedBisonPart,
+        MatDamagedHornetPart,
+        MatDamagedSnitchScanner,
+        MatDamagedWaspPart,
     ];
 }

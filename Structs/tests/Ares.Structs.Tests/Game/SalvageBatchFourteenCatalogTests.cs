@@ -30,7 +30,7 @@ public sealed class SalvageBatchFourteenCatalogTests
     [Fact]
     public void Mat_Bison_Part_is_throwable_category_six_with_extracted_timings_and_imports()
     {
-        SalvageBatchFourteenDefinition bison = SalvageBatchFourteenCatalog.Mat_Bison_Part;
+        SalvageBatchFourteenDefinition bison = SalvageBatchFourteenCatalog.MatBisonPart;
 
         Assert.Equal(6, bison.ItemCategory);
         Assert.Equal(1.0, bison.Weight);
@@ -58,7 +58,7 @@ public sealed class SalvageBatchFourteenCatalogTests
     [Fact]
     public void Damaged_arc_core_and_drone_parts_match_extracted_nulls_and_tags()
     {
-        SalvageBatchFourteenDefinition core = SalvageBatchFourteenCatalog.Mat_Damaged_ARC_Core;
+        SalvageBatchFourteenDefinition core = SalvageBatchFourteenCatalog.MatDamagedArcCore;
         Assert.Null(core.Weight);
         Assert.Equal(5, core.MaxStackCount);
         Assert.Equal(1.5, core.UniformPickupMeshScale);
@@ -66,7 +66,7 @@ public sealed class SalvageBatchFourteenCatalogTests
         Assert.Null(core.QuestTags);
 
         SalvageBatchFourteenDefinition[] misc = SalvageBatchFourteenCatalog.All
-            .Where(item => !string.Equals(item.Name, nameof(SalvageBatchFourteenCatalog.Mat_Bison_Part), StringComparison.Ordinal))
+            .Where(item => !string.Equals(item.Name, "Mat_Bison_Part", StringComparison.Ordinal))
             .ToArray();
 
         Assert.All(misc, item =>
@@ -81,12 +81,12 @@ public sealed class SalvageBatchFourteenCatalogTests
             Assert.Equal(-4, item.DropEffectsImport);
         });
 
-        Assert.NotNull(SalvageBatchFourteenCatalog.Mat_Damaged_Hornet_Part.DropTags);
-        Assert.Contains("Item.Drop.Enemy.Hornet", SalvageBatchFourteenCatalog.Mat_Damaged_Hornet_Part.DropTags.Value);
-        Assert.NotNull(SalvageBatchFourteenCatalog.Mat_Damaged_Wasp_Part.DropTags);
-        Assert.Contains("Item.Drop.Enemy.Wasp", SalvageBatchFourteenCatalog.Mat_Damaged_Wasp_Part.DropTags.Value);
-        Assert.Null(SalvageBatchFourteenCatalog.Mat_Damage_Rocketeer_Part.DropTags);
-        Assert.Null(SalvageBatchFourteenCatalog.Mat_Damaged_Bison_Part.DropTags);
-        Assert.Null(SalvageBatchFourteenCatalog.Mat_Damaged_Snitch_Scanner.DropTags);
+        Assert.NotNull(SalvageBatchFourteenCatalog.MatDamagedHornetPart.DropTags);
+        Assert.Contains("Item.Drop.Enemy.Hornet", SalvageBatchFourteenCatalog.MatDamagedHornetPart.DropTags.Value);
+        Assert.NotNull(SalvageBatchFourteenCatalog.MatDamagedWaspPart.DropTags);
+        Assert.Contains("Item.Drop.Enemy.Wasp", SalvageBatchFourteenCatalog.MatDamagedWaspPart.DropTags.Value);
+        Assert.Null(SalvageBatchFourteenCatalog.MatDamageRocketeerPart.DropTags);
+        Assert.Null(SalvageBatchFourteenCatalog.MatDamagedBisonPart.DropTags);
+        Assert.Null(SalvageBatchFourteenCatalog.MatDamagedSnitchScanner.DropTags);
     }
 }
