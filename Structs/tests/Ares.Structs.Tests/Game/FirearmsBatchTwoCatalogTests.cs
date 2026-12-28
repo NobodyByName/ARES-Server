@@ -12,7 +12,7 @@ public sealed class FirearmsBatchTwoCatalogTests
         Assert.Equal(8, FirearmsBatchTwoCatalog.All.Select(e => e.DisplayName).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(8, FirearmsBatchTwoCatalog.All.Select(e => e.DataAssetPath).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(FirearmsBatchTwoCatalog.All, e =>
+        foreach (FirearmBatchTwoEntry e in FirearmsBatchTwoCatalog.All)
         {
             Assert.StartsWith("/Game/Pioneer/Items/Firearms/", e.DataAssetPath, StringComparison.Ordinal);
             Assert.EndsWith("_C", e.ItemClass, StringComparison.Ordinal);
@@ -36,7 +36,7 @@ public sealed class FirearmsBatchTwoCatalogTests
             Assert.True(e.VisualStats.Stability > 0.0);
             Assert.True(e.VisualStats.Agility > 0.0);
             Assert.True(e.VisualStats.Stealth > 0.0);
-        });
+        }
     }
 
     [Fact]
