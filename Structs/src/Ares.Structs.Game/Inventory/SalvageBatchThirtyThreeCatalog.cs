@@ -65,11 +65,11 @@ public static class SalvageBatchThirtyThreeCatalog
             "Item.Drop.Category.Area.Exodus",
         ],
         StaticLootPlacement: [
-            new("Socket.Loot.WrhShelf01", []),
-            new("Socket.Loot.TrolleyCargo", []),
-            new("Socket.LootContainer.Exodus", []),
-            new("Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer", []),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement("Socket.Loot.WrhShelf01", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.Loot.TrolleyCargo", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Exodus", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer", []),
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -156,7 +156,7 @@ public static class SalvageBatchThirtyThreeCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Car01",
@@ -173,7 +173,7 @@ public static class SalvageBatchThirtyThreeCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.Freezer",
@@ -182,21 +182,21 @@ public static class SalvageBatchThirtyThreeCatalog
                     "Socket.LootContainer.Commercial.SosBooth01",
                     "Socket.LootContainer.Electrical.CoffeeMachine01",
                 ]),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootCOntainer.Medical.RsrCartShelf", []),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootCOntainer.Medical.RsrCartShelf", []),
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Trashbin",
                 ]),
-            new("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.OldWorld", []),
         ],
         QuestTags: null,
         Tags: [
@@ -234,19 +234,19 @@ public static class SalvageBatchThirtyThreeCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                 ]),
-            new("Socket.Loot.Car01", []),
-            new("Socket.Loot.Car02", []),
-            new("Socket.Loot.Car03", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.Loot.Car01", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.Loot.Car02", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.Loot.Car03", []),
         ],
         QuestTags: null,
         Tags: [
@@ -281,7 +281,7 @@ public static class SalvageBatchThirtyThreeCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Electrical",
                 [
                     "Socket.LootContainer.Electrical.Cmr.WallAdd_03.Lid_01",
@@ -325,13 +325,13 @@ public static class SalvageBatchThirtyThreeCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -394,13 +394,13 @@ public static class SalvageBatchThirtyThreeCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Industrial",
                 [
                     "Socket.LootContainer.Industrial.RsrMachineM01.Door",
                     "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Armchair",
@@ -459,9 +459,9 @@ public static class SalvageBatchThirtyThreeCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new("Socket.LootContainer.Electrical", []),
-            new("Socket.LootContainer.Tech", []),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Electrical", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Tech", []),
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Mechanical",
                 [
                     "Socket.LootContainer.Mechanical.Bus.Lid2",
@@ -469,12 +469,12 @@ public static class SalvageBatchThirtyThreeCatalog
                     "Socket.LootContainer.Mechanical.PressureMonitor",
                     "Socket.LootContainer.Mechanical.UtilityTruck",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.Loot",
                 [
                     "Socket.Loot.Nature",
                 ]),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Generic", []),
         ],
         QuestTags: null,
         Tags: [
@@ -509,9 +509,9 @@ public static class SalvageBatchThirtyThreeCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.Loot.Medical", []),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.Loot.Medical", []),
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Residential",
                 [
                     "Socket.LootContainer.Residential.CupboardKitchen",
@@ -519,7 +519,7 @@ public static class SalvageBatchThirtyThreeCatalog
                     "Socket.LootContainer.Residential.TVUnit",
                     "Socket.LootContainer.Residential.Wrh",
                 ]),
-            new(
+            new SalvageBatchThirtyThreeLootPlacement(
                 "Socket.LootContainer.Commercial",
                 [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -528,8 +528,8 @@ public static class SalvageBatchThirtyThreeCatalog
                     "Socket.LootContainer.Commercial.InformationTerminal",
                     "Socket.LootContainer.Commercial.SosBooth01",
                 ]),
-            new("Socket.LootContainer.OldWorld", []),
-            new("Socket.LootContainer.Generic", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchThirtyThreeLootPlacement("Socket.LootContainer.Generic", []),
         ],
         QuestTags: null,
         Tags: [
