@@ -15,7 +15,7 @@ public sealed class OnlineItemsBatch18CatalogTests
 
         Assert.Equal(9, objects.Length);
         Assert.Equal(9, objects.Select(o => o.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(objects, o =>
+        foreach (OnlineItemBatch18ObjectDefinition o in objects)
         {
             Assert.Equal(2, o.DevelopmentAvailability);
             Assert.Null(o.PersistenceDataAssetPath);
@@ -23,7 +23,7 @@ public sealed class OnlineItemsBatch18CatalogTests
             Assert.Contains("Item.Flag.Persistent", o.Tags);
             Assert.Contains("Item.Flag.Unique", o.Tags);
             Assert.Contains("ItemSkin.ItemType.Unlock", o.Tags);
-        });
+        }
 
         Assert.Equal(6, objects.Count(o => o.Tags.Contains("Online.Release.2.0")));
         Assert.Equal(2, objects.Count(o => o.Tags.Contains("Online.Release.2.6")));
@@ -54,13 +54,13 @@ public sealed class OnlineItemsBatch18CatalogTests
 
         Assert.Equal(8, metaData.Length);
         Assert.Equal(8, metaData.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(metaData, m =>
+        foreach (OnlineItemBatch18MetaDataDefinition m in metaData)
         {
             Assert.Equal("/Game/Pioneer/UI/Localization/ST_ItemSkins.ST_ItemSkins", m.UnlockDescriptionNamespace);
             Assert.Null(m.UnlockDescriptionSource);
             Assert.Null(m.PersistenceDataAssetPath);
             Assert.Null(m.OuterMetaDataProperties);
-        });
+        }
 
         Assert.Equal("ID_ITEMSKINS_CORTO_UNLOCK_REQUIREMENT", OnlineItemsBatch18Catalog.UiCorto01.UnlockDescriptionKey);
     }
