@@ -77,7 +77,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>LauncherAntiARCSingleShot01Recipe — <c>DA_Item_Recipe_LauncherAntiARCSingleShot01Recipe</c>.</summary>
     public static RecipeItemBatch5Definition LauncherAntiARCSingleShot01Recipe { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "LauncherAntiARCSingleShot01Recipe",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/LauncherAntiARCSingleShot01Recipe/DA_Item_Recipe_LauncherAntiARCSingleShot01Recipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/LauncherAntiARCSingleShot01Recipe/BP_Item_Recipe_LauncherAntiARCSingleShot01Recipe.BP_Item_Recipe_LauncherAntiARCSingleShot01Recipe_C",
@@ -105,7 +105,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>LoneWolfRecipe — <c>DA_Item_Recipe_LoneWolfRecipe</c>.</summary>
     public static RecipeItemBatch5Definition LoneWolfRecipe { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "LoneWolfRecipe",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/LoneWolfRecipe/DA_Item_Recipe_LoneWolfRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/LoneWolfRecipe/BP_Item_Recipe_LoneWolfRecipe.BP_Item_Recipe_LoneWolfRecipe_C",
@@ -133,7 +133,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>LootingAgumentIIIDBNORecipe — <c>DA_Item_Recipe_LootingAgumentIIIDBNORecipe</c>.</summary>
     public static RecipeItemBatch5Definition LootingAgumentIIIDBNORecipe { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "LootingAgumentIIIDBNORecipe",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/LootingAgumentIIIDBNORecipe/DA_Item_Recipe_LootingAgumentIIIDBNORecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/LootingAgumentIIIDBNORecipe/BP_Item_Recipe_LootingAgumentIIIDBNORecipe.BP_Item_Recipe_LootingAgumentIIIDBNORecipe_C",
@@ -161,7 +161,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>PoweredDescenderRecipe — <c>DA_Item_Recipe_PoweredDescenderRecipe</c>.</summary>
     public static RecipeItemBatch5Definition PoweredDescenderRecipe { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "PoweredDescenderRecipe",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/PoweredDescenderRecipe/DA_Item_Recipe_PoweredDescenderRecipe",
             ItemClass: "/Game/Pioneer/Items/Recipes/PoweredDescenderRecipe/BP_Item_Recipe_PoweredDescenderRecipe.BP_Item_Recipe_PoweredDescenderRecipe_C",
@@ -189,7 +189,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>Recipe_AngledGrip_02 — <c>DA_Item_Recipe_Recipe_AngledGrip_02</c>.</summary>
     public static RecipeItemBatch5Definition Recipe_AngledGrip_02 { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "Recipe_AngledGrip_02",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/Recipe_AngledGrip_02/DA_Item_Recipe_Recipe_AngledGrip_02",
             ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_AngledGrip_02/BP_Item_Recipe_Recipe_AngledGrip_02.BP_Item_Recipe_Recipe_AngledGrip_02_C",
@@ -217,7 +217,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>Recipe_AngledGrip_03 — <c>DA_Item_Recipe_Recipe_AngledGrip_03</c>.</summary>
     public static RecipeItemBatch5Definition Recipe_AngledGrip_03 { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "Recipe_AngledGrip_03",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/Recipe_AngledGrip_03/DA_Item_Recipe_Recipe_AngledGrip_03",
             ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_AngledGrip_03/BP_Item_Recipe_Recipe_AngledGrip_03.BP_Item_Recipe_Recipe_AngledGrip_03_C",
@@ -245,7 +245,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>Recipe_AntiARCLauncher — <c>DA_Item_Recipe_Recipe_AntiARCLauncher</c>.</summary>
     public static RecipeItemBatch5Definition Recipe_AntiARCLauncher { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "Recipe_AntiARCLauncher",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/Recipe_AntiARCLauncher/DA_Item_Recipe_Recipe_AntiARCLauncher",
             ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_AntiARCLauncher/BP_Item_Recipe_Recipe_AntiARCLauncher.BP_Item_Recipe_Recipe_AntiARCLauncher_C",
@@ -273,7 +273,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>Recipe_Anvil — <c>DA_Item_Recipe_Recipe_Anvil</c>.</summary>
     public static RecipeItemBatch5Definition Recipe_Anvil { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "Recipe_Anvil",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/Recipe_Anvil/DA_Item_Recipe_Recipe_Anvil",
             ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_Anvil/BP_Item_Recipe_Recipe_Anvil.BP_Item_Recipe_Recipe_Anvil_C",
@@ -301,7 +301,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>Recipe_AssaultRifleBurst — <c>DA_Item_Recipe_Recipe_AssaultRifleBurst</c>.</summary>
     public static RecipeItemBatch5Definition Recipe_AssaultRifleBurst { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "Recipe_AssaultRifleBurst",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/Recipe_AssaultRifleBurst/DA_Item_Recipe_Recipe_AssaultRifleBurst",
             ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_AssaultRifleBurst/BP_Item_Recipe_Recipe_AssaultRifleBurst.BP_Item_Recipe_Recipe_AssaultRifleBurst_C",
@@ -329,7 +329,7 @@ public static class ExtractedRecipeItemsBatch5
 
     /// <summary>Recipe_AssaultRifleLowTier — <c>DA_Item_Recipe_Recipe_AssaultRifleLowTier</c>.</summary>
     public static RecipeItemBatch5Definition Recipe_AssaultRifleLowTier { get; } =
-        new RecipeItemBatch5Definition(
+        new(
             Name: "Recipe_AssaultRifleLowTier",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/Recipe_AssaultRifleLowTier/DA_Item_Recipe_Recipe_AssaultRifleLowTier",
             ItemClass: "/Game/Pioneer/Items/Recipes/Recipe_AssaultRifleLowTier/BP_Item_Recipe_Recipe_AssaultRifleLowTier.BP_Item_Recipe_Recipe_AssaultRifleLowTier_C",
