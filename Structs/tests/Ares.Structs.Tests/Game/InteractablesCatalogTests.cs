@@ -26,22 +26,22 @@ public sealed class InteractablesCatalogTests
     [Fact]
     public void Breach_tables_preserve_entry_counts_weights_and_unresolved_item_paths()
     {
-        Assert.All(InteractablesCatalog.BreachTables, table =>
+        foreach (BreachItemSelectionTableDefinition table in InteractablesCatalog.BreachTables)
         {
             Assert.StartsWith("/Game/Pioneer/Interactables/BreachItemSelectionTables/", table.DataAssetPath, StringComparison.Ordinal);
-            Assert.All(table.Entries, entry =>
+            foreach (BreachItemSelectionEntry entry in table.Entries)
             {
                 Assert.True(entry.ItemImport < 0);
                 Assert.Null(entry.ItemAssetPath);
                 Assert.True(entry.StackSize > 0);
                 Assert.True(entry.ProbabilityWeight > 0);
-            });
-        });
+            }
+        }
 
-        Assert.Single(InteractablesCatalog.BreachDefault.Entries);
-        Assert.Equal(1, InteractablesCatalog.BreachDefault.Entries[0].StackSize);
-        Assert.Single(InteractablesCatalog.BreachDoor.Entries);
-        Assert.Equal(2, InteractablesCatalog.BreachDoor.Entries[0].StackSize);
+        BreachItemSelectionEntry defaultEntry = Assert.Single(InteractablesCatalog.BreachDefault.Entries);
+        Assert.Equal(1, defaultEntry.StackSize);
+        BreachItemSelectionEntry doorEntry = Assert.Single(InteractablesCatalog.BreachDoor.Entries);
+        Assert.Equal(2, doorEntry.StackSize);
         Assert.Equal(5, InteractablesCatalog.BreachArc.Entries.Length);
         Assert.Equal(5, InteractablesCatalog.BreachElectrical.Entries.Length);
         Assert.Equal(5, InteractablesCatalog.BreachIndustrial.Entries.Length);
@@ -53,12 +53,12 @@ public sealed class InteractablesCatalogTests
     [Fact]
     public void Effects_and_puzzle_tables_match_extracted_settings_and_explicit_nulls()
     {
-        Assert.All(InteractablesCatalog.Effects, effect =>
+        foreach (InteractableEffectDefinition effect in InteractablesCatalog.Effects)
         {
             Assert.StartsWith("/Game/Pioneer/Interactables/", effect.DataAssetPath, StringComparison.Ordinal);
             Assert.Null(effect.CameraShakeClassPath);
             Assert.Null(effect.TrailingUnverifiedPayload);
-        });
+        }
 
         Assert.Null(InteractablesCatalog.FrigateDropEffect.AudioDefaultSoundPath);
         Assert.Equal(-3, InteractablesCatalog.FrigateImpactEffect.CameraShakeClassImport);
@@ -75,18 +75,23 @@ public sealed class InteractablesCatalogTests
         Assert.Equal(5, InteractablesCatalog.NightclubRequiredItems01.Entries.Length);
         Assert.Equal(5, InteractablesCatalog.NightclubRequiredItems02.Entries.Length);
         Assert.Equal(5, InteractablesCatalog.NightclubRequiredItems03.Entries.Length);
-        Assert.All(InteractablesCatalog.RequiredItemTables, table =>
-            Assert.All(table.Entries, entry => Assert.Null(entry.RequiredItemAssetPath)));
+        foreach (RequiredItemTableDefinition table in InteractablesCatalog.RequiredItemTables)
+        {
+            foreach (RequiredItemEntry entry in table.Entries)
+            {
+                Assert.Null(entry.RequiredItemAssetPath);
+            }
+        }
     }
 
     [Fact]
     public void Ladder_and_interaction_animation_assets_preserve_imports_and_nulls()
     {
-        Assert.All(InteractablesCatalog.LadderLogics, ladder =>
+        foreach (LadderLogicDefinition ladder in InteractablesCatalog.LadderLogics)
         {
             Assert.Equal(-6, ladder.ClimableLadderBaseBpImport);
             Assert.Null(ladder.ClimableLadderBaseBpPath);
-        });
+        }
 
         Assert.Equal(4, InteractablesCatalog.LadderInteractionAnimation.AttachmentAlignmentType);
         Assert.Null(InteractablesCatalog.LadderInteractionAnimation.RequestedLocoState);

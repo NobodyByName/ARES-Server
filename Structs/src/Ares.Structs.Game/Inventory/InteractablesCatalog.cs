@@ -85,24 +85,24 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_ARC",
         Entries:
         [
-            new(-4, null, 2, 1.0),
-            new(-4, null, 2, 1.0),
-            new(-4, null, 2, 1.0),
-            new(-5, null, 1, 0.2),
-            new(-6, null, 1, 0.2),
+            new BreachItemSelectionEntry(-4, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 1, 0.2),
+            new BreachItemSelectionEntry(-6, null, 1, 0.2),
         ]);
 
     /// <summary>Default breach item selection table.</summary>
     public static BreachItemSelectionTableDefinition BreachDefault { get; } = new(
         Name: "DA_BreachItemSelection_Default",
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Default",
-        Entries: [new(-4, null, 1, 1.0)]);
+        Entries: [new BreachItemSelectionEntry(-4, null, 1, 1.0)]);
 
     /// <summary>Door breach item selection table.</summary>
     public static BreachItemSelectionTableDefinition BreachDoor { get; } = new(
         Name: "DA_BreachItemSelection_Door",
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Door",
-        Entries: [new(-4, null, 2, 1.0)]);
+        Entries: [new BreachItemSelectionEntry(-4, null, 2, 1.0)]);
 
     /// <summary>Electrical breach item selection table.</summary>
     public static BreachItemSelectionTableDefinition BreachElectrical { get; } = new(
@@ -110,11 +110,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Electrical",
         Entries:
         [
-            new(-6, null, 2, 1.0),
-            new(-5, null, 2, 1.0),
-            new(-5, null, 2, 1.0),
-            new(-4, null, 1, 0.2),
-            new(-7, null, 1, 0.2),
+            new BreachItemSelectionEntry(-6, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 1, 0.2),
+            new BreachItemSelectionEntry(-7, null, 1, 0.2),
         ]);
 
     /// <summary>Industrial breach item selection table.</summary>
@@ -123,11 +123,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Industrial",
         Entries:
         [
-            new(-5, null, 2, 1.0),
-            new(-4, null, 2, 1.0),
-            new(-5, null, 2, 1.0),
-            new(-6, null, 1, 0.2),
-            new(-6, null, 1, 0.2),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-6, null, 1, 0.2),
+            new BreachItemSelectionEntry(-6, null, 1, 0.2),
         ]);
 
     /// <summary>Mechanical breach item selection table.</summary>
@@ -136,11 +136,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Mechanical",
         Entries:
         [
-            new(-7, null, 2, 1.0),
-            new(-6, null, 2, 1.0),
-            new(-4, null, 2, 1.0),
-            new(-5, null, 1, 0.2),
-            new(-5, null, 1, 0.2),
+            new BreachItemSelectionEntry(-7, null, 2, 1.0),
+            new BreachItemSelectionEntry(-6, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 1, 0.2),
+            new BreachItemSelectionEntry(-5, null, 1, 0.2),
         ]);
 
     /// <summary>Security breach item selection table.</summary>
@@ -149,11 +149,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Security",
         Entries:
         [
-            new(-5, null, 2, 1.0),
-            new(-4, null, 2, 1.0),
-            new(-5, null, 2, 1.0),
-            new(-6, null, 1, 0.2),
-            new(-6, null, 1, 0.2),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-6, null, 1, 0.2),
+            new BreachItemSelectionEntry(-6, null, 1, 0.2),
         ]);
 
     /// <summary>Technological breach item selection table.</summary>
@@ -162,11 +162,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/BreachItemSelectionTables/DA_BreachItemSelection_Technological",
         Entries:
         [
-            new(-6, null, 2, 1.0),
-            new(-5, null, 2, 1.0),
-            new(-5, null, 2, 1.0),
-            new(-4, null, 1, 0.2),
-            new(-7, null, 1, 0.2),
+            new BreachItemSelectionEntry(-6, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-5, null, 2, 1.0),
+            new BreachItemSelectionEntry(-4, null, 1, 0.2),
+            new BreachItemSelectionEntry(-7, null, 1, 0.2),
         ]);
 
     /// <summary>All 8 breach item selection tables.</summary>
@@ -362,7 +362,7 @@ public static class InteractablesCatalog
         AttachmentAlignmentType: 4,
         RequestedLocoState: null,
         HeightThresholdToTriggerCrouch: null,
-        InteractionAnimations: [new(0, -1, null, 0, 0.0)]);
+        InteractionAnimations: [new InteractionAnimationEntry(0, -1, null, 0, 0.0)]);
 
     /// <summary>Scavenge hold interaction animation (<c>DA_InteractionAnimation_ScavengeHold</c>).</summary>
     public static InteractionAnimationDefinition ScavengeHoldInteractionAnimation { get; } = new(
@@ -373,10 +373,10 @@ public static class InteractablesCatalog
         HeightThresholdToTriggerCrouch: 75.0,
         InteractionAnimations:
         [
-            new(0, -1, null, 0, 0.0),
-            new(1, -3, null, 0, 0.0),
-            new(4, -2, null, 0, 0.0),
-            new(3, -2, null, 0, 0.0),
+            new InteractionAnimationEntry(0, -1, null, 0, 0.0),
+            new InteractionAnimationEntry(1, -3, null, 0, 0.0),
+            new InteractionAnimationEntry(4, -2, null, 0, 0.0),
+            new InteractionAnimationEntry(3, -2, null, 0, 0.0),
         ]);
 
     /// <summary>Both interaction animation definitions.</summary>
@@ -392,10 +392,10 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/Puzzles/FloodedPowerhouse/DA_RequiredItemTable_FloodedPowerhousePuzzle_A",
         Entries:
         [
-            new(-5, null, 1, 1, 1.0),
-            new(-2, null, 1, 1, 1.0),
-            new(-3, null, 1, 1, 1.0),
-            new(-4, null, 1, 1, 1.0),
+            new RequiredItemEntry(-5, null, 1, 1, 1.0),
+            new RequiredItemEntry(-2, null, 1, 1, 1.0),
+            new RequiredItemEntry(-3, null, 1, 1, 1.0),
+            new RequiredItemEntry(-4, null, 1, 1, 1.0),
         ]);
 
     /// <summary>Flooded Powerhouse puzzle required item table B.</summary>
@@ -404,10 +404,10 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/Puzzles/FloodedPowerhouse/DA_RequiredItemTable_FloodedPowerhousePuzzle_B",
         Entries:
         [
-            new(-3, null, 3, 3, 1.0),
-            new(-2, null, 3, 3, 1.0),
-            new(-5, null, 3, 3, 1.0),
-            new(-4, null, 12, 12, 1.0),
+            new RequiredItemEntry(-3, null, 3, 3, 1.0),
+            new RequiredItemEntry(-2, null, 3, 3, 1.0),
+            new RequiredItemEntry(-5, null, 3, 3, 1.0),
+            new RequiredItemEntry(-4, null, 12, 12, 1.0),
         ]);
 
     /// <summary>Nightclub puzzle required item table 01.</summary>
@@ -416,11 +416,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/Puzzles/Nightclub/DA_RequiredItemTable_Nightclub_01",
         Entries:
         [
-            new(-3, null, 1, 1, 1.0),
-            new(-4, null, 1, 1, 1.0),
-            new(-5, null, 1, 1, 1.0),
-            new(-6, null, 2, 2, 1.0),
-            new(-2, null, 1, 1, 1.0),
+            new RequiredItemEntry(-3, null, 1, 1, 1.0),
+            new RequiredItemEntry(-4, null, 1, 1, 1.0),
+            new RequiredItemEntry(-5, null, 1, 1, 1.0),
+            new RequiredItemEntry(-6, null, 2, 2, 1.0),
+            new RequiredItemEntry(-2, null, 1, 1, 1.0),
         ]);
 
     /// <summary>Nightclub puzzle required item table 02.</summary>
@@ -429,11 +429,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/Puzzles/Nightclub/DA_RequiredItemTable_Nightclub_02",
         Entries:
         [
-            new(-2, null, 1, 1, 1.0),
-            new(-4, null, 1, 1, 1.0),
-            new(-3, null, 1, 1, 1.0),
-            new(-5, null, 1, 1, 1.0),
-            new(-6, null, 3, 3, 1.0),
+            new RequiredItemEntry(-2, null, 1, 1, 1.0),
+            new RequiredItemEntry(-4, null, 1, 1, 1.0),
+            new RequiredItemEntry(-3, null, 1, 1, 1.0),
+            new RequiredItemEntry(-5, null, 1, 1, 1.0),
+            new RequiredItemEntry(-6, null, 3, 3, 1.0),
         ]);
 
     /// <summary>Nightclub puzzle required item table 03.</summary>
@@ -442,11 +442,11 @@ public static class InteractablesCatalog
         DataAssetPath: "/Game/Pioneer/Interactables/Puzzles/Nightclub/DA_RequiredItemTable_Nightclub_03",
         Entries:
         [
-            new(-2, null, 2, 2, 1.0),
-            new(-3, null, 2, 2, 1.0),
-            new(-4, null, 2, 2, 1.0),
-            new(-5, null, 2, 2, 1.0),
-            new(-6, null, 3, 3, 1.0),
+            new RequiredItemEntry(-2, null, 2, 2, 1.0),
+            new RequiredItemEntry(-3, null, 2, 2, 1.0),
+            new RequiredItemEntry(-4, null, 2, 2, 1.0),
+            new RequiredItemEntry(-5, null, 2, 2, 1.0),
+            new RequiredItemEntry(-6, null, 3, 3, 1.0),
         ]);
 
     /// <summary>All 5 required item tables (2 FloodedPowerhouse, 3 Nightclub).</summary>
