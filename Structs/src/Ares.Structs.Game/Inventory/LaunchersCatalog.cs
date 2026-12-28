@@ -99,7 +99,7 @@ public sealed record LauncherCatalogEntry(
 public static class LaunchersCatalog
 {
     /// <summary>Anti-ARC Medium Launcher (<c>DA_Item_Launcher_AntiArc_Medium_01</c>).</summary>
-    public static LauncherCatalogEntry AntiArcMedium01 { get; } = new LauncherCatalogEntry(
+    public static LauncherCatalogEntry AntiArcMedium01 { get; } = new(
         AssetKey: "Launcher_AntiArc_Medium_01",
         DataAssetPath: "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/DA_Item_Launcher_AntiArc_Medium_01",
         ItemClass: "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/BP_Item_Launcher_AntiArc_Medium_01.BP_Item_Launcher_AntiArc_Medium_01_C",
@@ -144,7 +144,7 @@ public static class LaunchersCatalog
         DisplayTags: ["UI.Crosshair.Firearm.Pistol"]);
 
     /// <summary>Anti-ARC Medium Launcher Ascended (<c>DA_Item_Launcher_AntiArc_Medium_01_Ascended</c>).</summary>
-    public static LauncherCatalogEntry AntiArcMedium01Ascended { get; } = new LauncherCatalogEntry(
+    public static LauncherCatalogEntry AntiArcMedium01Ascended { get; } = new(
         AssetKey: "Launcher_AntiArc_Medium_01_Ascended",
         DataAssetPath: "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Ascended/DA_Item_Launcher_AntiArc_Medium_01_Ascended",
         ItemClass: "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_Medium_01/Ascended/BP_Item_Launcher_AntiArc_Medium_01_Ascended.BP_Item_Launcher_AntiArc_Medium_01_Ascended_C",
@@ -189,7 +189,7 @@ public static class LaunchersCatalog
         DisplayTags: ["UI.Crosshair.Firearm.Pistol"]);
 
     /// <summary>Anti-ARC Single-Shot Launcher (<c>DA_Item_Launcher_AntiArc_SingleShot_01</c>).</summary>
-    public static LauncherCatalogEntry AntiArcSingleShot01 { get; } = new LauncherCatalogEntry(
+    public static LauncherCatalogEntry AntiArcSingleShot01 { get; } = new(
         AssetKey: "Launcher_AntiArc_SingleShot_01",
         DataAssetPath: "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/DA_Item_Launcher_AntiArc_SingleShot_01",
         ItemClass: "/Game/Pioneer/Items/Launchers/Launcher_AntiArc_SingleShot_01/BP_Item_Launcher_AntiArc_SingleShot_01.BP_Item_Launcher_AntiArc_SingleShot_01_C",
@@ -234,7 +234,7 @@ public static class LaunchersCatalog
         DisplayTags: ["UI.Crosshair.Firearm.Pistol"]);
 
     /// <summary>Launcher Ammo (<c>DA_Item_LauncherAmmo</c>).</summary>
-    public static LauncherCatalogEntry LauncherAmmo { get; } = new LauncherCatalogEntry(
+    public static LauncherCatalogEntry LauncherAmmo { get; } = new(
         AssetKey: "LauncherAmmo",
         DataAssetPath: "/Game/Pioneer/Items/Launchers/Shared/Projectiles/LauncherAmmo/DA_Item_LauncherAmmo",
         ItemClass: "/Game/Pioneer/Items/Launchers/Shared/Projectiles/LauncherAmmo/BP_Item_LauncherAmmo.BP_Item_LauncherAmmo_C",

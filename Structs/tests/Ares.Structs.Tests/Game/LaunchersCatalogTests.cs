@@ -10,13 +10,13 @@ public sealed class LaunchersCatalogTests
         Assert.Equal(4, LaunchersCatalog.All.Length);
         Assert.Equal(4, LaunchersCatalog.All.Select(e => e.AssetKey).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(4, LaunchersCatalog.All.Select(e => e.DataAssetPath).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(LaunchersCatalog.All, e =>
+        foreach (LauncherCatalogEntry e in LaunchersCatalog.All)
         {
             Assert.StartsWith("/Game/Pioneer/Items/Launchers/", e.DataAssetPath, StringComparison.Ordinal);
             Assert.EndsWith("_C", e.ItemClass, StringComparison.Ordinal);
             Assert.Equal(2, e.DevelopmentAvailability);
             Assert.True(e.EnablesPrediction);
-        });
+        }
     }
 
     [Fact]
