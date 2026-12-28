@@ -16,6 +16,10 @@ public sealed record ArcWalker(string ArcClass, IReadOnlyList<ArcWalkerBody> Bod
     [AllowNull]
     public IReadOnlyList<ArcWalkerPart> Carried { get; init => field = value ?? []; } = [];
 
+    /// <summary>The shapes of its parts that shots meet, armor included; none in game data extracted before there were any.</summary>
+    [AllowNull]
+    public IReadOnlyList<ArcBodyShape> Shapes { get; init => field = value ?? []; } = [];
+
     /// <summary>What its feet do to those near them; null for one whose feet do nothing, and in game data extracted before there was any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcTrample? Trample { get; init; }

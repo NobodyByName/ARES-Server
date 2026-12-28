@@ -149,6 +149,23 @@ public sealed class WalkerBodyTests
     }
 
     [RealDataFact]
+    public void Every_walker_has_the_shapes_of_its_body_and_of_both_parts_of_each_leg()
+    {
+        ArcWalker[] walkers = [.. RealGameData.Data.ArcWalkers.ByClass.Values];
+        if (walkers.All(walker => walker.Shapes.Count == 0))
+        {
+            Assert.Skip("The game data was extracted before it had the shapes of walking ARCs' parts");
+        }
+
+        Assert.All(walkers, walker =>
+        {
+            HashSet<int> shaped = [.. walker.Shapes.Select(shape => shape.BodyPartId)];
+            Assert.All(walker.Bodies.Where(body => body.Foot is not null), leg => Assert.Superset(new HashSet<int> { leg.PartId, leg.Joint!.ParentPartId }, shaped));
+            Assert.Contains(walker.Bodies[0].PartId, shaped);
+        });
+    }
+
+    [RealDataFact]
     public void The_Bully_stands_on_four_legs_and_carries_a_grenade_launcher_on_its_head()
     {
         if (!RealGameData.Data.ArcWalkers.ByClass.TryGetValue(BullyArc.Class.Class.Class, out ArcWalker? bully))

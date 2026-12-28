@@ -131,6 +131,7 @@ internal sealed class ArcWalkerReader
             ],
             Trample = _trample.Read(classExport),
             BodyHit = _bodyHits.Read(classExport, model, [.. setups.SelectMany(body => Shapes(skeleton, simulated, body))]),
+            Shapes = [.. setups.SelectMany(body => Shapes(skeleton, simulated, body, traced: true))],
         };
     }
 
@@ -147,13 +148,13 @@ internal sealed class ArcWalkerReader
     }
 
     // The shapes of a physics body, which move with the nearest moving body when it is not one itself; none for one that hangs from none.
-    private static IEnumerable<ArcBodyShape> Shapes(IReadOnlyList<SkeletonBone> skeleton, HashSet<string> simulated, PropertyBag setup)
+    private static IEnumerable<ArcBodyShape> Shapes(IReadOnlyList<SkeletonBone> skeleton, HashSet<string> simulated, PropertyBag setup, bool traced = false)
     {
         string name = setup.Get<string>("BoneName");
         int bone = Enumerable.Range(0, skeleton.Count).First(index => skeleton[index].Name == name);
         if (simulated.Contains(name))
         {
-            return ArcBodyHitReader.Shapes(setup).Select(points => new ArcBodyShape(bone, bone, points));
+            return ArcBodyHitReader.Shapes(setup, traced: traced).Select(points => new ArcBodyShape(bone, bone, points));
         }
 
         if (Above(skeleton, simulated, bone) is not { } body)
@@ -162,7 +163,7 @@ internal sealed class ArcWalkerReader
         }
 
         Transform place = Relative(skeleton, bone, body);
-        return ArcBodyHitReader.Shapes(setup).Select(points => new ArcBodyShape(bone, body,
+        return ArcBodyHitReader.Shapes(setup, traced: traced).Select(points => new ArcBodyShape(bone, body,
             [.. points.Select(point => TransformMath.Compose(new Transform(Quaternion.Identity, point, new Vector3D(1, 1, 1)), place).Translation)]));
     }
 
