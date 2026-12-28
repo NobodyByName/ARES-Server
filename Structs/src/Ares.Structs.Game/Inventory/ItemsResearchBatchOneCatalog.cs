@@ -63,105 +63,105 @@ public static class ItemsResearchBatchOneCatalog
     /// <summary>All 15 extracted <c>DA_Persistence_Research_Ascended_*</c> definitions.</summary>
     public static ImmutableArray<ResearchBatchOnePersistenceDefinition> PersistenceAssets { get; } =
     [
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_AntiShield",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_AntiShield/DA_Persistence_Research_Ascended_AntiShield",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_AntiShield",
             AssetId: 1120274981),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_AntiWeakPoint",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_AntiWeakPoint/DA_Persistence_Research_Ascended_AntiWeakPoint",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_AntiWeakPoint",
             AssetId: 660474078),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_BurstFire",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_BurstFire/DA_Persistence_Research_Ascended_BurstFire",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_BurstFire",
             AssetId: 1071717430),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_ChargedBurst",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_ChargedBurst/DA_Persistence_Research_Ascended_ChargedBurst",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_ChargedBurst",
             AssetId: 1360195619),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_DrumMag",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_DrumMag/DA_Persistence_Research_Ascended_DrumMag",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_DrumMag",
             AssetId: -1071320066),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_IncendiaryGrenades",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryGrenades/DA_Persistence_Research_Ascended_IncendiaryGrenades",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_IncendiaryGrenades",
             AssetId: 797011751),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_IncendiaryRounds",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryRounds/DA_Persistence_Research_Ascended_IncendiaryRounds",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_IncendiaryRounds",
             AssetId: 2120838292),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_IncreasedBurst",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_IncreasedBurst/DA_Persistence_Research_Ascended_IncreasedBurst",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_IncreasedBurst",
             AssetId: 1199315081),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_RampingDamage",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_RampingDamage/DA_Persistence_Research_Ascended_RampingDamage",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_RampingDamage",
             AssetId: 1685415852),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_Scoped",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_Scoped/DA_Persistence_Research_Ascended_Scoped",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_Scoped",
             AssetId: -1396333213),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_SemiAuto",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_SemiAuto/DA_Persistence_Research_Ascended_SemiAuto",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_SemiAuto",
             AssetId: -591000325),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_SlugRounds",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_SlugRounds/DA_Persistence_Research_Ascended_SlugRounds",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_SlugRounds",
             AssetId: -1721999567),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_SprintShooting",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_SprintShooting/DA_Persistence_Research_Ascended_SprintShooting",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_SprintShooting",
             AssetId: 1724523134),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_StraightBolt",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_StraightBolt/DA_Persistence_Research_Ascended_StraightBolt",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
             SerialSize: 24,
             IdentifierTag: "Online.Item.Research.Ascended_StraightBolt",
             AssetId: 1177675775),
-        new(
+        new ResearchBatchOnePersistenceDefinition(
             Name: "DA_Persistence_Research_Ascended_XRounds",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_XRounds/DA_Persistence_Research_Ascended_XRounds",
             ClassImport: "ScriptImport:3a2e3362c240f94b",
@@ -173,7 +173,7 @@ public static class ItemsResearchBatchOneCatalog
     /// <summary>All 15 extracted <c>DA_UIMetaData_Research_Ascended_*</c> definitions.</summary>
     public static ImmutableArray<ResearchBatchOneUiMetaDataDefinition> UiMetaDataAssets { get; } =
     [
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_AntiShield",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_AntiShield/DA_UIMetaData_Research_Ascended_AntiShield",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -196,7 +196,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_AntiShield/T_UI_Icon_Research_Ascended_AntiShield.T_UI_Icon_Research_Ascended_AntiShield",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -206,7 +206,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_AntiWeakPoint",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_AntiWeakPoint/DA_UIMetaData_Research_Ascended_AntiWeakPoint",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -229,7 +229,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_AntiWeakPoint/T_UI_Icon_Research_Ascended_AntiWeakPoint.T_UI_Icon_Research_Ascended_AntiWeakPoint",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -239,7 +239,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_BurstFire",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_BurstFire/DA_UIMetaData_Research_Ascended_BurstFire",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -262,7 +262,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_BurstFire/T_UI_Icon_Research_Ascended_BurstFire.T_UI_Icon_Research_Ascended_BurstFire",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -272,7 +272,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_ChargedBurst",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_ChargedBurst/DA_UIMetaData_Research_Ascended_ChargedBurst",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -295,7 +295,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_ChargedBurst/T_UI_Icon_Research_Ascended_ChargedBurst.T_UI_Icon_Research_Ascended_ChargedBurst",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -305,7 +305,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_DrumMag",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_DrumMag/DA_UIMetaData_Research_Ascended_DrumMag",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -328,7 +328,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_DrumMag/T_UI_Icon_Research_Ascended_DrumMag.T_UI_Icon_Research_Ascended_DrumMag",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -338,7 +338,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_IncendiaryGrenades",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryGrenades/DA_UIMetaData_Research_Ascended_IncendiaryGrenades",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -361,7 +361,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryGrenades/T_UI_Icon_Research_Ascended_IncendiaryGrenades.T_UI_Icon_Research_Ascended_IncendiaryGrenades",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -371,7 +371,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_IncendiaryRounds",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryRounds/DA_UIMetaData_Research_Ascended_IncendiaryRounds",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -394,7 +394,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_IncendiaryRounds/T_UI_Icon_Research_Ascended_IncendiaryRounds.T_UI_Icon_Research_Ascended_IncendiaryRounds",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -404,7 +404,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_IncreasedBurst",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_IncreasedBurst/DA_UIMetaData_Research_Ascended_IncreasedBurst",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -427,7 +427,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_IncreasedBurst/T_UI_Icon_Research_Ascended_IncreasedBurst.T_UI_Icon_Research_Ascended_IncreasedBurst",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -437,7 +437,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_RampingDamage",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_RampingDamage/DA_UIMetaData_Research_Ascended_RampingDamage",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -460,7 +460,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_RampingDamage/T_UI_Icon_Research_Ascended_RampingDamage.T_UI_Icon_Research_Ascended_RampingDamage",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -470,7 +470,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_Scoped",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_Scoped/DA_UIMetaData_Research_Ascended_Scoped",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -493,7 +493,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_Scoped/T_UI_Icon_Research_Ascended_Scoped.T_UI_Icon_Research_Ascended_Scoped",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -503,7 +503,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_SemiAuto",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_SemiAuto/DA_UIMetaData_Research_Ascended_SemiAuto",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -526,7 +526,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_SemiAuto/T_UI_Icon_Research_Ascended_SemiAuto.T_UI_Icon_Research_Ascended_SemiAuto",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -536,7 +536,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_SlugRounds",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_SlugRounds/DA_UIMetaData_Research_Ascended_SlugRounds",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -559,7 +559,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_SlugRounds/T_UI_Icon_Research_Ascended_SlugRounds.T_UI_Icon_Research_Ascended_SlugRounds",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -569,7 +569,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_SprintShooting",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_SprintShooting/DA_UIMetaData_Research_Ascended_SprintShooting",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -592,7 +592,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_SprintShooting/T_UI_Icon_Research_Ascended_SprintShooting.T_UI_Icon_Research_Ascended_SprintShooting",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -602,7 +602,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_StraightBolt",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_StraightBolt/DA_UIMetaData_Research_Ascended_StraightBolt",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -625,7 +625,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_StraightBolt/T_UI_Icon_Research_Ascended_StraightBolt.T_UI_Icon_Research_Ascended_StraightBolt",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
@@ -635,7 +635,7 @@ public static class ItemsResearchBatchOneCatalog
                     DescriptionTextSource: null,
                     ModifierValue: 0),
             ]),
-        new(
+        new ResearchBatchOneUiMetaDataDefinition(
             Name: "DA_UIMetaData_Research_Ascended_XRounds",
             PackagePath: "/Game/Pioneer/Items/Research/Ascended_XRounds/DA_UIMetaData_Research_Ascended_XRounds",
             OuterClassImport: "ScriptImport:2b79c39079edd6b7",
@@ -658,7 +658,7 @@ public static class ItemsResearchBatchOneCatalog
             BigIconPath: "/Game/Pioneer/Items/Research/Ascended_XRounds/T_UI_Icon_Research_Ascended_XRounds.T_UI_Icon_Research_Ascended_XRounds",
             Traits:
             [
-                new(
+                new ResearchBatchOneTraitDefinition(
                     DisplayType: 1,
                     HeaderTextNamespace: null,
                     HeaderTextKey: null,
