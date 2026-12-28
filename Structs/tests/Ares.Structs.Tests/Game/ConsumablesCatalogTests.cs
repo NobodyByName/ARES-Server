@@ -10,16 +10,16 @@ public sealed class ConsumablesCatalogTests
         Assert.Equal(6, ConsumablesCatalog.All.Count);
         Assert.Equal(6, ConsumablesCatalog.All.Select(e => e.AssetKey).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(6, ConsumablesCatalog.All.Select(e => e.DataAssetPath).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(ConsumablesCatalog.All, e =>
+        foreach (ConsumableCatalogEntry entry in ConsumablesCatalog.All)
         {
-            Assert.StartsWith("/Game/Pioneer/Items/", e.DataAssetPath, StringComparison.Ordinal);
-            Assert.EndsWith("_C", e.ItemClass, StringComparison.Ordinal);
-            Assert.EndsWith("_C", e.ItemActorClass, StringComparison.Ordinal);
-            Assert.NotNull(e.ReleaseTag);
-            Assert.NotNull(e.DropTags);
-            Assert.NotNull(e.DisplayTags);
-            Assert.NotNull(e.UndecodedEffectPaths);
-        });
+            Assert.StartsWith("/Game/Pioneer/Items/", entry.DataAssetPath, StringComparison.Ordinal);
+            Assert.EndsWith("_C", entry.ItemClass, StringComparison.Ordinal);
+            Assert.EndsWith("_C", entry.ItemActorClass, StringComparison.Ordinal);
+            Assert.NotNull(entry.ReleaseTag);
+            Assert.NotNull(entry.DropTags);
+            Assert.NotNull(entry.DisplayTags);
+            Assert.NotNull(entry.UndecodedEffectPaths);
+        }
     }
 
     [Fact]

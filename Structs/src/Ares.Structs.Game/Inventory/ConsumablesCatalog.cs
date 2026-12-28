@@ -80,7 +80,7 @@ public sealed record ConsumableCatalogEntry(
 public static class ConsumablesCatalog
 {
     /// <summary>Adrenaline Shot (<c>DA_Item_AdrenalinShot</c>).</summary>
-    public static ConsumableCatalogEntry AdrenalinShot { get; } = new ConsumableCatalogEntry(
+    public static ConsumableCatalogEntry AdrenalinShot { get; } = new(
         AssetKey: "AdrenalinShot",
         DataAssetPath: "/Game/Pioneer/Items/_GENERATED_/SimpleConsumable/AdrenalinShot/DA_Item_AdrenalinShot",
         ItemClass: "/Game/Pioneer/Items/_GENERATED_/SimpleConsumable/AdrenalinShot/BP_Item_AdrenalinShot.BP_Item_AdrenalinShot_C",
@@ -126,7 +126,7 @@ public static class ConsumablesCatalog
         UndecodedEffectPaths: []);
 
     /// <summary>Agave Juice (<c>DA_Item_Consumable_AgaveJuice</c>).</summary>
-    public static ConsumableCatalogEntry AgaveJuice { get; } = new ConsumableCatalogEntry(
+    public static ConsumableCatalogEntry AgaveJuice { get; } = new(
         AssetKey: "AgaveJuice",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/AgaveJuice/DA_Item_Consumable_AgaveJuice",
         ItemClass: "/Game/Pioneer/Items/Consumables/AgaveJuice/BP_Item_Consumable_AgaveJuice.BP_Item_Consumable_AgaveJuice_C",
@@ -163,7 +163,7 @@ public static class ConsumablesCatalog
         UndecodedEffectPaths: ["/Game/Pioneer/Items/Consumables/AgaveJuice/GE_Consumable_AgaveJuice"]);
 
     /// <summary>Fruit Mix (<c>DA_Item_Consumable_FruitMix</c>).</summary>
-    public static ConsumableCatalogEntry FruitMix { get; } = new ConsumableCatalogEntry(
+    public static ConsumableCatalogEntry FruitMix { get; } = new(
         AssetKey: "FruitMix",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/FruitMix/DA_Item_Consumable_FruitMix",
         ItemClass: "/Game/Pioneer/Items/Consumables/FruitMix/BP_Item_Consumable_FruitMix.BP_Item_Consumable_FruitMix_C",
@@ -189,7 +189,7 @@ public static class ConsumablesCatalog
         UndecodedEffectPaths: ["/Game/Pioneer/Items/Consumables/FruitMix/GE_Consumable_FruitMix"]);
 
     /// <summary>Vita Spray (<c>DA_Item_HealthSpray</c>).</summary>
-    public static ConsumableCatalogEntry VitaSpray { get; } = new ConsumableCatalogEntry(
+    public static ConsumableCatalogEntry VitaSpray { get; } = new(
         AssetKey: "VitaSpray_01",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/VitaSpray_01/DA_Item_HealthSpray",
         ItemClass: "/Game/Pioneer/Items/Consumables/VitaSpray_01/BP_Item_HealthSpray.BP_Item_HealthSpray_C",
@@ -215,7 +215,7 @@ public static class ConsumablesCatalog
         UndecodedEffectPaths: []);
 
     /// <summary>Defibrillator (<c>DA_Item_Defibrillator</c>).</summary>
-    public static ConsumableCatalogEntry Defibrillator { get; } = new ConsumableCatalogEntry(
+    public static ConsumableCatalogEntry Defibrillator { get; } = new(
         AssetKey: "Defib",
         DataAssetPath: "/Game/Pioneer/Items/Consumables/Defib/DA_Item_Defibrillator",
         ItemClass: "/Game/Pioneer/Items/Consumables/Defib/BP_Item_Defibrillator.BP_Item_Defibrillator_C",
@@ -241,7 +241,7 @@ public static class ConsumablesCatalog
         UndecodedEffectPaths: []);
 
     /// <summary>Integrated Defibrillator (<c>DA_Item_IntegratedDefibrillator</c>).</summary>
-    public static ConsumableCatalogEntry IntegratedDefibrillator { get; } = new ConsumableCatalogEntry(
+    public static ConsumableCatalogEntry IntegratedDefibrillator { get; } = new(
         AssetKey: "IntegratedDefibrilator",
         DataAssetPath: "/Game/Pioneer/Items/Augment/Shared/IntegratedItems/IntegratedDefibrilator/DA_Item_IntegratedDefibrillator",
         ItemClass: "/Game/Pioneer/Items/Augment/Shared/IntegratedItems/IntegratedDefibrilator/BP_Item_IntegratedDefibrillator.BP_Item_IntegratedDefibrillator_C",
