@@ -12,10 +12,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-14-0-0"></a>Torch Ginger | Not implemented |  |
-| <a id="content-root-14-0-1"></a>Apricot | Not implemented |  |
-| <a id="content-root-14-0-2"></a>Lemon Tree | Not implemented |  |
-| <a id="content-root-14-0-3"></a>Olive | Not implemented |  |
+| <a id="content-root-14-0-0"></a>Torch Ginger | Present | Not yet shown in a live run. |
+| <a id="content-root-14-0-1"></a>Apricot | Present | A kick makes the fruit fall to the ground, which is not yet shown in a live run. How many trees bear fruit and how much falls are guesses. |
+| <a id="content-root-14-0-2"></a>Lemon Tree | Present | A kick makes the fruit fall to the ground, which is not yet shown in a live run. How many trees bear fruit and how much falls are guesses. |
+| <a id="content-root-14-0-3"></a>Olive | Present | A kick makes the fruit fall to the ground, which is not yet shown in a live run. How many trees bear fruit and how much falls are guesses. |
 | <a id="content-root-14-0-4"></a>Candle Berries | Present | The berries go straight into the backpack and disappear from the bush for everyone, which is not yet shown in a live run. How many bushes there are is a guess. |
 | <a id="content-root-14-0-5"></a>Rover 01 | Present | Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-6"></a>Rocketparts 01 A Lid | Present | Can be searched on Spaceport and Stella Montis; not yet shown in a live run. Drop rates are provisional. |

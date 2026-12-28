@@ -157,10 +157,10 @@ Loot files of your own can leave a raid without printers, or without a code. The
 has a warning that names the missing codes. Add the chance `Loot.Container.CodePrinter` to `loot-spawn.json` and the pools of
 the four tags to `loot-contents.json`, as in the files ARES comes with.
 
-### Snow piles, candleberries and bird nests
+### Snow piles, plants, fruit trees and bird nests
 
-Snow piles and candleberry bushes have no loot screen. What they hold goes into the backpack when the raider has finished
-collecting, and what doesn't fit stays for the next search.
+Snow piles and plants have no loot screen. What they hold goes into the backpack when the raider has finished collecting, and
+what doesn't fit stays for the next search. Fruit falls off its tree instead.
 
 - **Snow piles** are where the map places them, in Cold Snap (`Loot.Container.SnowPile`) and Snowblind
   (`Loot.Container.SnowPileBlizzard`). Frozen Trail has some in every raid. The game files set two or three stacks. What is in
@@ -169,6 +169,14 @@ collecting, and what doesn't fit stays for the next search.
   files say.
 - **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
   How many bushes there are is a guess. Picked berries disappear for everyone, and the bare bush stays.
+- **Torch ginger, agave, mushrooms, moss and resin** grow in every raid. A plant gives one, and is gone for everyone once it was
+  picked.
+- **Apricot, lemon and olive trees** stand on the Dam (apricots only), the Buried City, the Spaceport, the Blue Gate and Riven
+  Tides (apricots only). Olives grow only at the Blue Gate. A raider kicks the tree, and the fruit falls to the ground, where
+  anyone can pick it up. The game files say where on each tree it falls from, and that a tree bears nothing more in the raid. How
+  many trees bear fruit (one in four, the tags `Socket.LootContainer.Nature.Apricot`, `.Lemon` and `.Olive` in
+  `loot-spawn.json`) and how much falls (one to three, in `typePools`) are guesses. Game data extracted before ARES read those
+  places leaves the trees bare, with a warning in the raid's log.
 - **Bird nests** are in every raid on the Buried City and the Blue Gate. They hold the trinkets that the game files mark for
   nests. Bird City has more of them; how many more is a guess, set in `conditionChances`.
 

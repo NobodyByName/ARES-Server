@@ -198,6 +198,16 @@ public sealed class RaidGameData
     /// <summary>Whether Powered Descenders can only be carried, because the game data is older than their thrust.</summary>
     public bool LacksDescenderThrust => Data.Items.GadgetItems.All(gadget => gadget.Descender is null);
 
+    /// <summary>Whether the map has fruit trees that bear nothing, because the game data is older than the places their fruit falls from.</summary>
+    public bool LacksFruitPlaces
+    {
+        get
+        {
+            HashSet<string> lacking = [.. Data.Loot.ContainerClasses.Where(LootSocketClasses.LacksPlaces).Select(type => type.Container.Class)];
+            return lacking.Count > 0 && Map.LootSockets.Any(socket => LootSocketClasses.Candidates(Data.Loot, socket, Map.LootSocketMeshes).Any(candidate => lacking.Contains(candidate.Class)));
+        }
+    }
+
     /// <summary>Whether no wind blows on the Frigate of a raid under a map condition, because the game data is older than its wind.</summary>
     /// <param name="condition">The map condition, or null for a regular raid.</param>
     /// <returns>True when a Frigate comes to the map without its wind.</returns>

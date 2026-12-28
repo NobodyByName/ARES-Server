@@ -12418,22 +12418,26 @@ globalThis.AresContent = {
             {
               "name": "Torch Ginger",
               "technical": "DA_LootContainer_TorchGinger",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run."
             },
             {
               "name": "Apricot",
               "technical": "DA_LootContainer_Apricot",
-              "status": "missing"
+              "status": "present",
+              "note": "A kick makes the fruit fall to the ground, which is not yet shown in a live run. How many trees bear fruit and how much falls are guesses."
             },
             {
               "name": "Lemon Tree",
               "technical": "DA_LootContainer_LemonTree",
-              "status": "missing"
+              "status": "present",
+              "note": "A kick makes the fruit fall to the ground, which is not yet shown in a live run. How many trees bear fruit and how much falls are guesses."
             },
             {
               "name": "Olive",
               "technical": "DA_LootContainer_Olive",
-              "status": "missing"
+              "status": "present",
+              "note": "A kick makes the fruit fall to the ground, which is not yet shown in a live run. How many trees bear fruit and how much falls are guesses."
             },
             {
               "name": "Candle Berries",

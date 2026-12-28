@@ -260,6 +260,15 @@ if (raidData.LacksFrigateCannon(condition))
     });
 }
 
+if (raidData.LacksFruitPlaces)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the fruit trees bear nothing: the game data does not hold where their fruit falls from; extract the game data again",
+        ["file"] = GameTables.LootContainerClasses,
+    });
+}
+
 if (raidData.LacksFlashFreezes)
 {
     log.Write(new JsonObject
