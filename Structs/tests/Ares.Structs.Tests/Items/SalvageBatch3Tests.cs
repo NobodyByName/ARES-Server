@@ -8,7 +8,7 @@ public sealed class SalvageBatch3Tests
     public void All_ContainsTenExtractedItems()
     {
         Assert.Equal(10, SalvageBatch3Catalog.All.Count);
-        Assert.All(SalvageBatch3Catalog.All, static item =>
+        foreach (SalvageBatch3ItemDefinition item in SalvageBatch3Catalog.All)
         {
             Assert.Equal(14, item.ItemCategory);
             Assert.Equal(12, item.Purpose);
@@ -17,7 +17,7 @@ public sealed class SalvageBatch3Tests
             Assert.NotEmpty(item.DialogueObjectTag);
             Assert.NotEmpty(item.Tags);
             Assert.NotEmpty(item.InventoryItemTypeTags);
-        });
+        }
     }
 
     [Fact]
