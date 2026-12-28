@@ -52,6 +52,18 @@ internal static class EndOfRoundInventory
         List<object?> trees = [];
         double weight = 0;
 
+        int weapon0 = parsed.Branches.TryGetValue(places.MainWeapon, out IReadOnlyList<InventoryItem?>? main) && main.Count > 0 ? AddTree(main[0]) : EmptySlotIndex;
+        int weapon1 = parsed.Branches.TryGetValue(places.SecondaryWeapon, out IReadOnlyList<InventoryItem?>? secondary) && secondary.Count > 0 ? AddTree(secondary[0]) : EmptySlotIndex;
+        int armor = parsed.Branches.TryGetValue(places.Shield, out IReadOnlyList<InventoryItem?>? shield) && shield.Count > 0 ? AddTree(shield[0]) : EmptySlotIndex;
+        object?[] backpack = AddBranch(places.Backpack);
+        object?[] belt = AddBranch(places.QuickUse);
+        IReadOnlyList<long> extra = rules.ExtraBranches(frameAssetId);
+        object?[] auxiliary = extra.Count > 0 ? AddBranch(extra[0]) : [];
+        object?[] safePockets = AddBranch(places.SafePockets);
+
+        return Snapshot(frameAssetId, augmentAssetId ?? 0L, [.. trees], weapon0, weapon1, armor, backpack, belt, auxiliary, safePockets,
+            weight, rules.MaximumWeight(augmentAssetId));
+
         int AddTree(InventoryItem? item)
         {
             if (item is null)
@@ -59,9 +71,7 @@ internal static class EndOfRoundInventory
                 return EmptySlotIndex;
             }
 
-            IReadOnlyList<InventoryItem?>? mods = parsed.Mods.TryGetValue(item.InstanceId, out IReadOnlyList<InventoryItem?>? installed)
-                ? installed
-                : null;
+            IReadOnlyList<InventoryItem?>? mods = parsed.Mods.GetValueOrDefault(item.InstanceId);
             int index = trees.Count;
             trees.Add(BuildTree(item, mods, rules, ref weight));
             return index;
@@ -74,29 +84,8 @@ internal static class EndOfRoundInventory
                 return [];
             }
 
-            List<object?> indices = [];
-            foreach (InventoryItem? item in branch)
-            {
-                if (item is not null)
-                {
-                    indices.Add(AddTree(item));
-                }
-            }
-
-            return [.. indices];
+            return [.. branch.Where(static item => item is not null).Select(object? (item) => AddTree(item))];
         }
-
-        int weapon0 = parsed.Branches.TryGetValue(places.MainWeapon, out IReadOnlyList<InventoryItem?>? main) && main is not null ? AddTree(main.FirstOrDefault()) : EmptySlotIndex;
-        int weapon1 = parsed.Branches.TryGetValue(places.SecondaryWeapon, out IReadOnlyList<InventoryItem?>? secondary) && secondary is not null ? AddTree(secondary.FirstOrDefault()) : EmptySlotIndex;
-        int armor = parsed.Branches.TryGetValue(places.Shield, out IReadOnlyList<InventoryItem?>? shield) && shield is not null ? AddTree(shield.FirstOrDefault()) : EmptySlotIndex;
-        object?[] backpack = AddBranch(places.Backpack);
-        object?[] belt = AddBranch(places.QuickUse);
-        IReadOnlyList<long> extra = rules.ExtraBranches(frameAssetId);
-        object?[] auxiliary = extra.Count > 0 ? AddBranch(extra[0]) : [];
-        object?[] safePockets = AddBranch(places.SafePockets);
-
-        return Snapshot(frameAssetId, augmentAssetId ?? 0L, [.. trees], weapon0, weapon1, armor, backpack, belt, auxiliary, safePockets,
-            weight, rules.MaximumWeight(augmentAssetId));
     }
 
     private static Dictionary<string, object?> ExtractionSnapshot(
@@ -104,6 +93,23 @@ internal static class EndOfRoundInventory
         RaidInventory inventory,
         LoadoutDefinitions rules)
     {
+        if (player.Member.End is not { Items: { } carried })
+        {
+            return Snapshot(
+                inventory.FrameAssetId,
+                0L,
+                [],
+                EmptySlotIndex,
+                EmptySlotIndex,
+                EmptySlotIndex,
+                [],
+                [],
+                [],
+                [],
+                0,
+                rules.MaximumWeight(null));
+        }
+
         List<object?> trees = [];
         long? survivingAugment = null;
         int weapon0 = EmptySlotIndex;
@@ -114,41 +120,38 @@ internal static class EndOfRoundInventory
         List<object?> safePockets = [];
         double weight = 0;
 
-        if (player.Member.End is { Items: { } carried })
+        foreach (CarriedItem entry in carried)
         {
-            foreach (CarriedItem entry in carried)
+            if (entry.Place == CarriedPlaces.Augment)
             {
-                if (entry.Place == CarriedPlaces.Augment)
-                {
-                    survivingAugment = entry.Item.GameAssetId;
-                    continue;
-                }
+                survivingAugment = entry.Item.GameAssetId;
+                continue;
+            }
 
-                InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(mod => (InventoryItem?)mod.Item)] : null;
-                int index = trees.Count;
-                trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
+            InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(InventoryItem? (mod) => mod.Item)] : null;
+            int index = trees.Count;
+            trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
 
-                switch (entry.Place)
-                {
-                    case CarriedPlaces.MainWeapon:
-                        weapon0 = index;
-                        break;
-                    case CarriedPlaces.SecondaryWeapon:
-                        weapon1 = index;
-                        break;
-                    case CarriedPlaces.Shield:
-                        armor = index;
-                        break;
-                    case CarriedPlaces.Backpack:
-                        backpack.Add(index);
-                        break;
-                    case CarriedPlaces.QuickUse:
-                        belt.Add(index);
-                        break;
-                    case CarriedPlaces.SafePockets:
-                        safePockets.Add(index);
-                        break;
-                }
+            switch (entry.Place)
+            {
+                case CarriedPlaces.MainWeapon:
+                    weapon0 = index;
+                    break;
+                case CarriedPlaces.SecondaryWeapon:
+                    weapon1 = index;
+                    break;
+                case CarriedPlaces.Shield:
+                    armor = index;
+                    break;
+                case CarriedPlaces.Backpack:
+                    backpack.Add(index);
+                    break;
+                case CarriedPlaces.QuickUse:
+                    belt.Add(index);
+                    break;
+                case CarriedPlaces.SafePockets:
+                    safePockets.Add(index);
+                    break;
             }
         }
 
@@ -188,32 +191,46 @@ internal static class EndOfRoundInventory
             }
         }
 
+        bool keepSafePocket = player.Raid.GameData.PlayerDowned.KeepSafePocketOnDeath || player.Member.Left;
+        if (!keepSafePocket || player.Member.End is not { Items: { } carried })
+        {
+            return Snapshot(
+                inventory.FrameAssetId,
+                survivingAugment ?? 0L,
+                [],
+                EmptySlotIndex,
+                EmptySlotIndex,
+                EmptySlotIndex,
+                [],
+                [],
+                [],
+                [],
+                0,
+                rules.MaximumWeight(survivingAugment));
+        }
+
         List<object?> trees = [];
         List<object?> safePocketIndices = [];
         double weight = 0;
 
-        bool keepSafePocket = player.Raid.GameData.PlayerDowned.KeepSafePocketOnDeath || player.Member.Left;
-        if (keepSafePocket && player.Member.End is { Items: { } carried })
+        foreach (CarriedItem entry in carried)
         {
-            foreach (CarriedItem entry in carried)
+            if (entry.Place != CarriedPlaces.SafePockets)
             {
-                if (entry.Place != CarriedPlaces.SafePockets)
-                {
-                    continue;
-                }
-
-                // Never include items marked destroyed with their owner in player-downed.json.
-                ushort usableIndex = checked((ushort)rules.UsableIndex(entry.Item.GameAssetId));
-                if (usableIndex < catalog.All.Length
-                    && death.ItemsDestroyedWithOwner.Contains(catalog.All[usableIndex].TechnicalName, StringComparer.Ordinal))
-                {
-                    continue;
-                }
-
-                InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(mod => (InventoryItem?)mod.Item)] : null;
-                safePocketIndices.Add(trees.Count);
-                trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
+                continue;
             }
+
+            // Never include items marked destroyed with their owner in player-downed.json.
+            ushort usableIndex = checked((ushort)rules.UsableIndex(entry.Item.GameAssetId));
+            if (usableIndex < catalog.All.Length
+                && death.ItemsDestroyedWithOwner.Contains(catalog.All[usableIndex].TechnicalName, StringComparer.Ordinal))
+            {
+                continue;
+            }
+
+            InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(InventoryItem? (mod) => mod.Item)] : null;
+            safePocketIndices.Add(trees.Count);
+            trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
         }
 
         return Snapshot(
@@ -233,10 +250,9 @@ internal static class EndOfRoundInventory
 
     private static Dictionary<string, object?> BuildTree(InventoryItem root, IReadOnlyList<InventoryItem?>? mods, LoadoutDefinitions rules, ref double weight)
     {
-        List<object?> items = [];
-        List<object?> slots = [];
         // Reserve slot 0 for the root item so mod indices are 1..N.
-        items.Add(null);
+        List<object?> items = [null];
+        List<object?> slots = [];
 
         if (mods is not null)
         {
@@ -264,9 +280,10 @@ internal static class EndOfRoundInventory
         items[0] = ItemData(root, rootGuid, [.. slots]);
         weight += rules.ItemWeight(root.GameAssetId) * root.Amount;
 
+        object?[] itemArray = [.. items];
         return new Dictionary<string, object?>
         {
-            ["Items"] = items.ToArray(),
+            ["Items"] = itemArray,
         };
     }
 
