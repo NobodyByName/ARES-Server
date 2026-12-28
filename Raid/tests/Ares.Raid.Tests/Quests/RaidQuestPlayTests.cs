@@ -64,6 +64,8 @@ public sealed class RaidQuestPlayTests
     private const int Demolition = 6;
     private const int GrenadeWasp = 61;
     private const int OtherwiseWasp = 62;
+    private const int Secret = 7;
+    private const int FindYard = 71;
 
     // More goals than a client's four lists hold, and more objects for one goal than it takes as usable.
     private const int Laps = (4 * PropertyCodec.MaxArrayElements) + 8;
@@ -237,6 +239,35 @@ public sealed class RaidQuestPlayTests
         Assert.Equal([new QuestProgress(Errand, UseRadio, 1), new QuestProgress(Errand, GoToYard, 1), new QuestProgress(Errand, UseSwitch, 1)], player.Member.End!.Quests);
         raid.Run(1);
         Assert.False(player.Raid.Quests.Counts(player.Member.Id));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hidden_quest_counts_without_a_word_to_the_client_and_whoever_of_the_squad_goes_there(bool squadmate)
+    {
+        ScriptedRaiders raid = Party([Secret, Errand], out ScriptedPlayer player, out ScriptedPlayer mate);
+        Assert.Equal([UseRadio, GoToYard, UseSwitch], List(Assert.Single(Told(player)), PropertyNames.BoolObjectiveKeys));
+        player.Sent.Clear();
+
+        raid.StandAt(squadmate ? mate : player, YardPlace);
+        raid.Run(1);
+
+        Assert.Equal((1, 1), player.Member.Quests.Amount(FindYard));
+        Assert.Empty(Told(player));
+        Assert.True(player.Member.Vitals.Kill());
+        Assert.Equal([new QuestProgress(Secret, FindYard, 1)], player.Member.End!.Quests);
+    }
+
+    [Fact]
+    public void A_client_whose_only_quest_is_hidden_is_told_of_none()
+    {
+        ScriptedRaiders raid = Party([Secret], out ScriptedPlayer player, out _);
+        raid.StandAt(player, YardPlace);
+        raid.Run(1);
+
+        Assert.Equal((1, 1), player.Member.Quests.Amount(FindYard));
+        Assert.Empty(Told(player));
     }
 
     [Fact]
@@ -479,6 +510,7 @@ public sealed class RaidQuestPlayTests
                 TestQuests.Group(60, QuestObjectiveNodeKinds.AllOf, GrenadeWasp, OtherwiseWasp),
                 TestQuests.Goal(GrenadeWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, Grenade.AssetId.ToString(CultureInfo.InvariantCulture))),
                 TestQuests.Goal(OtherwiseWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
+            TestQuests.HiddenQuest(Secret, [], TestQuests.Goal(FindYard, QuestActionTypes.VisitPoi, 1, (QuestGoals.Place, "5"), (QuestGoals.Squad, QuestGoals.Yes))),
             TestQuests.Quest(Marathon, [],
             [
                 TestQuests.Group(40, QuestObjectiveNodeKinds.AllOf, [.. Enumerable.Range(FirstLap, Laps)]),

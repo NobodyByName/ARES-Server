@@ -220,7 +220,7 @@ public sealed partial class RaidWorld
         if (!Quests.Counts(player.Id))
         {
             Quests.Join(new QuestMember(player.Id, player.Party, player.Quests));
-            int leftOut = WorldState.QuestGoalsLeftOut(player.Quests.Goals);
+            int leftOut = WorldState.QuestGoalsLeftOut(player.Quests.Shown);
             if (leftOut > 0)
             {
                 QuestGoalsLeftOut.Add((player.Id, leftOut));
