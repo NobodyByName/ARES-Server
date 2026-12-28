@@ -63,7 +63,7 @@ public static class ItemsCharacterExpressionsBatchOneCatalog
 {
     /// <summary>The extracted <c>DA_CharacterExpression_TreeRootItem</c> definition in batch 1.</summary>
     public static ImmutableArray<CharacterExpressionBatchOneTreeRootDefinition> TreeRoots { get; } = [
-        new(
+        new CharacterExpressionBatchOneTreeRootDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/DA_CharacterExpression_TreeRootItem",
             AssetName: "DA_CharacterExpression_TreeRootItem",
             CharacterExpressionWheelSlotAsset01: null,
@@ -76,168 +76,168 @@ public static class ItemsCharacterExpressionsBatchOneCatalog
 
     /// <summary>All 14 extracted character expression slot definitions (1 knockout animation slot and 13 action slots) in batch 1.</summary>
     public static ImmutableArray<CharacterExpressionBatchOneSlotDefinition> Slots { get; } = [
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/KnockoutAnimationSlots/DA_CharacterExpresssion_KnockoutAnimationSlot_01",
             AssetName: "DA_CharacterExpresssion_KnockoutAnimationSlot_01",
             SlotKind: "KnockoutAnimationSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.KnockoutAnimation"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.KnockoutAnimation )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.3.0", "CharacterExpression.ItemType.KnockoutAnimationSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_01",
             AssetName: "DA_CharacterExpression_ActionSlot_01",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_02",
             AssetName: "DA_CharacterExpression_ActionSlot_02",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_03",
             AssetName: "DA_CharacterExpression_ActionSlot_03",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_04",
             AssetName: "DA_CharacterExpression_ActionSlot_04",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_05",
             AssetName: "DA_CharacterExpression_ActionSlot_05",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_06",
             AssetName: "DA_CharacterExpression_ActionSlot_06",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_07",
             AssetName: "DA_CharacterExpression_ActionSlot_07",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_08",
             AssetName: "DA_CharacterExpression_ActionSlot_08",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["Online.Release.1.26", "CharacterExpression.ItemType.ActionSlot"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_Any",
             AssetName: "DA_CharacterExpression_ActionSlot_Any",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
                 AutoDescription: " ANY( CharacterExpression.ItemType.Action )"),
             PersistenceDataAsset: null,
             Tags: ["CharacterExpression.ItemType.ActionSlot", "Online.Release.Base"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_Emote_Confirm",
             AssetName: "DA_CharacterExpression_ActionSlot_Emote_Confirm",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action.Emote", "CharacterExpression.SlotEarmark.Emote.Confirm"],
                 QueryTokenStream: [0, 1, 2, 2, 0, 1],
                 AutoDescription: " ALL( CharacterExpression.ItemType.Action.Emote,\n CharacterExpression.SlotEarmark.Emote.Confirm )"),
             PersistenceDataAsset: null,
             Tags: ["CharacterExpression.ItemType.ActionSlot", "Online.Release.Base"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_Emote_Decline",
             AssetName: "DA_CharacterExpression_ActionSlot_Emote_Decline",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action.Emote", "CharacterExpression.SlotEarmark.Emote.Decline"],
                 QueryTokenStream: [0, 1, 2, 2, 0, 1],
                 AutoDescription: " ALL( CharacterExpression.ItemType.Action.Emote,\n CharacterExpression.SlotEarmark.Emote.Decline )"),
             PersistenceDataAsset: null,
             Tags: ["CharacterExpression.ItemType.ActionSlot", "Online.Release.Base"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_Emote_DontShoot",
             AssetName: "DA_CharacterExpression_ActionSlot_Emote_DontShoot",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action.Emote", "CharacterExpression.SlotEarmark.Emote.DontShoot"],
                 QueryTokenStream: [0, 1, 2, 2, 0, 1],
                 AutoDescription: " ALL( CharacterExpression.ItemType.Action.Emote,\n CharacterExpression.SlotEarmark.Emote.DontShoot )"),
             PersistenceDataAsset: null,
             Tags: ["CharacterExpression.ItemType.ActionSlot", "Online.Release.Base"],
             DevelopmentAvailability: 2),
-        new(
+        new CharacterExpressionBatchOneSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_CharacterExpression_ActionSlot_Emote_TeamUp",
             AssetName: "DA_CharacterExpression_ActionSlot_Emote_TeamUp",
             SlotKind: "ActionSlot",
             DefaultItem: null,
-            AllowedQuery: new(
+            AllowedQuery: new CharacterExpressionBatchOneTagQueryDefinition(
                 TagDictionary: ["CharacterExpression.ItemType.Action.Emote", "CharacterExpression.SlotEarmark.Emote.TeamUp"],
                 QueryTokenStream: [0, 1, 2, 2, 0, 1],
                 AutoDescription: " ALL( CharacterExpression.ItemType.Action.Emote,\n CharacterExpression.SlotEarmark.Emote.TeamUp )"),
@@ -248,52 +248,52 @@ public static class ItemsCharacterExpressionsBatchOneCatalog
 
     /// <summary>All 10 extracted <c>DA_Persistence_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<CharacterExpressionBatchOnePersistenceDefinition> PersistenceAssets { get; } = [
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/DA_Persistence_CharacterExpression_TreeRootItem",
             AssetName: "DA_Persistence_CharacterExpression_TreeRootItem",
             IdentifierTag: "Online.Item.CharacterExpression.TreeRoot",
             AssetId: -1061882909),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/KnockoutAnimationSlots/DA_Persistence_CharacterExpresssion_KnockoutAnimationSlot_01",
             AssetName: "DA_Persistence_CharacterExpresssion_KnockoutAnimationSlot_01",
             IdentifierTag: "Online.Item.CharacterExpression.KnockoutAnimationSlot.01",
             AssetId: -1827762508),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_01",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_01",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.01",
             AssetId: 1604244329),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_02",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_02",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.02",
             AssetId: -1461982949),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_03",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_03",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.03",
             AssetId: -1132144391),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_04",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_04",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.04",
             AssetId: -470741017),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_05",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_05",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.05",
             AssetId: -242292194),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_06",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_06",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.06",
             AssetId: -984895585),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_07",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_07",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.07",
             AssetId: -745251425),
-        new(
+        new CharacterExpressionBatchOnePersistenceDefinition(
             PackagePath: "/Game/Pioneer/Items/CharacterExpressions/WheelSlots/DA_Persistence_CharacterExpression_ActionSlot_08",
             AssetName: "DA_Persistence_CharacterExpression_ActionSlot_08",
             IdentifierTag: "Online.Item.CharacterExpression.ActionSlot.08",
