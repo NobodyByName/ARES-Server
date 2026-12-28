@@ -3,6 +3,7 @@ using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.Scripts;
@@ -23,13 +24,48 @@ internal sealed class MapRuleSources
 
     private readonly ClassSchemas _classes;
     private readonly ObjectDefaults _defaults;
-
+    private static readonly StructSchema s_actorComponentTickFunction = new("ActorComponentTickFunction",
+    [
+        new PropertyField("TickGroup", PropertyType.ByteEnum),
+        new PropertyField("EndTickGroup", PropertyType.ByteEnum),
+        new PropertyField("bTickEvenWhenPaused", PropertyType.Bool),
+        new PropertyField("bCanEverTick", PropertyType.Bool),
+        new PropertyField("bStartWithTickEnabled", PropertyType.Bool),
+        new PropertyField("bAllowTickOnDedicatedServer", PropertyType.Bool),
+        new PropertyField("TickInterval", PropertyType.Float),
+    ]);
+    private static readonly StructSchema s_actorComponent = new("ActorComponent",
+    [
+        new PropertyField("PrimaryComponentTick", PropertyType.StructOf(s_actorComponentTickFunction)),
+        new PropertyField("ComponentTags", PropertyType.ArrayOf(PropertyType.Name)),
+        new PropertyField("AssetUserData", PropertyType.ArrayOf(PropertyType.Object)),
+        new PropertyField("UCSSerializationIndex", PropertyType.Int32),
+        new PropertyField("bNetAddressable", PropertyType.Bool),
+        new PropertyField("bReplicateUsingRegisteredSubObjectList", PropertyType.Bool),
+        new PropertyField("bReplicates", PropertyType.Bool),
+        new PropertyField("bUseRepKeyForReplication", PropertyType.Bool),
+        new PropertyField("bUsePushModelSkipUndirty", PropertyType.Bool),
+        new PropertyField("bUseRepKeyForSubobjectReplication", PropertyType.Bool),
+        new PropertyField("bUserRepKeyOnlyForSkipOwner", PropertyType.Bool),
+        new PropertyField("bAutoActivate", PropertyType.Bool),
+        new PropertyField("bOnlyAllowBackgroundTickIfOwnerDoes", PropertyType.Bool),
+        new PropertyField("bAllowBackgroundTick", PropertyType.Bool),
+        new PropertyField("bIsActive", PropertyType.Bool),
+        new PropertyField("bEditableWhenInherited", PropertyType.Bool),
+        new PropertyField("bCanEverAffectNavigation", PropertyType.Bool),
+        new PropertyField("bIsEditorOnly", PropertyType.Bool),
+        new PropertyField("CreationMethod", PropertyType.ByteEnum),
+        new PropertyField("OnComponentActivated", PropertyType.MulticastDelegate),
+        new PropertyField("OnComponentDeactivated", PropertyType.MulticastDelegate),
+        new PropertyField("OnComponentDestroyedEvent", PropertyType.MulticastDelegate),
+    ]);
+    private static readonly StructSchema s_embarkActorComponent = new("EmbarkActorComponent", [], s_actorComponent);
     /// <summary>Sources over <paramref name="packages"/> and <paramref name="layouts"/>.</summary>
     public MapRuleSources(PackageCache packages, ScriptLayouts layouts)
     {
         Packages = packages;
         Layouts = layouts;
-        ScriptTypeSchemas schemas = layouts.Schemas(new Dictionary<string, StructSchema>(StringComparer.Ordinal)
+        Dictionary<string, StructSchema> natives = new(ItemAssetSchemas.Natives, StringComparer.Ordinal)
         {
             [RoundConfigurationMembers.NativeBase] = RoundConfigurationMembers.PersistenceDataAsset,
             [WorldSettingsMembers.NativeBase] = WorldSettingsMembers.Schema,
@@ -40,7 +76,10 @@ internal sealed class MapRuleSources
             [BunkerEntranceMembers.AudioGrainName] = BunkerEntranceMembers.AudioGrain,
             [LootContainerBlueprintMembers.ComponentSelectionStruct] = LootContainerBlueprintMembers.ComponentSelection,
             [InteractQuestMembers.EventName] = InteractQuestMembers.Event,
-        });
+            ["UEmbarkActorComponent"] = s_embarkActorComponent,
+            ["UActorComponent"] = s_actorComponent,
+        };
+        ScriptTypeSchemas schemas = layouts.Schemas(natives);
         _classes = new ClassSchemas(packages, path => path switch
         {
             LevelScriptMembers.TimerHandlePath => LevelScriptMembers.TimerHandle,
