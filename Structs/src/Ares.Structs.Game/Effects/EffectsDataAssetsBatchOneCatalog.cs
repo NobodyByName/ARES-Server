@@ -70,7 +70,7 @@ public static class EffectsDataAssetsBatchOneCatalog
     /// <summary>All 25 decoded effect data-asset exports in batch 1.</summary>
     public static ImmutableArray<EffectDataAssetBatchOneDefinition> Effects { get; } =
     [
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Artillery/DA_FX_Artillery_Shockwave",
             FolderCategory: "Artillery",
             ExportIndex: 0,
@@ -78,12 +78,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 44,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Items/Artillery/NS_Artillery_Shockwave_Default.NS_Artillery_Shockwave_Default",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -95,12 +95,12 @@ public static class EffectsDataAssetsBatchOneCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/DA_Break_PlayerArmor",
             FolderCategory: "Character",
             ExportIndex: 0,
@@ -108,12 +108,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 69,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Gameplay/NS_Break_PlayerArmor.NS_Break_PlayerArmor",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -128,7 +128,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/DA_Character_StatusEffect_Flashed",
             FolderCategory: "Character",
             ExportIndex: 0,
@@ -137,7 +137,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 37,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: null,
@@ -152,7 +152,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/DA_Player_ColdBreath",
             FolderCategory: "Character",
             ExportIndex: 0,
@@ -160,7 +160,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 30,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Generic/NS_Player_ColdBreath.NS_Player_ColdBreath",
                 UseNiagaraDataChannel: null,
@@ -170,7 +170,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Footsteps/DA_Footsteps_Default",
             FolderCategory: "Character/Footsteps",
             ExportIndex: 0,
@@ -178,12 +178,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 4135,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: null,
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 15),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 130.0d,
@@ -194,14 +194,14 @@ public static class EffectsDataAssetsBatchOneCatalog
                 RandomMaxStartTime: null,
                 SurfaceTypeMappingCount: 38,
                 AssetTagOverrideSoundCount: 6),
-            DecalSettings: new(
+            DecalSettings: new EffectDecalSettingsRecord(
                 AttachToComponent: false,
                 DefaultDecalMaterialPath: null,
                 SurfaceTypeMappingCount: 14),
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Footsteps/DA_Footsteps_FrontEnd_NPC",
             FolderCategory: "Character/Footsteps",
             ExportIndex: 0,
@@ -210,7 +210,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 1449,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -221,14 +221,14 @@ public static class EffectsDataAssetsBatchOneCatalog
                 RandomMaxStartTime: null,
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectDecalSettingsRecord(
                 AttachToComponent: false,
                 DefaultDecalMaterialPath: null,
                 SurfaceTypeMappingCount: 14),
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Footsteps/DA_Footsteps_FrontEnd_Player",
             FolderCategory: "Character/Footsteps",
             ExportIndex: 0,
@@ -237,7 +237,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 1449,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -248,14 +248,14 @@ public static class EffectsDataAssetsBatchOneCatalog
                 RandomMaxStartTime: null,
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectDecalSettingsRecord(
                 AttachToComponent: false,
                 DefaultDecalMaterialPath: null,
                 SurfaceTypeMappingCount: 14),
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Footsteps/DA_Footsteps_SlopeDebris",
             FolderCategory: "Character/Footsteps",
             ExportIndex: 0,
@@ -263,12 +263,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1090,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: null,
                 UseNiagaraDataChannel: true,
                 SurfaceTypeMappingCount: 10),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 50.0d,
@@ -283,7 +283,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Roll/DA_CharacterRoll",
             FolderCategory: "Character/Roll",
             ExportIndex: 0,
@@ -291,12 +291,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1483,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Slide/PSN_Slide_Dust.PSN_Slide_Dust",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 22),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20.0d,
@@ -311,7 +311,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Slide/DA_CharacterSlide",
             FolderCategory: "Character/Slide",
             ExportIndex: 0,
@@ -319,12 +319,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1606,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Slide/PSN_Slide_Dust.PSN_Slide_Dust",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 22),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 30.0d,
@@ -335,14 +335,14 @@ public static class EffectsDataAssetsBatchOneCatalog
                 RandomMaxStartTime: 4.0d,
                 SurfaceTypeMappingCount: 26,
                 AssetTagOverrideSoundCount: 0),
-            DecalSettings: new(
+            DecalSettings: new EffectDecalSettingsRecord(
                 AttachToComponent: null,
                 DefaultDecalMaterialPath: null,
                 SurfaceTypeMappingCount: 0),
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Character/Slide/DA_CharacterSlideImpact",
             FolderCategory: "Character/Slide",
             ExportIndex: 0,
@@ -350,12 +350,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1134,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: null,
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 0),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 30.0d,
@@ -370,7 +370,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Collision_CargoBox",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -379,7 +379,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 77,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20.0d,
@@ -394,7 +394,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Collision_Plastic",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -403,7 +403,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 76,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10.0d,
@@ -418,7 +418,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Default",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -427,7 +427,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 105,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 20.0d,
@@ -442,7 +442,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_FootPlant_Large",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -450,12 +450,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 898,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: true,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/Footplants/NS_Footplant_Boss_Default.NS_Footplant_Boss_Default",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 22),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 200.0d,
@@ -467,17 +467,17 @@ public static class EffectsDataAssetsBatchOneCatalog
                 SurfaceTypeMappingCount: 0,
                 AssetTagOverrideSoundCount: 0),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassPath: null),
-            ForceFeedbackSettings: new(
+            ForceFeedbackSettings: new EffectForceFeedbackSettingsRecord(
                 AttachToComponent: true,
                 ForceFeedbackEffectPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Long.FFE_Long",
                 Tag: "ConstructableFootplantLarge",
                 IntensityMultiplier: 0.3d,
                 AttenuationSettingsPath: "/Game/Pioneer/Effects/ForceFeedback/FFE_Attenuation_Short.FFE_Attenuation_Short"),
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Foot_BullCrab",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -485,12 +485,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 857,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/Footplants/NS_Footplant_Medium_Default.NS_Footplant_Medium_Default",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 22),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 100.0d,
@@ -505,7 +505,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Foot_Chonk",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -513,12 +513,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 857,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/Footplants/NS_Footplant_Medium_Default.NS_Footplant_Medium_Default",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 22),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 100.0d,
@@ -533,7 +533,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Foot_Tarragon",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -541,12 +541,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1893,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/Footplants/NS_Footplant_Medium_Default.NS_Footplant_Medium_Default",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 22),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 NormalOffset: 100.0d,
@@ -561,7 +561,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Large",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -570,7 +570,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 70,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
@@ -585,7 +585,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Medium",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -594,7 +594,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 104,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 30.0d,
@@ -609,7 +609,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Constructable_Collision_Small",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -618,7 +618,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 104,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 20.0d,
@@ -633,7 +633,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_GenericItem_Collision",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -642,7 +642,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 916,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10.0d,
@@ -657,7 +657,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Grenade_Airburst_Collision",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -665,12 +665,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1606,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/New/NoGlow/NS_Impact_Default_NoGlow.NS_Impact_Default_NoGlow",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 35),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10.0d,
@@ -685,7 +685,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_Grenade_Collision",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -693,12 +693,12 @@ public static class EffectsDataAssetsBatchOneCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 1578,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectNiagaraSettingsRecord(
                 AttachToComponent: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Materials/Impact/New/NoGlow/NS_Impact_Default_NoGlow.NS_Impact_Default_NoGlow",
                 UseNiagaraDataChannel: null,
                 SurfaceTypeMappingCount: 35),
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: 10.0d,
@@ -713,7 +713,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             CameraShakeSettings: null,
             ForceFeedbackSettings: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new EffectDataAssetBatchOneDefinition(
             PackagePath: "/Game/Pioneer/Effects/DataAssets/Collision/DA_MetalBox_Collision",
             FolderCategory: "Collision",
             ExportIndex: 0,
@@ -722,7 +722,7 @@ public static class EffectsDataAssetsBatchOneCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 NormalOffset: null,
