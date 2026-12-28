@@ -46,9 +46,6 @@ public sealed record RaidSoundTrap(
     /// <summary>Raid world time of the next periodic alarm pulse while alarmed; null when not alarmed.</summary>
     public double? NextPulseAt { get; init; }
 
-    /// <summary>Whether it is still active in the world.</summary>
-    public bool Active => Phase != SoundTrapPhase.Removed;
-
     /// <summary>Whether it has been removed.</summary>
     public bool Gone => Phase == SoundTrapPhase.Removed;
 
@@ -74,13 +71,10 @@ public sealed class WorldSoundTraps(
     public const double DefaultMaxHealth = 30;
 
     /// <summary>Default <c>PeriodicEffectsInterval</c> from <c>BP_WItem_Deployable_SoundTrap_C</c>, in seconds.</summary>
-    public const double DefaultPeriodicEffectsInterval = 1;
+    private const double DefaultPeriodicEffectsInterval = 1;
 
     /// <summary>Default <c>bIgnoreSameTeam</c> from <c>BP_WItem_Deployable_SoundTrap_C</c>.</summary>
-    public const bool DefaultIgnoreSameTeam = true;
-
-    /// <summary>Default <c>bIsAlwaysEnabledByDefault</c> from <c>BP_WItem_Deployable_SoundTrap_C</c>.</summary>
-    public const bool DefaultAlwaysEnabled = true;
+    private const bool DefaultIgnoreSameTeam = true;
 
     /// <summary>Resolved <c>AlarmedNiagaraEffect</c> asset path from <c>BP_WItem_Deployable_SoundTrap</c> import -24.</summary>
     public const string AlarmedNiagaraEffect = "/Game/Pioneer/Effects/Systems/Gadgets/NS_SoundTrap_Alarmed.NS_SoundTrap_Alarmed";
@@ -114,9 +108,7 @@ public sealed class WorldSoundTraps(
     public static bool IsSoundTrap(DeployableTrapDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return definition.WatchRadius is > 0
-            && definition.Blast is null
-            && definition.Push is null
+        return definition is { WatchRadius: > 0, Blast: null, Push: null }
             && string.IsNullOrEmpty(definition.Leaves);
     }
 
@@ -232,23 +224,23 @@ public sealed class WorldSoundTraps(
                 continue;
             }
 
-            if (trap.Phase == SoundTrapPhase.Idle)
+            switch (trap.Phase)
             {
-                trap = trap with { Phase = SoundTrapPhase.Alarmed, Since = world, NextPulseAt = world + trap.PeriodicEffectsInterval };
-                _traps[index] = trap;
-                alarm(trap);
-                continue;
-            }
-
-            if (trap.Phase == SoundTrapPhase.Alarmed && trap.NextPulseAt is { } next)
-            {
-                while (world >= next)
-                {
-                    next += trap.PeriodicEffectsInterval;
-                    trap = trap with { NextPulseAt = next };
+                case SoundTrapPhase.Idle:
+                    trap = trap with { Phase = SoundTrapPhase.Alarmed, Since = world, NextPulseAt = world + trap.PeriodicEffectsInterval };
                     _traps[index] = trap;
                     alarm(trap);
-                }
+                    break;
+                case SoundTrapPhase.Alarmed when trap.NextPulseAt is { } next:
+                    while (world >= next)
+                    {
+                        next += trap.PeriodicEffectsInterval;
+                        trap = trap with { NextPulseAt = next };
+                        _traps[index] = trap;
+                        alarm(trap);
+                    }
+
+                    break;
             }
         }
     }

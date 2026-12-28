@@ -67,7 +67,7 @@ public sealed class WorldSoundTrapsTests
         Assert.Empty(alarms);
 
         // Stranger enters WatchRadius (800 cm) -> immediate alarm, then periodic 1s pulses.
-        visitors.Add(new(Stranger, new Vector3D(750, 0, 80), 40, 80, 0));
+        visitors.Add(new MineVisitor(Stranger, new Vector3D(750, 0, 80), 40, 80, 0));
         traps.Advance(12);
         Assert.Single(alarms);
         Assert.Equal(SoundTrapPhase.Alarmed, traps.All[0].Phase);
