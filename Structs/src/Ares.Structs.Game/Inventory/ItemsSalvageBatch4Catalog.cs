@@ -67,47 +67,47 @@ public static class ItemsSalvageBatch4Catalog
     [
         new("DA_UIMetaData_Salvage_Canister", "/Game/Pioneer/Items/Salvage/Canister/DA_UIMetaData_Salvage_Canister", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_CANISTER", null, ItemDescUseNs, "ID_ITEMDESC_CRAFTINGBROADRECYCLINGARCPLASTIC", null, ["UI.ItemClassification.Category.CraftingMaterial.Topside", "UI.ItemClassification.Theme.Commercial"], "/Game/Pioneer/Items/Salvage/Canister/T_UI_Icon_Salvage_Canister.T_UI_Icon_Salvage_Canister"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_CANISTER", null, ItemDescUseNs, "ID_ITEMDESC_CRAFTINGBROADRECYCLINGARCPLASTIC", null, ["UI.ItemClassification.Category.CraftingMaterial.Topside", "UI.ItemClassification.Theme.Commercial"], "/Game/Pioneer/Items/Salvage/Canister/T_UI_Icon_Salvage_Canister.T_UI_Icon_Salvage_Canister"),
         ]),
         new("DA_UIMetaData_Salvage_CatBed_01", "/Game/Pioneer/Items/Salvage/CatBed_01/DA_UIMetaData_Salvage_CatBed_01", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_CAT_BED", null, ItemDescNs, "ID_ITEMDESC_CAT_BED", null, ["UI.ItemClassification.Category.Misc.Trinket", "UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Theme.Commercial"], "/Game/Pioneer/Items/Salvage/CatBed_01/T_UI_Icon_Salvage_CatBed_01.T_UI_Icon_Salvage_CatBed_01"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_CAT_BED", null, ItemDescNs, "ID_ITEMDESC_CAT_BED", null, ["UI.ItemClassification.Category.Misc.Trinket", "UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Theme.Commercial"], "/Game/Pioneer/Items/Salvage/CatBed_01/T_UI_Icon_Salvage_CatBed_01.T_UI_Icon_Salvage_CatBed_01"),
         ]),
         new("DA_UIMetaData_Salvage_Chemicals", "/Game/Pioneer/Items/Salvage/Chemicals/DA_UIMetaData_Salvage_Chemicals", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 1, ItemNamesSalvageNs, "ID_ITEMNAMES_SALVAGE_CHEMICALS", null, ItemDescUseNs, "ID_ITEMDESC_CRAFTINGMEDSEXPLOSIVESUTILITY", null, ["UI.ItemClassification.Category.CraftingMaterial.Basic", "UI.ItemClassification.Theme.Medical", "UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Theme.Mechanical"], "/Game/Pioneer/Items/Salvage/Chemicals/T_UI_Icon_Salvage_Chemicals.T_UI_Icon_Salvage_Chemicals"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 1, ItemNamesSalvageNs, "ID_ITEMNAMES_SALVAGE_CHEMICALS", null, ItemDescUseNs, "ID_ITEMDESC_CRAFTINGMEDSEXPLOSIVESUTILITY", null, ["UI.ItemClassification.Category.CraftingMaterial.Basic", "UI.ItemClassification.Theme.Medical", "UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Theme.Mechanical"], "/Game/Pioneer/Items/Salvage/Chemicals/T_UI_Icon_Salvage_Chemicals.T_UI_Icon_Salvage_Chemicals"),
         ]),
         new("DA_UIMetaData_Salvage_Chonk_Part", "/Game/Pioneer/Items/Salvage/Chonk_Part/DA_UIMetaData_Salvage_Chonk_Part", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_CHONK_PART", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Chonk_Part/T_UI_Icon_Salvage_Chonk_Part.T_UI_Icon_Salvage_Chonk_Part"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_CHONK_PART", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Chonk_Part/T_UI_Icon_Salvage_Chonk_Part.T_UI_Icon_Salvage_Chonk_Part"),
         ]),
         new("DA_UIMetaData_Salvage_Collector1", "/Game/Pioneer/Items/Salvage/Collector1/DA_UIMetaData_Salvage_Collector1", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 5, ItemNamesNs, "ID_ITEMNAMES_COLLECTOR1", null, ItemDescNs, "ID_ITEMDESCRIPTIONS_COLLECTOR1_DESCRIPTION", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/Collector1/T_UI_Icon_Salvage_Collector1.T_UI_Icon_Salvage_Collector1"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 5, ItemNamesNs, "ID_ITEMNAMES_COLLECTOR1", null, ItemDescNs, "ID_ITEMDESCRIPTIONS_COLLECTOR1_DESCRIPTION", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/Collector1/T_UI_Icon_Salvage_Collector1.T_UI_Icon_Salvage_Collector1"),
         ]),
         new("DA_UIMetaData_Salvage_CollectorKeyComponent_01", "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_01/DA_UIMetaData_Salvage_CollectorKeyComponent_01", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_01/T_UI_Icon_Salvage_CollectorKeyComponent_01.T_UI_Icon_Salvage_CollectorKeyComponent_01"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_01/T_UI_Icon_Salvage_CollectorKeyComponent_01.T_UI_Icon_Salvage_CollectorKeyComponent_01"),
         ]),
         new("DA_UIMetaData_Salvage_CollectorKeyComponent_02", "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_02/DA_UIMetaData_Salvage_CollectorKeyComponent_02", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEYCOMPONENT_02", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_02/T_UI_Icon_Salvage_CollectorKeyComponent_02.T_UI_Icon_Salvage_CollectorKeyComponent_02"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEYCOMPONENT_02", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_02/T_UI_Icon_Salvage_CollectorKeyComponent_02.T_UI_Icon_Salvage_CollectorKeyComponent_02"),
         ]),
         new("DA_UIMetaData_Salvage_CollectorKeyComponent_03", "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_03/DA_UIMetaData_Salvage_CollectorKeyComponent_03", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEYCOMPONENT_03", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_03/T_UI_Icon_Salvage_CollectorKeyComponent_03.T_UI_Icon_Salvage_CollectorKeyComponent_03"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEYCOMPONENT_03", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEYCOMPONENT_01", null, ["UI.ItemClassification.Theme.ARC", "UI.ItemClassification.Category.CraftingMaterial.Topside"], "/Game/Pioneer/Items/Salvage/CollectorKeyComponent_03/T_UI_Icon_Salvage_CollectorKeyComponent_03.T_UI_Icon_Salvage_CollectorKeyComponent_03"),
         ]),
         new("DA_UIMetaData_Salvage_CollectorKey_01", "/Game/Pioneer/Items/Salvage/CollectorKey_01/DA_UIMetaData_Salvage_CollectorKey_01", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 5, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEY", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEY", null, ["UI.ItemClassification.Category.Utility.Key"], "/Game/Pioneer/Items/Salvage/CollectorKey_01/T_UI_Icon_Salvage_CollectorKey_01.T_UI_Icon_Salvage_CollectorKey_01"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 5, ItemNamesNs, "ID_ITEMNAMES_FROZENTRAIL_COLLECTORKEY", null, ItemDescNs, "ID_ITEMDESC_FROZENTRAIL_COLLECTORKEY", null, ["UI.ItemClassification.Category.Utility.Key"], "/Game/Pioneer/Items/Salvage/CollectorKey_01/T_UI_Icon_Salvage_CollectorKey_01.T_UI_Icon_Salvage_CollectorKey_01"),
         ]),
         new("DA_UIMetaData_Salvage_ComfortablePillow_01", "/Game/Pioneer/Items/Salvage/ComfortablePillow_01/DA_UIMetaData_Salvage_ComfortablePillow_01", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_VERY_COMFORTABLE_PILLOW", null, ItemDescNs, "ID_ITEMDESC_VERY_COMFORTABLE_PILLOW", null, ["UI.ItemClassification.Category.Misc.Trinket", "UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Theme.Commercial"], "/Game/Pioneer/Items/Salvage/ComfortablePillow_01/T_UI_Icon_Salvage_ComfortablePillow_01.T_UI_Icon_Salvage_ComfortablePillow_01"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_VERY_COMFORTABLE_PILLOW", null, ItemDescNs, "ID_ITEMDESC_VERY_COMFORTABLE_PILLOW", null, ["UI.ItemClassification.Category.Misc.Trinket", "UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Theme.Commercial"], "/Game/Pioneer/Items/Salvage/ComfortablePillow_01/T_UI_Icon_Salvage_ComfortablePillow_01.T_UI_Icon_Salvage_ComfortablePillow_01"),
         ]),
         new("DA_UIMetaData_Salvage_CommonAscensionModule", "/Game/Pioneer/Items/Salvage/CommonAscensionModule/DA_UIMetaData_Salvage_CommonAscensionModule", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 6, ItemNamesNs, "ID_ITEMNAMES_AMPLIFICATION_MODULE_MK1", null, ItemDescNs, "ID_ITEMDESC_AMPLIFICATION_MODULE_MK1", null, ["UI.ItemClassification.Category.CraftingMaterial.Topside", "UI.ItemClassification.Theme.ARC"], "/Game/Pioneer/Items/Salvage/CommonAscensionModule/T_UI_Icon_Salvage_CommonAscensionModule.T_UI_Icon_Salvage_CommonAscensionModule"),
+            new ItemsSalvageBatch4UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 6, ItemNamesNs, "ID_ITEMNAMES_AMPLIFICATION_MODULE_MK1", null, ItemDescNs, "ID_ITEMDESC_AMPLIFICATION_MODULE_MK1", null, ["UI.ItemClassification.Category.CraftingMaterial.Topside", "UI.ItemClassification.Theme.ARC"], "/Game/Pioneer/Items/Salvage/CommonAscensionModule/T_UI_Icon_Salvage_CommonAscensionModule.T_UI_Icon_Salvage_CommonAscensionModule"),
         ]),
     ];
 }
