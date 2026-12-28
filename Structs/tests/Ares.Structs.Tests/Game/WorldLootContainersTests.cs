@@ -112,8 +112,8 @@ public sealed class WorldLootContainersTests
     {
         LootStackTargetWeight[] expectedStacks =
         [
-            new LootStackTargetWeight(2, 2),
-            new LootStackTargetWeight(3, 1),
+            new(2, 2),
+            new(3, 1),
         ];
 
         foreach (WorldLootContainerDefinition lid in new[] { WorldLootContainers.Android01LidA, WorldLootContainers.Android01LidB })
