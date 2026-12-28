@@ -43,7 +43,7 @@ public sealed class LaunchersFinalBatchCatalogTests
             LaunchersFinalBatchCatalog.MediumIncendiaryRoundsMagReload,
             LaunchersFinalBatchCatalog.MediumMagReload,
         ];
-        Assert.All(medium, e =>
+        foreach (LaunchersFinalBatchEntry e in medium)
         {
             Assert.Equal(7.0, e.Weight);
             Assert.Equal(1.05, e.EquipTimeSeconds);
@@ -52,7 +52,7 @@ public sealed class LaunchersFinalBatchCatalogTests
             Assert.Equal("DialogueBucketParameter.Item.Weapon.Hullcracker", e.DialogueObjectTag);
             Assert.Contains("ItemSkin.SkinnableItem.LauncherAntiArcMedium01", e.Tags);
             Assert.Contains("Quest.Groups.Items.SpecificWeapon.Hullcracker", e.QuestTags);
-        });
+        }
         Assert.EndsWith("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_Ascended_Default_A", LaunchersFinalBatchCatalog.MediumIncendiaryRounds.WeaponVisualsOverride, StringComparison.Ordinal);
         Assert.EndsWith("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_MagReload_A", LaunchersFinalBatchCatalog.MediumIncendiaryRoundsMagReload.WeaponVisualsOverride, StringComparison.Ordinal);
         Assert.EndsWith("DA_WeaponVisuals_Launcher_AntiArc_Medium_01_MagReload_A", LaunchersFinalBatchCatalog.MediumMagReload.WeaponVisualsOverride, StringComparison.Ordinal);
