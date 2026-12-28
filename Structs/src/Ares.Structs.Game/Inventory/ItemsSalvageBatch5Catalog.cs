@@ -68,51 +68,51 @@ public static class ItemsSalvageBatch5Catalog
     [
         new("DA_UIMetaData_Salvage_Community_Event_TT1_Bunker_Key", "/Game/Pioneer/Items/Salvage/Community_Event_TT1_Bunker_Key/DA_UIMetaData_Salvage_Community_Event_TT1_Bunker_Key", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesSalvageNs, "ID_ITEMNAMES_SALVAGE_OUTSKIRTS_BUNKER_KEY", null, ItemDescSalvageNs, "ID_ITEMDESCRIPTIONS_SALVAGE_A_MAKESHIFT_KEY_THAT_LETS_YOU_OPEN_THE_OUTSKIRTS_BUNKER_ON_SPACEPORT", null, ["UI.ItemClassification.Category.Utility.Key"], "/Game/Pioneer/Items/Salvage/SpaceportUtilityKey3/T_UI_Icon_Salvage_SpaceportUtilityKey3.T_UI_Icon_Salvage_SpaceportUtilityKey3"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesSalvageNs, "ID_ITEMNAMES_SALVAGE_OUTSKIRTS_BUNKER_KEY", null, ItemDescSalvageNs, "ID_ITEMDESCRIPTIONS_SALVAGE_A_MAKESHIFT_KEY_THAT_LETS_YOU_OPEN_THE_OUTSKIRTS_BUNKER_ON_SPACEPORT", null, ["UI.ItemClassification.Category.Utility.Key"], "/Game/Pioneer/Items/Salvage/SpaceportUtilityKey3/T_UI_Icon_Salvage_SpaceportUtilityKey3.T_UI_Icon_Salvage_SpaceportUtilityKey3"),
         ]),
         new("DA_UIMetaData_Salvage_ComplexGunParts", "/Game/Pioneer/Items/Salvage/ComplexGunParts/DA_UIMetaData_Salvage_ComplexGunParts", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesSalvageNs, "ID_ITEMNAMES_SALVAGE_COMPLEX_GUN_PARTS", null, ItemDescUseNs, "ID_ITEMDESC_CRAFTINGADVANCEDWEAPONS", null, ["UI.ItemClassification.Category.CraftingMaterial.Topside", "UI.ItemClassification.Theme.Security"], "/Game/Pioneer/Items/Salvage/ComplexGunParts/T_UI_Icon_Salvage_ComplexGunParts.T_UI_Icon_Salvage_ComplexGunParts"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 4, ItemNamesSalvageNs, "ID_ITEMNAMES_SALVAGE_COMPLEX_GUN_PARTS", null, ItemDescUseNs, "ID_ITEMDESC_CRAFTINGADVANCEDWEAPONS", null, ["UI.ItemClassification.Category.CraftingMaterial.Topside", "UI.ItemClassification.Theme.Security"], "/Game/Pioneer/Items/Salvage/ComplexGunParts/T_UI_Icon_Salvage_ComplexGunParts.T_UI_Icon_Salvage_ComplexGunParts"),
         ]),
         new("DA_UIMetaData_Salvage_Coolant", "/Game/Pioneer/Items/Salvage/Coolant/DA_UIMetaData_Salvage_Coolant", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_COOLANT", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.Mechanical", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Coolant/T_UI_Icon_Salvage_Coolant.T_UI_Icon_Salvage_Coolant"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_COOLANT", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.Mechanical", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Coolant/T_UI_Icon_Salvage_Coolant.T_UI_Icon_Salvage_Coolant"),
         ]),
         new("DA_UIMetaData_Salvage_CoolingCoil", "/Game/Pioneer/Items/Salvage/CoolingCoil/DA_UIMetaData_Salvage_CoolingCoil", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_COOLING_COIL", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.Industrial", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/CoolingCoil/T_UI_Icon_Salvage_CoolingCoil.T_UI_Icon_Salvage_CoolingCoil"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_COOLING_COIL", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.Industrial", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/CoolingCoil/T_UI_Icon_Salvage_CoolingCoil.T_UI_Icon_Salvage_CoolingCoil"),
         ]),
         new("DA_UIMetaData_Salvage_CoolingFan", "/Game/Pioneer/Items/Salvage/CoolingFan/DA_UIMetaData_Salvage_CoolingFan", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_COOLING_FAN", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.Technological", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/CoolingFan/T_UI_Icon_Salvage_CoolingFan.T_UI_Icon_Salvage_CoolingFan"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_COOLING_FAN", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGBROAD", null, ["UI.ItemClassification.Theme.Technological", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/CoolingFan/T_UI_Icon_Salvage_CoolingFan.T_UI_Icon_Salvage_CoolingFan"),
         ]),
         new("DA_UIMetaData_Salvage_Corrupted_ARC_Part_01", "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_01/DA_UIMetaData_Salvage_Corrupted_ARC_Part_01", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -9, null, 1, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_01", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_01_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_01/T_UI_Icon_Salvage_Corrupted_ARC_Part_01.T_UI_Icon_Salvage_Corrupted_ARC_Part_01"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -9, null, 1, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_01", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_01_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_01/T_UI_Icon_Salvage_Corrupted_ARC_Part_01.T_UI_Icon_Salvage_Corrupted_ARC_Part_01"),
         ]),
         new("DA_UIMetaData_Salvage_Corrupted_ARC_Part_02", "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_02/DA_UIMetaData_Salvage_Corrupted_ARC_Part_02", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -9, null, 2, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_02", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_02_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_02/T_UI_Icon_Salvage_Corrupted_ARC_Part_02.T_UI_Icon_Salvage_Corrupted_ARC_Part_02"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -9, null, 2, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_02", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_02_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_02/T_UI_Icon_Salvage_Corrupted_ARC_Part_02.T_UI_Icon_Salvage_Corrupted_ARC_Part_02"),
         ]),
         new("DA_UIMetaData_Salvage_Corrupted_ARC_Part_03", "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_03/DA_UIMetaData_Salvage_Corrupted_ARC_Part_03", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -9, null, 3, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_03", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_03_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_03/T_UI_Icon_Salvage_Corrupted_ARC_Part_03.T_UI_Icon_Salvage_Corrupted_ARC_Part_03"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -9, null, 3, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_03", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_03_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_03/T_UI_Icon_Salvage_Corrupted_ARC_Part_03.T_UI_Icon_Salvage_Corrupted_ARC_Part_03"),
         ]),
         new("DA_UIMetaData_Salvage_Corrupted_ARC_Part_04", "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_04/DA_UIMetaData_Salvage_Corrupted_ARC_Part_04", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -9, null, 4, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_04", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_04_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_04/T_UI_Icon_Salvage_Corrupted_ARC_Part_04.T_UI_Icon_Salvage_Corrupted_ARC_Part_04"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -9, null, 4, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_04", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_04_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_04/T_UI_Icon_Salvage_Corrupted_ARC_Part_04.T_UI_Icon_Salvage_Corrupted_ARC_Part_04"),
         ]),
         new("DA_UIMetaData_Salvage_Corrupted_ARC_Part_05", "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_05/DA_UIMetaData_Salvage_Corrupted_ARC_Part_05", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -9, null, 5, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_05", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_05_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_05/T_UI_Icon_Salvage_Corrupted_ARC_Part_05.T_UI_Icon_Salvage_Corrupted_ARC_Part_05"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -9, null, 5, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_05", null, SpecialTrinketsNs, "ID_TRINKET_CORRUPTEDARCPART_05_DESC", null, ["UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/Corrupted_ARC_Part_05/T_UI_Icon_Salvage_Corrupted_ARC_Part_05.T_UI_Icon_Salvage_Corrupted_ARC_Part_05"),
         ]),
         new("DA_UIMetaData_Salvage_CrumpledPlasticBottle", "/Game/Pioneer/Items/Salvage/CrumpledPlasticBottle/DA_UIMetaData_Salvage_CrumpledPlasticBottle", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_CRUMPLED_PLASTIC_BOTTLE", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGPLASTIC", null, ["UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/CrumpledPlasticBottle/T_UI_Icon_Salvage_CrumpledPlasticBottle.T_UI_Icon_Salvage_CrumpledPlasticBottle"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 2, ItemNamesNs, "ID_ITEMNAMES_CRUMPLED_PLASTIC_BOTTLE", null, ItemDescUseNs, "ID_ITEMDESC_RECYCLINGPLASTIC", null, ["UI.ItemClassification.Theme.Residential", "UI.ItemClassification.Category.CraftingMaterial.Recyclable"], "/Game/Pioneer/Items/Salvage/CrumpledPlasticBottle/T_UI_Icon_Salvage_CrumpledPlasticBottle.T_UI_Icon_Salvage_CrumpledPlasticBottle"),
         ]),
         new("DA_UIMetaData_Salvage_DamControlledAccessZoneKey", "/Game/Pioneer/Items/Salvage/DamControlledAccessZoneKey/DA_UIMetaData_Salvage_DamControlledAccessZoneKey", null,
         [
-            new("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_DAM_CONTROLLED_ACCESS_ZONE_KEY", null, ItemDescNs, "ID_ITEMDESC_DAMKEY5", null, ["UI.ItemClassification.Category.Utility.Key"], "/Game/Pioneer/Items/Salvage/DamControlledAccessZoneKey/T_UI_Icon_Salvage_DamControlledAccessZoneKey.T_UI_Icon_Salvage_DamControlledAccessZoneKey"),
+            new ItemsSalvageBatch5UiMetaDataItem("UIGameplayItemMetaDataItem_0", -10, null, 3, ItemNamesNs, "ID_ITEMNAMES_DAM_CONTROLLED_ACCESS_ZONE_KEY", null, ItemDescNs, "ID_ITEMDESC_DAMKEY5", null, ["UI.ItemClassification.Category.Utility.Key"], "/Game/Pioneer/Items/Salvage/DamControlledAccessZoneKey/T_UI_Icon_Salvage_DamControlledAccessZoneKey.T_UI_Icon_Salvage_DamControlledAccessZoneKey"),
         ]),
     ];
 }
