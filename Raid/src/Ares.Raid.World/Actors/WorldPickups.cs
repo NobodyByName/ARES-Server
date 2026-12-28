@@ -32,6 +32,15 @@ public sealed record WorldPickup(int Index, ulong Guid, ulong DataAsset, Contain
     /// <summary>The pickup's collision mesh component.</summary>
     public ulong RootCollider => Guid + 4;
 
+    /// <summary>The pickup's optional dynamic component (such as Fossilized Lightning's glow component).</summary>
+    public ulong ExtraComponent => Guid + 6;
+
+    /// <summary>
+    /// Static id of an extra dynamic component class attached to this pickup (such as the Fossilized Lightning glow
+    /// component), or null for none.
+    /// </summary>
+    public ulong? ComponentClass { get; init; }
+
     /// <summary>
     /// Changes since the spawn (coming to rest, merges and pickups); clients that have an older revision get the pickup
     /// again. The movement of a falling pickup is no change.
@@ -91,15 +100,16 @@ public sealed class WorldPickups
     private const ulong FirstExportGuid = 0x3F0001;
 
     // Dynamic ids start here, or above the raid's loot containers when they reach further: clear of the players'
-    // actors, the ladders and the loot containers. Each pickup takes its actor id and the two after it.
+    // actors, the ladders and the loot containers. Each pickup takes its actor id and the three after it.
     private const ulong FirstGuid = 0x400000;
-    private const ulong GuidStride = 6;
+    private const ulong GuidStride = 8;
 
     private readonly ReplicationContext _replication;
     private readonly RaidItems _items;
     private readonly WorldState _state;
     private readonly ulong _firstGuid;
-    private readonly ObjectExports _exports;
+    private readonly NamedExports _namedExports;
+    private ObjectExports _exports;
     private readonly Dictionary<ushort, ulong> _dataAssets = [];
     private readonly List<WorldPickup> _pickups = [];
     private readonly List<string> _events = [];
@@ -129,14 +139,14 @@ public sealed class WorldPickups
         }
 
         _firstGuid = Math.Max(FirstGuid, firstFreeGuid);
-        NamedExports exports = new(FirstExportGuid);
-        Archetype = exports.Add(Pickups.Class.Archetype);
+        _namedExports = new NamedExports(FirstExportGuid);
+        Archetype = _namedExports.Add(Pickups.Class.Archetype);
         foreach ((ushort index, ItemDefinition item) in items.Carried)
         {
-            _dataAssets[index] = exports.Add(item.DataAsset);
+            _dataAssets[index] = _namedExports.Add(item.DataAsset);
         }
 
-        _exports = exports.Build();
+        _exports = _namedExports.Build();
     }
 
     /// <summary>Static id of the pickup class default, the archetype of every pickup.</summary>
@@ -200,8 +210,9 @@ public sealed class WorldPickups
     /// <param name="location">Where the pickup stands.</param>
     /// <param name="rotation">The pickup's rotation.</param>
     /// <param name="vanishesAt">Raid world time what is left of it vanishes, or null for never.</param>
+    /// <param name="componentClass">Optional class path of an extra dynamic component to attach (such as Fossilized Lightning's glow component).</param>
     /// <returns>The pickup.</returns>
-    public WorldPickup Place(ContainerItem item, Vector3D location, Rotator rotation, double? vanishesAt = null)
+    public WorldPickup Place(ContainerItem item, Vector3D location, Rotator rotation, double? vanishesAt = null, string? componentClass = null)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (!_dataAssets.TryGetValue(item.AssetIndex, out ulong dataAsset))
@@ -209,7 +220,18 @@ public sealed class WorldPickups
             throw new InvalidOperationException("The item has no data asset to show in the world");
         }
 
-        WorldPickup placed = new(_pickups.Count, _firstGuid + (GuidStride * (ulong)_pickups.Count), dataAsset, item, location, rotation, 0, 0, 0) { FromMap = true };
+        ulong? component = null;
+        if (componentClass is not null)
+        {
+            component = _namedExports.Add(componentClass);
+            _exports = _namedExports.Build();
+        }
+
+        WorldPickup placed = new(_pickups.Count, _firstGuid + (GuidStride * (ulong)_pickups.Count), dataAsset, item, location, rotation, 0, 0, 0)
+        {
+            FromMap = true,
+            ComponentClass = component,
+        };
         _pickups.Add(placed);
         if (vanishesAt is { } at)
         {
@@ -456,7 +478,14 @@ public sealed class WorldPickups
             [PropertyNames.CurrentInteractionState] = (ulong)InteractionState(pickup),
             [PropertyNames.ProxyPromptComponentOrStyle] = new ComponentOrStyle(pickup.RootCollider),
         }, new Dictionary<ulong, string> { [pickup.RootCollider] = Pickups.RootColliderClass });
-        return Bunches.Actor(channel, writer => new StableSubobjectContent(pickup.Interaction, interaction).Write(writer));
+        return Bunches.Actor(channel, writer =>
+        {
+            new StableSubobjectContent(pickup.Interaction, interaction).Write(writer);
+            if (pickup.ComponentClass is { } componentClass)
+            {
+                new DynamicSubobjectContent(pickup.ExtraComponent, componentClass, new ActorContentBlock([], 0, false), null).Write(writer);
+            }
+        });
     }
 
     /// <summary>

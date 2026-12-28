@@ -90,7 +90,7 @@ public sealed partial class WorldArcs
     private const ulong FirstExportGuid = 0x3E0001;
 
     // Dynamic ids of the ARCs: far above the players, ladders, loot containers and the pickups, which grow upward from
-    // 0x400000 six ids per drop and would need tens of millions of drops to get here.
+    // 0x400000 eight ids per drop and would need tens of millions of drops to get here.
     private const ulong FirstGuid = 0x10000000;
 
     // The ARCs' sections in the loop profile.
