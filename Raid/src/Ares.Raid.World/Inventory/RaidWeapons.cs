@@ -368,7 +368,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     private ContainerItem? Hand(int slot) => inventory.Containers[inventory.Loadout].Items[slot];
 
-    private ContainerItem? Belt(Guid item) => inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item);
+    private ContainerItem? Belt(Guid item) =>
+        inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item)
+        ?? inventory.Containers[inventory.Auxiliary].Items.FirstOrDefault(entry => entry?.Id == item);
 
     /// <summary>The loadout's two weapon slots, each holding a firearm a character can draw (one with a held class), or null.</summary>
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)
