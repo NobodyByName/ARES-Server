@@ -7,8 +7,6 @@ on:
   workflow_run:
     workflows: [Pull request events, CI, Commit messages]
     types: [completed]
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       numbers:
@@ -71,23 +69,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ matrix.number }}
-        run: node tools/check-pull-request.mjs
-
-  # GitHub starts no workflows for a pull request with conflicts, so this looks at all of them when main changes.
-  conflicts:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    concurrency:
-      group: pull-request-conflicts
-      cancel-in-progress: true
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - *checkout
-      - name: Label the pull requests with conflicts
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          CONFLICTS: "true"
         run: node tools/check-pull-request.mjs
