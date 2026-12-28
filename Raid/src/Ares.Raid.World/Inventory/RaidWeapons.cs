@@ -109,7 +109,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = UseInHand(hand) is not null,
-                AllowMobileRepair = CanMobileRepair,
+                AllowMobileRepair = CanMobileRepair && inventory.ShieldType?.AllowMobileRepair == true,
                 ShieldRecharger = UseInHand(hand)?.Healing?.Kind == HealingEffectKind.Shield,
                 Melee = SwingMovement,
             };
