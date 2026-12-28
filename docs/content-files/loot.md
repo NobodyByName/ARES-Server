@@ -164,9 +164,9 @@ collecting, and what doesn't fit stays for the next search.
 
 - **Snow piles** are where the map places them, in Cold Snap (`Loot.Container.SnowPile`) and Snowblind
   (`Loot.Container.SnowPileBlizzard`). Frozen Trail has some in every raid. The game files set two or three stacks. What is in
-  them is ARES's guess. The key of the Storm Huts is not among it: raiders can't carry that key yet, so don't add it. An
-  emptied pile fills up again with new contents, after 3 seconds in Cold Snap and on Frozen Trail and 10 in Snowblind, as the
-  game files say.
+  them is ARES's guess. The key of the Storm Huts is not among it: it doesn't open them yet, so don't add it. An emptied
+  pile fills up again with new contents, after 3 seconds in Cold Snap and on Frozen Trail and 10 in Snowblind, as the game
+  files say.
 - **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
   How many bushes there are is a guess. Picked berries disappear for everyone, and the bare bush stays.
 - **Bird nests** are in every raid on the Buried City and the Blue Gate. They hold the trinkets that the game files mark for

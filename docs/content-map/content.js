@@ -186,7 +186,7 @@ globalThis.AresContent = {
             {
               "name": "Snowblind",
               "status": "present",
-              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The Storm Huts are there with their loot but stay closed: raiders can't carry their key yet. The wind's push on raiders and the Queen are missing."
+              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The Storm Huts are there with their loot but stay closed: nothing opens them yet. The wind's push on raiders and the Queen are missing."
             },
             {
               "name": "Lush Blooms",
@@ -7671,6 +7671,12 @@ globalThis.AresContent = {
               "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
+              "name": "Fulgurite",
+              "technical": "DA_Item_Recipe_ItemSkin_Fulgurite",
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+            },
+            {
               "name": "Taurus",
               "technical": "DA_Item_Recipe_ItemSkin_GreasedIndex",
               "status": "present",
@@ -7707,6 +7713,12 @@ globalThis.AresContent = {
               "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
             {
+              "name": "Tiger Iron",
+              "technical": "DA_Item_Recipe_ItemSkin_RustScrape",
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+            },
+            {
               "name": "Malocchio",
               "technical": "DA_Item_Recipe_ItemSkin_ShrineViridian",
               "status": "present",
@@ -7715,6 +7727,12 @@ globalThis.AresContent = {
             {
               "name": "Fortuna",
               "technical": "DA_Item_Recipe_ItemSkin_StationMaster",
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+            },
+            {
+              "name": "Exuvia",
+              "technical": "DA_Item_Recipe_ItemSkin_Theraphosa",
               "status": "present",
               "note": "Can be carried and sold, but not learned: weapon skins are missing."
             },
@@ -7738,6 +7756,15 @@ globalThis.AresContent = {
             {
               "name": "Alpine Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_AlpineWardrobe_01",
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
+            },
+            {
+              "name": "Ornate Cottage Sofa Design",
+              "technical": "DA_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A",
               "status": "present",
               "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
               "waitingOn": [
@@ -7792,6 +7819,15 @@ globalThis.AresContent = {
             {
               "name": "Cafeteria Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A",
+              "status": "present",
+              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "waitingOn": [
+                "outpost"
+              ]
+            },
+            {
+              "name": "Cast Iron Stove Design",
+              "technical": "DA_Item_OutpostFurnitureRecipe_CastIronStove",
               "status": "present",
               "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
               "waitingOn": [
