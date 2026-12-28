@@ -28,7 +28,7 @@ public static class SalvageBatch3Catalog
 {
     private static readonly SalvageBatch3ItemDefinition[] s_items =
     [
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BlizzardKeyItem_Expired",
             PackagePath: "/Game/Pioneer/Items/Salvage/BlizzardKeyItem_Expired/DA_Item_Salvage_BlizzardKeyItem_Expired",
             Weight: 0.5,
@@ -42,7 +42,7 @@ public static class SalvageBatch3Catalog
             Tags: ["Online.Release.2.9"],
             InventoryItemTypeTags: ["Inventory.ItemType.Misc.BlizzardKey"],
             StaticLootAvoidGroups: null),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BlueGateUtilityKey1",
             PackagePath: "/Game/Pioneer/Items/Salvage/BlueGateUtilityKey1/DA_Item_Salvage_BlueGateUtilityKey1",
             Weight: null,
@@ -66,7 +66,7 @@ public static class SalvageBatch3Catalog
                 "Item.Drop.Type.Consumable",
                 "Item.Drop.Type.Equipment",
             ]),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BlueGateUtilityKey2",
             PackagePath: "/Game/Pioneer/Items/Salvage/BlueGateUtilityKey2/DA_Item_Salvage_BlueGateUtilityKey2",
             Weight: null,
@@ -90,7 +90,7 @@ public static class SalvageBatch3Catalog
                 "Item.Drop.Type.Consumable",
                 "Item.Drop.Type.Equipment",
             ]),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BlueGateUtilityKey3",
             PackagePath: "/Game/Pioneer/Items/Salvage/BlueGateUtilityKey3/DA_Item_Salvage_BlueGateUtilityKey3",
             Weight: null,
@@ -114,7 +114,7 @@ public static class SalvageBatch3Catalog
                 "Item.Drop.Type.Consumable",
                 "Item.Drop.Type.Equipment",
             ]),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BlueGateUtilityKey4",
             PackagePath: "/Game/Pioneer/Items/Salvage/BlueGateUtilityKey4/DA_Item_Salvage_BlueGateUtilityKey4",
             Weight: null,
@@ -138,7 +138,7 @@ public static class SalvageBatch3Catalog
                 "Item.Drop.Type.Consumable",
                 "Item.Drop.Type.Equipment",
             ]),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BrokenARCMechanism",
             PackagePath: "/Game/Pioneer/Items/Salvage/BrokenARCMechanism/DA_Item_Salvage_BrokenARCMechanism",
             Weight: null,
@@ -156,7 +156,7 @@ public static class SalvageBatch3Catalog
             Tags: ["Online.Release.Base"],
             InventoryItemTypeTags: ["Inventory.ItemType.Misc"],
             StaticLootAvoidGroups: null),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_Scanner_01",
             PackagePath: "/Game/Pioneer/Items/Salvage/BrokenScanner_01/DA_Item_Salvage_Scanner_01",
             Weight: 2,
@@ -175,7 +175,7 @@ public static class SalvageBatch3Catalog
             Tags: ["Online.Release.Base"],
             InventoryItemTypeTags: ["Inventory.ItemType.Misc"],
             StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables"]),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BronzeMaskFragment_01",
             PackagePath: "/Game/Pioneer/Items/Salvage/BronzeMaskFragment_01/DA_Item_Salvage_BronzeMaskFragment_01",
             Weight: 0.5,
@@ -199,7 +199,7 @@ public static class SalvageBatch3Catalog
             ],
             InventoryItemTypeTags: ["Inventory.ItemType.Misc.Trinket"],
             StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Trinket"]),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BronzeStatuette_01",
             PackagePath: "/Game/Pioneer/Items/Salvage/BronzeStatuette_01/DA_Item_Salvage_BronzeStatuette_01",
             Weight: 6,
@@ -217,7 +217,7 @@ public static class SalvageBatch3Catalog
             ],
             InventoryItemTypeTags: ["Inventory.ItemType.Misc.Trinket"],
             StaticLootAvoidGroups: null),
-        new SalvageBatch3ItemDefinition(
+        new(
             AssetName: "DA_Item_Salvage_BureauDeskLamp",
             PackagePath: "/Game/Pioneer/Items/Salvage/BureauDeskLamp/DA_Item_Salvage_BureauDeskLamp",
             Weight: 0.5,
