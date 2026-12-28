@@ -13,11 +13,11 @@ public sealed class MapsBatchTwoCatalogTests
         Assert.Equal(17, MapsBatchTwoCatalog.Exports.Count(e => e.SchemaDecoded));
         Assert.Equal(17, MapsBatchTwoCatalog.Exports.Count(e => !e.SchemaDecoded));
 
-        Assert.All(MapsBatchTwoCatalog.Exports, entry =>
+        foreach (MapBatchTwoExportDefinition entry in MapsBatchTwoCatalog.Exports)
         {
             Assert.True(entry.SerialSize > 0);
             Assert.Null(entry.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
@@ -51,23 +51,23 @@ public sealed class MapsBatchTwoCatalogTests
         Assert.Equal("Online.Location.TheDam.02", persistence.Identifier);
         Assert.Equal(-636184135, persistence.AssetId);
 
-        MapBatchTwoExportDefinition damArea = MapsBatchTwoCatalog.Exports.Single(e => e.PackagePath == "/Game/Pioneer/Maps/TheDam_02/DA_MapAreaInfo_TheDam_02_P" && e.SchemaDecoded);
+        MapBatchTwoExportDefinition damArea = MapsBatchTwoCatalog.Exports.Single(e => e is { PackagePath: "/Game/Pioneer/Maps/TheDam_02/DA_MapAreaInfo_TheDam_02_P", SchemaDecoded: true });
         Assert.Equal(34, damArea.MapAreaCount);
         Assert.Equal(8, damArea.ExtractionPointCount);
         Assert.Equal(-11, damArea.PersistenceDataAssetImport);
 
-        MapBatchTwoExportDefinition blueGateArea = MapsBatchTwoCatalog.Exports.Single(e => e.PackagePath == "/Game/Pioneer/Maps/TheBlueGate_01/DA_MapAreaInfo_TheBlueGate_01_P" && e.SchemaDecoded);
+        MapBatchTwoExportDefinition blueGateArea = MapsBatchTwoCatalog.Exports.Single(e => e is { PackagePath: "/Game/Pioneer/Maps/TheBlueGate_01/DA_MapAreaInfo_TheBlueGate_01_P", SchemaDecoded: true });
         Assert.Equal(28, blueGateArea.MapAreaCount);
         Assert.Equal(8, blueGateArea.ExtractionPointCount);
 
-        MapBatchTwoExportDefinition spaceportArea = MapsBatchTwoCatalog.Exports.Single(e => e.PackagePath == "/Game/Pioneer/Maps/Spaceport_01/DA_MapAreaInfo_Spaceport_01_P" && e.SchemaDecoded);
+        MapBatchTwoExportDefinition spaceportArea = MapsBatchTwoCatalog.Exports.Single(e => e is { PackagePath: "/Game/Pioneer/Maps/Spaceport_01/DA_MapAreaInfo_Spaceport_01_P", SchemaDecoded: true });
         Assert.Equal(35, spaceportArea.MapAreaCount);
         Assert.Equal(8, spaceportArea.ExtractionPointCount);
 
         MapBatchTwoExportDefinition damLighting = MapsBatchTwoCatalog.Exports.Single(e => e.ExportName == "DA_TheDam_01_LightingScenarios");
         Assert.Equal(12, damLighting.LightingScenarioCount);
 
-        MapBatchTwoExportDefinition spaceportLocation = MapsBatchTwoCatalog.Exports.Single(e => e.PackagePath == "/Game/Pioneer/Maps/Spaceport_01/DA_Spaceport_01_GameModeLocationMetaData" && e.SchemaDecoded);
+        MapBatchTwoExportDefinition spaceportLocation = MapsBatchTwoCatalog.Exports.Single(e => e is { PackagePath: "/Game/Pioneer/Maps/Spaceport_01/DA_Spaceport_01_GameModeLocationMetaData", SchemaDecoded: true });
         Assert.Equal("GameMode.Location.Spaceport", spaceportLocation.LocationTag);
         Assert.Equal(3, spaceportLocation.Difficulty);
     }
