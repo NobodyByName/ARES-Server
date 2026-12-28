@@ -95,6 +95,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.FullBodyTourniquet,
         GameNames.SkillTags.AutomaticTickDetach,
         GameNames.SkillTags.ReducedWeaponEncumbrance,
+        GameNames.SkillTags.MobileRepair,
 
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,

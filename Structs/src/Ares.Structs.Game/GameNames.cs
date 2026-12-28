@@ -358,6 +358,9 @@ public static partial class GameNames
 
         /// <summary>The skill that lets a character disarm the mines of others (Minesweeper).</summary>
         public const string MineDisarm = "CharacterSkillEffect.MineDisarm";
+
+        /// <summary>The augment skill that allows Shield Rechargers to be used while running (Running Repair).</summary>
+        public const string MobileRepair = "CharacterSkillEffect.MobileRepair";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>

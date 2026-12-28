@@ -50,6 +50,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>Multiplier applied to pistol and hand-cannon equip durations (lower is faster; 1 for no change).</summary>
     public double EquipTimeMultiplier { get; init; } = 1;
 
+    /// <summary>Whether Running Repair (<c>CharacterSkillEffect.MobileRepair</c>) lets shield rechargers be used while running.</summary>
+    public bool CanMobileRepair { get; init; }
+
     /// <summary>Whether Quickdraw (<c>DA_CharacterSkill_Quickdraw</c>) speeds up equipping this firearm (pistols and hand cannons).</summary>
     private static bool IsQuickdrawWeapon(ItemDefinition item) =>
         item.TechnicalName.StartsWith("DA_Item_Pistol_", StringComparison.Ordinal)
@@ -106,6 +109,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = UseInHand(hand) is not null,
+                AllowMobileRepair = CanMobileRepair,
+                ShieldRecharger = UseInHand(hand)?.Healing?.Kind == HealingEffectKind.Shield,
                 Melee = SwingMovement,
             };
             // The gun may have left its slot since the latest input: nothing is in hand then.

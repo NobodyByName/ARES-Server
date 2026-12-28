@@ -163,4 +163,51 @@ public sealed class HeldItemMovementTests
         Assert.Equal(LocoMode.Sprinting, state.Locomotion);
         Assert.Equal(0UL, state.GraphFlags(TestGameData.Data) & TestGameData.Flags.HeldItem);
     }
+
+    [Theory]
+    [InlineData(true, true, false, 0, true)]
+    [InlineData(false, true, true, 42, false)]
+    [InlineData(true, false, true, 42, false)]
+    [InlineData(false, false, true, 42, false)]
+    public void Running_repair_bypasses_walk_and_sprint_block_only_for_eligible_shield_rechargers(
+        bool allowMobileRepair, bool shieldRecharger, bool expectedWalk, int expectedTimer, bool expectedAllowsSprint)
+    {
+        HeldItemInput input = new(HeldItemMovementParameters.Default with { WalkOnPrimaryUse = true, BlockSprintDuringPrimaryUse = true })
+        {
+            UseDecidesWalk = true,
+            BeingUsed = true,
+            AllowMobileRepair = allowMobileRepair,
+            ShieldRecharger = shieldRecharger,
+        };
+
+        HeldItemState state = HeldItemMovement.Step(default, input, 1, Tick);
+        Assert.Equal(expectedWalk, state.ForceWalk);
+        Assert.Equal(expectedTimer, state.UseSprintBlockTimer);
+        Assert.Equal(expectedAllowsSprint, HeldItemMovement.AllowsSprint(state, null, sprintPressed: true));
+    }
+
+    [Fact]
+    public void Running_repair_keeps_sprinting_with_a_shield_recharger_on_the_ground()
+    {
+        CharacterSimulation simulation = new(TestGameData.Data, default);
+        HeldItemInput recharger = new(HeldItemMovementParameters.Default with { WalkOnPrimaryUse = true, BlockSprintDuringPrimaryUse = true })
+        {
+            UseDecidesWalk = true,
+            BeingUsed = true,
+            AllowMobileRepair = true,
+            ShieldRecharger = true,
+        };
+        MovementInput movement = new(1, 126, 0, MovementButtons.Sprint);
+        CharacterState state = default;
+        for (uint frame = 1; frame <= 30; frame++)
+        {
+            state = simulation.StepOnGround(new CharacterInput(frame, 0), movement with { Frame = frame }, 0, Tick,
+                GroundMovementParameters.Armed, steerAboveMaximum: true, fixBrakingOvershoot: true,
+                sprint: SprintMovementParameters.Armed, heldItem: recharger);
+        }
+
+        Assert.Equal(LocoMode.Sprinting, state.Locomotion);
+        Assert.False(state.HeldItem?.ForceWalk);
+        Assert.Equal(0, state.HeldItem?.UseSprintBlockTimer);
+    }
 }

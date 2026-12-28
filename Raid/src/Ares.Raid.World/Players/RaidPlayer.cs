@@ -66,11 +66,18 @@ public sealed class RaidPlayer
         DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
+        bool canMobileRepair = Skills.Has(GameNames.SkillTags.MobileRepair);
         double equipMultiplier = Skills.Has(GameNames.SkillTags.Quickdraw) ? RaidWeapons.DefaultQuickdrawEquipMultiplier : 1;
-        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals) { CanBash = canBash, EquipTimeMultiplier = equipMultiplier };
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals)
+        {
+            CanBash = canBash,
+            CanMobileRepair = canMobileRepair,
+            EquipTimeMultiplier = equipMultiplier,
+        };
         _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
+            CanMobileRepair = canMobileRepair,
             EquipTimeMultiplier = equipMultiplier,
             DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
