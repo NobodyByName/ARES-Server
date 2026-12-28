@@ -199,7 +199,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Elevator.Swampside");
 
     /// <summary><c>DA_ExtractionPoint_TBG_AirshaftCentral</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGAirshaftCentral { get; } = new(
+    public static ExtractionPointBatch2Definition TbgAirshaftCentral { get; } = new(
         Name: "DA_ExtractionPoint_TBG_AirshaftCentral",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_AirshaftCentral",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -209,7 +209,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Fan.Cliffside");
 
     /// <summary><c>DA_ExtractionPoint_TBG_AirshaftEast</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGAirshaftEast { get; } = new(
+    public static ExtractionPointBatch2Definition TbgAirshaftEast { get; } = new(
         Name: "DA_ExtractionPoint_TBG_AirshaftEast",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_AirshaftEast",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -219,7 +219,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Fan.Overlook");
 
     /// <summary><c>DA_ExtractionPoint_TBG_AirshaftNorth</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGAirshaftNorth { get; } = new(
+    public static ExtractionPointBatch2Definition TbgAirshaftNorth { get; } = new(
         Name: "DA_ExtractionPoint_TBG_AirshaftNorth",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_AirshaftNorth",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -229,7 +229,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Fan.Warehouse");
 
     /// <summary><c>DA_ExtractionPoint_TBG_AirshaftSouth</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGAirshaftSouth { get; } = new(
+    public static ExtractionPointBatch2Definition TbgAirshaftSouth { get; } = new(
         Name: "DA_ExtractionPoint_TBG_AirshaftSouth",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_AirshaftSouth",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -239,7 +239,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Fan.Forest");
 
     /// <summary><c>DA_ExtractionPoint_TBG_HatchForest</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGHatchForest { get; } = new(
+    public static ExtractionPointBatch2Definition TbgHatchForest { get; } = new(
         Name: "DA_ExtractionPoint_TBG_HatchForest",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_HatchForest",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -249,7 +249,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.Reinforced");
 
     /// <summary><c>DA_ExtractionPoint_TBG_HatchMountains</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGHatchMountains { get; } = new(
+    public static ExtractionPointBatch2Definition TbgHatchMountains { get; } = new(
         Name: "DA_ExtractionPoint_TBG_HatchMountains",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_HatchMountains",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -259,7 +259,7 @@ public static class CoreGameplayBatch2Catalog
         DialogueTag: "DialogueBucketParameter.POI.Extraction.Hatch.Prefab");
 
     /// <summary><c>DA_ExtractionPoint_TBG_HatchSouth</c>.</summary>
-    public static ExtractionPointBatch2Definition TBGHatchSouth { get; } = new(
+    public static ExtractionPointBatch2Definition TbgHatchSouth { get; } = new(
         Name: "DA_ExtractionPoint_TBG_HatchSouth",
         DataAssetPackage: "/Game/Pioneer/Core/Gameplay/ExtractionPoints/DA_ExtractionPoint_TBG_HatchSouth",
         TitleNamespace: "/Game/Pioneer/UI/Localization/ST_ExtractionPoints.ST_ExtractionPoints",
@@ -289,12 +289,12 @@ public static class CoreGameplayBatch2Catalog
         Sunroof,
         SwampLift,
         Swampside,
-        TBGAirshaftCentral,
-        TBGAirshaftEast,
-        TBGAirshaftNorth,
-        TBGAirshaftSouth,
-        TBGHatchForest,
-        TBGHatchMountains,
-        TBGHatchSouth,
+        TbgAirshaftCentral,
+        TbgAirshaftEast,
+        TbgAirshaftNorth,
+        TbgAirshaftSouth,
+        TbgHatchForest,
+        TbgHatchMountains,
+        TbgHatchSouth,
     ];
 }

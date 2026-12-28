@@ -28,7 +28,7 @@ public sealed class CoreGameplayBatch2CatalogTests
         Assert.Equal("DialogueBucketParameter.POI.Extraction.Elevator.NorthComplex", CoreGameplayBatch2Catalog.NorthComplex.DialogueTag);
         Assert.Equal("DialogueBucketParameter.POI.Extraction.Elevator.Customs", CoreGameplayBatch2Catalog.RivenTidesCustomsElevator.DialogueTag);
         Assert.Equal("DialogueBucketParameter.POI.Extraction.Elevator.Central", CoreGameplayBatch2Catalog.SpaceportElevatorCentral.DialogueTag);
-        Assert.Equal("DialogueBucketParameter.POI.Extraction.Fan.Cliffside", CoreGameplayBatch2Catalog.TBGAirshaftCentral.DialogueTag);
-        Assert.Equal("DialogueBucketParameter.POI.Extraction.Hatch.Fragrant", CoreGameplayBatch2Catalog.TBGHatchSouth.DialogueTag);
+        Assert.Equal("DialogueBucketParameter.POI.Extraction.Fan.Cliffside", CoreGameplayBatch2Catalog.TbgAirshaftCentral.DialogueTag);
+        Assert.Equal("DialogueBucketParameter.POI.Extraction.Hatch.Fragrant", CoreGameplayBatch2Catalog.TbgHatchSouth.DialogueTag);
     }
 }
