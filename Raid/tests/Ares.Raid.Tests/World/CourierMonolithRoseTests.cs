@@ -161,7 +161,7 @@ public sealed class CourierMonolithRoseTests
         Assert.Null(def.LootType);
         Assert.Equal(3, def.PullResistance);
         Assert.Null(def.PerceptionRange);
-        Assert.Null(def.BarrageCount);
+        Assert.Equal(16, def.BarrageCount);
         Assert.Null(def.CooldownSeconds);
         Assert.Null(def.FloatingMovement);
 

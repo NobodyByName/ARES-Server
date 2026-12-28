@@ -138,7 +138,7 @@ public sealed record MonolithScatterAttackSpec(
 /// <param name="LootType">Verified <c>DebrisService.LootType.TagName</c>, or null when absent.</param>
 /// <param name="PullResistance">Verified <c>PullResistance</c>, or null when absent.</param>
 /// <param name="PerceptionRange">Default sight radius (<c>Sight_1.SightRadius</c>) from raw <c>DA_*_Perception.uasset</c> (Monolith: 15000; Courier has Damage/Touch <c>MaxAge=30</c> only; Rose has no senses).</param>
-/// <param name="BarrageCount">Always null here because <c>GA_Rose_Barrage</c> (<c>IntVector2</c> / unversioned property map) is undecoded.</param>
+/// <param name="BarrageCount">Decoded grid shot count (<c>GridCells.X * GridCells.Y = 4 * 4 = 16</c>) from raw <c>GA_Rose_Barrage.uasset</c> (<c>IntVector2(4, 4)</c> at <c>0x0668..0x066F</c>), or null when absent.</param>
 /// <param name="CooldownSeconds">Verified cooldown duration from raw <c>GE_*_Cooldown.uasset</c> (Monolith <c>GE_Monolith_SpiralMineCooldown</c>: 30 s; <c>GE_Monolith_StunPlayer</c> duration: 1.5 s), or null when absent.</param>
 /// <param name="FloatingMovement">Verified floating movement spec, or null when absent.</param>
 /// <param name="CourierDocking">Verified Courier docking spec, or null when absent.</param>
@@ -323,7 +323,8 @@ public static class CourierMonolithRoseCatalog
             new EnemyDamageSpec("Part.Decorator.ID.Eye", DamageType: 1, Damage: 75),
         ],
         CanFly: false,
-        PullResistance: 3);
+        PullResistance: 3,
+        BarrageCount: 16);
 
     /// <summary>All extracted enemy definitions keyed by balancing entry name.</summary>
     public static IReadOnlyDictionary<string, ExtractedEnemyDefinition> All { get; } =
