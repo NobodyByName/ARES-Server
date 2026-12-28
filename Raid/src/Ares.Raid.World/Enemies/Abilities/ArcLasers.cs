@@ -288,12 +288,14 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
     {
         foreach (ArcSensedPlayer player in players)
         {
-            if (player.Target == target && player.Perceivable)
+            if (player.Target != target || !player.Perceivable)
             {
-                _feet = Double3.From(player.Location);
-                _place = Middle(_feet);
-                return;
+                continue;
             }
+
+            _feet = Double3.From(player.Location);
+            _place = Middle(_feet);
+            return;
         }
     }
 
