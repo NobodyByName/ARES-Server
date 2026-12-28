@@ -14,7 +14,7 @@ public sealed class SalvageBatchTwentySixCatalogTests
         Assert.Equal(10, SalvageBatchTwentySixCatalog.All.Select(item => item.ItemClass).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(10, SalvageBatchTwentySixCatalog.All.Select(item => item.DialogueObjectTag).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(SalvageBatchTwentySixCatalog.All, item =>
+        foreach (SalvageBatchTwentySixEntry item in SalvageBatchTwentySixCatalog.All)
         {
             Assert.StartsWith("/Game/Pioneer/Items/Salvage/", item.DataAssetPath, StringComparison.Ordinal);
             Assert.EndsWith("_C", item.ItemClass, StringComparison.Ordinal);
@@ -32,7 +32,7 @@ public sealed class SalvageBatchTwentySixCatalogTests
             Assert.Null(item.DropEffectsPath);
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Null(item.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
