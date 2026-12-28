@@ -26,7 +26,7 @@ public static class SalvageBatchTwoDefinitions
 {
     public static IReadOnlyList<SalvageItemDataDefinition> Items { get; } =
     [
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "ArchiveDeskLamp",
             ItemClass: "/Game/Pioneer/Items/Salvage/ArchiveDeskLamp/BP_Item_Salvage_ArchiveDeskLamp.BP_Item_Salvage_ArchiveDeskLamp_C",
             Weight: 0.5,
@@ -45,7 +45,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Tier.High",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "AscensionFragments",
             ItemClass: "/Game/Pioneer/Items/Salvage/AscensionFragments/BP_Item_Salvage_AscensionFragments.BP_Item_Salvage_AscensionFragments_C",
             Weight: 0.5,
@@ -58,7 +58,7 @@ public static class SalvageBatchTwoDefinitions
             Tags: ["Online.Release.2.0"],
             DropTags: null,
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "AscensionMaterial1",
             ItemClass: "/Game/Pioneer/Items/Salvage/AscensionMaterial1/BP_Item_Salvage_AscensionMaterial1.BP_Item_Salvage_AscensionMaterial1_C",
             Weight: 0.5,
@@ -77,7 +77,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Type.Salvage.Ascension.Upgrade",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "AscensionMaterial2",
             ItemClass: "/Game/Pioneer/Items/Salvage/AscensionMaterial2/BP_Item_Salvage_AscensionMaterial2.BP_Item_Salvage_AscensionMaterial2_C",
             Weight: 0.5,
@@ -96,7 +96,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Type.Salvage.Ascension.Upgrade",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "AscensionMaterial3",
             ItemClass: "/Game/Pioneer/Items/Salvage/AscensionMaterial3/BP_Item_Salvage_AscensionMaterial3.BP_Item_Salvage_AscensionMaterial3_C",
             Weight: 0.5,
@@ -115,7 +115,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Type.Salvage.Ascension.Upgrade",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "AscensionMaterial4",
             ItemClass: "/Game/Pioneer/Items/Salvage/AscensionMaterial4/BP_Item_Salvage_AscensionMaterial4.BP_Item_Salvage_AscensionMaterial4_C",
             Weight: 0.5,
@@ -134,7 +134,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Type.Salvage.Ascension.Upgrade",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "Baton_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/Baton_01/BP_Item_Salvage_Baton_01.BP_Item_Salvage_Baton_01_C",
             Weight: 0.8,
@@ -152,7 +152,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Tier.Low",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "Battery",
             ItemClass: "/Game/Pioneer/Items/Salvage/Battery/BP_Item_Salvage_Battery.BP_Item_Salvage_Battery_C",
             Weight: 0.25,
@@ -170,7 +170,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Type.Salvage.Material.Uncommon",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "BicyclePump_01",
             ItemClass: "/Game/Pioneer/Items/Salvage/BicyclePump_01/BP_Item_Salvage_BicyclePump_01.BP_Item_Salvage_BicyclePump_01_C",
             Weight: 3,
@@ -189,7 +189,7 @@ public static class SalvageBatchTwoDefinitions
                 "Item.Drop.Tier.Mid",
             ],
             DevelopmentAvailability: 2),
-        new SalvageItemDataDefinition(
+        new(
             TechnicalName: "BlizzardKeyItem",
             ItemClass: "/Game/Pioneer/Items/Salvage/BlizzardKeyItem/BP_Item_Salvage_BlizzardKeyItem.BP_Item_Salvage_BlizzardKeyItem_C",
             Weight: 0.5,
