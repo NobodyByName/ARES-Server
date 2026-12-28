@@ -105,7 +105,8 @@ public sealed partial class WorldArcs
     /// <summary>
     /// A projectile of a gun hits an ARC on a bone (<see cref="ArcDamageCalculator.Shoot"/>): the hit part and the parts
     /// it passes damage on to lose health, a broken thruster stops pushing (the ARC is then in its hit flight for good) and
-    /// a broken frame kills it. A hit on a part already broken lands on what that part sat on. A wreck, a bone of no part and an unknown shot take no damage.
+    /// a broken frame kills it. A hit on a part already broken lands on what that part sat on, until it lies on the ground.
+    /// Such a part, a wreck, a bone of no part and an unknown shot take no damage.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="bone">The bone the hit names.</param>
@@ -119,7 +120,8 @@ public sealed partial class WorldArcs
         ArgumentNullException.ThrowIfNull(bone);
         ArcMotion motion = _motions[arc.Index];
         if (_arcs[arc.Index].Destroyed || motion.Health is not { Life: not ArcLife.Dead } health
-            || shot is null || ArcDamageCalculator.HitPart(health.Model, bone) is not { } part)
+            || shot is null || ArcDamageCalculator.HitPart(health.Model, bone) is not { } part
+            || (health.IsBroken(part.PartId) && motion.Ground?.Lies(part.PartId) == true))
         {
             return;
         }
@@ -310,6 +312,8 @@ public sealed partial class WorldArcs
         }
         else
         {
+            LoseParts(arc, health);
+
             // What breaks on a leg that already lies on the ground staggers it no more.
             Stagger(arc, motion, broken.Where(part => hung.Contains(part.PartId)), now);
         }

@@ -177,6 +177,27 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Gadgets_hold_the_power_costs_of_their_classes()
+    {
+        Assert.Equal(
+            [
+                ("DA_Item_ARCFriendifierGadgetV2", 10.0, 5.0, false, 0.35, true),
+                ("DA_Item_BasicCamera", 0.0, 0.0, false, 0.35, true),
+                ("DA_Item_Camera", 0.0, 0.0, false, 0.35, true),
+                ("DA_Item_CommonBinoculars", 0.0, 10.0, false, 0.35, true),
+                ("DA_Item_GrapplingHook", 0.0, 0.0, false, 0.35, true),
+                ("DA_Item_IntegratedBinoculars", 0.0, 10.0, false, 0.35, true),
+                ("DA_Item_MetalDetector_01", 20.0, 1.25, false, 0.35, true),
+                ("DA_Item_MetalDetector_02", 20.0, 1.25, false, 0.35, true),
+                ("DA_Item_PoweredDescender", 20.0, 15.0, true, 0.2, true),
+                ("DA_Item_SnapHook", 60.0, 0.0, false, 0.35, true),
+                ("DA_Item_TetherGun", 55.0, 0.0, false, 0.35, false),
+            ],
+            Data.Items.GadgetItems.Select(gadget => (gadget.TechnicalName, gadget.ActivationCost, gadget.ContinuousCost,
+                gadget.UseActivationDelay, gadget.ActivationDelay, gadget.ShouldAutomaticallyConsumeActivationCost)));
+    }
+
+    [RealDataFact]
     public void Every_gun_has_one_bash()
     {
         string[] guns = [.. Data.Items.All.Where(item => Data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.ItemClass).Distinct()];

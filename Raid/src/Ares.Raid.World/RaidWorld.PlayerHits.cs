@@ -6,6 +6,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Net.Replication;
@@ -38,9 +39,9 @@ public sealed partial class RaidWorld
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
-        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
+        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag) { Item = shot.Firearm };
         Ignite(victim, hit.Shooter, shot, shown);
-        MarkTagged(victim, shot, hit.At);
+        MarkTagged(victim, hit.Shooter, shot, hit);
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
@@ -86,10 +87,20 @@ public sealed partial class RaidWorld
         };
     }
 
+    /// <summary>
+    /// Whether a player may hurt another one, with whatever: hits, fire and knockouts all ask here. A plugin has the say
+    /// (<see cref="RaidPlugin.CanHurt"/>), and else nobody may in a ceasefire. Everybody can hurt themselves.
+    /// </summary>
+    /// <param name="attacker">The user id of the player who would hurt.</param>
+    /// <param name="victim">The player who would be hurt.</param>
+    /// <returns>Whether they may.</returns>
+    internal bool CanHurt(long attacker, RaidPlayer victim) =>
+        attacker == victim.Id || ((Player(attacker) is { } by ? Plugins.CanHurt(this, by, victim) : null) ?? !Ceasefire);
+
     // Sets a player on fire when the shot that hit them does.
     private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
     {
-        if (Ceasefire || shot.Burn is not { } burn)
+        if (shot.Burn is not { } burn || !CanHurt(shooter, victim))
         {
             return;
         }
@@ -102,15 +113,35 @@ public sealed partial class RaidWorld
         _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
     }
 
-    // Marks a player when hit by a firearm with Tracker Rounds (TaggingTime > 0).
-    private void MarkTagged(RaidPlayer victim, FiredShot shot, double at)
+    // Marks a player when hit by a firearm with Tracker Rounds (TaggingTime > 0) and queues Client_AddTag on the shooter's TaggingComponent.
+    private void MarkTagged(RaidPlayer victim, long shooterId, FiredShot shot, BulletHit hit)
     {
         if (Ceasefire || shot.Stats.TaggingSeconds <= 0)
         {
             return;
         }
 
-        _ = victim.MarkTagged(shot.Stats.TaggingSeconds, WorldSeconds(at));
+        double worldNow = WorldSeconds(hit.At);
+        _ = victim.MarkTagged(shot.Stats.TaggingSeconds, worldNow);
+        if (Player(shooterId) is { } shooter && State.FindPlayer(victim.Id) is { } victimWorld)
+        {
+            Vector3D location = victim.Motion?.Motion.Position ?? hit.ImpactPoint;
+            Vector3D offset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
+            shooter.MarkTargetTagged(victimWorld.Pawn, victim.Id, arc: null, offset, location, shot.Stats.TaggingSeconds, worldNow);
+        }
+    }
+
+    // Queues Client_AddTag on the shooter's TaggingComponent when an ARC is hit by Tracker Rounds (TaggingTime > 0).
+    private void TagArcForShooter(BulletHit hit)
+    {
+        if (hit is not { Arc: { } arc, Shot: { Stats.TaggingSeconds: > 0 } shot } || Player(hit.Shooter) is not { } shooter)
+        {
+            return;
+        }
+
+        Vector3D location = arc.Location;
+        Vector3D offset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
+        shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, offset, location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
     }
 
     // The pellets of a player's energy shotgun hit ARCs, players, weak points and walls of ice: a bullet hit for each of them. The client says how
@@ -185,7 +216,10 @@ public sealed partial class RaidWorld
         }
 
         PlayerHitSource shown = new(hit.Shooter.Pawn, null, null, hit.Origin, hit.Impact, hit.Normal,
-            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag);
+            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag)
+        {
+            Item = hit.Shot.Firearm,
+        };
         PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter.Id} ({hit.Shot.Firearm}{(hit.Exploded ? " explosion" : "")})"), shown,
             attacker: hit.Shooter.Id == player.Id ? null : hit.Shooter.Id);
     }

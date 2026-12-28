@@ -182,6 +182,11 @@ internal readonly record struct ObservedLife(
         tags = cause.Gassed ? [.. tags.Union(GassedEffects.StaminaDrain.GrantedTags, StringComparer.Ordinal)] : tags;
         tags = cause.Seated ? [.. tags.Union(ExtractingEffects.Immobilized.GrantedTags, StringComparer.Ordinal)] : tags;
         tags = cause.HeldInPlace ? [.. tags.Union(ImmobilizedEffect.Definition.GrantedTags, StringComparer.Ordinal)] : tags;
+        if (cause.Tagged)
+        {
+            tags = [.. tags.Union([GameNames.TaggedTags.Tagged], StringComparer.Ordinal)];
+        }
+
         return [.. tags.Union(CarryingTags(cause.Hands), StringComparer.Ordinal)];
     }
 
