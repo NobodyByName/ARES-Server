@@ -83,7 +83,7 @@ public static class ExtractedUnderBarrelGripMods
 
     /// <summary>Angled Grip III — <c>UnderBarrel_AngledGrip_03</c>.</summary>
     public static ExtractedUnderBarrelGripModDefinition UnderBarrelAngledGrip03 { get; } =
-        new ExtractedUnderBarrelGripModDefinition(
+        new(
             Name: "UnderBarrel_AngledGrip_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_AngledGrip_03/BP_Item_WeaponMod_UnderBarrel_AngledGrip_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_AngledGrip_03/DA_Item_WeaponMod_UnderBarrel_AngledGrip_03",
@@ -116,7 +116,7 @@ public static class ExtractedUnderBarrelGripMods
 
     /// <summary>Horizontal Grip — <c>UnderBarrel_HorizontalGrip_01</c> (under <c>UnderBarrel_FoldableGrip_01</c>).</summary>
     public static ExtractedUnderBarrelGripModDefinition UnderBarrelHorizontalGrip01 { get; } =
-        new ExtractedUnderBarrelGripModDefinition(
+        new(
             Name: "UnderBarrel_HorizontalGrip_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_FoldableGrip_01/BP_Item_WeaponMod_UnderBarrel_HorizontalGrip_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_FoldableGrip_01/DA_Item_WeaponMod_UnderBarrel_HorizontalGrip_01",
@@ -149,7 +149,7 @@ public static class ExtractedUnderBarrelGripMods
 
     /// <summary>Vertical Grip I — <c>UnderBarrel_VerticalGrip_01</c>.</summary>
     public static ExtractedUnderBarrelGripModDefinition UnderBarrelVerticalGrip01 { get; } =
-        new ExtractedUnderBarrelGripModDefinition(
+        new(
             Name: "UnderBarrel_VerticalGrip_01",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_VerticalGrip_01/BP_Item_WeaponMod_UnderBarrel_VerticalGrip_01",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_VerticalGrip_01/DA_Item_WeaponMod_UnderBarrel_VerticalGrip_01",
@@ -182,7 +182,7 @@ public static class ExtractedUnderBarrelGripMods
 
     /// <summary>Vertical Grip II — <c>UnderBarrel_VerticalGrip_02</c>.</summary>
     public static ExtractedUnderBarrelGripModDefinition UnderBarrelVerticalGrip02 { get; } =
-        new ExtractedUnderBarrelGripModDefinition(
+        new(
             Name: "UnderBarrel_VerticalGrip_02",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_VerticalGrip_02/BP_Item_WeaponMod_UnderBarrel_VerticalGrip_02",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_VerticalGrip_02/DA_Item_WeaponMod_UnderBarrel_VerticalGrip_02",
@@ -215,7 +215,7 @@ public static class ExtractedUnderBarrelGripMods
 
     /// <summary>Vertical Grip III — <c>UnderBarrel_VerticalGrip_03</c>.</summary>
     public static ExtractedUnderBarrelGripModDefinition UnderBarrelVerticalGrip03 { get; } =
-        new ExtractedUnderBarrelGripModDefinition(
+        new(
             Name: "UnderBarrel_VerticalGrip_03",
             BlueprintPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_VerticalGrip_03/BP_Item_WeaponMod_UnderBarrel_VerticalGrip_03",
             DataAssetPackage: "/Game/Pioneer/Items/WeaponMod/UnderBarrel_VerticalGrip_03/DA_Item_WeaponMod_UnderBarrel_VerticalGrip_03",
