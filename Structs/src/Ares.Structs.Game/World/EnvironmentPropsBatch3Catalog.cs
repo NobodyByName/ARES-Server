@@ -59,7 +59,7 @@ public static class EnvironmentPropsBatch3Catalog
 {
     /// <summary>All 15 decoded loot container prop assets in batch 3.</summary>
     public static ImmutableArray<EnvironmentPropsBatch3LootContainerDefinition> AllLootContainers { get; } = ImmutableArray.Create<EnvironmentPropsBatch3LootContainerDefinition>(
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Generator_M_02_Lid_01",
             "/Game/Pioneer/Environment/Props/Government/Generator_M_02/DA_LootContainer_Generator_M_02_Lid_01",
             "Socket.LootContainer.Electrical.GeneratorM02.Lid01",
@@ -68,7 +68,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Generator_M_02_A",
             "/Game/Pioneer/Environment/Props/Government/Generator_M_02/DA_LootContainer_Gvt_Generator_M_02_A",
             "Socket.LootContainer.Electrical.GeneratorM02.Lid02",
@@ -76,11 +76,11 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch3MaterialOverride>(
-                item1: new("/Game/Pioneer/Environment/Props/Government/Generator_M_02/MI_Gvt_Generator_M_02_Green.MI_Gvt_Generator_M_02_Green", null),
-                item2: new("/Game/Pioneer/Environment/Props/Government/Generator_M_02/MI_Gvt_Generator_M_02_Orange.MI_Gvt_Generator_M_02_Orange", null),
-                item3: new("/Game/Pioneer/Environment/Props/Government/Generator_M_02/MI_FZT_Gvt_Generator_M.MI_FZT_Gvt_Generator_M", null)),
+                item1: new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Generator_M_02/MI_Gvt_Generator_M_02_Green.MI_Gvt_Generator_M_02_Green", null),
+                item2: new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Generator_M_02/MI_Gvt_Generator_M_02_Orange.MI_Gvt_Generator_M_02_Orange", null),
+                item3: new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Generator_M_02/MI_FZT_Gvt_Generator_M.MI_FZT_Gvt_Generator_M", null)),
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Machine_M_01_A",
             "/Game/Pioneer/Environment/Props/Government/Machine_M_01/DA_LootContainer_Gvt_Machine_M_01_A",
             "Socket.LootContainer.Tech.TapeDrive01.Lid",
@@ -89,7 +89,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Machine_M_02_A_LargePanel",
             "/Game/Pioneer/Environment/Props/Government/Machine_M_02/DA_LootContainer_Gvt_Machine_M_02_A_LargePanel",
             "Socket.LootContainer.Tech.TapeDrive02.PanelLarge",
@@ -98,7 +98,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Machine_M_02_A_SmallPanel",
             "/Game/Pioneer/Environment/Props/Government/Machine_M_02/DA_LootContainer_Gvt_Machine_M_02_A_SmallPanel",
             "Socket.LootContainer.Tech.TapeDrive02.PanelSmall",
@@ -107,7 +107,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Machine_M_04_A_PanelLarge",
             "/Game/Pioneer/Environment/Props/Government/Machine_M_04/DA_LootContainer_Gvt_Machine_M_04_A_PanelLarge",
             "Socket.LootContainer.Tech.TapeDrive04.PanelLarge",
@@ -115,10 +115,10 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch3MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_SpaceTravelCo_01.MI_Gvt_Machine_M_04_A_SpaceTravelCo_01", null),
-                new("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_Green.MI_Gvt_Machine_M_04_A_Green", null)),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_SpaceTravelCo_01.MI_Gvt_Machine_M_04_A_SpaceTravelCo_01", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_Green.MI_Gvt_Machine_M_04_A_Green", null)),
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Machine_M_04_A_PanelSmall",
             "/Game/Pioneer/Environment/Props/Government/Machine_M_04/DA_LootContainer_Gvt_Machine_M_04_A_PanelSmall",
             "Socket.LootContainer.Tech.TapeDrive04.PanelSmall",
@@ -126,10 +126,10 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch3MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_SpaceTravelCo_01.MI_Gvt_Machine_M_04_A_SpaceTravelCo_01", null),
-                new("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_Green.MI_Gvt_Machine_M_04_A_Green", null)),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_SpaceTravelCo_01.MI_Gvt_Machine_M_04_A_SpaceTravelCo_01", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Machine_M_04/MI_Gvt_Machine_M_04_A_Green.MI_Gvt_Machine_M_04_A_Green", null)),
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Gvt_Server_01_x400z250_Door",
             "/Game/Pioneer/Environment/Props/Government/Server_01/DA_LootContainer_Gvt_Server_01_x400z250_Door",
             "Socket.LootContainer.Tech.Server.Door",
@@ -137,15 +137,15 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch3MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Black.MI_Gvt_Server_01_x400z250_A_Black", null),
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Green.MI_Gvt_Server_01_x400z250_A_Green", null),
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Red2.MI_Gvt_Server_01_x400z250_A_Red2", null),
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Red.MI_Gvt_Server_01_x400z250_A_Red", null),
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Clean.MI_Gvt_Server_01_x400z250_A_Clean", null),
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_MCP_01.MI_Gvt_Server_01_x400z250_A_MCP_01", null),
-                new("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_B.MI_Gvt_Server_01_x400z250_B", null)),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Black.MI_Gvt_Server_01_x400z250_A_Black", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Green.MI_Gvt_Server_01_x400z250_A_Green", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Red2.MI_Gvt_Server_01_x400z250_A_Red2", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Red.MI_Gvt_Server_01_x400z250_A_Red", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_Clean.MI_Gvt_Server_01_x400z250_A_Clean", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_A_MCP_01.MI_Gvt_Server_01_x400z250_A_MCP_01", null),
+                new EnvironmentPropsBatch3MaterialOverride("/Game/Pioneer/Environment/Props/Government/Server_01/MI_Gvt_Server_01_x400z250_B.MI_Gvt_Server_01_x400z250_B", null)),
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_TimeStamp_01_A",
             "/Game/Pioneer/Environment/Props/Government/TimeStampRecorder_01/DA_LootContainer_TimeStamp_01_A",
             "Socket.LootContainer.Generic.TimeStampLocker",
@@ -154,7 +154,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_TimeStamp_03_A",
             "/Game/Pioneer/Environment/Props/Government/TimeStampRecorder_01/DA_LootContainer_TimeStamp_03_A",
             "Socket.LootContainer.Generic.TimeStampDrawer",
@@ -163,7 +163,7 @@ public static class EnvironmentPropsBatch3Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Android_01_Lid_A",
             "/Game/Pioneer/Environment/Props/Interactables/Android_01/DA_LootContainer_Android_01_Lid_A",
             "Socket.LootContainer.Electrical.Android.Lid1",
@@ -172,7 +172,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Android_01_Lid_B",
             "/Game/Pioneer/Environment/Props/Interactables/Android_01/DA_LootContainer_Android_01_Lid_B",
             "Socket.LootContainer.Electrical.Android.Lid2",
@@ -181,7 +181,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_ArcPayload_01",
             "/Game/Pioneer/Environment/Props/Interactables/ArcPayloadDamaged_01/DA_LootContainer_ArcPayload_01",
             "Socket.LootContainer.ARC.Payload01",
@@ -190,7 +190,7 @@ public static class EnvironmentPropsBatch3Catalog
             3,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_Destroyed_Robot_01_TorsoLid_A",
             "/Game/Pioneer/Environment/Props/Interactables/DestroyedRobot_01/DA_LootContainer_Destroyed_Robot_01_TorsoLid_A",
             "Socket.LootContainer.Electrical.DroidTorso",
@@ -199,7 +199,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch3MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch3LootContainerDefinition(
             "DA_LootContainer_WasabiPanel",
             "/Game/Pioneer/Environment/Props/Interactables/ParasiticContainer_Arc_01/DA_LootContainer_WasabiPanel",
             "Socket.LootContainer.ARC.Parasitic.Lid",
@@ -212,7 +212,7 @@ public static class EnvironmentPropsBatch3Catalog
 
     /// <summary>All 9 decoded FX/audio/force-feedback assets in batch 3 (preserving verbatim <c>DA_DeforesterStartButtonEfffect</c>).</summary>
     public static ImmutableArray<EnvironmentPropsBatch3EffectDefinition> AllEffects { get; } = ImmutableArray.Create<EnvironmentPropsBatch3EffectDefinition>(
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterActivation",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterActivation",
             null,
@@ -226,7 +226,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterBreachEffect",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterBreachEffect",
             "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_Deforester_Interact_Electricity.NS_Deforester_Interact_Electricity",
@@ -240,7 +240,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             0.3d,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterLootBreach",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterLootBreach",
             "/Game/Pioneer/Effects/Breakables/Systems/NS_Break_Electronic.NS_Break_Electronic",
@@ -254,7 +254,7 @@ public static class EnvironmentPropsBatch3Catalog
             50d,
             1.5d,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterStartButtonEfffect",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterStartButtonEfffect",
             "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_Deforester_Interact_Electricity.NS_Deforester_Interact_Electricity",
@@ -268,7 +268,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterUninitialize",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterUninitialize",
             null,
@@ -282,7 +282,7 @@ public static class EnvironmentPropsBatch3Catalog
             null,
             null,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterVentingEffect",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterVentingEffect",
             "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_Deforester_Vent_Allround.NS_Deforester_Vent_Allround",
@@ -296,7 +296,7 @@ public static class EnvironmentPropsBatch3Catalog
             -40d,
             1.5d,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_DeforesterVentingEffectLooping",
             "/Game/Pioneer/Environment/Props/Interactables/DeforesterHusk_01/DA_DeforesterVentingEffectLooping",
             "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_Deforester_Vent_Section.NS_Deforester_Vent_Section",
@@ -310,7 +310,7 @@ public static class EnvironmentPropsBatch3Catalog
             50d,
             1.5d,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_FX_ExtractionBroken",
             "/Game/Pioneer/Environment/Props/Interactables/ExtractionElevator_01/DA_FX_ExtractionBroken",
             "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/NS_Extraction_Broken.NS_Extraction_Broken",
@@ -324,7 +324,7 @@ public static class EnvironmentPropsBatch3Catalog
             170d,
             null,
             true),
-        new(
+        new EnvironmentPropsBatch3EffectDefinition(
             "DA_Extractor_IndividualRocket_Launch",
             "/Game/Pioneer/Environment/Props/Interactables/Probe_02/DA_Extractor_IndividualRocket_Launch",
             "/Game/Pioneer/Effects/Systems/Gameplay/WorldActivities/Extractor/NS_Extractor_IndividualRockets_Launch.NS_Extractor_IndividualRockets_Launch",
