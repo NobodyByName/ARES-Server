@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Ares.Common.Archives;
 using Ares.Common.CommandLine;
 using Ares.Common.Ipfs;
 using Ares.GameDataExtract.Archives;
@@ -17,150 +18,253 @@ internal static class InspectCommand
     public const string InspectName = "inspect";
 
     private static readonly JsonSerializerOptions s_json = new() { WriteIndented = true };
-    private static readonly HashSet<string> s_flags = ["help", "props", "raw-names"];
+    private static readonly HashSet<string> s_listFlags = ["help"];
+    private static readonly HashSet<string> s_inspectFlags = ["help", "props", "raw-names"];
 
     public static int RunList(string[] args, TextWriter output, TextWriter error)
     {
-        CommandLineArguments parsed = CommandLineArguments.Parse(args, s_flags);
-        string game = Required(parsed, "game");
-        string keysSrc = Required(parsed, "keys");
-        string containsArg = parsed.GetString("contains") ?? "";
-        string? outFile = parsed.GetString("out");
-        string[] terms = containsArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-        if (!TryOpen(game, keysSrc, error, out GameArchive? archive) || archive is null)
+        CommandLineArguments parsed;
+        string game;
+        string keysSrc;
+        string? tocKeyFile;
+        string containsArg;
+        string? outFile;
+        try
         {
-            return 1;
-        }
-
-        using (archive)
-        {
-            Dictionary<string, List<string>> matches = new(StringComparer.Ordinal);
-            foreach (string term in terms)
+            parsed = CommandLineArguments.Parse(args, s_listFlags);
+            if (parsed.HelpRequested)
             {
-                matches[term] =
-                [
-                    .. archive.PackagePaths
-                        .Where(p => p.Contains(term, StringComparison.OrdinalIgnoreCase))
-                        .Order(StringComparer.Ordinal),
-                ];
+                output.WriteLine(ExtractCommand.Usage);
+                return ExtractCommand.Success;
             }
 
-            string json = JsonSerializer.Serialize(new
-            {
-                packageCount = archive.PackageCount,
-                listedCount = archive.PackagePaths.Count,
-                matches,
-            }, s_json);
-            WriteOut(json, outFile, output);
+            game = Required(parsed, "game");
+            keysSrc = Required(parsed, "keys");
+            tocKeyFile = Optional(parsed, "toc-key");
+            containsArg = parsed.GetString("contains") ?? "";
+            outFile = Optional(parsed, "out");
+            parsed.RejectUnknown();
+        }
+        catch (CommandLineException failure)
+        {
+            error.WriteLine(ExtractCommand.Usage);
+            error.WriteLine($"ARES-GameDataExtract: error: {failure.Message}");
+            return ExtractCommand.UsageError;
         }
 
-        return 0;
+        string gameDir = Path.GetFullPath(game);
+        if (!ValidatePaths(gameDir, outFile, error))
+        {
+            return ExtractCommand.UsageError;
+        }
+
+        string[] terms = containsArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        if (!TryOpen(gameDir, keysSrc, tocKeyFile, error, out GameArchive? archive, out int exitCode) || archive is null)
+        {
+            return exitCode;
+        }
+
+        try
+        {
+            using (archive)
+            {
+                Dictionary<string, List<string>> matches = new(StringComparer.Ordinal);
+                foreach (string term in terms)
+                {
+                    matches[term] =
+                    [
+                        .. archive.PackagePaths
+                            .Where(p => p.Contains(term, StringComparison.OrdinalIgnoreCase))
+                            .Order(StringComparer.Ordinal),
+                    ];
+                }
+
+                string json = JsonSerializer.Serialize(new
+                {
+                    packageCount = archive.PackageCount,
+                    listedCount = archive.PackagePaths.Count,
+                    matches,
+                }, s_json);
+                WriteOut(json, outFile, output);
+            }
+
+            return ExtractCommand.Success;
+        }
+        catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: cannot read the game's archives or write the output: {failure.Message}");
+            return ExtractCommand.ReadError;
+        }
     }
 
     public static int RunInspect(string[] args, TextWriter output, TextWriter error)
     {
-        CommandLineArguments parsed = CommandLineArguments.Parse(args, s_flags);
-        string game = Required(parsed, "game");
-        string keysSrc = Required(parsed, "keys");
-        string pkgsArg = Required(parsed, "packages");
-        string? outFile = parsed.GetString("out");
-        bool readProps = parsed.Has("props");
-        bool rawNames = parsed.Has("raw-names");
-        string[] pkgPaths = pkgsArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-        if (!TryOpen(game, keysSrc, error, out GameArchive? archive) || archive is null)
+        CommandLineArguments parsed;
+        string game;
+        string keysSrc;
+        string? tocKeyFile;
+        string pkgsArg;
+        string? outFile;
+        bool readProps;
+        bool rawNames;
+        try
         {
-            return 1;
+            parsed = CommandLineArguments.Parse(args, s_inspectFlags);
+            if (parsed.HelpRequested)
+            {
+                output.WriteLine(ExtractCommand.Usage);
+                return ExtractCommand.Success;
+            }
+
+            game = Required(parsed, "game");
+            keysSrc = Required(parsed, "keys");
+            tocKeyFile = Optional(parsed, "toc-key");
+            pkgsArg = Required(parsed, "packages");
+            outFile = Optional(parsed, "out");
+            readProps = parsed.Has("props");
+            rawNames = parsed.Has("raw-names");
+            parsed.RejectUnknown();
+        }
+        catch (CommandLineException failure)
+        {
+            error.WriteLine(ExtractCommand.Usage);
+            error.WriteLine($"ARES-GameDataExtract: error: {failure.Message}");
+            return ExtractCommand.UsageError;
         }
 
-        using (archive)
+        string gameDir = Path.GetFullPath(game);
+        if (!ValidatePaths(gameDir, outFile, error))
         {
-            PackageCache cache = PackageCache.FromArchive(archive);
-            MapRuleSources sources = new(cache, ScriptLayouts.Current);
+            return ExtractCommand.UsageError;
+        }
 
-            List<object> results = [];
-            foreach (string path in pkgPaths)
+        string[] pkgPaths = pkgsArg.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        if (!TryOpen(gameDir, keysSrc, tocKeyFile, error, out GameArchive? archive, out int exitCode) || archive is null)
+        {
+            return exitCode;
+        }
+
+        try
+        {
+            using (archive)
             {
-                CookedPackage? pkg = cache.Load(path);
-                if (pkg is null)
-                {
-                    results.Add(new { path, found = false });
-                    continue;
-                }
+                PackageCache cache = PackageCache.FromArchive(archive);
+                MapRuleSources sources = new(cache, ScriptLayouts.Current);
 
-                List<object> exports = [];
-                foreach (ZenExport exp in pkg.Exports)
+                List<object> results = [];
+                foreach (string path in pkgPaths)
                 {
-                    string? classPath = archive.ResolveObjectPath(pkg.Header, exp.Class);
-                    string? superPath = archive.ResolveObjectPath(pkg.Header, exp.Super);
-                    string? templatePath = archive.ResolveObjectPath(pkg.Header, exp.Template);
-                    string? outerPath = exp.Outer.Kind == PackageObjectKind.Null ? null : archive.ResolveObjectPath(pkg.Header, exp.Outer);
-
-                    object? declaredMembers = null;
-                    if (exp.Class.Kind == PackageObjectKind.ScriptImport && classPath is not null && classPath.Contains("BlueprintGeneratedClass"))
+                    CookedPackage? pkg = cache.Load(path);
+                    if (pkg is null)
                     {
-                        try
-                        {
-                            IReadOnlyList<PropertyField> members = BlueprintClassReader.DeclaredMembers(pkg, exp, _ => null);
-                            declaredMembers = members.Select(m => new { m.Name, type = m.Type.ToString() }).ToArray();
-                        }
-                        catch (Exception ex)
-                        {
-                            declaredMembers = new { error = ex.Message };
-                        }
+                        results.Add(new { path, found = false });
+                        continue;
                     }
 
-                    object? props = null;
-                    string? propError = null;
-                    if (readProps && exp.SerialSize > 0)
+                    List<object> exports = [];
+                    foreach (ZenExport exp in pkg.Exports)
                     {
-                        try
+                        string? classPath = archive.ResolveObjectPath(pkg.Header, exp.Class);
+                        string? superPath = archive.ResolveObjectPath(pkg.Header, exp.Super);
+                        string? templatePath = archive.ResolveObjectPath(pkg.Header, exp.Template);
+                        string? outerPath = exp.Outer.Kind == PackageObjectKind.Null ? null : archive.ResolveObjectPath(pkg.Header, exp.Outer);
+
+                        object? declaredMembers = null;
+                        if (exp.Class.Kind == PackageObjectKind.ScriptImport && classPath is not null && classPath.Contains("BlueprintGeneratedClass"))
                         {
-                            ExportRef eref = new(pkg, exp);
-                            StructSchema schema = sources.SchemaFor(eref);
-                            PropertyBag bag = PropertyReader.Read(pkg, CookedPackage.StartOf(exp), schema, out _);
-                            props = FormatBag(bag, pkg, cache);
+                            try
+                            {
+                                IReadOnlyList<PropertyField> members = BlueprintClassReader.DeclaredMembers(pkg, exp, _ => null);
+                                declaredMembers = members.Select(m => new { m.Name, type = m.Type.ToString() }).ToArray();
+                            }
+                            catch (Exception ex)
+                            {
+                                declaredMembers = new { error = ex.Message };
+                            }
                         }
-                        catch (Exception ex)
+
+                        object? props = null;
+                        bool? propsComplete = null;
+                        string? propError = null;
+                        if (readProps && exp.SerialSize > 0)
                         {
-                            propError = ex.Message;
+                            try
+                            {
+                                ExportRef eref = new(pkg, exp);
+                                StructSchema schema = sources.SchemaFor(eref);
+                                PropertyBag bag = PropertyReader.ReadPrefix(pkg, CookedPackage.StartOf(exp), schema, out bool complete);
+                                props = FormatBag(bag, pkg, cache);
+                                propsComplete = complete;
+                            }
+                            catch (Exception ex)
+                            {
+                                propError = ex.Message;
+                            }
                         }
+
+                        exports.Add(new
+                        {
+                            index = exp.Index,
+                            name = exp.Name,
+                            exportPath = pkg.Header.ExportPath(exp.Index),
+                            @class = classPath,
+                            super = superPath,
+                            template = templatePath,
+                            outer = outerPath,
+                            serialSize = exp.SerialSize,
+                            declaredMembers,
+                            properties = props,
+                            propertiesComplete = propsComplete,
+                            propertyError = propError,
+                        });
                     }
 
-                    exports.Add(new
+                    results.Add(new
                     {
-                        index = exp.Index,
-                        name = exp.Name,
-                        exportPath = pkg.Header.ExportPath(exp.Index),
-                        @class = classPath,
-                        super = superPath,
-                        template = templatePath,
-                        outer = outerPath,
-                        serialSize = exp.SerialSize,
-                        declaredMembers,
-                        properties = props,
-                        propertyError = propError,
+                        path,
+                        found = true,
+                        packageName = pkg.Name,
+                        importedPackages = pkg.Header.ImportedPackageNames,
+                        names = rawNames ? pkg.Header.Names.ToArray() : null,
+                        exportCount = pkg.Exports.Count,
+                        exports,
                     });
                 }
 
-                results.Add(new
-                {
-                    path,
-                    found = true,
-                    packageName = pkg.Name,
-                    importedPackages = pkg.Header.ImportedPackageNames,
-                    names = rawNames ? pkg.Header.Names.ToArray() : null,
-                    exportCount = pkg.Exports.Count,
-                    exports,
-                });
+                string json = JsonSerializer.Serialize(results, s_json);
+                WriteOut(json, outFile, output);
             }
 
-            string json = JsonSerializer.Serialize(results, s_json);
-            WriteOut(json, outFile, output);
+            return ExtractCommand.Success;
+        }
+        catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: cannot read the game's archives or write the output: {failure.Message}");
+            return ExtractCommand.ReadError;
+        }
+    }
+
+    private static bool ValidatePaths(string gameDir, string? outFile, TextWriter error)
+    {
+        if (!Directory.Exists(gameDir))
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: game folder not found: {gameDir}");
+            return false;
         }
 
-        return 0;
+        if (outFile is not null)
+        {
+            string fullOut = Path.GetFullPath(outFile);
+            if (ExtractCommand.IsInside(fullOut, gameDir))
+            {
+                error.WriteLine($"ARES-GameDataExtract: error: the output path {fullOut} is inside the game folder");
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static Dictionary<string, object?> FormatBag(PropertyBag bag, CookedPackage pkg, PackageCache cache)
@@ -232,29 +336,98 @@ internal static class InspectCommand
         }
     }
 
-    private static bool TryOpen(string game, string keysSrc, TextWriter error, out GameArchive? archive)
+    private static bool TryOpen(string gameDir, string keysSrc, string? tocKeyFile, TextWriter error, out GameArchive? archive, out int exitCode)
     {
-        _ = error;
         archive = null;
+        exitCode = ExtractCommand.UsageError;
+
         IReadOnlyList<string> sources = [.. ArchiveKeysLoader.SplitSources(keysSrc).Select(s => ArchiveKeysLoader.IsRemote(s) ? s : Path.GetFullPath(s))];
-        LoadedArchiveKeys loaded = ArchiveKeysLoader.Load(sources, GameBuild.ArchiveKeysSha256, requireTocKey: true, ArchiveKeysLoader.DefaultCacheFile(GameBuild.SteamBuildId));
-        TocKey tocKey = TocKey.FromBytes(loaded.Keys.TocKey!);
-        archive = GameArchive.Open(Path.GetFullPath(game), loaded.Keys, tocKey);
-        return true;
+        LoadedArchiveKeys loaded;
+        try
+        {
+            loaded = ArchiveKeysLoader.Load(sources, GameBuild.ArchiveKeysSha256, requireTocKey: tocKeyFile is null, ArchiveKeysLoader.DefaultCacheFile(GameBuild.SteamBuildId));
+        }
+        catch (ArchiveKeysException failure)
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: archive keys for game build {GameBuild.GameDataBuildId}: {failure.Message}");
+            return false;
+        }
+
+        TocKey? tocKey = ReadTocKey(tocKeyFile, loaded.Keys, error);
+        if (tocKey is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            archive = GameArchive.Open(gameDir, loaded.Keys, tocKey.Value);
+            exitCode = ExtractCommand.Success;
+            return true;
+        }
+        catch (WrongTocKeyException)
+        {
+            string source = tocKeyFile is null ? $"the toc-key of {loaded.Source}" : $"TOC key file {Path.GetFullPath(tocKeyFile)}";
+            error.WriteLine($"ARES-GameDataExtract: error: {source}: the key does not decrypt the game's .utoc files (wrong key, or a key for another game build)");
+            return false;
+        }
+        catch (DirectoryNotFoundException failure)
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: {failure.Message}. Is {gameDir} the game folder?");
+            return false;
+        }
+        catch (Exception failure) when (failure is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: cannot read the game's archives: {failure.Message}");
+            exitCode = ExtractCommand.ReadError;
+            return false;
+        }
+    }
+
+    private static TocKey? ReadTocKey(string? tocKeyFile, ArchiveKeys keys, TextWriter error)
+    {
+        if (tocKeyFile is null)
+        {
+            if (keys.TocKey is { } bytes)
+            {
+                return TocKey.FromBytes(bytes);
+            }
+
+            error.WriteLine("ARES-GameDataExtract: error: the archive keys have no toc-key line; add one or pass --toc-key");
+            return null;
+        }
+
+        string fullPath = Path.GetFullPath(tocKeyFile);
+        if (!File.Exists(fullPath))
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: TOC key file not found: {fullPath}");
+            return null;
+        }
+
+        try
+        {
+            return TocKey.Parse(File.ReadAllText(fullPath));
+        }
+        catch (Exception failure) when (failure is IOException or FormatException or UnauthorizedAccessException)
+        {
+            error.WriteLine($"ARES-GameDataExtract: error: TOC key file {fullPath}: {failure.Message}");
+            return null;
+        }
     }
 
     private static void WriteOut(string json, string? outFile, TextWriter output)
     {
         if (!string.IsNullOrEmpty(outFile))
         {
-            string? dir = Path.GetDirectoryName(outFile);
+            string fullOut = Path.GetFullPath(outFile);
+            string? dir = Path.GetDirectoryName(fullOut);
             if (!string.IsNullOrEmpty(dir))
             {
                 Directory.CreateDirectory(dir);
             }
 
-            File.WriteAllText(outFile, json);
-            output.WriteLine($"Wrote {outFile} ({json.Length} chars)");
+            File.WriteAllText(fullOut, json);
+            output.WriteLine($"Wrote {fullOut} ({json.Length} chars)");
         }
         else
         {
@@ -264,4 +437,7 @@ internal static class InspectCommand
 
     private static string Required(CommandLineArguments arguments, string name) =>
         arguments.GetString(name) is { Length: > 0 } value ? value : throw new CommandLineException($"--{name} is required");
+
+    private static string? Optional(CommandLineArguments arguments, string name) =>
+        arguments.GetString(name) is { Length: > 0 } value ? value : null;
 }
