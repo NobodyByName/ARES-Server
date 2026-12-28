@@ -65,6 +65,12 @@ public sealed record RaidMine(int Index, JumpMineDefinition Mine, RoundShooter O
     /// <summary>Whether this entry is a stationary health-triggered deployable trap (does not proximity-trigger or jump).</summary>
     public bool IsStationary => Trap is not null;
 
+    /// <summary>Whether this entry is a periodic emitter trap (arms after <c>ArmingTime</c> and pulses every <c>EffectApplicationInterval</c>).</summary>
+    public bool IsEmitter => Trap is { ArmingTime: >= 0, EffectApplicationInterval: > 0 };
+
+    /// <summary>Raid world time of the next emitter trap pulse; null for non-emitter devices.</summary>
+    public double? NextPulseAt { get; init; }
+
     /// <summary>The item's technical name.</summary>
     public string TechnicalName => Trap?.TechnicalName ?? Mine.TechnicalName;
 
@@ -159,6 +165,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         RaidMine trap = new(_mines.Count, null!, owner, placed.Place.Location, placed.Place.Rotation, world, placed.Trap.MaxHealth.Value)
         {
             Trap = placed.Trap,
+            NextPulseAt = placed.Trap is { ArmingTime: { } arming, EffectApplicationInterval: > 0 } ? world + arming : null,
         };
         _mines.Add(trap);
         _live.Add(trap.Index);
@@ -177,9 +184,33 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         IReadOnlyList<MineVisitor> near = _live.Any(index => Looks(_mines[index], world)) ? visitors() : [];
         foreach (int index in _live.ToArray())
         {
+            Pulse(_mines[index], world);
             Watch(_mines[index], near, world);
             Jump(_mines[index], world);
             Fly(_mines[index], near, world);
+        }
+    }
+
+    private void Pulse(RaidMine mine, double world)
+    {
+        if (mine.Phase != MinePhase.Standing || mine.Trap is not { EffectApplicationInterval: > 0 and var interval } trap || mine.NextPulseAt is not { } next)
+        {
+            return;
+        }
+
+        double selfDamage = trap.SelfDamagePerZap is > 0 ? trap.SelfDamagePerZap.Value : 0;
+        while (mine.Phase == MinePhase.Standing && world >= next)
+        {
+            burst(mine);
+            double remaining = selfDamage > 0 ? Math.Max(0, mine.Health - selfDamage) : mine.Health;
+            next += interval;
+            mine = mine with { Health = remaining, NextPulseAt = next };
+            _mines[mine.Index] = mine;
+            if (selfDamage > 0 && remaining <= 0)
+            {
+                End(mine, MinePhase.Removed, world);
+                return;
+            }
         }
     }
 

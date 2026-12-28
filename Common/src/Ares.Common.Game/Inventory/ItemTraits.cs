@@ -85,7 +85,7 @@ public sealed class ItemTraitsTable
         Dictionary<int, HealingItemDefinition> healing = sources.HealingItems.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, JumpMineDefinition> mines = sources.JumpMines.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, DeployableTrapDefinition> traps = sources.DeployableTraps
-            .Where(item => IsHealthTriggeredTrap(item) && sources.CatalogueByTechnicalName.ContainsKey(item.TechnicalName))
+            .Where(item => (IsHealthTriggeredTrap(item) || IsEmitterTrap(item)) && sources.CatalogueByTechnicalName.ContainsKey(item.TechnicalName))
             .ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, ThrowableDefinition> throwables = sources.Throwables
             .Where(item => sources.CatalogueByTechnicalName.ContainsKey(item.TechnicalName))
@@ -169,5 +169,19 @@ public sealed class ItemTraitsTable
         return trap.MaxHealth is > 0
             && trap.ServerTriggers.Any(step => string.Equals(step.OptionalName, "OnHealthDepleted", StringComparison.Ordinal))
             && (trap.Blast is { Damage: not null } or { Effects.Count: > 0 } || trap.Push is not null || trap.Leaves is not null);
+    }
+
+    /// <summary>
+    /// Whether a deployable trap is backed by real extracted emitter timing and blast/effect data so Raid can place it,
+    /// arm it, and pulse periodically with self-damage (for example <c>DA_Item_EmitterTrap_TeslaCoil</c>).
+    /// </summary>
+    /// <param name="trap">The deployable trap definition.</param>
+    /// <returns>Whether the trap is supported as a periodic emitter trap.</returns>
+    public static bool IsEmitterTrap(DeployableTrapDefinition trap)
+    {
+        ArgumentNullException.ThrowIfNull(trap);
+        return trap.ArmingTime is >= 0
+            && trap.EffectApplicationInterval is > 0
+            && trap.Blast is { Damage: not null } or { Effects.Count: > 0 };
     }
 }
