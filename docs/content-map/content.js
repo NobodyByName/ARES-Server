@@ -376,7 +376,7 @@ globalThis.AresContent = {
               "name": "Augment skills",
               "id": "augment-skills",
               "status": "present",
-              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field, Emergency Adrenaline and Quickdraw, not yet shown in a live run. The other three do nothing yet."
+              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field, Emergency Adrenaline, Quickdraw and Cloud of Renewal, not yet shown in a live run. The others do nothing yet."
             }
           ]
         },
