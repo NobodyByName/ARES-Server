@@ -174,7 +174,7 @@ public static class OnlineItemsBatch22Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary><c>DA_UIMetaData_Unlock_CraftVerticalGripIII</c>.</summary>
-    public static OnlineItemBatch22MetaDataDefinition UiCraftVerticalGripIII { get; } = new(
+    public static OnlineItemBatch22MetaDataDefinition UiCraftVerticalGripIii { get; } = new(
         Name: "DA_UIMetaData_Unlock_CraftVerticalGripIII",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftVerticalGripIII/DA_UIMetaData_Unlock_CraftVerticalGripIII",
         UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
@@ -184,14 +184,14 @@ public static class OnlineItemsBatch22Catalog
         OuterMetaDataProperties: null);
 
     /// <summary><c>DA_Persistence_Unlock_CraftVerticalGripIII</c>.</summary>
-    public static OnlineItemBatch22PersistenceDefinition PersistenceCraftVerticalGripIII { get; } = new(
+    public static OnlineItemBatch22PersistenceDefinition PersistenceCraftVerticalGripIii { get; } = new(
         Name: "DA_Persistence_Unlock_CraftVerticalGripIII",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftVerticalGripIII/DA_Persistence_Unlock_CraftVerticalGripIII",
         IdentifierTag: "Online.Item.Unlock.CraftVerticalGripIII",
         AssetId: -895252912);
 
     /// <summary><c>DA_OI_Unlock_CraftVerticalGripIII</c>.</summary>
-    public static OnlineItemBatch22ObjectDefinition OiCraftVerticalGripIII { get; } = new(
+    public static OnlineItemBatch22ObjectDefinition OiCraftVerticalGripIii { get; } = new(
         Name: "DA_OI_Unlock_CraftVerticalGripIII",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftVerticalGripIII/DA_OI_Unlock_CraftVerticalGripIII",
         DevelopmentAvailability: 2,
@@ -203,7 +203,7 @@ public static class OnlineItemsBatch22Catalog
         PersistenceDataAssetPath: null);
 
     /// <summary><c>DA_UIMetaData_Unlock_CraftVerticalGripII</c>.</summary>
-    public static OnlineItemBatch22MetaDataDefinition UiCraftVerticalGripII { get; } = new(
+    public static OnlineItemBatch22MetaDataDefinition UiCraftVerticalGripIi { get; } = new(
         Name: "DA_UIMetaData_Unlock_CraftVerticalGripII",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftVerticalGripII/DA_UIMetaData_Unlock_CraftVerticalGripII",
         UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
@@ -213,14 +213,14 @@ public static class OnlineItemsBatch22Catalog
         OuterMetaDataProperties: null);
 
     /// <summary><c>DA_Persistence_Unlock_CraftVerticalGripII</c>.</summary>
-    public static OnlineItemBatch22PersistenceDefinition PersistenceCraftVerticalGripII { get; } = new(
+    public static OnlineItemBatch22PersistenceDefinition PersistenceCraftVerticalGripIi { get; } = new(
         Name: "DA_Persistence_Unlock_CraftVerticalGripII",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftVerticalGripII/DA_Persistence_Unlock_CraftVerticalGripII",
         IdentifierTag: "Online.Item.Unlock.CraftVerticalGripII",
         AssetId: 1429254806);
 
     /// <summary><c>DA_OI_Unlock_CraftVerticalGripII</c>.</summary>
-    public static OnlineItemBatch22ObjectDefinition OiCraftVerticalGripII { get; } = new(
+    public static OnlineItemBatch22ObjectDefinition OiCraftVerticalGripIi { get; } = new(
         Name: "DA_OI_Unlock_CraftVerticalGripII",
         DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftVerticalGripII/DA_OI_Unlock_CraftVerticalGripII",
         DevelopmentAvailability: 2,
@@ -284,8 +284,8 @@ public static class OnlineItemsBatch22Catalog
         OiCraftVulcano,
         OiCraftVitaSpray,
         OiCraftVitaShot,
-        OiCraftVerticalGripIII,
-        OiCraftVerticalGripII,
+        OiCraftVerticalGripIii,
+        OiCraftVerticalGripIi,
         OiCraftVenator,
     ];
 
@@ -296,8 +296,8 @@ public static class OnlineItemsBatch22Catalog
         PersistenceCraftVulcano,
         PersistenceCraftVitaSpray,
         PersistenceCraftVitaShot,
-        PersistenceCraftVerticalGripIII,
-        PersistenceCraftVerticalGripII,
+        PersistenceCraftVerticalGripIii,
+        PersistenceCraftVerticalGripIi,
         PersistenceCraftVenator,
         PersistenceCraftUtilityAugmentT3Smoke,
     ];
@@ -308,8 +308,8 @@ public static class OnlineItemsBatch22Catalog
         UiCraftVulcano,
         UiCraftVitaSpray,
         UiCraftVitaShot,
-        UiCraftVerticalGripIII,
-        UiCraftVerticalGripII,
+        UiCraftVerticalGripIii,
+        UiCraftVerticalGripIi,
         UiCraftVenator,
         UiCraftUtilityAugmentT3Smoke,
     ];

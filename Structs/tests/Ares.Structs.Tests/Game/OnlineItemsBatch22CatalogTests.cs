@@ -15,13 +15,13 @@ public sealed class OnlineItemsBatch22CatalogTests
 
         Assert.Equal(8, objects.Length);
         Assert.Equal(8, objects.Select(o => o.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(objects, o =>
+        foreach (OnlineItemBatch22ObjectDefinition o in objects)
         {
             Assert.Equal(2, o.DevelopmentAvailability);
             Assert.Null(o.PersistenceDataAssetPath);
             Assert.Contains("Item.Flag.Unlock", o.Tags);
             Assert.Contains("Item.Flag.Persistent", o.Tags);
-        });
+        }
 
         Assert.Equal(7, objects.Count(o => o.Tags.Contains("Online.Release.Base")));
         Assert.Equal(1, objects.Count(o => o.Tags.Contains("Online.Release.1.26")));
@@ -51,13 +51,13 @@ public sealed class OnlineItemsBatch22CatalogTests
 
         Assert.Equal(8, metaData.Length);
         Assert.Equal(8, metaData.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(metaData, m =>
+        foreach (OnlineItemBatch22MetaDataDefinition m in metaData)
         {
             Assert.Equal("/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory", m.UnlockDescriptionNamespace);
             Assert.Equal("ID_INVENTORY_MISSING_RECIPE", m.UnlockDescriptionKey);
             Assert.Null(m.UnlockDescriptionSource);
             Assert.Null(m.PersistenceDataAssetPath);
             Assert.Null(m.OuterMetaDataProperties);
-        });
+        }
     }
 }
