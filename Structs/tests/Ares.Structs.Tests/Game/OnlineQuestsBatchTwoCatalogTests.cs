@@ -38,13 +38,13 @@ public sealed class OnlineQuestsBatchTwoCatalogTests
     [Fact]
     public void NonStandardTagMappings_ArePreservedVerbatim()
     {
-        Assert.Equal("Online.Quest.TakePhoto.NomadQuestline2_2", OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline2_2.IdentifierTag);
-        Assert.Equal(-623920490, OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline2_2.AssetId);
+        Assert.Equal("Online.Quest.TakePhoto.NomadQuestline2_2", OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline22.IdentifierTag);
+        Assert.Equal(-623920490, OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline22.AssetId);
 
-        Assert.Equal("Online.Quest.TakePhoto.NomadQuestline2_1", OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline2_1.IdentifierTag);
-        Assert.Equal(265921410, OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline2_1.AssetId);
+        Assert.Equal("Online.Quest.TakePhoto.NomadQuestline2_1", OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline21.IdentifierTag);
+        Assert.Equal(265921410, OnlineQuestsBatchTwoCatalog.PhotoNomadsQuestline21.AssetId);
 
-        Assert.Equal("Online.Quest.TakePhoto.BigFallenARC1_1", OnlineQuestsBatchTwoCatalog.PhotoBigFallenArc1_1.IdentifierTag);
+        Assert.Equal("Online.Quest.TakePhoto.BigFallenARC1_1", OnlineQuestsBatchTwoCatalog.PhotoBigFallenArc11.IdentifierTag);
         Assert.Equal("Online.Quest.TakePhoto.ReducedToRubble1_Highway", OnlineQuestsBatchTwoCatalog.PhotoReducedToRubble1Highway.IdentifierTag);
         Assert.Equal("Online.Quest.Area.StellaMontis.Comms", OnlineQuestsBatchTwoCatalog.AreaStellaMontisHiddenBunkerComms.IdentifierTag);
     }

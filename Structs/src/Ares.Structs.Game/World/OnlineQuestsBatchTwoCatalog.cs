@@ -23,7 +23,7 @@ public sealed record OnlineQuestBatchTwoDefinition(
 public static class OnlineQuestsBatchTwoCatalog
 {
     /// <summary><c>DA_InteractionQuest_RocketAssembly1_2</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition InteractionRocketAssembly1_2 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition InteractionRocketAssembly12 { get; } = new(
         Name: "DA_InteractionQuest_RocketAssembly1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/ReleaseFuture/DA_InteractionQuest_RocketAssembly1_2",
         Kind: "InteractionQuest",
@@ -33,7 +33,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 1711073323);
 
     /// <summary><c>DA_InteractionQuest_RocketAssembly1_1</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition InteractionRocketAssembly1_1 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition InteractionRocketAssembly11 { get; } = new(
         Name: "DA_InteractionQuest_RocketAssembly1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/ReleaseFuture/DA_InteractionQuest_RocketAssembly1_1",
         Kind: "InteractionQuest",
@@ -43,7 +43,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -1041631774);
 
     /// <summary><c>DA_InteractionQuest_ReachingForTheStars1_2</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition InteractionReachingForTheStars1_2 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition InteractionReachingForTheStars12 { get; } = new(
         Name: "DA_InteractionQuest_ReachingForTheStars1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/ReleaseFuture/DA_InteractionQuest_ReachingForTheStars1_2",
         Kind: "InteractionQuest",
@@ -53,7 +53,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -1803849413);
 
     /// <summary><c>DA_InteractionQuest_ReachingForTheStars1_1</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition InteractionReachingForTheStars1_1 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition InteractionReachingForTheStars11 { get; } = new(
         Name: "DA_InteractionQuest_ReachingForTheStars1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/ReleaseFuture/DA_InteractionQuest_ReachingForTheStars1_1",
         Kind: "InteractionQuest",
@@ -63,7 +63,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 1730008687);
 
     /// <summary><c>DA_InteractionQuest_ExploreFrozenTrails1_2</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition InteractionExploreFrozenTrails1_2 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition InteractionExploreFrozenTrails12 { get; } = new(
         Name: "DA_InteractionQuest_ExploreFrozenTrails1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/UXR/DA_InteractionQuest_ExploreFrozenTrails1_2",
         Kind: "InteractionQuest",
@@ -73,7 +73,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -1540223545);
 
     /// <summary><c>DA_InteractionQuest_ExploreFrozenTrails1_1</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition InteractionExploreFrozenTrails1_1 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition InteractionExploreFrozenTrails11 { get; } = new(
         Name: "DA_InteractionQuest_ExploreFrozenTrails1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/UXR/DA_InteractionQuest_ExploreFrozenTrails1_1",
         Kind: "InteractionQuest",
@@ -83,7 +83,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -92993359);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_7</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_7 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls17 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_7",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_7",
         Kind: "PhotoObjective",
@@ -93,7 +93,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 796182739);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_6</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_6 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls16 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_6",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_6",
         Kind: "PhotoObjective",
@@ -103,7 +103,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 1490768897);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_5</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_5 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls15 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_5",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_5",
         Kind: "PhotoObjective",
@@ -113,7 +113,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 1975239844);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_4</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_4 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls14 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_4",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_4",
         Kind: "PhotoObjective",
@@ -123,7 +123,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -1096365403);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_3</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_3 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls13 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_3",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_3",
         Kind: "PhotoObjective",
@@ -133,7 +133,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -39385092);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_2</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_2 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls12 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_2",
         Kind: "PhotoObjective",
@@ -143,7 +143,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -877714020);
 
     /// <summary><c>DA_QuestPhotoObjective_WhenEverythingFalls1_1</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls1_1 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoWhenEverythingFalls11 { get; } = new(
         Name: "DA_QuestPhotoObjective_WhenEverythingFalls1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_WhenEverythingFalls1_1",
         Kind: "PhotoObjective",
@@ -153,7 +153,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -518777032);
 
     /// <summary><c>DA_QuestPhotoObjective_TheLeague1_3</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoTheLeague1_3 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoTheLeague13 { get; } = new(
         Name: "DA_QuestPhotoObjective_TheLeague1_3",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_TheLeague1_3",
         Kind: "PhotoObjective",
@@ -163,7 +163,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -1461288426);
 
     /// <summary><c>DA_QuestPhotoObjective_TheLeague1_2</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoTheLeague1_2 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoTheLeague12 { get; } = new(
         Name: "DA_QuestPhotoObjective_TheLeague1_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_TheLeague1_2",
         Kind: "PhotoObjective",
@@ -183,7 +183,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -873848592);
 
     /// <summary><c>DA_QuestPhotoObjective_NomadsQuestline2_2</c> (tag uses singular <c>NomadQuestline2_2</c>).</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoNomadsQuestline2_2 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoNomadsQuestline22 { get; } = new(
         Name: "DA_QuestPhotoObjective_NomadsQuestline2_2",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_NomadsQuestline2_2",
         Kind: "PhotoObjective",
@@ -193,7 +193,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: -623920490);
 
     /// <summary><c>DA_QuestPhotoObjective_NomadsQuestline2_1</c> (tag uses singular <c>NomadQuestline2_1</c>).</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoNomadsQuestline2_1 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoNomadsQuestline21 { get; } = new(
         Name: "DA_QuestPhotoObjective_NomadsQuestline2_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_NomadsQuestline2_1",
         Kind: "PhotoObjective",
@@ -203,7 +203,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 265921410);
 
     /// <summary><c>DA_QuestPhotoObjective_Groundbreaking1_3</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoGroundbreaking1_3 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoGroundbreaking13 { get; } = new(
         Name: "DA_QuestPhotoObjective_Groundbreaking1_3",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_Groundbreaking1_3",
         Kind: "PhotoObjective",
@@ -213,7 +213,7 @@ public static class OnlineQuestsBatchTwoCatalog
         AssetId: 1196132961);
 
     /// <summary><c>DA_QuestPhotoObjective_BigFallenArc1_1</c>.</summary>
-    public static OnlineQuestBatchTwoDefinition PhotoBigFallenArc1_1 { get; } = new(
+    public static OnlineQuestBatchTwoDefinition PhotoBigFallenArc11 { get; } = new(
         Name: "DA_QuestPhotoObjective_BigFallenArc1_1",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestPhotoObjective_BigFallenArc1_1",
         Kind: "PhotoObjective",
@@ -274,26 +274,26 @@ public static class OnlineQuestsBatchTwoCatalog
 
     /// <summary>All twenty-five extracted online quest definitions in batch 2.</summary>
     public static ImmutableArray<OnlineQuestBatchTwoDefinition> All { get; } = [
-        InteractionRocketAssembly1_2,
-        InteractionRocketAssembly1_1,
-        InteractionReachingForTheStars1_2,
-        InteractionReachingForTheStars1_1,
-        InteractionExploreFrozenTrails1_2,
-        InteractionExploreFrozenTrails1_1,
-        PhotoWhenEverythingFalls1_7,
-        PhotoWhenEverythingFalls1_6,
-        PhotoWhenEverythingFalls1_5,
-        PhotoWhenEverythingFalls1_4,
-        PhotoWhenEverythingFalls1_3,
-        PhotoWhenEverythingFalls1_2,
-        PhotoWhenEverythingFalls1_1,
-        PhotoTheLeague1_3,
-        PhotoTheLeague1_2,
+        InteractionRocketAssembly12,
+        InteractionRocketAssembly11,
+        InteractionReachingForTheStars12,
+        InteractionReachingForTheStars11,
+        InteractionExploreFrozenTrails12,
+        InteractionExploreFrozenTrails11,
+        PhotoWhenEverythingFalls17,
+        PhotoWhenEverythingFalls16,
+        PhotoWhenEverythingFalls15,
+        PhotoWhenEverythingFalls14,
+        PhotoWhenEverythingFalls13,
+        PhotoWhenEverythingFalls12,
+        PhotoWhenEverythingFalls11,
+        PhotoTheLeague13,
+        PhotoTheLeague12,
         PhotoReducedToRubble1Highway,
-        PhotoNomadsQuestline2_2,
-        PhotoNomadsQuestline2_1,
-        PhotoGroundbreaking1_3,
-        PhotoBigFallenArc1_1,
+        PhotoNomadsQuestline22,
+        PhotoNomadsQuestline21,
+        PhotoGroundbreaking13,
+        PhotoBigFallenArc11,
         PhotoBatteningDownCracks,
         AreaStellaMontisHiddenBunkerComms,
         AreaSpaceportTrenchTowers,
