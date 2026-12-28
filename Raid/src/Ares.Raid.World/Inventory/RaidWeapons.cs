@@ -86,6 +86,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <returns>The shot it was fired with, or null when no shot has it in flight yet or that input is still to be applied.</returns>
     public FiredShot? Report(int projectile, uint received) => _frame < received ? null : _shots.Report(projectile, received);
 
+    /// <summary>Whether a projectile is a launcher's round: the raid flies those itself, whatever a client says they hit.</summary>
+    /// <param name="projectile">The projectile's number.</param>
+    /// <returns>True when a launcher fired it lately.</returns>
+    public bool FromLauncher(int projectile) => _shots.FromLauncher(projectile);
+
     /// <summary>Seconds to put away the item in hand after the latest applied input: its authored put-away time.</summary>
     public double PutAwaySeconds => State(_frame).Current is { Node: { } node } ? QuickUse(node.Asset).UnequipSeconds
         : Times(State(_frame).Current.Item ?? DefaultItem()).Unequip;
