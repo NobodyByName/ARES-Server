@@ -62,7 +62,7 @@ public static class SalvageBatchEighteenCatalog
             "Item.Drop.Type.Salvage.Recyclables",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Mechanical",
                 ExcludeTags: [
                     "Socket.LootContainer.Mechanical.CompressorTrailer",
@@ -71,7 +71,7 @@ public static class SalvageBatchEighteenCatalog
                     "Socket.LootContainer.Mechanical.StreetSweeper",
                     "Socket.LootContainer.Mechanical.Rover",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Armchair",
@@ -123,10 +123,10 @@ public static class SalvageBatchEighteenCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Mechanical",
                 ExcludeTags: []),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Nature",
@@ -177,15 +177,15 @@ public static class SalvageBatchEighteenCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: []),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Commercial",
                 ExcludeTags: [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -198,7 +198,7 @@ public static class SalvageBatchEighteenCatalog
                     "Socket.LootContainer.Electrical.LargeTicketBooth",
                     "Socket.LootContainer.Electrical.PhoneBooth",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Medical",
                 ExcludeTags: []),
         ],
@@ -234,13 +234,13 @@ public static class SalvageBatchEighteenCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Commercial",
                 ExcludeTags: [
                     "Socket.LootContainer.Commercial.CashRegister",
@@ -280,7 +280,7 @@ public static class SalvageBatchEighteenCatalog
             "Item.Drop.Type.Salvage.Trinket",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.CupboardKitchen",
@@ -288,7 +288,7 @@ public static class SalvageBatchEighteenCatalog
                     "Socket.LootContainer.Residential.Refrigerator_01",
                     "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Bus",
@@ -306,7 +306,7 @@ public static class SalvageBatchEighteenCatalog
                     "Socket.Loot.Workstation",
                     "Socket.Loot.WrhShelf01",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.OldWorld",
                 ExcludeTags: []),
         ],
@@ -344,7 +344,7 @@ public static class SalvageBatchEighteenCatalog
             "Item.Drop.Category.Area.Exodus",
         ],
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.Loot",
                 ExcludeTags: [
                     "Socket.Loot.Armchair",
@@ -360,14 +360,14 @@ public static class SalvageBatchEighteenCatalog
                     "Socket.Loot.Nature",
                     "Socket.Loot.Sofa",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Security",
                 ExcludeTags: [
                     "Socket.LootContainer.Security.SecurityCamera01",
                     "Socket.LootContainer.Security.TruckScannerLeft01",
                     "Socket.LootContainer.Security.TruckScannerRight01",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer",
                 ExcludeTags: []),
         ],
@@ -490,7 +490,7 @@ public static class SalvageBatchEighteenCatalog
         ],
         StaticLootAvoidGroups: null,
         StaticLootPlacement: [
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Residential",
                 ExcludeTags: [
                     "Socket.LootContainer.Residential.Refrigerator_01",
@@ -498,7 +498,7 @@ public static class SalvageBatchEighteenCatalog
                     "Socket.LootContainer.Residential.Suitcase",
                     "Socket.LootContainer.Residential.VintageFridge",
                 ]),
-            new(
+            new SalvageBatchEighteenLootPlacement(
                 SocketTag: "Socket.LootContainer.Commercial",
                 ExcludeTags: [
                     "Socket.LootContainer.Commercial.CashRegister",
