@@ -132,7 +132,7 @@ public sealed class ExtractedSilencersChokesCatalogTests
         Assert.Equal(1.2, choke3.BurnRateAddMultiply);
         Assert.Equal(16448, choke3.BitMask);
 
-        Assert.All(new[] { choke1, choke2, choke3 }, choke =>
+        Assert.All([choke1, choke2, choke3], choke =>
         {
             Assert.Equal(["Inventory.ItemType.Modification.Firearm.ShotgunMuzzle"], choke.InventoryItemTypeTags);
             Assert.False(choke.HasSlotAsset);
