@@ -173,10 +173,10 @@ public static class SalvageBatchThirteenCatalog
         StaticLootAvoidGroups: ["Item.Drop.Type.Salvage.Recyclables", "Item.Drop.Category.Area.Exodus"],
         StaticLootPlacement:
         [
-            new("Socket.Loot", ["Socket.Loot.Bus", "Socket.Loot.Car01", "Socket.Loot.Car02", "Socket.Loot.Car03", "Socket.Loot.CheckoutConveyor", "Socket.Loot.KitchenModules", "Socket.Loot.Nature", "Socket.Loot.Security"]),
-            new("Socket.LootContainer.Medical", []),
-            new("Socket.LootContainer.Commercial.GvtDesk", []),
-            new("Socket.LootContainer.Security", ["Socket.LootContainer.Security.LockerMedical01", "Socket.LootContainer.Security.SecurityCamera01", "Socket.LootContainer.Security.TruckScannerLeft01", "Socket.LootContainer.Security.TruckScannerRight01"]),
+            new SalvageBatchThirteenLootPlacement("Socket.Loot", ["Socket.Loot.Bus", "Socket.Loot.Car01", "Socket.Loot.Car02", "Socket.Loot.Car03", "Socket.Loot.CheckoutConveyor", "Socket.Loot.KitchenModules", "Socket.Loot.Nature", "Socket.Loot.Security"]),
+            new SalvageBatchThirteenLootPlacement("Socket.LootContainer.Medical", []),
+            new SalvageBatchThirteenLootPlacement("Socket.LootContainer.Commercial.GvtDesk", []),
+            new SalvageBatchThirteenLootPlacement("Socket.LootContainer.Security", ["Socket.LootContainer.Security.LockerMedical01", "Socket.LootContainer.Security.SecurityCamera01", "Socket.LootContainer.Security.TruckScannerLeft01", "Socket.LootContainer.Security.TruckScannerRight01"]),
         ],
         Tags: ["Online.Release.1.2"],
         InventoryItemTypeTags: s_miscTypeTags,
@@ -223,10 +223,10 @@ public static class SalvageBatchThirteenCatalog
         StaticLootAvoidGroups: null,
         StaticLootPlacement:
         [
-            new("Socket.Loot", ["Socket.Loot.Car01", "Socket.Loot.Car02", "Socket.Loot.Car03", "Socket.Loot.CartSupplies", "Socket.Loot.Console", "Socket.Loot.Medical", "Socket.Loot.Nature", "Socket.Loot.StorageRack", "Socket.Loot.TrolleyCargo", "Socket.Loot.TrolleyTools", "Socket.Loot.TruckUtility_02", "Socket.Loot.Workstation", "Socket.Loot.WrhShelf01"]),
-            new("Socket.LootContainer.Commercial", ["Socket.LootContainer.Commercial.Freezer", "Socket.LootContainer.Commercial.InformationTerminal", "Socket.LootContainer.Commercial.SosBooth01", "Socket.LootContainer.Commercial.Fridge"]),
-            new("Socket.LootContainer.Residential", ["Socket.LootContainer.Residential.Trashbin"]),
-            new("Socket.LootContainer.OldWorld", []),
+            new SalvageBatchThirteenLootPlacement("Socket.Loot", ["Socket.Loot.Car01", "Socket.Loot.Car02", "Socket.Loot.Car03", "Socket.Loot.CartSupplies", "Socket.Loot.Console", "Socket.Loot.Medical", "Socket.Loot.Nature", "Socket.Loot.StorageRack", "Socket.Loot.TrolleyCargo", "Socket.Loot.TrolleyTools", "Socket.Loot.TruckUtility_02", "Socket.Loot.Workstation", "Socket.Loot.WrhShelf01"]),
+            new SalvageBatchThirteenLootPlacement("Socket.LootContainer.Commercial", ["Socket.LootContainer.Commercial.Freezer", "Socket.LootContainer.Commercial.InformationTerminal", "Socket.LootContainer.Commercial.SosBooth01", "Socket.LootContainer.Commercial.Fridge"]),
+            new SalvageBatchThirteenLootPlacement("Socket.LootContainer.Residential", ["Socket.LootContainer.Residential.Trashbin"]),
+            new SalvageBatchThirteenLootPlacement("Socket.LootContainer.OldWorld", []),
         ],
         Tags: ["FE.Actors.RaiderDen.Item.Shelf.Overflow", "FE.Actors.RaiderDen.Item", "Online.Release.2.3", "ItemSize.Medium"],
         InventoryItemTypeTags: ["Inventory.ItemType.Misc.Trinket"],
@@ -277,8 +277,8 @@ public static class SalvageBatchThirteenCatalog
         ConsumedOnUseSecondary: true,
         ContextActions:
         [
-            new("Fire", 1, "/Game/Pioneer/UI/Localization/ST_IngameInteractions.ST_IngameInteractions", "ID_INGAMEINTERACTIONS_REPAIR_OWN_ARMOR", false, null),
-            new("FireSecondary", 1, "/Game/Pioneer/UI/Localization/ST_IngameInteractions.ST_IngameInteractions", "ID_INGAMEINTERACTIONS_REPAIR_OTHER_ARMOR", false, null),
+            new SalvageBatchThirteenContextAction("Fire", 1, "/Game/Pioneer/UI/Localization/ST_IngameInteractions.ST_IngameInteractions", "ID_INGAMEINTERACTIONS_REPAIR_OWN_ARMOR", false, null),
+            new SalvageBatchThirteenContextAction("FireSecondary", 1, "/Game/Pioneer/UI/Localization/ST_IngameInteractions.ST_IngameInteractions", "ID_INGAMEINTERACTIONS_REPAIR_OTHER_ARMOR", false, null),
         ],
         OnUseEffectAsset: "/Game/Pioneer/Effects/DataAssets/Items/DA_ArmourPatcher_Use.DA_ArmourPatcher_Use",
         OnUseSecondaryEffectAsset: "/Game/Pioneer/Effects/DataAssets/Items/DA_ArmourPatcher_Use.DA_ArmourPatcher_Use",
