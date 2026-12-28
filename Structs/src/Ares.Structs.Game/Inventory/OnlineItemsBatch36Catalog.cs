@@ -39,7 +39,7 @@ public static class OnlineItemsBatch36Catalog
 
     public static ImmutableArray<OnlineItemBatch36Export> Exports { get; } =
         ImmutableArray.Create<OnlineItemBatch36Export>(
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBarricadeKit",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBarricadeKit/DA_UIMetaData_Unlock_CraftBarricadeKit",
             ExportIndex: 0,
@@ -57,7 +57,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBarricadeKit",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBarricadeKit/DA_UIMetaData_Unlock_CraftBarricadeKit",
             ExportIndex: 1,
@@ -75,7 +75,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftBlazeGrenade",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlazeGrenade/DA_OI_Unlock_CraftBlazeGrenade",
             ExportIndex: 0,
@@ -93,7 +93,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftBlazeGrenade",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlazeGrenade/DA_Persistence_Unlock_CraftBlazeGrenade",
             ExportIndex: 0,
@@ -111,7 +111,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBlazeGrenade",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlazeGrenade/DA_UIMetaData_Unlock_CraftBlazeGrenade",
             ExportIndex: 0,
@@ -129,7 +129,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBlazeGrenade",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlazeGrenade/DA_UIMetaData_Unlock_CraftBlazeGrenade",
             ExportIndex: 1,
@@ -147,7 +147,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftBlueGlowstick",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlueGlowstick/DA_OI_Unlock_CraftBlueGlowstick",
             ExportIndex: 0,
@@ -165,7 +165,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftBlueGlowstick",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlueGlowstick/DA_Persistence_Unlock_CraftBlueGlowstick",
             ExportIndex: 0,
@@ -183,7 +183,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBlueGlowstick",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlueGlowstick/DA_UIMetaData_Unlock_CraftBlueGlowstick",
             ExportIndex: 0,
@@ -201,7 +201,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBlueGlowstick",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBlueGlowstick/DA_UIMetaData_Unlock_CraftBlueGlowstick",
             ExportIndex: 1,
@@ -219,7 +219,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftBobcat",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBobcat/DA_OI_Unlock_CraftBobcat",
             ExportIndex: 0,
@@ -237,7 +237,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftBobcat",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBobcat/DA_Persistence_Unlock_CraftBobcat",
             ExportIndex: 0,
@@ -255,7 +255,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBobcat",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBobcat/DA_UIMetaData_Unlock_CraftBobcat",
             ExportIndex: 0,
@@ -273,7 +273,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBobcat",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBobcat/DA_UIMetaData_Unlock_CraftBobcat",
             ExportIndex: 1,
@@ -291,7 +291,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftBurletta",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBurletta/DA_OI_Unlock_CraftBurletta",
             ExportIndex: 0,
@@ -309,7 +309,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftBurletta",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBurletta/DA_Persistence_Unlock_CraftBurletta",
             ExportIndex: 0,
@@ -327,7 +327,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBurletta",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBurletta/DA_UIMetaData_Unlock_CraftBurletta",
             ExportIndex: 0,
@@ -345,7 +345,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftBurletta",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftBurletta/DA_UIMetaData_Unlock_CraftBurletta",
             ExportIndex: 1,
@@ -363,7 +363,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftCanto",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCanto/DA_OI_Unlock_CraftCanto",
             ExportIndex: 0,
@@ -381,7 +381,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftCanto",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCanto/DA_Persistence_Unlock_CraftCanto",
             ExportIndex: 0,
@@ -399,7 +399,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCanto",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCanto/DA_UIMetaData_Unlock_CraftCanto",
             ExportIndex: 0,
@@ -417,7 +417,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCanto",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCanto/DA_UIMetaData_Unlock_CraftCanto",
             ExportIndex: 1,
@@ -435,7 +435,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftCombatAgumentT3Agressive",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Agressive/DA_OI_Unlock_CraftCombatAgumentT3Agressive",
             ExportIndex: 0,
@@ -453,7 +453,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftCombatAgumentT3Agressive",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Agressive/DA_Persistence_Unlock_CraftCombatAgumentT3Agressive",
             ExportIndex: 0,
@@ -471,7 +471,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCombatAgumentT3Agressive",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Agressive/DA_UIMetaData_Unlock_CraftCombatAgumentT3Agressive",
             ExportIndex: 0,
@@ -489,7 +489,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCombatAgumentT3Agressive",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Agressive/DA_UIMetaData_Unlock_CraftCombatAgumentT3Agressive",
             ExportIndex: 1,
@@ -507,7 +507,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftCombatAgumentT3Flanking",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Flanking/DA_OI_Unlock_CraftCombatAgumentT3Flanking",
             ExportIndex: 0,
@@ -525,7 +525,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftCombatAgumentT3Flanking",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Flanking/DA_Persistence_Unlock_CraftCombatAgumentT3Flanking",
             ExportIndex: 0,
@@ -543,7 +543,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCombatAgumentT3Flanking",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Flanking/DA_UIMetaData_Unlock_CraftCombatAgumentT3Flanking",
             ExportIndex: 0,
@@ -561,7 +561,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCombatAgumentT3Flanking",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCombatAgumentT3Flanking/DA_UIMetaData_Unlock_CraftCombatAgumentT3Flanking",
             ExportIndex: 1,
@@ -579,7 +579,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: "/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory",
             UnlockDescriptionKey: "ID_INVENTORY_MISSING_RECIPE",
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_OI_Unlock_CraftCompensatorII",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCompensatorII/DA_OI_Unlock_CraftCompensatorII",
             ExportIndex: 0,
@@ -597,7 +597,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_Persistence_Unlock_CraftCompensatorII",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCompensatorII/DA_Persistence_Unlock_CraftCompensatorII",
             ExportIndex: 0,
@@ -615,7 +615,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCompensatorII",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCompensatorII/DA_UIMetaData_Unlock_CraftCompensatorII",
             ExportIndex: 0,
@@ -633,7 +633,7 @@ public static class OnlineItemsBatch36Catalog
             UnlockDescriptionNamespace: null,
             UnlockDescriptionKey: null,
             UnlockDescriptionSource: null),
-        new(
+        new OnlineItemBatch36Export(
             AssetName: "DA_UIMetaData_Unlock_CraftCompensatorII",
             DataAssetPackage: "/Game/Pioneer/Online/Items/Unlocks/CraftCompensatorII/DA_UIMetaData_Unlock_CraftCompensatorII",
             ExportIndex: 1,
