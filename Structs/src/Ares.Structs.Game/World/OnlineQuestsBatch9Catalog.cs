@@ -29,7 +29,7 @@ public static class OnlineQuestsBatch9Catalog
 
     public static ImmutableArray<OnlineQuestBatch9Entry> Entries { get; } =
         ImmutableArray.Create<OnlineQuestBatch9Entry>(
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_QuestArea_BlueGate_Mantikor_Office",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestArea_BlueGate_Mantikor_Office",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestArea_BlueGate_Mantikor_Office.DA_QuestArea_BlueGate_Mantikor_Office",
@@ -40,7 +40,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Area.BlueGate.SecurityWing.MantikorOffice",
             AssetId: -1897463606),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_QuestArea_BG_HomeToRoost_LockerRoom",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestArea_BG_HomeToRoost_LockerRoom",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestArea_BG_HomeToRoost_LockerRoom.DA_QuestArea_BG_HomeToRoost_LockerRoom",
@@ -51,7 +51,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Area.BlueGate.SecurityWing.LockerRoom",
             AssetId: -246317589),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_QuestArea_BG_BackOfTunnel",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestArea_BG_BackOfTunnel",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_QuestArea_BG_BackOfTunnel.DA_QuestArea_BG_BackOfTunnel",
@@ -62,7 +62,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: null,
             IdentifierTag: "Online.Quest.Area.BlueGate.TrafficTunnel.BackOfTrafficTunnel",
             AssetId: 1357026198),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_ScanCrashedARC_Probe",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_ScanCrashedARC_Probe",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_ScanCrashedARC_Probe.DA_InteractionQuest_Skybucket_ScanCrashedARC_Probe",
@@ -73,7 +73,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.CrashedARC_Probe",
             AssetId: 1458132863),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_ScanCrashedARC_Courier",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_ScanCrashedARC_Courier",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_ScanCrashedARC_Courier.DA_InteractionQuest_Skybucket_ScanCrashedARC_Courier",
@@ -84,7 +84,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.CrashedARC_Courier",
             AssetId: -1706680108),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_Install_ThermoLining",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_ThermoLining",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_ThermoLining.DA_InteractionQuest_Skybucket_Install_ThermoLining",
@@ -95,7 +95,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.Prototype.ThermoLining",
             AssetId: 1291243742),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_Install_SyntheticResin",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_SyntheticResin",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_SyntheticResin.DA_InteractionQuest_Skybucket_Install_SyntheticResin",
@@ -106,7 +106,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.Prototype.SyntheticResin",
             AssetId: 846898465),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_Install_PopTrigger",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_PopTrigger",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_PopTrigger.DA_InteractionQuest_Skybucket_Install_PopTrigger",
@@ -117,7 +117,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.Prototype.PopTrigger",
             AssetId: 874247317),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_Install_PerformanceSteel",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_PerformanceSteel",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_Install_PerformanceSteel.DA_InteractionQuest_Skybucket_Install_PerformanceSteel",
@@ -128,7 +128,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.Prototype.PerformanceSteel",
             AssetId: 1520658679),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Skybucket_ActivatePrototype",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_ActivatePrototype",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Skybucket_ActivatePrototype.DA_InteractionQuest_Skybucket_ActivatePrototype",
@@ -139,7 +139,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.Skybucket.Prototype.Activate",
             AssetId: 575968323),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteRebellion_WeldCables",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_WeldCables",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_WeldCables.DA_InteractionQuest_RT_CelesteRebellion_WeldCables",
@@ -150,7 +150,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.OldCeleste.Interaction4",
             AssetId: -1454871683),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteRebellion_TransmitLocation",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_TransmitLocation",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_TransmitLocation.DA_InteractionQuest_RT_CelesteRebellion_TransmitLocation",
@@ -161,7 +161,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.OldCeleste.Interaction1",
             AssetId: -563286744),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteRebellion_StartNewTransmitter",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_StartNewTransmitter",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_StartNewTransmitter.DA_InteractionQuest_RT_CelesteRebellion_StartNewTransmitter",
@@ -172,7 +172,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.OldCeleste.Interaction5",
             AssetId: 817854317),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteRebellion_SitOnCouch",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_SitOnCouch",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_SitOnCouch.DA_InteractionQuest_RT_CelesteRebellion_SitOnCouch",
@@ -183,7 +183,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.OldCeleste.SitOnCouch",
             AssetId: -1021928235),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteRebellion_PhotoOldHideout",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_PhotoOldHideout",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_PhotoOldHideout.DA_InteractionQuest_RT_CelesteRebellion_PhotoOldHideout",
@@ -194,7 +194,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.OldCeleste.Interaction2",
             AssetId: -2001802108),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteRebellion_InteractTransmitter",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_InteractTransmitter",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteRebellion_InteractTransmitter.DA_InteractionQuest_RT_CelesteRebellion_InteractTransmitter",
@@ -205,7 +205,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.OldCeleste.Interaction3",
             AssetId: -2116564308),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteChild_PhotoDrawing2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteChild_PhotoDrawing2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteChild_PhotoDrawing2.DA_InteractionQuest_RT_CelesteChild_PhotoDrawing2",
@@ -216,7 +216,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.YoungCeleste.Interaction3",
             AssetId: -833245220),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteChild_PhotoDrawing1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteChild_PhotoDrawing1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteChild_PhotoDrawing1.DA_InteractionQuest_RT_CelesteChild_PhotoDrawing1",
@@ -227,7 +227,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.YoungCeleste.Interaction2",
             AssetId: -808363403),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_RT_CelesteChild_InspectMap",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteChild_InspectMap",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_RT_CelesteChild_InspectMap.DA_InteractionQuest_RT_CelesteChild_InspectMap",
@@ -238,7 +238,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.RivenTides.Celeste.YoungCeleste.Interaction1",
             AssetId: -1298794760),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_PreciousCargo_MagneticOverride",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_PreciousCargo_MagneticOverride",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_PreciousCargo_MagneticOverride.DA_InteractionQuest_PreciousCargo_MagneticOverride",
@@ -249,7 +249,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.PreciousCargo.MagneticOverride",
             AssetId: -271608544),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_PreciousCargo_Loot",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_PreciousCargo_Loot",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_PreciousCargo_Loot.DA_InteractionQuest_PreciousCargo_Loot",
@@ -260,7 +260,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.PreciousCargo.Loot",
             AssetId: -527413068),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Observatory2_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory2_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory2_3.DA_InteractionQuest_Observatory2_3",
@@ -271,7 +271,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.ObservatoryQuestline.2_3",
             AssetId: -1629327775),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Observatory2_2",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory2_2",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory2_2.DA_InteractionQuest_Observatory2_2",
@@ -282,7 +282,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.ObservatoryQuestline.2_2",
             AssetId: -646969025),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Observatory2_1",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory2_1",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory2_1.DA_InteractionQuest_Observatory2_1",
@@ -293,7 +293,7 @@ public static class OnlineQuestsBatch9Catalog
             LimitInteractionToQuestHavers: true,
             IdentifierTag: "Online.Quest.Interact.ObservatoryQuestline.2_1",
             AssetId: -931100515),
-        new(
+        new OnlineQuestBatch9Entry(
             AssetName: "DA_InteractionQuest_Observatory1_3",
             DataAssetPackage: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory1_3",
             ExportPath: "/Game/Pioneer/Online/Quests/Release2_0/DA_InteractionQuest_Observatory1_3.DA_InteractionQuest_Observatory1_3",
