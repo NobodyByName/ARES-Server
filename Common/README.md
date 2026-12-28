@@ -1,6 +1,6 @@
 # Common
 
-[Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTE.md)
+[Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 What more than one component needs. Something only one of them uses belongs in that component.
 

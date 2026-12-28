@@ -1,6 +1,6 @@
 # ARES-Host
 
-[Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTE.md)
+[Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 The backend the game signs in to: accounts, the main menu, friends and parties, voice chat, the inventory and matchmaking.
 It keeps players in MongoDB and starts a Raid process for each raid.
