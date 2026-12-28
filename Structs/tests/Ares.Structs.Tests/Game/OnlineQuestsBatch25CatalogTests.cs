@@ -20,10 +20,11 @@ public sealed class OnlineQuestsBatch25CatalogTests
         Assert.Equal(21, OnlineQuestsBatch25Catalog.QuestAreas.Count(a => a.IdentifierTag.StartsWith("Online.Quest.Area.", StringComparison.Ordinal)));
         Assert.Equal(4, OnlineQuestsBatch25Catalog.QuestAreas.Count(a => a.IdentifierTag.StartsWith("Location.POI.", StringComparison.Ordinal)));
 
-        Assert.Contains(OnlineQuestsBatch25Catalog.QuestAreas, a => a.IdentifierTag == "Location.POI.Spaceport.Trenches");
-        Assert.Contains(OnlineQuestsBatch25Catalog.QuestAreas, a => a.IdentifierTag == "Location.POI.Spaceport.WasabiWreckage");
-        Assert.Contains(OnlineQuestsBatch25Catalog.QuestAreas, a => a.IdentifierTag == "Location.POI.TheDam.Building.ControlTowerTop");
-        Assert.Contains(OnlineQuestsBatch25Catalog.QuestAreas, a => a.IdentifierTag == "Location.POI.TheDam.DrainageTunnels");
+        string[] tags = [.. OnlineQuestsBatch25Catalog.QuestAreas.Select(a => a.IdentifierTag)];
+        Assert.Contains("Location.POI.Spaceport.Trenches", tags);
+        Assert.Contains("Location.POI.Spaceport.WasabiWreckage", tags);
+        Assert.Contains("Location.POI.TheDam.Building.ControlTowerTop", tags);
+        Assert.Contains("Location.POI.TheDam.DrainageTunnels", tags);
     }
 
     [Fact]
