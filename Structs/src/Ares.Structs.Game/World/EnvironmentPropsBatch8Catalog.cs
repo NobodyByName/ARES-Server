@@ -32,7 +32,7 @@ public static class EnvironmentPropsBatch8Catalog
 {
     /// <summary>All 25 decoded loot container prop assets in batch 8.</summary>
     public static ImmutableArray<EnvironmentPropsBatch8LootContainerDefinition> AllLootContainers { get; } = ImmutableArray.Create<EnvironmentPropsBatch8LootContainerDefinition>(
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Bus_01_Lid_02",
             "/Game/Pioneer/Environment/Props/_Generic/Bus_01/DA_LootContainer_Bus_01_Lid_02",
             "Socket.LootContainer.Mechanical.Bus.Lid2",
@@ -41,7 +41,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Car_01",
             "/Game/Pioneer/Environment/Props/_Generic/Car_01/DA_LootContainer_Car_01",
             "Socket.LootContainer.Mechanical.Car01.Trunk",
@@ -49,16 +49,16 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch8MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_Car_01_B.MI_Car_01_B", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_Car_01_C.MI_Car_01_C", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_Car_01_D.MI_Car_01_D", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_A.MI_FZT_Car_01_A", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_B.MI_FZT_Car_01_B", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_C.MI_FZT_Car_01_C", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_D.MI_FZT_Car_01_D", null)
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_Car_01_B.MI_Car_01_B", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_Car_01_C.MI_Car_01_C", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_Car_01_D.MI_Car_01_D", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_A.MI_FZT_Car_01_A", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_B.MI_FZT_Car_01_B", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_C.MI_FZT_Car_01_C", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_01/MI_FZT_Car_01_D.MI_FZT_Car_01_D", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Car_02",
             "/Game/Pioneer/Environment/Props/_Generic/Car_02/DA_LootContainer_Car_02",
             "Socket.LootContainer.Mechanical.Car02.LidA",
@@ -66,14 +66,14 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch8MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_Car_02_B.MI_Car_02_B", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_Car_02_C.MI_Car_02_C", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_FZT_Car_02_A.MI_FZT_Car_02_A", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_FZT_Car_02_B.MI_FZT_Car_02_B", null),
-                new("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_FZT_Car_02_C.MI_FZT_Car_02_C", null)
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_Car_02_B.MI_Car_02_B", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_Car_02_C.MI_Car_02_C", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_FZT_Car_02_A.MI_FZT_Car_02_A", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_FZT_Car_02_B.MI_FZT_Car_02_B", null),
+                new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_02/MI_FZT_Car_02_C.MI_FZT_Car_02_C", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Car_03_A",
             "/Game/Pioneer/Environment/Props/_Generic/Car_03/DA_LootContainer_Car_03_A",
             "Socket.LootContainer.Mechanical.Car03.Trunk",
@@ -81,10 +81,10 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             3,
             ImmutableArray.Create<EnvironmentPropsBatch8MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/_Generic/Car_03/MI_FZT_Car_03_A.MI_FZT_Car_03_A", null)
+                item: new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Car_03/MI_FZT_Car_03_A.MI_FZT_Car_03_A", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_CrateCart_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/CrateCart_01/DA_LootContainer_CrateCart_01_A",
             "Socket.LootContainer.Generic.CrateCart",
@@ -93,7 +93,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Crate_M_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/Crate_M_01/DA_LootContainer_Crate_M_01_A",
             "Socket.LootContainer.Industrial.Crate.TopLid",
@@ -101,10 +101,10 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch8MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/_Generic/Crate_M_01/MI_Crate_M_01_B.MI_Crate_M_01_B", null)
+                item: new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/Crate_M_01/MI_Crate_M_01_B.MI_Crate_M_01_B", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_DataStorageContainer_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/DataStorageContainer_01/DA_LootContainer_DataStorageContainer_01_A",
             "Socket.LootContainer.Tech.DataStorageContainer",
@@ -113,7 +113,7 @@ public static class EnvironmentPropsBatch8Catalog
             1,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_DisplayTimeBoard_02_A",
             "/Game/Pioneer/Environment/Props/_Generic/DisplayTimeBoard_01/DA_LootContainer_DisplayTimeBoard_02_A",
             "Socket.LootContainer.Electrical.DisplayTimeBoard_02.Lid_01",
@@ -122,7 +122,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_EnemyWreck_02_A",
             "/Game/Pioneer/Environment/Props/_Generic/EnemyWreck_02/DA_LootContainer_EnemyWreck_02_A",
             "Socket.LootContainer.ARC.Wreck02",
@@ -131,7 +131,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_FruitBasket_01",
             "/Game/Pioneer/Environment/Props/_Generic/FruitBasket_01/DA_LootContainer_FruitBasket_01",
             "Socket.LootContainer.Nature.FruitBasket",
@@ -140,7 +140,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_FuelSilo_01",
             "/Game/Pioneer/Environment/Props/_Generic/FuelSilo_01/DA_LootContainer_FuelSilo_01",
             "Socket.LootContainer.Mechanical.FuelSilo",
@@ -149,7 +149,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_FuseBox_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/FuseBox_01/DA_LootContainer_FuseBox_01_A",
             "Socket.LootContainer.Electrical.Fusebox2.Lid",
@@ -157,10 +157,10 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch8MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/_Generic/FuseBox_01/MI_FZT_FuseBox_01_A.MI_FZT_FuseBox_01_A", null)
+                item: new EnvironmentPropsBatch8MaterialOverride("/Game/Pioneer/Environment/Props/_Generic/FuseBox_01/MI_FZT_FuseBox_01_A.MI_FZT_FuseBox_01_A", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_HighwayAddon_Antenna_01",
             "/Game/Pioneer/Environment/Props/_Generic/Highway_01/DA_LootContainer_HighwayAddon_Antenna_01",
             "Socket.LootContainer.Electrical.HighwayAntenna",
@@ -169,7 +169,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_PaintBuckets_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/PaintBuckets_01/DA_LootContainer_PaintBuckets_01_A",
             "Socket.LootContainer.Residential.PaintBuckets.Lid",
@@ -178,7 +178,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_PowerBox_01_A_Lid_A",
             "/Game/Pioneer/Environment/Props/_Generic/PowerBox_01_A/DA_LootContainer_PowerBox_01_A_Lid_A",
             "Socket.LootContainer.Electrical.PowerBox_01",
@@ -187,7 +187,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_PowerBox_02_A_Lid_A",
             "/Game/Pioneer/Environment/Props/_Generic/PowerBox_02_A/DA_LootContainer_PowerBox_02_A_Lid_A",
             "Socket.LootContainer.Electrical.PowerBox_02",
@@ -196,7 +196,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_PowerGenerator_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/PowerGenerator_01/DA_LootContainer_PowerGenerator_01_A",
             "Socket.LootContainer.Electrical.PowerGenerator.Lid01",
@@ -205,7 +205,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_RoadBarrier_03_Lid_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/RoadBarrier_03/DA_LootContainer_RoadBarrier_03_Lid_01_A",
             "Socket.LootContainer.Electrical.RoadBarrier03.Lid01",
@@ -214,7 +214,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_RoadBarrier_03_Lid_02_A",
             "/Game/Pioneer/Environment/Props/_Generic/RoadBarrier_03/DA_LootContainer_RoadBarrier_03_Lid_02_A",
             "Socket.LootContainer.Electrical.RoadBarrier03.Lid02",
@@ -223,7 +223,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_RoadBarrier_03_Lid_03_A",
             "/Game/Pioneer/Environment/Props/_Generic/RoadBarrier_03/DA_LootContainer_RoadBarrier_03_Lid_03_A",
             "Socket.LootContainer.Electrical.RoadBarrier03.Lid03",
@@ -232,7 +232,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_RoadBarrier_03_Lid_04_A",
             "/Game/Pioneer/Environment/Props/_Generic/RoadBarrier_03/DA_LootContainer_RoadBarrier_03_Lid_04_A",
             "Socket.LootContainer.Electrical.RoadBarrier03.Lid04",
@@ -241,7 +241,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Sosbooth_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/SOS_Booth_01/DA_LootContainer_Sosbooth_01_A",
             "Socket.LootContainer.Electrical.SosBooth_01",
@@ -250,7 +250,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_Sct_SecurityCamera_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/SecurityCamera_01/DA_LootContainer_Sct_SecurityCamera_01_A",
             "Socket.LootContainer.Security.SecurityCamera01",
@@ -259,7 +259,7 @@ public static class EnvironmentPropsBatch8Catalog
             4,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_ServerComputer_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/ServerComputer_01_A/DA_LootContainer_ServerComputer_01_A",
             "Socket.LootContainer.Electrical.ServerComputer",
@@ -268,7 +268,7 @@ public static class EnvironmentPropsBatch8Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch8MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch8LootContainerDefinition(
             "DA_LootContainer_SolarPanelHatch_03_A",
             "/Game/Pioneer/Environment/Props/_Generic/SolarPanel_03/DA_LootContainer_SolarPanelHatch_03_A",
             "Socket.LootContainer.Electrical.SolarPanel03.HatchA",
