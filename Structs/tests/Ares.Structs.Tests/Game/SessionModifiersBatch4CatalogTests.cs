@@ -11,11 +11,11 @@ public sealed class SessionModifiersBatch4CatalogTests
         Assert.Equal(25, SessionModifiersBatch4Catalog.Definitions.Length);
         Assert.Equal(25, SessionModifiersBatch4Catalog.Definitions.Select(d => d.Name).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(25, SessionModifiersBatch4Catalog.Definitions.Select(d => d.AssetId).Distinct().Count());
-        Assert.All(SessionModifiersBatch4Catalog.Definitions, d =>
+        foreach (SessionModifierBatch4Definition d in SessionModifiersBatch4Catalog.Definitions)
         {
             Assert.StartsWith("/Game/Pioneer/SessionModifiers/DA_Persistence_SessionMod_Weather_", d.DataAssetPath, StringComparison.Ordinal);
             Assert.StartsWith("Online.SessionMod.Weather", d.IdentifierTag, StringComparison.Ordinal);
-        });
+        }
     }
 
     [Fact]
@@ -25,9 +25,11 @@ public sealed class SessionModifiersBatch4CatalogTests
         Assert.Equal("Online.SessionMod.Weather", heavyRain.IdentifierTag);
         Assert.Equal(-270782177, heavyRain.AssetId);
 
-        SessionModifierBatch4Definition[] frigates = SessionModifiersBatch4Catalog.Definitions
-            .Where(d => d.Name.Contains("_Frigate_Overcast", StringComparison.Ordinal))
-            .ToArray();
+        SessionModifierBatch4Definition[] frigates =
+        [
+            .. SessionModifiersBatch4Catalog.Definitions
+                .Where(d => d.Name.Contains("_Frigate_Overcast", StringComparison.Ordinal)),
+        ];
         Assert.Equal(4, frigates.Length);
         Assert.All(frigates, f => Assert.Contains(".frigate.", f.IdentifierTag, StringComparison.Ordinal));
         Assert.Equal("Online.SessionMod.Weather.frigate.Riventides", frigates[0].IdentifierTag);
