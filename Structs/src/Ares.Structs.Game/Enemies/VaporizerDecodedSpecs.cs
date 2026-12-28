@@ -97,9 +97,30 @@ public sealed record VaporizerSalvagePartSpec(
 /// <summary>Verified skeletal socket entry from <c>SK_HeavyDrone_Laser_01</c>.</summary>
 public sealed record VaporizerSocketSpec(string Name, string Bone, double X, double Y, double Z);
 
+/// <summary>One entry of <c>PotentialThreatRequirement.Values</c> from <c>DA_HeavyDroneLaser_AI</c>.</summary>
+public sealed record VaporizerSensingThresholdSpec(string Sense, double ValueThreshold);
+
+/// <summary>
+/// Verified <c>DA_HeavyDroneLaser_AI</c> (<c>/Script/EmbarkAI.AITemplateDataAsset</c>) properties decoded
+/// from raw <c>.uasset</c> bytes against <c>ArcRaiders_2.3.0_UE5.7.4_CL1438640.usmap</c>.
+/// </summary>
+public sealed record VaporizerAiTemplateSpec(
+    string NavigationCapability,
+    double MinimumProximityRequiredDefault,
+    double MinLookAheadDistance,
+    double MaxLookAheadDistance,
+    double MinimumHeightAboveGround,
+    string FocusingFunction,
+    string TargetingFunction,
+    string AlertnessStateProgram,
+    ImmutableArray<VaporizerSensingThresholdSpec> PotentialThreatThresholds,
+    double LocalNetworkMessageRange,
+    double LocalNetworkMessageBroadcastIntervalSeconds,
+    string SmartObjectIdleGuardQuery);
+
 /// <summary>
 /// Additional decoded <c>C_HeavyDrone_Laser</c> (Vaporizer) specifications extracted from Arc Raiders Paks
-/// into <c>vaporizer-decoded.json</c>. <c>DA_HeavyDroneLaser_AI</c> remains undecoded (<see langword="null"/>).
+/// into <c>vaporizer-decoded.json</c> and <c>DA_HeavyDroneLaser_AI.uasset</c> (10/10 Vaporizer exports decoded).
 /// </summary>
 public static class VaporizerDecodedSpecs
 {
@@ -300,4 +321,29 @@ public static class VaporizerDecodedSpecs
         new("ThrusterPart_R_03_Socket", "ThrusterPart_R_03", 0, 0, 0),
         new("ThrusterPart_R_04_Socket", "ThrusterPart_R_04", 0, 0, 0),
     ];
+
+    /// <summary>
+    /// Verified <c>DA_HeavyDroneLaser_AI</c> (<c>/Script/EmbarkAI.AITemplateDataAsset</c>) values decoded
+    /// against <c>ArcRaiders_2.3.0_UE5.7.4_CL1438640.usmap</c>.
+    /// Trailing <c>SmartObjectSettings</c> floats (<c>5.0</c>, <c>30.0</c>, <c>6000.0</c>) are omitted pending exact nested fragment decode.
+    /// </summary>
+    public static VaporizerAiTemplateSpec AiTemplate { get; } = new(
+        NavigationCapability: "Flying",
+        MinimumProximityRequiredDefault: 500.0,
+        MinLookAheadDistance: 600.0,
+        MaxLookAheadDistance: 1200.0,
+        MinimumHeightAboveGround: 100.0,
+        FocusingFunction: "/Script/Angelscript.AIFocusingDefault",
+        TargetingFunction: "/Game/Pioneer/Core/AI/Shared/Targeting/BP_TargetingDefault.BP_TargetingDefault_C",
+        AlertnessStateProgram: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Behavior/ASM_HeavyDroneLaser.ASM_HeavyDroneLaser_C",
+        PotentialThreatThresholds:
+        [
+            new("Sight", 0.2),
+            new("Hearing", 0.05),
+            new("Network", 0.001),
+            new("Damage", 0.05),
+        ],
+        LocalNetworkMessageRange: 4000.0,
+        LocalNetworkMessageBroadcastIntervalSeconds: 2.0,
+        SmartObjectIdleGuardQuery: "ALL( SmartObject.Behavior.Guard, SmartObject.Dynamic.Recent )");
 }

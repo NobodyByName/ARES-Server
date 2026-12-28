@@ -114,8 +114,8 @@ public sealed record SnitchPerceptionSpec(
     double TouchMaxAgeSeconds);
 
 /// <summary>
-/// Verified definition for Vaporizer (<c>HeavyDrone_Laser</c>) extracted from <c>vaporizer-snitch-v2.json</c>
-/// and <c>vaporizer-decoded.json</c>. <c>DA_HeavyDroneLaser_AI</c> remains explicitly <see langword="null"/>.
+/// Verified definition for Vaporizer (<c>HeavyDrone_Laser</c>) extracted from <c>vaporizer-snitch-v2.json</c>,
+/// <c>vaporizer-decoded.json</c>, and <c>DA_HeavyDroneLaser_AI.uasset</c> (10/10 exports decoded).
 /// </summary>
 public sealed record VaporizerEnemyDefinition(
     string EnemyTypeClass,
@@ -180,15 +180,15 @@ public sealed record SnitchOnboardingEnemyDefinition(
 
 /// <summary>
 /// Verified catalog entries for Vaporizer (<c>HeavyDrone_Laser</c>) and Snitch Onboarding (<c>SnitchBot_Onboarding</c>)
-/// extracted from cooked Arc Raiders 2.3.0 (UE 5.7.4, CL1438640) assets (88/92 exports decoded; 4 undecoded exports kept null).
+/// extracted from cooked Arc Raiders 2.3.0 (UE 5.7.4, CL1438640) assets (89/92 exports decoded; 3 Snitch exports kept null).
 /// </summary>
 public static class VaporizerSnitchOnboardingCatalog
 {
     /// <summary>Total export count recorded in <c>vaporizer-snitch-v2.json</c>.</summary>
     public const int TotalExports = 92;
 
-    /// <summary>Successfully decoded export count (79 baseline + 9 Vaporizer exports decoded via <c>ARES-GameDataExtract</c>).</summary>
-    public const int DecodedExports = 88;
+    /// <summary>Successfully decoded export count (79 baseline + 10 Vaporizer exports decoded via <c>ARES-GameDataExtract</c>).</summary>
+    public const int DecodedExports = 89;
 
     /// <summary>Verified Vaporizer (<c>HeavyDrone_Laser</c>) definition.</summary>
     public static VaporizerEnemyDefinition Vaporizer { get; } = new(
@@ -276,7 +276,7 @@ public static class VaporizerSnitchOnboardingCatalog
                         new EnemyEncounterKind("/Game/Pioneer/Enemies/EliteDrone/Hornet/DataAssets/DA_EnemyType_LightDroneElite.DA_EnemyType_LightDroneElite", "Guard", "Default", 1, 1),
                     ]),
             ]),
-        AiTemplate: null,
+        AiTemplate: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/DataAssets/DA_HeavyDroneLaser_AI.DA_HeavyDroneLaser_AI",
         MeshStyleConfig: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/DataAssets/CSSC_HeavyDroneLaser.CSSC_HeavyDroneLaser",
         FocusedBeamAbility: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDrone_LaserFocusedBeam.GA_HeavyDrone_LaserFocusedBeam_C",
         TrackingAbility: "/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDroneLaser_Tracking.GA_HeavyDroneLaser_Tracking_C",

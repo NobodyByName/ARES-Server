@@ -9,7 +9,7 @@ public sealed class VaporizerSnitchOnboardingDefinitionsTests
     public void Extraction_counts_match_decoded_exports()
     {
         Assert.Equal(92, VaporizerSnitchOnboardingCatalog.TotalExports);
-        Assert.Equal(88, VaporizerSnitchOnboardingCatalog.DecodedExports);
+        Assert.Equal(89, VaporizerSnitchOnboardingCatalog.DecodedExports);
     }
 
     [Fact]
@@ -64,10 +64,10 @@ public sealed class VaporizerSnitchOnboardingDefinitionsTests
     }
 
     [Fact]
-    public void Vaporizer_newly_decoded_exports_populated_and_ai_template_remains_null()
+    public void Vaporizer_all_exports_decoded_including_ai_template()
     {
         VaporizerEnemyDefinition vaporizer = VaporizerSnitchOnboardingCatalog.Vaporizer;
-        Assert.Null(vaporizer.AiTemplate);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/DataAssets/DA_HeavyDroneLaser_AI.DA_HeavyDroneLaser_AI", vaporizer.AiTemplate);
         Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/DataAssets/CSSC_HeavyDroneLaser.CSSC_HeavyDroneLaser", vaporizer.MeshStyleConfig);
         Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDrone_LaserFocusedBeam.GA_HeavyDrone_LaserFocusedBeam_C", vaporizer.FocusedBeamAbility);
         Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Capabilities/GA_HeavyDroneLaser_Tracking.GA_HeavyDroneLaser_Tracking_C", vaporizer.TrackingAbility);
@@ -107,6 +107,22 @@ public sealed class VaporizerSnitchOnboardingDefinitionsTests
         Assert.Equal(0.5, VaporizerDecodedSpecs.SalvagePart.Weight);
         Assert.Equal(3, VaporizerDecodedSpecs.SalvagePart.MaxStackCount);
         Assert.Equal(13, VaporizerDecodedSpecs.Sockets.Length);
+
+        VaporizerAiTemplateSpec ai = VaporizerDecodedSpecs.AiTemplate;
+        Assert.Equal("Flying", ai.NavigationCapability);
+        Assert.Equal(500.0, ai.MinimumProximityRequiredDefault);
+        Assert.Equal(600.0, ai.MinLookAheadDistance);
+        Assert.Equal(1200.0, ai.MaxLookAheadDistance);
+        Assert.Equal(100.0, ai.MinimumHeightAboveGround);
+        Assert.Equal("/Script/Angelscript.AIFocusingDefault", ai.FocusingFunction);
+        Assert.Equal("/Game/Pioneer/Core/AI/Shared/Targeting/BP_TargetingDefault.BP_TargetingDefault_C", ai.TargetingFunction);
+        Assert.Equal("/Game/Pioneer/Enemies/HeavyDrone/HeavyDroneLaser/Behavior/ASM_HeavyDroneLaser.ASM_HeavyDroneLaser_C", ai.AlertnessStateProgram);
+        Assert.Equal(4, ai.PotentialThreatThresholds.Length);
+        Assert.Equal(new VaporizerSensingThresholdSpec("Sight", 0.2), ai.PotentialThreatThresholds[0]);
+        Assert.Equal(new VaporizerSensingThresholdSpec("Damage", 0.05), ai.PotentialThreatThresholds[3]);
+        Assert.Equal(4000.0, ai.LocalNetworkMessageRange);
+        Assert.Equal(2.0, ai.LocalNetworkMessageBroadcastIntervalSeconds);
+        Assert.Equal("ALL( SmartObject.Behavior.Guard, SmartObject.Dynamic.Recent )", ai.SmartObjectIdleGuardQuery);
     }
 
     [Fact]
