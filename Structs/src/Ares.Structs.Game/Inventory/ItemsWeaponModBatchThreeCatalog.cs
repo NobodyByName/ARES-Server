@@ -90,7 +90,7 @@ public static class ItemsWeaponModBatchThreeCatalog
     /// <summary>All 35 exports across the 25 packages in batch 3.</summary>
     public static ImmutableArray<WeaponModBatchThreeExportRecord> AllExports { get; } =
     [
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Mag_Shotgun_Extended_02/DA_Visual_Mag_Shotgun_Extended_02_A",
             ExportIndex: 0,
             ExportName: "DA_Visual_Mag_Shotgun_Extended_02_A",
@@ -100,7 +100,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Mag_Shotgun_Extended_03/DA_Visual_Mag_Shotgun_Extended_03_A",
             ExportIndex: 0,
             ExportName: "DA_Visual_Mag_Shotgun_Extended_03_A",
@@ -110,7 +110,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineHeavy_Extended_01/DA_Persistence_WeaponMod_MagazineHeavy_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineHeavy_Extended_01",
@@ -120,7 +120,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineHeavy_Extended_02/DA_Persistence_WeaponMod_MagazineHeavy_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineHeavy_Extended_02",
@@ -130,7 +130,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineHeavy_Extended_03/DA_Persistence_WeaponMod_MagazineHeavy_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineHeavy_Extended_03",
@@ -140,7 +140,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/DA_Persistence_WeaponMod_MagazineLight_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineLight_Extended_01",
@@ -150,7 +150,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/DA_UIMetaData_WeaponMod_MagazineLight_Extended_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -160,7 +160,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/DA_UIMetaData_WeaponMod_MagazineLight_Extended_01",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineLight_Extended_01",
@@ -170,7 +170,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/DA_Persistence_WeaponMod_MagazineLight_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineLight_Extended_02",
@@ -180,7 +180,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/DA_UIMetaData_WeaponMod_MagazineLight_Extended_02",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -190,7 +190,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/DA_UIMetaData_WeaponMod_MagazineLight_Extended_02",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineLight_Extended_02",
@@ -200,7 +200,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/DA_Persistence_WeaponMod_MagazineLight_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineLight_Extended_03",
@@ -210,7 +210,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/DA_UIMetaData_WeaponMod_MagazineLight_Extended_03",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -220,7 +220,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/DA_UIMetaData_WeaponMod_MagazineLight_Extended_03",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineLight_Extended_03",
@@ -230,7 +230,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/DA_Persistence_WeaponMod_MagazineMedium_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineMedium_Extended_01",
@@ -240,7 +240,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -250,7 +250,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_01",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineMedium_Extended_01",
@@ -260,7 +260,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/DA_Persistence_WeaponMod_MagazineMedium_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineMedium_Extended_02",
@@ -270,7 +270,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_02",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -280,7 +280,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_02",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineMedium_Extended_02",
@@ -290,7 +290,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/DA_Persistence_WeaponMod_MagazineMedium_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineMedium_Extended_03",
@@ -300,7 +300,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_03",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -310,7 +310,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_03",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineMedium_Extended_03",
@@ -320,7 +320,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/DA_Persistence_WeaponMod_MagazineShotgun_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineShotgun_Extended_01",
@@ -330,7 +330,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -340,7 +340,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_01",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_01",
@@ -350,7 +350,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/DA_Persistence_WeaponMod_MagazineShotgun_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineShotgun_Extended_02",
@@ -360,7 +360,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_02",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -370,7 +370,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_02",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_02",
@@ -380,7 +380,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/DA_Persistence_WeaponMod_MagazineShotgun_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineShotgun_Extended_03",
@@ -390,7 +390,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_03",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -400,7 +400,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_03",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_03",
@@ -410,7 +410,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: false,
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_Persistence_WeaponMod_Muzzle_Brake_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_Muzzle_Brake_01",
@@ -420,7 +420,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_UIMetaData_WeaponMod_Muzzle_Brake_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -430,7 +430,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             SchemaError: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeExportRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_UIMetaData_WeaponMod_Muzzle_Brake_01",
             ExportIndex: 1,
             ExportName: "DA_UIMetaData_WeaponMod_Muzzle_Brake_01",
@@ -445,7 +445,7 @@ public static class ItemsWeaponModBatchThreeCatalog
     /// <summary>All 2 <c>DA_Visual_Mag_*</c> exports in batch 3.</summary>
     public static ImmutableArray<WeaponModBatchThreeVisualRecord> VisualMags { get; } =
     [
-        new(
+        new WeaponModBatchThreeVisualRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Mag_Shotgun_Extended_02/DA_Visual_Mag_Shotgun_Extended_02_A",
             ExportIndex: 0,
             ExportName: "DA_Visual_Mag_Shotgun_Extended_02_A",
@@ -463,7 +463,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             LocalRotation: "{\"Pitch\":3,\"Yaw\":0,\"Roll\":0}",
             WeaponAnimationsImportIndex: null,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreeVisualRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Mag_Shotgun_Extended_03/DA_Visual_Mag_Shotgun_Extended_03_A",
             ExportIndex: 0,
             ExportName: "DA_Visual_Mag_Shotgun_Extended_03_A",
@@ -486,7 +486,7 @@ public static class ItemsWeaponModBatchThreeCatalog
     /// <summary>All 13 <c>DA_Persistence_WeaponMod_*</c> exports in batch 3.</summary>
     public static ImmutableArray<WeaponModBatchThreePersistenceRecord> PersistenceItems { get; } =
     [
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineHeavy_Extended_01/DA_Persistence_WeaponMod_MagazineHeavy_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineHeavy_Extended_01",
@@ -496,7 +496,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineHeavy_Extended_01",
             AssetId: -221624701,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineHeavy_Extended_02/DA_Persistence_WeaponMod_MagazineHeavy_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineHeavy_Extended_02",
@@ -506,7 +506,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineHeavy_Extended_02",
             AssetId: 1613115605,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineHeavy_Extended_03/DA_Persistence_WeaponMod_MagazineHeavy_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineHeavy_Extended_03",
@@ -516,7 +516,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineHeavy_Extended_03",
             AssetId: 504447881,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/DA_Persistence_WeaponMod_MagazineLight_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineLight_Extended_01",
@@ -526,7 +526,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineLight_Extended_01",
             AssetId: -283948665,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/DA_Persistence_WeaponMod_MagazineLight_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineLight_Extended_02",
@@ -536,7 +536,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineLight_Extended_02",
             AssetId: -1666910412,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/DA_Persistence_WeaponMod_MagazineLight_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineLight_Extended_03",
@@ -546,7 +546,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineLight_Extended_03",
             AssetId: -1915685401,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/DA_Persistence_WeaponMod_MagazineMedium_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineMedium_Extended_01",
@@ -556,7 +556,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineMedium_Extended_01",
             AssetId: -566520716,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/DA_Persistence_WeaponMod_MagazineMedium_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineMedium_Extended_02",
@@ -566,7 +566,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineMedium_Extended_02",
             AssetId: -728135783,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/DA_Persistence_WeaponMod_MagazineMedium_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineMedium_Extended_03",
@@ -576,7 +576,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineMedium_Extended_03",
             AssetId: 1670090314,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/DA_Persistence_WeaponMod_MagazineShotgun_Extended_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineShotgun_Extended_01",
@@ -586,7 +586,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineShotgun_Extended_01",
             AssetId: -814658911,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/DA_Persistence_WeaponMod_MagazineShotgun_Extended_02",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineShotgun_Extended_02",
@@ -596,7 +596,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineShotgun_Extended_02",
             AssetId: 592639485,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/DA_Persistence_WeaponMod_MagazineShotgun_Extended_03",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_MagazineShotgun_Extended_03",
@@ -606,7 +606,7 @@ public static class ItemsWeaponModBatchThreeCatalog
             IdentifierTag: "Online.Item.WeaponMod.MagazineShotgun_Extended_03",
             AssetId: 922097959,
             TrailingUnverifiedPayload: null),
-        new(
+        new WeaponModBatchThreePersistenceRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_Persistence_WeaponMod_Muzzle_Brake_01",
             ExportIndex: 0,
             ExportName: "DA_Persistence_WeaponMod_Muzzle_Brake_01",
@@ -621,7 +621,7 @@ public static class ItemsWeaponModBatchThreeCatalog
     /// <summary>All 10 decoded inner <c>UIGameplayItemMetaDataItem_0</c> exports in batch 3.</summary>
     public static ImmutableArray<WeaponModBatchThreeUIMetaDataRecord> UIMetaDataItems { get; } =
     [
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/DA_UIMetaData_WeaponMod_MagazineLight_Extended_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -630,24 +630,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_LIGHT_MAG_I", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINELIGHT_EXTENDED_01", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_LIGHT_MAG_I", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINELIGHT_EXTENDED_01", Source: null),
             QualityLevel: 1,
             DisplayTags: ["Item.Drop.Tier.Low", "UI.ItemClassification.Category.Modification.Firearm.MagazineLight"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/T_UI_Icon_WeaponMod_MagazineLight_Extended_01.T_UI_Icon_WeaponMod_MagazineLight_Extended_01",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_01/T_UI_Icon_WeaponMod_MagazineLight_Extended_01.T_UI_Icon_WeaponMod_MagazineLight_Extended_01",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 5,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/DA_UIMetaData_WeaponMod_MagazineLight_Extended_02",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -656,24 +656,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_LIGHT_MAG_II", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINELIGHT_EXTENDED_02", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_LIGHT_MAG_II", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINELIGHT_EXTENDED_02", Source: null),
             QualityLevel: 2,
             DisplayTags: ["Item.Drop.Tier.Mid", "UI.ItemClassification.Category.Modification.Firearm.MagazineLight"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/T_UI_Icon_WeaponMod_MagazineLight_Extended_02.T_UI_Icon_WeaponMod_MagazineLight_Extended_02",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_02/T_UI_Icon_WeaponMod_MagazineLight_Extended_02.T_UI_Icon_WeaponMod_MagazineLight_Extended_02",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 10,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/DA_UIMetaData_WeaponMod_MagazineLight_Extended_03",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -682,24 +682,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_LIGHT_MAG_III", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINELIGHT_EXTENDED_03", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_LIGHT_MAG_III", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINELIGHT_EXTENDED_03", Source: null),
             QualityLevel: 3,
             DisplayTags: ["Item.Drop.Tier.High", "UI.ItemClassification.Category.Modification.Firearm.MagazineLight"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/T_UI_Icon_WeaponMod_MagazineLight_Extended_03.T_UI_Icon_WeaponMod_MagazineLight_Extended_03",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineLight_Extended_03/T_UI_Icon_WeaponMod_MagazineLight_Extended_03.T_UI_Icon_WeaponMod_MagazineLight_Extended_03",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 15,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -708,24 +708,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_MEDIUM_MAG_I", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINEMEDIUM_EXTENDED_01", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_MEDIUM_MAG_I", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINEMEDIUM_EXTENDED_01", Source: null),
             QualityLevel: 1,
             DisplayTags: ["Item.Drop.Tier.Low", "UI.ItemClassification.Category.Modification.Firearm.MagazineMedium"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/T_UI_Icon_WeaponMod_MagazineMedium_Extended_01.T_UI_Icon_WeaponMod_MagazineMedium_Extended_01",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_01/T_UI_Icon_WeaponMod_MagazineMedium_Extended_01.T_UI_Icon_WeaponMod_MagazineMedium_Extended_01",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 4,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_02",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -734,24 +734,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_MEDIUM_MAG_II", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINEMEDIUM_EXTENDED_02", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_MEDIUM_MAG_II", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINEMEDIUM_EXTENDED_02", Source: null),
             QualityLevel: 2,
             DisplayTags: ["Item.Drop.Tier.Mid", "UI.ItemClassification.Category.Modification.Firearm.MagazineMedium"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/T_UI_Icon_WeaponMod_MagazineMedium_Extended_02.T_UI_Icon_WeaponMod_MagazineMedium_Extended_02",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_02/T_UI_Icon_WeaponMod_MagazineMedium_Extended_02.T_UI_Icon_WeaponMod_MagazineMedium_Extended_02",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 8,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/DA_UIMetaData_WeaponMod_MagazineMedium_Extended_03",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -760,24 +760,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_MEDIUM_MAG_III", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINEMEDIUM_EXTENDED_03", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_MEDIUM_MAG_III", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINEMEDIUM_EXTENDED_03", Source: null),
             QualityLevel: 3,
             DisplayTags: ["Item.Drop.Tier.High", "UI.ItemClassification.Category.Modification.Firearm.MagazineMedium"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/T_UI_Icon_WeaponMod_MagazineMedium_Extended_03.T_UI_Icon_WeaponMod_MagazineMedium_Extended_03",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineMedium_Extended_03/T_UI_Icon_WeaponMod_MagazineMedium_Extended_03.T_UI_Icon_WeaponMod_MagazineMedium_Extended_03",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 12,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -786,24 +786,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_SHOTGUN_MAG_I", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINESHOTGUN_EXTENDED_01", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_SHOTGUN_MAG_I", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINESHOTGUN_EXTENDED_01", Source: null),
             QualityLevel: 1,
             DisplayTags: ["Item.Drop.Tier.Low", "UI.ItemClassification.Category.Modification.Firearm.MagazineShotgun"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/T_UI_Icon_WeaponMod_MagazineShotgun_Extended_01.T_UI_Icon_WeaponMod_MagazineShotgun_Extended_01",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_01/T_UI_Icon_WeaponMod_MagazineShotgun_Extended_01.T_UI_Icon_WeaponMod_MagazineShotgun_Extended_01",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 2,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_02",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -812,24 +812,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_SHOTGUN_MAG_II", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINESHOTGUN_EXTENDED_02", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_SHOTGUN_MAG_II", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINESHOTGUN_EXTENDED_02", Source: null),
             QualityLevel: 2,
             DisplayTags: ["Item.Drop.Tier.Mid", "UI.ItemClassification.Category.Modification.Firearm.MagazineShotgun"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/T_UI_Icon_WeaponMod_MagazineShotgun_Extended_02.T_UI_Icon_WeaponMod_MagazineShotgun_Extended_02",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_02/T_UI_Icon_WeaponMod_MagazineShotgun_Extended_02.T_UI_Icon_WeaponMod_MagazineShotgun_Extended_02",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 4,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/DA_UIMetaData_WeaponMod_MagazineShotgun_Extended_03",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -838,24 +838,24 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_SHOTGUN_MAG_III", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINESHOTGUN_EXTENDED_03", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_EXTENDED_SHOTGUN_MAG_III", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MAGAZINESHOTGUN_EXTENDED_03", Source: null),
             QualityLevel: 3,
             DisplayTags: ["Item.Drop.Tier.High", "UI.ItemClassification.Category.Modification.Firearm.MagazineShotgun"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/T_UI_Icon_WeaponMod_MagazineShotgun_Extended_03.T_UI_Icon_WeaponMod_MagazineShotgun_Extended_03",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/MagazineShotgun_Extended_03/T_UI_Icon_WeaponMod_MagazineShotgun_Extended_03.T_UI_Icon_WeaponMod_MagazineShotgun_Extended_03",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", Source: null),
                     ModifierValue: 6,
                     AlwaysShowSign: false,
                     EffectType: 0),
             ],
             OuterUIMetaDataPayload: null),
-        new(
+        new WeaponModBatchThreeUIMetaDataRecord(
             PackagePath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/DA_UIMetaData_WeaponMod_Muzzle_Brake_01",
             ExportIndex: 0,
             ExportName: "UIGameplayItemMetaDataItem_0",
@@ -864,25 +864,25 @@ public static class ItemsWeaponModBatchThreeCatalog
             DataAssetReadComplete: true,
             PersistenceDataAssetImportIndex: -11,
             ResolvedPersistenceDataAssetPath: null,
-            ItemName: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_MUZZLE_BRAKE_I", Source: null),
-            Description: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MUZZLE_BRAKE_01", Source: null),
+            ItemName: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemNames_FirearmMods.ST_ItemNames_FirearmMods", Key: "ID_ITEMNAMES_FIREARMMODS_MUZZLE_BRAKE_I", Source: null),
+            Description: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemDescriptions_FirearmMods.ST_ItemDescriptions_FirearmMods", Key: "ID_ITEMDESC_MUZZLE_BRAKE_01", Source: null),
             QualityLevel: 1,
             DisplayTags: ["Item.Drop.Tier.Low", "UI.ItemClassification.Category.Modification.Firearm.Muzzle"],
             IconPath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/T_UI_Icon_WeaponMod_Muzzle_Brake_01.T_UI_Icon_WeaponMod_Muzzle_Brake_01",
             BigIconPath: "/Game/Pioneer/Items/WeaponMod/Muzzle_Brake_01/T_UI_Icon_WeaponMod_Muzzle_Brake_01.T_UI_Icon_WeaponMod_Muzzle_Brake_01",
             ItemEffectData:
             [
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_VERTICALRECOIL_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_VERTICALRECOIL_POSITIVE", Source: null),
                     ModifierValue: 15,
                     AlwaysShowSign: false,
                     EffectType: 0),
-                new(
+                new WeaponModBatchThreeItemEffectData(
                     UseStaticTitle: false,
-                    StaticTitle: new(History: "None", Namespace: "", Key: "", Source: null),
-                    TextFormat: new(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", Source: null),
+                    StaticTitle: new WeaponModBatchThreeStringTableEntry(History: "None", Namespace: "", Key: "", Source: null),
+                    TextFormat: new WeaponModBatchThreeStringTableEntry(History: "StringTableEntry", Namespace: "/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", Key: "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_POSITIVE", Source: null),
                     ModifierValue: 15,
                     AlwaysShowSign: false,
                     EffectType: 0),
