@@ -106,17 +106,10 @@ public sealed record LureTaggingGrenadeDefinition(
 /// </summary>
 public static class LureTaggingGrenadeCatalog
 {
-    /// <summary>Technical name for the Lure / Decoy throwable.</summary>
-    public const string ThrowableDecoyTechnicalName = "DA_Item_ThrowableDecoy";
-
-    /// <summary>Technical name for the Tagging Grenade throwable.</summary>
-    public const string TaggingGrenadeTechnicalName = "DA_Item_Throwable_TaggingGrenade";
-
-    /// <summary>Technical name for the Firecrackers throwable.</summary>
-    public const string FirecrackersTechnicalName = "DA_Item_Firecrackers";
-
-    /// <summary>Technical name for the Tether Grenade throwable.</summary>
-    public const string TetherGrenadeTechnicalName = "DA_Item_Throwable_TetherGrenade";
+    private const string ThrowableDecoyTechnicalName = "DA_Item_ThrowableDecoy";
+    private const string TaggingGrenadeTechnicalName = "DA_Item_Throwable_TaggingGrenade";
+    private const string FirecrackersTechnicalName = "DA_Item_Firecrackers";
+    private const string TetherGrenadeTechnicalName = "DA_Item_Throwable_TetherGrenade";
 
     /// <summary>Extracted definition for <c>BP_WItem_ThrowableDecoy</c> (<c>DA_Item_ThrowableDecoy</c>).</summary>
     public static LureTaggingGrenadeDefinition ThrowableDecoy { get; } = new(
@@ -125,10 +118,10 @@ public static class LureTaggingGrenadeCatalog
         ItemDataAssetPath: "/Game/Pioneer/Items/Throwable/ThrowableDecoy/DA_Item_ThrowableDecoy",
         ServerTriggers:
         [
-            new("OnStart", TriggerType: 0, DelaySeconds: 0, DestroyItem: false, [], [], [], ["OnDestroy"]),
-            new("OnDestroy", TriggerType: 2, DelaySeconds: 15, DestroyItem: true, [], [], [], []),
-            new("OnHealthDead", TriggerType: 3, DelaySeconds: 0, DestroyItem: true, ["WorldItem.Status.Dead"], [], [], []),
-            new("OnImpact", TriggerType: 1, DelaySeconds: 0, DestroyItem: false, [], [], [], []),
+            new ThrowableTriggerStep("OnStart", TriggerType: 0, DelaySeconds: 0, DestroyItem: false, [], [], [], ["OnDestroy"]),
+            new ThrowableTriggerStep("OnDestroy", TriggerType: 2, DelaySeconds: 15, DestroyItem: true, [], [], [], []),
+            new ThrowableTriggerStep("OnHealthDead", TriggerType: 3, DelaySeconds: 0, DestroyItem: true, ["WorldItem.Status.Dead"], [], [], []),
+            new ThrowableTriggerStep("OnImpact", TriggerType: 1, DelaySeconds: 0, DestroyItem: false, [], [], [], []),
         ],
         LightIntensity: 500,
         DisableCollisionOnAttach: false,
@@ -146,8 +139,8 @@ public static class LureTaggingGrenadeCatalog
         ItemDataAssetPath: "/Game/Pioneer/Items/Throwable/TaggingGrenade/DA_Item_Throwable_TaggingGrenade",
         ServerTriggers:
         [
-            new("OnDetonationEnd", TriggerType: 2, DelaySeconds: 0, DestroyItem: true, [], [], [], []),
-            new("OnDetonationStart", TriggerType: 0, DelaySeconds: 3, DestroyItem: false, [], [], [], ["OnDetonationEnd"]),
+            new ThrowableTriggerStep("OnDetonationEnd", TriggerType: 2, DelaySeconds: 0, DestroyItem: true, [], [], [], []),
+            new ThrowableTriggerStep("OnDetonationStart", TriggerType: 0, DelaySeconds: 3, DestroyItem: false, [], [], [], ["OnDetonationEnd"]),
         ],
         Noise: new ThrowableNoiseSpec(
             SoundTag: "AI.Audio.Explosion.Small"),
@@ -162,7 +155,7 @@ public static class LureTaggingGrenadeCatalog
         ItemDataAssetPath: "/Game/Pioneer/Items/Throwable/Firecrackers/DA_Item_Firecrackers",
         ServerTriggers:
         [
-            new("OnEndExplosion_Server", TriggerType: 2, DelaySeconds: 0, DestroyItem: true, [], [], [], []),
+            new ThrowableTriggerStep("OnEndExplosion_Server", TriggerType: 2, DelaySeconds: 0, DestroyItem: true, [], [], [], []),
         ],
         AiNoiseEvent: new ThrowableAiNoiseEventSpec(
             SoundTag: "AI.Audio.SoundTrap.Loud",

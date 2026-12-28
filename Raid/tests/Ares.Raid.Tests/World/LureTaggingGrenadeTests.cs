@@ -26,6 +26,8 @@ public sealed class LureTaggingGrenadeTests
     {
         LureTaggingGrenadeDefinition def = LureTaggingGrenadeCatalog.ThrowableDecoy;
         Assert.Equal("DA_Item_ThrowableDecoy", def.TechnicalName);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/ThrowableDecoy/BP_WItem_ThrowableDecoy", def.ActorPath);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/ThrowableDecoy/DA_Item_ThrowableDecoy", def.ItemDataAssetPath);
         Assert.Equal(500, def.LightIntensity);
         Assert.False(def.DisableCollisionOnAttach);
         Assert.Null(def.TagRange);
@@ -48,9 +50,12 @@ public sealed class LureTaggingGrenadeTests
 
         Assert.Equal(4, def.ServerTriggers.Count);
         ThrowableTriggerStep onHealthDead = def.ServerTriggers.Single(step => step.Name == "OnHealthDead");
+        Assert.Equal(3, onHealthDead.TriggerType);
         Assert.True(onHealthDead.DestroyItem);
         Assert.Equal(0, onHealthDead.DelaySeconds);
         Assert.Equal("WorldItem.Status.Dead", Assert.Single(onHealthDead.RequiredTags));
+        Assert.Empty(onHealthDead.BlockedTags);
+        Assert.Empty(onHealthDead.TagsToAdd);
 
         // OnStart (0s) -> OnDestroy (15s, destroy).
         Assert.Equal(15, LureTaggingGrenadeCatalog.TriggerChainDestroyDelaySeconds(def, "OnStart"));
