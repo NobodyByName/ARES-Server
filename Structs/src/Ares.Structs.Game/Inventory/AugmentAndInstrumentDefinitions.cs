@@ -73,7 +73,7 @@ public static class AugmentAndInstrumentDefinitions
 {
     public static IReadOnlyList<AugmentDataAssetDefinition> Augments { get; } =
     [
-        new AugmentDataAssetDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Combat_T3_Aggressive",
             ItemClass: "/Game/Pioneer/Items/Augment/Combat/Combat_T3_Aggressive/BP_Item_Augment_Combat_T3_Aggressive.BP_Item_Augment_Combat_T3_Aggressive_C",
             MaxWeight: 65,
@@ -91,7 +91,7 @@ public static class AugmentAndInstrumentDefinitions
             SkillDevelopmentAvailability: 2,
             SkillTags: ["Online.Release.Base"],
             IntegratedItem: null),
-        new AugmentDataAssetDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Combat_T3_Flanking",
             ItemClass: "/Game/Pioneer/Items/Augment/Combat/Combat_T3_Flanking/BP_Item_Augment_Combat_T3_Flanking.BP_Item_Augment_Combat_T3_Flanking_C",
             MaxWeight: 60,
@@ -109,7 +109,7 @@ public static class AugmentAndInstrumentDefinitions
             SkillDevelopmentAvailability: 2,
             SkillTags: ["Online.Release.Base"],
             IntegratedItem: null),
-        new AugmentDataAssetDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Looting_T3_DBNO",
             ItemClass: "/Game/Pioneer/Items/Augment/Looting/Looting_T3_DBNO/BP_Item_Augment_Looting_T3_DBNO.BP_Item_Augment_Looting_T3_DBNO_C",
             MaxWeight: 80,
@@ -127,7 +127,7 @@ public static class AugmentAndInstrumentDefinitions
             SkillDevelopmentAvailability: 2,
             SkillTags: ["Online.Release.Base"],
             IntegratedItem: null),
-        new AugmentDataAssetDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Raider_T4_Revival",
             ItemClass: "/Game/Pioneer/Items/Augment/T4/Raider_T4_Revival/BP_Item_Augment_Raider_T4_Revival.BP_Item_Augment_Raider_T4_Revival_C",
             MaxWeight: 65,
@@ -145,7 +145,7 @@ public static class AugmentAndInstrumentDefinitions
             SkillDevelopmentAvailability: null,
             SkillTags: null,
             IntegratedItem: new IntegratedItemDefinition(InitialAmount: 1, MaxAmount: 1, RegenerationIntervalSeconds: 240)),
-        new AugmentDataAssetDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Raider_T4_Safekeeper",
             ItemClass: "/Game/Pioneer/Items/Augment/T4/Raider_T4_Safekeeper/BP_Item_Augment_Raider_T4_Safekeeper.BP_Item_Augment_Raider_T4_Safekeeper_C",
             MaxWeight: 65,
@@ -163,7 +163,7 @@ public static class AugmentAndInstrumentDefinitions
             SkillDevelopmentAvailability: null,
             SkillTags: null,
             IntegratedItem: null),
-        new AugmentDataAssetDefinition(
+        new(
             TechnicalName: "DA_Item_Augment_Utility_T3_Smoke",
             ItemClass: "/Game/Pioneer/Items/Augment/Utility/Utility_T3_Smoke/BP_Item_Augment_Utility_T3_Smoke.BP_Item_Augment_Utility_T3_Smoke_C",
             MaxWeight: null,
@@ -185,7 +185,7 @@ public static class AugmentAndInstrumentDefinitions
 
     public static IReadOnlyList<InstrumentGadgetDefinition> Instruments { get; } =
     [
-        new InstrumentGadgetDefinition(
+        new(
             TechnicalName: "AcousticGuitar",
             ItemClass: "/Game/Pioneer/Items/Gadgets/Instrument_AcousticGuitar/BP_Item_Gadget_Instrument_AcousticGuitar.BP_Item_Gadget_Instrument_AcousticGuitar_C",
             Weight: 1,
@@ -211,7 +211,7 @@ public static class AugmentAndInstrumentDefinitions
             QuestTags: ["Quest.Groups.Items.AllInstruments"],
             Tags: ["Online.Release.1.2"],
             DevelopmentAvailability: 2),
-        new InstrumentGadgetDefinition(
+        new(
             TechnicalName: "Banjo",
             ItemClass: "/Game/Pioneer/Items/Gadgets/Instrument_Banjo/BP_Item_Gadget_Instrument_Banjo.BP_Item_Gadget_Instrument_Banjo_C",
             Weight: 1,
@@ -237,7 +237,7 @@ public static class AugmentAndInstrumentDefinitions
             QuestTags: ["Quest.Groups.Items.AllInstruments"],
             Tags: ["Online.Release.2.0"],
             DevelopmentAvailability: 2),
-        new InstrumentGadgetDefinition(
+        new(
             TechnicalName: "Flute",
             ItemClass: "/Game/Pioneer/Items/Gadgets/Instrument_Flute/BP_Item_Gadget_Instrument_Flute.BP_Item_Gadget_Instrument_Flute_C",
             Weight: 0.2,
@@ -269,7 +269,7 @@ public static class AugmentAndInstrumentDefinitions
             QuestTags: ["Quest.Groups.Items.AllInstruments"],
             Tags: ["Online.Release.Base", "FE.Actors.RaiderDen.Item.Shelf"],
             DevelopmentAvailability: 2),
-        new InstrumentGadgetDefinition(
+        new(
             TechnicalName: "Harmonica",
             ItemClass: "/Game/Pioneer/Items/Gadgets/Instrument_Harmonica/BP_Item_Gadget_Instrument_Harmonica.BP_Item_Gadget_Instrument_Harmonica_C",
             Weight: 0.2,
@@ -301,7 +301,7 @@ public static class AugmentAndInstrumentDefinitions
             QuestTags: ["Quest.Groups.Items.AllInstruments"],
             Tags: ["FE.Actors.RaiderDen.Item.Shelf", "Online.Release.2.0"],
             DevelopmentAvailability: 2),
-        new InstrumentGadgetDefinition(
+        new(
             TechnicalName: "Shaker",
             ItemClass: "/Game/Pioneer/Items/Gadgets/Instrument_Shaker/BP_Item_Gadget_Instrument_Shaker.BP_Item_Gadget_Instrument_Shaker_C",
             Weight: 0.2,
