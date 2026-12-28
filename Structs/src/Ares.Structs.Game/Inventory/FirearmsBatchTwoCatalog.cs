@@ -143,7 +143,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: null,
         ModSlotCount: 3,
-        VisualStats: new(9.0, 33.333, 56.061, 78.166, 54.183, 14.0));
+        VisualStats: new FirearmVisualStats(9.0, 33.333, 56.061, 78.166, 54.183, 14.0));
 
     /// <summary>Kettle (<c>AssaultRifle_Pneumatic_01</c>).</summary>
     public static FirearmBatchTwoEntry Kettle { get; } = new(
@@ -184,7 +184,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: null,
         ModSlotCount: 4,
-        VisualStats: new(8.5, 30.0, 42.904, 73.256, 58.514, 26.0));
+        VisualStats: new FirearmVisualStats(8.5, 30.0, 42.904, 73.256, 58.514, 26.0));
 
     /// <summary>Ferro (<c>BattleRifle_BreachAction_01</c>).</summary>
     public static FirearmBatchTwoEntry Ferro { get; } = new(
@@ -225,7 +225,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: null,
         ModSlotCount: 3,
-        VisualStats: new(40.0, 6.6, 53.09, 78.1, 31.5, 8.0));
+        VisualStats: new FirearmVisualStats(40.0, 6.6, 53.09, 78.1, 31.5, 8.0));
 
     /// <summary>Aphelion (<c>BattleRifle_EnergyBurst_01</c>).</summary>
     public static FirearmBatchTwoEntry Aphelion { get; } = new(
@@ -266,7 +266,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: true,
         WeaponType: null,
         ModSlotCount: 2,
-        VisualStats: new(25.0, 10.182, 75.597, 76.449, 46.689, 16.0));
+        VisualStats: new FirearmVisualStats(25.0, 10.182, 75.597, 76.449, 46.689, 16.0));
 
     /// <summary>Renegade (<c>BattleRifle_LeverAction_01</c>).</summary>
     public static FirearmBatchTwoEntry Renegade { get; } = new(
@@ -307,7 +307,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: 7,
         ModSlotCount: 3,
-        VisualStats: new(35.0, 9.0, 68.751, 85.371, 43.823, 16.0));
+        VisualStats: new FirearmVisualStats(35.0, 9.0, 68.751, 85.371, 43.823, 16.0));
 
     /// <summary>Stiletto (<c>BattleRifle_SemiAuto_Light_01</c>).</summary>
     public static FirearmBatchTwoEntry Stiletto { get; } = new(
@@ -348,7 +348,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: null,
         ModSlotCount: 3,
-        VisualStats: new(19.0, 12.667, 51.763, 75.578, 66.498, 20.0));
+        VisualStats: new FirearmVisualStats(19.0, 12.667, 51.763, 75.578, 66.498, 20.0));
 
     /// <summary>Bantam (<c>HandCannon_DoubleAction_Snubnose_01</c>).</summary>
     public static FirearmBatchTwoEntry Bantam { get; } = new(
@@ -389,7 +389,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: 8,
         ModSlotCount: 0,
-        VisualStats: new(24.0, 23.333, 32.398, 55.596, 73.357, 9.0));
+        VisualStats: new FirearmVisualStats(24.0, 23.333, 32.398, 55.596, 73.357, 9.0));
 
     /// <summary>Anvil (<c>HandCannon_SingleAction_01</c>).</summary>
     public static FirearmBatchTwoEntry Anvil { get; } = new(
@@ -430,7 +430,7 @@ public static class FirearmsBatchTwoCatalog
         OneAmmoReloadsFullClip: null,
         WeaponType: 8,
         ModSlotCount: 1,
-        VisualStats: new(40.0, 8.333, 50.21, 75.769, 69.105, 10.0));
+        VisualStats: new FirearmVisualStats(40.0, 8.333, 50.21, 75.769, 69.105, 10.0));
 
     /// <summary>All 8 base firearms in this batch.</summary>
     public static IReadOnlyList<FirearmBatchTwoEntry> All { get; } =
