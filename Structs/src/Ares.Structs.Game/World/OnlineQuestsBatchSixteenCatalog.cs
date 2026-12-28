@@ -113,7 +113,7 @@ public static class OnlineQuestsBatchSixteenCatalog
         AssetId: 845698124);
 
     /// <summary><c>DA_QuestArea_POI_FieldDepot_DustOnTheWire</c>.</summary>
-    public static OnlineQuestBatchSixteenDefinition AreaPOIFieldDepotDustOnTheWire { get; } = new(
+    public static OnlineQuestBatchSixteenDefinition AreaPoiFieldDepotDustOnTheWire { get; } = new(
         AssetName: "DA_QuestArea_POI_FieldDepot_DustOnTheWire",
         DataAssetPackage: "/Game/Pioneer/Online/Quests/Release1_5/DA_QuestArea_POI_FieldDepot_DustOnTheWire",
         Name: null,
@@ -259,7 +259,7 @@ public static class OnlineQuestsBatchSixteenCatalog
         BatteningDownCracks,
         AWrenchInTheWorks12,
         AWrenchInTheWorks11,
-        AreaPOIFieldDepotDustOnTheWire,
+        AreaPoiFieldDepotDustOnTheWire,
         WakingTheGrid14,
         WakingTheGrid13,
         WakingTheGrid12,
