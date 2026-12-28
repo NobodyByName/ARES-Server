@@ -66,7 +66,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 42,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Chonk/Chonk_CommitToFire.Chonk_CommitToFire",
@@ -82,11 +82,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 70,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Generic/NS_Chonk_WeaponCooldown.NS_Chonk_WeaponCooldown"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Chonk/Chonk_WeaponCoolDown.Chonk_WeaponCoolDown",
@@ -103,13 +103,13 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 74,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_AlertNearby.Courier_AlertNearby",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -125,17 +125,17 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 77,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: null),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Docking.Courier_Docking",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -151,17 +151,17 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 77,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: null),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Docking_Prepare.Courier_Docking_Prepare",
                 FadeOutTime: 5),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -178,13 +178,13 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 74,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Landing.Courier_Landing",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -200,17 +200,17 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 77,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: null),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Takeoff.Courier_Takeoff",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -227,13 +227,13 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 74,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Takeoff_Prepare.Courier_Takeoff_Prepare",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -249,17 +249,17 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 77,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: null),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Takeoff.Courier_Takeoff",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -276,13 +276,13 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 74,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Courier/Courier_Takeoff_Prepare_Timed.Courier_Takeoff_Prepare_Timed",
                 FadeOutTime: 10),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: null,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -298,11 +298,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 59,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Lensflare/NS_Flashcharge_DetonatorFlashDrone.NS_Flashcharge_DetonatorFlashDrone"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/FlashDrone/FlashDrone_CommitToFlash.FlashDrone_CommitToFlash",
@@ -319,7 +319,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Drone_Signals/HeavyDroneMissile_CommitFire.HeavyDroneMissile_CommitFire",
@@ -336,7 +336,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 42,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Wasp/Wasp_CommitToFire.Wasp_CommitToFire",
@@ -352,11 +352,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 73,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/EliteDrone/Flamethrower/NS_EliteDrone_Flamethrower_Commit.NS_EliteDrone_Flamethrower_Commit"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/FireFly/FireFly_CommitFire.FireFly_CommitFire",
@@ -372,11 +372,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 69,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Peppermint/NS_Harvester_Shockwave_Prepare.NS_Harvester_Shockwave_Prepare"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: null,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Interactables/Harvester/Harvester_Shockwave_Prepare.Harvester_Shockwave_Prepare",
@@ -392,7 +392,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Peppermint/NS_Peppermint_ChargeHarvester.NS_Peppermint_ChargeHarvester"),
@@ -408,7 +408,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 30,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/HeavyDroneLaser/NS_HeavyDroneLaser_MainLaser_GroundScorch.NS_HeavyDroneLaser_MainLaser_GroundScorch"),
@@ -424,17 +424,17 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 94,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Drone/NS_Drone_Stun_Windup.NS_Drone_Stun_Windup"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Hornet/Hornet_Taser_Prepare.Hornet_Taser_Prepare",
                 FadeOutTime: 0.14999999999999999),
             DecalSettings: null,
-            CameraShakeSettings: new(
+            CameraShakeSettings: new EffectBatchFourCameraShakeSettingsRecord(
                 EnableCameraShake: true,
                 CameraShakeClassImportIndex: -2,
                 ResolvedCameraShakeClassPath: null,
@@ -450,11 +450,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 44,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Environment/Ambient/NS_Env_VentingSteam.NS_Env_VentingSteam"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: null,
@@ -471,7 +471,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 42,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Kebab/Kebab_PrepareFire.Kebab_PrepareFire",
@@ -488,7 +488,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 32,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Kebab/Kebab_Spin_Stop.Kebab_Spin_Stop",
@@ -505,7 +505,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             SerialSize: 42,
             DataAssetReadComplete: true,
             NiagaraSettings: null,
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Drones/Meerkat/Meerkat_CommitFire.Meerkat_CommitFire",
@@ -521,11 +521,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 66,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_LightningTrail_DroneMuzzle.NS_Monolith_LightningTrail_DroneMuzzle"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Weapons/Thunderstrike/Thunderstrike_Launcher_Fire.Thunderstrike_Launcher_Fire",
@@ -541,11 +541,11 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 52,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_LightningTrail_DroneAirburst.NS_Monolith_LightningTrail_DroneAirburst"),
-            AudioSettings: new(
+            AudioSettings: new EffectBatchFourAudioSettingsRecord(
                 AttachToComponent: null,
                 AttachmentRule: null,
                 DefaultSoundPath: "/Game/Pioneer/Audio/Weapons/Thunderstrike/Thunderstrike_Bomblet_Scatter.Thunderstrike_Bomblet_Scatter",
@@ -561,7 +561,7 @@ public static class EffectsDataAssetsBatchFourCatalog
             ClassImport: "ScriptImport:8161d736ce20790",
             SerialSize: 34,
             DataAssetReadComplete: true,
-            NiagaraSettings: new(
+            NiagaraSettings: new EffectBatchFourNiagaraSettingsRecord(
                 AttachToComponent: true,
                 AttachmentRule: 2,
                 DefaultNiagaraSystemPath: "/Game/Pioneer/Effects/Systems/Enemies/Monolith/NS_Monolith_LightningTrail_DroneTrail.NS_Monolith_LightningTrail_DroneTrail"),
