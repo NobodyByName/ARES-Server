@@ -149,7 +149,7 @@ To show somebody a log, [make a copy without personal data](Host/README.md#shari
 ## Contributing
 
 Contributions to the servers and to the standalone Structs library are welcome, from people and AI agents alike.
-Start with [CONTRIBUTE.md](CONTRIBUTE.md): client integrity rules, architecture boundaries, workflow and checks.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md): client integrity rules, architecture boundaries, workflow and checks.
 
 ## License
 

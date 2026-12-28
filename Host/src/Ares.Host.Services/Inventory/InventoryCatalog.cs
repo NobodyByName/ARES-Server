@@ -285,10 +285,13 @@ public sealed class InventoryCatalog
     /// <summary>Which of the quests a player has, and how far they are.</summary>
     internal QuestBook QuestBook { get; }
 
-    /// <summary>The words of the quests in the language of a client, in English where there are none in it.</summary>
+    /// <summary>
+    /// The words of the quests in the language of a client, in English where there are none in it. The definitions carry the
+    /// English text, so it is both the key and the original of each entry.
+    /// </summary>
     /// <param name="language">The language, such as <c>pt-BR</c>.</param>
     public LocalizationResponse QuestLocalization(string? language) => new(
-        [.. _questTexts.Translations(Quests, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Value))]);
+        [.. _questTexts.Translations(Quests, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Key, text.Value))]);
 
     /// <summary>The skill points a player with <paramref name="experience"/> in total has earned, spent or not.</summary>
     internal int SkillPointsEarned(long experience) => Skills.Tree.PointsEarned(Levels.PlayerLevel(experience).Level, experience);
