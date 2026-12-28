@@ -102,9 +102,9 @@ test("game data typed out is found, features that name some assets are not", () 
     assert.ok(!isGameData({ ...file("Raid/src/Doors.cs", data(40)), patch: patchOf(data(40)).replaceAll("\n+", "\n-") }));
 });
 
-test("the eleventh open pull request is one too many", () => {
-    assert.deepEqual(problems(describe(), { otherOpen: 9 }), []);
-    assert.match(problems(describe(), { otherOpen: 10 }).join(), /more than 10 open/);
+test("the sixth open pull request is one too many", () => {
+    assert.deepEqual(problems(describe(), { otherOpen: 4 }), []);
+    assert.match(problems(describe(), { otherOpen: 5 }).join(), /more than 5 open/);
 });
 
 test("only numbers of this repository count as issues", () => {
@@ -402,8 +402,8 @@ test("a large change needs an issue, another pull request is none", async () => 
 test("the pull request itself does not count towards the open ones, and a failing search is no problem", async () => {
     const body = describe();
     const passes = async options => (await run(fakeGitHub({ pull: { body }, ...options }))).passed;
-    assert.ok(await passes({ open: [1, 2, 3, 4, 5, 6, 8, 9, 10, 7] }));
-    assert.ok(!await passes({ open: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 7] }));
+    assert.ok(await passes({ open: [1, 2, 3, 4, 7] }));
+    assert.ok(!await passes({ open: [1, 2, 3, 4, 5, 7] }));
     assert.ok(await passes({ failing: path => path.startsWith("/search/") }));
 });
 
