@@ -24,7 +24,11 @@ public sealed class CloudGasGrenadeTests
     {
         CloudGasGrenadeDefinition def = CloudGasGrenadeCatalog.SmokeGrenade;
         Assert.Equal("DA_Item_SmokeGrenade", def.TechnicalName);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/SmokeGrenade/DA_Item_SmokeGrenade", def.ItemDataAssetPath);
         Assert.Equal("/Game/Pioneer/Items/Throwable/SmokeGrenade/BP_WItem_SmokeGrenade_NEW", def.WorldItemActorPath);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/SmokeGrenade/BP_Item_SmokeGrenade", def.ItemClassPath);
+        Assert.Equal("/Game/Pioneer/Items/Throwable/SmokeGrenade/BP_ItemActor_SmokeGrenade", def.ItemActorClassPath);
+        Assert.Equal("/Game/Pioneer/Effects/DataAssets/Explosions/Grenades/DA_SmokeGrenade", def.ExplosionEffectAssetPath);
         Assert.Equal(350, def.VisionObstructingRadius);
         Assert.Equal(20, def.MaxEffectDurationSeconds);
         Assert.False(def.AllowAttachingGoOffables);

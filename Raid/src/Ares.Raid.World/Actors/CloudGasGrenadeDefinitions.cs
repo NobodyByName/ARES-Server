@@ -78,15 +78,9 @@ public sealed record CloudGasGrenadeDefinition(
 public static class CloudGasGrenadeCatalog
 {
     private const double Tolerance = 1e-9;
-
-    /// <summary>Technical name for the Smoke Grenade throwable.</summary>
-    public const string SmokeGrenadeTechnicalName = "DA_Item_SmokeGrenade";
-
-    /// <summary>Technical name for the Small Smoke Grenade (Li'l Smoke Grenade) throwable.</summary>
-    public const string SmokeGrenadeSmallTechnicalName = "DA_Item_Throwable_SmokeGrenade_Small";
-
-    /// <summary>Technical name for the Stamina DoT Gas Grenade throwable.</summary>
-    public const string StaminaDoTGrenadeTechnicalName = "DA_Item_Throwable_StaminaDoTGrenade";
+    private const string SmokeGrenadeTechnicalName = "DA_Item_SmokeGrenade";
+    private const string SmokeGrenadeSmallTechnicalName = "DA_Item_Throwable_SmokeGrenade_Small";
+    private const string StaminaDoTGrenadeTechnicalName = "DA_Item_Throwable_StaminaDoTGrenade";
 
     /// <summary>Extracted definition for <c>SmokeGrenade</c> (<c>DA_Item_SmokeGrenade</c>).</summary>
     public static CloudGasGrenadeDefinition SmokeGrenade { get; } = new(
