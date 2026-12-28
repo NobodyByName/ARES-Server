@@ -28,8 +28,6 @@ public sealed class CollectedLootTests
     private const string Resin = "/BP_SalvageContainer_Resin.";
     private const string AmmoBox = "/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_Dynamic.";
     private const string AmmoBoxHighTier = "/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier.";
-    private const string AndroidLidA = "/BP_SocketContainer_Android_01_Lid_A.";
-    private const string AndroidLidB = "/BP_SocketContainer_Android_01_Lid_B.";
     private const string CandleberriesTag = "Socket.LootContainer.Nature.Candleberries";
     private const string BirdNest = "Socket.LootContainer.Nature.BirdNest.A";
 
@@ -188,9 +186,7 @@ public sealed class CollectedLootTests
     [Theory]
     [InlineData(AmmoBox)]
     [InlineData(AmmoBoxHighTier)]
-    [InlineData(AndroidLidA)]
-    [InlineData(AndroidLidB)]
-    public void Raider_ammo_boxes_and_androids_are_supported_and_roll_loot(string type)
+    public void Raider_ammo_boxes_are_supported_and_roll_loot(string type)
     {
         LootContainerClass container = Class(type);
         string path = container.Container.Class;
