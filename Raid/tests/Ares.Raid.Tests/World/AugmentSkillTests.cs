@@ -1,8 +1,9 @@
-using Ares.Common.Game.Inventory;
+﻿using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.Game.Skills;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
@@ -322,7 +323,7 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        AugmentSkillRules rules = new(1, 25.5, 5, 15, 30, 10, 2, 1);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 6, 3, 3.1, 15, 0.1, 150, 45);
         ShieldBreakStaminaBoost boost = new(vitals, rules);
 
         // Non-breaking hit does not trigger.
@@ -462,15 +463,16 @@ public sealed class AugmentSkillTests
         withSkill.Possess();
         Assert.Equal(RaidWeapons.DefaultQuickdrawEquipMultiplier, withSkill.Member.Weapons.EquipTimeMultiplier);
     }
-
     [Fact]
-    public void Emergency_smoke_triggers_on_shield_break_and_respects_cooldown()
+    public void Emergency_smoke_triggers_on_shield_break_and_respects_optional_cooldown()
     {
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        AugmentSkillRules rules = new(1, 25.5, 5, 15, 30, 10, 2, 1);
-        ShieldBreakSmoke smoke = new(vitals, rules);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 6, 3, 3.1, 15, 0.1, 150, 45);
+        const double TestCooldown = 10;
+        ShieldBreakSmoke smoke = new(vitals, rules, TestCooldown);
+        Assert.Equal(6, smoke.EffectDurationSeconds);
 
         // Non-breaking hit does not trigger.
         PlayerDamageOutcome chip = vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, 1, ArmorZone.Body));
@@ -489,7 +491,7 @@ public sealed class AugmentSkillTests
         // Second break during cooldown is ignored.
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
-        clock[0] = Start + rules.EmergencySmokeCooldownSeconds - 0.1;
+        clock[0] = Start + TestCooldown - 0.1;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
         Assert.Equal(1, smoke.TriggerCount);
         Assert.False(smoke.TakeTrigger());
@@ -497,7 +499,7 @@ public sealed class AugmentSkillTests
         // Break after cooldown triggers again.
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
-        clock[0] = Start + rules.EmergencySmokeCooldownSeconds;
+        clock[0] = Start + TestCooldown;
         Assert.True(vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body)).ShieldBroke);
         Assert.Equal(2, smoke.TriggerCount);
         Assert.True(smoke.TakeTrigger());
@@ -506,44 +508,71 @@ public sealed class AugmentSkillTests
         vitals.Heal(vitals.MaxHealth);
         Assert.True(vitals.SetShieldHealth(fullShield));
         Assert.True(vitals.Down());
-        clock[0] += rules.EmergencySmokeCooldownSeconds;
+        clock[0] += TestCooldown;
         vitals.ApplyDamage(new PlayerHit(ArcDamageType.Blunt, fullShield, ArmorZone.Body));
         Assert.Equal(2, smoke.TriggerCount);
     }
 
     [Fact]
-    public void Revival_healing_cloud_heals_revived_target_until_duration_full_or_downed()
+    public void Revival_healing_cloud_restores_45_hp_over_3s_with_45s_cooldown_at_fixed_position()
     {
         double[] clock = [Start];
+        Vector3D origin = new(1000, 2000, 50);
+        Vector3D position = origin;
         PlayerVitals target = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, InventoryTests.StandardLoadout()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        AugmentSkillRules rules = new(1, 25.5, 5, 15, 30, 10, 2, 1);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 6, 3, 3.1, 15, 0.1, 150, 45);
         RevivalHealingCloud cloud = new(rules);
 
         Assert.True(target.Down());
         Assert.True(target.DefibRevive(30));
-        cloud.Trigger(target, Start);
+        Assert.True(cloud.Trigger(target, Start, origin, () => position));
         Assert.True(cloud.IsActive);
-        Assert.Equal(rules.RevivalTopUpDurationSeconds, cloud.TakeEffectDuration());
+        Assert.Equal(origin, cloud.Center);
+        Assert.Equal(rules.RevivalTopUpMaxEffectDurationSeconds, cloud.TakeEffectDuration());
         Assert.Null(cloud.TakeEffectDuration());
 
-        cloud.Advance(Start + 0.5);
+        cloud.Advance(Start + 0.05);
         Assert.Equal(30, target.Health, 6);
 
-        cloud.Advance(Start + 1);
-        Assert.Equal(32, target.Health, 6);
+        cloud.Advance(Start + 0.1);
+        Assert.Equal(31.5, target.Health, 6);
 
-        cloud.Advance(Start + 10);
-        Assert.Equal(50, target.Health, 6);
+        cloud.Advance(Start + 1.0);
+        Assert.Equal(45, target.Health, 6);
+
+        cloud.Advance(Start + 3.0);
+        Assert.Equal(75, target.Health, 6);
+        Assert.False(cloud.IsActive);
+
+        // Second revive during the 45 s cooldown does not deploy a cloud.
+        Assert.True(target.Down());
+        Assert.True(target.DefibRevive(30));
+        Assert.False(cloud.Trigger(target, Start + 44.9, origin, () => position));
+        Assert.False(cloud.IsActive);
+        Assert.Null(cloud.TakeEffectDuration());
+
+        // Revive at 45 s deploys a cloud fixed at its spawn location (does not follow player outside 150 cm).
+        Assert.True(cloud.Trigger(target, Start + 45.0, origin, () => position));
+        Assert.True(cloud.IsActive);
+        position = new Vector3D(origin.X + 151, origin.Y, origin.Z);
+        cloud.Advance(Start + 46.0);
+        Assert.Equal(30, target.Health, 6);
+        Assert.True(cloud.IsActive);
+
+        // Stepping back inside the 150 cm cloud resumes healing for the remaining ticks (20 ticks x 1.5 = 30 HP).
+        position = new Vector3D(origin.X + 149, origin.Y, origin.Z);
+        cloud.Advance(Start + 48.0);
+        Assert.Equal(60, target.Health, 6);
         Assert.False(cloud.IsActive);
 
         // Going down ends an active cloud early.
         Assert.True(target.Down());
         Assert.True(target.DefibRevive(30));
-        cloud.Trigger(target, Start + 20);
+        Assert.True(cloud.Trigger(target, Start + 90.0, origin, () => origin));
         Assert.True(cloud.IsActive);
         Assert.True(target.Down());
-        cloud.Advance(Start + 21);
+        cloud.Advance(Start + 90.1);
         Assert.False(cloud.IsActive);
     }
 

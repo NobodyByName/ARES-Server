@@ -429,7 +429,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                         continue;
                     }
 
-                    _member.RevivalCloud?.Trigger(target.Vitals, _raid.WorldSeconds(now));
+                    _member.RevivalCloud?.Trigger(
+                        target.Vitals,
+                        _raid.WorldSeconds(now),
+                        target.Motion?.Motion.Position,
+                        () => target.Motion?.Motion.Position);
                     _raid.Healed(_member, target.Id, use.Item.TechnicalName);
                 }
                 else
