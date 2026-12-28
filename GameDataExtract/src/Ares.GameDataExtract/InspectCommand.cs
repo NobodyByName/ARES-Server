@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Ares.Common.Archives;
 using Ares.Common.CommandLine;
 using Ares.Common.Ipfs;
@@ -17,7 +18,8 @@ internal static class InspectCommand
     public const string ListName = "list";
     public const string InspectName = "inspect";
 
-    private static readonly JsonSerializerOptions s_json = new() { WriteIndented = true };
+    // Some of the game's numbers are infinite, which JSON has no number for: they are written as text.
+    private static readonly JsonSerializerOptions s_json = new() { WriteIndented = true, NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
     private static readonly HashSet<string> s_listFlags = ["help"];
     private static readonly HashSet<string> s_inspectFlags = ["help", "props", "raw-names"];
 
@@ -267,6 +269,13 @@ internal static class InspectCommand
         return true;
     }
 
+    /// <summary>What <c>inspect</c> prints for one property value.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="package">The package it is from.</param>
+    /// <param name="cache">The packages its references are looked up in.</param>
+    /// <returns>The JSON.</returns>
+    internal static string Json(object? value, CookedPackage package, PackageCache cache) => JsonSerializer.Serialize(FormatValue(value, package, cache, 0), s_json);
+
     private static Dictionary<string, object?> FormatBag(PropertyBag bag, CookedPackage pkg, PackageCache cache)
     {
         Dictionary<string, object?> dict = new(StringComparer.Ordinal);
@@ -288,10 +297,11 @@ internal static class InspectCommand
 
         return val switch
         {
-            bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or string => val,
+            bool or byte or sbyte or short or ushort or int or uint or long or ulong or float or double or string or double[] or float[] or uint[] => val,
             PropertyBag sub => FormatBag(sub, pkg, cache),
             ObjectReference oref => new { refVal = oref.Value, resolved = ResolveRef(pkg, cache, oref.Value) },
             SoftObjectPath sop => sop.Path,
+            TextValue { History: TextHistory.StringTableEntry } entry => new { table = entry.Namespace, key = entry.Key },
             TextValue tv => tv.Source,
             byte[] bytes => $"<bytes:{bytes.Length}>",
             object[] arr => arr.Select(x => FormatValue(x, pkg, cache, depth + 1)).ToArray(),

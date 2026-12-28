@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Ares.GameDataExtract.Properties;
+
 namespace Ares.GameDataExtract.Tests;
 
 /// <summary>Focused unit tests for <see cref="InspectCommand"/> CLI option parsing and error handling.</summary>
@@ -80,5 +83,22 @@ public sealed class InspectCommandTests
         {
             Directory.Delete(gameDir, recursive: true);
         }
+    }
+
+    /// <summary>Colors, 2D vectors, ids, infinite numbers and texts from a string table are printed with what they hold.</summary>
+    [Fact]
+    public void Values_are_printed_with_what_they_hold()
+    {
+        Assert.Equal("[0.25,1]", Printed(new[] { 0.25f, 1f }));
+        Assert.Equal("[1.5,-2]", Printed(new[] { 1.5, -2 }));
+        Assert.Equal("[1,2,3,4]", Printed(new uint[] { 1, 2, 3, 4 }));
+        Assert.Equal("[\"Infinity\",0]", Printed(new[] { float.PositiveInfinity, 0f }));
+        Assert.Equal("\"NaN\"", Printed(double.NaN));
+        Assert.Equal("\"Close\"", Printed(new TextValue(TextHistory.Base, "Menu", "CloseButton", "Close")));
+        Assert.Equal("{\"table\":\"ST_Items\",\"key\":\"Name\"}", Printed(new TextValue(TextHistory.StringTableEntry, "ST_Items", "Name", "")));
+        return;
+
+        // None of these looks anything up.
+        static string Printed(object value) => JsonSerializer.Serialize(JsonDocument.Parse(InspectCommand.Json(value, null!, null!)).RootElement);
     }
 }

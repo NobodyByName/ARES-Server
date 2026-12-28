@@ -60,12 +60,13 @@ public sealed partial class RaidWorld
         MatchId = matchId;
         Seed = seed;
         GameData = worlds.GameData;
+        Plugins = worlds.Plugins;
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
         Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
-        Frigate = RoundFrigate.Of(round, map.FrigatePoses, seed);
+        Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed);
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
@@ -99,6 +100,8 @@ public sealed partial class RaidWorld
         Launchers = ZiplineLauncherStates.Of(map.ZiplineLaunchers, ActiveDataLayers);
         BridgeCatalog = worlds.Bridges;
         Bridges = BridgeStates.Of(map.Bridges, ActiveDataLayers, GameData.Bridges);
+        LiftCatalog = worlds.Lifts;
+        Lifts = LiftStates.Of(map.Lifts, ActiveDataLayers);
         IceBlockerCatalog = worlds.IceBlockers;
         IceBlockers = IceBlockerCatalog is null ? null : new IceBlockerStates(map.IceBlockers, place => FlashFreezes?.Over(place) == true);
         Extraction = worlds.Extraction;
@@ -177,7 +180,7 @@ public sealed partial class RaidWorld
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
-                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers),
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts),
             }
             : null;
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
@@ -196,11 +199,12 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Quests = new RaidQuests(GameData.QuestPlaces);
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
-        PlayerDamage = new PlayerDamageLog(Experience, Ceasefire);
+        PlayerDamage = new PlayerDamageLog(Experience, CanHurt) { Taken = NoteDamage };
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
             Players = SensedPlayers,
+            PlayerLocations = () => [.. PlayerLocations()],
             Dormancy = true,
             SightBlockers = SightBlockers,
             SightScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Sight : 1,
@@ -252,7 +256,7 @@ public sealed partial class RaidWorld
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
-            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0);
+            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0);
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);
@@ -323,6 +327,7 @@ public sealed partial class RaidWorld
         SignalCircuits?.Release(player);
         Launchers?.Release(player);
         Bridges?.Release(player);
+        Lifts?.Release(player);
         Lockers?.ReleaseAll(player, WorldSeconds(Clock()));
         HarvesterCore?.Release(player);
         CoreLoot?.ReleaseAll(player);
@@ -405,7 +410,7 @@ public sealed partial class RaidWorld
     /// <summary>Session seed.</summary>
     public int Seed { get; }
 
-    /// <summary>Whether players cannot hurt or knock out each other in this raid.</summary>
+    /// <summary>Whether players cannot hurt or knock out each other in this raid, unless a plugin lets them.</summary>
     public bool Ceasefire { get; }
 
     /// <summary>Lighting tag.</summary>
@@ -620,6 +625,8 @@ public sealed partial class RaidWorld
                 player.Weapons.Struck = strike => Strike(player, strike);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
                 LifeLog.Watch(player, () => WorldSeconds(Clock()));
+                FollowJourney(player);
+                player.Vitals.Died += death => Plugins.PlayerDied(this, player, death);
                 _playersById.TryAdd(player.Id, player);
             }
 
@@ -693,10 +700,17 @@ public sealed partial class RaidWorld
     /// <param name="now">Raid clock, in seconds.</param>
     public void Tick(double now)
     {
-        _ticked = true;
+        if (!_ticked)
+        {
+            _ticked = true;
+            Plugins.RaidStarted(this);
+        }
+
         ClockPauses.Advance(now);
         AdvanceShared(now);
         Populate(now);
+        Plugins.Tick(this, now);
+        CompleteResults();
     }
 
     private void AdvanceShared(double now)
@@ -719,6 +733,7 @@ public sealed partial class RaidWorld
         ExtractionStates.Advance(world, PlayersInside);
         Pings.Advance(now);
         AdvanceQuests(now);
+        AdvanceJourneys(now);
     }
 
     // Lets what rested on a part of a door or on something that landed fall once that is gone.
@@ -816,6 +831,7 @@ public sealed partial class RaidWorld
             SignalCircuits?.Advance(world);
             Launchers?.Advance(world);
             Bridges?.Advance(world);
+            Lifts?.Advance(world);
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             IceBlockers?.Advance(world);
             Lockers?.Advance(world);
