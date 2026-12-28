@@ -361,7 +361,7 @@ internal static class InspectCommand
 
         try
         {
-            archive = GameArchive.Open(gameDir, loaded.Keys, tocKey.Value);
+            archive = GameArchive.Open(gameDir, loaded.Keys, tocKey);
             exitCode = ExtractCommand.Success;
             return true;
         }
