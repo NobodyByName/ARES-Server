@@ -207,14 +207,14 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>The 2 exports in batch 1 whose schemas could not be decoded (<c>CurveFloat</c> and <c>BWABlendSettings</c>).</summary>
     public static ImmutableArray<CharacterAvatarBatchOneUndecodedExport> UndecodedExports { get; } = [
-        new(
+        new CharacterAvatarBatchOneUndecodedExport(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/CameraAnimations/DA_Dispersion_Zoom_Default",
             AssetName: "DA_Dispersion_Zoom_Default",
             ClassReference: "ScriptImport:330b96c9258c15cd",
             SerialSize: 120,
             SchemaStatus: "error: No property chain is known for /Script/Engine.CurveFloat",
             Properties: null),
-        new(
+        new CharacterAvatarBatchOneUndecodedExport(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_DefaultLocoStates",
             AssetName: "DA_DefaultLocoStates",
             ClassReference: "ScriptImport:279fe7830c180c9b",
@@ -225,11 +225,11 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>All 6 contextual emote definitions from <c>DA_ContextualEmoteRegistry</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneContextualEmoteDefinition> ContextualEmoteDefinitions { get; } = [
-        new(
+        new CharacterAvatarBatchOneContextualEmoteDefinition(
             EmoteTag: "Ability.Emote.Contextual.BackpackAdjust",
             AnimationSequenceCount: 3,
             AnimationSequences: [null, null, null],
-            ActivationQuery: new(
+            ActivationQuery: new CharacterAvatarBatchOneTagQuery(
                 TokenStreamVersion: 0,
                 TagDictionary: ["Attribute.Movement.Heavy"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
@@ -244,11 +244,11 @@ public static class CharactersAvatarBatchOneCatalog
             RepeatCadenceMinSeconds: 0,
             RepeatCadenceMaxSeconds: 40,
             Priority: 1),
-        new(
+        new CharacterAvatarBatchOneContextualEmoteDefinition(
             EmoteTag: "Ability.Emote.Contextual.OutOfBreath",
             AnimationSequenceCount: 2,
             AnimationSequences: [null, null],
-            ActivationQuery: new(
+            ActivationQuery: new CharacterAvatarBatchOneTagQuery(
                 TokenStreamVersion: 0,
                 TagDictionary: ["Status.Exhausted"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
@@ -263,11 +263,11 @@ public static class CharactersAvatarBatchOneCatalog
             RepeatCadenceMinSeconds: 20,
             RepeatCadenceMaxSeconds: 40,
             Priority: 0),
-        new(
+        new CharacterAvatarBatchOneContextualEmoteDefinition(
             EmoteTag: "Ability.Emote.Contextual.OutOfBreath",
             AnimationSequenceCount: 1,
             AnimationSequences: [null],
-            ActivationQuery: new(
+            ActivationQuery: new CharacterAvatarBatchOneTagQuery(
                 TokenStreamVersion: 0,
                 TagDictionary: ["Status.Exhausted"],
                 QueryTokenStream: [0, 1, 1, 1, 0],
@@ -282,11 +282,11 @@ public static class CharactersAvatarBatchOneCatalog
             RepeatCadenceMinSeconds: 0,
             RepeatCadenceMaxSeconds: 0,
             Priority: 0),
-        new(
+        new CharacterAvatarBatchOneContextualEmoteDefinition(
             EmoteTag: "Ability.Emote.Contextual.BrushOffDust",
             AnimationSequenceCount: 4,
             AnimationSequences: [null, null, null, null],
-            ActivationQuery: new(
+            ActivationQuery: new CharacterAvatarBatchOneTagQuery(
                 TokenStreamVersion: 0,
                 TagDictionary: [],
                 QueryTokenStream: [],
@@ -301,11 +301,11 @@ public static class CharactersAvatarBatchOneCatalog
             RepeatCadenceMinSeconds: 0,
             RepeatCadenceMaxSeconds: 20,
             Priority: 0),
-        new(
+        new CharacterAvatarBatchOneContextualEmoteDefinition(
             EmoteTag: "Ability.Emote.Contextual.BrushOffDust",
             AnimationSequenceCount: 4,
             AnimationSequences: [null, null, null, null],
-            ActivationQuery: new(
+            ActivationQuery: new CharacterAvatarBatchOneTagQuery(
                 TokenStreamVersion: 0,
                 TagDictionary: [],
                 QueryTokenStream: [],
@@ -320,11 +320,11 @@ public static class CharactersAvatarBatchOneCatalog
             RepeatCadenceMinSeconds: 0,
             RepeatCadenceMaxSeconds: 20,
             Priority: 0),
-        new(
+        new CharacterAvatarBatchOneContextualEmoteDefinition(
             EmoteTag: "Ability.Emote.Contextual.Bored",
             AnimationSequenceCount: 2,
             AnimationSequences: [null, null],
-            ActivationQuery: new(
+            ActivationQuery: new CharacterAvatarBatchOneTagQuery(
                 TokenStreamVersion: 0,
                 TagDictionary: [],
                 QueryTokenStream: [],
@@ -343,277 +343,277 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>All 46 <c>EmoteCondition_*</c> sub-exports from <c>DA_ContextualEmoteRegistry</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneEmoteConditionDefinition> EmoteConditions { get; } = [
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 1,
             Name: "EmoteCondition_LocoMode_0",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still", "ELocoMode::Walking", "ELocoMode::Running"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 2,
             Name: "EmoteCondition_LocoMode_1",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Sprinting"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 3,
             Name: "EmoteCondition_LocoMode_10",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 4,
             Name: "EmoteCondition_LocoMode_11",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 5,
             Name: "EmoteCondition_LocoMode_2",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 6,
             Name: "EmoteCondition_LocoMode_3",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Walking", "ELocoMode::Running", "ELocoMode::Sprinting"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 7,
             Name: "EmoteCondition_LocoMode_4",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 8,
             Name: "EmoteCondition_LocoMode_5",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Walking", "ELocoMode::Running", "ELocoMode::Sprinting"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 9,
             Name: "EmoteCondition_LocoMode_6",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 10,
             Name: "EmoteCondition_LocoMode_7",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 11,
             Name: "EmoteCondition_LocoMode_8",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 12,
             Name: "EmoteCondition_LocoMode_9",
             ClassReference: "ScriptImport:800fe8ae69d92e2",
             Allowed: ["ELocoMode::Still"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 13,
             Name: "EmoteCondition_RecentlyDodged_0",
             ClassReference: "ScriptImport:5326142458e5dd9",
             Allowed: [],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 14,
             Name: "EmoteCondition_RecentlySlid_0",
             ClassReference: "ScriptImport:21756281952405e5",
             Allowed: [],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 15,
             Name: "EmoteCondition_Stance_0",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand", "ECharacterStance::Crouch"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 16,
             Name: "EmoteCondition_Stance_1",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::DBNO", "ECharacterStance::Slide", "ECharacterStance::Ladder", "ECharacterStance::Uncontrolled"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 17,
             Name: "EmoteCondition_Stance_10",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 18,
             Name: "EmoteCondition_Stance_11",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 19,
             Name: "EmoteCondition_Stance_2",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 20,
             Name: "EmoteCondition_Stance_3",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 21,
             Name: "EmoteCondition_Stance_4",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 22,
             Name: "EmoteCondition_Stance_5",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 23,
             Name: "EmoteCondition_Stance_6",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 24,
             Name: "EmoteCondition_Stance_7",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 25,
             Name: "EmoteCondition_Stance_8",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand", "ECharacterStance::Crouch"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 26,
             Name: "EmoteCondition_Stance_9",
             ClassReference: "ScriptImport:3fdcc49f77e19afe",
             Allowed: ["ECharacterStance::Stand", "ECharacterStance::Crouch"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 27,
             Name: "EmoteCondition_WeaponBodyPosition_0",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::BothHands", "EWeaponBodyPosition::RightHand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 28,
             Name: "EmoteCondition_WeaponBodyPosition_1",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling", "EWeaponBodyPosition::LeftHand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 29,
             Name: "EmoteCondition_WeaponBodyPosition_10",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 30,
             Name: "EmoteCondition_WeaponBodyPosition_2",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::BothHands", "EWeaponBodyPosition::RightHand", "EWeaponBodyPosition::Sling"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 31,
             Name: "EmoteCondition_WeaponBodyPosition_3",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 32,
             Name: "EmoteCondition_WeaponBodyPosition_4",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::LeftHand"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 33,
             Name: "EmoteCondition_WeaponBodyPosition_5",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 34,
             Name: "EmoteCondition_WeaponBodyPosition_6",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::BothHands", "EWeaponBodyPosition::RightHand", "EWeaponBodyPosition::Sling"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 35,
             Name: "EmoteCondition_WeaponBodyPosition_7",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 36,
             Name: "EmoteCondition_WeaponBodyPosition_8",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling"],
             Invert: true),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 37,
             Name: "EmoteCondition_WeaponBodyPosition_9",
             ClassReference: "ScriptImport:1d0718782611d78e",
             Allowed: ["EWeaponBodyPosition::Sling"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 38,
             Name: "EmoteCondition_WeaponReadiness_0",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::RestPose", "EWeaponReadiness::GunDown"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 39,
             Name: "EmoteCondition_WeaponReadiness_1",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::RestPose", "EWeaponReadiness::GunDown"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 40,
             Name: "EmoteCondition_WeaponReadiness_2",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::RestPose", "EWeaponReadiness::GunDown"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 41,
             Name: "EmoteCondition_WeaponReadiness_3",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::GunUp"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 42,
             Name: "EmoteCondition_WeaponReadiness_4",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::GunUp"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 43,
             Name: "EmoteCondition_WeaponReadiness_5",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::GunUp"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 44,
             Name: "EmoteCondition_WeaponReadiness_6",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::GunUp"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 45,
             Name: "EmoteCondition_WeaponReadiness_7",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
             Allowed: ["EWeaponReadiness::GunUp"],
             Invert: null),
-        new(
+        new CharacterAvatarBatchOneEmoteConditionDefinition(
             ExportIndex: 46,
             Name: "EmoteCondition_WeaponReadiness_8",
             ClassReference: "ScriptImport:1f05e8c599fc9574",
@@ -626,15 +626,15 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>All 8 death animation branches from <c>DA_DeathAnimationDatabase</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneDeathBranch> DeathAnimationBranches { get; } = [
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "HeavyLanding",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "HeavyLanding",
                     AnimSequences: [null],
                     AnimSequenceIndices: [0],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 8,
                             Stances: [],
                             LocoModes: [],
@@ -647,7 +647,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: ["Ability.Landing.Heavy"],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -662,7 +662,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: []),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 7,
                     Stances: [],
                     LocoModes: [],
@@ -676,7 +676,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 0),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::WeaponTag"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: [],
                 LocoModes: [],
@@ -688,15 +688,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: ["Ability.Landing.Heavy"],
                 DamageType: [],
                 MinDamage: 0)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "OnLadder",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "LadderDeath",
                     AnimSequences: [null],
                     AnimSequenceIndices: [1],
                     CriteriasToScore: [],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -711,7 +711,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: []),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 2,
                     Stances: ["ECharacterStance::Ladder"],
                     LocoModes: [],
@@ -725,7 +725,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 0),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::Stance"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: ["ECharacterStance::Ladder"],
                 LocoModes: [],
@@ -737,15 +737,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: [],
                 DamageType: [],
                 MinDamage: 0)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "HeadShotDeaths",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StandStillFromFrontAndLeft",
                     AnimSequences: [null],
                     AnimSequenceIndices: [2],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -757,7 +757,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -769,7 +769,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -782,7 +782,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -795,12 +795,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::LocoMode"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StandStillFromRight",
                     AnimSequences: [null],
                     AnimSequenceIndices: [3],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -812,7 +812,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -824,7 +824,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -837,7 +837,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -850,12 +850,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StandStillFromBwd",
                     AnimSequences: [null],
                     AnimSequenceIndices: [4],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -867,7 +867,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -879,7 +879,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -892,7 +892,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -905,12 +905,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunFwd",
                     AnimSequences: [null],
                     AnimSequenceIndices: [5],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -922,7 +922,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -934,7 +934,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -946,7 +946,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -959,7 +959,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -972,12 +972,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::MoveDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunLeft",
                     AnimSequences: [null],
                     AnimSequenceIndices: [6],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -989,7 +989,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -1001,7 +1001,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1013,7 +1013,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -1026,7 +1026,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -1039,12 +1039,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::MoveDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunRight",
                     AnimSequences: [null],
                     AnimSequenceIndices: [7],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -1056,7 +1056,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -1068,7 +1068,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1080,7 +1080,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -1093,7 +1093,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -1106,12 +1106,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::MoveDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunBwd",
                     AnimSequences: [null],
                     AnimSequenceIndices: [8],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Stand"],
                             LocoModes: [],
@@ -1123,7 +1123,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -1135,7 +1135,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1147,7 +1147,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -1160,7 +1160,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Stand"],
                         LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -1173,12 +1173,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::MoveDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchFromFront",
                     AnimSequences: [null],
                     AnimSequenceIndices: [9],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                             LocoModes: [],
@@ -1190,7 +1190,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1202,7 +1202,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still"],
@@ -1215,7 +1215,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                         LocoModes: ["ELocoMode::Still"],
@@ -1228,12 +1228,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchFromRight",
                     AnimSequences: [null],
                     AnimSequenceIndices: [10],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                             LocoModes: [],
@@ -1245,7 +1245,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1257,7 +1257,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1270,7 +1270,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                         LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1283,12 +1283,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchFromLeft",
                     AnimSequences: [null],
                     AnimSequenceIndices: [11],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                             LocoModes: [],
@@ -1300,7 +1300,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1312,7 +1312,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1325,7 +1325,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                         LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1338,12 +1338,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchFromBwd",
                     AnimSequences: [null],
                     AnimSequenceIndices: [12],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 2,
                             Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                             LocoModes: [],
@@ -1355,7 +1355,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 3,
                             Stances: [],
                             LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1367,7 +1367,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1380,7 +1380,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                         LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1395,7 +1395,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: []),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 5,
                     Stances: [],
                     LocoModes: [],
@@ -1409,7 +1409,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 0),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::BodyLocation"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: [],
                 LocoModes: [],
@@ -1421,15 +1421,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: [],
                 DamageType: [],
                 MinDamage: 0)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "HighDamageDeaths",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "FromFrontLowerBodyHighDamage",
                     AnimSequences: [null],
                     AnimSequenceIndices: [13],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1441,7 +1441,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 5,
                             Stances: [],
                             LocoModes: [],
@@ -1454,7 +1454,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1467,12 +1467,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::HitDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "LowerbodyFromBehindHighDamage",
                     AnimSequences: [null],
                     AnimSequenceIndices: [14],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1484,7 +1484,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 5,
                             Stances: [],
                             LocoModes: [],
@@ -1497,7 +1497,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1510,12 +1510,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::HitDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "UpperbodyFromBehindHighDamage",
                     AnimSequences: [null],
                     AnimSequenceIndices: [15],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 5,
                             Stances: [],
                             LocoModes: [],
@@ -1527,7 +1527,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1540,7 +1540,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1553,12 +1553,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::HitDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "FromFrontHighDamage",
                     AnimSequences: [null],
                     AnimSequenceIndices: [16],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1571,7 +1571,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1584,12 +1584,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::HitDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "FromRightHighDamage",
                     AnimSequences: [null, null],
                     AnimSequenceIndices: [17, 18],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1602,7 +1602,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1615,12 +1615,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::HitDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "FromLeftHighDamage",
                     AnimSequences: [null, null],
                     AnimSequenceIndices: [19, 20],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1633,7 +1633,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1648,7 +1648,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: []),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 9,
                     Stances: [],
                     LocoModes: [],
@@ -1662,7 +1662,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 50),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::MinDamage"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: [],
                 LocoModes: [],
@@ -1674,15 +1674,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: [],
                 DamageType: [],
                 MinDamage: 50)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "CrouchDeaths",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchBehind",
                     AnimSequences: [null, null],
                     AnimSequenceIndices: [21, 22],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1695,7 +1695,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1708,12 +1708,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchFromLeft",
                     AnimSequences: [null, null, null],
                     AnimSequenceIndices: [23, 24, 25],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1726,7 +1726,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1739,12 +1739,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::HitDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CrouchFromRight",
                     AnimSequences: [null],
                     AnimSequenceIndices: [26],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1757,7 +1757,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1770,12 +1770,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "Crouch",
                     AnimSequences: [null, null, null, null, null],
                     AnimSequenceIndices: [27, 28, 29, 30, 31],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1788,7 +1788,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1803,7 +1803,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: []),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 2,
                     Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                     LocoModes: [],
@@ -1817,7 +1817,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 0),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::Stance"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: ["ECharacterStance::Crouch", "ECharacterStance::Slide"],
                 LocoModes: [],
@@ -1829,15 +1829,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: [],
                 DamageType: [],
                 MinDamage: 0)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "StandStillDeaths",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StandStillFromBehind",
                     AnimSequences: [null],
                     AnimSequenceIndices: [32],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1850,7 +1850,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1863,12 +1863,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StandStillChestFromFront",
                     AnimSequences: [null],
                     AnimSequenceIndices: [33],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 5,
                             Stances: [],
                             LocoModes: [],
@@ -1880,7 +1880,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1893,7 +1893,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1906,12 +1906,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StandStillStomachFromFwdRight",
                     AnimSequences: [null],
                     AnimSequenceIndices: [34],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 5,
                             Stances: [],
                             LocoModes: [],
@@ -1923,7 +1923,7 @@ public static class CharactersAvatarBatchOneCatalog
                             WeaponTags: [],
                             DamageType: [],
                             MinDamage: 0),
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1936,7 +1936,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1949,12 +1949,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "StillBehind",
                     AnimSequences: [null],
                     AnimSequenceIndices: [35],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 6,
                             Stances: [],
                             LocoModes: [],
@@ -1967,7 +1967,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -1982,7 +1982,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: []),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 2,
                     Stances: ["ECharacterStance::Stand"],
                     LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -1994,7 +1994,7 @@ public static class CharactersAvatarBatchOneCatalog
                     WeaponTags: [],
                     DamageType: [],
                     MinDamage: 0),
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 3,
                     Stances: [],
                     LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -2008,7 +2008,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 0),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::Stance", "EDeathAssetCriteras::LocoMode"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: ["ECharacterStance::Stand"],
                 LocoModes: ["ELocoMode::Still", "ELocoMode::Walking"],
@@ -2020,15 +2020,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: [],
                 DamageType: [],
                 MinDamage: 0)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "RunDeaths",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunFwd",
                     AnimSequences: [null, null, null, null, null, null],
                     AnimSequenceIndices: [36, 37, 38, 39, 40, 41],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -2041,7 +2041,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -2054,12 +2054,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunRight",
                     AnimSequences: [null, null],
                     AnimSequenceIndices: [42, 43],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -2072,7 +2072,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -2085,12 +2085,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: []),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunLeft",
                     AnimSequences: [null, null, null],
                     AnimSequenceIndices: [44, 45, 46],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -2103,7 +2103,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -2116,12 +2116,12 @@ public static class CharactersAvatarBatchOneCatalog
                         DamageType: [],
                         MinDamage: 0),
                     RequiredEntryCriterias: ["EDeathAssetCriteras::MoveDirection"]),
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "RunBwd",
                     AnimSequences: [null, null, null],
                     AnimSequenceIndices: [47, 48, 49],
                     CriteriasToScore: [
-                        new(
+                        new CharacterAvatarBatchOneDeathCriteria(
                             CriteriaCategory: 4,
                             Stances: [],
                             LocoModes: [],
@@ -2134,7 +2134,7 @@ public static class CharactersAvatarBatchOneCatalog
                             DamageType: [],
                             MinDamage: 0),
                     ],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -2149,7 +2149,7 @@ public static class CharactersAvatarBatchOneCatalog
                     RequiredEntryCriterias: ["EDeathAssetCriteras::MoveDirection"]),
             ],
             RequiredBranchCriterias: [
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 2,
                     Stances: ["ECharacterStance::Stand"],
                     LocoModes: [],
@@ -2161,7 +2161,7 @@ public static class CharactersAvatarBatchOneCatalog
                     WeaponTags: [],
                     DamageType: [],
                     MinDamage: 0),
-                new(
+                new CharacterAvatarBatchOneDeathCriteria(
                     CriteriaCategory: 3,
                     Stances: [],
                     LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -2175,7 +2175,7 @@ public static class CharactersAvatarBatchOneCatalog
                     MinDamage: 0),
             ],
             RequiredCriteriasArray: ["EDeathAssetCriteras::Stance", "EDeathAssetCriteras::LocoMode"],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: ["ECharacterStance::Stand"],
                 LocoModes: ["ELocoMode::Running", "ELocoMode::Sprinting"],
@@ -2187,15 +2187,15 @@ public static class CharactersAvatarBatchOneCatalog
                 WeaponTags: [],
                 DamageType: [],
                 MinDamage: 0)),
-        new(
+        new CharacterAvatarBatchOneDeathBranch(
             Name: "CatchAllBranch",
             Entries: [
-                new(
+                new CharacterAvatarBatchOneDeathEntry(
                     Name: "CatchAllEntry",
                     AnimSequences: [null, null, null, null],
                     AnimSequenceIndices: [50, 51, 52, 53],
                     CriteriasToScore: [],
-                    ConsolidatedCriterias: new(
+                    ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                         CriteriaCategory: 0,
                         Stances: [],
                         LocoModes: [],
@@ -2211,7 +2211,7 @@ public static class CharactersAvatarBatchOneCatalog
             ],
             RequiredBranchCriterias: [],
             RequiredCriteriasArray: [],
-            ConsolidatedCriterias: new(
+            ConsolidatedCriterias: new CharacterAvatarBatchOneDeathCriteria(
                 CriteriaCategory: 0,
                 Stances: [],
                 LocoModes: [],
@@ -2227,14 +2227,14 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>The 8 <c>LocationToBoneMap</c> keys from <c>DA_DeathAnimationDatabase</c>; inner bone lists were not serialized in the extract.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneLocationBoneEntry> DeathLocationToBoneKeys { get; } = [
-        new(BodyLocation: "EBodyLocation::Head", Bones: null),
-        new(BodyLocation: "EBodyLocation::ChestOrBack", Bones: null),
-        new(BodyLocation: "EBodyLocation::StomachOrLowerBack", Bones: null),
-        new(BodyLocation: "EBodyLocation::LeftArm", Bones: null),
-        new(BodyLocation: "EBodyLocation::RightArm", Bones: null),
-        new(BodyLocation: "EBodyLocation::LeftLeg", Bones: null),
-        new(BodyLocation: "EBodyLocation::RightLeg", Bones: null),
-        new(BodyLocation: "EBodyLocation::AnyBodyPart", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::Head", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::ChestOrBack", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::StomachOrLowerBack", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::LeftArm", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::RightArm", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::LeftLeg", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::RightLeg", Bones: null),
+        new CharacterAvatarBatchOneLocationBoneEntry(BodyLocation: "EBodyLocation::AnyBodyPart", Bones: null),
     ];
 
     /// <summary>Unserialized <c>DefaultTransitions</c> property bag from <c>DA_EquipUnequipAnims</c>; explicitly <see langword="null"/>.</summary>
@@ -2242,7 +2242,7 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>All 35 specific transitions from <c>DA_EquipUnequipAnims</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneSpecificEquipTransition> EquipSpecificTransitions { get; } = [
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm", "Animation.Item.Weapon.Launcher"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.6,
@@ -2251,7 +2251,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 2,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm", "Animation.Item.Weapon.Launcher"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.6,
@@ -2260,7 +2260,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.3,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.20000000298023224,
@@ -2269,7 +2269,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.15,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2278,7 +2278,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.15,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon", "Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2287,7 +2287,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.3,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.TwoHanded"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.4,
@@ -2296,7 +2296,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.TwoHanded"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.4,
@@ -2305,7 +2305,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.15,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.TwoHanded"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.4,
@@ -2314,7 +2314,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.3,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.TwoHanded"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.4,
@@ -2323,7 +2323,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.3,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.Handheld", "Animation.Item.Gadget.Throwable"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2332,7 +2332,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.15,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.TwoHanded"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.5,
@@ -2341,7 +2341,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.15,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.35,
@@ -2350,7 +2350,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 2,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2359,7 +2359,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 2,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.Handheld", "Animation.Item.Gadget.Throwable"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2368,7 +2368,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.Handheld", "Animation.Item.Gadget.Throwable"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2377,7 +2377,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.Handheld", "Animation.Item.Gadget.Throwable"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2386,7 +2386,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.Handheld", "Animation.Item.Gadget.Throwable"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2395,7 +2395,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget.Handheld", "Animation.Item.Gadget.Throwable"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2404,7 +2404,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2413,7 +2413,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.5,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm.Pistol", "Animation.Item.Weapon.Firearm.HandCannon"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.45,
@@ -2422,7 +2422,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm.BeamRifle"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0,
@@ -2431,7 +2431,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 2,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Melee"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.4,
@@ -2440,7 +2440,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm", "Animation.Item.Weapon.Launcher"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.5,
@@ -2449,7 +2449,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.9,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm.BattleRifle.BreachAction", "Animation.Item.Weapon.Firearm.SniperRifle"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.9,
@@ -2458,7 +2458,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 2,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Melee"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.3,
@@ -2467,7 +2467,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.05,
@@ -2476,7 +2476,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.3,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm", "Animation.Item.Weapon.Launcher"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.5,
@@ -2485,7 +2485,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.1,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm.BeamRifle"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0,
@@ -2494,7 +2494,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.1,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2503,7 +2503,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.75,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2512,7 +2512,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.5,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Firearm.Pistol", "Animation.Item.Weapon.Firearm.HandCannon"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.52,
@@ -2521,7 +2521,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.2,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.1,
@@ -2530,7 +2530,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 1.2,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Gadget"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2539,7 +2539,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.15,
             PreviousFirearmEquipBehavior: 1,
             AllowWeaponSpecificEquips: false),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Weapon.Melee"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.4,
@@ -2548,7 +2548,7 @@ public static class CharactersAvatarBatchOneCatalog
             EquipBlendOutPoint: 0.3,
             PreviousFirearmEquipBehavior: 0,
             AllowWeaponSpecificEquips: true),
-        new(
+        new CharacterAvatarBatchOneSpecificEquipTransition(
             UnequipFromItem: ["Animation.Item.Unarmed"],
             UnequipFromItemAnim: null,
             UnequipBlendOutPoint: 0.2,
@@ -2561,91 +2561,91 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>All 13 weapon-specific equip entries from <c>DA_EquipUnequipAnims</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneWeaponSpecificEquip> WeaponSpecificEquips { get; } = [
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Firearm.Pistol"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 1),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Firearm.HandCannon"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 1),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Firearm.SMG"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.8),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Firearm.BeamRifle"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 1.2),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 6,
             EquipToItem: ["Animation.Item.Weapon.Firearm.BattleRifle.EnergyBurst"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 1.1),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Firearm.SniperRifle", "Animation.Item.Weapon.Firearm.BattleRifle.BreachAction"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.95),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 0,
             EquipToItem: ["Animation.Item.Weapon.Melee"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.3),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Firearm.LMG"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 1),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 4,
             EquipToItem: ["Animation.Item.Gadget.TwoHanded.Deployable"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.3),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 5,
             EquipToItem: ["Animation.Item.Weapon.Launcher.AntiArc"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.8),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 6,
             EquipToItem: ["Animation.Item.Weapon.Firearm.Shotgun.EnergyAdjustable"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.7),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 6,
             EquipToItem: ["Animation.Item.Weapon.Firearm.Pistol.Launcher"],
             EquipToItemAnim: null,
             EquipToItemAnimMirrored: null,
             EquipBlendOutPoint: 0.9),
-        new(
+        new CharacterAvatarBatchOneWeaponSpecificEquip(
             HideTagProperties: false,
             TagDepthToAcceptMatch: 6,
             EquipToItem: ["Animation.Item.Weapon.Firearm.HandCannon.DoubleAction"],
@@ -2656,25 +2656,25 @@ public static class CharactersAvatarBatchOneCatalog
 
     /// <summary>Heavy landing threshold entries from <c>DA_HeavyLandingAnimations</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneHeavyLandingEntry> HeavyLandingAnimations { get; } = [
-        new(HeightDistanceThreshold: 0, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
-        new(HeightDistanceThreshold: 1200, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
-        new(HeightDistanceThreshold: 1800, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
-        new(HeightDistanceThreshold: 2400, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
+        new CharacterAvatarBatchOneHeavyLandingEntry(HeightDistanceThreshold: 0, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
+        new CharacterAvatarBatchOneHeavyLandingEntry(HeightDistanceThreshold: 1200, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
+        new CharacterAvatarBatchOneHeavyLandingEntry(HeightDistanceThreshold: 1800, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
+        new CharacterAvatarBatchOneHeavyLandingEntry(HeightDistanceThreshold: 2400, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
     ];
 
     /// <summary>Recovery landing threshold entries from <c>DA_HeavyLandingAnimations</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneHeavyLandingEntry> RecoveryLandingAnimations { get; } = [
-        new(HeightDistanceThreshold: 0, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
+        new CharacterAvatarBatchOneHeavyLandingEntry(HeightDistanceThreshold: 0, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
     ];
 
     /// <summary>Crash pad landing threshold entries from <c>DA_HeavyLandingAnimations</c>.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneHeavyLandingEntry> CrashPadLandingAnimations { get; } = [
-        new(HeightDistanceThreshold: 0, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
+        new CharacterAvatarBatchOneHeavyLandingEntry(HeightDistanceThreshold: 0, NoDirection: null, Forward: null, Left: null, Right: null, Backward: null),
     ];
 
     /// <summary>All 18 extracted <c>DA_InteractionAnimation_*</c> definitions in batch 1.</summary>
     public static ImmutableArray<CharacterAvatarBatchOneInteractionAnimationDefinition> InteractionAnimations { get; } = [
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_ARCCargoShip",
             AssetName: "DA_InteractionAnimation_ARCCargoShip",
             AttachmentAlignmentType: 1,
@@ -2684,14 +2684,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_BeaconBreach",
             AssetName: "DA_InteractionAnimation_BeaconBreach",
             AttachmentAlignmentType: 3,
@@ -2701,16 +2701,16 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0.001),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 1),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0.001),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 1),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_BeaconBreach_P2",
             AssetName: "DA_InteractionAnimation_BeaconBreach_P2",
             AttachmentAlignmentType: 3,
@@ -2720,14 +2720,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_CheckGround",
             AssetName: "DA_InteractionAnimation_CheckGround",
             AttachmentAlignmentType: null,
@@ -2737,11 +2737,11 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.Loot",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_DigGround",
             AssetName: "DA_InteractionAnimation_DigGround",
             AttachmentAlignmentType: 2,
@@ -2751,14 +2751,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_DoorBreach",
             AssetName: "DA_InteractionAnimation_DoorBreach",
             AttachmentAlignmentType: 2,
@@ -2768,14 +2768,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Exit_SkyBucket_00",
             AssetName: "DA_InteractionAnimation_Exit_SkyBucket_00",
             AttachmentAlignmentType: 3,
@@ -2785,13 +2785,13 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_ExtractQuick_SkyBucketDBNO_00",
             AssetName: "DA_InteractionAnimation_ExtractQuick_SkyBucketDBNO_00",
             AttachmentAlignmentType: 3,
@@ -2801,13 +2801,13 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: true),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_ExtractQuick_SkyBucket_00",
             AssetName: "DA_InteractionAnimation_ExtractQuick_SkyBucket_00",
             AttachmentAlignmentType: 3,
@@ -2817,13 +2817,13 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: true),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Extract_SkyBucketDBNO_00",
             AssetName: "DA_InteractionAnimation_Extract_SkyBucketDBNO_00",
             AttachmentAlignmentType: 3,
@@ -2833,14 +2833,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: true),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_Extract_SkyBucket_00",
             AssetName: "DA_InteractionAnimation_Extract_SkyBucket_00",
             AttachmentAlignmentType: 3,
@@ -2850,14 +2850,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: true),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_ExtractionElevatorBox",
             AssetName: "DA_InteractionAnimation_ExtractionElevatorBox",
             AttachmentAlignmentType: 3,
@@ -2867,15 +2867,15 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 2, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0.5),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 2, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0.5),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_ExtractionElevatorBoxDBNO",
             AssetName: "DA_InteractionAnimation_ExtractionElevatorBoxDBNO",
             AttachmentAlignmentType: 3,
@@ -2885,15 +2885,15 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 2, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0.5),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 2, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0.5),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_ExtractionRaiderHatch",
             AssetName: "DA_InteractionAnimation_ExtractionRaiderHatch",
             AttachmentAlignmentType: 1,
@@ -2903,13 +2903,13 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_FrigateInteraction",
             AssetName: "DA_InteractionAnimation_FrigateInteraction",
             AttachmentAlignmentType: null,
@@ -2917,15 +2917,15 @@ public static class CharactersAvatarBatchOneCatalog
             ForceUnMirror: null,
             FullBodyInteraction: null,
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.Loot",
-            OverrideLocoState: new(WeaponBodyPosition: 1, DesiredWeaponReadiness: 4, UseSpecificBlendMask: true, BlendMask: 7),
+            OverrideLocoState: new CharacterAvatarBatchOneLocoStateOverrideDefinition(WeaponBodyPosition: 1, DesiredWeaponReadiness: 4, UseSpecificBlendMask: true, BlendMask: 7),
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_GenericInteractionAdapt",
             AssetName: "DA_InteractionAnimation_GenericInteractionAdapt",
             AttachmentAlignmentType: null,
@@ -2935,16 +2935,16 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: ["EInteractionValidationType::BelowCharacterKneeHeight"], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: ["EInteractionValidationType::BelowCharacterKneeHeight"], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: ["EInteractionValidationType::BelowCharacterKneeHeight"], TimeThreshold: 0),
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: ["EInteractionValidationType::BelowCharacterKneeHeight"], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: ["EInteractionValidationType::BelowCharacterKneeHeight"], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: ["EInteractionValidationType::BelowCharacterKneeHeight"], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_HuskBreach",
             AssetName: "DA_InteractionAnimation_HuskBreach",
             AttachmentAlignmentType: 2,
@@ -2954,14 +2954,14 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: "Animation.WeaponLocoState.HoldInteract.RaiderTool",
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 4, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: false,
             UnendingInteraction: null),
-        new(
+        new CharacterAvatarBatchOneInteractionAnimationDefinition(
             PackagePath: "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_InteractionAnimation_HuskLoot",
             AssetName: "DA_InteractionAnimation_HuskLoot",
             AttachmentAlignmentType: null,
@@ -2971,9 +2971,9 @@ public static class CharactersAvatarBatchOneCatalog
             RequestedLocoState: null,
             OverrideLocoState: null,
             InteractionAnimations: [
-                new(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
-                new(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 1, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 0, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
+                new CharacterAvatarBatchOneAnimationEntryDefinition(AnimationType: 3, SimpleAnimationSequence: null, SimpleValidations: [], TimeThreshold: 0),
             ],
             FinishInteractionWhenAnimationsFinished: null,
             UnendingInteraction: null),
