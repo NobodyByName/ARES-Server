@@ -24,11 +24,11 @@ public sealed class OnlineQuestsBatchFiveCatalogTests
     [Fact]
     public void RepresentativeQuestAreas_PreserveVerbatimNamesTagsAndAssetIds()
     {
-        Assert.Equal("Online.Quest.Area.Spaceport.Bunker.PowerRoom", OnlineQuestsBatchFiveCatalog.AreaSpaceport_HiddenBunker_PowerRoom.IdentifierTag);
-        Assert.Equal(1356014067, OnlineQuestsBatchFiveCatalog.AreaSpaceport_HiddenBunker_PowerRoom.AssetId);
-        Assert.Equal("Online.Quest.Area.RivenTides.Hotel.YoungCelestesRoom", OnlineQuestsBatchFiveCatalog.AreaRivenTides_YoungCelestes_Room.IdentifierTag);
-        Assert.Equal("Online.Quest.Area.RivenTides.YoungCeleste.AntennaCouch", OnlineQuestsBatchFiveCatalog.AreaRivenTides_YoungCelestes_Antenna.IdentifierTag);
-        Assert.Equal("Online.Quest.Area.Skybucket.FindPrototype.Spaceport", OnlineQuestsBatchFiveCatalog.AreaGondolaPrototype_Spaceport.IdentifierTag);
-        Assert.Equal(174972867, OnlineQuestsBatchFiveCatalog.AreaFrozenTrails_Village_CentralStation.AssetId);
+        Assert.Equal("Online.Quest.Area.Spaceport.Bunker.PowerRoom", OnlineQuestsBatchFiveCatalog.AreaSpaceportHiddenBunkerPowerRoom.IdentifierTag);
+        Assert.Equal(1356014067, OnlineQuestsBatchFiveCatalog.AreaSpaceportHiddenBunkerPowerRoom.AssetId);
+        Assert.Equal("Online.Quest.Area.RivenTides.Hotel.YoungCelestesRoom", OnlineQuestsBatchFiveCatalog.AreaRivenTidesYoungCelestesRoom.IdentifierTag);
+        Assert.Equal("Online.Quest.Area.RivenTides.YoungCeleste.AntennaCouch", OnlineQuestsBatchFiveCatalog.AreaRivenTidesYoungCelestesAntenna.IdentifierTag);
+        Assert.Equal("Online.Quest.Area.Skybucket.FindPrototype.Spaceport", OnlineQuestsBatchFiveCatalog.AreaGondolaPrototypeSpaceport.IdentifierTag);
+        Assert.Equal(174972867, OnlineQuestsBatchFiveCatalog.AreaFrozenTrailsVillageCentralStation.AssetId);
     }
 }
