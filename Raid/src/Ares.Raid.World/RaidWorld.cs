@@ -60,6 +60,7 @@ public sealed partial class RaidWorld
         MatchId = matchId;
         Seed = seed;
         GameData = worlds.GameData;
+        Plugins = worlds.Plugins;
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
         Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
@@ -196,7 +197,7 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Quests = new RaidQuests(GameData.QuestPlaces);
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
-        PlayerDamage = new PlayerDamageLog(Experience, Ceasefire);
+        PlayerDamage = new PlayerDamageLog(Experience, CanHurt);
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
@@ -405,7 +406,7 @@ public sealed partial class RaidWorld
     /// <summary>Session seed.</summary>
     public int Seed { get; }
 
-    /// <summary>Whether players cannot hurt or knock out each other in this raid.</summary>
+    /// <summary>Whether players cannot hurt or knock out each other in this raid, unless a plugin lets them.</summary>
     public bool Ceasefire { get; }
 
     /// <summary>Lighting tag.</summary>
@@ -620,6 +621,7 @@ public sealed partial class RaidWorld
                 player.Weapons.Struck = strike => Strike(player, strike);
                 player.Vitals.StatusChanged += status => FireFlare(player, status);
                 LifeLog.Watch(player, () => WorldSeconds(Clock()));
+                player.Vitals.Died += death => Plugins.PlayerDied(this, player, death);
                 _playersById.TryAdd(player.Id, player);
             }
 
@@ -693,10 +695,17 @@ public sealed partial class RaidWorld
     /// <param name="now">Raid clock, in seconds.</param>
     public void Tick(double now)
     {
-        _ticked = true;
+        if (!_ticked)
+        {
+            _ticked = true;
+            Plugins.RaidStarted(this);
+        }
+
         ClockPauses.Advance(now);
         AdvanceShared(now);
         Populate(now);
+        Plugins.Tick(this, now);
+        CompleteResults();
     }
 
     private void AdvanceShared(double now)
