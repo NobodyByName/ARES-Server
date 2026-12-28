@@ -85,13 +85,14 @@ jobs:
         env:
           RESTORED_CACHE: ${{ steps.inspect-cache.outputs.cache-matched-key }}
         run: |
+          set -o pipefail
           dotnet tool restore
           inspect() {
             dotnet jb inspectcode ARES-Server.slnx --severity=HINT --no-build --format=Sarif --output=artifacts/inspections.sarif \
-              --caches-home="$RUNNER_TEMP/inspect-cache"
+              --caches-home="$RUNNER_TEMP/inspect-cache" | node tools/inspection-progress.mjs "$@"
             findings=$(jq '.runs[0].results | length' artifacts/inspections.sarif)
           }
-          inspect
+          inspect ${RESTORED_CACHE:+--cached}
           if [[ "$findings" -gt 0 && -n "$RESTORED_CACHE" ]]; then
             echo "$findings findings with the restored cache, looking again without it"
             rm -rf "$RUNNER_TEMP/inspect-cache"
