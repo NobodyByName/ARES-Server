@@ -83,12 +83,12 @@ public static class CharactersBackpacksBatchSevenCatalog
             MeshRef: null,
             MeshPath: null,
             OverrideAttachment: null,
-            ApplyTransform: new(
-                Translation: new(X: -1.0, Y: 0.0, Z: 0.0),
-                Scale3D: new(X: 0.9, Y: 0.9, Z: 0.9)),
+            ApplyTransform: new CharactersBackpacksBatch7TransformDefinition(
+                Translation: new CharactersBackpacksBatch7VectorDefinition(X: -1.0, Y: 0.0, Z: 0.0),
+                Scale3D: new CharactersBackpacksBatch7VectorDefinition(X: 0.9, Y: 0.9, Z: 0.9)),
             MaterialOverrides:
             [
-                new(SlotName: "ApocalypseBag", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "ApocalypseBag", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_ArcPack_ArcPack",
@@ -101,7 +101,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "ArcPack", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "ArcPack", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Barrel_Barrel",
@@ -114,7 +114,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Barrel", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Barrel", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Barrel_BarrelExtras",
@@ -127,7 +127,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "BarrelExtras", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "BarrelExtras", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_BasketBackpack_Container",
@@ -140,7 +140,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "BasketBackpack", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "BasketBackpack", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Boiler_Boiler",
@@ -153,7 +153,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Boiler", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Boiler", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Cartographer_Backpack",
@@ -166,7 +166,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Backpack", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Backpack", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Duffelbag_Duffelbag",
@@ -179,7 +179,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Duffelbag", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Duffelbag", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Fieldphone_Fieldphone",
@@ -192,7 +192,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Fieldphone", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Fieldphone", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_FringeBag_FringeBag",
@@ -205,7 +205,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "FringeBag", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "FringeBag", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Hardcase_Hardcase",
@@ -218,7 +218,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Hardcase", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Hardcase", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_HikingBag_Backpack",
@@ -231,7 +231,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Backpack", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Backpack", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_IronStove_IronStove",
@@ -244,7 +244,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "IronStove", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "IronStove", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Luggage_Luggage",
@@ -257,7 +257,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Luggage", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Luggage", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Occult_Occult",
@@ -270,7 +270,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Occult", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Occult", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_OxygenTank_OxygenTank",
@@ -283,7 +283,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "OxygenTank", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "OxygenTank", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Poetmanteau",
@@ -296,7 +296,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Bag", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Bag", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_RollupBackpack_Backpack",
@@ -309,7 +309,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Backpack", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Backpack", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_RollupBackpack_Radiobox",
@@ -322,7 +322,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Radiobox", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Radiobox", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Scout_ScoutContainer",
@@ -335,7 +335,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "ScoutContainer", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "ScoutContainer", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_Seasack",
@@ -348,7 +348,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "Seasack", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "Seasack", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_SoulsOffering_SoulsOfferingAccessories",
@@ -361,7 +361,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "SoulsOfferingAccessories", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "SoulsOfferingAccessories", MaterialRef: null, ResolvedPath: null),
             ]),
         new(
             Name: "DA_VP_SoulsOffering_SoulsOfferingBag",
@@ -374,7 +374,7 @@ public static class CharactersBackpacksBatchSevenCatalog
             ApplyTransform: null,
             MaterialOverrides:
             [
-                new(SlotName: "SoulsOfferingBag", MaterialRef: null, ResolvedPath: null),
+                new CharactersBackpacksBatch7MaterialOverrideDefinition(SlotName: "SoulsOfferingBag", MaterialRef: null, ResolvedPath: null),
             ]),
     ];
 }
