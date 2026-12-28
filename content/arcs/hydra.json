@@ -2,8 +2,8 @@
   "standing": {
     "bodyRadius": 120,
     "mass": 1200,
-    "gunHeight": 200,
-    "turnRates": { "idle": 10, "alert": 45, "combat": 75 },
+    "gunHeight": 238,
+    "turnRates": { "idle": 75, "alert": 75, "combat": 75 },
     "guard": { "angle": 5, "seconds": 0.5 }
   },
   "awareness": {

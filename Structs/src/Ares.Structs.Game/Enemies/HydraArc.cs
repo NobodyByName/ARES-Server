@@ -6,7 +6,8 @@ namespace Ares.Structs.Game.Enemies;
 /// <remarks>
 /// Verified Paks values (<c>DA_Balancing_C_Kebab_Gatling</c>, <c>C_Kebab_Gatling</c>, <c>CSM_Kebab_Gatling_Turret</c>, <c>C_Kebab_SharedBase</c>, <c>DA_Kebab_Perception</c>, <c>BT_Kebab_Shared_Alert</c>, <c>GA_Kebab_GatlingGun</c>, <c>DA_AITemplate_Kebab_Gatling</c>, <c>SK_Kebab_01_Base_PhysicsAsset</c>, <c>SK_KebabGatling_01_B_PhysicsAsset</c>):
 /// <list type="bullet">
-/// <item>Turn rates (deg/s): Top 70, Middle 80, Bottom 90, Frame 75, Head 75, Gatling 30.</item>
+/// <item>Turn rates (deg/s, same in every state): Top 70, Middle 80, Bottom 90, Frame 75, Head 75, Gatling 30.</item>
+/// <item>Turret heights (cm): Bottom 190, Middle 238, Top 293.</item>
 /// <item>Targeting &amp; state timing: <c>MaxTargetDistance = 10000</c>, entry-to-ready aim gate <c>AngleDegrees = 15</c> (<c>bFireWhenWithinAngle = true</c>), <c>activeToEndingActiveGracePeriodSeconds = 3</c>, utility ramp <c>1.9s → 0, 2.0s → 1</c>, dispersion active half-angle <c>10°</c>, emerge death delay <c>2.5s</c>.</item>
 /// <item>Part HP: Frame 900, Core 800, Joint 480, <c>Weapon.GatlingGun</c> 242, Armor 50, DummyRoot/Indestructible 9999; segment damage 1.7 (<c>Part.Decorator.ID.Segment</c>).</item>
 /// <item>Perception (<c>DA_Kebab_Perception</c>): Sight default (<c>Sight_1</c>) <c>SightRadius = 6500</c>, <c>LoseSightRadius = 8000</c>, <c>PeripheralVisionAngleDegrees = 180</c>, <c>MacularVisionAngleDegrees = 180</c>, <c>VerticalPeripheralFactor = 1</c>, <c>MaxAge = 2</c>; Sight alertness=2 (<c>Sight_0</c>) <c>SightRadius = 12000</c>, <c>LoseSightRadius = 15000</c>, <c>PeripheralVisionAngleDegrees = 180</c>, <c>MaxAge = 2</c>; Hearing (<c>Hearing_0</c>) <c>InterestRange = 2</c>, <c>NoiseMasking = 3</c>, <c>bUseLoSHearing = false</c>, <c>MaxAge = 15</c>; Damage <c>StrengthMultiplier = 8</c>, <c>MaxAge = 20</c>; Network <c>StrengthScalar = 0.08</c>, <c>MaxAge = 10</c>; Touch <c>MaxAge = 15</c>.</item>
