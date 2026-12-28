@@ -12,12 +12,12 @@ public sealed class OnlineItemsBatch24CatalogTests
         Assert.Equal(8, OnlineItemsBatch24Catalog.MetaDataEntries.Length);
 
         Assert.Equal(9, OnlineItemsBatch24Catalog.ObjectEntries.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(OnlineItemsBatch24Catalog.ObjectEntries, entry =>
+        foreach (OnlineItemBatch24ObjectDefinition entry in OnlineItemsBatch24Catalog.ObjectEntries)
         {
             Assert.Equal(2, entry.DevelopmentAvailability);
             Assert.Equal(3, entry.Tags.Length);
             Assert.Null(entry.PersistenceDataAssetPath);
-        });
+        }
         Assert.Contains("Online.Release.1.26", OnlineItemsBatch24Catalog.OiCraftUtilityAugmentT3Smoke.Tags);
         Assert.Contains("Online.Release.Base", OnlineItemsBatch24Catalog.OiCraftTaggingGrenade.Tags);
 
@@ -26,14 +26,14 @@ public sealed class OnlineItemsBatch24CatalogTests
         Assert.Equal(8, OnlineItemsBatch24Catalog.PersistenceEntries.Select(e => e.AssetId).Distinct().Count());
 
         Assert.Equal(8, OnlineItemsBatch24Catalog.MetaDataEntries.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(OnlineItemsBatch24Catalog.MetaDataEntries, entry =>
+        foreach (OnlineItemBatch24MetaDataDefinition entry in OnlineItemsBatch24Catalog.MetaDataEntries)
         {
             Assert.Equal("/Game/Pioneer/UI/Localization/ST_Inventory.ST_Inventory", entry.UnlockDescriptionNamespace);
             Assert.Equal("ID_INVENTORY_MISSING_RECIPE", entry.UnlockDescriptionKey);
             Assert.Null(entry.UnlockDescriptionSource);
             Assert.Null(entry.PersistenceDataAssetPath);
             Assert.Null(entry.OuterMetaDataProperties);
-        });
+        }
 
         Assert.Equal(1302277907, OnlineItemsBatch24Catalog.PersistenceCraftUtilityAgumentT3Healing.AssetId);
         Assert.Contains("Agument", OnlineItemsBatch24Catalog.PersistenceCraftUtilityAgumentT3Healing.IdentifierTag);
