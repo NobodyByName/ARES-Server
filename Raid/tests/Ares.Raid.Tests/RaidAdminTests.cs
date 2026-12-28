@@ -279,6 +279,24 @@ public sealed class RaidAdminTests
     }
 
     [Fact]
+    public async Task Heal_refuses_a_player_who_is_downed_or_dead()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        RaidAdmin admin = AdminCommands.For(session);
+
+        _ = await AdminCommands.Run(admin, "down", "42");
+        AdminResult downed = await AdminCommands.Run(admin, "heal", "42");
+        bool stayedDown = session.Member.Vitals.IsDbno;
+        _ = await AdminCommands.Run(admin, "kill", "42");
+        AdminResult dead = await AdminCommands.Run(admin, "heal", "42", "20");
+
+        Assert.True(stayedDown);
+        Assert.Equal((409, "player_downed", "The player is downed: revive them first."), (downed.StatusCode, downed.Reply.Error, Assert.Single(downed.Reply.Lines)));
+        Assert.Equal((409, "player_dead"), (dead.StatusCode, dead.Reply.Error));
+    }
+
+    [Fact]
     public async Task A_command_the_game_loop_does_not_take_in_time_is_reported_busy()
     {
         RaidAdmin admin = new(TestGameData.Loot, () => [], () => null, timeout: TimeSpan.FromMilliseconds(10));

@@ -580,6 +580,7 @@ public sealed class RaidAdmin : IAdminService
         AdminRefusal.NotAlive => AdminResult.Failure(StatusCodes.Status409Conflict, "player_not_alive", ["The player is downed or dead already."]),
         AdminRefusal.Dead => AdminResult.Failure(StatusCodes.Status409Conflict, "player_dead", ["The player is dead already."]),
         AdminRefusal.NotDowned => AdminResult.Failure(StatusCodes.Status409Conflict, "player_not_downed", ["The player is not downed."]),
+        AdminRefusal.Downed => AdminResult.Failure(StatusCodes.Status409Conflict, "player_downed", ["The player is downed: revive them first."]),
         _ => AdminResult.Failure(StatusCodes.Status409Conflict, "no_container_ids", ["The raid has no ids left for another container."]),
     };
 

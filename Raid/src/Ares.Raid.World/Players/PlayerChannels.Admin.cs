@@ -8,6 +8,7 @@ using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
@@ -318,7 +319,7 @@ public sealed partial class PlayerChannels
         return AdminRefusal.None;
     }
 
-    /// <summary>Heals the character (<see cref="PlayerVitals.Heal"/>).</summary>
+    /// <summary>Heals the character (<see cref="PlayerVitals.Heal"/>), which must be up.</summary>
     /// <param name="amount">Health to give; null heals to full health.</param>
     /// <param name="healed">The health given.</param>
     /// <param name="health">The character's health afterwards.</param>
@@ -327,6 +328,11 @@ public sealed partial class PlayerChannels
     {
         PlayerVitals vitals = _member.Vitals;
         AdminRefusal refusal = VitalsRefusal();
+        if (refusal == AdminRefusal.None && vitals.Status != PlayerStateStatus.Alive)
+        {
+            refusal = vitals.IsDead ? AdminRefusal.Dead : AdminRefusal.Downed;
+        }
+
         healed = refusal == AdminRefusal.None ? vitals.Heal(amount ?? vitals.MaxHealth) : 0;
         health = vitals.Health;
         return refusal;
