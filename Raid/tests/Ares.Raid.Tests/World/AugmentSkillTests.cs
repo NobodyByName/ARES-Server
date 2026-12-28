@@ -1,4 +1,4 @@
-﻿using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.Game.Skills;
 using Ares.Raid.World.Inventory;
