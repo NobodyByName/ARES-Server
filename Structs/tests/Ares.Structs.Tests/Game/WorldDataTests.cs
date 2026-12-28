@@ -138,10 +138,10 @@ public sealed class WorldDataTests
             "/Game/Pioneer/Core/GameModes/Scavenge/BP_SalvageExtractionPoint_MetroPracticeRange.Default__BP_SalvageExtractionPoint_MetroPracticeRange_C"), practiceMetro.Blueprint);
         Assert.Equal(ClassPaths.SalvageExtractionPointMetro, practiceMetro.ActorClass);
         Assert.Equal(ScriptWiring.MetroExtractionType, practiceMetro.ExtractionType);
-        Assert.Contains(practiceMetro.Buttons, button => button.Component == "MetroSummonInteraction_A" && button.Role == ExtractionButtonRole.Summon);
-        Assert.Contains(practiceMetro.Buttons, button => button.Component == "MetroSummonInteraction_B" && button.Role == ExtractionButtonRole.Summon);
-        Assert.Contains(practiceMetro.Buttons, button => button.Component == "DepartureInteraction_A" && button.Role == ExtractionButtonRole.Descend);
-        Assert.Contains(practiceMetro.Buttons, button => button.Component == "DepartureInteraction_B" && button.Role == ExtractionButtonRole.Descend);
+        Assert.Contains(practiceMetro.Buttons, button => button is { Component: "MetroSummonInteraction_A", Role: ExtractionButtonRole.Summon });
+        Assert.Contains(practiceMetro.Buttons, button => button is { Component: "MetroSummonInteraction_B", Role: ExtractionButtonRole.Summon });
+        Assert.Contains(practiceMetro.Buttons, button => button is { Component: "DepartureInteraction_A", Role: ExtractionButtonRole.Descend });
+        Assert.Contains(practiceMetro.Buttons, button => button is { Component: "DepartureInteraction_B", Role: ExtractionButtonRole.Descend });
 
         Assert.Equal("ID_EXTRACTIONPOINTS_BACK_TO_SPERANZA", PracticeRangeExtractionDefaults.TitleTextKey);
         Assert.Equal(15, PracticeRangeExtractionDefaults.DefaultTimeToExtractReadySeconds);

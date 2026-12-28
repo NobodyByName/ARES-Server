@@ -132,8 +132,9 @@ internal sealed class ExtractionReader
         string descriptionKey = type.Kind == ExtractionPointKind.MetroPracticeRange && !texts.Contains(ExtractionMembers.DescriptiveText)
             ? string.Empty
             : TableKey(texts, ExtractionMembers.DescriptiveText, asset);
-        PropertyBag dialogueBag = texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)
-            ?? (type.Kind == ExtractionPointKind.MetroPracticeRange
+        PropertyBag dialogueBag = texts.Contains(ExtractionMembers.DialogueTag)
+            ? texts.Get<PropertyBag>(ExtractionMembers.DialogueTag)
+            : (type.Kind == ExtractionPointKind.MetroPracticeRange
                 ? _sources.Nearest(placed, ExtractionMembers.DialogueTag)?.Values.Get<PropertyBag>(ExtractionMembers.DialogueTag)
                 : null)
             ?? throw new InvalidDataException($"{asset.Path}: {ExtractionMembers.DialogueTag} is missing");

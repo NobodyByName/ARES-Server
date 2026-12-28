@@ -70,11 +70,13 @@ internal static class ExtractionModelReader
         int readyIndex = -1;
         for (int index = 0; index < members.Count; index++)
         {
-            if (members[index].Name == ExtractionMembers.DefaultTimeToExtractReady)
+            if (members[index].Name != ExtractionMembers.DefaultTimeToExtractReady)
             {
-                readyIndex = index;
-                break;
+                continue;
             }
+
+            readyIndex = index;
+            break;
         }
 
         if (readyIndex < 0 || header.Members.Any(member => member.Index != readyIndex))
