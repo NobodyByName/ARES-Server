@@ -258,6 +258,42 @@ public sealed class LiftTests
         });
     }
 
+    /// <summary>Up there is nothing under a raider's feet but the platform, and that only while the lift is up.</summary>
+    [RealDataTheory]
+    [InlineData(GameNames.Maps.StellaMontis)]
+    [InlineData(GameNames.Maps.Dam)]
+    public void The_lifts_of_the_game_carry_at_the_top_only_while_they_are_up(string name)
+    {
+        MapData data = RealMaps.Game(name).Map;
+        Assert.SkipWhen(data.Lifts.IsEmpty, "the game data is older than the lifts");
+        MapCollision map = RealMaps.Collision(name);
+        LiftStates lifts = LiftStates.Of(data.Lifts, [])!;
+        CollisionWorld world = new(RealMaps.Trees(name)) { Doors = new DoorCollision(map, data.Doors, new DoorStates(data.Doors, []), lifts: lifts) };
+        Assert.All(Enumerable.Range(0, lifts.Lifts.Length), lift =>
+        {
+            MovableLift placed = lifts.Lifts[lift];
+            BodyPlacement platform = map.DoorParts
+                .Where(part => part.Kind == DoorPartKind.RaisedLift && part.Door == placed.Actor && map.Cells[map.Placements[part.Placement].CellIndex].PackageName == placed.Cell)
+                .Select(part => map.Placements[part.Placement])
+                .MaxBy(place => (place.WorldMaximum.X - place.WorldMinimum.X) * (place.WorldMaximum.Y - place.WorldMinimum.Y));
+            Vector3D middle = new((platform.WorldMinimum.X + platform.WorldMaximum.X) / 2, (platform.WorldMinimum.Y + platform.WorldMaximum.Y) / 2, platform.WorldMaximum.Z);
+            if (lifts.IsLowered(lift))
+            {
+                Assert.False(Carries(), $"{placed.Actor} down");
+                Send(lifts, new LiftButtonId(lift, false), 100);
+                Assert.False(Carries(), $"{placed.Actor} going up");
+                lifts.Advance(100 + placed.MoveSeconds);
+            }
+
+            Assert.True(Carries(), $"{placed.Actor} up");
+            Send(lifts, new LiftButtonId(lift, true), 200);
+            Assert.False(Carries(), $"{placed.Actor} going down");
+            return;
+
+            bool Carries() => world.SweepSphere(middle with { Z = middle.Z + 20 }, middle with { Z = platform.WorldMinimum.Z - 20 }, 5, PlacementFlags.BlocksPawn) is not null;
+        });
+    }
+
     // The share of its way a lift has behind it: it gets up to speed within a second and slows down within one.
     private static double Way(double behind, double seconds)
     {
