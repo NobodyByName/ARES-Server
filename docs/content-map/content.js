@@ -1552,7 +1552,7 @@ globalThis.AresContent = {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
               "status": "working",
-              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong."
+              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong. That its wreck falls and can be searched is not yet shown in a live run."
             },
             {
               "name": "Skulker",
