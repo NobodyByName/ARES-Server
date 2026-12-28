@@ -59,6 +59,7 @@ public static class ClassPaths
     public const string DbnoFlareLauncher = "/Script/Angelscript.DBNOFlareLauncher";
     public const string DeployableItem = "/Script/Angelscript.DeployableItem";
     public const string DeployableTransmitter = "/Script/Angelscript.DeployableTransmitter";
+    public const string DeterministicMovableActor = "/Script/Angelscript.DeterministicMovableActor";
     public const string DistantArcActivityManager = "/Script/Angelscript.DistantArcActivityManager";
     public const string DoorBase = "/Script/Angelscript.DoorBase";
     public const string DownloadInteractionProximityItem = "/Script/Angelscript.DownloadInteractionProximityItem";
@@ -79,6 +80,8 @@ public static class ClassPaths
     public const string FirearmItem = "/Script/Angelscript.FirearmItem";
     public const string FlashFreeze = "/Script/Angelscript.FlashFreeze";
     public const string FlashFreezeArea = "/Script/Angelscript.FlashFreezeArea";
+    public const string Frigate = "/Script/Angelscript.Frigate";
+    public const string FrigatePose = "/Script/Angelscript.FrigatePose";
     public const string FrigateRoundManager = "/Script/Angelscript.FrigateRoundManager";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
