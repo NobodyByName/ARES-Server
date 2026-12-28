@@ -98,15 +98,14 @@ public sealed class CloudGasGrenadeTests
         Assert.Null(chargeTimerDurationSeconds);
 
         Assert.NotNull(gameplayEffect);
-        CloudGasGameplayEffectSpec effect = gameplayEffect;
-        Assert.Equal("/Game/Pioneer/Core/Gameplay/StatusEffects/GE_StaminaDotGrenade.GE_StaminaDotGrenade_C", effect.EffectClassPath);
-        Assert.Equal("HasDuration", effect.DurationPolicy);
-        Assert.Equal(1.5, effect.DurationSeconds);
-        Assert.Equal(0.1, effect.PeriodSeconds);
-        Assert.False(effect.ExecutePeriodicOnApplication);
-        Assert.Equal("NeverReset", effect.PeriodInhibitionPolicy);
+        Assert.Equal("/Game/Pioneer/Core/Gameplay/StatusEffects/GE_StaminaDotGrenade.GE_StaminaDotGrenade_C", gameplayEffect.EffectClassPath);
+        Assert.Equal("HasDuration", gameplayEffect.DurationPolicy);
+        Assert.Equal(1.5, gameplayEffect.DurationSeconds);
+        Assert.Equal(0.1, gameplayEffect.PeriodSeconds);
+        Assert.False(gameplayEffect.ExecutePeriodicOnApplication);
+        Assert.Equal("NeverReset", gameplayEffect.PeriodInhibitionPolicy);
 
-        CloudGasGameplayEffectModifier modifier = Assert.Single(effect.Modifiers);
+        CloudGasGameplayEffectModifier modifier = Assert.Single(gameplayEffect.Modifiers);
         Assert.Equal("Stamina", modifier.Attribute);
         Assert.Equal("AddBase", modifier.Operation);
         Assert.Equal("ScalableFloat", modifier.MagnitudeKind);
@@ -114,7 +113,7 @@ public sealed class CloudGasGrenadeTests
 
         Assert.Equal(
             ["Status.StaminaDrain", "Ability.Block.Sprint", "Status.Gassed"],
-            effect.GrantedTags);
+            gameplayEffect.GrantedTags);
     }
 
     [Fact]
