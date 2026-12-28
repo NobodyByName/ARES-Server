@@ -1157,6 +1157,6 @@ public static class EnemiesBatchOneCatalog
             null,
             null,
             null,
-            "{\"Identifier\":{\"TagName\":\"Online.Enemy.ChonkPlatform_Mortar\"},\"AssetId\":-1311527696}")
+            "{\"Identifier\":{\"TagName\":\"Online.Enemy.ChonkPlatform_Mortar\"},\"AssetId\":-1311527696}"),
     ];
 }
