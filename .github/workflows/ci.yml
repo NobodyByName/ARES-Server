@@ -119,6 +119,6 @@ jobs:
           timeout 60 bash -c 'until docker exec mongodb mongosh --quiet --eval "db.adminCommand({ ping: 1 })"; do sleep 1; done'
           docker exec mongodb mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
           timeout 60 bash -c 'until docker exec mongodb mongosh --quiet --eval "db.hello().isWritablePrimary" | grep -q true; do sleep 1; done'
-      # Tests that need the real game data are skipped here (see CONTRIBUTE.md).
+      # Tests that need the real game data are skipped here (see CONTRIBUTING.md).
       - name: Test
         run: dotnet test --solution ARES-Server.slnx -c Release --no-build
