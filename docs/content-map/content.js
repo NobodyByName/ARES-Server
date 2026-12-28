@@ -495,7 +495,7 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "working",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. In one live run the menu showed only the rewards of quests, without their texts and goals. Daily, weekly, mastery, project and Outpost quests are missing."
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Daily, weekly, mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",
@@ -1093,7 +1093,7 @@ globalThis.AresContent = {
                 {
                   "name": "Airshaft East",
                   "technical": "DA_ExtractionPoint_TBG_AirshaftEast",
-                  "status": "working",
+                  "status": "done",
                   "note": "The Overlook Airshaft opens when called at its computer and takes players out."
                 },
                 {
@@ -10512,11 +10512,8 @@ globalThis.AresContent = {
             {
               "name": "Picking Up The Pieces",
               "technical": "Quest_OnboardingLootAreas",
-              "status": "almost",
-              "note": "Shows its title, text and goals, can be accepted with Shani's voice line, raids count its goals, and it can be handed in.",
-              "waitingOn": [
-                "quests"
-              ]
+              "status": "done",
+              "note": "Shows its title, text and goals, can be accepted with Shani's voice line, raids count its goals, and it can be handed in."
             },
             {
               "name": "Reduced to Rubble",

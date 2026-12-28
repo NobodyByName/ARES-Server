@@ -123,7 +123,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-3-25"></a>Off The Radar | Present |  |
 | <a id="content-root-10-3-26"></a>Our Presence up There | Present |  |
 | <a id="content-root-10-3-27"></a>Out of the Shadows | Present |  |
-| <a id="content-root-10-3-28"></a>Picking Up The Pieces | Almost complete | Shows its title, text and goals, can be accepted with Shani's voice line, raids count its goals, and it can be handed in. Waiting on: [Quests](core-mechanics.md#content-root-0-6-2). |
+| <a id="content-root-10-3-28"></a>Picking Up The Pieces | Done | Shows its title, text and goals, can be accepted with Shani's voice line, raids count its goals, and it can be handed in. |
 | <a id="content-root-10-3-29"></a>Reduced to Rubble | Present |  |
 | <a id="content-root-10-3-30"></a>The First Nomads | Working | Shani offers it after a raid in which the player or a squadmate was at the sphere in the Hidden Bunker of the Spaceport. Raids on Blue Gate and Stella Montis count its goals. When it is offered, finishing it and handing it in are not yet shown in a live run. |
 | <a id="content-root-10-3-31"></a>The Stench of Corruption | Present |  |

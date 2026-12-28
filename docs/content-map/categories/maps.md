@@ -157,7 +157,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-3-2-0"></a>Airshaft Central | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
-| <a id="content-root-1-3-2-1"></a>Airshaft East | Working | The Overlook Airshaft opens when called at its computer and takes players out. |
+| <a id="content-root-1-3-2-1"></a>Airshaft East | Done | The Overlook Airshaft opens when called at its computer and takes players out. |
 | <a id="content-root-1-3-2-2"></a>Airshaft North | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-3-2-3"></a>Airshaft South | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-3-2-4"></a>Hatch Forest | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
