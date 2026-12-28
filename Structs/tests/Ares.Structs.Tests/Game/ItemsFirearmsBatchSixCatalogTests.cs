@@ -21,7 +21,7 @@ public sealed class ItemsFirearmsBatchSixCatalogTests
             Assert.Null(item.PersistenceDataAsset);
             Assert.Null(item.ActualItem);
         }
-        foreach (FirearmBatchSixUiMetaDataDefinition item in ItemsFirearmsBatchSixCatalog.UiMetaDataItems)
+        foreach (FirearmBatchSixUiMetaDataItemDefinition item in ItemsFirearmsBatchSixCatalog.UiMetaDataItems)
         {
             Assert.Null(item.OuterPayload);
             Assert.Null(item.PersistenceDataAsset);
