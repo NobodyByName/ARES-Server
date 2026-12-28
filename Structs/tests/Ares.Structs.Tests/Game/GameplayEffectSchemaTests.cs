@@ -21,7 +21,7 @@ public sealed class GameplayEffectSchemaTests
     }
 
     [Theory]
-    [InlineData(3, "StatusTags")]
+    [InlineData(3, "TagsGrantedToAffectedParts")]
     [InlineData(5, "DurationPolicy")]
     [InlineData(6, "DurationMagnitude")]
     [InlineData(8, "Period")]

@@ -163,11 +163,11 @@ public static class GameplayEffectSchemas
     ]);
 
     /// <summary>
-    /// <c>UConstructableGameplayEffect</c>: five members of its own (matching <c>DamageEffectReader</c>; the fourth holds
+    /// <c>UConstructableGameplayEffect</c>: five members of its own (the fourth holds
     /// tags such as how strong a stun is), followed by <see cref="GameplayEffect"/>.
     /// </summary>
     public static StructSchema ConstructableGameplayEffect { get; } = new(ConstructableGameplayEffectClass,
-        [null, null, null, new PropertyField("StatusTags", PropertyType.StructOf(InheritedTagContainer)), null],
+        [null, null, null, new PropertyField("TagsGrantedToAffectedParts", PropertyType.StructOf(InheritedTagContainer)), null],
         GameplayEffect);
 
     /// <summary><c>UAssetTagsGameplayEffectComponent</c>.</summary>
