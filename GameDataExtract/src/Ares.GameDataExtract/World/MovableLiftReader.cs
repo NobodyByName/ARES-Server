@@ -8,14 +8,21 @@ using C = Ares.Structs.Game.World.MovableLiftClasses;
 namespace Ares.GameDataExtract.World;
 
 /// <summary>
-/// Reads a map's lifts and other non-bridge moving platforms (<see cref="LiftGroup"/>) from their switches: each names the
-/// platforms it moves, and the switches of the same platforms make one group with them. Read the persistent level and every
-/// cell with <see cref="ReadLevel"/>, then <see cref="Build"/>.
+/// Reads a map's lifts and other non-bridge moving platforms (<see cref="LiftGroup"/>). Platforms powered by external
+/// switches (<see cref="MovableLiftClasses.Switches"/>) are grouped with those switches; self-contained lifts with
+/// built-in button interactions (<c>StandardInteractionComponent</c>, <c>StandardInteractionComponent1</c>) form
+/// single-lift groups with those buttons. Read the persistent level and every cell with <see cref="ReadLevel"/>, then <see cref="Build"/>.
 /// </summary>
 /// <param name="sources">The packages and script layouts.</param>
 /// <param name="scenes">Resolves the switches' world transforms.</param>
 internal sealed class MovableLiftReader(MapRuleSources sources, SceneResolver scenes)
 {
+    private static readonly string[] s_builtInInteractions =
+    [
+        "StandardInteractionComponent",
+        "StandardInteractionComponent1",
+    ];
+
     private readonly PoweredActors _power = new(sources);
     private readonly Dictionary<string, (ExportRef Actor, string? DataLayer)> _lifts = new(StringComparer.Ordinal);
     private readonly List<(PowerSwitchPlacement Switch, string? DataLayer, string[] Lifts)> _switches = [];
@@ -57,26 +64,78 @@ internal sealed class MovableLiftReader(MapRuleSources sources, SceneResolver sc
         }
     }
 
-    /// <summary>The groups read so far, ordered by the level and actor name of their first lift (ordinal). A lift without a switch is in none.</summary>
+    /// <summary>The groups read so far, ordered by the level and actor name of their first lift (ordinal).</summary>
     /// <exception cref="InvalidDataException">The lifts and switches of a group are not alike, or a lift is in two groups.</exception>
     public ImmutableArray<LiftGroup> Build()
     {
-        if (_switches.Count > 0)
+        LiftGroup[] switchedGroups =
+        [
+            .. _switches
+                .GroupBy(entry => string.Join('\n', entry.Lifts), StringComparer.Ordinal)
+                .Select(group => Group([.. group])),
+        ];
+        if (switchedGroups.SelectMany(group => group.Lifts).GroupBy(lift => lift).FirstOrDefault(same => same.Count() > 1) is { } shared)
+        {
+            throw new InvalidDataException($"The switches of {shared.Key} do not all move the same lifts");
+        }
+
+        HashSet<(string Cell, string Actor)> covered = [.. switchedGroups.SelectMany(group => group.Lifts).Select(lift => (lift.Cell, lift.Actor))];
+        List<LiftGroup> groups = [.. switchedGroups];
+        foreach ((ExportRef actor, string? dataLayer) in _lifts.Values)
+        {
+            if (covered.Contains((actor.Package.Name, actor.Export.Name)))
+            {
+                continue;
+            }
+
+            PowerSwitchPlacement[] buttons = BuiltInButtons(actor);
+            if (buttons.Length == 0)
+            {
+                continue;
+            }
+
+            (MovablePlatformState startState, double seconds) = Move(actor);
+            groups.Add(new LiftGroup(
+                dataLayer,
+                startState,
+                seconds,
+                [new MovableLift(actor.Package.Name, actor.Export.Name)],
+                [.. buttons.OrderBy(sw => sw.Cell, StringComparer.Ordinal).ThenBy(sw => sw.Actor, StringComparer.Ordinal)]));
+        }
+
+        if (groups.Count > 0)
         {
             sources.CheckEnum(C.StateEnum);
         }
 
-        LiftGroup[] groups =
+        return
         [
-            .. _switches
-                .GroupBy(entry => string.Join('\n', entry.Lifts), StringComparer.Ordinal)
-                .Select(group => Group([.. group]))
+            .. groups
                 .OrderBy(group => group.Lifts[0].Cell, StringComparer.Ordinal)
                 .ThenBy(group => group.Lifts[0].Actor, StringComparer.Ordinal),
         ];
-        return groups.SelectMany(group => group.Lifts).GroupBy(lift => lift).FirstOrDefault(same => same.Count() > 1) is { } shared
-            ? throw new InvalidDataException($"The switches of {shared.Key} do not all move the same lifts")
-            : [.. groups];
+    }
+
+    private PowerSwitchPlacement[] BuiltInButtons(ExportRef lift)
+    {
+        List<PowerSwitchPlacement> buttons = [];
+        foreach (string name in s_builtInInteractions)
+        {
+            if (lift.Package.Child(lift.Export.Index, name) is not { } component)
+            {
+                continue;
+            }
+
+            ExportRef interaction = new(lift.Package, component);
+            buttons.Add(new PowerSwitchPlacement(
+                lift.Package.Name,
+                lift.Export.Name,
+                PlacedRoot.Read(scenes, interaction, tilted: true).Location,
+                BunkerInteractionReader.Read(sources, interaction),
+                InteractionItems.Read(sources, interaction)));
+        }
+
+        return [.. buttons];
     }
 
     private LiftGroup Group((PowerSwitchPlacement Switch, string? DataLayer, string[] Lifts)[] switches)

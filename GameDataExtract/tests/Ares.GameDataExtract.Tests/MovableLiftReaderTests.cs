@@ -27,6 +27,8 @@ public sealed class MovableLiftReaderTests
     private const string SwitchActor = "BP_PowerSwitch_C_1";
     private const string LiftMesh = "Mesh";
     private const string CurveName = "Curve";
+    private const string BuiltInButton = "StandardInteractionComponent";
+    private const string SecondBuiltInButton = "StandardInteractionComponent1";
 
     private static readonly string[] s_scripts =
     [
@@ -74,6 +76,25 @@ public sealed class MovableLiftReaderTests
         Assert.Equal(new Vector3D(100, 200, 300), sw.InteractionLocation);
     }
 
+    [Fact]
+    public void ReadLevel_and_Build_group_a_self_contained_lift_with_its_built_in_buttons()
+    {
+        CookedPackage level = Level(includeSwitch: false, includeBuiltInButtons: true, startState: MovablePlatformState.Start);
+        ImmutableArray<LiftGroup> groups = Read(level);
+
+        LiftGroup group = Assert.Single(groups);
+        Assert.Null(group.DataLayer);
+        Assert.Equal(MovablePlatformState.Start, group.StartState);
+        Assert.Equal(2.5, group.MoveSeconds, 6);
+        Assert.Equal([new MovableLift(CellPath, LiftActor)], group.Lifts);
+
+        Assert.Equal(2, group.Switches.Length);
+        Assert.All(group.Switches, sw => Assert.Equal((CellPath, LiftActor), (sw.Cell, sw.Actor)));
+        Assert.Equal(
+            [new Vector3D(10, 20, 30), new Vector3D(40, 50, 60)],
+            [.. group.Switches.Select(sw => sw.InteractionLocation)]);
+    }
+
     private static ImmutableArray<LiftGroup> Read(CookedPackage level, string? dataLayer = null)
     {
         PackageObjectIndex movablePlatform = PackageObjectIndex.FromScriptPath("/Script/Angelscript.MovablePlatform");
@@ -92,7 +113,7 @@ public sealed class MovableLiftReaderTests
         return reader.Build();
     }
 
-    private static CookedPackage Level(bool includeSwitch, MovablePlatformState startState = MovablePlatformState.Start)
+    private static CookedPackage Level(bool includeSwitch, MovablePlatformState startState = MovablePlatformState.Start, bool includeBuiltInButtons = false)
     {
         const int AnimIndex = FirstExport + 2;
         const int CurveIndex = FirstExport + 3;
@@ -103,12 +124,18 @@ public sealed class MovableLiftReaderTests
             ? []
             : [.. Header(LiftStartStateIndex()), (byte)startState];
 
-        string[] exportNames = includeSwitch
-            ? ["World", "PersistentLevel", LiftActor, LiftMesh, MovableLiftClasses.Animation, CurveName, SwitchActor, PowerCircuitClasses.InteractionComponent, PowerCircuitClasses.SwitchPower]
-            : ["World", "PersistentLevel", LiftActor, LiftMesh, MovableLiftClasses.Animation, CurveName];
+        List<string> exportNames = ["World", "PersistentLevel", LiftActor, LiftMesh, MovableLiftClasses.Animation, CurveName];
+        if (includeSwitch)
+        {
+            exportNames.AddRange([SwitchActor, PowerCircuitClasses.InteractionComponent, PowerCircuitClasses.SwitchPower]);
+        }
 
-        int curveNameIndex = Array.IndexOf(exportNames, CurveName) + 1;
-        int meshNameIndex = Array.IndexOf(exportNames, LiftMesh) + 1;
+        if (includeBuiltInButtons)
+        {
+            exportNames.AddRange([BuiltInButton, SecondBuiltInButton]);
+        }
+
+        int meshNameIndex = exportNames.IndexOf(LiftMesh) + 1;
 
         List<(string Name, PackageObjectIndex Outer, PackageObjectIndex Class, ulong PublicHash, byte[] Payload)> exports =
         [
@@ -124,9 +151,9 @@ public sealed class MovableLiftReaderTests
             [AnimIndex] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),
         };
 
+        int interactionScene = ScriptLayouts.Current.ReflectedChain("UStandardInteractionComponent", out _).Count + SceneComponentMembers.ScenePart;
         if (includeSwitch)
         {
-            int interactionScene = ScriptLayouts.Current.ReflectedChain("UStandardInteractionComponent", out _).Count + SceneComponentMembers.ScenePart;
             byte[] powerPayload =
             [
                 .. Header(PowerIndex()),
@@ -139,12 +166,17 @@ public sealed class MovableLiftReaderTests
             templates[PowerExportIndex] = PackageObjectIndex.FromScriptPath(SwitchPowerClass.Replace(".", ".Default__", StringComparison.Ordinal));
         }
 
+        if (includeBuiltInButtons)
+        {
+            exports.Add((BuiltInButton, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(10, 20, 30), rotation: Vector(0, 0, 0))));
+            exports.Add((SecondBuiltInButton, PackageObjectIndex.FromExport(FirstExport), PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass), 0, SceneBlock(interactionScene, Vector(40, 50, 60), rotation: Vector(0, 0, 0))));
+        }
+
         string[] importedPackages = includeSwitch
             ? [MovableLiftClasses.Lifts[0], MovableLiftClasses.Switches[0]]
             : [MovableLiftClasses.Lifts[0]];
         ulong[] importedHashes = includeSwitch ? [1UL, 2UL] : [1UL];
 
-        _ = curveNameIndex;
         return CookedPackage.Parse(SyntheticArchives.Package(
             CellPath,
             [.. exports],
