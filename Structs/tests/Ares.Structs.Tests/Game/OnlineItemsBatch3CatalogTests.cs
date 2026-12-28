@@ -11,13 +11,13 @@ public sealed class OnlineItemsBatch3CatalogTests
 
         Assert.Equal(16, items.Count);
         Assert.Equal(16, items.Select(entry => entry.PackageName).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(items, entry =>
+        foreach (OnlineItemBatch3Entry entry in items)
         {
             Assert.StartsWith("/Game/Pioneer/Online/Items/", entry.AssetPath, StringComparison.Ordinal);
             Assert.Null(entry.PersistenceDataAsset);
             Assert.Equal(2, entry.DevelopmentAvailability);
             Assert.NotEmpty(entry.Tags);
-        });
+        }
     }
 
     [Fact]
