@@ -163,6 +163,22 @@ public sealed class LiftStatesTests
         Assert.False(lifts.HasPressed(s_platform, Player));
     }
 
+    /// <summary>A raider whose packets are late still learns that their press worked, when another one pressed the button since.</summary>
+    [Fact]
+    public void A_finished_press_stays_that_raiders_until_they_press_again()
+    {
+        LiftStates lifts = Raid();
+        Press(lifts, s_platform, 100);
+        lifts.Advance(101);
+        Assert.True(lifts.Hold(s_platform, Player + 1, 101));
+        lifts.Advance(102);
+        Assert.Equal((true, true), (lifts.HasPressed(s_platform, Player), lifts.HasPressed(s_platform, Player + 1)));
+
+        lifts.Advance(103);
+        Assert.True(lifts.Hold(s_platform, Player, 103));
+        Assert.Equal((false, true), (lifts.HasPressed(s_platform, Player), lifts.HasPressed(s_platform, Player + 1)));
+    }
+
     [Fact]
     public void Lifts_are_found_by_level_and_actor()
     {

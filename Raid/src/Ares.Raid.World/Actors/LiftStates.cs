@@ -66,8 +66,9 @@ public sealed class LiftStates
     // Server world time at which the button on a platform comes on again, while that is still to come.
     private readonly double?[] _onAt;
 
-    // Who pressed a button to the end last.
-    private readonly Dictionary<LiftButtonId, long> _pressed = [];
+    // Whose latest press of a button went to its end. Another raider's press does not change that: the first one's client may
+    // only hear of it later.
+    private readonly HashSet<(LiftButtonId Button, long Player)> _pressed = [];
 
     private LiftStates(ImmutableArray<MovableLift> lifts, bool[] present)
     {
@@ -171,20 +172,16 @@ public sealed class LiftStates
             return false;
         }
 
-        if (HasPressed(button, player))
-        {
-            _pressed.Remove(button);
-        }
-
+        _pressed.Remove((button, player));
         Set(button, state with { Hold = new BunkerHold(player, at) });
         return true;
     }
 
-    /// <summary>Whether a player's latest press of a button went to its end, and nobody else's did since.</summary>
+    /// <summary>Whether a player's latest press of a button went to its end.</summary>
     /// <param name="button">The button.</param>
     /// <param name="player">User id of the player.</param>
     /// <returns>True when it did.</returns>
-    public bool HasPressed(LiftButtonId button, long player) => _pressed.TryGetValue(button, out long last) && last == player;
+    public bool HasPressed(LiftButtonId button, long player) => _pressed.Contains((button, player));
 
     /// <summary>A player lets go of a button before the press is over: others can press it.</summary>
     /// <param name="player">User id of the player.</param>
@@ -238,7 +235,7 @@ public sealed class LiftStates
             return;
         }
 
-        _pressed[button] = hold.Player;
+        _pressed.Add((button, hold.Player));
         Set(button, new LiftButtonState(CurrentInteractionState.SuccessDisabled));
         if (IsLowered(button.Lift) || IsRaised(button.Lift))
         {
