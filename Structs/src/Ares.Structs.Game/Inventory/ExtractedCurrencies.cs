@@ -67,7 +67,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Base reward pass points — <c>DA_Item_Currency_BaseRewardPassPoints</c>.</summary>
     public static ExtractedCurrencyDefinition BaseRewardPassPoints { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "BaseRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Item_Currency_BaseRewardPassPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/BattlePassPoints/BP_Item_Currency_BaseRewardPassPoints.BP_Item_Currency_BaseRewardPassPoints_C",
@@ -93,7 +93,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Battle pass points — <c>DA_Item_Currency_BattlePassPoints</c>.</summary>
     public static ExtractedCurrencyDefinition BattlePassPoints { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "BattlePassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Item_Currency_BattlePassPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/BattlePassPoints/BP_Item_Currency_BattlePassPoints.BP_Item_Currency_BattlePassPoints_C",
@@ -119,7 +119,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Flickering Flames reward pass points — <c>DA_Item_Currency_FlickeringFlamesRewardPassPoints</c>.</summary>
     public static ExtractedCurrencyDefinition FlickeringFlamesRewardPassPoints { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "FlickeringFlamesRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Item_Currency_FlickeringFlamesRewardPassPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/BattlePassPoints/BP_Item_Currency_FlickeringFlamesRewardPassPoints.BP_Item_Currency_FlickeringFlamesRewardPassPoints_C",
@@ -145,7 +145,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Frozen Trail reward pass points — <c>DA_Item_Currency_FrozenTrailRewardPassPoints</c>.</summary>
     public static ExtractedCurrencyDefinition FrozenTrailRewardPassPoints { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "FrozenTrailRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Item_Currency_FrozenTrailRewardPassPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/BattlePassPoints/BP_Item_Currency_FrozenTrailRewardPassPoints.BP_Item_Currency_FrozenTrailRewardPassPoints_C",
@@ -171,7 +171,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Legacy reward pass points — <c>DA_Item_Currency_LegacyRewardPassPoints</c>.</summary>
     public static ExtractedCurrencyDefinition LegacyRewardPassPoints { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "LegacyRewardPassPoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Item_Currency_LegacyRewardPassPoints",
             ItemClass: "/Game/Pioneer/Items/Currency/BattlePassPoints/BP_Item_Currency_LegacyRewardPassPoints.BP_Item_Currency_LegacyRewardPassPoints_C",
@@ -197,7 +197,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Milestone points — <c>DA_Item_Currency_MilestonePoints</c>.</summary>
     public static ExtractedCurrencyDefinition MilestonePoints { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "MilestonePoints",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/BattlePassPoints/DA_Item_Currency_MilestonePoints",
             ItemClass: "/Game/Pioneer/Items/Currency/BattlePassPoints/BP_Item_Currency_MilestonePoints.BP_Item_Currency_MilestonePoints_C",
@@ -223,7 +223,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Expedition reward currency — <c>DA_Item_Currency_ExpeditionReward</c>.</summary>
     public static ExtractedCurrencyDefinition ExpeditionReward { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "ExpeditionReward",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/Expeditions/DA_Item_Currency_ExpeditionReward",
             ItemClass: "/Game/Pioneer/Items/Currency/Expeditions/BP_Item_Currency_ExpeditionReward.BP_Item_Currency_ExpeditionReward_C",
@@ -249,7 +249,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Hard currency (Raider Tokens) — <c>DA_Item_Currency_Hard</c>.</summary>
     public static ExtractedCurrencyDefinition Hard { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "Hard",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/HardCurrency/DA_Item_Currency_Hard",
             ItemClass: "/Game/Pioneer/Items/Currency/HardCurrency/BP_Item_Currency_Hard.BP_Item_Currency_Hard_C",
@@ -275,7 +275,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Live event 03 currency — <c>DA_Item_Currency_LiveEvent03</c>.</summary>
     public static ExtractedCurrencyDefinition LiveEvent03 { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "LiveEvent03",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Item_Currency_LiveEvent03",
             ItemClass: "/Game/Pioneer/Items/Currency/LiveEventCurrency/BP_Item_Currency_LiveEvent03.BP_Item_Currency_LiveEvent03_C",
@@ -301,7 +301,7 @@ public static class ExtractedCurrencies
 
     /// <summary>Live event 04 currency — <c>DA_Item_Currency_LiveEvent04</c>.</summary>
     public static ExtractedCurrencyDefinition LiveEvent04 { get; } =
-        new ExtractedCurrencyDefinition(
+        new(
             Name: "LiveEvent04",
             DataAssetPackage: "/Game/Pioneer/Items/Currency/LiveEventCurrency/DA_Item_Currency_LiveEvent04",
             ItemClass: "/Game/Pioneer/Items/Currency/LiveEventCurrency/BP_Item_Currency_LiveEvent04.BP_Item_Currency_LiveEvent04_C",
