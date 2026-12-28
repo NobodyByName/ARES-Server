@@ -15,6 +15,9 @@ public enum NativeLayout
     /// <summary>Two doubles.</summary>
     Vector2D,
 
+    /// <summary>Two four-byte integers.</summary>
+    IntVector2,
+
     /// <summary>Three doubles: pitch, yaw, roll.</summary>
     Rotator,
 

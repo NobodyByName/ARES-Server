@@ -46,6 +46,7 @@ internal sealed class MapRuleSources
             LevelScriptMembers.TimerHandlePath => LevelScriptMembers.TimerHandle,
             SplineComponentMembers.ClassPath => SplineComponentMembers.Schema,
             ClassPaths.Actor => ActorMembers.Schema(ClassPaths.Actor, 0),
+            FrigateMembers.SpawnComponentClass => FrigateMembers.SpawnComponent,
             _ => schemas.ForPath(path),
         });
         _defaults = new ObjectDefaults(packages, _classes.ForObject);

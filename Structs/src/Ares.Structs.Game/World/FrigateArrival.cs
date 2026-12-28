@@ -12,7 +12,14 @@ namespace Ares.Structs.Game.World;
 /// <param name="Descent">Class path of the actor that flies the ship down.</param>
 /// <param name="DescentSeconds">Seconds the ship takes to come down.</param>
 /// <param name="ArrivesAfterSeconds">Seconds into the raid the ship starts to come down.</param>
-public sealed record FrigateArrival(string Level, string Ship, string Descent, double DescentSeconds, double ArrivesAfterSeconds = FrigateArrival.DefaultArrivesAfterSeconds)
+/// <param name="CannonMount">Where the ship's cannon hangs, from the ship; null for a ship without one.</param>
+public sealed record FrigateArrival(
+    string Level,
+    string Ship,
+    string Descent,
+    double DescentSeconds,
+    double ArrivesAfterSeconds = FrigateArrival.DefaultArrivesAfterSeconds,
+    Transform? CannonMount = null)
 {
     /// <summary><c>UFrigateRoundTweakable.SpawnTime</c>, in seconds.</summary>
     public const double DefaultArrivesAfterSeconds = 60;
@@ -52,6 +59,31 @@ public static class FrigateMembers
 
     /// <summary>Script path of the ship (<c>AFrigate</c>), which the Blueprint of the ship's level derives from.</summary>
     public const string ShipClass = "/Script/Angelscript.Frigate";
+
+    /// <summary>Class path of the ship's component that knows the places aboard where things appear.</summary>
+    public const string SpawnComponentClass = "/Script/PioneerGameplay.PioneerRuntimeSpawnComponent";
+
+    /// <summary>The places of that component. Its own names of its members and those of a place are not known.</summary>
+    public const string SpawnPlaces = "Places";
+
+    /// <summary>Where a place is, from the ship.</summary>
+    public const string SpawnPlaceTransform = "Transform";
+
+    /// <summary>What a place is for.</summary>
+    public const string SpawnPlaceTag = "Tag";
+
+    /// <summary><c>AirToGroundSpawnTag</c>: the tag of the place the ship's cannon appears at.</summary>
+    public const string CannonTag = "Spawn_AirToGround";
+
+    /// <summary>The ship's component that knows the places aboard, up to these.</summary>
+    public static StructSchema SpawnComponent { get; } = new("PioneerRuntimeSpawnComponent",
+    [
+        new PropertyField(SpawnPlaces, PropertyType.ArrayOf(PropertyType.StructOf(new StructSchema("RuntimeSpawnPlace",
+        [
+            new PropertyField(SpawnPlaceTransform, PropertyType.StructOf(EngineStructs.Transform)),
+            new PropertyField(SpawnPlaceTag, PropertyType.Name),
+        ])))),
+    ]);
 
     /// <summary><c>AMultiStageSpawnOrchestrator.SpawnStages</c>: the parts of the descent, one after the other.</summary>
     public const string Stages = "SpawnStages";
