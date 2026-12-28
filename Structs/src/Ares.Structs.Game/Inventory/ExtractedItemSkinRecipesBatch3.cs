@@ -78,7 +78,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>Bells item skin recipe — <c>DA_Item_Recipe_ItemSkin_Bells</c>.</summary>
     public static ItemSkinRecipeBatch3Definition Bells { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "Bells",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_Bells/DA_Item_Recipe_ItemSkin_Bells",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_Bells/BP_Item_Recipe_ItemSkin_Bells.BP_Item_Recipe_ItemSkin_Bells_C",
@@ -106,7 +106,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>CommonBlue item skin recipe — <c>DA_Item_Recipe_ItemSkin_CommonBlue</c>.</summary>
     public static ItemSkinRecipeBatch3Definition CommonBlue { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "CommonBlue",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonBlue/DA_Item_Recipe_ItemSkin_CommonBlue",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonBlue/BP_Item_Recipe_ItemSkin_CommonBlue.BP_Item_Recipe_ItemSkin_CommonBlue_C",
@@ -134,7 +134,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>CommonGreen item skin recipe — <c>DA_Item_Recipe_ItemSkin_CommonGreen</c>.</summary>
     public static ItemSkinRecipeBatch3Definition CommonGreen { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "CommonGreen",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonGreen/DA_Item_Recipe_ItemSkin_CommonGreen",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonGreen/BP_Item_Recipe_ItemSkin_CommonGreen.BP_Item_Recipe_ItemSkin_CommonGreen_C",
@@ -162,7 +162,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>CommonRed item skin recipe — <c>DA_Item_Recipe_ItemSkin_CommonRed</c>.</summary>
     public static ItemSkinRecipeBatch3Definition CommonRed { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "CommonRed",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonRed/DA_Item_Recipe_ItemSkin_CommonRed",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonRed/BP_Item_Recipe_ItemSkin_CommonRed.BP_Item_Recipe_ItemSkin_CommonRed_C",
@@ -190,7 +190,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>CommonYellow item skin recipe — <c>DA_Item_Recipe_ItemSkin_CommonYellow</c>.</summary>
     public static ItemSkinRecipeBatch3Definition CommonYellow { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "CommonYellow",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonYellow/DA_Item_Recipe_ItemSkin_CommonYellow",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_CommonYellow/BP_Item_Recipe_ItemSkin_CommonYellow.BP_Item_Recipe_ItemSkin_CommonYellow_C",
@@ -218,7 +218,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>Corto01 item skin recipe — <c>DA_Item_Recipe_ItemSkin_Corto01</c>.</summary>
     public static ItemSkinRecipeBatch3Definition Corto01 { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "Corto01",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_Corto01/DA_Item_Recipe_ItemSkin_Corto01",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_Corto01/BP_Item_Recipe_ItemSkin_Corto01.BP_Item_Recipe_ItemSkin_Corto01_C",
@@ -246,7 +246,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>DustStrokeCamo item skin recipe — <c>DA_Item_Recipe_ItemSkin_DustStrokeCamo</c>.</summary>
     public static ItemSkinRecipeBatch3Definition DustStrokeCamo { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "DustStrokeCamo",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_DustStrokeCamo/DA_Item_Recipe_ItemSkin_DustStrokeCamo",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_DustStrokeCamo/BP_Item_Recipe_ItemSkin_DustStrokeCamo.BP_Item_Recipe_ItemSkin_DustStrokeCamo_C",
@@ -274,7 +274,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>Fulgurite item skin recipe — <c>DA_Item_Recipe_ItemSkin_Fulgurite</c>.</summary>
     public static ItemSkinRecipeBatch3Definition Fulgurite { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "Fulgurite",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_Fulgurite/DA_Item_Recipe_ItemSkin_Fulgurite",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_Fulgurite/BP_Item_Recipe_ItemSkin_Fulgurite.BP_Item_Recipe_ItemSkin_Fulgurite_C",
@@ -302,7 +302,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>GreasedIndex item skin recipe — <c>DA_Item_Recipe_ItemSkin_GreasedIndex</c>.</summary>
     public static ItemSkinRecipeBatch3Definition GreasedIndex { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "GreasedIndex",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_GreasedIndex/DA_Item_Recipe_ItemSkin_GreasedIndex",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_GreasedIndex/BP_Item_Recipe_ItemSkin_GreasedIndex.BP_Item_Recipe_ItemSkin_GreasedIndex_C",
@@ -330,7 +330,7 @@ public static class ExtractedItemSkinRecipesBatch3
 
     /// <summary>MuralTree item skin recipe — <c>DA_Item_Recipe_ItemSkin_MuralTree</c>.</summary>
     public static ItemSkinRecipeBatch3Definition MuralTree { get; } =
-        new ItemSkinRecipeBatch3Definition(
+        new(
             Name: "MuralTree",
             DataAssetPackage: "/Game/Pioneer/Items/Recipes/ItemSkin_MuralTree/DA_Item_Recipe_ItemSkin_MuralTree",
             ItemClass: "/Game/Pioneer/Items/Recipes/ItemSkin_MuralTree/BP_Item_Recipe_ItemSkin_MuralTree.BP_Item_Recipe_ItemSkin_MuralTree_C",
