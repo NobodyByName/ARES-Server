@@ -187,7 +187,7 @@ public static class SkillsOctoberBatchFourCatalog
         AssetId: -555120594);
 
     /// <summary><c>DA_Persistence_CharacterSkillReducedDBNODamage_OctTree</c>.</summary>
-    public static SkillsOctoberBatchFourDefinition ReducedDBNODamageOctTree { get; } = new(
+    public static SkillsOctoberBatchFourDefinition ReducedDbnoDamageOctTree { get; } = new(
         Name: "DA_Persistence_CharacterSkillReducedDBNODamage_OctTree",
         DataAssetPackage: "/Game/Pioneer/CharacterSkills/October/DA_Persistence_CharacterSkillReducedDBNODamage_OctTree",
         IdentifierTag: "Online.Skills.OctTree.ReducedDBNODamage",
@@ -219,6 +219,6 @@ public static class SkillsOctoberBatchFourCatalog
         OverencumberedStaminaRegenOctTree,
         RecoveryRollHeightOctTree,
         RecoveryRollWindowOctTree,
-        ReducedDBNODamageOctTree,
+        ReducedDbnoDamageOctTree,
     ];
 }

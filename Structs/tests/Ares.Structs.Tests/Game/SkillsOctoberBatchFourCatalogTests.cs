@@ -45,7 +45,7 @@ public sealed class SkillsOctoberBatchFourCatalogTests
         Assert.Equal("Online.Skills.OctTree.CriticalHealthRegen", SkillsOctoberBatchFourCatalog.HealthRegenOctTree.IdentifierTag);
         Assert.Equal(-1304868535, SkillsOctoberBatchFourCatalog.HealthRegenOctTree.AssetId);
 
-        Assert.Equal("Online.Skills.OctTree.ReducedDBNODamage", SkillsOctoberBatchFourCatalog.ReducedDBNODamageOctTree.IdentifierTag);
-        Assert.Equal(1521617800, SkillsOctoberBatchFourCatalog.ReducedDBNODamageOctTree.AssetId);
+        Assert.Equal("Online.Skills.OctTree.ReducedDBNODamage", SkillsOctoberBatchFourCatalog.ReducedDbnoDamageOctTree.IdentifierTag);
+        Assert.Equal(1521617800, SkillsOctoberBatchFourCatalog.ReducedDbnoDamageOctTree.AssetId);
     }
 }
