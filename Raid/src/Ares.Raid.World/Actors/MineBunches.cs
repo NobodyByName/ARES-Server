@@ -138,7 +138,7 @@ public sealed class MineBunches
         return Bunches.Actor(channel, new StableSubobjectContent(DisarmInteraction(mine.Index), _replication.Encode(JumpMines.InteractionClass, new Dictionary<string, object?>
         {
             [PropertyNames.AttachParent] = mesh,
-            [PropertyNames.CurrentInteractionState] = (ulong)(mine.Phase == MinePhase.Standing ? CurrentInteractionState.Idle : CurrentInteractionState.Disabled),
+            [PropertyNames.CurrentInteractionState] = (ulong)(mine.Phase == MinePhase.Standing && !mine.IsStationary ? CurrentInteractionState.Idle : CurrentInteractionState.Disabled),
         }, new Dictionary<ulong, string> { [mesh] = JumpMines.MeshClass })).Write);
     }
 

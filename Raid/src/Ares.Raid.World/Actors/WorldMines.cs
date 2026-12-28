@@ -210,7 +210,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         }
         else if (hurt.IsStationary)
         {
-            Burst(hurt, world);
+            Burst(hurt with { Location = Off(hurt.Location, Up(hurt)) }, world);
         }
         else
         {
@@ -227,7 +227,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
     public bool Disarm(int index, double world)
     {
         RaidMine mine = _mines[index];
-        if (mine.Phase != MinePhase.Standing || (mine.Trap is { } trap && !trap.ServerTriggers.Any(step => string.Equals(step.OptionalName, "OnDisarmed", StringComparison.Ordinal))))
+        if (mine.Phase != MinePhase.Standing || mine.IsStationary)
         {
             return false;
         }
