@@ -1,5 +1,6 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -318,9 +319,9 @@ public sealed class KnockoutTests
     }
 
     // Two settled players outside each other's squad, each seeing the other; the first is downed and both clients were shown it.
-    private static (ScriptedPlayer Victim, ScriptedPlayer Attacker, double At) Downed()
+    internal static (ScriptedPlayer Victim, ScriptedPlayer Attacker, double At) Downed(RaidPlugins? plugins = null)
     {
-        ScriptedPlayer victim = new(loadout: InventoryTests.StandardLoadout());
+        ScriptedPlayer victim = new(loadout: InventoryTests.StandardLoadout(), plugins: plugins);
         ScriptedPlayer attacker = new(victim, 43);
         victim.Possess();
         attacker.Possess();
@@ -343,7 +344,7 @@ public sealed class KnockoutTests
     }
 
     // The attacker stays put for some steps of 0.2 s, both players served.
-    private static double Hold(ScriptedPlayer victim, ScriptedPlayer attacker, ref uint frame, double at, int steps)
+    internal static double Hold(ScriptedPlayer victim, ScriptedPlayer attacker, ref uint frame, double at, int steps)
     {
         Vector3D there = attacker.Channels.InputPosition ?? victim.Member.Motion!.Motion.Position;
         for (int step = 0; step < steps; step++)
