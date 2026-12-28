@@ -132,26 +132,26 @@ public static class ItemsFirearmsBatchFourCatalog
 {
     /// <summary>All 7 extracted <c>DA_Persistence_*</c> definitions in batch 4.</summary>
     public static ImmutableArray<FirearmBatchFourPersistenceDefinition> PersistenceAssets { get; } = [
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_Persistence_AssaultRifle_LowTier_01", AssetName: "DA_Persistence_AssaultRifle_LowTier_01", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01", AssetId: 1361649590),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_Persistence_ItemSkinSlot_AssaultRifleLowTier01", AssetName: "DA_Persistence_ItemSkinSlot_AssaultRifleLowTier01", IdentifierTag: "Online.Item.ItemSkinSlot.AssaultRifleLowTier01", AssetId: -1626453129),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T0", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T0", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T0", AssetId: 549375413),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T1", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T1", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T1", AssetId: 1766749662),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T2", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T2", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T2", AssetId: -980968159),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T3", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T3", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T3", AssetId: 1984849488),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Pneumatic_01/Ascended/DA_Persistence_AssaultRifle_Pneumatic_01_Ascended", AssetName: "DA_Persistence_AssaultRifle_Pneumatic_01_Ascended", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.Pneumatic_01.Ascended", AssetId: 1913523666),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_Persistence_AssaultRifle_LowTier_01", AssetName: "DA_Persistence_AssaultRifle_LowTier_01", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01", AssetId: 1361649590),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_Persistence_ItemSkinSlot_AssaultRifleLowTier01", AssetName: "DA_Persistence_ItemSkinSlot_AssaultRifleLowTier01", IdentifierTag: "Online.Item.ItemSkinSlot.AssaultRifleLowTier01", AssetId: -1626453129),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T0", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T0", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T0", AssetId: 549375413),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T1", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T1", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T1", AssetId: 1766749662),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T2", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T2", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T2", AssetId: -980968159),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Persistence_AssaultRifle_LowTier_01_T3", AssetName: "DA_Persistence_AssaultRifle_LowTier_01_T3", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.LowTier_01.T3", AssetId: 1984849488),
+        new FirearmBatchFourPersistenceDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Pneumatic_01/Ascended/DA_Persistence_AssaultRifle_Pneumatic_01_Ascended", AssetName: "DA_Persistence_AssaultRifle_Pneumatic_01_Ascended", IdentifierTag: "Online.Item.Weapon.Firearm.AssaultRifle.Pneumatic_01.Ascended", AssetId: 1913523666),
     ];
 
     /// <summary>All 4 extracted <c>DA_Redirector_*</c> definitions in batch 4.</summary>
     public static ImmutableArray<FirearmBatchFourRedirectorDefinition> Redirectors { get; } = [
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T0", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T0", PersistenceDataAsset: null, ActualItem: null, QualityLevel: null),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T1", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T1", PersistenceDataAsset: null, ActualItem: null, QualityLevel: 1),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T2", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T2", PersistenceDataAsset: null, ActualItem: null, QualityLevel: 2),
-        new(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T3", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T3", PersistenceDataAsset: null, ActualItem: null, QualityLevel: 3),
+        new FirearmBatchFourRedirectorDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T0", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T0", PersistenceDataAsset: null, ActualItem: null, QualityLevel: null),
+        new FirearmBatchFourRedirectorDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T1", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T1", PersistenceDataAsset: null, ActualItem: null, QualityLevel: 1),
+        new FirearmBatchFourRedirectorDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T2", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T2", PersistenceDataAsset: null, ActualItem: null, QualityLevel: 2),
+        new FirearmBatchFourRedirectorDefinition(PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Qualities/DA_Redirector_AssaultRifle_LowTier_01_T3", AssetName: "DA_Redirector_AssaultRifle_LowTier_01_T3", PersistenceDataAsset: null, ActualItem: null, QualityLevel: 3),
     ];
 
     /// <summary>All 7 extracted <c>UIGameplayItemMetaDataItem_*</c> inner exports in batch 4.</summary>
     public static ImmutableArray<FirearmBatchFourUiMetaDataItemDefinition> UiMetaDataItems { get; } = [
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Permutations/DA_UIMetaData_AssaultRifle_LowTier_01_MoreReload_IncendiaryRounds",
             InnerExportName: "UIGameplayItemMetaDataItem_0",
             OuterPayload: null,
@@ -169,7 +169,7 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/T_UI_Icon_AssaultRifle_LowTier_01_Ascended_T0.T_UI_Icon_AssaultRifle_LowTier_01_Ascended_T0",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/T_UI_Icon_AssaultRifle_LowTier_01_Ascended_Big_A_T0.T_UI_Icon_AssaultRifle_LowTier_01_Ascended_Big_A_T0",
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01",
             InnerExportName: "UIGameplayItemMetaDataItem_0",
             OuterPayload: null,
@@ -187,7 +187,7 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_T3.T_UI_Icon_AssaultRifle_LowTier_01_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T3.T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T3",
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01",
             InnerExportName: "UIGameplayItemMetaDataItem_1",
             OuterPayload: null,
@@ -205,7 +205,7 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_T0.T_UI_Icon_AssaultRifle_LowTier_01_T0",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T0.T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T0",
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01",
             InnerExportName: "UIGameplayItemMetaDataItem_2",
             OuterPayload: null,
@@ -223,7 +223,7 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_T1.T_UI_Icon_AssaultRifle_LowTier_01_T1",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T1.T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T1",
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01",
             InnerExportName: "UIGameplayItemMetaDataItem_3",
             OuterPayload: null,
@@ -241,7 +241,7 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_T2.T_UI_Icon_AssaultRifle_LowTier_01_T2",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T2.T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T2",
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01",
             InnerExportName: "UIGameplayItemMetaDataItem_4",
             OuterPayload: null,
@@ -259,7 +259,7 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_T3.T_UI_Icon_AssaultRifle_LowTier_01_T3",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T3.T_UI_Icon_AssaultRifle_LowTier_01_Big_A_T3",
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUiMetaDataItemDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Pneumatic_01/Ascended/DA_UIMetaData_AssaultRifle_Pneumatic_01_Ascended",
             InnerExportName: "UIGameplayItemMetaDataItem_1",
             OuterPayload: null,
@@ -277,14 +277,14 @@ public static class ItemsFirearmsBatchFourCatalog
             IconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Pneumatic_01/Ascended/T_UI_Icon_AssaultRifle_Pneumatic_01_Ascended_T0.T_UI_Icon_AssaultRifle_Pneumatic_01_Ascended_T0",
             BigIconPath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Pneumatic_01/Ascended/T_UI_Icon_AssaultRifle_Pneumatic_01_Ascended_Big_A_T0.T_UI_Icon_AssaultRifle_Pneumatic_01_Ascended_Big_A_T0",
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIREPOWER_POSITIVE", null, 75, 0),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 40, 0),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIREPOWER_POSITIVE", null, 75, 0),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_RELOADSPEED_POSITIVE", null, 40, 0),
             ]),
     ];
 
     /// <summary>All 4 extracted <c>DA_Upgrade_*</c> definitions in batch 4.</summary>
     public static ImmutableArray<FirearmBatchFourUpgradeDefinition> Upgrades { get; } = [
-        new(
+        new FirearmBatchFourUpgradeDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Upgrades/DA_Upgrade_AssaultRifle_LowTier_01_Ascended",
             AssetName: "DA_Upgrade_AssaultRifle_LowTier_01_Ascended",
             WeaponMod: null,
@@ -301,7 +301,7 @@ public static class ItemsFirearmsBatchFourCatalog
                 "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Upgrades/DA_Upgrade_AssaultRifle_LowTier_01_IncendiaryRounds.DA_Upgrade_AssaultRifle_LowTier_01_IncendiaryRounds",
             ],
             ItemEffectData: []),
-        new(
+        new FirearmBatchFourUpgradeDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Upgrades/DA_Upgrade_AssaultRifle_LowTier_01_DrumMag",
             AssetName: "DA_Upgrade_AssaultRifle_LowTier_01_DrumMag",
             WeaponMod: null,
@@ -315,15 +315,15 @@ public static class ItemsFirearmsBatchFourCatalog
             IsAscensionNode: null,
             ChildrenPaths: [],
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", null, 40, 0),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_VERTICALRECOIL_NEGATIVE", null, 50, 1),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_NEGATIVE", null, 50, 1),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIREDISPERSIONMAX_NEGATIVE", null, 30, 1),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BASEDISPERSION_NEGATIVE", null, 30, 1),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_ZOOMDISPERSIONSCALE_NEGATIVE", null, 30, 1),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_ZOOMDURATION_NEGATIVE", null, 10, 1),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_CLIPSIZE_POSITIVE", null, 40, 0),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_VERTICALRECOIL_NEGATIVE", null, 50, 1),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_HORIZONTALRECOIL_NEGATIVE", null, 50, 1),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_FIREDISPERSIONMAX_NEGATIVE", null, 30, 1),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BASEDISPERSION_NEGATIVE", null, 30, 1),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_ZOOMDISPERSIONSCALE_NEGATIVE", null, 30, 1),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_ZOOMDURATION_NEGATIVE", null, 10, 1),
             ]),
-        new(
+        new FirearmBatchFourUpgradeDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Upgrades/DA_Upgrade_AssaultRifle_LowTier_01_IncendiaryRounds",
             AssetName: "DA_Upgrade_AssaultRifle_LowTier_01_IncendiaryRounds",
             WeaponMod: null,
@@ -337,10 +337,10 @@ public static class ItemsFirearmsBatchFourCatalog
             IsAscensionNode: null,
             ChildrenPaths: [],
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BURNDAMAGEOVERTIME_POSITIVE", null, 5, 0),
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BURNDURATION_POSITIVE", null, 2, 0),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BURNDAMAGEOVERTIME_POSITIVE", null, 5, 0),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BURNDURATION_POSITIVE", null, 2, 0),
             ]),
-        new(
+        new FirearmBatchFourUpgradeDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Upgrades/DA_Upgrade_AssaultRifle_LowTier_01_MoreReload",
             AssetName: "DA_Upgrade_AssaultRifle_LowTier_01_MoreReload",
             WeaponMod: null,
@@ -356,13 +356,13 @@ public static class ItemsFirearmsBatchFourCatalog
                 "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Upgrades/DA_Upgrade_AssaultRifle_LowTier_01_DrumMag.DA_Upgrade_AssaultRifle_LowTier_01_DrumMag",
             ],
             ItemEffectData: [
-                new("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BULLETSLOADED_POSITIVE", null, 2, 0),
+                new FirearmBatchFourItemEffectDefinition("/Game/Pioneer/UI/Localization/ST_ItemStats_Modifiers.ST_ItemStats_Modifiers", "ID_ITEMSTATS_MODIFIERS_BULLETSLOADED_POSITIVE", null, 2, 0),
             ]),
     ];
 
     /// <summary>All 1 extracted <c>DA_ItemSkinSlot_*</c> definitions in batch 4.</summary>
     public static ImmutableArray<FirearmBatchFourSkinSlotDefinition> SkinSlots { get; } = [
-        new(
+        new FirearmBatchFourSkinSlotDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_ItemSkinSlot_AssaultRifleLowTier01",
             AssetName: "DA_ItemSkinSlot_AssaultRifleLowTier01",
             PersistenceDataAsset: null,
@@ -372,7 +372,7 @@ public static class ItemsFirearmsBatchFourCatalog
 
     /// <summary>All 1 extracted <c>DA_RecoilProfile_*</c> definitions in batch 4.</summary>
     public static ImmutableArray<FirearmBatchFourRecoilProfileDefinition> RecoilProfiles { get; } = [
-        new(
+        new FirearmBatchFourRecoilProfileDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_RecoilProfile_AssaultRifle_LowTier_01",
             AssetName: "DA_RecoilProfile_AssaultRifle_LowTier_01",
             SampleCount: 25,
@@ -386,27 +386,27 @@ public static class ItemsFirearmsBatchFourCatalog
 
     /// <summary>All 5 undecoded/errored exports recorded explicitly as <see langword="null"/>.</summary>
     public static ImmutableArray<FirearmBatchFourUndecodedExportDefinition> UndecodedExports { get; } = [
-        new(
+        new FirearmBatchFourUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/Ascended/Permutations/DA_UIMetaData_AssaultRifle_LowTier_01_MoreReload_IncendiaryRounds",
             ExportName: "DA_UIMetaData_AssaultRifle_LowTier_01_MoreReload_IncendiaryRounds",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             DecodedPayload: null),
-        new(
+        new FirearmBatchFourUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_ItemAnimationContainer_AssaultRifle_LowTier_01",
             ExportName: "DA_ItemAnimationContainer_AssaultRifle_LowTier_01",
             SchemaError: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_ItemAnimationContainer_AssaultRifle_LowTier_01: WeaponItemAnimationContainer.WeaponLocoStates at offset 1948: Struct BWABlendSettings has no known layout",
             DecodedPayload: null),
-        new(
+        new FirearmBatchFourUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01",
             ExportName: "DA_UIMetaData_AssaultRifle_LowTier_01",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             DecodedPayload: null),
-        new(
+        new FirearmBatchFourUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_LowTier_01/DA_UIMetaData_AssaultRifle_LowTier_01_Stats",
             ExportName: "DA_UIMetaData_AssaultRifle_LowTier_01_Stats",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
             DecodedPayload: null),
-        new(
+        new FirearmBatchFourUndecodedExportDefinition(
             PackagePath: "/Game/Pioneer/Items/Firearms/AssaultRifle_Pneumatic_01/Ascended/DA_UIMetaData_AssaultRifle_Pneumatic_01_Ascended",
             ExportName: "DA_UIMetaData_AssaultRifle_Pneumatic_01_Ascended",
             SchemaError: "No property chain is known for /Script/EmbarkUI.UIMetaDataAsset",
