@@ -49,7 +49,7 @@ public static class EnvironmentPropsBatch7Catalog
 {
     /// <summary>All 24 decoded loot container prop assets in batch 7.</summary>
     public static ImmutableArray<EnvironmentPropsBatch7LootContainerDefinition> AllLootContainers { get; } = ImmutableArray.Create<EnvironmentPropsBatch7LootContainerDefinition>(
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_SeedConsole_01_A",
             "/Game/Pioneer/Environment/Props/SeedVault/SeedConsole_01/DA_LootContainer_SeedConsole_01_A",
             "Socket.LootContainer.Nature.Seedvault.Console_01.Lid_01",
@@ -58,7 +58,7 @@ public static class EnvironmentPropsBatch7Catalog
             3,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_ExodusTrain_Signals_Addon_Lid_02_A",
             "/Game/Pioneer/Environment/Props/Trains/ExodusTrain_LineAccessories/ExodusTrain_Signals_01/DA_LootContainer_ExodusTrain_Signals_Addon_Lid_02_A",
             "Socket.LootContainer.Electrical.Signals",
@@ -67,7 +67,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Computer_01_A",
             "/Game/Pioneer/Environment/Props/Warehouse/Computer_01/DA_LootContainer_Wrh_Computer_01_A",
             "Socket.LootContainer.Tech.Computer01.Screen",
@@ -75,10 +75,10 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/Warehouse/Computer_01/MI_Wrh_Computer_01_A_Black.MI_Wrh_Computer_01_A_Black", null)
+                item: new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Computer_01/MI_Wrh_Computer_01_A_Black.MI_Wrh_Computer_01_A_Black", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Container_L_02_B",
             "/Game/Pioneer/Environment/Props/Warehouse/Container_L_02/DA_LootContainer_Wrh_Container_L_02_B",
             "Socket.LootContainer.Industrial.Wrh.ShippingCon.Drawer",
@@ -87,7 +87,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Desk_DrawerLarge",
             "/Game/Pioneer/Environment/Props/Warehouse/Desk_01/DA_LootContainer_Wrh_Desk_DrawerLarge",
             "Socket.LootContainer.Residential.Wrh.Desk.DrawerLarge",
@@ -95,10 +95,10 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/Warehouse/Desk_01/MI_Wrh_Desk_01_A_White.MI_Wrh_Desk_01_A_White", null)
+                item: new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Desk_01/MI_Wrh_Desk_01_A_White.MI_Wrh_Desk_01_A_White", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Desk_DrawerSmall",
             "/Game/Pioneer/Environment/Props/Warehouse/Desk_01/DA_LootContainer_Wrh_Desk_DrawerSmall",
             "Socket.LootContainer.Residential.Wrh.Desk.DrawerSmall",
@@ -106,10 +106,10 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/Warehouse/Desk_01/MI_Wrh_Desk_01_A_White.MI_Wrh_Desk_01_A_White", null)
+                item: new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Desk_01/MI_Wrh_Desk_01_A_White.MI_Wrh_Desk_01_A_White", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Drawers_01_A",
             "/Game/Pioneer/Environment/Props/Warehouse/Drawers_01/DA_LootContainer_Wrh_Drawers_01_A",
             "Socket.LootContainer.Commercial.Wrh.FilingCabinet.Drawer",
@@ -118,7 +118,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_IndustrialContainer_Lid_01_A",
             "/Game/Pioneer/Environment/Props/Warehouse/IndustrialContainer_01/DA_LootContainer_IndustrialContainer_Lid_01_A",
             "Socket.LootContainer.Industrial.Wrh.IndustrialContainer.Lid",
@@ -127,7 +127,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_IndustrialContainerLid_02_A",
             "/Game/Pioneer/Environment/Props/Warehouse/IndustrialContainer_02/DA_LootContainer_IndustrialContainerLid_02_A",
             "Socket.LootContainer.Industrial.Wrh.IndustrialContainer02.Lid",
@@ -136,7 +136,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Machine_M_02_DoorLeft",
             "/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/DA_LootContainer_Wrh_Machine_M_02_DoorLeft",
             "Socket.LootContainer.Mechanical.PressureMonitor.DoorLeft",
@@ -144,11 +144,11 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_A_Green_B.MI_Wrh_Machine_M_02_A_Green_B", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_Snow.MI_Wrh_Machine_M_02_Snow", null)
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_A_Green_B.MI_Wrh_Machine_M_02_A_Green_B", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_Snow.MI_Wrh_Machine_M_02_Snow", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_Machine_M_02_DoorRight",
             "/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/DA_LootContainer_Wrh_Machine_M_02_DoorRight",
             "Socket.LootContainer.Mechanical.PressureMonitor.DoorRight",
@@ -156,11 +156,11 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_A_Green_B.MI_Wrh_Machine_M_02_A_Green_B", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_Snow.MI_Wrh_Machine_M_02_Snow", null)
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_A_Green_B.MI_Wrh_Machine_M_02_A_Green_B", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/Machine_M_02/MI_Wrh_Machine_M_02_Snow.MI_Wrh_Machine_M_02_Snow", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_TrailerCompressor_M_01_A",
             "/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/DA_LootContainer_Wrh_TrailerCompressor_M_01_A",
             "Socket.LootContainer.Mechanical.CompressorTrailer",
@@ -168,13 +168,13 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_Wrh_TrailerCompressor_M_01_A_Black.MI_Wrh_TrailerCompressor_M_01_A_Black", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_Wrh_TrailerCompressor_M_01_A_Red.MI_Wrh_TrailerCompressor_M_01_A_Red", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_Wrh_TrailerCompressor_M_01_A_White.MI_Wrh_TrailerCompressor_M_01_A_White", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_FZT_Wrh_TrailerCompressor_M_01_A_Red.MI_FZT_Wrh_TrailerCompressor_M_01_A_Red", null)
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_Wrh_TrailerCompressor_M_01_A_Black.MI_Wrh_TrailerCompressor_M_01_A_Black", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_Wrh_TrailerCompressor_M_01_A_Red.MI_Wrh_TrailerCompressor_M_01_A_Red", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_Wrh_TrailerCompressor_M_01_A_White.MI_Wrh_TrailerCompressor_M_01_A_White", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrailerCompressor_M_01/MI_FZT_Wrh_TrailerCompressor_M_01_A_Red.MI_FZT_Wrh_TrailerCompressor_M_01_A_Red", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_TrolleyTools_01_A",
             "/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/DA_LootContainer_Wrh_TrolleyTools_01_A",
             "Socket.LootContainer.Industrial.Wrh.ToolTrolley.Tray",
@@ -182,13 +182,13 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_Wrh_TrolleyTools_01_A_Blue.MI_Wrh_TrolleyTools_01_A_Blue", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_Wrh_TrolleyTools_01_A_Yellow.MI_Wrh_TrolleyTools_01_A_Yellow", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_Wrh_TrolleyTools_01_A_MCP_Assembly_Yellow_01_A.MI_Wrh_TrolleyTools_01_A_MCP_Assembly_Yellow_01_A", null),
-                new("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_FZT_Wrh_TrolleyTools_01_A_Red.MI_FZT_Wrh_TrolleyTools_01_A_Red", null)
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_Wrh_TrolleyTools_01_A_Blue.MI_Wrh_TrolleyTools_01_A_Blue", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_Wrh_TrolleyTools_01_A_Yellow.MI_Wrh_TrolleyTools_01_A_Yellow", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_Wrh_TrolleyTools_01_A_MCP_Assembly_Yellow_01_A.MI_Wrh_TrolleyTools_01_A_MCP_Assembly_Yellow_01_A", null),
+                new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/TrolleyTools_01/MI_FZT_Wrh_TrolleyTools_01_A_Red.MI_FZT_Wrh_TrolleyTools_01_A_Red", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_WallAdd_M_02_A",
             "/Game/Pioneer/Environment/Props/Warehouse/WallAdd_M_02/DA_LootContainer_Wrh_WallAdd_M_02_A",
             "Socket.LootContainer.Electrical.ButtonPanel",
@@ -196,10 +196,10 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/Warehouse/WallAdd_M_02/MI_FZT_Wrh_WallAdd_M_02_A.MI_FZT_Wrh_WallAdd_M_02_A", null)
+                item: new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/WallAdd_M_02/MI_FZT_Wrh_WallAdd_M_02_A.MI_FZT_Wrh_WallAdd_M_02_A", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_WallAdd_S_01_A_PanelLarge",
             "/Game/Pioneer/Environment/Props/Warehouse/WallAdd_S_01/DA_LootContainer_Wrh_WallAdd_S_01_A_PanelLarge",
             "Socket.LootContainer.Electrical.Fusebox.PanelLarge",
@@ -207,10 +207,10 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/Warehouse/WallAdd_S_01/MI_FZT_Wrh_WallAdd_S_01_A.MI_FZT_Wrh_WallAdd_S_01_A", null)
+                item: new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/WallAdd_S_01/MI_FZT_Wrh_WallAdd_S_01_A.MI_FZT_Wrh_WallAdd_S_01_A", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Wrh_WallAdd_S_01_A_PanelSmall",
             "/Game/Pioneer/Environment/Props/Warehouse/WallAdd_S_01/DA_LootContainer_Wrh_WallAdd_S_01_A_PanelSmall",
             "Socket.LootContainer.Electrical.Fusebox.PanelSmall",
@@ -218,10 +218,10 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             null,
             ImmutableArray.Create<EnvironmentPropsBatch7MaterialOverride>(
-                item: new("/Game/Pioneer/Environment/Props/Warehouse/WallAdd_S_01/MI_FZT_Wrh_WallAdd_S_01_A.MI_FZT_Wrh_WallAdd_S_01_A", null)
+                item: new EnvironmentPropsBatch7MaterialOverride("/Game/Pioneer/Environment/Props/Warehouse/WallAdd_S_01/MI_FZT_Wrh_WallAdd_S_01_A.MI_FZT_Wrh_WallAdd_S_01_A", null)
             ),
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_AirCompressor_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/AirCompressor_01/DA_LootContainer_AirCompressor_01_A",
             "Socket.LootContainer.Mechanical.AirCompressor",
@@ -230,7 +230,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_AnalogDisplay_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/AnalogDisplay_01/DA_LootContainer_AnalogDisplay_01_A",
             "Socket.LootContainer.Tech.AnalogDisplay",
@@ -239,7 +239,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_AntennaSet_01_Lid_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/AntennaSet_01/DA_LootContainer_AntennaSet_01_Lid_01_A",
             "Socket.LootContainer.Electrical.AntennaSet.Lid1",
@@ -248,7 +248,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_BirdNest_A",
             "/Game/Pioneer/Environment/Props/_Generic/BirdNest_01/DA_LootContainer_BirdNest_A",
             "Socket.LootContainer.Nature.BirdNest.A",
@@ -257,7 +257,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_BirdNest_B",
             "/Game/Pioneer/Environment/Props/_Generic/BirdNest_01/DA_LootContainer_BirdNest_B",
             "Socket.LootContainer.Nature.BirdNest.B",
@@ -266,7 +266,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_BirdNest_C",
             "/Game/Pioneer/Environment/Props/_Generic/BirdNest_01/DA_LootContainer_BirdNest_C",
             "Socket.LootContainer.Nature.BirdNest.C",
@@ -275,7 +275,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_BroadcastCamera_01_A",
             "/Game/Pioneer/Environment/Props/_Generic/BroadcastCamera_01/DA_LootContainer_BroadcastCamera_01_A",
             "Socket.LootContainer.Electrical.BroadcastCamera.Lid01",
@@ -284,7 +284,7 @@ public static class EnvironmentPropsBatch7Catalog
             null,
             ImmutableArray<EnvironmentPropsBatch7MaterialOverride>.Empty,
             2),
-        new(
+        new EnvironmentPropsBatch7LootContainerDefinition(
             "DA_LootContainer_Bus_01_Lid_01",
             "/Game/Pioneer/Environment/Props/_Generic/Bus_01/DA_LootContainer_Bus_01_Lid_01",
             "Socket.LootContainer.Mechanical.Bus.Lid1",
@@ -301,6 +301,6 @@ public static class EnvironmentPropsBatch7Catalog
         "/Game/Pioneer/Environment/Props/_Generic/BunkerIntro_01/DA_BunkerSigns",
         100,
         ImmutableArray.Create<EnvironmentPropsBatch7SignDataEntry>(
-            new(null, null),
-            new(null, null)));
+            new EnvironmentPropsBatch7SignDataEntry(null, null),
+            new EnvironmentPropsBatch7SignDataEntry(null, null)));
 }
