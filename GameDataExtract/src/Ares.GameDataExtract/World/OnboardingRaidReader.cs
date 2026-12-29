@@ -50,7 +50,7 @@ internal sealed class OnboardingRaidReader(MapRuleSources sources, ComponentRead
             }
         }
 
-        if (_doors is not [AmbushDoor door] || _raiders is not [RooftopRaider raider])
+        if (_doors is not [{ } door] || _raiders is not [{ } raider])
         {
             throw new InvalidDataException($"The onboarding raid places {_doors.Count} doors for its ambush and {_raiders.Count} raiders on roofs");
         }

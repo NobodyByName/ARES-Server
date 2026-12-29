@@ -43,7 +43,8 @@ public static class LevelCopies
     {
         int side = (int)Math.Ceiling(Math.Sqrt(places));
         double first = (Extent / 2) - (Extent * side / 2);
-        return new Vector3D((Extent * (place / side)) + first, (Extent * (place % side)) + first, Extent + (Extent / 2));
+        int row = place / side;
+        return new Vector3D((Extent * row) + first, (Extent * (place % side)) + first, Extent + (Extent / 2));
     }
 
     /// <summary>Name of a place's copy of the level with what never changes.</summary>
