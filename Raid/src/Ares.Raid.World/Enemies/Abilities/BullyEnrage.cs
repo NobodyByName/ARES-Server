@@ -118,13 +118,13 @@ public sealed class BullyEnrageState
             patches = [patch];
         }
 
-        if (Phase == BullyEnragePhase.SelfDestructWindingUp
-            && now - _windUpStartedAt + TimeTolerance >= BullyEnrage.SelfDestructWindUpSeconds + BullyEnrage.SelfDestructReadySeconds + BullyEnrage.SelfDestructTimerSeconds)
+        if (Phase != BullyEnragePhase.SelfDestructWindingUp
+            || now - _windUpStartedAt + TimeTolerance < BullyEnrage.SelfDestructWindUpSeconds + BullyEnrage.SelfDestructReadySeconds + BullyEnrage.SelfDestructTimerSeconds)
         {
-            Phase = BullyEnragePhase.Exploded;
-            return true;
+            return false;
         }
 
-        return false;
+        Phase = BullyEnragePhase.Exploded;
+        return true;
     }
 }
