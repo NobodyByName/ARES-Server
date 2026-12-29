@@ -60,12 +60,14 @@ internal sealed class CrashedArcReader(MapRuleSources sources)
 
                             bool single = kind == 0x1E;
                             int force = i + 1 + (single ? sizeof(float) : sizeof(double));
-                            if (force + 9 <= end && package.ReadByte(force) is 0x24 or 0x2C
-                                && package.Data.AsSpan(force + 2, 7).SequenceEqual((ReadOnlySpan<byte>)[0x24, 0x00, 0x28, 0x2A, 0x17, 0x17, 0x16]))
+                            if (force + 9 > end || package.ReadByte(force) is not (0x24 or 0x2C)
+                                || !package.Data.AsSpan(force + 2, 7).SequenceEqual((ReadOnlySpan<byte>)[0x24, 0x00, 0x28, 0x2A, 0x17, 0x17, 0x16]))
                             {
-                                pushes.Add((single ? package.ReadSingle(i + 1) : package.ReadDouble(i + 1), (ForceMagnitude)package.ReadByte(force + 1)));
-                                break;
+                                continue;
                             }
+
+                            pushes.Add((single ? package.ReadSingle(i + 1) : package.ReadDouble(i + 1), (ForceMagnitude)package.ReadByte(force + 1)));
+                            break;
                         }
                     }
 

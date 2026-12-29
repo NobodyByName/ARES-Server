@@ -75,15 +75,17 @@ public sealed partial class RaidWorld
                 Stun(stun, world, shock.Stun);
             }
 
-            if (elapsed >= shock.Pushes)
+            if (elapsed < shock.Pushes)
             {
-                if (Arcs.Around(place, shock.Radius, throughWalls: false) is { } push)
-                {
-                    Shove(push, new BlastPush(shock.Radius, [new BlastPushStep(double.PositiveInfinity, shock.Force)]));
-                }
-
-                _discharges.RemoveAt(i);
+                continue;
             }
+
+            if (Arcs.Around(place, shock.Radius, throughWalls: false) is { } push)
+            {
+                Shove(push, new BlastPush(shock.Radius, [new BlastPushStep(double.PositiveInfinity, shock.Force)]));
+            }
+
+            _discharges.RemoveAt(i);
         }
     }
 
