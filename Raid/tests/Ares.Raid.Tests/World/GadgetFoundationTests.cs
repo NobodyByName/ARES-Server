@@ -363,6 +363,7 @@ public sealed class GadgetFoundationTests
         Assert.False(Step(fire: false, pressed: false, aim: true));
         Assert.True(Step(fire: true, pressed: true, aim: true));
         Assert.False(Step(fire: true, pressed: false, aim: false));
+        return;
 
         bool Step(bool fire, bool pressed, bool aim)
         {
