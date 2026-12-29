@@ -102,6 +102,7 @@ public sealed class AppliedSkills
         GameNames.SkillTags.DamageStaminaBoost,
         GameNames.SkillTags.ArmorBreakAdrenalineShot,
         GameNames.SkillTags.EmergencySmoke,
+        GameNames.SkillTags.RevivalTopUp,
         GameNames.SkillTags.HealthRegeneration,
         GameNames.SkillTags.HealthRegenerationBasic,
         GameNames.SkillTags.HealthRegenerationAdvanced,
