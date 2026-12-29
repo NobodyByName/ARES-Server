@@ -108,9 +108,9 @@ public sealed class PlayerHitTests
     }
 
     [Theory]
-    [InlineData(PlayerStateStatus.Dbno)]
-    [InlineData(PlayerStateStatus.Dead)]
-    public void A_wasp_stops_firing_at_its_target_once_it_is_down_and_no_later_bullet_reaches_it(PlayerStateStatus status)
+    [InlineData(PlayerStateStatus.Dbno, ArcAiState.Alert, Target)]
+    [InlineData(PlayerStateStatus.Dead, ArcAiState.Idle, 0UL)]
+    public void A_wasp_stops_firing_at_its_target_once_it_is_down_and_no_later_bullet_reaches_it(PlayerStateStatus status, int alertness, ulong target)
     {
         (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players, List<(ArcBulletHit Hit, double At)> landed, Action<double> run) = Raid();
         players.Add(new ArcSensedPlayer(Target, s_near, default, CharacterStance.Stand, false, LocoMode.Still, null));
@@ -125,6 +125,8 @@ public sealed class PlayerHitTests
 
         Assert.DoesNotContain(arcs.FireLog(arc).Since(0).OfType<ArcShotMessage>(), shot => shot.Time > 20.5);
         Assert.Equal(landedSoon, landed.Count);
+        Assert.Equal((alertness, target), (arcs.AiState(arc).Alertness, arcs.AiState(arc).Target));
+        run(25);
         Assert.Equal((ArcAiState.Idle, 0UL), (arcs.AiState(arc).Alertness, arcs.AiState(arc).Target));
     }
 
