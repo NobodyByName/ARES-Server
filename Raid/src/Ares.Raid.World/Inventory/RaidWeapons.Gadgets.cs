@@ -38,7 +38,10 @@ public sealed partial class RaidWeapons
                 && hand.Phase != WeaponProtocol.EquipPhaseUnequipping;
             bool stillUsable = stillHeld && Belt(active.Item) is { Amount: > 0 }
                 && (active.Definition.DrainPerSecond <= 0 || _hookPower.Power > 0);
-            bool released = active.Definition.CancelAbilityOnStopUse && !input.FireDown;
+            // The power of binoculars is their second zoom step: it lasts while the player aims and holds the button.
+            bool released = IsBinoculars(active.Definition.Kind)
+                ? !input.FireDown || !aiming
+                : active.Definition.CancelAbilityOnStopUse && !input.FireDown;
             if (!stillUsable || input.FireBlocked || cancelled == active.Item || released)
             {
                 EndActiveGadget(active, frame,
