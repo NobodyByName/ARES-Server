@@ -213,6 +213,21 @@ public sealed class FrigateRisingCoreTests
         Assert.StartsWith("ready=3 breached=0 cancelled=0", raiders[0].Channels.FrigateCores, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task The_operator_turns_the_stand_in_on_and_off_and_nothing_else_does()
+    {
+        ScriptedPlayer raider = FrigateDeviceTests.Aboard(Design).First;
+        FrigateRisingCoreState core = raider.Raid.Frigate!.Devices!.RisingCore!;
+        RaidAdmin admin = AdminCommands.For(raider);
+        Assert.False(core.OperatorHelps);
+        Assert.Equal(200, (await AdminCommands.Run(admin, "frigate-controls")).StatusCode);
+        Assert.True(core.OperatorHelps);
+        Assert.Equal(200, (await AdminCommands.Run(admin, "frigate-controls", "off")).StatusCode);
+        Assert.False(core.OperatorHelps);
+
+        Assert.Equal(409, (await AdminCommands.Run(AdminCommands.For(FrigateDeviceTests.Aboard().First), "frigate-controls")).StatusCode);
+    }
+
     // Three raiders at the controls until it rises.
     private static void Raise(FrigateDeviceStates states)
     {
