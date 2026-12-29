@@ -50,6 +50,7 @@ public sealed class AppliedSkills
         // Stamina.
         GameNames.SkillTags.IncreasedMaxStamina,
         GameNames.SkillTags.StaminaRegenWeightBuffer,
+        GameNames.SkillTags.CrouchedStaminaRegenMultiplier,
         GameNames.SkillTags.ExhaustedStateExitThreshold,
         GameNames.SkillTags.TraversalStaminaCost,
         GameNames.SkillTags.DodgeRollStaminaCost,
@@ -95,10 +96,12 @@ public sealed class AppliedSkills
         GameNames.SkillTags.FullBodyTourniquet,
         GameNames.SkillTags.AutomaticTickDetach,
         GameNames.SkillTags.ReducedWeaponEncumbrance,
+        GameNames.SkillTags.MobileRepair,
 
         // Hurt characters.
         GameNames.SkillTags.DamageStaminaBoost,
         GameNames.SkillTags.ArmorBreakAdrenalineShot,
+        GameNames.SkillTags.RevivalTopUp,
         GameNames.SkillTags.HealthRegeneration,
         GameNames.SkillTags.HealthRegenerationBasic,
         GameNames.SkillTags.HealthRegenerationAdvanced,

@@ -402,7 +402,8 @@ public sealed partial class WorldState
 
     /// <summary>
     /// Another player's character as an observer sees it: a simulated proxy linked to its player state, with its
-    /// aim pitch; its movement arrives in blackboard frames.
+    /// aim pitch; its movement arrives in blackboard frames. The client compares squads through the last relevant player state
+    /// when it offers the revive or the knockout of a downed character.
     /// </summary>
     /// <param name="other">The observed player.</param>
     /// <param name="pitch">Aim pitch, compressed (see <see cref="CompressedPitch"/>).</param>
@@ -418,6 +419,7 @@ public sealed partial class WorldState
             [PropertyNames.ReplicateMovement] = false,
             [PropertyNames.Hidden] = false,
             [PropertyNames.RemoteViewPitch16] = pitch,
+            [PropertyNames.LastRelevantPlayerState] = other.PlayerState,
         }, Objects([other.PlayerState]));
     }
 
@@ -700,11 +702,13 @@ public sealed partial class WorldState
     /// <param name="player">The player.</param>
     /// <param name="function">Client function of the end-of-round component.</param>
     /// <param name="parameters">Parameter values by name.</param>
+    /// <param name="objects">The classes of the objects the parameters name, by id; null when they name none.</param>
     /// <returns>The content.</returns>
-    public StableSubobjectContent EndOfRoundCall(WorldPlayer player, string function, IReadOnlyDictionary<string, object?> parameters)
+    public StableSubobjectContent EndOfRoundCall(WorldPlayer player, string function, IReadOnlyDictionary<string, object?> parameters,
+        IReadOnlyDictionary<ulong, string>? objects = null)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return new StableSubobjectContent(player.EndOfRound, Replication.Calls().Call(ClassPaths.EndOfRoundComponent, function, parameters, RpcDirection.Client));
+        return new StableSubobjectContent(player.EndOfRound, Replication.Calls(objects).Call(ClassPaths.EndOfRoundComponent, function, parameters, RpcDirection.Client));
     }
 
     /// <summary>The inventory handles that enable the client's container-state receiver.</summary>
