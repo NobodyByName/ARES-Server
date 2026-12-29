@@ -251,6 +251,15 @@ if (raidData.LacksFrigateWind(condition))
     });
 }
 
+if (raidData.LacksFrigateCloudHole(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the Frigate leaves no hole in the clouds: the game data does not hold it; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksTowerBoxes(condition))
 {
     log.Write(new JsonObject

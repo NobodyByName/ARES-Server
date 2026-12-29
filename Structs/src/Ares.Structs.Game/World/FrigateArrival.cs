@@ -29,6 +29,9 @@ public sealed record FrigateArrival(
 
     /// <summary>Where wind blows on the ship, by the name of the exhaust; null in game data that does not hold it.</summary>
     public IReadOnlyList<FrigateWind>? Winds { get; init; }
+
+    /// <summary>The hole the ship leaves in the clouds; null for a ship that leaves none, and in game data that does not hold it.</summary>
+    public FrigateCloudHole? CloudHole { get; init; }
 }
 
 /// <summary>A place of a map the Frigate can stay over (<c>AFrigatePose</c>).</summary>

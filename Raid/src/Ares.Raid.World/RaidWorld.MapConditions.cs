@@ -27,6 +27,9 @@ public sealed partial class RaidWorld
     /// <summary>The Frigate of the round's map condition, null without any. Advanced on the game loop only.</summary>
     public RoundFrigate? Frigate { get; }
 
+    /// <summary>What clients are sent about the hole the Frigate leaves in the clouds, or null in a raid without one.</summary>
+    internal CloudHoleBunches? CloudHoleBunches { get; }
+
     /// <summary>The cannon of the raid's Frigate, null until the ship has come down.</summary>
     public WorldArc? FrigateCannon { get; private set; }
 
