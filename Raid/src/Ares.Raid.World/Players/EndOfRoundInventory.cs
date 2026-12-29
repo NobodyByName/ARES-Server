@@ -1,342 +1,215 @@
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
-using Ares.Common.GameData;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Backend.Progression;
-using Ares.Structs.Game.Characters;
-using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game;
+using Ares.Structs.Game.Loot;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// Builds the <c>FEndOfRoundInventoryData</c> payload for <c>ClientFinalizeInventory</c> from a player's start-of-round
-/// loadout and what remains at the end of a raid.
+/// What a player carried into the raid and what comes home, as their client gets it at the end of their round. The client
+/// draws an item from its data asset and a weapon's mod slots from theirs, so it needs those named first
+/// (<see cref="Exports"/>). It does not change once made.
 /// </summary>
-internal static class EndOfRoundInventory
+internal sealed class EndOfRoundInventory
 {
-    private const int EmptySlotIndex = -1;
+    // Static ids of the mod slot assets, after those of the placed ziplines.
+    private const ulong FirstExportGuid = 0x3E3001;
 
-    /// <summary>Serializes the start-of-round and post-extraction loadout snapshots for <c>ClientFinalizeInventory</c>.</summary>
-    public static Dictionary<string, object?> ForExtraction(IPlayerChannelsContext player)
+    // An empty slot.
+    private const int Nothing = -1;
+
+    private readonly RaidWorld _raid;
+    private readonly RaidInventory _inventory;
+    private readonly LoadoutDefinitions _rules;
+    private readonly LoadoutContents _brought;
+    private readonly Dictionary<string, InventoryItem> _nodes;
+    private readonly NamedExports _modSlots = new(FirstExportGuid);
+    private readonly Dictionary<ulong, string> _objects = [];
+    private readonly HashSet<ulong> _itemAssets = [];
+    private readonly HashSet<ulong> _modSlotAssets = [];
+
+    private EndOfRoundInventory(RaidWorld raid, RaidPlayer player)
     {
-        RaidInventory inventory = player.Member.Inventory;
-        LoadoutDefinitions rules = inventory.Items.Definitions;
-        return new Dictionary<string, object?>
+        _raid = raid;
+        _inventory = player.Inventory;
+        _rules = _inventory.Items.Definitions;
+        _brought = LoadoutTree.Parse(_rules, player.Loadout);
+        _nodes = player.Loadout.Items.ToDictionary(item => item.InstanceId, StringComparer.Ordinal);
+        Dictionary<string, object?> start = Snapshot([.. Brought()], _inventory.StartWeight);
+        Data = new Dictionary<string, object?>
         {
-            ["LoadoutStartOfRound"] = StartSnapshot(player.Member.Loadout, inventory.Items, rules),
-            ["LoadoutEndOfRound"] = ExtractionSnapshot(player, inventory, rules),
+            [PropertyNames.LoadoutStartOfRound] = start,
+            // A raid without a result leaves the player what they brought.
+            [PropertyNames.LoadoutEndOfRound] = player.End is { } end ? Snapshot(end.Items, _inventory.Weight) : start,
         };
     }
 
-    /// <summary>Serializes the start-of-round and post-defeat loadout snapshots for <c>ClientFinalizeInventory</c>.</summary>
-    public static Dictionary<string, object?> ForDefeat(IPlayerChannelsContext player)
+    /// <summary>The start and the end of the round, as the call's parameter has them.</summary>
+    public IReadOnlyDictionary<string, object?> Data { get; }
+
+    /// <summary>The classes of the assets the data names, by id.</summary>
+    public IReadOnlyDictionary<ulong, string> Objects => _objects;
+
+    /// <summary>
+    /// The loadout the player came in with, and what comes home (<see cref="RaidPlayer.End"/>): with an extraction everything
+    /// they carry, after a defeat at most the Safe Pocket. The ids are those Host knows the items by. After a defeat the places
+    /// stay, empty, as does the weight the player carried.
+    /// </summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="player">The player, whose raid ended.</param>
+    /// <returns>The inventory.</returns>
+    public static EndOfRoundInventory Of(RaidWorld raid, RaidPlayer player) => new(raid, player);
+
+    /// <summary>Names the data assets of the items and of the mod slots; the client needs them before the inventory.</summary>
+    /// <returns>The bunches; none for a player who carried nothing.</returns>
+    public IEnumerable<ChannelBunch> Exports()
     {
-        RaidInventory inventory = player.Member.Inventory;
-        LoadoutDefinitions rules = inventory.Items.Definitions;
-        PlayerDownedDefinition death = player.Raid.GameData.Data.PlayerDowned;
-        ItemCatalog catalog = player.Raid.GameData.Data.Items;
-        return new Dictionary<string, object?>
+        if (_itemAssets.Count > 0)
         {
-            ["LoadoutStartOfRound"] = StartSnapshot(player.Member.Loadout, inventory.Items, rules),
-            ["LoadoutEndOfRound"] = DefeatSnapshot(player, inventory, rules, death, catalog),
-        };
-    }
-
-    private static Dictionary<string, object?> StartSnapshot(PlayerLoadout loadout, RaidItems raidItems, LoadoutDefinitions rules)
-    {
-        LoadoutContents parsed = LoadoutTree.Parse(rules, loadout);
-        long frameAssetId = parsed.FrameAssetId(rules);
-        long? augmentAssetId = parsed.Augment?.GameAssetId;
-        LoadoutBranches places = raidItems.LoadoutBranches;
-
-        List<object?> trees = [];
-        double weight = 0;
-
-        int weapon0 = parsed.Branches.TryGetValue(places.MainWeapon, out IReadOnlyList<InventoryItem?>? main) && main.Count > 0 ? AddTree(main[0]) : EmptySlotIndex;
-        int weapon1 = parsed.Branches.TryGetValue(places.SecondaryWeapon, out IReadOnlyList<InventoryItem?>? secondary) && secondary.Count > 0 ? AddTree(secondary[0]) : EmptySlotIndex;
-        int armor = parsed.Branches.TryGetValue(places.Shield, out IReadOnlyList<InventoryItem?>? shield) && shield.Count > 0 ? AddTree(shield[0]) : EmptySlotIndex;
-        object?[] backpack = AddBranch(places.Backpack);
-        object?[] belt = AddBranch(places.QuickUse);
-        IReadOnlyList<long> extra = rules.ExtraBranches(frameAssetId);
-        object?[] auxiliary = extra.Count > 0 ? AddBranch(extra[0]) : [];
-        object?[] safePockets = AddBranch(places.SafePockets);
-
-        return Snapshot(frameAssetId, augmentAssetId ?? 0L, [.. trees], weapon0, weapon1, armor, backpack, belt, auxiliary, safePockets,
-            weight, rules.MaximumWeight(augmentAssetId));
-
-        int AddTree(InventoryItem? item)
-        {
-            if (item is null)
-            {
-                return EmptySlotIndex;
-            }
-
-            IReadOnlyList<InventoryItem?>? mods = parsed.Mods.GetValueOrDefault(item.InstanceId);
-            int index = trees.Count;
-            trees.Add(BuildTree(item, mods, rules, ref weight));
-            return index;
+            yield return _raid.Pickups.ExportBunch([.. _itemAssets]);
         }
 
-        object?[] AddBranch(long branchAsset)
+        if (_modSlotAssets.Count > 0)
         {
-            if (!parsed.Branches.TryGetValue(branchAsset, out IReadOnlyList<InventoryItem?>? branch))
-            {
-                return [];
-            }
-
-            return [.. branch.Where(static item => item is not null).Select(object? (item) => AddTree(item))];
+            yield return Bunches.Exports(_modSlots.Build(), [.. _modSlotAssets]);
         }
     }
 
-    private static Dictionary<string, object?> ExtractionSnapshot(
-        IPlayerChannelsContext player,
-        RaidInventory inventory,
-        LoadoutDefinitions rules)
+    // The loadout the player came in with, placed as Host places what comes home.
+    private IEnumerable<CarriedItem> Brought()
     {
-        if (player.Member.End is not { Items: { } carried })
+        if (_brought.Augment is { } augment)
         {
-            return Snapshot(
-                inventory.FrameAssetId,
-                0L,
-                [],
-                EmptySlotIndex,
-                EmptySlotIndex,
-                EmptySlotIndex,
-                [],
-                [],
-                [],
-                [],
-                0,
-                rules.MaximumWeight(null));
+            yield return new CarriedItem(CarriedPlaces.Augment, 0, augment);
         }
 
-        List<object?> trees = [];
-        long? survivingAugment = null;
-        int weapon0 = EmptySlotIndex;
-        int weapon1 = EmptySlotIndex;
-        int armor = EmptySlotIndex;
-        List<object?> backpack = [];
-        List<object?> belt = [];
-        List<object?> safePockets = [];
-        double weight = 0;
-
-        foreach (CarriedItem entry in carried)
+        LoadoutBranches places = _inventory.Items.LoadoutBranches;
+        List<(string Place, long Branch)> branches =
+        [
+            (CarriedPlaces.MainWeapon, places.MainWeapon),
+            (CarriedPlaces.SecondaryWeapon, places.SecondaryWeapon),
+            (CarriedPlaces.Shield, places.Shield),
+            (CarriedPlaces.Backpack, places.Backpack),
+            (CarriedPlaces.QuickUse, places.QuickUse),
+            (CarriedPlaces.SafePockets, places.SafePockets),
+        ];
+        IReadOnlyList<long> extra = _rules.ExtraBranches(_inventory.FrameAssetId);
+        if (extra.Count > 0)
         {
-            if (entry.Place == CarriedPlaces.Augment)
-            {
-                survivingAugment = entry.Item.GameAssetId;
-                continue;
-            }
-
-            InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(InventoryItem? (mod) => mod.Item)] : null;
-            int index = trees.Count;
-            trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
-
-            switch (entry.Place)
-            {
-                case CarriedPlaces.MainWeapon:
-                    weapon0 = index;
-                    break;
-                case CarriedPlaces.SecondaryWeapon:
-                    weapon1 = index;
-                    break;
-                case CarriedPlaces.Shield:
-                    armor = index;
-                    break;
-                case CarriedPlaces.Backpack:
-                    backpack.Add(index);
-                    break;
-                case CarriedPlaces.QuickUse:
-                    belt.Add(index);
-                    break;
-                case CarriedPlaces.SafePockets:
-                    safePockets.Add(index);
-                    break;
-            }
+            branches.Add((CarriedPlaces.Auxiliary, extra[0]));
         }
 
-        return Snapshot(
-            inventory.FrameAssetId,
-            survivingAugment ?? 0L,
-            [.. trees],
-            weapon0,
-            weapon1,
-            armor,
-            [.. backpack],
-            [.. belt],
-            [],
-            [.. safePockets],
-            weight,
-            rules.MaximumWeight(survivingAugment));
-    }
-
-    private static Dictionary<string, object?> DefeatSnapshot(
-        IPlayerChannelsContext player,
-        RaidInventory inventory,
-        LoadoutDefinitions rules,
-        PlayerDownedDefinition death,
-        ItemCatalog catalog)
-    {
-        // Respect player-downed.json rules: the augment breaks on death and is transformed by deathBrokenItemTransforms
-        // (e.g. Inventory.ItemType.Augment -> DA_Item_Salvage_RuinedAugment), so it is no longer equipped.
-        long? survivingAugment = null;
-        if (inventory.AugmentAssetId is { } augmentId)
+        foreach ((string place, long branch) in branches)
         {
-            ushort usableIndex = checked((ushort)rules.UsableIndex(augmentId));
-            ContainerItem brokenAugment = new(usableIndex, Guid.Empty, 1, 0);
-            IReadOnlyList<ContainerItem> afterDeath = RaidInventory.DeathTransform(brokenAugment, death, catalog);
-            if (afterDeath.Count == 1 && afterDeath[0].AssetIndex == usableIndex)
+            foreach ((int slot, InventoryItem? item) in (_brought.Branches.GetValueOrDefault(branch) ?? []).Index())
             {
-                survivingAugment = augmentId;
-            }
-        }
-
-        bool keepSafePocket = player.Raid.GameData.PlayerDowned.KeepSafePocketOnDeath || player.Member.Left;
-        if (!keepSafePocket || player.Member.End is not { Items: { } carried })
-        {
-            return Snapshot(
-                inventory.FrameAssetId,
-                survivingAugment ?? 0L,
-                [],
-                EmptySlotIndex,
-                EmptySlotIndex,
-                EmptySlotIndex,
-                [],
-                [],
-                [],
-                [],
-                0,
-                rules.MaximumWeight(survivingAugment));
-        }
-
-        List<object?> trees = [];
-        List<object?> safePocketIndices = [];
-        double weight = 0;
-
-        foreach (CarriedItem entry in carried)
-        {
-            if (entry.Place != CarriedPlaces.SafePockets)
-            {
-                continue;
-            }
-
-            // Never include items marked destroyed with their owner in player-downed.json.
-            ushort usableIndex = checked((ushort)rules.UsableIndex(entry.Item.GameAssetId));
-            if (usableIndex < catalog.All.Length
-                && death.ItemsDestroyedWithOwner.Contains(catalog.All[usableIndex].TechnicalName, StringComparer.Ordinal))
-            {
-                continue;
-            }
-
-            InventoryItem?[]? mods = entry.Mods.Count > 0 ? [.. entry.Mods.Select(InventoryItem? (mod) => mod.Item)] : null;
-            safePocketIndices.Add(trees.Count);
-            trees.Add(BuildTree(entry.Item, mods, rules, ref weight));
-        }
-
-        return Snapshot(
-            inventory.FrameAssetId,
-            survivingAugment ?? 0L,
-            [.. trees],
-            EmptySlotIndex,
-            EmptySlotIndex,
-            EmptySlotIndex,
-            [],
-            [],
-            [],
-            [.. safePocketIndices],
-            weight,
-            rules.MaximumWeight(survivingAugment));
-    }
-
-    private static Dictionary<string, object?> BuildTree(InventoryItem root, IReadOnlyList<InventoryItem?>? mods, LoadoutDefinitions rules, ref double weight)
-    {
-        // Reserve slot 0 for the root item so mod indices are 1..N.
-        List<object?> items = [null];
-        List<object?> slots = [];
-
-        if (mods is not null)
-        {
-            foreach (InventoryItem? mod in mods)
-            {
-                if (mod is null)
+                if (item is null)
                 {
                     continue;
                 }
 
-                int modIndex = items.Count;
-                Guid modGuid = ParseGuid(mod.InstanceId);
-                items.Add(ItemData(mod, modGuid, []));
-                slots.Add(new Dictionary<string, object?>
+                IReadOnlyList<InventoryItem?> mods = _brought.Mods.GetValueOrDefault(item.InstanceId) ?? [];
+                yield return new CarriedItem(place, slot, item)
                 {
-                    ["SlotAsset"] = 0UL,
-                    ["InstanceId"] = GuidStruct(modGuid),
-                    ["ItemIndex"] = modIndex,
-                });
-                weight += rules.ItemWeight(mod.GameAssetId) * mod.Amount;
+                    Mods = [.. mods.Index().Where(mod => mod.Item is not null).Select(mod => new CarriedMod(mod.Index, mod.Item!))],
+                };
             }
         }
-
-        Guid rootGuid = ParseGuid(root.InstanceId);
-        items[0] = ItemData(root, rootGuid, [.. slots]);
-        weight += rules.ItemWeight(root.GameAssetId) * root.Amount;
-
-        object?[] itemArray = [.. items];
-        return new Dictionary<string, object?>
-        {
-            ["Items"] = itemArray,
-        };
     }
 
-    private static Dictionary<string, object?> ItemData(InventoryItem item, Guid instanceId, object?[] slots) => new()
+    // The items, each with its mods as a tree of its own, and for every place of the loadout which of them is in it.
+    private Dictionary<string, object?> Snapshot(IReadOnlyList<CarriedItem> items, double weight)
     {
-        ["ItemDataAssetBase"] = 0UL,
-        ["ItemAssetId"] = item.GameAssetId,
-        ["ItemInstanceId"] = GuidStruct(instanceId),
-        ["Amount"] = item.Amount,
-        ["Durability"] = item.Durability,
-        ["Slots"] = slots,
-    };
-
-    private static Dictionary<string, object?> Snapshot(
-        long frameAssetId,
-        long augmentAssetId,
-        object?[] items,
-        int weapon0Index,
-        int weapon1Index,
-        int armorIndex,
-        object?[] backpackIndices,
-        object?[] beltIndices,
-        object?[] auxiliaryIndices,
-        object?[] safePocketIndices,
-        double loadoutWeight,
-        double maxLoadoutWeight) => new()
-        {
-            ["LoadoutFrameItemAssetId"] = frameAssetId,
-            ["AugmentItemAssetId"] = augmentAssetId,
-            ["Items"] = items,
-            ["Weapon0Index"] = weapon0Index,
-            ["Weapon1Index"] = weapon1Index,
-            ["ArmorIndex"] = armorIndex,
-            ["BackpackIndices"] = backpackIndices,
-            ["BeltIndices"] = beltIndices,
-            ["AuxiliaryIndices"] = auxiliaryIndices,
-            ["SafePocketIndices"] = safePocketIndices,
-            ["LoadoutWeight"] = loadoutWeight,
-            ["MaxLoadoutWeight"] = maxLoadoutWeight,
-        };
-
-    private static Guid ParseGuid(string id) => Guid.TryParse(id, out Guid guid) ? guid : Guid.Empty;
-
-    private static Dictionary<string, object?> GuidStruct(Guid guid)
-    {
-        Span<byte> bytes = stackalloc byte[16];
-        guid.TryWriteBytes(bytes);
+        List<object?> trees = [];
+        object? main = Single(CarriedPlaces.MainWeapon);
+        object? secondary = Single(CarriedPlaces.SecondaryWeapon);
+        object? shield = Single(CarriedPlaces.Shield);
+        object?[] backpack = Listed(CarriedPlaces.Backpack, _inventory.Backpack);
+        object?[] belt = Listed(CarriedPlaces.QuickUse, _inventory.Belt);
+        object?[] auxiliary = Listed(CarriedPlaces.Auxiliary, _inventory.Auxiliary);
+        object?[] safePockets = Listed(CarriedPlaces.SafePockets, _inventory.SafePouch);
         return new Dictionary<string, object?>
         {
-            ["A"] = BitConverter.ToInt32(bytes[..4]),
-            ["B"] = BitConverter.ToInt32(bytes.Slice(4, 4)),
-            ["C"] = BitConverter.ToInt32(bytes.Slice(8, 4)),
-            ["D"] = BitConverter.ToInt32(bytes.Slice(12, 4)),
+            [PropertyNames.LoadoutFrameItemAssetId] = _inventory.FrameAssetId,
+            [PropertyNames.AugmentItemAssetId] = items.FirstOrDefault(item => item.Place == CarriedPlaces.Augment)?.Item.GameAssetId ?? 0L,
+            [PropertyNames.Items] = trees.ToArray(),
+            [PropertyNames.Weapon0Index] = main,
+            [PropertyNames.Weapon1Index] = secondary,
+            [PropertyNames.ArmorIndex] = shield,
+            [PropertyNames.BackpackIndices] = backpack,
+            [PropertyNames.BeltIndices] = belt,
+            [PropertyNames.AuxiliaryIndices] = auxiliary,
+            [PropertyNames.SafePocketIndices] = safePockets,
+            [PropertyNames.LoadoutWeight] = weight,
+            [PropertyNames.MaxLoadoutWeight] = _inventory.MaxWeight,
         };
+
+        object? Single(string place) => Placed(place, 1)[0];
+
+        object?[] Listed(string place, int container) => Placed(place, _inventory.Containers[container].Items.Count);
+
+        object?[] Placed(string place, int slots)
+        {
+            object?[] indices = [.. Enumerable.Repeat<object?>(Nothing, slots)];
+            foreach (CarriedItem item in items.Where(item => item.Place == place).OrderBy(item => item.Slot))
+            {
+                indices[item.Slot] = trees.Count;
+                trees.Add(new Dictionary<string, object?> { [PropertyNames.Items] = Tree(item) });
+            }
+
+            return indices;
+        }
+    }
+
+    // An item, then its mods. The item lists all its mod slots in order, each with the place of its mod in the tree.
+    private object?[] Tree(CarriedItem carried)
+    {
+        IReadOnlyList<long> slotAssets = _rules.ByAsset[carried.Item.GameAssetId].SlotConfig is StructuralItemSlots modSlots ? modSlots.SlotAssetIds : [];
+        CarriedMod[] mods = [.. carried.Mods.OrderBy(mod => mod.Slot)];
+        Dictionary<int, int> places = mods.Index().ToDictionary(mod => mod.Item.Slot, mod => mod.Index + 1);
+        IReadOnlyList<string> nodes = _nodes.GetValueOrDefault(carried.Item.InstanceId)?.Slots ?? [];
+        object?[] slots =
+        [
+            .. slotAssets.Select((asset, slot) => new Dictionary<string, object?>
+            {
+                [PropertyNames.SlotAsset] = ModSlotAsset(asset),
+                // The slots of a gun from Host have ids there; those of a gun found in the raid get new ones.
+                [PropertyNames.InstanceId] = GuidMembers.Of(Guid.TryParse(nodes.ElementAtOrDefault(slot), out Guid node) ? node : Guid.NewGuid()),
+                [PropertyNames.ItemIndex] = places.GetValueOrDefault(slot, Nothing),
+            }),
+        ];
+        return [Item(carried.Item, slots), .. mods.Select(mod => Item(mod.Item, []))];
+    }
+
+    private Dictionary<string, object?> Item(InventoryItem item, object?[] slots) => new()
+    {
+        [PropertyNames.ItemDataAssetBase] = ItemAsset(item.GameAssetId),
+        [PropertyNames.ItemAssetId] = item.GameAssetId,
+        [PropertyNames.ItemInstanceId] = GuidMembers.Of(Guid.Parse(item.InstanceId)),
+        [PropertyNames.Amount] = item.Amount,
+        [PropertyNames.Durability] = RaidInventory.DurabilityFraction(item),
+        [PropertyNames.Slots] = slots,
+    };
+
+    private ulong ItemAsset(long asset)
+    {
+        ulong id = _raid.Pickups.DataAsset(checked((ushort)_rules.UsableIndex(asset)));
+        _itemAssets.Add(id);
+        _objects[id] = Pickups.DataAssetClass;
+        return id;
+    }
+
+    private ulong ModSlotAsset(long asset)
+    {
+        string name = _raid.GameData.Data.Menu.Weapons.Items.First(row => row.Description.GameAssetId == asset).TechnicalName;
+        ulong id = _modSlots.AddAsset($"{GameNames.ItemStructures.ModSlotFolder}/{name}");
+        _modSlotAssets.Add(id);
+        _objects[id] = ClassPaths.ItemDataAssetBase;
+        return id;
     }
 }

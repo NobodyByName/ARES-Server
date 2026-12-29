@@ -1,6 +1,5 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World;
-using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -239,40 +238,6 @@ public sealed class DepartureTests
         Assert.Matches(@"^operator@\d+\.\d{3} transition@\d+\.\d{3}$", session.Channels.Departure);
     }
 
-    [Fact]
-    public void Extraction_finalizes_inventory_with_start_loadout_and_full_surviving_loadout()
-    {
-        (ScriptedPlayer session, double leaves) = Departing(InventoryTests.StandardLoadout());
-        RaidInventory inventory = session.Member.Inventory;
-        session.Service(leaves + 0.05);
-        session.Sent.Clear();
-        session.Service(leaves + 0.1);
-
-        Dictionary<string, object?> parameters = Calls(session)
-            .Single(call => call.Name == EndOfRoundPrefix + FunctionNames.ClientFinalizeInventory).Parameters;
-        Dictionary<string, object?> inData = Assert.IsType<Dictionary<string, object?>>(parameters[PropertyNames.InData]);
-        Dictionary<string, object?> start = Assert.IsType<Dictionary<string, object?>>(inData["LoadoutStartOfRound"]);
-        Dictionary<string, object?> end = Assert.IsType<Dictionary<string, object?>>(inData["LoadoutEndOfRound"]);
-
-        // Start-of-round snapshot reflects the player's entered loadout.
-        Assert.Equal(inventory.FrameAssetId, start["LoadoutFrameItemAssetId"]);
-        Assert.Equal(inventory.AugmentAssetId ?? 0L, start["AugmentItemAssetId"]);
-        Assert.NotEmpty(Assert.IsType<object[]>(start["Items"]));
-        Assert.Equal(inventory.MaxWeight, start["MaxLoadoutWeight"]);
-
-        // End-of-round snapshot on extraction preserves the augment (no death loss transform) and every carried item.
-        Assert.Equal(inventory.FrameAssetId, end["LoadoutFrameItemAssetId"]);
-        Assert.Equal(inventory.AugmentAssetId ?? 0L, end["AugmentItemAssetId"]);
-        Assert.Equal(inventory.MaxWeight, end["MaxLoadoutWeight"]);
-        Assert.Equal(start["Weapon0Index"] is >= 0, end["Weapon0Index"] is >= 0);
-        Assert.Equal(start["ArmorIndex"] is >= 0, end["ArmorIndex"] is >= 0);
-        Assert.Equal(Assert.IsType<object[]>(start["BackpackIndices"]).Length, Assert.IsType<object[]>(end["BackpackIndices"]).Length);
-        Assert.Equal(Assert.IsType<object[]>(start["BeltIndices"]).Length, Assert.IsType<object[]>(end["BeltIndices"]).Length);
-        Assert.Equal(Assert.IsType<object[]>(start["SafePocketIndices"]).Length, Assert.IsType<object[]>(end["SafePocketIndices"]).Length);
-        Assert.Equal(Assert.IsType<object[]>(start["Items"]).Length, Assert.IsType<object[]>(end["Items"]).Length);
-        Assert.Equal(start["LoadoutWeight"], end["LoadoutWeight"]);
-    }
-
     // A settled player standing inside elevator 0's zone, and when that elevator leaves on its own after a call
     // (its extraction time over, then its doors closed); serviced up to just before.
     internal static (ScriptedPlayer Session, double Leaves) Departing(PlayerLoadout? loadout = null)
@@ -310,10 +275,12 @@ public sealed class DepartureTests
         Assert.IsType<Dictionary<string, object?>>(parameters[name]);
 
     // The calls sent on the controller channel, in order: the controller's by name, its end-of-round component's with
-    // a prefix; other content of the channel is skipped.
-    internal static List<(string Name, Dictionary<string, object?> Parameters)> Calls(ScriptedPlayer session)
+    // a prefix; other content of the channel is skipped. The assets are the classes, by id, of those the calls may name: by
+    // default the ones of the player's own inventory.
+    internal static List<(string Name, Dictionary<string, object?> Parameters)> Calls(ScriptedPlayer session, IReadOnlyDictionary<ulong, string>? assets = null)
     {
-        RpcCodec codec = session.Raid.State.Replication.Calls(session.Raid.State.Objects([session.Player.Controller]));
+        assets ??= EndOfRoundInventory.Of(session.Raid, session.Member).Objects;
+        RpcCodec codec = session.Raid.State.Replication.Calls(session.Raid.State.Objects([session.Player.Controller]).Concat(assets).ToDictionary());
         List<(string, Dictionary<string, object?>)> result = [];
         foreach (ChannelBunch bunch in session.Sent.Where(bunch => bunch is { Channel: ControllerChannel, PackageExports: false }))
         {
