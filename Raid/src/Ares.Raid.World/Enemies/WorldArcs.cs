@@ -708,6 +708,9 @@ public sealed partial class WorldArcs
 
         public ArcHealth? Health { get; } = health;
 
+        // What killed it; null while it lives.
+        public ArcDeathCause? DiedOf { get; set; }
+
         public ArcFlight? Flight { get; } = flight;
 
         public ArcMovementProfile? Profile { get; } = profile;

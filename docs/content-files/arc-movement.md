@@ -224,6 +224,7 @@ depend on each other, so change one at a time.
 | `inertia` | Resistance to rotation around each axis (kg·cm²). |
 | `linearDamping`, `angularDamping` | How fast movement and rotation die down, per second. |
 | `corners` | Optional. The outermost points of its body, `[x, y, z]`. It lies on them once it is dead or has fewer than three thrusters left; without them it lies on its `bodyRadius` sphere, which nothing stops from turning. |
+| `wreckCorners` | Optional. The same for its wreck, once the parts that come off it are gone; without them the wreck lies on `corners`. It matters for a large ARC such as the Rocketeer: a wreck that lies too high is out of a raider's reach. |
 
 ### Controller
 

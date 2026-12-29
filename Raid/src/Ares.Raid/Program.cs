@@ -278,6 +278,15 @@ if (raidData.LacksFlashFreezes)
     });
 }
 
+if (raidData.LacksSpawnedHusks)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "raids have only the wrecks of Rocketeers and Wasps the map itself places: the game data does not hold those of the spawners; extract the game data again",
+        ["file"] = GameTables.CrashedArcs,
+    });
+}
+
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);

@@ -1526,7 +1526,7 @@ globalThis.AresContent = {
               "name": "Rocketeer",
               "technical": "DA_EnemyType_HeavyDroneMissile",
               "status": "working",
-              "note": "Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack."
+              "note": "Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much, and it never flies over its target to attack. Built, but not yet seen in a live run: its wreck lies low enough for the frame to be searched, and each of its four thrusters can be searched where it fell, also one shot off while it still flies. What a thruster holds is a guess."
             },
             {
               "name": "Vaporizer",
@@ -13445,7 +13445,7 @@ globalThis.AresContent = {
               "name": "ARC husks",
               "technical": "BP_ARCHusk_Medium_WA",
               "status": "present",
-              "note": "The wrecks the maps place: Rocketeers and Wasps on Pendola Pass, Wasps on the Dam and Spaceport, a Baron's head on the Dam, Spaceport and Blue Gate, and piles in ARC Frigate raids. Each has one prompt: raiders pry it open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game; not yet shown in a live run."
+              "note": "Dead Rocketeers and Wasps lie on every map, at other places in every raid and as many as the map condition says (only Wasps on Stella Montis). Some always lie at the same place: a Baron's head on the Dam, Spaceport and Blue Gate, a few Wasps on the Dam and Spaceport, many of both on Pendola Pass, and piles in ARC Frigate raids. Raiders pry one open and search it, a Baron after its breach. What they hold is a guess. The husks don't harm or call ARCs on whoever opens them, as some do in the game, and where a husk that shocks whoever comes close would lie there is nothing yet; not yet shown in a live run."
             },
             {
               "name": "Crashed ARC Couriers",
