@@ -231,10 +231,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-5-5-0"></a>River | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-5-1"></a>Supermarket | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-5-2"></a>Tracks | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-5-3"></a>Village | Working | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-5-0"></a>River | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-5-1"></a>Supermarket | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-5-2"></a>Tracks | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-5-3"></a>Village | Working | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull. |
 
 <a id="content-root-1-6"></a>
 

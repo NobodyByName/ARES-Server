@@ -191,6 +191,17 @@ public sealed class WorldBarricades(CollisionWorld? collision, int most, Func<lo
         return dismantled;
     }
 
+    /// <summary>Takes away those that stand in an area.</summary>
+    /// <param name="within">Whether a place is in it.</param>
+    /// <param name="world">Raid world time.</param>
+    public void Clear(Func<Vector3D, bool> within, double world)
+    {
+        foreach (int index in (int[])[.. _live.Where(index => within(_barricades[index].Location))])
+        {
+            End(index, BarricadePhase.Removed, world);
+        }
+    }
+
     // Moves the dismantling of a barricade on. True once it has folded up.
     private bool Fold(RaidBarricade barricade, BarricadeFold fold, double world)
     {

@@ -154,7 +154,7 @@ public sealed class MultiProbeTests
     }
 
     [Fact]
-    public void A_landing_capsule_knocks_back_players_and_clears_mines_in_its_hull_radius()
+    public void A_capsule_that_touches_down_pushes_players_away_and_clears_what_raiders_put_up()
     {
         Assert.NotEmpty(TestGameData.Data.Movement.KnockbackLevels);
         Raiders raid = new(players: 2);
@@ -167,21 +167,32 @@ public sealed class MultiProbeTests
         raid.Run(model.Summon.EndsAt(0) + Tick);
         MultiProbeCapsule capsule = raid.Capsule(world.MultiProbeStates.Get(0).Capsule!.Value);
         Vector3D spot = capsule.Spot.Location;
-        double farAway = model.OutsideRadius + PlayerStartCapsule.Group.Radius + 500;
-        raid.Place(near, spot with { X = spot.X + 50 });
-        raid.Place(far, spot with { X = spot.X + farAway });
+        raid.Place(near, Away(50));
+        raid.Place(far, Away(MultiProbeDefaults.LandingPushRadius + PlayerStartCapsule.Group.Radius + 50));
 
-        JumpMineDefinition mineDef = TestGameData.Data.Items.JumpMines[0];
+        const double Inside = MultiProbeDefaults.LandingClearRadius - 10;
+        const double Outside = MultiProbeDefaults.LandingClearRadius + 10;
         RoundShooter owner = new(near.Member.Id, 0, 0, spot, false);
-        RaidMine nearMine = world.Mines.Place(owner, new PlacedMine(mineDef, new DeployPlacement(spot with { X = spot.X + 50 }, default), 0), raid.World);
-        RaidMine farMine = world.Mines.Place(owner, new PlacedMine(mineDef, new DeployPlacement(spot with { X = spot.X + farAway }, default), 0), raid.World);
+        JumpMineDefinition mine = TestGameData.Data.Items.JumpMines[0];
+        BarricadeDefinition barricade = TestGameData.Data.Items.Barricades[0];
+        RaidMine[] mines =
+        [
+            world.Mines.Place(owner, new PlacedMine(mine, new DeployPlacement(Away(Inside), default), 0), raid.World),
+            world.Mines.Place(owner, new PlacedMine(mine, new DeployPlacement(Away(Outside), default), 0), raid.World),
+        ];
+        RaidBarricade[] barricades =
+        [
+            world.Barricades.Place(owner, barricade, new DeployPlacement(Away(Inside), default), raid.World),
+            world.Barricades.Place(owner, barricade, new DeployPlacement(Away(Outside), default), raid.World),
+        ];
 
-        raid.RunTo(capsule.Timestamp + (2 * Tick));
-        Assert.True(raid.Capsule(capsule.Number).Usable);
+        raid.RunTo(capsule.Timestamp - Math.Max(model.ArrivalSeconds - MultiProbeDefaults.TouchdownSeconds, 0) + (2 * Tick));
         Assert.True(near.Channels.SimulatedCharacter is { Knockback.Running: true });
         Assert.False(far.Channels.SimulatedCharacter is { Knockback.Running: true });
-        Assert.Equal(MinePhase.Removed, world.Mines.All[nearMine.Index].Phase);
-        Assert.Equal(MinePhase.Standing, world.Mines.All[farMine.Index].Phase);
+        Assert.Equal([MinePhase.Removed, MinePhase.Standing], mines.Select(placed => world.Mines.All[placed.Index].Phase));
+        Assert.Equal([BarricadePhase.Removed, BarricadePhase.Standing], barricades.Select(placed => world.Barricades.All[placed.Index].Phase));
+
+        Vector3D Away(double distance) => spot with { X = spot.X + distance };
     }
 
     [Fact]

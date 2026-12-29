@@ -43,6 +43,10 @@ public sealed partial class RaidWorld
     // How far around a hatch's place, in centimetres, no item starts to fall: it would end up inside the hatch.
     private const double HatchRadius = 220;
 
+    // How hard a capsule that touches down pushes at a distance: in even steps (guess 17, docs/content-files/extraction-capsules.md).
+    private static readonly BlastPush s_landingPush =
+        BlastPush.Even(MultiProbeDefaults.LandingPushRadius, MultiProbeDefaults.HardestLandingPush, MultiProbeDefaults.WeakestLandingPush);
+
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
@@ -923,29 +927,28 @@ public sealed partial class RaidWorld
         || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true
             || (ExtractionStates.Get(point.Index).State == ExtractionState.Closing && PlayersInside(point.Index).Contains(player)));
 
-    // Moves the MultiProbe consoles and capsules on. A capsule that lands knocks back whoever stands in its hull radius and
-    // clears placed mines there.
+    // Moves the MultiProbe consoles and capsules on. One that touches down pushes away whoever is near, hardest right below
+    // it, and clears away what raiders put down there.
     private void AdvanceMultiProbes(double world)
     {
         MultiProbeStates.Advance(world);
-        if (GameData.Map.MultiProbeModel is not { } model)
+        while (MultiProbeStates.TryTakeTouchdown(out MultiProbeCapsule? capsule))
         {
-            return;
-        }
-
-        while (MultiProbeStates.TryTakeLanding(out MultiProbeCapsule? landed))
-        {
-            Double3 spot = Double3.From(landed.Spot.Location);
+            Vector3D spot = capsule.Spot.Location;
             foreach (RaidPlayer player in Players)
             {
-                if (player is { Left: false, Departed: false, Vitals.IsDead: false, Sheltered: false, Motion.Motion.Position: var feet }
-                    && Touches(player, spot, model.OutsideRadius))
+                if (player is { Sheltered: false, Motion.Motion.Position: var feet } && Touches(player, Double3.From(spot), MultiProbeDefaults.LandingPushRadius))
                 {
-                    player.Shove(new Push(BeaconPanelClasses.LidPush, AwayFrom(landed.Spot.Location, feet)));
+                    double distance = Math.Min((Double3.From(feet) - Double3.From(spot)).Length(), MultiProbeDefaults.LandingPushRadius);
+                    player.Shove(new Push(s_landingPush.At(distance), AwayFrom(spot, feet)));
                 }
             }
 
-            Mines.ClearAround(landed.Spot.Location, model.OutsideRadius, world);
+            Mines.Clear(Cleared, world);
+            Barricades.Clear(Cleared, world);
+            PlacedZiplines.Clear(Cleared);
+
+            bool Cleared(Vector3D place) => (Double3.From(place) - Double3.From(spot)).Length() <= MultiProbeDefaults.LandingClearRadius;
         }
     }
 

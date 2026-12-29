@@ -174,23 +174,13 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         return true;
     }
 
-    /// <summary>Removes every live mine within <paramref name="radius"/> centimetres of <paramref name="centre"/> (horizontal distance).</summary>
-    /// <param name="centre">Centre of the area, in world centimetres.</param>
-    /// <param name="radius">Horizontal radius, in centimetres.</param>
+    /// <summary>Takes away those that stand in an area.</summary>
+    /// <param name="within">Whether a place is in it.</param>
     /// <param name="world">Raid world time.</param>
-    public void ClearAround(Vector3D centre, double radius, double world)
+    public void Clear(Func<Vector3D, bool> within, double world)
     {
-        double radiusSquared = radius * radius;
-        foreach (int index in _live.ToArray())
+        foreach (RaidMine mine in (RaidMine[])[.. _live.Select(index => _mines[index]).Where(mine => within(mine.Location))])
         {
-            RaidMine mine = _mines[index];
-            double dx = mine.Location.X - centre.X;
-            double dy = mine.Location.Y - centre.Y;
-            if ((dx * dx) + (dy * dy) > radiusSquared)
-            {
-                continue;
-            }
-
             End(mine, MinePhase.Removed, world);
         }
     }
