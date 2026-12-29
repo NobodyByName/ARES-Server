@@ -8,7 +8,7 @@ namespace Ares.Raid.World.Actors;
 /// The doors aboard the Frigate that open by themselves for raiders near them. One that waits for weak points stays shut until
 /// all of those are destroyed (<see cref="DestroyWeakPoint"/>). Most show that they have no power, which nothing aboard gives
 /// them, and open all the same. Some stay open for good; the others close once nobody is near them or in their way any more.
-/// Advance them once the ship has come down.
+/// The gate to the cargo hold opens for good once it has power, whoever is near it. Advance them once the ship has come down.
 /// </summary>
 public sealed class FrigateDoors : IArrivalParts
 {
@@ -39,6 +39,9 @@ public sealed class FrigateDoors : IArrivalParts
 
     /// <summary>Called with the actor's name and the new state of each door that changed.</summary>
     public Action<string, DoorState> Show { get; init; } = (_, _) => { };
+
+    /// <summary>Whether the actor of that name has power, asked for the doors that open with it.</summary>
+    public Predicate<string> HasPower { get; init; } = _ => false;
 
     /// <summary>Finds a door.</summary>
     /// <param name="actor">Its actor's name.</param>
@@ -86,6 +89,16 @@ public sealed class FrigateDoors : IArrivalParts
         for (int index = 0; index < _doors.Length; index++)
         {
             (DoorState state, _, double? until) = _states.Get(index);
+            if (_doors[index].OpensWithPower)
+            {
+                if (state.Power != DoorPowerState.Powered && HasPower(_doors[index].Door.Actor))
+                {
+                    _states.PowerFromRelay(index, opens: true);
+                }
+
+                continue;
+            }
+
             if (until is null && Wanted(index, state.Open == DoorOpenState.Open) != (state.Open == DoorOpenState.Open))
             {
                 _states.Turn(index, now);

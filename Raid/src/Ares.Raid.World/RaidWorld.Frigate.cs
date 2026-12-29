@@ -52,7 +52,7 @@ public sealed partial class RaidWorld
             return null;
         }
 
-        return new FrigateDoors(doors.Select(InPlace), RaiderIn, InTheWay) { Show = devices.ShowDoor };
+        return new FrigateDoors(doors.Select(InPlace), RaiderIn, InTheWay) { Show = devices.ShowDoor, HasPower = devices.HasPower };
 
         FrigateDoor InPlace(FrigateDoor door) => door with
         {

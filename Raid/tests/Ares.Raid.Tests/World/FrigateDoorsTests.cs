@@ -115,6 +115,27 @@ public sealed class FrigateDoorsTests
         Assert.Equal((DoorOpenState.Open, false, true), Shown(Lasting));
     }
 
+    [Fact]
+    public void The_gate_opens_for_good_once_it_has_power_and_for_nobody_before()
+    {
+        HashSet<string> powered = [];
+        List<DoorState> shown = [];
+        FrigateDoors gate = new([Door("Gate", 0, powered: false, staysOpen: true) with { Sensors = [], OpensWithPower = true }], _ => true, _ => false)
+        {
+            HasPower = powered.Contains,
+            Show = (_, state) => shown.Add(state),
+        };
+        gate.Advance(100);
+        Assert.Empty(shown);
+        powered.Add("Gate");
+        gate.Advance(101);
+        Assert.Equal((DoorOpenState.Opening, DoorPowerState.Powered), (shown[^1].Open, shown[^1].Power));
+        gate.Advance(101 + Seconds);
+        gate.Advance(200);
+        Assert.Equal((DoorOpenState.Open, DoorPowerState.Powered), (shown[^1].Open, shown[^1].Power));
+        Assert.Equal((false, true), (gate.Stands(0, DoorPartKind.ClosedLeaf), gate.Stands(0, DoorPartKind.OpenLeaf)));
+    }
+
     /// <summary>Clients are told of each by its name, and the way through it is open or shut with its bodies.</summary>
     [RealDataFact]
     public void Each_door_of_the_game_has_a_state_and_a_leaf_for_open_and_shut()
