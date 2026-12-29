@@ -30,7 +30,7 @@ globalThis.AresContent = {
               "name": "Riding ziplines",
               "id": "ziplines",
               "status": "working",
-              "note": "The map's own ziplines. The launchers on the maps have their zipline from the start or shoot it out once a raider activates them, and it stays for the rest of the raid; not yet shown in a live run. Players can't place ziplines yet."
+              "note": "The map's own ziplines. The launchers on the maps have their zipline from the start or shoot it out once a raider activates them, and it stays for the rest of the raid; not yet shown in a live run. Raiders put up their own with the Zipline item, also not yet shown in a live run."
             },
             {
               "name": "Slowdown when over the weight limit",
@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades, also not yet shown in a live run. Traps and placed ziplines are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines, also not yet shown in a live run. Traps are missing."
             },
             {
               "name": "Gadgets",
@@ -3547,10 +3547,7 @@ globalThis.AresContent = {
               "name": "Zipline",
               "technical": "DA_Item_Zipline",
               "status": "present",
-              "note": "Can be carried, but not placed yet, so raids have none to find.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it up between a place in front of them and one up to 60 metres away, and everyone can ride it for the rest of the raid. Not yet shown in a live run. The free loadouts hand it out, but raids have none to find."
             }
           ]
         },
