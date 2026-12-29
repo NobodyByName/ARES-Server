@@ -105,7 +105,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-0-4-12"></a>Amplified Hairpin (Incendiary Rounds) | Present | Draws, aims, fires and reloads like the Hairpin, with its own changes, and its rounds set raiders and ARCs on fire; not yet shown in a live run. |
 | <a id="content-root-3-0-4-13"></a>Amplified Hairpin (Semi Auto) | Present | Draws, aims, fires and reloads like the Hairpin, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-4-14"></a>Amplified Hairpin (Semi Auto, Sprint Shooting) | Present | Draws, aims, fires and reloads like the Hairpin, with its own changes; not yet shown in a live run. |
-| <a id="content-root-3-0-4-15"></a>Amplified Hairpin (Tracker Rounds) | Present | Its rounds don't mark what they hit. |
+| <a id="content-root-3-0-4-15"></a>Amplified Hairpin (Tracker Rounds) | Present | Draws, aims, fires and reloads like the Hairpin, with its own changes, and its rounds mark raiders and ARCs they hit; not yet shown in a live run. |
 
 <a id="content-root-3-0-5"></a>
 

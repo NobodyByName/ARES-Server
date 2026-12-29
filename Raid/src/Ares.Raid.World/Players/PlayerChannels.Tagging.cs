@@ -18,7 +18,7 @@ public sealed partial class PlayerChannels
     private const double TagLocationIntervalSeconds = 0.7;
 
     private ReliableKey? _taggingKey;
-    private readonly Dictionary<ulong, (long Sequence, double LastSentAt)> _tagsSent = [];
+    private Dictionary<ulong, (long Sequence, double LastSentAt)> _tagsSent = [];
 
     private void ServiceTagging(ReliableSender sender, double now)
     {
@@ -51,16 +51,19 @@ public sealed partial class PlayerChannels
         {
             seen.Add(tag.NetGuid);
             Vector3D location = tag.Arc is { } arc
-                ? arc.Location
+                ? _raid.Arcs.Pose(arc).Location
                 : tag.VictimPlayerId != 0 && _raid.Player(tag.VictimPlayerId)?.Motion?.Motion.Position is { } pos
                     ? pos
                     : tag.Location;
-            bool mapped = _mapped.Contains(tag.NetGuid);
+            bool mapped = tag.Arc is { } mappedArc
+                ? _families.Of<PlayerArcs>().Has(mappedArc.Index)
+                : _mapped.Contains(tag.NetGuid);
 
             if (!_tagsSent.TryGetValue(tag.NetGuid, out (long Sequence, double LastSentAt) sent) || sent.Sequence != tag.Sequence)
             {
                 ulong actor = mapped ? tag.NetGuid : 0UL;
-                sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.AddTag(_player, tag.NetGuid, actor, tag.Offset, tag.TtlSeconds, location).Write));
+                double remainingTtl = Math.Min(tag.TtlSeconds, Math.Max(0, tag.ExpiresAt - worldNow));
+                sender.Queue(Bunches.Actor(ChannelLayout.Pawn, _raid.State.AddTag(_player, tag.NetGuid, actor, tag.Offset, remainingTtl, location).Write));
                 _tagsSent[tag.NetGuid] = (tag.Sequence, worldNow);
             }
             else if (!mapped && worldNow - sent.LastSentAt >= TagLocationIntervalSeconds)

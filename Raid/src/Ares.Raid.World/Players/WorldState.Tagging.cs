@@ -33,7 +33,10 @@ public sealed partial class WorldState
     public StableSubobjectContent AddTag(WorldPlayer player, ulong targetNetGuid, ulong actor, Vector3D offset, double ttlSeconds, Vector3D location)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return new StableSubobjectContent(player.Tagging, Replication.Calls().Call(
+        RpcCodec calls = actor != 0
+            ? Replication.Calls(new Dictionary<ulong, string> { [actor] = ClassPaths.Actor })
+            : Replication.Calls();
+        return new StableSubobjectContent(player.Tagging, calls.Call(
             ClassPaths.TaggingComponent,
             FunctionNames.ClientAddTag,
             new Dictionary<string, object?>

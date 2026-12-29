@@ -2057,7 +2057,7 @@ globalThis.AresContent = {
                   "name": "Amplified Hairpin (Tracker Rounds)",
                   "technical": "DA_Item_Pistol_Silenced_01_TrackerRounds",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes, and its rounds mark raiders and ARCs they hit; not yet shown in a live run."
                 }
               ]
             },

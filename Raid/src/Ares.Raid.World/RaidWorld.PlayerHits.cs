@@ -4,6 +4,7 @@ using Ares.Common.Game.Players;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Plugins;
@@ -125,8 +126,11 @@ public sealed partial class RaidWorld
         _ = victim.MarkTagged(shot.Stats.TaggingSeconds, worldNow);
         if (Player(shooterId) is { } shooter && State.FindPlayer(victim.Id) is { } victimWorld)
         {
+            const double radiansToDegrees = 180 / Math.PI;
             Vector3D location = victim.Motion?.Motion.Position ?? hit.ImpactPoint;
-            Vector3D offset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
+            Vector3D worldOffset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
+            Rotator facing = new(0, (victim.Motion?.Motion.Yaw ?? 0) * radiansToDegrees, 0);
+            Vector3D offset = facing.Unrotate(worldOffset);
             shooter.MarkTargetTagged(victimWorld.Pawn, victim.Id, arc: null, offset, location, shot.Stats.TaggingSeconds, worldNow);
         }
     }
@@ -139,8 +143,12 @@ public sealed partial class RaidWorld
             return;
         }
 
-        Vector3D location = arc.Location;
-        Vector3D offset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
+        const double radiansToDegrees = 180 / Math.PI;
+        ArcPose pose = Arcs.Pose(arc);
+        Vector3D location = pose.Location;
+        Vector3D worldOffset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
+        Rotator facing = new(pose.Pitch * radiansToDegrees, pose.Yaw * radiansToDegrees, pose.Roll * radiansToDegrees);
+        Vector3D offset = facing.Unrotate(worldOffset);
         shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, offset, location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
     }
 
