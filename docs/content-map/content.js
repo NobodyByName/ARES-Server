@@ -1526,7 +1526,7 @@ globalThis.AresContent = {
               "name": "Rocketeer",
               "technical": "DA_EnemyType_HeavyDroneMissile",
               "status": "working",
-              "note": "Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much. Only the wreck's frame can be searched, not its thrusters, and it never flies over its target to attack."
+              "note": "Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much, and it never flies over its target to attack. Built, but not yet seen in a live run: its wreck lies low enough for the frame to be searched, and each of its four thrusters can be searched where it fell, also one shot off while it still flies. What a thruster holds is a guess."
             },
             {
               "name": "Vaporizer",
