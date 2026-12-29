@@ -47,6 +47,9 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
     /// <summary>Optional server-side shot validator; when in <c>Enforce</c> mode, rejected hits are skipped.</summary>
     public ShotValidator? Validator { get; init; }
 
+    /// <summary>Takes an unstopped hit on an ARC (used for shooter-side effects such as Tracker Rounds marks).</summary>
+    public Action<BulletHit>? ArcHit { get; init; }
+
     /// <summary>Hits that pushed an ARC.</summary>
     public int Applied { get; private set; }
 
@@ -73,6 +76,7 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             if (!stopped)
             {
                 React(hit, arc, who);
+                ArcHit?.Invoke(hit);
             }
 
             if (who is not { Vanished: true })

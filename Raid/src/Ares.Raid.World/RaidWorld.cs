@@ -243,6 +243,7 @@ public sealed partial class RaidWorld
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit))
         {
             OtherHit = HitDevice,
+            ArcHit = TagArcForShooter,
             Validator = ShotValidation,
         };
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
@@ -826,7 +827,7 @@ public sealed partial class RaidWorld
     private void AdvancePlayers(double now)
     {
         double world = WorldSeconds(now);
-        MultiProbeStates.Advance(world);
+        AdvanceMultiProbes(world);
         Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
         foreach ((int door, int station) in _barriers)
         {
@@ -921,7 +922,7 @@ public sealed partial class RaidWorld
         double world = WorldSeconds(now);
         ExtractionStates.Advance(world, PlayersInside);
         HatchStates.Advance(world);
-        MultiProbeStates.Advance(world);
+        AdvanceMultiProbes(world);
         return !player.Vitals.IsDead && Leaving(player.Id);
     }
 

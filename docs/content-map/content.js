@@ -1331,25 +1331,25 @@ globalThis.AresContent = {
                   "name": "River",
                   "technical": "DA_ExtractionPoint_FZT_River",
                   "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 },
                 {
                   "name": "Supermarket",
                   "technical": "DA_ExtractionPoint_FZT_Supermarket",
                   "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 },
                 {
                   "name": "Tracks",
                   "technical": "DA_ExtractionPoint_FZT_Tracks",
                   "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 },
                 {
                   "name": "Village",
                   "technical": "DA_ExtractionPoint_FZT_Village",
                   "status": "working",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 }
               ]
             }
@@ -2070,7 +2070,7 @@ globalThis.AresContent = {
                   "name": "Amplified Hairpin (Tracker Rounds)",
                   "technical": "DA_Item_Pistol_Silenced_01_TrackerRounds",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes, and its rounds mark raiders and ARCs they hit; not yet shown in a live run."
                 }
               ]
             },
@@ -2217,13 +2217,13 @@ globalThis.AresContent = {
                   "name": "Amplified Osprey (Tracker Rounds)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Marks hit ARCs and players with Status.Tagged and sends Client_AddTag / Client_UpdateLocation on TaggingComponent for TaggingTime (5 s from firearms.json); not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Tracker Rounds, Straight Bolt)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds_StraightBolt",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Marks hit ARCs and players with Status.Tagged and sends Client_AddTag / Client_UpdateLocation on TaggingComponent for TaggingTime (5 s from firearms.json); not yet shown in a live run."
                 },
                 {
                   "name": "Jupiter",

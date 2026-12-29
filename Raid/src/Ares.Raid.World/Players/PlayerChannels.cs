@@ -180,6 +180,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._fieldWork = _fieldWork.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         copy._burnsShown = new Dictionary<string, (double StartedAt, int Id)>(_burnsShown, StringComparer.Ordinal);
+        copy._tagsSent = new Dictionary<ulong, (long Sequence, double LastSentAt)>(_tagsSent);
         return copy;
     }
 
@@ -281,6 +282,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ServiceCrabbed(io.Sender);
         ServiceEmote(io.Sender);
         ServiceFieldWork(io.Sender);
+        ServiceTagging(io.Sender, now);
         ServicePlayableArea(io.Sender);
         ServiceTimeAnnouncements(io.Sender, now);
         ServiceShutdownTimes(io.Sender);
