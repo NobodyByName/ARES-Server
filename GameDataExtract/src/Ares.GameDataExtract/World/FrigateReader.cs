@@ -40,6 +40,7 @@ internal sealed class FrigateReader(MapRuleSources sources, SceneResolver scenes
         return new FrigateArrival(level.Name, ship.Name, descent.Path, DescentSeconds(sources, descent), CannonMount: CannonMount(sources, level, ship))
         {
             Winds = FrigateWindReader.Read(sources, level),
+            CloudHole = FrigateCloudReader.Read(sources, descent, Parts(sources, descent)),
         };
     }
 
@@ -111,15 +112,23 @@ internal sealed class FrigateReader(MapRuleSources sources, SceneResolver scenes
     /// <exception cref="InvalidDataException">The class has no parts, one without a curve, or takes no time.</exception>
     internal static double DescentSeconds(MapRuleSources sources, ExportRef descent)
     {
+        double seconds = Parts(sources, descent).Sum(curve => (double)CurveKeyReader.LatestKeyTime(curve.Package, curve.Export, AnimationFormats.TranslateRotateCurveTrailer));
+        return seconds > 0 ? seconds : throw new InvalidDataException($"{descent.Path} lasts {seconds} s");
+    }
+
+    // The curves of the parts of the way down, in order.
+    private static IReadOnlyList<ExportRef> Parts(MapRuleSources sources, ExportRef descent)
+    {
         ExportRef defaults = sources.Export(descent.Package.Name, $".Default__{descent.Export.Name}");
         (PropertyBag bag, CookedPackage package) = sources.Nearest(defaults, FrigateMembers.Stages) ?? throw new InvalidDataException($"{descent.Path} has no {FrigateMembers.Stages}");
-        double seconds = bag.Get<object[]>(FrigateMembers.Stages).Cast<PropertyBag>().Sum(stage =>
-        {
-            ObjectReference reference = stage.Get<PropertyBag>(FrigateMembers.Motion).Get<ObjectReference>(FrigateMembers.MotionCurve);
-            ExportRef curve = sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException($"{descent.Path}: a part of the descent has no curve");
-            return (double)CurveKeyReader.LatestKeyTime(curve.Package, curve.Export, AnimationFormats.TranslateRotateCurveTrailer);
-        });
-        return seconds > 0 ? seconds : throw new InvalidDataException($"{descent.Path} lasts {seconds} s");
+        return
+        [
+            .. bag.Get<object[]>(FrigateMembers.Stages).Cast<PropertyBag>().Select(stage =>
+            {
+                ObjectReference reference = stage.Get<PropertyBag>(FrigateMembers.Motion).Get<ObjectReference>(FrigateMembers.MotionCurve);
+                return sources.Packages.Reference(package, reference.Value) ?? throw new InvalidDataException($"{descent.Path}: a part of the descent has no curve");
+            }),
+        ];
     }
 
     private bool IsPose(CookedPackage package, PackageObjectIndex index) =>
