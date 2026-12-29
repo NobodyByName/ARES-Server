@@ -1,6 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
@@ -8,7 +8,7 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
 
-// The landing of the MultiProbe extraction capsules.
+/// <content>The landing of the MultiProbe extraction capsules.</content>
 public sealed partial class RaidWorld
 {
     // How hard a capsule that touches down pushes at a distance: in even steps (guess 17, docs/content-files/extraction-capsules.md).
