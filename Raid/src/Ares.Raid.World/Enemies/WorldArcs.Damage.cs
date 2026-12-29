@@ -255,12 +255,13 @@ public sealed partial class WorldArcs
         HashSet<int> hung = [.. _builds[arc.Class].Profile.Staggers.Count == 0 ? [] : health.Model.Parts.Select(part => part.PartId).Where(part => Attached(health, part))];
         ArcDamageEvent damageEvent = new(ArcDamageEntry.EventIdFlag | _eventCounter, Math.Max(0, now - _worldStart), impact, instigator, type);
         health.Apply(outcome, damageEvent);
-        if (outcome.FrameDestroyed && arc.Class.WreckPartId is { } root
-            && outcome.Changes.FirstOrDefault(change => change.PartId == root && change.Reason == ArcDamageReason.GroupDestroyed) is { } fallen)
+        if (outcome.FrameDestroyed && arc.Class.WreckPartId is { } root && !health.IsBroken(root))
         {
-            // The part its wreck's piece names goes with the frame, by the ARC itself.
-            ArcPartChange chained = fallen with { Change = 0, Taken = 0, Reason = ArcDamageReason.ChainDestroyed };
-            health.Apply(new ArcDamageOutcome(0, 0, ArcDamageSeverity.Normal, [chained], false), damageEvent with { Instigator = OwnInstigator(arc) });
+            // The part its wreck's piece names goes with the frame, by the ARC itself. The frame hangs from it, so a client only
+            // lets it fall and be searched when it is told that it broke too.
+            ArcPartChange chained = new(root, 0, 0, 0, ArcDamageReason.ChainDestroyed, ArcDamageSeverity.Normal, Propagated: false);
+            health.Apply(new ArcDamageOutcome(0, 0, ArcDamageSeverity.Normal, [chained], false),
+                damageEvent with { Instigator = OwnInstigator(arc), DamageType = ArcDamageType.Blunt });
         }
 
         ArcDamageModel model = health.Model;
@@ -352,6 +353,7 @@ public sealed partial class WorldArcs
     private void Die(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDeathCause cause, uint instigator)
     {
         Disengage(motion);
+        motion.DiedOf = cause;
         motion.Ground?.Die(_now ?? 0);
         HitFlight(arc, motion)?.PowerOff();
         PlaceWreck(arc, health);

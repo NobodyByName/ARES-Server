@@ -53,6 +53,7 @@ public static class PropertyNames
     public const string AlignTransform = "AlignTransform";
     public const string AlignmentTime = "AlignmentTime";
     public const string AllSquads = "AllSquads";
+    public const string AltitudeOffset = "AltitudeOffset";
     public const string AmmoInClip = "AmmoInClip";
     public const string Amount = "Amount";
     public const string AngularVelocity = "AngularVelocity";
@@ -237,7 +238,9 @@ public static class PropertyNames
     public const string CurrentMaxArmor = "CurrentMaxArmor";
     public const string CurrentNetSpeed = "CurrentNetSpeed";
     public const string CurrentOpenTime = "CurrentOpenTime";
+    public const string CurrentPath = "CurrentPath";
     public const string CurrentPawn = "CurrentPawn";
+    public const string CurrentPose = "CurrentPose";
     public const string CurrentPredictionKey = "CurrentPredictionKey";
     public const string CurrentProgress = "CurrentProgress";
     public const string CurrentSlotIndex = "CurrentSlotIndex";
@@ -286,8 +289,10 @@ public static class PropertyNames
     public const string DisplayTags = "DisplayTags";
     public const string DisplayTime = "DisplayTime";
     public const string Distance = "Distance";
+    public const string DistanceOffsetServer = "DistanceOffset_Server";
     public const string DistantLightsData = "DistantLightsData";
     public const string DodgeRollStack = "DodgeRollStack";
+    public const string DontSpawnDestroyedVfx = "DontSpawnDestroyedVFX";
     public const string DoorAnimation01 = "DoorAnimation_01";
     public const string DoorAnimation02 = "DoorAnimation_02";
     public const string DoorAnimation03 = "DoorAnimation_03";
@@ -434,6 +439,7 @@ public static class PropertyNames
     public const string GraphKind = "GraphKind";
     public const string GravityMod = "GravityMod";
     public const string GravityScaleModifier = "GravityScaleModifier";
+    public const string GrowthFrame = "GrowthFrame";
     public const string Guid = "Guid";
     public const string HackedFactor = "HackedFactor";
     public const string Handle = "Handle";
@@ -608,6 +614,7 @@ public static class PropertyNames
     public const string MaxArmorHealth = "MaxArmorHealth";
     public const string MaxArmorValue = "MaxArmorValue";
     public const string MaxAttachedTime = "MaxAttachedTime";
+    public const string MaxBank = "MaxBank";
     public const string MaxHealth = "MaxHealth";
     public const string MaxLoadoutWeight = "MaxLoadoutWeight";
     public const string MaxPlayers = "MaxPlayers";
@@ -958,6 +965,7 @@ public static class PropertyNames
     public const string SectionIdToPlay = "SectionIdToPlay";
     public const string SectionName = "SectionName";
     public const string Seed = "Seed";
+    public const string SelectedCargoDropsite = "SelectedCargoDropsite";
     public const string SelectedLighting = "SelectedLighting";
     public const string SendBufferBits = "SendBufferBits";
     public const string SenderPlayerState = "SenderPlayerState";
@@ -1030,6 +1038,7 @@ public static class PropertyNames
     public const string SpecialAccessInteractions = "SpecialAccessInteractions";
     public const string SpecialAccessInteractionsInner = "SpecialAccessInteractions_Inner";
     public const string SpectatorClass = "SpectatorClass";
+    public const string Speed = "Speed";
     public const string SpottingDistance = "SpottingDistance";
     public const string Springiness = "Springiness";
     public const string SprintSpeedModifier = "SprintSpeedModifier";
@@ -1050,11 +1059,13 @@ public static class PropertyNames
     public const string StartDateTime = "StartDateTime";
     public const string StartDeploymentTimestamp = "StartDeploymentTimestamp";
     public const string StartLocation = "StartLocation";
+    public const string StartMovingTime = "StartMovingTime";
     public const string StartOffset = "StartOffset";
     public const string StartServerWorldTime = "StartServerWorldTime";
     public const string StartStageTimer = "StartStageTimer";
     public const string StartTime = "StartTime";
     public const string StartTimeStamp = "StartTimeStamp";
+    public const string StartTimestamp = "StartTimestamp";
     public const string StartTransform = "StartTransform";
     public const string StartWorldTime = "StartWorldTime";
     public const string Started = "Started";
@@ -1064,6 +1075,7 @@ public static class PropertyNames
     public const string StateChangeTimestamp = "StateChangeTimestamp";
     public const string StateData = "StateData";
     public const string StaticMesh = "StaticMesh";
+    public const string StopAtIndex = "StopAtIndex";
     public const string StormEndServerTime = "StormEndServerTime";
     public const string StormStartServerTime = "StormStartServerTime";
     public const string Strings = "Strings";
@@ -1236,6 +1248,7 @@ public static class PropertyNames
     public const string FinishedRound = "bFinishedRound";
     public const string First = "bFirst";
     public const string Flag = "bFlag";
+    public const string FriendlyFire = "bFriendlyFire";
     public const string FromPreviousLevel = "bFromPreviousLevel";
     public const string HadRecording = "bHadRecording";
     public const string HasAdditiveSources = "bHasAdditiveSources";

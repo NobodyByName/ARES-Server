@@ -21,6 +21,9 @@ internal sealed class ArcRolling : ArcGround, IArcCharger
     private readonly ArcRollingProfile _profile;
     private readonly ArcRollerPilot _pilot;
 
+    // Where its head looked when it spawned, in degrees.
+    private readonly double _spawnYaw;
+
     /// <summary>A rolling ARC at a place.</summary>
     /// <param name="profile">How it moves.</param>
     /// <param name="location">The ball's centre, in world centimetres.</param>
@@ -33,7 +36,7 @@ internal sealed class ArcRolling : ArcGround, IArcCharger
     public ArcRolling(ArcRollingProfile profile, Vector3D location, double yaw, CollisionWorld? collision, IGroundPaths? paths, int seed, double? clock,
         IReadOnlyList<ArcSide> sides)
     {
-        _profile = profile;
+        (_profile, _spawnYaw) = (profile, double.RadiansToDegrees(yaw));
         _pilot = new ArcRollerPilot(profile, location, yaw, collision, paths, seed, clock);
         Ball.RestsOn = [.. sides.Select(side => Double3.From(side.Up))];
     }
@@ -179,7 +182,8 @@ internal sealed class ArcRolling : ArcGround, IArcCharger
     {
         int mover = index % ArcGroundTransform.MaxSurfaceTrackMoverId;
         return TransformDescriptorId == ArcHeadTransform.DescriptorId
-            ? new ArcHeadTransform(Rotation(ArcHeadTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Ball.Head, mover).Values()
+            ? new ArcHeadTransform(Rotation(ArcHeadTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, Ball.Head,
+                ArcHeadTransform.LeftTurnAt(Ball.Head.Yaw, _spawnYaw), mover).Values()
             : new ArcGroundTransform(Rotation(ArcGroundTransform.RotationField), pose.Velocity, pose.AngularVelocity, pose.Location, mover).Values();
     }
 

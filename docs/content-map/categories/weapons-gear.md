@@ -166,12 +166,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-0-8-0"></a>Hullcracker | Working | Draws, aims, fires rounds that explode and reloads. It destroys turrets. Its rounds hit the legs and every other part of walking ARCs such as the Matriarch; that is not yet shown in a live run. |
+| <a id="content-root-3-0-8-0"></a>Hullcracker | Working | Draws, aims, fires rounds that explode and reloads. It destroys turrets. Its rounds hurt the legs and every other part of walking ARCs such as the Matriarch. That their explosions show is fixed for hits up to 50 meters away, not yet shown in a live run. |
 | <a id="content-root-3-0-8-1"></a>Amplified Hullcracker | Present | Draws, aims, fires and reloads like the Hullcracker, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-8-2"></a>Amplified Hullcracker (Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |
 | <a id="content-root-3-0-8-3"></a>Amplified Hullcracker (Incendiary Rounds, Mag Reload) | Present | Its rounds explode but leave no fire on the ground. |
 | <a id="content-root-3-0-8-4"></a>Amplified Hullcracker (Mag Reload) | Present | Draws, aims, fires and reloads like the Hullcracker, with its own changes; not yet shown in a live run. |
-| <a id="content-root-3-0-8-5"></a>Rascal | Working | Draws, aims, fires rounds that explode and reloads. It destroys turrets. |
+| <a id="content-root-3-0-8-5"></a>Rascal | Working | Draws, aims, fires rounds that explode and reloads. It destroys turrets. That its explosions did not show where they hit is fixed for hits up to 50 meters away, not yet shown in a live run. |
 | <a id="content-root-3-0-8-6"></a>Amplified Rascal | Present | Draws, aims, fires and reloads like the Rascal, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-8-7"></a>Amplified Rascal (High Velocity) | Present | Draws, aims, fires and reloads like the Rascal, with its own changes; not yet shown in a live run. |
 | <a id="content-root-3-0-8-8"></a>Amplified Rascal (High Velocity, Incendiary Rounds) | Present | Its rounds explode but leave no fire on the ground. |

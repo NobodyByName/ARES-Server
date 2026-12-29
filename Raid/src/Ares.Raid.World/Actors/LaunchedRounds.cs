@@ -37,10 +37,10 @@ public sealed record RoundShooter(long Id, uint Pawn, ulong Target, Vector3D Loc
 public sealed record RoundPlayerHit(RoundShooter Shooter, FiredShot Shot, string ProjectileClass, ulong Target, PlayerHit Hit, bool Exploded, Vector3D Origin, Vector3D Impact, Vector3D Normal);
 
 /// <summary>
-/// The rounds of the players' launchers (<see cref="LaunchedProjectile"/>). Clients report no hits of them, so the raid
-/// flies them itself: along their curved path until they meet an ARC, a player other than the shooter, or the world. On an
-/// ARC a round explodes; on anything else it is a dud, which only hurts the player it hits. Clients are told of each round
-/// and of where it hit through <see cref="Feed"/>.
+/// The rounds of the players' launchers (<see cref="LaunchedProjectile"/>). The raid flies them itself, whatever the
+/// shooter's client reports of them: along their curved path until they meet an ARC, a player other than the shooter, or
+/// the world. On an ARC a round explodes; on anything else it is a dud, which only hurts the player it hits. Clients are
+/// told of each round and of where it hit through <see cref="Feed"/>; the shooter's own shows no explosion before that.
 /// </summary>
 /// <param name="arcs">The raid's ARCs.</param>
 /// <param name="collision">The raid's collision; without, rounds fly through the world.</param>
