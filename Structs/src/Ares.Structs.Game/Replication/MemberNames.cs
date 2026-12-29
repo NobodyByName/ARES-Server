@@ -439,6 +439,7 @@ public static class PropertyNames
     public const string GraphKind = "GraphKind";
     public const string GravityMod = "GravityMod";
     public const string GravityScaleModifier = "GravityScaleModifier";
+    public const string GrowthFrame = "GrowthFrame";
     public const string Guid = "Guid";
     public const string HackedFactor = "HackedFactor";
     public const string Handle = "Handle";
@@ -1064,6 +1065,7 @@ public static class PropertyNames
     public const string StartStageTimer = "StartStageTimer";
     public const string StartTime = "StartTime";
     public const string StartTimeStamp = "StartTimeStamp";
+    public const string StartTimestamp = "StartTimestamp";
     public const string StartTransform = "StartTransform";
     public const string StartWorldTime = "StartWorldTime";
     public const string Started = "Started";

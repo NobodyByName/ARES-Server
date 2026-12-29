@@ -13,8 +13,8 @@ public sealed class ReplicationCatalogTests
     public void Catalog_holds_every_class_and_property()
     {
         // 259 classes with replication data plus the package, world and level classes.
-        Assert.Equal(262, Catalog.Classes.Count);
-        Assert.Equal(1988, Catalog.Properties.Count);
+        Assert.Equal(263, Catalog.Classes.Count);
+        Assert.Equal(1990, Catalog.Properties.Count);
         Assert.Equal(30, Catalog.ReferenceClasses.Count);
     }
 
@@ -57,6 +57,16 @@ public sealed class ReplicationCatalogTests
             (PropertyNames.LastStateChangeTime, 7),
         ];
         Assert.All(handles, expected => Assert.Equal(expected.Handle, signal.Command(expected.Path).Handle));
+    }
+
+    [Fact]
+    public void The_actor_that_opens_the_clouds_replicates_when_it_opened_them_and_which_way_after_its_parents_members()
+    {
+        PropertyLayout opening = new(Catalog, ClassPaths.ReplicatedCloudDispersionActor);
+        int last = opening.Command(PropertyNames.StartTimestamp).Handle;
+        Assert.Equal(last + 1, opening.Command(PropertyNames.GrowthFrame).Handle);
+        Assert.Equal(Catalog.Records(ClassPaths.EmbarkActor).Count + 2, Catalog.Records(ClassPaths.ReplicatedCloudDispersionActor).Count);
+        Assert.Equal("float", Catalog.Properties[$"{ClassPaths.ReplicatedCloudDispersionActor}.{PropertyNames.StartTimestamp}"].CppType);
     }
 
     [Fact]
