@@ -131,7 +131,8 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <summary><c>POST /v1/shared/match/start</c>.</summary>
     public async Task<ServiceReply> StartAsync(MatchStartRequest request, CancellationToken cancellationToken)
     {
-        if (scenarios.Find(request.MatchmakingScenario) is not { } scenario)
+        // Only an account in its first start has an onboarding raid.
+        if (scenarios.Find(request.MatchmakingScenario) is not { } scenario || (scenario.Name == ScenarioNames.Onboarding && settings?.HasFirstStart != true))
         {
             return ServiceReply.Error(400, "unknown_local_scenario");
         }
@@ -166,6 +167,8 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             _assignmentExpired = false;
         }
 
+        await LeaveOnboardingLockedAsync(cancellationToken).ConfigureAwait(false);
+
         // The client only names the scenario; its map condition is the one in force now.
         string? mapCondition = scenario.Conditions?.At(time.GetUtcNow())?.Key;
         if (_ticket is { } left && left.ScenarioName == scenario.Name && _assignment is null)
@@ -194,9 +197,12 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
         long user = party.LeaderLocked;
         _mapCondition = mapCondition;
-        _freeLoadout = settings?.IsFreeLoadoutSelected() == true;
+        bool onboarding = scenario.Name == ScenarioNames.Onboarding;
+        _freeLoadout = !onboarding && settings?.IsFreeLoadoutSelected() == true;
         _generatedLoadout = null;
-        _ticket = new MatchTicket(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), PollingInterval, region, MatchStates.Matching, 0, [user], [user], scenario.Name);
+        // A raid that still holds the player's loadout takes the ticket back, but never as an onboarding raid.
+        string ticketId = (onboarding ? null : inventory.ReservedTicketId) ?? Guid.NewGuid().ToString("D");
+        _ticket = new MatchTicket(ticketId, PollingInterval, region, MatchStates.Matching, 0, [user], [user], scenario.Name);
         _cancelledTicketId = null;
         _failedTicket = null;
         _match = null;
@@ -204,6 +210,25 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         _revision++;
         log.Write("local_matchmaking", "started");
         return ServiceReply.Ok(_ticket);
+    }
+
+    // Ends the onboarding raid of a player who starts or joins a ticket: they left it, and it starts over instead of taking them back.
+    private async Task LeaveOnboardingLockedAsync(CancellationToken cancellationToken)
+    {
+        if (inventory.ReservedOnboardingTicketId is not { } left)
+        {
+            return;
+        }
+
+        if (raids is not null)
+        {
+            await raids.LeaveAsync(left, cancellationToken).ConfigureAwait(false);
+        }
+
+        inventory.Release(left);
+        _ticket = null;
+        _assignment = null;
+        log.Write("local_matchmaking", "onboarding_left");
     }
 
     // Ends a ticket without a raid that its client left without cancelling and that no longer fits what the player starts now: it is
@@ -468,7 +493,8 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         bool assigned = ticket?.MatchState == MatchStates.Completed;
         string state = assigned ? PlayerActivityStates.InMatch : ticket is not null ? PlayerActivityStates.Matchmaking : PlayerActivityStates.Idle;
         return new PlayerActivityResponse(1, state, $"ares-host-activity-{_revision}", ticket?.TicketId ?? "",
-            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: assigned));
+            assigned ? _assignment!.MatchId : "", "", "",
+            new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: assigned && ticket?.ScenarioName != ScenarioNames.Onboarding));
     }
 
     private async Task RefreshAssignmentLockedAsync(CancellationToken cancellationToken)
@@ -584,7 +610,9 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
                     .BuildLoadoutState(time.GetUtcNow(), freeLoadoutRng);
             }
 
-            PlayerLoadout loadout = inventory.Reserve(_ticket.TicketId, _generatedLoadout);
+            PlayerLoadout loadout = _ticket.ScenarioName == ScenarioNames.Onboarding
+                ? inventory.ReserveOnboarding(_ticket.TicketId)
+                : inventory.Reserve(_ticket.TicketId, _generatedLoadout);
             EmbarkProfile profile = profiles.Create();
             CompactPlayerProfile compact = new(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,
                 profile.ThirdPartyUserId, profile.ThirdPartyLastSeenAccountName);

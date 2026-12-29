@@ -12,9 +12,12 @@ namespace Ares.Structs.Game;
 /// </remarks>
 public static partial class GameNames
 {
-    /// <summary>The raid maps, by world name (the persistent level's package name).</summary>
+    /// <summary>The maps, by world name (the persistent level's package name).</summary>
     public static class Maps
     {
+        /// <summary>Every new player's first raid, alone. It is no raid map: players do not pick it, and its levels are copied for each of them.</summary>
+        public const string Onboarding = "OnboardingArray";
+
         /// <summary>Dam Battlegrounds.</summary>
         public const string Dam = "TheDam_02_P";
 

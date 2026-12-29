@@ -15,8 +15,11 @@ namespace Ares.Host.Services.Inventory;
 /// <summary>The selected client loadout for an outstanding raid handoff.</summary>
 public sealed record InventoryReservation(string TicketId, PlayerLoadout Loadout, bool IsFreeLoadout = false)
 {
-    /// <summary>The generated loadout state persisted for a free-loadout raid; null for a normal raid.</summary>
-    public PlayerLoadoutState? FreeLoadoutState { get; init; }
+    /// <summary>Whether the raid is the onboarding raid, which gives the player only the items they carry out.</summary>
+    public bool IsOnboarding { get; init; }
+
+    /// <summary>The loadout persisted for a raid the equipped one stays home from: a free loadout, or none for onboarding. Null for a normal raid.</summary>
+    public PlayerLoadoutState? SeparateLoadout { get; init; }
 }
 
 /// <summary>A new equipped look saved while the inventory is reserved for a raid.</summary>
@@ -522,13 +525,50 @@ public sealed partial class InventoryStore
             {
                 PlayerInventory synthetic = new(_state.Revision, new PlayerStash(0, []), freeLoadout);
                 PlayerLoadout free = WithGoals(InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks));
-                Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, free, IsFreeLoadout: true) { FreeLoadoutState = freeLoadout });
+                Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, free, IsFreeLoadout: true) { SeparateLoadout = freeLoadout });
                 return free;
             }
 
             PlayerLoadout loadout = WithGoals(InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks));
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
+        }
+    }
+
+    /// <summary>
+    /// Reserves the inventory for the onboarding raid, or finds that reservation again. The player goes there with nothing of their own: no items,
+    /// skills, learned recipes or quests (a guess for all but the items, which a new player has none of).
+    /// </summary>
+    /// <param name="ticketId">The ticket.</param>
+    /// <returns>The empty loadout.</returns>
+    /// <exception cref="InvalidOperationException">The inventory is reserved for another ticket.</exception>
+    public PlayerLoadout ReserveOnboarding(string ticketId)
+    {
+        lock (_lock)
+        {
+            Refresh();
+            if (_state.RaidTicketId is not null)
+            {
+                return Reserve(ticketId);
+            }
+
+            PlayerInventory nothing = new(_state.Revision, new PlayerStash(0, []), PlayerInventory.Empty.Loadout);
+            PlayerLoadout loadout = InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, nothing).Snapshot, [], []);
+            Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout) { IsOnboarding = true, SeparateLoadout = nothing.Loadout });
+            return loadout;
+        }
+    }
+
+    /// <summary>The ticket of the onboarding raid the inventory is reserved for, or null when it is not reserved for one.</summary>
+    public string? ReservedOnboardingTicketId
+    {
+        get
+        {
+            lock (_lock)
+            {
+                Refresh();
+                return _database.ReadReservation(Catalog, _userId, _state.RaidTicketId) is { IsOnboarding: true } reservation ? reservation.TicketId : null;
+            }
         }
     }
 

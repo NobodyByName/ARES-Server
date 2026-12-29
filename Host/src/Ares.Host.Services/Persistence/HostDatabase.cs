@@ -216,8 +216,10 @@ public sealed partial class HostDatabase : IDisposable
 
         BsonDocument record = Execute(() => _reservations.Find(new BsonDocument("_id", ReservationId(ticketId, userId))).FirstOrDefault())
             ?? throw new InvalidDataException("Referenced raid reservation is missing");
-        bool isFreeLoadout = record.TryGetValue("isFreeLoadout", out BsonValue? flag) && flag.IsBoolean && flag.AsBoolean;
-        return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record), isFreeLoadout);
+        return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record), Is("isFreeLoadout")) { IsOnboarding = Is("isOnboarding") };
+
+        // Only a raid that is one says so.
+        bool Is(string kind) => record.TryGetValue(kind, out BsonValue? flag) && flag.IsBoolean && flag.AsBoolean;
     }
 
     private static PlayerLoadout ReservationLoadout(InventoryCatalog catalog, long userId, BsonDocument record)
@@ -303,12 +305,18 @@ public sealed partial class HostDatabase : IDisposable
             ["ticketId"] = reservation.TicketId,
             ["playerId"] = playerId,
             ["inventoryRevision"] = inventory.Revision,
-            ["loadout"] = Encode(reservation.FreeLoadoutState ?? inventory.Loadout, InventoryStore.SerializationOptions),
+            ["loadout"] = Encode(reservation.SeparateLoadout ?? inventory.Loadout, InventoryStore.SerializationOptions),
         };
         if (reservation.IsFreeLoadout)
         {
             document["isFreeLoadout"] = true;
         }
+
+        if (reservation.IsOnboarding)
+        {
+            document["isOnboarding"] = true;
+        }
+
         if (reservation.Loadout.Skills is [_, ..] skills)
         {
             document["skills"] = Encode(new ReservedSkills(skills), InventoryStore.SerializationOptions);

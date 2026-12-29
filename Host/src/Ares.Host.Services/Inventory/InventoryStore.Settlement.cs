@@ -30,7 +30,7 @@ public sealed partial class InventoryStore
     /// mods still in the same slot of the same weapon; changed, moved and new items are stamped with the new revision.
     /// Releasing the reservation in the same save makes a repeated result a no-op. A returned loadout that holds more than the
     /// player brought settles as a lost raid: refused, it would keep the reservation until that runs out, which gives back
-    /// everything they brought.
+    /// everything they brought. The onboarding raid only puts what the player extracted with into the stash.
     /// </summary>
     /// <exception cref="InvalidDataException">
     /// The result is malformed, stale, belongs to another player or does not fit the inventory. Nothing is
@@ -56,6 +56,11 @@ public sealed partial class InventoryStore
             if (result.Revision != reservation.Loadout.Revision)
             {
                 throw new InvalidDataException("The raid result does not match the reserved loadout revision");
+            }
+
+            if (reservation.IsOnboarding)
+            {
+                return SettleOnboarding(result, now);
             }
 
             if (reservation.IsFreeLoadout)
@@ -189,54 +194,67 @@ public sealed partial class InventoryStore
             Enumerable.Range(0, slots).Where(slot => items.All(item => item.Slot != slot)).Select(slot => (int?)slot).FirstOrDefault();
     }
 
-    // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.
-    // On death/loss/returned, the main stash is also left untouched.
+    // Settles the onboarding raid, which is none of the player's raids: they keep what they extracted with and nothing else changes, so no
+    // round, experience, quest progress or find of Scrappy's. Plugins are not asked, because to them every result is one of a raid.
+    private RaidSettlement SettleOnboarding(RaidResult result, DateTimeOffset now)
+    {
+        long revision = checked(_state.Revision + 1);
+        Save(_state with { Revision = revision, Stash = StashWithExtracted(result, ItemETag(revision), now.ToUnixTimeMilliseconds()), RaidTicketId = null });
+        return RaidSettlement.Saved;
+    }
+
+    // The stash after a raid the equipped loadout stayed home from. Unless the player extracted, it is left untouched.
     // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost.
+    private PlayerStash StashWithExtracted(RaidResult result, string etag, long updatedAt)
+    {
+        PlayerStash stash = _state.Stash;
+        if (result is not { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
+        {
+            return stash;
+        }
+
+        HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
+        int remaining = Math.Max(0, Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count);
+        List<OwnedItem> added = [];
+        foreach (CarriedItem carried in result.Items)
+        {
+            if (stashIds.Contains(carried.Item.InstanceId))
+            {
+                throw new InvalidDataException("A carried item has the id of a stash item");
+            }
+
+            if (added.Count >= remaining)
+            {
+                continue;
+            }
+
+            OwnedItem item = new OwnedItem(carried.Item.InstanceId, Catalog.TechnicalName(carried.Item.GameAssetId),
+                    carried.Item.Amount, carried.Item.Durability, carried.Item.MaxDurability, etag, updatedAt)
+                .WithMods(carried.Mods.Select(mod =>
+                    new OwnedItem(mod.Item.InstanceId, Catalog.TechnicalName(mod.Item.GameAssetId),
+                        mod.Item.Amount, mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
+                    {
+                        Slot = mod.Slot,
+                    })) with
+            {
+                Skin = CarriedSkin(carried, null, etag, updatedAt),
+            };
+            added.Add(item);
+        }
+
+        return stash with { Items = [.. stash.Items, .. added] };
+    }
+
+    // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.
     private RaidSettlement SettleFreeLoadout(RaidResult result, DateTimeOffset now)
     {
         long revision = checked(_state.Revision + 1);
         string etag = ItemETag(revision);
         long updatedAt = now.ToUnixTimeMilliseconds();
-        PlayerStash stash = _state.Stash;
-
-        if (result is { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
-        {
-            HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
-            int remaining = Math.Max(0, Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count);
-            List<OwnedItem> added = [];
-            foreach (CarriedItem carried in result.Items)
-            {
-                if (stashIds.Contains(carried.Item.InstanceId))
-                {
-                    throw new InvalidDataException("A carried item has the id of a stash item");
-                }
-
-                if (added.Count >= remaining)
-                {
-                    continue;
-                }
-
-                OwnedItem item = new OwnedItem(carried.Item.InstanceId, Catalog.TechnicalName(carried.Item.GameAssetId),
-                        carried.Item.Amount, carried.Item.Durability, carried.Item.MaxDurability, etag, updatedAt)
-                    .WithMods(carried.Mods.Select(mod =>
-                        new OwnedItem(mod.Item.InstanceId, Catalog.TechnicalName(mod.Item.GameAssetId),
-                            mod.Item.Amount, mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
-                        {
-                            Slot = mod.Slot,
-                        })) with
-                {
-                    Skin = CarriedSkin(carried, null, etag, updatedAt),
-                };
-                added.Add(item);
-            }
-
-            stash = stash with { Items = [.. stash.Items, .. added] };
-        }
-
         PlayerInventory candidate = _state with
         {
             Revision = revision,
-            Stash = stash,
+            Stash = StashWithExtracted(result, etag, updatedAt),
             RaidTicketId = null,
             Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
             RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
