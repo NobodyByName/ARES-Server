@@ -3709,7 +3709,7 @@ globalThis.AresContent = {
               "name": "Flame Spray",
               "technical": "DA_Item_SprayCan_Fire",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "Burns the raiders and ARCs in front of who sprays it, unless a wall stands between them. It wears until it is empty. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]

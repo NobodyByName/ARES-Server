@@ -107,6 +107,9 @@ public sealed partial class RaidWorld
     internal bool CanHinder(long attacker, RaidPlayer victim) =>
         attacker == victim.Id || Player(attacker) is not { } by || Plugins.CanHurt(this, by, victim) != false;
 
+    /// <summary>The fire of the players' sprays that burn. Called on the game loop only.</summary>
+    public FlameSprays FlameSprays => field ??= new FlameSprays(this);
+
     // Sets a player on fire when the shot that hit them does.
     private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
     {

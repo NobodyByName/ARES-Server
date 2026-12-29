@@ -322,6 +322,24 @@ public sealed class ItemReaderTests
             GadgetItemDefaults.ByScriptClass.Keys.Order(StringComparer.Ordinal));
 
     [Fact]
+    public void A_spray_that_burns_needs_an_effect_that_lasts_walls_that_stop_it_and_parts_to_hit()
+    {
+        ImmutableArray<SprayBall> balls = [new SprayBall(new Vector3D(25, 0, 0), 36)];
+        BurningEffect burn = BurningEffects.ExploitArea;
+        PropertyBag asset = UntypedBag.Of(new Dictionary<string, object> { ["DurabilityConsumedPerSecondWhileUsed"] = 0.05 });
+        Assert.Equal(new FlameSprayDefinition("DA_Fire", "BP_Fire_C", burn, 0.05, false, true, new SprayReach(110, 60, 4.5, balls), balls),
+            Read(new Dictionary<string, object> { ["SprayCollisionScale"] = 4.5 }, burn));
+
+        Assert.Throws<InvalidDataException>(() => Read(new Dictionary<string, object> { ["bLimitFromCollision"] = false }, burn));
+        Assert.Throws<InvalidDataException>(() => Read(new Dictionary<string, object> { ["bTargetParts"] = false }, burn));
+        Assert.Throws<InvalidDataException>(() => Read([], BurningEffects.Fire));
+        return;
+
+        FlameSprayDefinition Read(Dictionary<string, object> values, BurningEffect effect) =>
+            FlameSprayReader.Definition(Sources(), "DA_Fire", "BP_Fire_C", UntypedBag.Of(values), asset, effect, balls, balls);
+    }
+
+    [Fact]
     public void A_gadget_of_an_unknown_script_class_does_not_take_the_defaults_of_its_parent()
     {
         ScriptLayouts layouts = new(

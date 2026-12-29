@@ -114,6 +114,11 @@ public sealed partial class PlayerChannels
             _raid.Sprays.Apply(_member, spray, aimed, now);
         }
 
+        foreach (FlameSprayDefinition flame in _member.Weapons.TakeFlames())
+        {
+            _raid.FlameSprays.Apply(_member, flame, aimed, now);
+        }
+
         if (aimed is not { } pose)
         {
             return;

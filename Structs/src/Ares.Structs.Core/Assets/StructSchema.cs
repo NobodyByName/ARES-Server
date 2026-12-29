@@ -24,6 +24,9 @@ public enum NativeLayout
     /// <summary>Four doubles: X, Y, Z, W.</summary>
     Quat,
 
+    /// <summary>Four doubles: the centre, then the radius.</summary>
+    Sphere,
+
     /// <summary>Four floats: R, G, B, A.</summary>
     LinearColor,
 

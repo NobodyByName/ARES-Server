@@ -867,6 +867,7 @@ public sealed partial class RaidWorld
                     ExploitAreaFire.Advance(player, world);
                     CoreFire?.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
+                    FlameSprays.Advance(player, now);
                     player.Regeneration?.Advance(world);
                     player.AugmentRegeneration?.Advance(world);
                     player.DownedRegeneration?.Advance(world);
