@@ -63,12 +63,8 @@ public sealed partial class RaidWorld
         Plugins = worlds.Plugins;
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
-<<<<<<< HEAD
-        Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
-        CacheThemAll = round.ContentQuery.Matches([RoundConfigurationAssets.CacheThemAllContentTag]);
-=======
         (Ceasefire, PvE) = (round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]), round.PvE);
->>>>>>> origin/main
+        CacheThemAll = round.ContentQuery.Matches([RoundConfigurationAssets.CacheThemAllContentTag]);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed, map.LightingScenarios.Single(row => row.Tag == lighting).CloudBottom);
