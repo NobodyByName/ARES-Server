@@ -35,6 +35,12 @@ public sealed record FrigateArrival(
 
     /// <summary>What aboard has a state; null in game data that does not hold it.</summary>
     public FrigateDevices? Devices { get; init; }
+
+    /// <summary>
+    /// The loot containers aboard (<see cref="FrigateContainerClasses"/>), described like wrecks without a hatch: raiders search them
+    /// right away. Their places are from the ship. Null in game data that does not hold them.
+    /// </summary>
+    public Husks? Containers { get; init; }
 }
 
 /// <summary>A place of a map the Frigate can stay over (<c>AFrigatePose</c>).</summary>
