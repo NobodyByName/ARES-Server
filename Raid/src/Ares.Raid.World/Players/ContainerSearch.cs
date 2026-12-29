@@ -44,6 +44,9 @@ internal readonly record struct SearchedContainer(
 {
     /// <summary>Whether players can only take items out of it.</summary>
     public bool TakeOnly { get; init; }
+
+    /// <summary>The spawned wreck whose discharge starts at the end of this hold.</summary>
+    public int? StunningWreck { get; init; }
 }
 
 /// <summary>Containers that belong to something else than the map's loot, which players search like loot containers.</summary>
@@ -241,7 +244,15 @@ internal sealed class ContainerSearch<TTarget>
             }
             else if (now >= search.OpensAt && player.InteractorExported)
             {
-                Open(player, sender, containers, search, now);
+                double opens = search.StunningWreck is { } wreck ? player.Raid.UnlockWreck(wreck, search.OpensAt) : search.OpensAt;
+                if (opens > now)
+                {
+                    _search = search with { OpensAt = opens, StunningWreck = null };
+                }
+                else
+                {
+                    Open(player, sender, containers, search, now);
+                }
             }
             else if (player.Raid.WorldSeconds(now) >= search.HoldStartsAt)
             {
@@ -291,7 +302,7 @@ internal sealed class ContainerSearch<TTarget>
         }
 
         double hold = container.BreachSeconds ?? LootInteractions.OpenedHoldSeconds;
-        _search = new Running(target, player.InputFrame ?? 0, requested, holdStartsAt, now + draw + container.AlignmentSeconds + hold);
+        _search = new Running(target, player.InputFrame ?? 0, requested, holdStartsAt, now + draw + container.AlignmentSeconds + hold, container.StunningWreck);
         containers.Show(player, sender, target);
         InteractNodeSource? node = container.BreachSeconds is null
             ? null
@@ -349,5 +360,5 @@ internal sealed class ContainerSearch<TTarget>
 
     // A search that runs: its input frame, when it was requested and when its hold starts (world time), and when the container
     // opens (raid clock).
-    private sealed record Running(TTarget Target, uint Frame, double RequestedAt, double HoldStartsAt, double OpensAt);
+    private sealed record Running(TTarget Target, uint Frame, double RequestedAt, double HoldStartsAt, double OpensAt, int? StunningWreck);
 }

@@ -1,11 +1,13 @@
 using Ares.Common.Game.Enemies;
+using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Loot;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World;
 
-/// <content>The wrecks of ARCs: those the map places, the Couriers and Probes that crashed on it, and the Probes that land.</content>
+/// <content>The wrecks of ARCs: those the map places, those its spawners bring, crashed Couriers and Probes among them, and the Probes that land.</content>
 public sealed partial class RaidWorld
 {
     // Keep what the probes draw for the ARCs they call apart from the extractors'.
@@ -18,7 +20,7 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the wrecks, or null on a map without any.</summary>
     public HuskCatalog? HuskCatalog { get; }
 
-    /// <summary>The ARC Couriers and Probes that lie crashed on the map, or null in a raid without any. Used on the game loop only.</summary>
+    /// <summary>The Couriers, Probes, Rocketeers and Wasps that spawners put on the map, or null in a raid without any. Used on the game loop only.</summary>
     public CrashedArcs? CrashedArcs { get; }
 
     /// <summary>How clients get those, or null in a raid without any.</summary>
@@ -30,12 +32,57 @@ public sealed partial class RaidWorld
     /// <summary>How clients get those, or null in a raid without any.</summary>
     public LandedProbeCatalog? LandedProbeCatalog { get; }
 
+    private readonly Dictionary<int, double> _unlockedWrecks = [];
+    private readonly List<(Vector3D Place, HuskShock Shock, double Start)> _discharges = [];
+
+    /// <summary>Starts a wreck once, even if the opener leaves before the loot appears.</summary>
+    /// <param name="wreck">Spawned wreck index.</param>
+    /// <param name="at">End of the hold on the raid clock.</param>
+    /// <returns>When the loot becomes available on the same clock.</returns>
+    internal double UnlockWreck(int wreck, double at)
+    {
+        if (_unlockedWrecks.TryGetValue(wreck, out double opens))
+        {
+            return opens;
+        }
+
+        DynamicLootPlacement place = CrashedArcs!.Place(wreck);
+        HuskShock shock = GameData.Data.CrashedArcs[place.Class].Shock!;
+        _discharges.Add((place.Location, shock, WorldSeconds(at)));
+        _unlockedWrecks.Add(wreck, at + shock.Opens);
+        return at + shock.Opens;
+    }
+
+    private void AdvanceDischarges(double world)
+    {
+        for (int i = _discharges.Count - 1; i >= 0; i--)
+        {
+            (Vector3D place, HuskShock shock, double start) = _discharges[i];
+            double elapsed = world - start;
+            if (elapsed >= shock.Opens && elapsed <= shock.Ends && Arcs.Around(place, shock.Radius, throughWalls: false) is { } stun)
+            {
+                Stun(stun, world, shock.Stun);
+            }
+
+            if (elapsed >= shock.Pushes)
+            {
+                if (Arcs.Around(place, shock.Radius, throughWalls: false) is { } push)
+                {
+                    Shove(push, new BlastPush(shock.Radius, [new BlastPushStep(double.PositiveInfinity, shock.Force)]));
+                }
+
+                _discharges.RemoveAt(i);
+            }
+        }
+    }
+
     // Moves the wrecks on that came down before the raid or come down during it. A probe someone breaches is loud, and may call ARCs.
     private void AdvanceFallenArcs(double now, double world)
     {
         if (CrashedArcs is not null)
         {
             CrashedArcs.Advance(world);
+            AdvanceDischarges(world);
             Raise("crashed probe", CrashedArcs.Alarms, CrashedProbeSalt, now);
         }
 

@@ -221,72 +221,16 @@ public sealed class HuskTests
         Assert.Null(player.Raid.Husks.Get(Rocketeer).Containers[0].Shared.Player);
     }
 
-    [RealDataFact]
-    public void Husk_graveyard_stuns_without_damage_only_wasp_and_rocketeer_placed_husks()
-    {
-        ScriptedRaiders plain = new(Player());
-        ScriptedPlayer unshocked = plain.First;
-        Assert.False(unshocked.Raid.HuskGraveyard);
-        plain.Press(unshocked, At(plain, unshocked, Rocketeer));
-        plain.Run(6.5);
-        Assert.Equal("ready=3 breached=0 opened=1 cancelled=0", unshocked.Channels.Husks);
-        Assert.Equal(ElectrifiedPhase.None, unshocked.Member.Electrification.PhaseAt(unshocked.Raid.WorldSeconds(unshocked.Raid.Clock())));
-        Assert.Empty(unshocked.Raid.PlayerDamage.Events);
-
-        RoundConfiguration condition = RealGameData.Require().MapConditions["HuskusPocus"];
-        ScriptedRaiders graveyard = new(Player(condition));
-        ScriptedPlayer shocked = graveyard.First;
-        Assert.True(shocked.Raid.HuskGraveyard);
-        double fullHealth = shocked.Member.Vitals.Health;
-        graveyard.Press(shocked, At(graveyard, shocked, Rocketeer));
-        graveyard.Run(6.0);
-        Assert.Equal("ready=3 breached=0 opened=1 cancelled=0", shocked.Channels.Husks);
-        Assert.Equal(ElectrifiedPhase.Stunned, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
-        Assert.Empty(shocked.Raid.PlayerDamage.Events);
-
-        // A second search of an opened husk after the shock wears off does not shock again.
-        graveyard.Run(5.0);
-        Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        graveyard.Press(shocked, Use(shocked, Rocketeer, 0));
-        graveyard.Run(2.0);
-        Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
-        Assert.Empty(shocked.Raid.PlayerDamage.Events);
-
-        // Baron heads and husk piles do not shock or damage.
-        graveyard.CloseMenu(shocked);
-        graveyard.Run(0.5);
-        BunkerInteraction breach = shocked.Raid.Husks!.Model(Baron).Breach!.Interaction;
-        graveyard.StandAt(shocked, shocked.Raid.Husks.Design(Baron).Breach!.Location);
-        graveyard.Run(0.5);
-        graveyard.Press(shocked, Use(shocked, Baron, null));
-        graveyard.Run(breach.AlignmentSeconds + breach.HoldSeconds + 1 + PlayerChannels.BreachEndingSeconds);
-        graveyard.Press(shocked, At(graveyard, shocked, Baron));
-        graveyard.Run(2.0);
-        Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
-        Assert.Empty(shocked.Raid.PlayerDamage.Events);
-
-        graveyard.CloseMenu(shocked);
-        graveyard.Run(0.5);
-        graveyard.Press(shocked, At(graveyard, shocked, Pile));
-        graveyard.Run(6.0);
-        Assert.Equal(ElectrifiedPhase.None, shocked.Member.Electrification.PhaseAt(shocked.Raid.WorldSeconds(shocked.Raid.Clock())));
-        Assert.Equal(fullHealth, shocked.Member.Vitals.Health);
-        Assert.Empty(shocked.Raid.PlayerDamage.Events);
-    }
-
     private static Husks Design(Vector3D start)
     {
         string above = SyntheticHarvester.Animation("DA_InteractionAnimation_PryFromAbove");
         string below = SyntheticHarvester.Animation("DA_InteractionAnimation_PryFromBelow");
         return new Husks(
             [
-                new HuskModel($"{HuskClasses.Rocketeer}.BP_ARCHusk_Medium_WA_C", null, [Container("LootInteraction", "ItemContainerComponent", 1, 4.5, "Loot.Activity.Husk.Rocketeer", below)]),
-                new HuskModel($"{HuskClasses.Blueprints[3]}.BP_Husk_BaronHead_WA_C", new HuskBreach(new BunkerInteraction(StandardInteractionType.Hold, 8, 1, above[..above.IndexOf('.', StringComparison.Ordinal)]), KeepsProgress: true, "DA_BreachItemSelection_ARC"),
+                new HuskModel("Rocketeer", null, [Container("LootInteraction", "ItemContainerComponent", 1, 4.5, "Loot.Activity.Husk.Rocketeer", below)]),
+                new HuskModel("Baron", new HuskBreach(new BunkerInteraction(StandardInteractionType.Hold, 8, 1, above[..above.IndexOf('.', StringComparison.Ordinal)]), KeepsProgress: true, "DA_BreachItemSelection_ARC"),
                     [Container("LootInteraction", "ItemContainerComponent", 0.5, 0, "Loot.Activity.Husk", null)]),
-                new HuskModel($"{HuskClasses.Blueprints[2]}.BP_HuskPile_C", null,
+                new HuskModel("Pile", null,
                 [
                     Container("LootInteraction", "ItemContainerComponent", 0.5, 5, "Loot.Activity.Husk.Rocketeer", above),
                     Container("LootInteraction1", "ItemContainerComponent1", 0.5, 5, "Loot.Activity.Husk.Wasp", above),
@@ -305,10 +249,10 @@ public sealed class HuskTests
         new(new BeaconContainer(search, items, default, alignment, null, hold, false, hold > 0, null, animation, lootType, 8, []), HoldsEverySearch: false);
 
     // A player who has not possessed their character yet, and whom ARCs leave alone.
-    private static ScriptedPlayer Player(RoundConfiguration? condition = null)
+    private static ScriptedPlayer Player()
     {
         _ = RealGameData.Require();
-        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value, condition: condition) { Member = { Vanished = true } };
+        return new ScriptedPlayer(loadout: InventoryTests.StandardLoadout(), gameData: s_raid.Value) { Member = { Vanished = true } };
     }
 
     // Puts a player at a container of a wreck, with its level; the interaction there.

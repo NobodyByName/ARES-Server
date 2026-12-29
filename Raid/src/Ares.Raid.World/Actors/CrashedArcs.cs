@@ -10,9 +10,9 @@ using Ares.Structs.Net.GameplayTags;
 namespace Ares.Raid.World.Actors;
 
 /// <summary>
-/// The ARC Couriers and Probes that lie crashed on the map in one raid. Their spawners work like those of free-standing loot
-/// (<see cref="DynamicLootRuns"/>): the groups of the round pick which ones run, and each puts its wrecks at some of its
-/// points. Raiders use them like the wrecks the maps place (<see cref="HuskStates"/>).
+/// The wrecks of ARCs that spawners put on the map in one raid: Couriers, Probes, Rocketeers and Wasps. Their spawners work like
+/// those of free-standing loot (<see cref="DynamicLootRuns"/>): the groups of the round pick which ones run, and each puts its
+/// wrecks at some of its points. Raiders use them like the wrecks the maps place (<see cref="HuskStates"/>).
 /// </summary>
 public sealed class CrashedArcs
 {
@@ -74,7 +74,7 @@ public sealed class CrashedArcs
         return new Husks([.. models.Select(model => model.Husk)], [.. places.Select(place => Wreck(place, Array.FindIndex(models, model => model.Husk.Class == place.Class)))]);
 
         Husk Wreck(DynamicLootPlacement place, int model) =>
-            new("", null, place.Class, model, InWorld(place, models[model].Breach), [.. models[model].Searches.Select(search => InWorld(place, search))]);
+            new("", null, place.Class, model, models[model].Breach is { } breach ? InWorld(place, breach) : null, [.. models[model].Searches.Select(search => InWorld(place, search))]);
     }
 
     /// <summary>What raiders did with them, by wreck index.</summary>

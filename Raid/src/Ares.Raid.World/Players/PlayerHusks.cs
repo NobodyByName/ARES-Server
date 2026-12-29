@@ -1,7 +1,6 @@
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Replication;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
 
@@ -37,14 +36,4 @@ internal sealed class PlayerHusks(ChannelRange channels) : PlayerWrecks
 
     /// <inheritdoc />
     protected override void CopyChannels() => _husks = _husks.Copy();
-
-    /// <inheritdoc />
-    protected override void OnOpened(IPlayerChannelsContext player, int husk, int container, double world)
-    {
-        if (player.Raid.Husks is { } husks && husks.Model(husk).Class is { } modelClass
-            && (IsBlueprint(modelClass, HuskClasses.Rocketeer) || IsBlueprint(modelClass, HuskClasses.Wasp)))
-        {
-            ShockForHuskGraveyard(player, world);
-        }
-    }
 }
