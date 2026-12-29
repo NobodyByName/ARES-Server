@@ -31,6 +31,13 @@ public enum MinePhase
     Removed,
 }
 
+/// <summary>Sequential rocket volley schedule for a remote deployable trap such as the Firework Box.</summary>
+/// <param name="RocketsToFire">Total number of rockets to launch once triggered.</param>
+/// <param name="FirstRocketDelay">Seconds after triggering before the first rocket launches.</param>
+/// <param name="DelayBetweenRockets">Seconds between consecutive rockets.</param>
+/// <param name="ExplosiveRockets">How many rockets in the volley are explosive (remainder are visual).</param>
+public sealed record TrapVolley(int RocketsToFire, double FirstRocketDelay, double DelayBetweenRockets, int ExplosiveRockets = 0);
+
 /// <summary>A mine in the raid.</summary>
 /// <param name="Index">Its index among the raid's mines.</param>
 /// <param name="Mine">What it is.</param>
@@ -61,6 +68,15 @@ public sealed record RaidMine(int Index, JumpMineDefinition Mine, RoundShooter O
 
     /// <summary>Whether this entry is a stationary health-triggered deployable trap (does not proximity-trigger or jump).</summary>
     public bool IsStationary => Trap is not null;
+
+    /// <summary>Optional sequential rocket volley schedule for remote/volley traps.</summary>
+    public TrapVolley? Volley { get; init; }
+
+    /// <summary>Number of rockets already launched by this trap's volley.</summary>
+    public int RocketsFired { get; init; }
+
+    /// <summary>Whether this stationary trap is actively launching a rocket volley.</summary>
+    public bool IsFiring => Volley is not null && Phase == MinePhase.Triggered;
 
     /// <summary>The item's technical name.</summary>
     public string TechnicalName => Trap?.TechnicalName ?? Mine.TechnicalName;
@@ -138,14 +154,20 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
     /// <param name="owner">The raider.</param>
     /// <param name="placed">The trap and its place.</param>
     /// <param name="world">Raid world time.</param>
+    /// <param name="volley">Optional sequential rocket volley schedule (for remote traps such as the Firework Box).</param>
     /// <returns>The placed trap entry.</returns>
-    public RaidMine PlaceTrap(RoundShooter owner, PlacedTrap placed, double world)
+    public RaidMine PlaceTrap(RoundShooter owner, PlacedTrap placed, double world, TrapVolley? volley = null)
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(placed);
         if (placed.Trap.MaxHealth is not > 0 and var maxHealth)
         {
             throw new ArgumentException($"Deployable trap {placed.Trap.TechnicalName} has no positive MaxHealth ({maxHealth}).", nameof(placed));
+        }
+
+        if (volley is { RocketsToFire: <= 0 })
+        {
+            throw new ArgumentException("Volley must fire at least one rocket.", nameof(volley));
         }
 
         if (_live.Count >= rules.Most && OldestStanding() is { } oldest)
@@ -156,13 +178,44 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         RaidMine trap = new(_mines.Count, null!, owner, placed.Place.Location, placed.Place.Rotation, world, placed.Trap.MaxHealth.Value)
         {
             Trap = placed.Trap,
+            Volley = volley,
         };
         _mines.Add(trap);
         _live.Add(trap.Index);
         return trap;
     }
 
-    /// <summary>Lets the mines watch, jump, fly and burst up to a time.</summary>
+    /// <summary>Lets the owner remotely trigger all of their standing stationary deployable traps.</summary>
+    /// <param name="owner">User id of the trap owner.</param>
+    /// <param name="world">Raid world time.</param>
+    /// <returns>How many standing traps were triggered.</returns>
+    public int TriggerRemote(long owner, double world)
+    {
+        int count = 0;
+        foreach (int index in _live.ToArray())
+        {
+            RaidMine mine = _mines[index];
+            if (!mine.IsStationary || mine.Phase != MinePhase.Standing || mine.Owner.Id != owner)
+            {
+                continue;
+            }
+
+            if (mine.Volley is not null)
+            {
+                Trigger(mine, world);
+            }
+            else
+            {
+                Burst(mine with { Location = Off(mine.Location, Up(mine)) }, world);
+            }
+
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>Lets the mines watch, jump, fly, fire volleys and burst up to a time.</summary>
     /// <param name="world">Raid world time.</param>
     public void Advance(double world)
     {
@@ -174,9 +227,16 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         IReadOnlyList<MineVisitor> near = _live.Any(index => Looks(_mines[index], world)) ? visitors() : [];
         foreach (int index in _live.ToArray())
         {
-            Watch(_mines[index], near, world);
-            Jump(_mines[index], world);
-            Fly(_mines[index], near, world);
+            RaidMine mine = _mines[index];
+            if (mine.IsFiring)
+            {
+                FireVolley(mine, world);
+                continue;
+            }
+
+            Watch(mine, near, world);
+            Jump(mine, world);
+            Fly(mine, near, world);
         }
     }
 
@@ -201,7 +261,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
             return true;
         }
 
-        if (hurt.IsStationary)
+        if (hurt.IsStationary && hurt.Volley is null)
         {
             Burst(hurt with { Location = Off(hurt.Location, Up(hurt)) }, world);
         }
@@ -249,6 +309,41 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         && sees(Off(mine.Location, Up(mine)), visitor.Centre);
 
     private void Trigger(RaidMine mine, double world) => _mines[mine.Index] = mine with { Phase = MinePhase.Triggered, Since = world };
+
+    // Launches rockets of a triggered stationary trap one after the other until the volley completes.
+    private void FireVolley(RaidMine mine, double world)
+    {
+        if (mine.Volley is not { } volley)
+        {
+            return;
+        }
+
+        int fired = mine.RocketsFired;
+        while (fired < volley.RocketsToFire)
+        {
+            double due = mine.Since + volley.FirstRocketDelay + (fired * volley.DelayBetweenRockets);
+            if (world < due)
+            {
+                break;
+            }
+
+            fired++;
+            RaidMine shot = mine with
+            {
+                RocketsFired = fired,
+                Location = Off(mine.Location, Up(mine)),
+            };
+            if (fired >= volley.RocketsToFire)
+            {
+                Burst(shot, due);
+                return;
+            }
+
+            _mines[mine.Index] = mine with { RocketsFired = fired };
+            mine = _mines[mine.Index];
+            burst(shot with { Phase = MinePhase.Burst, Since = due });
+        }
+    }
 
     private void Jump(RaidMine mine, double world)
     {
