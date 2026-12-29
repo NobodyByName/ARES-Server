@@ -291,7 +291,7 @@ public sealed class ItemReaderTests
     [Fact]
     public void A_spray_takes_its_healing_from_its_class_and_its_wear_from_its_asset()
     {
-        ImmutableArray<SprayBall> balls = [new SprayBall(new Vector3D(25, 0, 0), 36)];
+        ImmutableArray<SprayBall> balls = [new(new Vector3D(25, 0, 0), 36)];
         Assert.Equal(new HealthSprayDefinition("DA_Spray", "BP_Spray_C", 1, 0.1, 0, 0, false, false, true, new SprayReach(110, 60, 2.5, balls)),
             HealthSprayReader.Definition(Sources(), "DA_Spray", "BP_Spray_C", UntypedBag.Of([]), UntypedBag.Of([]), balls));
 
@@ -324,7 +324,7 @@ public sealed class ItemReaderTests
     [Fact]
     public void A_spray_that_burns_needs_an_effect_that_lasts_walls_that_stop_it_and_parts_to_hit()
     {
-        ImmutableArray<SprayBall> balls = [new SprayBall(new Vector3D(25, 0, 0), 36)];
+        ImmutableArray<SprayBall> balls = [new(new Vector3D(25, 0, 0), 36)];
         BurningEffect burn = BurningEffects.ExploitArea;
         PropertyBag asset = UntypedBag.Of(new Dictionary<string, object> { ["DurabilityConsumedPerSecondWhileUsed"] = 0.05 });
         Assert.Equal(new FlameSprayDefinition("DA_Fire", "BP_Fire_C", burn, 0.05, false, true, new SprayReach(110, 60, 4.5, balls), balls),

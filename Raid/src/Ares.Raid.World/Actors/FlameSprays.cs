@@ -74,11 +74,13 @@ public sealed class FlameSprays(RaidWorld raid)
 
             PlayerHitSource shown = new(by.Pawn, null, null, by.Location, target.Location, default, raid.GameData.Data.Names.ThermalDamageTag) { Item = spray.TechnicalName };
             BurnSource source = new(string.Create(CultureInfo.InvariantCulture, $"player {player.Id} ({spray.TechnicalName})"), shown) { Attacker = player.Id };
-            if (victim.Burning.Apply(spray.Burn, source, raid.WorldSeconds(now)))
+            if (!victim.Burning.Apply(spray.Burn, source, raid.WorldSeconds(now)))
             {
-                reached.Add(victim.Id);
-                _lit[victim.Id] = (player, spray.Burn, now);
+                continue;
             }
+
+            reached.Add(victim.Id);
+            _lit[victim.Id] = (player, spray.Burn, now);
         }
 
         return reached;

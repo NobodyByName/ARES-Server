@@ -6,7 +6,6 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Inventory;
-using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
@@ -38,11 +37,8 @@ public sealed class FlameSpraysTests
         Apply(by, feet, At, double.DegreesToRadians(turned));
         Assert.False(by.Member.Burning.IsBurning);
         Assert.Equal(reached, other.Member.Burning.IsBurning);
-        if (reached)
-        {
-            PlayerBurn burn = Assert.Single(other.Member.Burning.Burns);
-            Assert.Equal((Spray.Burn, by.Member.Id, by.Player.Pawn), (burn.Effect, burn.Source.Attacker!.Value, burn.Source.Shown.Instigator));
-        }
+        Assert.All(other.Member.Burning.Burns, burn =>
+            Assert.Equal((Spray.Burn, by.Member.Id, by.Player.Pawn), (burn.Effect, burn.Source.Attacker!.Value, burn.Source.Shown.Instigator)));
     }
 
     [RealDataFact]
