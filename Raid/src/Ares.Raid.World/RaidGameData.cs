@@ -12,6 +12,7 @@ using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Navigation;
+using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
@@ -40,7 +41,8 @@ public sealed class RaidGameData
         QuestTargets? questTargets = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
-        Map = map ?? throw new ArgumentNullException(nameof(map));
+        map = OnboardingMap.Usable(map);
+        Map = map;
         ArgumentNullException.ThrowIfNull(content);
         Items = new RaidItems(data, content);
         FieldWork = new FieldWorkRules(Items, data, content);
@@ -102,7 +104,7 @@ public sealed class RaidGameData
     /// <summary>The loaded game data.</summary>
     public GameDataSet Data { get; }
 
-    /// <summary>The map the raids run.</summary>
+    /// <summary>The map the raids run, with what they use of it (<see cref="OnboardingMap.Usable"/>).</summary>
     public MapData Map { get; }
 
     /// <summary>The item rules and facts.</summary>

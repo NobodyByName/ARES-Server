@@ -1,5 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Collision;
@@ -66,19 +67,22 @@ public sealed class WorldImports
         (string statePackage, string stateName) = Split(gameState.Archetype);
         _archetypes[gameState.Class] = Add(Add(0, statePackage, package), stateName, catalog.Class(gameState.Class).Checksum);
         (string modePackage, string modeName) = Split(gameMode);
-        _classes[gameMode] = Add(Add(0, modePackage, package), modeName, catalog.Class(gameMode).Checksum);
+        _classes[gameMode] = Add(Add(0, modePackage, package), modeName, catalog.ReferenceClasses.GetValueOrDefault(gameMode)?.ExportChecksum ?? catalog.Class(gameMode).Checksum);
 
-        string dataLayers = map.World.WorldDataLayersActorName ?? throw new InvalidOperationException($"{map.WorldName} has no data layers");
-        DataLayersGuid = Add(level, dataLayers, catalog.Class(MapWorldClasses.WorldDataLayers).Checksum, noLoad: true);
+        DataLayersGuid = map.World.WorldDataLayersActorName is { } dataLayers
+            ? Add(level, dataLayers, catalog.Class(MapWorldClasses.WorldDataLayers).Checksum, noLoad: true)
+            : 0;
         foreach (GlobalActor actor in RaidProtocol.GlobalActors)
         {
             _globalActors.Add((actor, Add(level, actor.Name, catalog.Class(actor.Class).Checksum, noLoad: true)));
         }
 
         // An area of the persistent level is there for every client from the start, whatever cells it has loaded.
-        PlayableArea = map.PlayableAreas.Where(area => area.Tags.Contains(RaidProtocol.GameModeTag)).OrderByDescending(area => area.Level == map.MapPackage).FirstOrDefault()
+        // The onboarding map has a single game mode, so its area names none.
+        PlayableArea = map.PlayableAreas.Where(area => map.Onboarding is not null || area.Tags.Contains(RaidProtocol.GameModeTag)).OrderByDescending(area => area.Level == map.MapPackage).FirstOrDefault()
             ?? throw new InvalidOperationException($"{map.WorldName} has no playable area for {RaidProtocol.GameModeTag}");
-        ulong areaLevel = PlayableArea.Level == map.MapPackage ? level : Level(PlayableArea.Level);
+        ulong areaLevel = PlayableArea.Level == map.MapPackage ? level
+            : Level(PlayableArea.Level, LevelCopyNames.CopyOf(map, PlayableArea.Level) is { } copy ? LevelCopyNames.World(copy) : null);
         PlayableAreaGuid = Add(areaLevel, PlayableArea.Actor, MapObjectChecksum, noLoad: true);
 
         (string hudPackage, string hudName) = Split(PlayerClasses.Hud);
@@ -215,18 +219,25 @@ public sealed class WorldImports
     }
 
     /// <summary>
-    /// The replication schemas with the map's level script class. A map's level script replicates nothing beyond
-    /// <see cref="ClassPaths.PioneerLevelScript"/>, so it is exported with that class's checksum and written with its layout.
+    /// The replication schemas with the map's level script class, and its game mode class where they lack it. A map's level script
+    /// replicates nothing beyond <see cref="ClassPaths.PioneerLevelScript"/>, so it is exported with that class's checksum and written with
+    /// its layout. A game mode replicates nothing at all, so every one has the checksum of <see cref="ClassPaths.PioneerGameModeBase"/>.
     /// </summary>
     /// <param name="catalog">The replication schemas.</param>
     /// <param name="map">The map.</param>
-    /// <returns>The schemas with the level script class.</returns>
-    public static ReplicationCatalog WithLevelScript(ReplicationCatalog catalog, MapData map)
+    /// <returns>The schemas with both classes.</returns>
+    public static ReplicationCatalog WithMapClasses(ReplicationCatalog catalog, MapData map)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(map);
+        string gameMode = map.GameMode.GameModeClass;
         return catalog.WithReferenceClasses(
-            [new ReferenceClass(map.World.LevelScriptClass, ClassPaths.PioneerLevelScript, catalog.Class(ClassPaths.PioneerLevelScript).Checksum)]);
+        [
+            new ReferenceClass(map.World.LevelScriptClass, ClassPaths.PioneerLevelScript, catalog.Class(ClassPaths.PioneerLevelScript).Checksum),
+            .. catalog.Classes.ContainsKey(gameMode)
+                ? (ReferenceClass[])[]
+                : [new ReferenceClass(gameMode, ClassPaths.PioneerGameModeBase, catalog.Class(ClassPaths.PioneerGameModeBase).Checksum)],
+        ]);
     }
 
     /// <summary>
@@ -306,7 +317,7 @@ public sealed class WorldImports
     /// <summary>The level script actor.</summary>
     public ulong LevelScriptGuid { get; }
 
-    /// <summary>The world data layers actor.</summary>
+    /// <summary>The world data layers actor; 0 on a map without data layers.</summary>
     public ulong DataLayersGuid { get; }
 
     /// <summary>The playable area (<see cref="ClassPaths.PlayableAreaLimiter"/>) of the raid's game mode.</summary>

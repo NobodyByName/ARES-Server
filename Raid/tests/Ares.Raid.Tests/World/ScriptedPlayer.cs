@@ -58,7 +58,7 @@ internal sealed class ScriptedPlayer
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         gameData ??= TestGameData.Raid;
-        Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision,
+        Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map is { WorldName: GameNames.Maps.Dam, Onboarding: null } ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision,
             condition: condition, wallClock: () => _now[0] + ClockStoodStill, arrivals: arrivals,
             trees: collision is null || arrivals is not null ? null : RealMaps.SharedTrees(collision), plugins: plugins);
         Principal = new SessionPrincipal(42, MatchId);

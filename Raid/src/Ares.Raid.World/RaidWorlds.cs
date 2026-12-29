@@ -74,7 +74,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
             : null;
         Collision = trees ?? (collision is null ? null : new CollisionTrees(collision, arrivals is null ? null : ArrivalCollision.Without(arrivals, OtherShips(gameData.Data, condition))));
         LootRules = lootRules ?? LootSpawnRules.Of(gameData.Map, gameData.LootSpawn.Under(condition));
-        ReplicationCatalog catalog = WorldImports.WithLevelScript(
+        ReplicationCatalog catalog = WorldImports.WithMapClasses(
             WorldImports.WithMeshClass(WorldImports.WithExtractionClasses(WorldImports.WithEmoteClasses(WorldImports.WithItemClasses(GameReplication.Catalog, gameData)))), gameData.Map);
         Imports = new WorldImports(catalog, gameData, condition, RaidWorld.BringsFlashFreezes(gameData, condition ?? gameData.Map.Rounds[0]));
         Replication = new ReplicationContext(
@@ -278,7 +278,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
             }
 
             int seed = _random();
-            RaidWorld raid = new(this, matchId, seed, _lighting ?? PickLighting(_random()));
+            RaidWorld raid = new(this, matchId, seed, _lighting ?? (_lightings.Count == 0 ? null : PickLighting(_random())));
             raid.AddParty(players, snapshots, profileSnapshots, looks);
             _current = raid;
         }

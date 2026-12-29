@@ -21,7 +21,6 @@ using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
-using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World;
@@ -55,7 +54,7 @@ public sealed partial class RaidWorld
     private readonly (int Door, int Station)[] _barriers;
     private bool _ticked;
 
-    internal RaidWorld(RaidWorlds worlds, string matchId, int seed, string lighting)
+    internal RaidWorld(RaidWorlds worlds, string matchId, int seed, string? lighting)
     {
         MatchId = matchId;
         Seed = seed;
@@ -66,7 +65,7 @@ public sealed partial class RaidWorld
         (Ceasefire, PvE) = (round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]), round.PvE);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
-        Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed, map.LightingScenarios.Single(row => row.Tag == lighting).CloudBottom);
+        Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed, map.LightingScenarios.SingleOrDefault(row => row.Tag == lighting)?.CloudBottom);
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
@@ -283,13 +282,8 @@ public sealed partial class RaidWorld
             })]);
         StaticActors =
         [
-            new StaticWorldActor(ChannelLayout.LevelScript, Imports.LevelScriptGuid, map.World.LevelScriptClass, [replication.Encode(ClassPaths.PioneerLevelScript, new Dictionary<string, object?>
-            {
-                [PropertyNames.Role] = (ulong)NetRole.Authority,
-                [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
-                [PropertyNames.SelectedLighting] = new GameplayTag(lighting),
-            })]),
-            DataLayers(replication, Imports.DataLayersGuid, ActiveDataLayers, loadedLayers),
+            LevelScript(replication, map, Imports.LevelScriptGuid, lighting),
+            .. (StaticWorldActor[])(Imports.DataLayersGuid == 0 ? [] : [DataLayers(replication, Imports.DataLayersGuid, ActiveDataLayers, loadedLayers)]),
 
             // One in a cell opens for each player once their client has loaded the cell.
             .. (StaticWorldActor[])(Imports.PlayableArea.Level == map.MapPackage ? [PlayableArea] : []),
@@ -431,8 +425,8 @@ public sealed partial class RaidWorld
     // Whether the raid is one of the players against the ARCs only, where ARCs go on at downed players.
     private bool PvE { get; }
 
-    /// <summary>Lighting tag.</summary>
-    public string Lighting { get; }
+    /// <summary>Lighting tag, or null on a map that has a single lighting of its own.</summary>
+    public string? Lighting { get; }
 
     /// <summary>Names of the active data layers: lighting, game mode, round content and those active from the start.</summary>
     public IReadOnlyList<string> ActiveDataLayers { get; }
@@ -585,7 +579,7 @@ public sealed partial class RaidWorld
     public PlayerLifeLog LifeLog { get; } = new();
 
     /// <summary>Most players the raid can hold: one per spawn point of its eligible player starts.</summary>
-    private int MaxPlayers => _starts.Sum(start => start.SpawnPoints.Count);
+    private int MaxPlayers => _starts.Sum(Spawns.Slots);
 
     /// <summary>Which actor channel carries what for the raid's connections.</summary>
     public ChannelLayout Channels { get; }
@@ -623,7 +617,7 @@ public sealed partial class RaidWorld
             }
 
             PlayerStart start = _starts[(Seed + party) % _starts.Count];
-            if (players.Count > start.SpawnPoints.Count)
+            if (players.Count > Spawns.Slots(start))
             {
                 throw new WorldPreparationException("The party is larger than its player start");
             }
@@ -946,8 +940,9 @@ public sealed partial class RaidWorld
     // When the raid was prepared, on Clock: the start of its world time. Earlier by ElapsedAtStart.
     private double StartedAt { get; }
 
-    // Seconds the raid has already run when it starts (RaidSettings.StartElapsedSeconds), its displayed time at most.
-    private double ElapsedAtStart => Math.Min(GameData.Settings.StartElapsedSeconds, Timer.Length - Timer.GracePeriod);
+    // Seconds the raid has already run when it starts (RaidSettings.StartElapsedSeconds), its displayed time at most. A new
+    // player's first raid always starts at its beginning.
+    private double ElapsedAtStart => IsOnboarding ? 0 : Math.Min(GameData.Settings.StartElapsedSeconds, Timer.Length - Timer.GracePeriod);
 
     /// <summary>Starts the raid's timer, with the time the raid has already run gone from it; does nothing once it runs.</summary>
     /// <param name="now">Clock reading.</param>
@@ -955,45 +950,4 @@ public sealed partial class RaidWorld
 
     /// <summary>The Welcome that sends a client to this world.</summary>
     public ControlWelcome Welcome { get; }
-
-    // The selected lighting layer, the game mode's and the round's layers present on this map (gameplay, locked doors, toxic
-    // swamp…) and the layers active from the start are active; the other layers that start loaded stay loaded. A layer the
-    // round excludes is neither, whatever else names it.
-    private static (string[] Active, string[] Loaded) DataLayerNames(MapData map, string lighting, RoundConfiguration round)
-    {
-        LightingScenario scenario = map.LightingScenarios.Single(row => row.Tag == lighting);
-        string[] lightingLayers = [.. map.DataLayers.Where(layer => Package(layer) == scenario.DataLayerPackage).Select(layer => layer.Name)];
-        if (lightingLayers.Length != 1)
-        {
-            throw new WorldPreparationException("The lighting has no unique data layer");
-        }
-
-        HashSet<string> packages = [.. map.GameMode.DataLayers, .. round.DataLayers.Select(layer => layer.Package)];
-        HashSet<string> excluded = [.. (round.ExcludedDataLayers ?? []).Select(layer => layer.Package)];
-        DataLayer[] layers = [.. map.DataLayers.Where(layer => !excluded.Contains(Package(layer)))];
-        string[] selected = [.. lightingLayers, .. layers.Where(layer => packages.Contains(Package(layer))).Select(layer => layer.Name)];
-        string[] active = [.. selected.Concat(layers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Activated).Select(layer => layer.Name))
-            .Distinct().Order(StringComparer.Ordinal)];
-        string[] loaded = [.. layers.Where(layer => layer.InitialRuntimeState == DataLayerRuntimeState.Loaded && !selected.Contains(layer.Name))
-            .Select(layer => layer.Name).Order(StringComparer.Ordinal)];
-        return (active, loaded);
-
-        static string Package(DataLayer layer) => layer.Asset[..layer.Asset.LastIndexOf('.')];
-    }
-
-    // Every data layer is a root layer, so the effective state is the target state.
-    private static StaticWorldActor DataLayers(ReplicationContext replication, ulong guid, IReadOnlyList<string> activeNames, IReadOnlyList<string> loadedNames)
-    {
-        object?[] active = [.. activeNames.Select(object? (name) => new NetworkName(name, 0))];
-        object?[] loaded = [.. loadedNames.Select(object? (name) => new NetworkName(name, 0))];
-        return new StaticWorldActor(ChannelLayout.DataLayers, guid, MapWorldClasses.WorldDataLayers, [replication.Encode(MapWorldClasses.WorldDataLayers, new Dictionary<string, object?>
-        {
-            [PropertyNames.Role] = (ulong)NetRole.Authority,
-            [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
-            [PropertyNames.RepActiveDataLayerNames] = active,
-            [PropertyNames.RepLoadedDataLayerNames] = loaded,
-            [PropertyNames.RepEffectiveActiveDataLayerNames] = active,
-            [PropertyNames.RepEffectiveLoadedDataLayerNames] = loaded,
-        })]);
-    }
 }
