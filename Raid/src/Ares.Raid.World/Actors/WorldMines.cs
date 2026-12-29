@@ -227,16 +227,15 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
         IReadOnlyList<MineVisitor> near = _live.Any(index => Looks(_mines[index], world)) ? visitors() : [];
         foreach (int index in _live.ToArray())
         {
-            RaidMine mine = _mines[index];
-            if (mine.IsFiring)
+            if (_mines[index].IsFiring)
             {
-                FireVolley(mine, world);
+                FireVolley(_mines[index], world);
                 continue;
             }
 
-            Watch(mine, near, world);
-            Jump(mine, world);
-            Fly(mine, near, world);
+            Watch(_mines[index], near, world);
+            Jump(_mines[index], world);
+            Fly(_mines[index], near, world);
         }
     }
 
