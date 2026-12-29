@@ -205,5 +205,5 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-14-1-0"></a>Regular doors | Working | Six locked doors stay closed because the game files name no key for them: one on the Dam, one on Stella Montis and four on Riven Tides. |
-| <a id="content-root-14-1-1"></a>ARC Frigate doors | Present | Seven of the eleven open by themselves for raiders in front of them once the Frigate has come down. That they do so without power is inferred. The other four wait for weak points that can't be destroyed yet. Not yet shown in a live run. |
+| <a id="content-root-14-1-1"></a>ARC Frigate doors | Present | Seven of the eleven open by themselves for raiders in front of them once the Frigate has come down. That they do so without power is inferred. The other four wait for weak points that can't be destroyed yet. The gate to the cargo hold opens for good once all six power cores are out. Not yet shown in a live run. |
 | <a id="content-root-14-1-2"></a>Placed ladders | Done |  |
