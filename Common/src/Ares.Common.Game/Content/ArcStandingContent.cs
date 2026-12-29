@@ -9,7 +9,14 @@ internal sealed record ArcStandingDocument(
     [property: JsonPropertyName("mass")] double Mass,
     [property: JsonPropertyName("gunHeight")] double GunHeight,
     [property: JsonPropertyName("turnRates")] ArcTurnRatesDocument TurnRates,
-    [property: JsonPropertyName("guard")] ArcGuardDocument Guard);
+    [property: JsonPropertyName("guard")] ArcGuardDocument Guard,
+    [property: JsonPropertyName("turrets")] IReadOnlyList<ArcStandingTurretDocument>? Turrets = null);
+
+/// <summary>Height and turn rates of one independently aimed turret on a standing ARC.</summary>
+internal sealed record ArcStandingTurretDocument(
+    [property: JsonPropertyName("partId")] int PartId,
+    [property: JsonPropertyName("gunHeight")] double GunHeight,
+    [property: JsonPropertyName("turnRates")] ArcTurnRatesDocument TurnRates);
 
 /// <summary>How fast a standing ARC turns its gun at each alertness, in degrees per second.</summary>
 internal sealed record ArcTurnRatesDocument(
@@ -38,6 +45,34 @@ internal static class ArcStandingContent
         double[] zeroOrMore = [row.GunHeight, guard.Seconds];
         return positive.All(value => value > 0 && double.IsFinite(value)) && zeroOrMore.All(value => value >= 0 && double.IsFinite(value))
             ? new ArcStandingProfile(row.BodyRadius, row.Mass, row.GunHeight, rates.Idle, rates.Alert, rates.Combat, guard.Angle, guard.Seconds)
+            {
+                Turrets = ReadTurrets(name, row.Turrets, invalid),
+            }
             : throw invalid($"{name} standing: bodyRadius, mass, turnRates and guard.angle must be positive, gunHeight and guard.seconds zero or more");
+    }
+
+    private static ArcStandingTurret[] ReadTurrets(string name, IReadOnlyList<ArcStandingTurretDocument>? rows, Func<string, AresContentException> invalid)
+    {
+        if (rows is null || rows.Count == 0)
+        {
+            return [];
+        }
+
+        HashSet<int> seen = [];
+        ArcStandingTurret[] turrets = new ArcStandingTurret[rows.Count];
+        for (int i = 0; i < rows.Count; i++)
+        {
+            ArcStandingTurretDocument row = rows[i];
+            ArcTurnRatesDocument rates = row.TurnRates ?? throw invalid($"{name} standing.turrets[{i}] needs turnRates");
+            double[] positive = [rates.Idle, rates.Alert, rates.Combat];
+            if (row.PartId < 0 || !seen.Add(row.PartId) || row.GunHeight < 0 || !double.IsFinite(row.GunHeight) || positive.Any(value => value <= 0 || !double.IsFinite(value)))
+            {
+                throw invalid($"{name} standing.turrets[{i}]: partId must be unique and non-negative, gunHeight zero or more, and turnRates positive");
+            }
+
+            turrets[i] = new ArcStandingTurret(row.PartId, row.GunHeight, rates.Idle, rates.Alert, rates.Combat);
+        }
+
+        return turrets;
     }
 }

@@ -163,7 +163,7 @@ public sealed partial class WorldArcs
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
-        _motions.Add(Motion(arc, null, movement, collision, seed, ground));
+        _motions.Add(Motion(arc, null, movement, collision, seed, ground, post));
         return arc;
     }
 
@@ -179,7 +179,12 @@ public sealed partial class WorldArcs
         ground.Slump(motion.Staggered && !IsWreck(arc));
         if (!motion.Helpless)
         {
-            ground.Advance(now, perception, AbilityHoldsStill(motion));
+            bool holdsStill = AbilityHoldsStill(motion);
+            ground.Advance(now, perception, holdsStill);
+            foreach (ArcStanding turret in motion.TurretGrounds)
+            {
+                turret.Advance(now, perception, holdsStill);
+            }
         }
         else if (ground is not ArcStanding)
         {
@@ -216,7 +221,7 @@ public sealed partial class WorldArcs
         if (!dead)
         {
             animator.Update(now, perception.Alertness);
-            animator.Shoot(motion.Gun is { Fires: true });
+            animator.Shoot(motion.Guns.Any(static gun => gun.Fires));
             if (arc.Class.Animations is { OnWeapon.Count: > 0 })
             {
                 foreach (IArcWeaponAbility weapon in motion.Abilities.OfType<IArcWeaponAbility>())
@@ -252,7 +257,7 @@ public sealed partial class WorldArcs
     }
 
     // Whether an ARC fires, on the move or not, or stands still for something it does.
-    private static bool Acts(ArcMotion motion) => motion.Gun is { Fires: true } || AbilityHoldsStill(motion);
+    private static bool Acts(ArcMotion motion) => motion.Guns.Any(static gun => gun.Fires) || AbilityHoldsStill(motion);
 
     // The variables of an ARC's blackboard that not every ARC fills the same way, by slot, with the parts that are gone from its wreck; null when it has none.
     private Dictionary<int, IReadOnlyList<PendulumValue>>? Own(WorldArc arc, IReadOnlyList<int> gone)

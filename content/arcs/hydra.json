@@ -4,7 +4,12 @@
     "mass": 1200,
     "gunHeight": 238,
     "turnRates": { "idle": 75, "alert": 75, "combat": 75 },
-    "guard": { "angle": 5, "seconds": 0.5 }
+    "guard": { "angle": 5, "seconds": 0.5 },
+    "turrets": [
+      { "partId": 4, "gunHeight": 293, "turnRates": { "idle": 70, "alert": 70, "combat": 70 } },
+      { "partId": 9, "gunHeight": 238, "turnRates": { "idle": 80, "alert": 80, "combat": 80 } },
+      { "partId": 14, "gunHeight": 190, "turnRates": { "idle": 90, "alert": 90, "combat": 90 } }
+    ]
   },
   "awareness": {
     "sightRange": 6500,

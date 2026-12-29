@@ -16,6 +16,9 @@ internal sealed class ArcGun(ArcFireControl control, ArcGround? ground) : IArcWe
     /// <summary>What starts and stops its patterns.</summary>
     public ArcFireControl Control => control;
 
+    /// <summary>What moves the ARC or turret this gun is mounted on; null for a flying ARC.</summary>
+    internal ArcGround? Ground => ground;
+
     /// <summary>Whether a pattern runs, from its wind-up until it has cooled down.</summary>
     public bool Fires => control.Phase != ArcFirePhase.Idle;
 

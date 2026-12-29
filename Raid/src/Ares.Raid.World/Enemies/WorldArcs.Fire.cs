@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
@@ -104,8 +106,17 @@ public sealed partial class WorldArcs
             return ForceFlame(arc, motion, flamer, target);
         }
 
-        if (target == 0 || _arcs[arc.Index].Destroyed || IsWreck(arc) || motion.Gun?.Control is not { Phase: ArcFirePhase.Idle, ForcePending: false } control
-            || motion.Health is not { } health || ArcGun.IntactPart(control.Weapon, health.Health) is null)
+        if (target == 0 || _arcs[arc.Index].Destroyed || IsWreck(arc) || motion.Health is not { } health)
+        {
+            return false;
+        }
+
+        ArcGun[] ready =
+        [
+            .. motion.Guns.Where(gun => gun.Control is { Phase: ArcFirePhase.Idle, ForcePending: false } control
+                && ArcGun.IntactPart(control.Weapon, health.Health) is not null),
+        ];
+        if (ready.Length == 0)
         {
             return false;
         }
@@ -117,8 +128,12 @@ public sealed partial class WorldArcs
             return false;
         }
 
-        control.Hold = (hold, control.Hold?.Previous ?? previous);
-        control.ForcePending = true;
+        foreach (ArcGun gun in ready)
+        {
+            gun.Control.Hold = (hold, gun.Control.Hold?.Previous ?? previous);
+            gun.Control.ForcePending = true;
+        }
+
         return true;
     }
 
@@ -190,15 +205,38 @@ public sealed partial class WorldArcs
             return IsWreck(arc) ? ArcTurretAim.None : BarrageAim(arc, barrage, next);
         }
 
-        if (_motions[arc.Index].Gun is not { Fires: true, Control: var control })
+        ArcMotion motion = _motions[arc.Index];
+        if (motion.Guns.Count == 0)
         {
-            return _motions[arc.Index] is { Ground: ArcStanding standing, Gun: { } resting } && !IsWreck(arc) ? RestingAim(arc, standing, resting.Control) : ArcTurretAim.None;
+            return ArcTurretAim.None;
         }
 
-        ulong target = control.Target == AiState(arc).Target ? control.Target : 0;
-        int mode = control.Locked ? ArcTurretAim.Locked : ArcTurretAim.Tracking;
-        return new ArcTurretAim([.. control.Weapon.PartIds.Select(part => new ArcGunAim(part, mode, control.AimPoint,
-            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), control.Stamp, target, arc.Class.TurretAimKind))]);
+        if (!motion.Guns.Any(static gun => gun.Fires))
+        {
+            return motion.Ground is ArcStanding standing && !IsWreck(arc)
+                ? new ArcTurretAim([.. motion.Guns.SelectMany(gun => RestingAims(arc, gun.Ground as ArcStanding ?? standing, gun.Control))])
+                : ArcTurretAim.None;
+        }
+
+        ulong shownTarget = AiState(arc).Target;
+        List<ArcGunAim> aims = [];
+        foreach (ArcGun gun in motion.Guns)
+        {
+            if (gun.Fires)
+            {
+                ArcFireControl control = gun.Control;
+                ulong target = control.Target == shownTarget ? control.Target : 0;
+                int mode = control.Locked ? ArcTurretAim.Locked : ArcTurretAim.Tracking;
+                aims.AddRange(control.Weapon.PartIds.Select(part => new ArcGunAim(part, mode, control.AimPoint,
+                    (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), control.Stamp, target, arc.Class.TurretAimKind)));
+            }
+            else if (motion.Ground is ArcStanding standing && !IsWreck(arc))
+            {
+                aims.AddRange(RestingAims(arc, gun.Ground as ArcStanding ?? standing, gun.Control));
+            }
+        }
+
+        return new ArcTurretAim([.. aims]);
     }
 
     // Its gun turns to the next place of its barrage, and stays on the last one afterwards.
@@ -219,21 +257,53 @@ public sealed partial class WorldArcs
 
     // Where a standing ARC's gun points while it does not fire: at its guard point or where it noticed something, or after
     // the target clients turn it to themselves. The stamp rises once a second.
-    private ArcTurretAim RestingAim(WorldArc arc, ArcStanding standing, ArcFireControl control)
+    private IEnumerable<ArcGunAim> RestingAims(WorldArc arc, ArcStanding standing, ArcFireControl control)
     {
         ArcPerception perception = Perception(arc);
         ulong target = perception.Alertness == ArcAiState.Idle || !perception.TargetVisible ? 0 : AiState(arc).Target;
         Vector3D aim = perception.Alertness == ArcAiState.Idle ? standing.GuardPoint : standing.AimPoint(standing.Eye, perception.LastKnownLocation ?? standing.GuardPoint, 0);
         int stamp = AimStamp(control.Profile.AimStampPerSecond, rests: true);
-        return new ArcTurretAim([.. control.Weapon.PartIds.Select(part => new ArcGunAim(part, target == 0 ? ArcTurretAim.Locked : ArcTurretAim.Tracking, aim,
-            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, target, 0))]);
+        return control.Weapon.PartIds.Select(part => new ArcGunAim(part, target == 0 ? ArcTurretAim.Locked : ArcTurretAim.Tracking, aim,
+            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, target, 0));
     }
 
-    // The gun of a new ARC: none without a weapon or a shooting profile.
-    private ArcGun? GunOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log, int seed) =>
-        _builds[arc] is { Weapon: { } weapon, Profile.Shooting: { } profile }
-            ? new ArcGun(new ArcFireControl(weapon, arc.TurretStates[weapon.StateMachineClass], profile, sequence, log, _worldStart, seed), ground)
-            : null;
+    // The guns of a new ARC: one per known weapon when it has a shooting profile; none otherwise. Standing ARCs with
+    // per-turret mounts get an independent ArcStanding per matching gun so each has its own height and turn rate.
+    private (ArcGun[] Guns, ArcStanding[] TurretGrounds) GunsOf(WorldArc arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log, int seed,
+        ArcPost? post, CollisionWorld? collision)
+    {
+        if (_builds[arc.Class] is not { Weapons.Count: > 0, Profile.Shooting: { } profile } build)
+        {
+            return ([], []);
+        }
+
+        ArcStandingProfile? standing = ground is ArcStanding ? build.Profile.Movement as ArcStandingProfile : null;
+        ArcGun[] guns = new ArcGun[build.Weapons.Count];
+        List<ArcStanding> turretGrounds = [];
+        for (int i = 0; i < build.Weapons.Count; i++)
+        {
+            ArcWeapon weapon = build.Weapons[i];
+            ArcGround? gunGround = ground;
+            if (standing is { Turrets.Count: > 0 } && standing.Turrets.FirstOrDefault(mount => weapon.PartIds.Contains(mount.PartId)) is { } mount)
+            {
+                ArcStandingProfile mountProfile = standing with
+                {
+                    GunHeight = mount.GunHeight,
+                    IdleTurnRate = mount.IdleTurnRate,
+                    AlertTurnRate = mount.AlertTurnRate,
+                    CombatTurnRate = mount.CombatTurnRate,
+                };
+                ArcStanding turret = new(mountProfile, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision);
+                turretGrounds.Add(turret);
+                gunGround = turret;
+            }
+
+            int gunSeed = unchecked(seed + (i * 397));
+            guns[i] = new ArcGun(new ArcFireControl(weapon, arc.Class.TurretStates[weapon.StateMachineClass], profile, sequence, log, _worldStart, gunSeed), gunGround);
+        }
+
+        return (guns, [.. turretGrounds]);
+    }
 
     // The bullets in flight fly on, in the order they were fired; those that flew into a player land, and those that reached
     // their world impact tell clients.

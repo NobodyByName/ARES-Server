@@ -267,7 +267,7 @@ public sealed partial class WorldArcs
     }
 
     // A new ARC's motion: its health, its senses and its weapons (seeded apart from its movement).
-    private ArcMotion Motion(WorldArc arc, ArcFlight? flight, IArcMovement? movement, CollisionWorld? collision, int seed, ArcGround? ground = null)
+    private ArcMotion Motion(WorldArc arc, ArcFlight? flight, IArcMovement? movement, CollisionWorld? collision, int seed, ArcGround? ground = null, ArcPost? post = null)
     {
         ArcHealth health = HealthOf(arc.Class);
         ArcFireLog log = new();
@@ -275,7 +275,8 @@ public sealed partial class WorldArcs
         ArcContactBody? contact = movement is null ? null : new ArcContactBody(arc.Index, movement);
         flight?.Avoidance = contact?.Avoidance;
         ArcMovementProfile? profile = movement as ArcMovementProfile;
-        ArcGun? gun = GunOf(arc.Class, ground, sequence, log, ~seed);
+        (ArcGun[] guns, ArcStanding[] turretGrounds) = GunsOf(arc, ground, sequence, log, ~seed, post, collision);
+        ArcGun? gun = guns.Length == 0 ? null : guns[0];
         ArcFlamer? flamer = FlamerOf(arc.Class, ground, log, ~seed);
         ArcSelfDestruct? selfDestruct = SelfDestructOf(arc.Class, ground, sequence, log);
         ArcPounce? pounce = PounceOf(arc.Class, ground, movement, log);
@@ -286,7 +287,7 @@ public sealed partial class WorldArcs
         ArcShield? shield = ShieldOf(arc.Class, sequence, log);
         IArcAbility?[] abilities =
         [
-            gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
+            .. guns, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
             throwingOff, lasers, shield, BarrageOf(arc.Class, ground, sequence, log, ~seed),
         ];
@@ -299,10 +300,11 @@ public sealed partial class WorldArcs
         {
             Movement = movement,
             Ground = ground,
+            TurretGrounds = turretGrounds,
             Hull = HullOf(arc, health, ground),
             Contact = contact,
             FireLog = log,
-            Gun = gun,
+            Guns = guns,
             Flame = flamer,
             Abilities = [.. abilities.OfType<IArcAbility>()],
             Shield = shield,
@@ -776,8 +778,14 @@ public sealed partial class WorldArcs
         // When a collision with another ARC last counted for damage, and how hard it was.
         public (double Time, double Speed) LastCollision { get; set; } = (double.NegativeInfinity, 0);
 
-        // Its gun, mortar or launcher; none for an ARC that does not fire.
-        public ArcGun? Gun { get; init; }
+        // Its guns, mortars or launchers; empty for an ARC that does not fire.
+        public IReadOnlyList<ArcGun> Guns { get; init; } = [];
+
+        // Per-turret standing mounts for ARCs with multiple independently aimed guns.
+        public IReadOnlyList<ArcStanding> TurretGrounds { get; init; } = [];
+
+        // Its primary gun, mortar or launcher; null for an ARC that does not fire.
+        public ArcGun? Gun => Guns.Count == 0 ? null : Guns[0];
 
         // Its flamethrower; none for an ARC without one.
         public ArcFlamer? Flame { get; init; }
