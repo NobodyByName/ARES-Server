@@ -3169,7 +3169,7 @@ globalThis.AresContent = {
               "name": "Vita Spray",
               "technical": "DA_Item_HealthSpray",
               "status": "present",
-              "note": "Can be carried, but not used in a raid yet.",
+              "note": "Heals who holds it, and with its secondary use the raiders in front of them, also those of other squads. It wears until it is empty. Not yet shown in a live run.",
               "waitingOn": [
                 "healing"
               ]

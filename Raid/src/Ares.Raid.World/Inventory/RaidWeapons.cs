@@ -112,6 +112,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
                 SnapHookReady = HookInHand(hand),
                 GrapplingHook = GrapplingHook(hand),
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
+                SecondaryBeingUsed = _usingSecondary is not null,
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = UseInHand(hand) is not null,
                 AllowMobileRepair = CanMobileRepair && inventory.ShieldType?.AllowMobileRepair == true,
@@ -212,6 +213,8 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         UpdateGadget(input, frame, hand, elapsed);
         UpdateCamera(input, frame, hand, mood, elapsed);
         UseItem(input, frame, hand, placing);
+        UseSecondary(input, frame, hand, mood);
+        Spray(frame);
         Descend(frame);
         CancelThrow(input, frame, hand, mood);
         UpdateSwing(input, frame, hand, mood);

@@ -52,10 +52,13 @@ public sealed record ItemTraits(int UsableIndex)
 
     /// <summary>The Powered Descender the item is, with its thrust; null for other items.</summary>
     public GadgetItemDefinition? Descender { get; init; }
+
+    /// <summary>The spray that heals the item is; null for other items.</summary>
+    public HealthSprayDefinition? Spray { get; init; }
 }
 
 /// <summary>
-/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items, mines, Emperor Beacons, metal detectors, cameras and Powered Descenders. Built from the game data once
+/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items, mines, Emperor Beacons, metal detectors, cameras, Powered Descenders and sprays. Built from the game data once
 /// at startup and passed to what needs it.
 /// </summary>
 public sealed class ItemTraitsTable
@@ -95,11 +98,13 @@ public sealed class ItemTraitsTable
         Dictionary<int, MetalDetector> detectors = sources.MetalDetectors.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, CameraItemDefinition> cameras = sources.Cameras.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, GadgetItemDefinition> descenders = sources.Descenders.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
+        Dictionary<int, HealthSprayDefinition> sprays = sources.HealthSprays.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         foreach (string technicalName in sources.HealingItems.Select(item => item.TechnicalName).Concat(sources.JumpMines.Select(item => item.TechnicalName))
             .Concat(sources.Barricades.Select(item => item.TechnicalName)).Concat(throwables.Values.Select(item => item.TechnicalName))
             .Concat(sources.EmperorBeacons.Select(item => item.TechnicalName)).Append(sources.GrapplingHook.TechnicalName)
             .Concat(sources.MetalDetectors.Select(item => item.TechnicalName)).Concat(sources.Cameras.Select(item => item.TechnicalName))
-            .Concat(sources.Descenders.Select(item => item.TechnicalName)))
+            .Concat(sources.Descenders.Select(item => item.TechnicalName))
+            .Concat(sources.HealthSprays.Select(item => item.TechnicalName)))
         {
             ItemDefinition definition = sources.CatalogueByTechnicalName[technicalName];
             heldClasses[definition.UsableIndex] = definition.ItemClass;
@@ -145,6 +150,7 @@ public sealed class ItemTraitsTable
                     Detector = detectors.GetValueOrDefault(index),
                     Camera = cameras.GetValueOrDefault(index),
                     Descender = descenders.GetValueOrDefault(index),
+                    Spray = sprays.GetValueOrDefault(index),
                 }),
         ];
         _byUsableIndex = All.ToDictionary(traits => traits.UsableIndex);

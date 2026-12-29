@@ -106,12 +106,19 @@ public sealed partial class PlayerChannels
 
         // A fall on an earlier tick of the same packet may have downed the character.
         EndBlockedAttack(stunned, held);
-        if (movement is null || _input.Yaw(input.Frame) is not { } yaw || _input.Pitch(input.Frame) is not { } pitch)
+        MeleePose? aimed = movement is not null && _input.Yaw(input.Frame) is { } yaw && _input.Pitch(input.Frame) is { } pitch
+            ? new MeleePose(movement.Latest.Position, low, yaw, pitch)
+            : null;
+        foreach (SprayApplication spray in _member.Weapons.TakeSprays())
+        {
+            _raid.Sprays.Apply(_member, spray, aimed, now);
+        }
+
+        if (aimed is not { } pose)
         {
             return;
         }
 
-        MeleePose pose = new(movement.Latest.Position, low, yaw, pitch);
         if (_member.Weapons.TakeStroke() is { } stroke)
         {
             _raid.MeleeHits.Land(_member, stroke, pose);
