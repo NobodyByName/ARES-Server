@@ -228,6 +228,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private void ServiceContent(ChannelIo io, double now)
     {
         ServiceAppearance(io.Sender);
+        ServiceLevelCopies(io.Sender, now);
         if (Phase != DeliveryPhase.Possessed)
         {
             // Map actors (doors, loot, other players...) replicate while the client loads,
@@ -304,6 +305,8 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     public void ActorChannelFailed(int channel)
     {
+        _areaNotFound |= channel == ChannelLayout.PlayableArea;
+
         // The family whose channel it is takes it.
         _ = _families.All.Any(family => family.ChannelFailed(this, channel));
     }
@@ -556,10 +559,10 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
     // Keeps the reservation valid while the end of round drains. Only a departure with an extraction point or the
     // character's death (a surrender kills it), followed by connection removal, takes the player out of the raid; a dead
-    // character stays as the player's body.
+    // character stays as the player's body. Nobody comes back to an onboarding raid: it starts over instead.
     private void LeaveOnceOver()
     {
-        if (_member.Departed || _member.Vitals.IsDead)
+        if (_member.Departed || _member.Vitals.IsDead || _raid.IsOnboarding)
         {
             _member.Leave();
         }
